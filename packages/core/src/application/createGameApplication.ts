@@ -101,6 +101,8 @@ export interface GameQueries {
   /** Habilidad por id (nombre y descripción para la ficha del Pokémon). */
   ability(id: string): Promise<Ability | null>;
   /** En combate: el tipo con el que golpearía ahora un movimiento y la eficacia contra ese objetivo (null: de estado). */
+  /** El movimiento que va a usar el compañero este turno y contra quién. */
+  partnerPlan(state: BattleState): { readonly moveId: MoveId; readonly target: BattlerRef } | null;
   moveAgainst(state: BattleState, user: BattlerRef, moveId: MoveId, target: BattlerRef | null): { readonly type: PokemonType | null; readonly against: readonly PokemonType[] };
 }
 
@@ -155,6 +157,7 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     const map = session.effectiveMap();
     return services.overworld.rollEncounter(session.requirePlayer(), map, first.method, ports.random, { guaranteed: true, context: { time: session.encounterTime } });
   };
+  startTrainerBattle.followerPartner = () => scripts.followers.battlePartner();
   startWildBattle.partner = async () => {
     const config = await scripts.gameConfig();
     return featureOn(config, 'followerNpc.partnerInWildBattles', session.requirePlayer()) ? scripts.companion() : null;
@@ -579,6 +582,7 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
       return pending && mon && !mon.moves.some((m) => m.moveId === pending.moveId) ? String(pending.moveId) : null;
     },
     regionMap: () => ports.data.getRegionMap().catch(() => null),
+    partnerPlan: (state) => services.battle.partnerPlan(state),
     moveAgainst: (state, user, moveId, target) => ({ type: services.battle.moveType(state, user, moveId), against: target ? services.battle.typesOf(state, target) : [] }),
     ability: (id) => ports.data.getAbility(AbilityId(id)).catch(() => null),
     player: () => session.player?.toJSON() ?? null,

@@ -56,6 +56,8 @@ export interface IRendererPort extends IScriptPresenterPort {
   battleAskName?(options: { readonly maxLength: number; readonly speciesId: string; readonly speciesName: string; readonly gender: 'male' | 'female' | 'genderless' }): Promise<string>;
   /** PARTY_ACTION_SEND_MON_TO_BOX: el del equipo que se manda al PC (los de `locked` saben una MO); su índice o -1. */
   battleChooseForBox?(party: readonly PokemonData[], locked: readonly number[]): Promise<number>;
+  /** ShowPartyMenuToShowcaseMultiBattleParty: los tres del jugador y los tres del compañero, antes de luchar juntos (`frames`, lo que se quedan). */
+  showMultiParties?(own: readonly PokemonData[], partner: readonly PokemonData[], frames: number): Promise<void>;
   /** Fundido a negro (o a blanco, con `white`) y de vuelta. */
   fadeOut(durationMs: number, white?: boolean): Promise<void>;
   fadeIn(durationMs: number, white?: boolean): Promise<void>;

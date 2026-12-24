@@ -119,6 +119,10 @@ export class PhaserRenderer implements IRendererPort {
     return (await this.sceneAs(BattleScene, SCENE_KEYS.battle)?.battleChooseForBox(party, locked)) ?? -1;
   }
 
+  showMultiParties(own: readonly PokemonData[], partner: readonly PokemonData[], frames: number): Promise<void> {
+    return openMenu(this.game, { kind: 'multiParties', own, partner, frames });
+  }
+
   async battleAsk(pages: readonly string[]): Promise<boolean> {
     return (await this.sceneAs(BattleScene, SCENE_KEYS.battle)?.battleAsk(pages)) ?? false;
   }

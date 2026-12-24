@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import type { IAudioPort } from '@pokejs/core';
+import { feature, type FeatureId, type GameApplication, type IAudioPort } from '@pokejs/core';
+import { REGISTRY_KEYS } from '../../constants';
 import { everyFrame } from '../../menus/screenFx';
 import { AnimMachine, newScreen, type AnimBattler, type AnimEngineMeta, type AnimLaunch, type AnimSetup, type AnimSounds, type MonPicture } from './AnimMachine';
 import { SCREEN_H, SCREEN_W } from './GbaPpu';
@@ -9,6 +10,26 @@ const SCREEN_KEY = 'battle_anims:screen';
 
 /** La máquina es una sola para todo el juego: se prepara una vez. */
 let machine: Promise<AnimMachine | null> | null = null;
+
+/** Los dibujos nuevos, en el orden de sus bits (HostNewLook, cc/glue/battleAnims.c). */
+const PARTICLES = [
+  'particles.sword',
+  'particles.leechSeed',
+  'particles.hornAttack',
+  'particles.rocks',
+  'particles.leaf',
+  'particles.ember',
+  'particles.meanLook',
+  'particles.teeth',
+  'particles.handsFeet',
+  'particles.spikes',
+  'particles.flyBubble',
+  'particles.curseNail',
+  'particles.batonPassBall',
+  'particles.morningSunStar',
+  'particles.impact',
+  'particles.surf',
+] as const satisfies readonly FeatureId[];
 
 const inflate = async (data: ArrayBuffer): Promise<Uint8Array> => {
   const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate'));
@@ -29,6 +50,8 @@ const loadMachine = async (scene: Phaser.Scene): Promise<AnimMachine | null> => 
   const meta = cache.json.get(KEYS.meta) as AnimEngineMeta | undefined;
   if (!code || !image || !meta) return null;
   const made = new AnimMachine(code, await inflate(image), meta);
+  const config = await (scene.registry.get(REGISTRY_KEYS.app) as GameApplication | undefined)?.queries.gameConfig();
+  made.newLook(PARTICLES.reduce((mask, id, bit) => mask | (feature(config, id) ? 1 << bit : 0), 0), feature(config, 'battleUi.newTerrains'));
   // Ya no hacen falta: la máquina guarda lo suyo.
   cache.text.remove(KEYS.code);
   cache.binary.remove(KEYS.image);

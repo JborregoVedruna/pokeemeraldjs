@@ -14,7 +14,6 @@ export const battleInfoConfig = (source: ExtractContext['source']): NonNullable<
   const names = source.number('B_INFO_SHOW_TRAINER_NAMES');
   return {
     enabled: source.number('B_INFO_ENABLED') !== 0,
-    opposingInformation: source.number('B_INFO_OPPOSING_INFORMATION') !== 0,
     accurateDuration: source.number('B_INFO_ALWAYS_SHOW_ACCURATE_DURATION') !== 0,
     trainerNames: names === source.number('B_INFO_SHOW_TRAINER_NAMES_ALWAYS') ? 'always' : names === source.number('B_INFO_SHOW_TRAINER_NAMES_LINK') ? 'link' : 'never',
   };

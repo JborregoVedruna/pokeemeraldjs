@@ -3175,6 +3175,27 @@ function f_HostCommander(species$0){let i$1;
 (i$1=0);
 for(;(i$1<4);(i$1=(i$1+1|0))){(U16[((S32[172937]+(i$1<<3))+2)>>1]=U16[((S32[172937]+(i$1<<3))+2)>>1]&-4095|((species$0&65535)&2047)<<1);}
 }
+function f_HostNewLook(mask$0,terrains$1){let i$2,anim$3,bgs$4;
+(i$2=0);
+for(;(i$2<16);(i$2=(i$2+1>>>0))){{anim$3=(((U32[((i$2<<4)+3840688)>>2]-10000>>>0)<<4)+2376640);
+if(!(((mask$0&(1<<(U32[((i$2<<4)+3840684)>>2]|0)>>>0))>>>0))){continue;}
+if((S32[((i$2<<4)+3840692)>>2]!==0)){(S32[anim$3>>2]=S32[((i$2<<4)+3840692)>>2]);}
+if((S32[((i$2<<4)+3840696)>>2]!==0)){(S32[(anim$3+8)>>2]=S32[((i$2<<4)+3840696)>>2]);}}}
+if(((mask$0&32768)>>>0)){do{{do{{H.CpuSet(3840940,3840972,16);}}while(false);}}while(false);}
+if(terrains$1){{bgs$4=2866524;
+(S32[(bgs$4+540)>>2]=3841004);
+(S32[(bgs$4+544)>>2]=3855724);
+(S32[(bgs$4+548)>>2]=3855756);
+(S32[(bgs$4+552)>>2]=3859852);
+(S32[(bgs$4+556)>>2]=3874572);
+(S32[(bgs$4+560)>>2]=3874604);
+(S32[(bgs$4+564)>>2]=3878700);
+(S32[(bgs$4+568)>>2]=3893420);
+(S32[(bgs$4+572)>>2]=3893452);
+(S32[(bgs$4+576)>>2]=3897548);
+(S32[(bgs$4+580)>>2]=3912268);
+(S32[(bgs$4+584)>>2]=3912300);}}
+}
 function f_HostInit(environment$0,terrain$1,battlers$2,contest$3,seed$4){let i$5;
 f_InitGpuRegManager();
 f_InitHeap(694272,115968);
@@ -3196,7 +3217,7 @@ if(contest$3){{(S32[68892]=f_AllocZeroed_(64,0));
 f_SetUpVideo_1();
 f_ScanlineEffect_Clear();
 if(contest$3){{f_HostContestBgs();
-f_LoadContestBgAfterMoveAnim();}}else {{f_InitBgsFromTemplates(0,3840684,4);
+f_LoadContestBgAfterMoveAnim();}}else {{f_InitBgsFromTemplates(0,3935500,4);
 f_SetBgTilemapBuffer(1,S32[172965]);
 f_SetBgTilemapBuffer(2,S32[172965]);}}
 f_ResetSpriteData();
@@ -3248,7 +3269,7 @@ for(;(i$2<8);(i$2=(i$2+1>>>0))){(S16[((i$2<<1)+275576)>>1]=0);}
 (U8[815412]=0);
 }
 function f_LoadAndCreateEnemyShadowSprites(){let battler$0,i$1;
-{{f_LoadCompressedSpriteSheet(3840700);
+{{f_LoadCompressedSpriteSheet(3935516);
 (i$1=0);
 for(;(i$1<U8[691744]);(i$1=((i$1+1|0)&255))){{(U8[((S32[(S32[68883]+4)>>2]+Math.imul(i$1,13))+7)]=64);
 (U8[((S32[(S32[68883]+4)>>2]+Math.imul(i$1,13))+8)]=64);}}}}
@@ -3260,14 +3281,14 @@ f_CreateEnemyShadowSprite(battler$0);}}
 function f_CreateEnemyShadowSprite(battler$0){let species$1,size$2,sprite$3,sprite$4;
 {{species$1=f_GetBattlerVisualSpecies(battler$0);
 size$2=(U8[(Math.imul(species$1,264)+275806)]&7);
-(U8[((S32[(S32[68883]+4)>>2]+Math.imul(battler$0,13))+7)]=(f_CreateSpriteUnchecked(3840708,f_GetBattlerSpriteCoord(battler$0,0),f_GetBattlerSpriteCoord(battler$0,1),200)&255));
+(U8[((S32[(S32[68883]+4)>>2]+Math.imul(battler$0,13))+7)]=(f_CreateSpriteUnchecked(3935524,f_GetBattlerSpriteCoord(battler$0,0),f_GetBattlerSpriteCoord(battler$0,1),200)&255));
 if((U8[((S32[(S32[68883]+4)>>2]+Math.imul(battler$0,13))+7)]<64)){{sprite$3=(Math.imul(U8[((S32[(S32[68883]+4)>>2]+Math.imul(battler$0,13))+7)],72)+263468);
 (S16[(sprite$3+46)>>1]=battler$0);
 (S16[((sprite$3+46)+2)>>1]=0);
 (S16[((sprite$3+46)+4)>>1]=((U16[(sprite$3+4)>>1]&1023)<<16>>16));
 (U16[(sprite$3+4)>>1]=U16[(sprite$3+4)>>1]&-1024|(((S16[((sprite$3+46)+4)>>1]+Math.imul(8,size$2)|0)&65535)&1023)<<0);
 (U8[(sprite$3+62)]=U8[(sprite$3+62)]&-5|(1&1)<<2);}}
-(U8[((S32[(S32[68883]+4)>>2]+Math.imul(battler$0,13))+8)]=(f_CreateSpriteUnchecked(3840708,f_GetBattlerSpriteCoord(battler$0,0),f_GetBattlerSpriteCoord(battler$0,1),200)&255));
+(U8[((S32[(S32[68883]+4)>>2]+Math.imul(battler$0,13))+8)]=(f_CreateSpriteUnchecked(3935524,f_GetBattlerSpriteCoord(battler$0,0),f_GetBattlerSpriteCoord(battler$0,1),200)&255));
 if((U8[((S32[(S32[68883]+4)>>2]+Math.imul(battler$0,13))+8)]<64)){{sprite$4=(Math.imul(U8[((S32[(S32[68883]+4)>>2]+Math.imul(battler$0,13))+8)],72)+263468);
 (S16[(sprite$4+46)>>1]=battler$0);
 (S16[((sprite$4+46)+2)>>1]=1);
@@ -3400,14 +3421,14 @@ if((bg$4<4)){{f_SetBgControlAttributes_32(bg$4,(U8[(templates$1+(i$3<<2))]>>>2&3
 }
 function f_ResetBgControlStructs(){let i$0;
 (i$0=0);
-for(;(i$0<4);(i$0=(i$0+1|0))){{copy(((i$0<<1)+691824),3841772,2);}}
+for(;(i$0<4);(i$0=(i$0+1|0))){{copy(((i$0<<1)+691824),3936588,2);}}
 }
 function f_SetBgModeInternal_32(bgMode$0){
 (U16[345916]=((U16[345916]&(-8))&65535));
 (U16[345916]=(((U16[345916]|bgMode$0)>>>0)&65535));
 }
 function f_HostContestBgs(){
-f_InitBgsFromTemplates(0,3841776,4);
+f_InitBgsFromTemplates(0,3936592,4);
 f_SetBgTilemapBuffer(1,S32[((S32[68892]+36)+4)>>2]);
 f_SetBgTilemapBuffer(3,S32[((S32[68892]+36)+12)>>2]);
 f_SetBgAttribute(3,6,1);
@@ -3472,7 +3493,7 @@ function f_AllocateMonSpritesGfx(){let i$0,j$1;
 (S32[S32[202561]>>2]=f_AllocZeroed_(16384,0));
 i$0=0;
 for(;(i$0<4);(i$0=(i$0+1>>>0))){{(S32[((S32[202561]+4)+(i$0<<2))>>2]=(S32[S32[202561]>>2]+(Math.imul((Math.imul(i$0,2048)>>>0),2)>>>0)));
-copy(((S32[202561]+20)+(i$0<<5)),((i$0<<5)+3841792),32);
+copy(((S32[202561]+20)+(i$0<<5)),((i$0<<5)+3936608),32);
 j$1=0;
 for(;(j$1<2);(j$1=(j$1+1>>>0))){{if(S32[((S32[202561]+4)+(i$0<<2))>>2]){{(S32[(((S32[202561]+148)+(i$0<<4))+(j$1<<3))>>2]=(S32[((S32[202561]+4)+(i$0<<2))>>2]+(Math.imul(j$1,2048)>>>0)));
 (U16[((((S32[202561]+148)+(i$0<<4))+(j$1<<3))+4)>>1]=2048);}}}}
@@ -3678,7 +3699,7 @@ return 0;
 function f_AnimTask_DynamaxGrowth(taskId$0){let task$1,spriteId$2;
 task$1=(Math.imul(taskId$0,40)+262828);
 spriteId$2=f_GetAnimBattlerSpriteId(0);
-if((S16[137788]===0)){f_PrepareAffineAnimInTaskData(task$1,spriteId$2,3842196);}else {f_PrepareAffineAnimInTaskData(task$1,spriteId$2,3842220);}
+if((S16[137788]===0)){f_PrepareAffineAnimInTaskData(task$1,spriteId$2,3937012);}else {f_PrepareAffineAnimInTaskData(task$1,spriteId$2,3937036);}
 (S32[task$1>>2]=372);
 }
 function f_AnimTask_DynamaxGrowthStep_18(taskId$0){let task$1;
@@ -4041,10 +4062,10 @@ if(((S16[((sprite$0+46)+14)>>1]%S16[((sprite$0+46)+8)>>1]|0)===0)){(U8[(sprite$0
 if((($0=(sprite$0+46),$1=S16[$0>>1],S16[$0>>1]=(($1-1|0)<<16>>16),$1)<=0)){f_DestroyAnimSprite(sprite$0);}
 }
 function f_Cos(index$0,amplitude$1){
-{const r=((Math.imul(amplitude$1,S16[(((index$0+64|0)<<1)+3842588)>>1])>>8)<<16>>16);return r;}
+{const r=((Math.imul(amplitude$1,S16[(((index$0+64|0)<<1)+3937404)>>1])>>8)<<16>>16);return r;}
 }
 function f_Sin(index$0,amplitude$1){
-{const r=((Math.imul(amplitude$1,S16[((index$0<<1)+3842588)>>1])>>8)<<16>>16);return r;}
+{const r=((Math.imul(amplitude$1,S16[((index$0<<1)+3937404)>>1])>>8)<<16>>16);return r;}
 }
 function f_AnimBlastBurnTargetPlume_18(sprite$0){
 f_SetSpriteCoordsToAnimTargetCoords_18(sprite$0);
@@ -4567,7 +4588,7 @@ f_StoreSpriteCallbackInData6(sprite$0,376);
 (S32[(sprite$0+28)>>2]=385);
 }
 function f_AnimTask_PulverizingPancakeWhiteShadow(taskId$0){let task$1,spriteId$2,baseX$3,baseY$4,x$5,y$6,$0;
-if(!(f_TryLoadSpriteAssets(3844324))){{f_DestroyAnimVisualTask(taskId$0);
+if(!(f_TryLoadSpriteAssets(3939140))){{f_DestroyAnimVisualTask(taskId$0);
 return;}}
 (task$1=(Math.imul(taskId$0,40)+262828));
 f_SetGpuReg(80,16192);
@@ -4580,7 +4601,7 @@ f_SetGpuReg(82,4096);
 (S16[((task$1+8)+20)>>1]=S16[137788]);
 (baseX$3=f_GetBattlerSpriteCoord(U8[275524],2));
 (baseY$4=f_GetBattlerSpriteCoordAttr(U8[275524],3));
-if(!(f_IsContest())){{(spriteId$2=(f_CreateSpriteUnchecked(3844324,baseX$3,baseY$4,55)&255));
+if(!(f_IsContest())){{(spriteId$2=(f_CreateSpriteUnchecked(3939140,baseX$3,baseY$4,55)&255));
 if((spriteId$2!==64)){{(x$5=f_GetBattlerSpriteCoord(U8[275528],2));
 (y$6=f_GetBattlerSpriteCoordAttr(U8[275528],3));
 (S16[(Math.imul(spriteId$2,72)+263514)>>1]=((baseX$3<<4)<<16>>16));
@@ -4592,7 +4613,7 @@ if((spriteId$2!==64)){{(x$5=f_GetBattlerSpriteCoord(U8[275528],2));
 (S16[((Math.imul(spriteId$2,72)+263514)+12)>>1]=y$6);
 (S32[(Math.imul(spriteId$2,72)+263496)>>2]=439);
 (S16[((task$1+8)+((S16[((task$1+8)+24)>>1]+13|0)<<1))>>1]=spriteId$2);
-($0=(task$1+8),S16[($0+24)>>1]=((S16[($0+24)>>1]+1|0)<<16>>16));}}}}else {{(spriteId$2=(f_CreateSpriteUnchecked(3844324,baseX$3,baseY$4,55)&255));
+($0=(task$1+8),S16[($0+24)>>1]=((S16[($0+24)>>1]+1|0)<<16>>16));}}}}else {{(spriteId$2=(f_CreateSpriteUnchecked(3939140,baseX$3,baseY$4,55)&255));
 if((spriteId$2!==64)){{(x$5=48);
 (y$6=40);
 (S16[(Math.imul(spriteId$2,72)+263514)>>1]=((baseX$3<<4)<<16>>16));
@@ -4836,16 +4857,16 @@ function f_SpriteCB_Geyser_18(sprite$0){
 (S32[(sprite$0+28)>>2]=408);
 }
 function f_AnimTask_FrozenIceCubeAttacker(taskId$0){let x$1,y$2,spriteId$3;
-if(!(f_TryLoadSpriteAssets(3844740))){{f_DestroyAnimVisualTask(taskId$0);
+if(!(f_TryLoadSpriteAssets(3939556))){{f_DestroyAnimVisualTask(taskId$0);
 return;}}
 x$1=((f_GetBattlerSpriteCoord(U8[275524],2)-32|0)<<16>>16);
 y$2=((f_GetBattlerSpriteCoord(U8[275524],3)-36|0)<<16>>16);
 if(f_IsContest()){(x$1=((x$1-6|0)<<16>>16));}
 f_SetGpuReg(80,16192);
 f_SetGpuReg(82,4096);
-(spriteId$3=(f_CreateSprite(3844740,x$1,y$2,4)&255));
+(spriteId$3=(f_CreateSprite(3939556,x$1,y$2,4)&255));
 if((f_GetSpriteTileStartByTag(10010)===65535)){(U8[(Math.imul(spriteId$3,72)+263530)]=U8[(Math.imul(spriteId$3,72)+263530)]&-5|(1&1)<<2);}
-f_SetSubspriteTables((Math.imul(spriteId$3,72)+263468),3844772);
+f_SetSubspriteTables((Math.imul(spriteId$3,72)+263468),3939588);
 (S16[((Math.imul(taskId$0,40)+262836)+30)>>1]=spriteId$3);
 (S32[(Math.imul(taskId$0,40)+262828)>>2]=452);
 }
@@ -5174,20 +5195,20 @@ break;}
 }
 function f_CreateRolloutDirtSprite_22(task$0){let spriteTemplate$1,tileOffset$2,x$3,y$4,spriteId$5,$0,$1,$2;
 switch(S16[((task$0+8)+2)>>1]){case 1:
-(spriteTemplate$1=3845044);
+(spriteTemplate$1=3939860);
 (tileOffset$2=0);
 break;
 case 2:
 case 3:
-(spriteTemplate$1=3845076);
+(spriteTemplate$1=3939892);
 (tileOffset$2=80);
 break;
 case 4:
-(spriteTemplate$1=3845076);
+(spriteTemplate$1=3939892);
 (tileOffset$2=64);
 break;
 case 5:
-(spriteTemplate$1=3845076);
+(spriteTemplate$1=3939892);
 (tileOffset$2=48);
 break;
 default:
@@ -5256,7 +5277,7 @@ if(f_HasAnyBattleFlags(512)){{(x$1=32);
 (y$2=5);}}
 (ballId$3=f_ItemIdToBallId(U16[137760]));
 (subpriority$4=((f_GetBattlerSpriteSubpriority(f_GetBattlerAtPosition(1))+1|0)&255));
-(spriteId$5=(f_CreateSprite((Math.imul(ballId$3,52)+3845156),((x$1+32|0)<<16>>16),((y$2|80)<<16>>16),subpriority$4)&255));
+(spriteId$5=(f_CreateSprite((Math.imul(ballId$3,52)+3939972),((x$1+32|0)<<16>>16),((y$2|80)<<16>>16),subpriority$4)&255));
 (S16[(Math.imul(spriteId$5,72)+263514)>>1]=34);
 (S16[((Math.imul(spriteId$5,72)+263514)+2)>>1]=f_GetBattlerSpriteCoord(U8[275528],0));
 (S16[((Math.imul(spriteId$5,72)+263514)+4)>>1]=((f_GetBattlerSpriteCoord(U8[275528],1)-16|0)<<16>>16));
@@ -5310,8 +5331,8 @@ function f_LaunchBallFadeMonTask(unfadeLater$0,spritePalNum$1,selectedPalettes$2
 (S16[((Math.imul(taskId$4,40)+262836)+6)>>1]=spritePalNum$1);
 (S16[((Math.imul(taskId$4,40)+262836)+20)>>1]=(selectedPalettes$2<<16>>16));
 (S16[((Math.imul(taskId$4,40)+262836)+22)>>1]=((selectedPalettes$2>>>16)<<16>>16));
-if(!unfadeLater$0){{f_BlendPalette(((256+Math.imul(spritePalNum$1,16)|0)&65535),16,0,U16[(Math.imul(ballId$3,56)+3846644)>>1]);
-(S16[((Math.imul(taskId$4,40)+262836)+2)>>1]=1);}}else {{f_BlendPalette(((256+Math.imul(spritePalNum$1,16)|0)&65535),16,16,U16[(Math.imul(ballId$3,56)+3846644)>>1]);
+if(!unfadeLater$0){{f_BlendPalette(((256+Math.imul(spritePalNum$1,16)|0)&65535),16,0,U16[(Math.imul(ballId$3,56)+3941460)>>1]);
+(S16[((Math.imul(taskId$4,40)+262836)+2)>>1]=1);}}else {{f_BlendPalette(((256+Math.imul(spritePalNum$1,16)|0)&65535),16,16,U16[(Math.imul(ballId$3,56)+3941460)>>1]);
 (S16[(Math.imul(taskId$4,40)+262836)>>1]=16);
 (S16[((Math.imul(taskId$4,40)+262836)+2)>>1]=(-1));
 (S32[(Math.imul(taskId$4,40)+262828)>>2]=485);}}
@@ -5325,7 +5346,7 @@ f_BeginNormalPaletteFade(selectedPalettes$1,0,16,0,32767);
 }
 function f_Task_FadeMon_ToNormal_Step_26(taskId$0){let ballId$1,$0,$1;
 ballId$1=(S16[((Math.imul(taskId$0,40)+262836)+30)>>1]>>>0);
-if((S16[((Math.imul(taskId$0,40)+262836)+4)>>1]<=16)){{f_BlendPalette(((256+Math.imul(S16[((Math.imul(taskId$0,40)+262836)+6)>>1],16)|0)&65535),16,(S16[(Math.imul(taskId$0,40)+262836)>>1]&255),U16[(Math.imul(ballId$1,56)+3846644)>>1]);
+if((S16[((Math.imul(taskId$0,40)+262836)+4)>>1]<=16)){{f_BlendPalette(((256+Math.imul(S16[((Math.imul(taskId$0,40)+262836)+6)>>1],16)|0)&65535),16,(S16[(Math.imul(taskId$0,40)+262836)>>1]&255),U16[(Math.imul(ballId$1,56)+3941460)>>1]);
 ($0=(Math.imul(taskId$0,40)+262836),S16[$0>>1]=((S16[$0>>1]+S16[((Math.imul(taskId$0,40)+262836)+2)>>1]|0)<<16>>16));
 ($1=(Math.imul(taskId$0,40)+262836),S16[($1+4)>>1]=((S16[($1+4)>>1]+1|0)<<16>>16));}}else {{f_DestroyTask(taskId$0);}}
 }
@@ -5336,9 +5357,9 @@ function f_RepeatBallOpenParticleAnimation_26(taskId$0){let i$1,x$2,y$3,priority
 (priority$4=(S16[((Math.imul(taskId$0,40)+262836)+6)>>1]&255));
 (subpriority$5=(S16[((Math.imul(taskId$0,40)+262836)+8)>>1]&255));
 (i$1=0);
-for(;(i$1<12);(i$1=((i$1+1|0)&255))){{(spriteId$7=(f_CreateSpriteUnchecked((Math.imul(ballId$6,56)+3846612),x$2,y$3,subpriority$5)&255));
+for(;(i$1<12);(i$1=((i$1+1|0)&255))){{(spriteId$7=(f_CreateSpriteUnchecked((Math.imul(ballId$6,56)+3941428),x$2,y$3,subpriority$5)&255));
 if((spriteId$7!==64)){{f_IncrBallParticleCount_26();
-f_StartSpriteAnim((Math.imul(spriteId$7,72)+263468),U8[(Math.imul(ballId$6,56)+3846646)]);
+f_StartSpriteAnim((Math.imul(spriteId$7,72)+263468),U8[(Math.imul(ballId$6,56)+3941462)]);
 (S32[(Math.imul(spriteId$7,72)+263496)>>2]=497);
 (U8[(Math.imul(spriteId$7,72)+263473)]=U8[(Math.imul(spriteId$7,72)+263473)]&-13|(priority$4&3)<<2);
 (S16[(Math.imul(spriteId$7,72)+263514)>>1]=(Math.imul(i$1,21)<<16>>16));}}}}
@@ -5363,9 +5384,9 @@ function f_TimerBallOpenParticleAnimation_26(taskId$0){let i$1,x$2,y$3,priority$
 (priority$4=(S16[((Math.imul(taskId$0,40)+262836)+6)>>1]&255));
 (subpriority$5=(S16[((Math.imul(taskId$0,40)+262836)+8)>>1]&255));
 (i$1=0);
-for(;(i$1<8);(i$1=((i$1+1|0)&255))){{(spriteId$7=(f_CreateSpriteUnchecked((Math.imul(ballId$6,56)+3846612),x$2,y$3,subpriority$5)&255));
+for(;(i$1<8);(i$1=((i$1+1|0)&255))){{(spriteId$7=(f_CreateSpriteUnchecked((Math.imul(ballId$6,56)+3941428),x$2,y$3,subpriority$5)&255));
 if((spriteId$7!==64)){{f_IncrBallParticleCount_26();
-f_StartSpriteAnim((Math.imul(spriteId$7,72)+263468),U8[(Math.imul(ballId$6,56)+3846646)]);
+f_StartSpriteAnim((Math.imul(spriteId$7,72)+263468),U8[(Math.imul(ballId$6,56)+3941462)]);
 (S32[(Math.imul(spriteId$7,72)+263496)>>2]=498);
 (U8[(Math.imul(spriteId$7,72)+263473)]=U8[(Math.imul(spriteId$7,72)+263473)]&-13|(priority$4&3)<<2);
 (S16[(Math.imul(spriteId$7,72)+263514)>>1]=(Math.imul(i$1,32)<<16>>16));
@@ -5390,9 +5411,9 @@ function f_DiveBallOpenParticleAnimation_26(taskId$0){let i$1,x$2,y$3,priority$4
 (priority$4=(S16[((Math.imul(taskId$0,40)+262836)+6)>>1]&255));
 (subpriority$5=(S16[((Math.imul(taskId$0,40)+262836)+8)>>1]&255));
 (i$1=0);
-for(;(i$1<8);(i$1=((i$1+1|0)&255))){{(spriteId$7=(f_CreateSpriteUnchecked((Math.imul(ballId$6,56)+3846612),x$2,y$3,subpriority$5)&255));
+for(;(i$1<8);(i$1=((i$1+1|0)&255))){{(spriteId$7=(f_CreateSpriteUnchecked((Math.imul(ballId$6,56)+3941428),x$2,y$3,subpriority$5)&255));
 if((spriteId$7!==64)){{f_IncrBallParticleCount_26();
-f_StartSpriteAnim((Math.imul(spriteId$7,72)+263468),U8[(Math.imul(ballId$6,56)+3846646)]);
+f_StartSpriteAnim((Math.imul(spriteId$7,72)+263468),U8[(Math.imul(ballId$6,56)+3941462)]);
 (S32[(Math.imul(spriteId$7,72)+263496)>>2]=498);
 (U8[(Math.imul(spriteId$7,72)+263473)]=U8[(Math.imul(spriteId$7,72)+263473)]&-13|(priority$4&3)<<2);
 (S16[(Math.imul(spriteId$7,72)+263514)>>1]=(Math.imul(i$1,32)<<16>>16));
@@ -5409,9 +5430,9 @@ function f_SafariBallOpenParticleAnimation_26(taskId$0){let i$1,x$2,y$3,priority
 (priority$4=(S16[((Math.imul(taskId$0,40)+262836)+6)>>1]&255));
 (subpriority$5=(S16[((Math.imul(taskId$0,40)+262836)+8)>>1]&255));
 (i$1=0);
-for(;(i$1<8);(i$1=((i$1+1|0)&255))){{(spriteId$7=(f_CreateSpriteUnchecked((Math.imul(ballId$6,56)+3846612),x$2,y$3,subpriority$5)&255));
+for(;(i$1<8);(i$1=((i$1+1|0)&255))){{(spriteId$7=(f_CreateSpriteUnchecked((Math.imul(ballId$6,56)+3941428),x$2,y$3,subpriority$5)&255));
 if((spriteId$7!==64)){{f_IncrBallParticleCount_26();
-f_StartSpriteAnim((Math.imul(spriteId$7,72)+263468),U8[(Math.imul(ballId$6,56)+3846646)]);
+f_StartSpriteAnim((Math.imul(spriteId$7,72)+263468),U8[(Math.imul(ballId$6,56)+3941462)]);
 (S32[(Math.imul(spriteId$7,72)+263496)>>2]=498);
 (U8[(Math.imul(spriteId$7,72)+263473)]=U8[(Math.imul(spriteId$7,72)+263473)]&-13|(priority$4&3)<<2);
 (S16[(Math.imul(spriteId$7,72)+263514)>>1]=(Math.imul(i$1,32)<<16>>16));
@@ -5428,9 +5449,9 @@ function f_PremierBallOpenParticleAnimation_26(taskId$0){let i$1,x$2,y$3,priorit
 (priority$4=(S16[((Math.imul(taskId$0,40)+262836)+6)>>1]&255));
 (subpriority$5=(S16[((Math.imul(taskId$0,40)+262836)+8)>>1]&255));
 (i$1=0);
-for(;(i$1<8);(i$1=((i$1+1|0)&255))){{(spriteId$7=(f_CreateSpriteUnchecked((Math.imul(ballId$6,56)+3846612),x$2,y$3,subpriority$5)&255));
+for(;(i$1<8);(i$1=((i$1+1|0)&255))){{(spriteId$7=(f_CreateSpriteUnchecked((Math.imul(ballId$6,56)+3941428),x$2,y$3,subpriority$5)&255));
 if((spriteId$7!==64)){{f_IncrBallParticleCount_26();
-f_StartSpriteAnim((Math.imul(spriteId$7,72)+263468),U8[(Math.imul(ballId$6,56)+3846646)]);
+f_StartSpriteAnim((Math.imul(spriteId$7,72)+263468),U8[(Math.imul(ballId$6,56)+3941462)]);
 (S32[(Math.imul(spriteId$7,72)+263496)>>2]=499);
 (U8[(Math.imul(spriteId$7,72)+263473)]=U8[(Math.imul(spriteId$7,72)+263473)]&-13|(priority$4&3)<<2);
 (S16[(Math.imul(spriteId$7,72)+263514)>>1]=(Math.imul(i$1,32)<<16>>16));}}}}
@@ -5453,9 +5474,9 @@ function f_MasterBallOpenParticleAnimation_26(taskId$0){let i$1,j$2,x$3,y$4,prio
 (subpriority$6=(S16[((Math.imul(taskId$0,40)+262836)+8)>>1]&255));
 (j$2=0);
 for(;(j$2<2);(j$2=((j$2+1|0)&255))){{(i$1=0);
-for(;(i$1<8);(i$1=((i$1+1|0)&255))){{(spriteId$8=(f_CreateSpriteUnchecked((Math.imul(ballId$7,56)+3846612),x$3,y$4,subpriority$6)&255));
+for(;(i$1<8);(i$1=((i$1+1|0)&255))){{(spriteId$8=(f_CreateSpriteUnchecked((Math.imul(ballId$7,56)+3941428),x$3,y$4,subpriority$6)&255));
 if((spriteId$8!==64)){{f_IncrBallParticleCount_26();
-f_StartSpriteAnim((Math.imul(spriteId$8,72)+263468),U8[(Math.imul(ballId$7,56)+3846646)]);
+f_StartSpriteAnim((Math.imul(spriteId$8,72)+263468),U8[(Math.imul(ballId$7,56)+3941462)]);
 (S32[(Math.imul(spriteId$8,72)+263496)>>2]=498);
 (U8[(Math.imul(spriteId$8,72)+263473)]=U8[(Math.imul(spriteId$8,72)+263473)]&-13|(priority$5&3)<<2);
 (S16[(Math.imul(spriteId$8,72)+263514)>>1]=(Math.imul(i$1,32)<<16>>16));
@@ -5473,9 +5494,9 @@ function f_UltraBallOpenParticleAnimation_26(taskId$0){let i$1,x$2,y$3,priority$
 (priority$4=(S16[((Math.imul(taskId$0,40)+262836)+6)>>1]&255));
 (subpriority$5=(S16[((Math.imul(taskId$0,40)+262836)+8)>>1]&255));
 (i$1=0);
-for(;(i$1<10);(i$1=((i$1+1|0)&255))){{(spriteId$7=(f_CreateSpriteUnchecked((Math.imul(ballId$6,56)+3846612),x$2,y$3,subpriority$5)&255));
+for(;(i$1<10);(i$1=((i$1+1|0)&255))){{(spriteId$7=(f_CreateSpriteUnchecked((Math.imul(ballId$6,56)+3941428),x$2,y$3,subpriority$5)&255));
 if((spriteId$7!==64)){{f_IncrBallParticleCount_26();
-f_StartSpriteAnim((Math.imul(spriteId$7,72)+263468),U8[(Math.imul(ballId$6,56)+3846646)]);
+f_StartSpriteAnim((Math.imul(spriteId$7,72)+263468),U8[(Math.imul(ballId$6,56)+3941462)]);
 (S32[(Math.imul(spriteId$7,72)+263496)>>2]=498);
 (U8[(Math.imul(spriteId$7,72)+263473)]=U8[(Math.imul(spriteId$7,72)+263473)]&-13|(priority$4&3)<<2);
 (S16[(Math.imul(spriteId$7,72)+263514)>>1]=(Math.imul(i$1,25)<<16>>16));
@@ -5491,9 +5512,9 @@ if((S16[(Math.imul(taskId$0,40)+262836)>>1]<16)){{(x$2=(S16[((Math.imul(taskId$0
 (y$3=(S16[((Math.imul(taskId$0,40)+262836)+4)>>1]&255));
 (priority$4=(S16[((Math.imul(taskId$0,40)+262836)+6)>>1]&255));
 (subpriority$5=(S16[((Math.imul(taskId$0,40)+262836)+8)>>1]&255));
-(spriteId$1=(f_CreateSpriteUnchecked((Math.imul(ballId$6,56)+3846612),x$2,y$3,subpriority$5)&255));
+(spriteId$1=(f_CreateSpriteUnchecked((Math.imul(ballId$6,56)+3941428),x$2,y$3,subpriority$5)&255));
 if((spriteId$1!==64)){{f_IncrBallParticleCount_26();
-f_StartSpriteAnim((Math.imul(spriteId$1,72)+263468),U8[(Math.imul(ballId$6,56)+3846646)]);
+f_StartSpriteAnim((Math.imul(spriteId$1,72)+263468),U8[(Math.imul(ballId$6,56)+3941462)]);
 (S32[(Math.imul(spriteId$1,72)+263496)>>2]=500);
 (U8[(Math.imul(spriteId$1,72)+263473)]=U8[(Math.imul(spriteId$1,72)+263473)]&-13|(priority$4&3)<<2);
 (var0$7=(S16[(Math.imul(taskId$0,40)+262836)>>1]&255));
@@ -5520,9 +5541,9 @@ if(S16[((Math.imul(taskId$0,40)+262836)+14)>>1]){{($0=(Math.imul(taskId$0,40)+26
 (priority$4=(S16[((Math.imul(taskId$0,40)+262836)+6)>>1]&255));
 (subpriority$5=(S16[((Math.imul(taskId$0,40)+262836)+8)>>1]&255));
 (i$1=0);
-for(;(i$1<8);(i$1=((i$1+1|0)&255))){{(spriteId$7=(f_CreateSpriteUnchecked((Math.imul(ballId$6,56)+3846612),x$2,y$3,subpriority$5)&255));
+for(;(i$1<8);(i$1=((i$1+1|0)&255))){{(spriteId$7=(f_CreateSpriteUnchecked((Math.imul(ballId$6,56)+3941428),x$2,y$3,subpriority$5)&255));
 if((spriteId$7!==64)){{f_IncrBallParticleCount_26();
-f_StartSpriteAnim((Math.imul(spriteId$7,72)+263468),U8[(Math.imul(ballId$6,56)+3846646)]);
+f_StartSpriteAnim((Math.imul(spriteId$7,72)+263468),U8[(Math.imul(ballId$6,56)+3941462)]);
 (S32[(Math.imul(spriteId$7,72)+263496)>>2]=498);
 (U8[(Math.imul(spriteId$7,72)+263473)]=U8[(Math.imul(spriteId$7,72)+263473)]&-13|(priority$4&3)<<2);
 (S16[(Math.imul(spriteId$7,72)+263514)>>1]=(Math.imul(i$1,32)<<16>>16));
@@ -5536,10 +5557,10 @@ f_DestroyTask(taskId$0);}}}}
 function f_DestroyBallOpenAnimationParticle_26(sprite$0){let i$1,j$2,$0;
 if(!((U8[272137]>>>1&1))){{if((S16[((sprite$0+46)+14)>>1]===1)){f_DestroySpriteAndFreeResources(sprite$0);}else {f_DestroySprite(sprite$0);}}}else {{($0=S32[(S32[68883]+8)>>2],U8[($0+10)]=((U8[($0+10)]-1|0)&255));
 if((U8[(S32[(S32[68883]+8)>>2]+10)]===0)){{(i$1=0);
-for(;(i$1<28);(i$1=(i$1+1|0))){{if((f_FuncIsActiveTask(S32[(Math.imul(i$1,56)+3846648)>>2])===1)){break;}}}
+for(;(i$1<28);(i$1=(i$1+1|0))){{if((f_FuncIsActiveTask(S32[(Math.imul(i$1,56)+3941464)>>2])===1)){break;}}}
 if((i$1===28)){{(j$2=0);
-for(;(j$2<28);(j$2=(j$2+1|0))){{f_FreeSpriteTilesByTag(U16[(Math.imul(j$2,56)+3846602)>>1]);
-f_FreeSpritePaletteByTag(U16[(Math.imul(j$2,56)+3846608)>>1]);}}}}
+for(;(j$2<28);(j$2=(j$2+1|0))){{f_FreeSpriteTilesByTag(U16[(Math.imul(j$2,56)+3941418)>>1]);
+f_FreeSpritePaletteByTag(U16[(Math.imul(j$2,56)+3941424)>>1]);}}}}
 f_DestroySprite(sprite$0);}}else {{f_DestroySprite(sprite$0);}}}}
 }
 function f_DestroySpriteAndFreeResources(sprite$0){
@@ -5558,7 +5579,7 @@ if((U16[S32[(sprite$0+20)>>2]>>1]!==65535)){f_FreeSpriteTilesByTag(U16[S32[(spri
 }
 function f_Task_FadeMon_ToBallColor_26(taskId$0){let ballId$1,selectedPalettes$2,$0,$1;
 ballId$1=(S16[((Math.imul(taskId$0,40)+262836)+30)>>1]>>>0);
-if((S16[((Math.imul(taskId$0,40)+262836)+4)>>1]<=16)){{f_BlendPalette(((256+Math.imul(S16[((Math.imul(taskId$0,40)+262836)+6)>>1],16)|0)&65535),16,(S16[(Math.imul(taskId$0,40)+262836)>>1]&255),U16[(Math.imul(ballId$1,56)+3846644)>>1]);
+if((S16[((Math.imul(taskId$0,40)+262836)+4)>>1]<=16)){{f_BlendPalette(((256+Math.imul(S16[((Math.imul(taskId$0,40)+262836)+6)>>1],16)|0)&65535),16,(S16[(Math.imul(taskId$0,40)+262836)>>1]&255),U16[(Math.imul(ballId$1,56)+3941460)>>1]);
 ($0=(Math.imul(taskId$0,40)+262836),S16[$0>>1]=((S16[$0>>1]+S16[((Math.imul(taskId$0,40)+262836)+2)>>1]|0)<<16>>16));
 ($1=(Math.imul(taskId$0,40)+262836),S16[($1+4)>>1]=((S16[($1+4)>>1]+1|0)<<16>>16));}}else {if(!((U8[268243]>>>7&1))){{selectedPalettes$2=(((S16[((Math.imul(taskId$0,40)+262836)+20)>>1]&65535)|((S16[((Math.imul(taskId$0,40)+262836)+22)>>1]&65535)<<16))>>>0);
 f_BeginNormalPaletteFade(selectedPalettes$2,0,16,0,32767);
@@ -5566,7 +5587,7 @@ f_DestroyTask(taskId$0);}}}
 }
 function f_AnimateBallOpenParticles(x$0,y$1,priority$2,subpriority$3,ballId$4){let taskId$5;
 f_LoadBallParticleGfx_26(ballId$4);
-(taskId$5=f_CreateTask(S32[(Math.imul(ballId$4,56)+3846648)>>2],5));
+(taskId$5=f_CreateTask(S32[(Math.imul(ballId$4,56)+3941464)>>2],5));
 (S16[((Math.imul(taskId$5,40)+262836)+2)>>1]=x$0);
 (S16[((Math.imul(taskId$5,40)+262836)+4)>>1]=y$1);
 (S16[((Math.imul(taskId$5,40)+262836)+6)>>1]=priority$2);
@@ -5576,8 +5597,8 @@ H.PlaySE(15);
 {const r=taskId$5;return r;}
 }
 function f_LoadBallParticleGfx_26(ballId$0){
-if((f_GetSpriteTileStartByTag(U16[(Math.imul(ballId$0,56)+3846602)>>1])===65535)){{f_LoadCompressedSpriteSheetUsingHeap((Math.imul(ballId$0,56)+3846596));
-f_LoadSpritePalette((Math.imul(ballId$0,56)+3846604));}}
+if((f_GetSpriteTileStartByTag(U16[(Math.imul(ballId$0,56)+3941418)>>1])===65535)){{f_LoadCompressedSpriteSheetUsingHeap((Math.imul(ballId$0,56)+3941412));
+f_LoadSpritePalette((Math.imul(ballId$0,56)+3941420));}}
 }
 function f_SpriteCB_Ball_MonShrink_26(sprite$0){let $0,$1;
 if((($0=(sprite$0+46),$1=((S16[($0+10)>>1]+1|0)<<16>>16),S16[($0+10)>>1]=$1,$1)===10)){{(S16[((sprite$0+46)+10)>>1]=f_CreateTask(358,50));
@@ -5792,14 +5813,14 @@ if(U8[(sprite$0+67)]){{(subpriority$2=((U8[(sprite$0+67)]-1|0)&255));}}else {{(s
 (U8[(sprite$0+67)]=1);}}
 f_LoadBallParticleGfx_26(4);
 (i$1=0);
-for(;(i$1<3);(i$1=(i$1+1>>>0))){{spriteId$3=(f_CreateSpriteUnchecked(3846836,S16[(sprite$0+32)>>1],S16[(sprite$0+34)>>1],subpriority$2)&255);
+for(;(i$1<3);(i$1=(i$1+1>>>0))){{spriteId$3=(f_CreateSpriteUnchecked(3941652,S16[(sprite$0+32)>>1],S16[(sprite$0+34)>>1],subpriority$2)&255);
 if((spriteId$3!==64)){{(S16[(Math.imul(spriteId$3,72)+263514)>>1]=24);
-(S16[((Math.imul(spriteId$3,72)+263514)+4)>>1]=((S16[(sprite$0+32)>>1]+S8[(Math.imul(i$1,3)+3848804)]|0)<<16>>16));
-(S16[((Math.imul(spriteId$3,72)+263514)+8)>>1]=((S16[(sprite$0+34)>>1]+S8[(Math.imul(i$1,3)+3848805)]|0)<<16>>16));
-(S16[((Math.imul(spriteId$3,72)+263514)+10)>>1]=S8[(Math.imul(i$1,3)+3848806)]);
+(S16[((Math.imul(spriteId$3,72)+263514)+4)>>1]=((S16[(sprite$0+32)>>1]+S8[(Math.imul(i$1,3)+3943620)]|0)<<16>>16));
+(S16[((Math.imul(spriteId$3,72)+263514)+8)>>1]=((S16[(sprite$0+34)>>1]+S8[(Math.imul(i$1,3)+3943621)]|0)<<16>>16));
+(S16[((Math.imul(spriteId$3,72)+263514)+10)>>1]=S8[(Math.imul(i$1,3)+3943622)]);
 f_InitAnimArcTranslation((Math.imul(spriteId$3,72)+263468));
 (S32[(Math.imul(spriteId$3,72)+263496)>>2]=513);
-f_StartSpriteAnim((Math.imul(spriteId$3,72)+263468),U8[3846870]);}}}}
+f_StartSpriteAnim((Math.imul(spriteId$3,72)+263468),U8[3941686]);}}}}
 }
 function f_SpriteCB_CaptureStar_Flicker_26(sprite$0){
 (U8[(sprite$0+62)]=U8[(sprite$0+62)]&-5|((!((U8[(sprite$0+62)]>>>2&1))?1:0)&1)<<2);
@@ -5917,7 +5938,7 @@ f_AnimSetCenterToCornerVecX(sprite$0);
 if((U8[(sprite$0+63)]>>>4&1)){(S32[(sprite$0+28)>>2]=367);}
 }
 function f_AnimSetCenterToCornerVecX(sprite$0){
-if(((U8[(sprite$0+44)]&63)===0)){(S8[(sprite$0+40)]=S8[(U8[(sprite$0+43)]+3848816)]);}
+if(((U8[(sprite$0+44)]&63)===0)){(S8[(sprite$0+40)]=S8[(U8[(sprite$0+43)]+3943632)]);}
 }
 function f_SpriteCB_BallThrow_47(sprite$0){let ballId$1,taskId$2,opponentBattler$3,noOfShakes$4;
 if(f_TranslateAnimHorizontalArc(sprite$0)){{taskId$2=(U16[(sprite$0+6)>>1]&255);
@@ -6096,7 +6117,7 @@ if((U8[(sprite$0+63)]>>>5&1)){{if(!!(!(((U32[203871]&128)>>>0))||f_HasAnyBattleF
 f_BattleAnimateFrontSprite(sprite$0,(S16[((sprite$0+46)+4)>>1]&65535),1,1);}}
 }
 function f_HasTwoFramesAnimation(species$0){
-{const r=(!!(!!(!!((S32[(Math.imul(species$0,264)+275744)>>2]!==3860528))&&(species$0!==201)))?1:0);return r;}
+{const r=(!!(!!(!!((S32[(Math.imul(species$0,264)+275744)>>2]!==3955344))&&(species$0!==201)))?1:0);return r;}
 }
 function f_Task_PlayCryWhenReleasedFromBall_47(taskId$0){let wantedCry$1,pan$2,species$3,battler$4,monSpriteId$5,mon$6,$0,$1,$2,$3,$4;
 wantedCry$1=(S16[((Math.imul(taskId$0,40)+262836)+4)>>1]&255);
@@ -6180,8 +6201,8 @@ if((doneBattlers$4===4)){{(i$3=0);
 for(;(i$3<28);(i$3=(i$3+1|0))){f_FreeBallGfx((i$3>>>0));}}}}}
 }
 function f_FreeBallGfx(ballId$0){
-f_FreeSpriteTilesByTag(U16[(Math.imul(ballId$0,52)+3845146)>>1]);
-f_FreeSpritePaletteByTag(U16[(Math.imul(ballId$0,52)+3845152)>>1]);
+f_FreeSpriteTilesByTag(U16[(Math.imul(ballId$0,52)+3939962)>>1]);
+f_FreeSpritePaletteByTag(U16[(Math.imul(ballId$0,52)+3939968)>>1]);
 }
 function f_SpriteCB_PlayerMonSlideIn(sprite$0){let $0,$1,$2;
 if((S16[((sprite$0+46)+6)>>1]===0)){{H.PlaySE(114);
@@ -6208,7 +6229,7 @@ if(!!((secondaryId$1<=0)||(secondaryId$1>=28))){return 0;}
 {const r=secondaryId$1;return r;}
 }
 function f_GetItemSecondaryId(itemId$0){
-{const r=U16[(Math.imul(f_SanitizeItemId_54(itemId$0),48)+3860680)>>1];return r;}
+{const r=U16[(Math.imul(f_SanitizeItemId_54(itemId$0),48)+3955496)>>1];return r;}
 }
 function f_SanitizeItemId_54(itemId$0){
 if(!(itemId$0<874)){{return 0;}}
@@ -6233,7 +6254,7 @@ f_DestroyAnimVisualTask(taskId$0);
 }
 function f_AnimTask_ThrowBall(taskId$0){let spriteId$1,ballId$2;
 ballId$2=f_ItemIdToBallId(U16[137760]);
-(spriteId$1=(f_CreateSprite((Math.imul(ballId$2,52)+3845156),32,80,29)&255));
+(spriteId$1=(f_CreateSprite((Math.imul(ballId$2,52)+3939972),32,80,29)&255));
 (S16[(Math.imul(spriteId$1,72)+263514)>>1]=34);
 (S16[((Math.imul(spriteId$1,72)+263514)+2)>>1]=f_GetBattlerSpriteCoord(U8[275528],0));
 (S16[((Math.imul(spriteId$1,72)+263514)+4)>>1]=((f_GetBattlerSpriteCoord(U8[275528],1)-16|0)<<16>>16));
@@ -6248,8 +6269,8 @@ f_LoadBallGfx(ballId$1);
 f_DestroyAnimVisualTask(taskId$0);
 }
 function f_LoadBallGfx(ballId$0){let var$1;
-if((f_GetSpriteTileStartByTag(U16[(Math.imul(ballId$0,52)+3845146)>>1])===65535)){{f_LoadCompressedSpriteSheetUsingHeap((Math.imul(ballId$0,52)+3845140));
-f_LoadSpritePalette((Math.imul(ballId$0,52)+3845148));}}
+if((f_GetSpriteTileStartByTag(U16[(Math.imul(ballId$0,52)+3939962)>>1])===65535)){{f_LoadCompressedSpriteSheetUsingHeap((Math.imul(ballId$0,52)+3939956));
+f_LoadSpritePalette((Math.imul(ballId$0,52)+3939964));}}
 switch(ballId$0){case 1:
 case 2:
 case 3:
@@ -6258,8 +6279,8 @@ case 7:
 case 8:
 case 13:
 case 23:
-(var$1=f_GetSpriteTileStartByTag(U16[(Math.imul(ballId$0,52)+3845146)>>1]));
-H.DecompressDataWithHeaderVram(4102644,((131328+Math.imul(var$1,32)|0)|0));
+(var$1=f_GetSpriteTileStartByTag(U16[(Math.imul(ballId$0,52)+3939962)>>1]));
+H.DecompressDataWithHeaderVram(4197460,((131328+Math.imul(var$1,32)|0)|0));
 break;
 default:
 break;}
@@ -6442,9 +6463,9 @@ if(!(f_IsContest())){f_SetAnimBgAttribute(1,3,1);}
 f_SetGpuReg(20,U16[134080]);
 f_SetGpuReg(22,U16[134082]);
 f_GetBattleAnimBg1Data(fp);
-f_AnimLoadCompressedBgGfx(U8[(fp+9)],4103032,U16[(fp+10)>>1]);
-f_AnimLoadCompressedBgTilemapHandleContest(fp,4105080,0);
-f_LoadPalette(4107128,((0+Math.imul(U8[(fp+8)],16)|0)>>>0),32);
+f_AnimLoadCompressedBgGfx(U8[(fp+9)],4197848,U16[(fp+10)>>1]);
+f_AnimLoadCompressedBgTilemapHandleContest(fp,4199896,0);
+f_LoadPalette(4201944,((0+Math.imul(U8[(fp+8)],16)|0)>>>0),32);
 if(!!(S16[137788]&&!(f_IsOnPlayerSide(U8[275524])))){(var0$1=1);}
 (S16[(Math.imul(taskId$0,40)+262836)>>1]=(var0$1<<16>>16));
 (S32[(Math.imul(taskId$0,40)+262828)>>2]=577);
@@ -6557,7 +6578,7 @@ for(;(j$2<4);(j$2=(j$2+1|0))){{temp$9=U16[(bgTilemap$7+((j$2+Math.imul(i$1,32)|0
 (i$1=0);
 for(;(i$1<8);(i$1=(i$1+1|0))){{(j$2=0);
 for(;(j$2<8);(j$2=(j$2+1|0))){{($1=(bgTilemap$7+((j$2+Math.imul(i$1,32)|0)<<1)),U16[$1>>1]=((U16[$1>>1]^1024)&65535));}}}}}}
-if(f_IsSpeciesNotUnown(U16[(S32[(S32[68892]+24)>>2]+2)>>1])){(S32[(Math.imul(U8[(U8[275524]+268148)],72)+263484)>>2]=3840376);}else {(S32[(Math.imul(U8[(U8[275524]+268148)],72)+263484)>>2]=3842036);}
+if(f_IsSpeciesNotUnown(U16[(S32[(S32[68892]+24)>>2]+2)>>1])){(S32[(Math.imul(U8[(U8[275524]+268148)],72)+263484)>>2]=3840376);}else {(S32[(Math.imul(U8[(U8[275524]+268148)],72)+263484)>>2]=3936852);}
 f_StartSpriteAffineAnim((Math.imul(U8[(U8[275524]+268148)],72)+263468),0);}}
 ($2=(Math.imul(taskId$0,40)+262836),S16[$2>>1]=((S16[$2>>1]+1|0)<<16>>16));
 break;
@@ -6637,7 +6658,7 @@ function f_GetBattlerPartyState(battler$0){
 {const r=(((S32[172937]+32)+Math.imul(f_GetBattlerTrainer(battler$0),48))+(U8[(battler$0+814156)]<<3));return r;}
 }
 function f_GetBattlerTrainer(battler$0){
-if(f_HasAnyBattleFlags(2)){{switch(U8[(battler$0+4107184)]){case 1:
+if(f_HasAnyBattleFlags(2)){{switch(U8[(battler$0+4202000)]){case 1:
 case 8:
 return 0;
 case 4:
@@ -6715,7 +6736,7 @@ if((iconSpriteId$1!==64)){{sprite$2=(Math.imul(iconSpriteId$1,72)+263468);
 (S16[(sprite$2+34)>>1]=((f_GetBattlerSpriteCoord(U8[275528],1)+(f_GetBattlerSpriteCoordAttr(U8[275528],0)/2|0)|0)<<16>>16));
 (U8[(sprite$2+5)]=U8[(sprite$2+5)]&-13|(2&3)<<2);
 (U8[(sprite$2+1)]=U8[(sprite$2+1)]&-4|(1&3)<<0);
-(S32[(sprite$2+16)>>2]=4107188);
+(S32[(sprite$2+16)>>2]=4202004);
 (S32[(sprite$2+28)>>2]=580);
 f_CalcCenterToCornerVec(sprite$2,(U8[(sprite$2+1)]>>>6&3),(U8[(sprite$2+3)]>>>6&3),(U8[(sprite$2+1)]&3));
 f_InitSpriteAffineAnim(sprite$2);
@@ -6791,7 +6812,7 @@ f_LoadSpriteSheet(fp);
 (U16[(fp+12)>>1]=paletteTag$1);
 f_LoadSpritePalette((fp+8));
 (spriteTemplate$6=f_Alloc_(32,0));
-do{{do{{H.CpuSet(4107264,spriteTemplate$6,16);}}while(false);}}while(false);
+do{{do{{H.CpuSet(4202080,spriteTemplate$6,16);}}while(false);}}while(false);
 (U16[spriteTemplate$6>>1]=tilesTag$0);
 (U16[(spriteTemplate$6+2)>>1]=paletteTag$1);
 (spriteId$3=(f_CreateSpriteUnchecked(spriteTemplate$6,0,0,0)&255));
@@ -6805,10 +6826,10 @@ f_Free(S32[203873]);
 f_Free(S32[203874]);
 }
 function f_GetItemIconPalette(itemId$0){
-if((itemId$0===65535)){return 4107316;}
-if((itemId$0>=874)){{const r=S32[965179];return r;}}
-if(((U8[(Math.imul(itemId$0,48)+3860706)]>>>3&31)===2)){{const r=S32[(Math.imul(f_GetMoveType(f_GetItemTMHMMoveId(itemId$0)),40)+4107384)>>2];return r;}}
-{const r=S32[(Math.imul(itemId$0,48)+3860716)>>2];return r;}
+if((itemId$0===65535)){return 4202132;}
+if((itemId$0>=874)){{const r=S32[988883];return r;}}
+if(((U8[(Math.imul(itemId$0,48)+3955522)]>>>3&31)===2)){{const r=S32[(Math.imul(f_GetMoveType(f_GetItemTMHMMoveId(itemId$0)),40)+4202200)>>2];return r;}}
+{const r=S32[(Math.imul(itemId$0,48)+3955532)>>2];return r;}
 }
 function f_GetItemTMHMMoveId(item$0){
 switch(item$0){case 582:
@@ -6938,11 +6959,11 @@ function f_CopyItemIconPicTo4x4Buffer(src$0,dest$1){let i$2;
 for(;(i$2<3);(i$2=((i$2+1|0)&255))){do{{do{{H.CpuSet((src$0+Math.imul(i$2,96)),(dest$1+Math.imul(i$2,128)),48);}}while(false);}}while(false);}
 }
 function f_GetItemIconPic(itemId$0){
-if((itemId$0===65535)){return 4108796;}
-if((itemId$0>=874)){{const r=S32[965178];return r;}}
-if(((U8[(Math.imul(itemId$0,48)+3860706)]>>>3&31)===2)){{if((f_GetItemTMHMIndex(itemId$0)>50)){return 4109084;}
-return 4109372;}}
-{const r=S32[(Math.imul(itemId$0,48)+3860712)>>2];return r;}
+if((itemId$0===65535)){return 4203612;}
+if((itemId$0>=874)){{const r=S32[988882];return r;}}
+if(((U8[(Math.imul(itemId$0,48)+3955522)]>>>3&31)===2)){{if((f_GetItemTMHMIndex(itemId$0)>50)){return 4203900;}
+return 4204188;}}
+{const r=S32[(Math.imul(itemId$0,48)+3955528)>>2];return r;}
 }
 function f_GetItemTMHMIndex(item$0){
 switch(item$0){case 582:
@@ -7173,7 +7194,7 @@ if((iconSpriteId$1!==64)){{sprite$2=(Math.imul(iconSpriteId$1,72)+263468);
 (S16[(sprite$2+34)>>1]=((f_GetBattlerSpriteCoord(U8[275528],1)+(f_GetBattlerSpriteCoordAttr(U8[275528],0)/2|0)|0)<<16>>16));
 (U8[(sprite$2+5)]=U8[(sprite$2+5)]&-13|(2&3)<<2);
 (U8[(sprite$2+1)]=U8[(sprite$2+1)]&-4|(1&3)<<0);
-(S32[(sprite$2+16)>>2]=4107188);
+(S32[(sprite$2+16)>>2]=4202004);
 (S32[(sprite$2+28)>>2]=585);
 f_CalcCenterToCornerVec(sprite$2,(U8[(sprite$2+1)]>>>6&3),(U8[(sprite$2+3)]>>>6&3),(U8[(sprite$2+1)]&3));
 f_InitSpriteAffineAnim(sprite$2);
@@ -7283,7 +7304,7 @@ if(!(f_IsOnPlayerSide(battler$0))){(y$1=((f_GetBattlerSpriteCoord(battler$0,1)+1
 }
 function f_BattleLoadSubstituteOrMonSpriteGfx(battler$0,loadMonSprite$1){let palOffset$2,position$3,i$4,_src$5,_dest$6,_size$7;
 if(!loadMonSprite$1){{if(f_IsContest()){(position$3=0);}else {(position$3=f_GetBattlerPosition(battler$0));}
-if(f_IsContest()){H.DecompressDataWithHeaderVram(4109660,S32[((S32[202561]+4)+(position$3<<2))>>2]);}else {if(!(f_IsOnPlayerSide(battler$0))){H.DecompressDataWithHeaderVram(4111708,S32[((S32[202561]+4)+(position$3<<2))>>2]);}else {H.DecompressDataWithHeaderVram(4109660,S32[((S32[202561]+4)+(position$3<<2))>>2]);}}
+if(f_IsContest()){H.DecompressDataWithHeaderVram(4204476,S32[((S32[202561]+4)+(position$3<<2))>>2]);}else {if(!(f_IsOnPlayerSide(battler$0))){H.DecompressDataWithHeaderVram(4206524,S32[((S32[202561]+4)+(position$3<<2))>>2]);}else {H.DecompressDataWithHeaderVram(4204476,S32[((S32[202561]+4)+(position$3<<2))>>2]);}}
 i$4=1;
 for(;(i$4<2);(i$4=(i$4+1>>>0))){{{_src$5=S32[((S32[202561]+4)+(position$3<<2))>>2];
 _dest$6=(S32[((S32[202561]+4)+(position$3<<2))>>2]+(Math.imul(2048,i$4)>>>0));
@@ -7295,7 +7316,7 @@ do{{do{{H.HostDma(3,_src$5,_dest$6,(-2080373760));}}while(false);}}while(false);
 (_dest$6=(_dest$6+4096|0));
 (_size$7=(_size$7-4096>>>0));}}}}}
 (palOffset$2=(256+Math.imul(battler$0,16)|0));
-f_LoadPalette(4113756,(palOffset$2>>>0),32);}}else {{if(!(f_IsContest())){f_BattleLoadMonSpriteGfx(f_GetBattlerMon(battler$0),battler$0);}}}
+f_LoadPalette(4208572,(palOffset$2>>>0),32);}}else {{if(!(f_IsContest())){f_BattleLoadMonSpriteGfx(f_GetBattlerMon(battler$0),battler$0);}}}
 }
 function f_BattleLoadMonSpriteGfx(mon$0,battler$1){let personalityValue$2,paletteOffset$3,isShiny$4,species$5,position$6,paletteData$7,illusionMon$8;
 illusionMon$8=f_GetIllusionMonPtr(battler$1);
@@ -7543,31 +7564,31 @@ function f_StatsChangeAnimation_Step2_27(taskId$0){const fp=SP-=16;let spriteId$
 if(S16[((S32[203875]+4)+6)>>1]){{(battlerSpriteId$4=U8[(U8[(S32[203875]+1)]+268148)]);
 (spriteId2$3=f_CreateInvisibleSpriteCopy(U8[(S32[203875]+1)],battlerSpriteId$4,U16[(S32[203875]+20)>>1]));}}
 f_GetBattleAnimBg1Data(fp);
-if(!(S16[(S32[203875]+4)>>1])){f_AnimLoadCompressedBgTilemapHandleContest(fp,4113788,0);}else {f_AnimLoadCompressedBgTilemapHandleContest(fp,4115836,0);}
-f_AnimLoadCompressedBgGfx(U8[(fp+9)],4117884,U16[(fp+10)>>1]);
+if(!(S16[(S32[203875]+4)>>1])){f_AnimLoadCompressedBgTilemapHandleContest(fp,4208604,0);}else {f_AnimLoadCompressedBgTilemapHandleContest(fp,4210652,0);}
+f_AnimLoadCompressedBgGfx(U8[(fp+9)],4212700,U16[(fp+10)>>1]);
 switch((S16[((S32[203875]+4)+2)>>1]>>>0)){case 0:
-f_LoadPalette(4119932,((0+Math.imul(U8[(fp+8)],16)|0)>>>0),32);
+f_LoadPalette(4214748,((0+Math.imul(U8[(fp+8)],16)|0)>>>0),32);
 break;
 case 1:
-f_LoadPalette(4119964,((0+Math.imul(U8[(fp+8)],16)|0)>>>0),32);
+f_LoadPalette(4214780,((0+Math.imul(U8[(fp+8)],16)|0)>>>0),32);
 break;
 case 2:
-f_LoadPalette(4119996,((0+Math.imul(U8[(fp+8)],16)|0)>>>0),32);
+f_LoadPalette(4214812,((0+Math.imul(U8[(fp+8)],16)|0)>>>0),32);
 break;
 case 3:
-f_LoadPalette(4120028,((0+Math.imul(U8[(fp+8)],16)|0)>>>0),32);
+f_LoadPalette(4214844,((0+Math.imul(U8[(fp+8)],16)|0)>>>0),32);
 break;
 case 4:
-f_LoadPalette(4120060,((0+Math.imul(U8[(fp+8)],16)|0)>>>0),32);
+f_LoadPalette(4214876,((0+Math.imul(U8[(fp+8)],16)|0)>>>0),32);
 break;
 case 5:
-f_LoadPalette(4120092,((0+Math.imul(U8[(fp+8)],16)|0)>>>0),32);
+f_LoadPalette(4214908,((0+Math.imul(U8[(fp+8)],16)|0)>>>0),32);
 break;
 case 6:
-f_LoadPalette(4120124,((0+Math.imul(U8[(fp+8)],16)|0)>>>0),32);
+f_LoadPalette(4214940,((0+Math.imul(U8[(fp+8)],16)|0)>>>0),32);
 break;
 default:
-f_LoadPalette(4120156,((0+Math.imul(U8[(fp+8)],16)|0)>>>0),32);
+f_LoadPalette(4214972,((0+Math.imul(U8[(fp+8)],16)|0)>>>0),32);
 break;}
 (U16[134080]=0);
 (U16[134082]=0);
@@ -7798,8 +7819,8 @@ return;}}
 break;
 case 1:
 if((($1=(task$1+8),$2=((S16[($1+18)>>1]+1|0)<<16>>16),S16[($1+18)>>1]=$2,$2)>=0)){{(S16[((task$1+8)+18)>>1]=0);
-f_BlendPalette((S16[((task$1+8)+16)>>1]&65535),16,(S16[((task$1+8)+20)>>1]&255),U16[((S16[((task$1+8)+22)>>1]<<1)+4120648)>>1]);
-f_BlendPalette((S16[((task$1+8)+24)>>1]&65535),16,(S16[((task$1+8)+20)>>1]&255),U16[((S16[((task$1+8)+22)>>1]<<1)+4120648)>>1]);
+f_BlendPalette((S16[((task$1+8)+16)>>1]&65535),16,(S16[((task$1+8)+20)>>1]&255),U16[((S16[((task$1+8)+22)>>1]<<1)+4215464)>>1]);
+f_BlendPalette((S16[((task$1+8)+24)>>1]&65535),16,(S16[((task$1+8)+20)>>1]&255),U16[((S16[((task$1+8)+22)>>1]<<1)+4215464)>>1]);
 if((($3=(task$1+8),$4=((S16[($3+20)>>1]+1|0)<<16>>16),S16[($3+20)>>1]=$4,$4)===17)){{(S16[((task$1+8)+20)>>1]=0);
 if((($5=(task$1+8),$6=((S16[($5+22)>>1]+1|0)<<16>>16),S16[($5+22)>>1]=$6,$6)===7)){(S16[((task$1+8)+22)>>1]=0);}}}}}
 break;}
@@ -7842,7 +7863,7 @@ f_SetAnimBgAttribute(1,0,0);
 f_SetAnimBgAttribute(1,4,1);
 if(!(f_IsContest())){f_SetAnimBgAttribute(1,3,1);}
 f_GetBattleAnimBg1Data(fp);
-f_AnimLoadCompressedBgTilemapHandleContest(fp,4120664,0);
+f_AnimLoadCompressedBgTilemapHandleContest(fp,4215480,0);
 if(f_IsContest()){{(U16[134080]=65480);
 (U16[134082]=0);}}else {{position$2=f_GetBattlerPosition(U8[275528]);
 if((f_IsDoubleBattle()===1)){{if((position$2===1)){(U16[134080]=65381);}
@@ -7851,15 +7872,15 @@ if((position$2===0)){(U16[134080]=14);}
 if((position$2===2)){(U16[134080]=65516);}}}else {{if((position$2===1)){(U16[134080]=65401);}
 if((position$2===0)){(U16[134080]=65526);}}}
 (U16[134082]=0);}}
-f_AnimLoadCompressedBgGfx(U8[(fp+9)],4122712,U16[(fp+10)>>1]);
-f_LoadPalette(4123352,((0+Math.imul(U8[(fp+8)],16)|0)>>>0),32);
+f_AnimLoadCompressedBgGfx(U8[(fp+9)],4217528,U16[(fp+10)>>1]);
+f_LoadPalette(4218168,((0+Math.imul(U8[(fp+8)],16)|0)>>>0),32);
 (S16[((Math.imul(taskId$0,40)+262836)+20)>>1]=(U16[134080]<<16>>16));
 (S16[((Math.imul(taskId$0,40)+262836)+22)>>1]=(U16[134082]<<16>>16));
 ($0=(Math.imul(taskId$0,40)+262836),S16[$0>>1]=((S16[$0>>1]+1|0)<<16>>16));
 break;
 case 1:
 (S16[((Math.imul(taskId$0,40)+262836)+6)>>1]=0);
-if(!(f_IsOnPlayerSide(U8[275528]))){(U16[134080]=((S16[((Math.imul(taskId$0,40)+262836)+20)>>1]+S8[(S16[((Math.imul(taskId$0,40)+262836)+4)>>1]+4123384)]|0)&65535));}else {(U16[134080]=((S16[((Math.imul(taskId$0,40)+262836)+20)>>1]-S8[(S16[((Math.imul(taskId$0,40)+262836)+4)>>1]+4123384)]|0)&65535));}
+if(!(f_IsOnPlayerSide(U8[275528]))){(U16[134080]=((S16[((Math.imul(taskId$0,40)+262836)+20)>>1]+S8[(S16[((Math.imul(taskId$0,40)+262836)+4)>>1]+4218200)]|0)&65535));}else {(U16[134080]=((S16[((Math.imul(taskId$0,40)+262836)+20)>>1]-S8[(S16[((Math.imul(taskId$0,40)+262836)+4)>>1]+4218200)]|0)&65535));}
 if((($1=(Math.imul(taskId$0,40)+262836),$2=((S16[($1+4)>>1]+1|0)<<16>>16),S16[($1+4)>>1]=$2,$2)===5)){(S16[(Math.imul(taskId$0,40)+262836)>>1]=5);}else {($3=(Math.imul(taskId$0,40)+262836),S16[$3>>1]=((S16[$3>>1]+1|0)<<16>>16));}
 break;
 case 2:
@@ -7868,7 +7889,7 @@ f_SetGpuReg(82,(((S16[((Math.imul(taskId$0,40)+262836)+2)>>1]<<8)|3)&65535));
 if((S16[((Math.imul(taskId$0,40)+262836)+2)>>1]===5)){($6=(Math.imul(taskId$0,40)+262836),S16[$6>>1]=((S16[$6>>1]+1|0)<<16>>16));}
 break;
 case 3:
-if((($7=(Math.imul(taskId$0,40)+262836),$8=((S16[($7+6)>>1]+1|0)<<16>>16),S16[($7+6)>>1]=$8,$8)>U8[(S16[((Math.imul(taskId$0,40)+262836)+4)>>1]+4123388)])){($9=(Math.imul(taskId$0,40)+262836),S16[$9>>1]=((S16[$9>>1]+1|0)<<16>>16));}
+if((($7=(Math.imul(taskId$0,40)+262836),$8=((S16[($7+6)>>1]+1|0)<<16>>16),S16[($7+6)>>1]=$8,$8)>U8[(S16[((Math.imul(taskId$0,40)+262836)+4)>>1]+4218204)])){($9=(Math.imul(taskId$0,40)+262836),S16[$9>>1]=((S16[$9>>1]+1|0)<<16>>16));}
 break;
 case 4:
 if((($10=(Math.imul(taskId$0,40)+262836),$11=((S16[($10+2)>>1]+1|0)<<16>>16),S16[($10+2)>>1]=$11,$11)>13)){(S16[((Math.imul(taskId$0,40)+262836)+2)>>1]=13);}
@@ -7945,7 +7966,7 @@ f_DestroyAnimSprite(sprite$0);
 break;}
 }
 function f_AnimWaterPulseRing(sprite$0){
-if(!(f_TryLoadSpriteAssets(4123560))){{f_DestroyAnimSprite(sprite$0);
+if(!(f_TryLoadSpriteAssets(4218376))){{f_DestroyAnimSprite(sprite$0);
 return;}}
 f_InitSpritePosToAnimAttacker(sprite$0,1);
 (S16[((sprite$0+46)+2)>>1]=f_GetBattlerSpriteCoord(U8[275528],2));
@@ -7971,13 +7992,13 @@ function f_CreateWaterPulseRingBubbles_28(sprite$0,xDiff$1,yDiff$2){let combined
 (randomSomethingY$7=(((yDiff$2+(f_Random2()%10|0)|0)-5|0)<<16>>16));
 (randomSomethingX$8=((((-xDiff$1|0)+(f_Random2()%10|0)|0)-5|0)<<16>>16));
 (i$5=0);
-for(;(i$5<=0);(i$5=((i$5+1|0)<<16>>16))){{(spriteId$9=(f_CreateSprite(4123560,combinedX$3,((combinedY$4+something$6|0)<<16>>16),130)&255));
+for(;(i$5<=0);(i$5=((i$5+1|0)<<16>>16))){{(spriteId$9=(f_CreateSprite(4218376,combinedX$3,((combinedY$4+something$6|0)<<16>>16),130)&255));
 (S16[(Math.imul(spriteId$9,72)+263514)>>1]=20);
 (S16[((Math.imul(spriteId$9,72)+263514)+2)>>1]=randomSomethingY$7);
 (U8[(Math.imul(spriteId$9,72)+263535)]=((f_GetBattlerSpriteSubpriority(U8[275524])-1|0)&255));
 if((randomSomethingX$8<0)){(S16[((Math.imul(spriteId$9,72)+263514)+4)>>1]=((-randomSomethingX$8|0)<<16>>16));}else {(S16[((Math.imul(spriteId$9,72)+263514)+4)>>1]=randomSomethingX$8);}}}
 (i$5=0);
-for(;(i$5<=0);(i$5=((i$5+1|0)<<16>>16))){{(spriteId$9=(f_CreateSprite(4123560,combinedX$3,((combinedY$4-something$6|0)<<16>>16),130)&255));
+for(;(i$5<=0);(i$5=((i$5+1|0)<<16>>16))){{(spriteId$9=(f_CreateSprite(4218376,combinedX$3,((combinedY$4-something$6|0)<<16>>16),130)&255));
 (S16[(Math.imul(spriteId$9,72)+263514)>>1]=20);
 (S16[((Math.imul(spriteId$9,72)+263514)+2)>>1]=randomSomethingY$7);
 (U8[(Math.imul(spriteId$9,72)+263535)]=((f_GetBattlerSpriteSubpriority(U8[275524])-1|0)&255));
@@ -8178,7 +8199,7 @@ if(!!(f_IsOnPlayerSide(U8[275528])||f_IsContest())){{(S16[(sprite$0+46)>>1]=((S1
 function f_AnimMeteorMashStar_Step_8(sprite$0){let $0;
 (S16[(sprite$0+36)>>1]=((Math.imul((S16[((sprite$0+46)+4)>>1]-S16[(sprite$0+46)>>1]|0),S16[((sprite$0+46)+10)>>1])/S16[((sprite$0+46)+8)>>1]|0)<<16>>16));
 (S16[(sprite$0+38)>>1]=((Math.imul((S16[((sprite$0+46)+6)>>1]-S16[((sprite$0+46)+2)>>1]|0),S16[((sprite$0+46)+10)>>1])/S16[((sprite$0+46)+8)>>1]|0)<<16>>16));
-if(!((S16[((sprite$0+46)+10)>>1]&1))){{f_CreateSprite(4123932,((S16[(sprite$0+32)>>1]+S16[(sprite$0+36)>>1]|0)<<16>>16),((S16[(sprite$0+34)>>1]+S16[(sprite$0+38)>>1]|0)<<16>>16),5);}}
+if(!((S16[((sprite$0+46)+10)>>1]&1))){{f_CreateSprite(4218748,((S16[(sprite$0+32)>>1]+S16[(sprite$0+36)>>1]|0)<<16>>16),((S16[(sprite$0+34)>>1]+S16[(sprite$0+38)>>1]|0)<<16>>16),5);}}
 if((S16[((sprite$0+46)+10)>>1]===S16[((sprite$0+46)+8)>>1])){f_DestroyAnimSprite(sprite$0);}
 ($0=(sprite$0+46),S16[($0+10)>>1]=((S16[($0+10)>>1]+1|0)<<16>>16));
 }
@@ -8297,8 +8318,8 @@ f_TrySetSpriteRotScale(sprite$0,1,256,256,0);
 f_CalcCenterToCornerVec(sprite$0,(U8[(sprite$0+1)]>>>6&3),(U8[(sprite$0+3)]>>>6&3),(U8[(sprite$0+1)]&3));
 }
 function f_CreateAdditionalMonSpriteForMoveAnim(species$0,isBackpic$1,id$2,x$3,y$4,subpriority$5,personality$6,isShiny$7,battler$8){let spriteId$9,sheet$10,palette$11;
-sheet$10=f_LoadSpriteSheet(((id$2<<3)+4123964));
-palette$11=(f_AllocSpritePalette(U16[((id$2<<5)+4123982)>>1])&65535);
+sheet$10=f_LoadSpriteSheet(((id$2<<3)+4218780));
+palette$11=(f_AllocSpritePalette(U16[((id$2<<5)+4218798)>>1])&65535);
 if(!!((S32[202561]!==0)&&(S32[(S32[202561]+216)>>2]===0))){(S32[(S32[202561]+216)>>2]=f_AllocZeroed_(4096,0));}
 if(!isBackpic$1){{f_LoadPalette(f_GetMonSpritePalFromSpeciesAndPersonality(species$0,isShiny$7,personality$6),((256+Math.imul(palette$11,16)|0)>>>0),32);
 f_LoadSpecialPokePic(S32[(S32[202561]+216)>>2],species$0,personality$6,1);}}else {{f_LoadPalette(f_GetMonSpritePalFromSpeciesAndPersonality(species$0,isShiny$7,personality$6),((256+Math.imul(palette$11,16)|0)>>>0),32);
@@ -8306,7 +8327,7 @@ f_LoadSpecialPokePic(S32[(S32[202561]+216)>>2],species$0,personality$6,0);}}
 f_RequestDma3Copy(S32[(S32[202561]+216)>>2],((131072+Math.imul(sheet$10,32)|0)|0),2048,1);
 do{{f_Free(S32[(S32[202561]+216)>>2]);
 (S32[(S32[202561]+216)>>2]=0);}}while(false);
-if(!isBackpic$1){(spriteId$9=(f_CreateSprite(((id$2<<5)+4123980),x$3,((y$4+U8[(Math.imul(species$0,264)+275793)]|0)<<16>>16),subpriority$5)&255));}else {(spriteId$9=(f_CreateSprite(((id$2<<5)+4123980),x$3,((y$4+U8[(Math.imul(species$0,264)+275795)]|0)<<16>>16),subpriority$5)&255));}
+if(!isBackpic$1){(spriteId$9=(f_CreateSprite(((id$2<<5)+4218796),x$3,((y$4+U8[(Math.imul(species$0,264)+275793)]|0)<<16>>16),subpriority$5)&255));}else {(spriteId$9=(f_CreateSprite(((id$2<<5)+4218796),x$3,((y$4+U8[(Math.imul(species$0,264)+275795)]|0)<<16>>16),subpriority$5)&255));}
 if(f_IsContest()){{(S32[(Math.imul(spriteId$9,72)+263484)>>2]=3840376);
 f_StartSpriteAffineAnim((Math.imul(spriteId$9,72)+263468),0);}}
 {const r=spriteId$9;return r;}
@@ -8410,12 +8431,12 @@ f_SetAnimBgAttribute(1,0,0);
 f_SetAnimBgAttribute(1,4,1);
 if(!(f_IsContest())){f_SetAnimBgAttribute(1,3,1);}
 f_GetBattleAnimBg1Data(fp);
-f_AnimLoadCompressedBgTilemapHandleContest(fp,4120664,0);
+f_AnimLoadCompressedBgTilemapHandleContest(fp,4215480,0);
 if(f_IsContest()){{(U16[134080]=65480);
 (U16[134082]=0);}}else {{if(!(f_IsOnPlayerSide(U8[275524]))){(U16[134080]=65401);}else {(U16[134080]=65526);}
 (U16[134082]=0);}}
-f_AnimLoadCompressedBgGfx(U8[(fp+9)],4122712,U16[(fp+10)>>1]);
-f_LoadPalette(4123352,((0+Math.imul(U8[(fp+8)],16)|0)>>>0),32);
+f_AnimLoadCompressedBgGfx(U8[(fp+9)],4217528,U16[(fp+10)>>1]);
+f_LoadPalette(4218168,((0+Math.imul(U8[(fp+8)],16)|0)>>>0),32);
 (S16[((Math.imul(taskId$0,40)+262836)+20)>>1]=(U16[134080]<<16>>16));
 (S16[((Math.imul(taskId$0,40)+262836)+22)>>1]=(U16[134082]<<16>>16));
 ($0=(Math.imul(taskId$0,40)+262836),S16[$0>>1]=((S16[$0>>1]+1|0)<<16>>16));
@@ -8430,7 +8451,7 @@ break;
 case 2:
 if((($6=(Math.imul(taskId$0,40)+262836),$7=((S16[($6+2)>>1]-1|0)<<16>>16),S16[($6+2)>>1]=$7,$7)<0)){(S16[((Math.imul(taskId$0,40)+262836)+2)>>1]=0);}
 f_SetGpuReg(82,((((16-S16[((Math.imul(taskId$0,40)+262836)+2)>>1]|0)<<8)|S16[((Math.imul(taskId$0,40)+262836)+2)>>1])&65535));
-if(!(S16[((Math.imul(taskId$0,40)+262836)+2)>>1])){{(U16[134080]=((S8[(S16[((Math.imul(taskId$0,40)+262836)+4)>>1]+4126132)]+S16[((Math.imul(taskId$0,40)+262836)+20)>>1]|0)&65535));
+if(!(S16[((Math.imul(taskId$0,40)+262836)+2)>>1])){{(U16[134080]=((S8[(S16[((Math.imul(taskId$0,40)+262836)+4)>>1]+4220948)]+S16[((Math.imul(taskId$0,40)+262836)+20)>>1]|0)&65535));
 if((($8=(Math.imul(taskId$0,40)+262836),$9=((S16[($8+4)>>1]+1|0)<<16>>16),S16[($8+4)>>1]=$9,$9)===4)){(S16[(Math.imul(taskId$0,40)+262836)>>1]=4);}else {(S16[(Math.imul(taskId$0,40)+262836)>>1]=3);}}}
 break;
 case 3:
@@ -8465,7 +8486,7 @@ if(((S16[(sprite$0+34)>>1]+S16[(sprite$0+38)>>1]|0)>S16[((sprite$0+46)+4)>>1])){
 break;}
 }
 function f_AnimTask_SwallowDeformMon(taskId$0){let $0;
-if(!(S16[(Math.imul(taskId$0,40)+262836)>>1])){{f_PrepareAffineAnimInTaskData((Math.imul(taskId$0,40)+262828),f_GetAnimBattlerSpriteId(0),4126136);
+if(!(S16[(Math.imul(taskId$0,40)+262836)>>1])){{f_PrepareAffineAnimInTaskData((Math.imul(taskId$0,40)+262828),f_GetAnimBattlerSpriteId(0),4220952);
 ($0=(Math.imul(taskId$0,40)+262836),S16[$0>>1]=((S16[$0>>1]+1|0)<<16>>16));}}else {{if(!(f_RunAffineAnimFromTaskData((Math.imul(taskId$0,40)+262828)))){f_DestroyAnimVisualTask(taskId$0);}}}
 }
 function f_AnimTask_GetStockpileCounter(taskId$0){
@@ -8482,13 +8503,13 @@ function f_AnimWishStar_Step_8(sprite$0){let newX$1,$0,$1,$2,$3;
 if(!(f_IsOnPlayerSide(U8[275524]))){(S16[(sprite$0+36)>>1]=((S16[(sprite$0+46)>>1]>>4)<<16>>16));}else {(S16[(sprite$0+36)>>1]=((-(S16[(sprite$0+46)>>1]>>4)|0)<<16>>16));}
 ($1=(sprite$0+46),S16[($1+2)>>1]=((S16[($1+2)>>1]+16|0)<<16>>16));
 (S16[(sprite$0+38)>>1]=((S16[(sprite$0+38)>>1]+(S16[((sprite$0+46)+2)>>1]>>8)|0)<<16>>16));
-if(((($2=(sprite$0+46),$3=((S16[($2+4)>>1]+1|0)<<16>>16),S16[($2+4)>>1]=$3,$3)%3|0)===0)){{f_CreateSpriteAndAnimate(4123932,((S16[(sprite$0+32)>>1]+S16[(sprite$0+36)>>1]|0)<<16>>16),((S16[(sprite$0+34)>>1]+S16[(sprite$0+38)>>1]|0)<<16>>16),((U8[(sprite$0+67)]+1|0)>>>0));}}
+if(((($2=(sprite$0+46),$3=((S16[($2+4)>>1]+1|0)<<16>>16),S16[($2+4)>>1]=$3,$3)%3|0)===0)){{f_CreateSpriteAndAnimate(4218748,((S16[(sprite$0+32)>>1]+S16[(sprite$0+36)>>1]|0)<<16>>16),((S16[(sprite$0+34)>>1]+S16[(sprite$0+38)>>1]|0)<<16>>16),((U8[(sprite$0+67)]+1|0)>>>0));}}
 (newX$1=(((S16[(sprite$0+32)>>1]+S16[(sprite$0+36)>>1]|0)+32|0)>>>0));
 if((newX$1>304)){f_DestroyAnimSprite(sprite$0);}
 }
 function f_AnimTask_StretchAttackerUp(taskId$0){let spriteId$1,$0,$1;
 spriteId$1=f_GetAnimBattlerSpriteId(0);
-if((($0=(Math.imul(taskId$0,40)+262836),$1=((S16[$0>>1]+1|0)<<16>>16),S16[$0>>1]=$1,$1)===1)){{f_PrepareAffineAnimInTaskData((Math.imul(taskId$0,40)+262828),f_GetAnimBattlerSpriteId(0),4126180);
+if((($0=(Math.imul(taskId$0,40)+262836),$1=((S16[$0>>1]+1|0)<<16>>16),S16[$0>>1]=$1,$1)===1)){{f_PrepareAffineAnimInTaskData((Math.imul(taskId$0,40)+262828),f_GetAnimBattlerSpriteId(0),4220996);
 (S16[(Math.imul(spriteId$1,72)+263504)>>1]=4);}}else {{(S16[(Math.imul(spriteId$1,72)+263504)>>1]=((-S16[(Math.imul(spriteId$1,72)+263504)>>1]|0)<<16>>16));
 if(!(f_RunAffineAnimFromTaskData((Math.imul(taskId$0,40)+262828)))){{(S16[(Math.imul(spriteId$1,72)+263504)>>1]=0);
 (S16[(Math.imul(spriteId$1,72)+263506)>>1]=0);
@@ -8523,11 +8544,11 @@ if(!!(S16[((sprite$0+46)+6)>>1]&&(U8[(sprite$0+63)]>>>5&1))){{(S16[(sprite$0+46)
 break;}
 }
 function f_AnimTrickBag_Step2_6(sprite$0){let $0,$1;
-if((S16[((sprite$0+46)+4)>>1]===S8[((Math.imul(S16[(sprite$0+46)>>1],3)+4126220)+1)])){{if((S8[((Math.imul(S16[(sprite$0+46)>>1],3)+4126220)+2)]===127)){{(S16[(sprite$0+46)>>1]=0);
+if((S16[((sprite$0+46)+4)>>1]===S8[((Math.imul(S16[(sprite$0+46)>>1],3)+4221036)+1)])){{if((S8[((Math.imul(S16[(sprite$0+46)>>1],3)+4221036)+2)]===127)){{(S16[(sprite$0+46)>>1]=0);
 (S32[(sprite$0+28)>>2]=662);}}
 (S16[((sprite$0+46)+4)>>1]=0);
 ($0=(sprite$0+46),S16[$0>>1]=((S16[$0>>1]+1|0)<<16>>16));}}else {{($1=(sprite$0+46),S16[($1+4)>>1]=((S16[($1+4)>>1]+1|0)<<16>>16));
-(S16[((sprite$0+46)+2)>>1]=(((Math.imul(S8[(Math.imul(S16[(sprite$0+46)>>1],3)+4126220)],S8[((Math.imul(S16[(sprite$0+46)>>1],3)+4126220)+2)])+S16[((sprite$0+46)+2)>>1]|0)&255)<<16>>16));
+(S16[((sprite$0+46)+2)>>1]=(((Math.imul(S8[(Math.imul(S16[(sprite$0+46)>>1],3)+4221036)],S8[((Math.imul(S16[(sprite$0+46)>>1],3)+4221036)+2)])+S16[((sprite$0+46)+2)>>1]|0)&255)<<16>>16));
 if(!(f_IsContest())){{if((((S16[((sprite$0+46)+2)>>1]-1|0)&65535)<191)){(U8[(sprite$0+67)]=31);}else {(U8[(sprite$0+67)]=29);}}}
 (S16[(sprite$0+36)>>1]=f_Cos(S16[((sprite$0+46)+2)>>1],60));
 (S16[(sprite$0+38)>>1]=f_Sin(S16[((sprite$0+46)+2)>>1],20));}}
@@ -8783,7 +8804,7 @@ if((S16[(sprite$0+46)>>1]>100)){f_DestroyAnimSprite(sprite$0);}
 }
 function f_AnimTask_FreeMusicNotesPals(taskId$0){let i$1;
 (i$1=0);
-for(;(i$1<3);(i$1=(i$1+1|0))){f_FreeSpritePaletteByTag(U16[((i$1<<1)+4126740)>>1]);}
+for(;(i$1<3);(i$1=(i$1+1|0))){f_FreeSpritePaletteByTag(U16[((i$1<<1)+4221556)>>1]);}
 f_DestroyAnimVisualTask(taskId$0);
 }
 function f_AnimHealBellMusicNote_7(sprite$0){
@@ -8799,7 +8820,7 @@ f_SetMusicNotePalette_7(sprite$0,(S16[137793]&255),(S16[137794]&255));
 function f_SetMusicNotePalette_7(sprite$0,a$1,b$2){let tile$3;
 tile$3=(((b$2&1)?32:0)&255);
 (U16[(sprite$0+4)>>1]=U16[(sprite$0+4)>>1]&-1024|((((U16[(sprite$0+4)>>1]&1023)+(tile$3+Math.imul(a$1,4)|0)|0)&65535)&1023)<<0);
-(U8[(sprite$0+5)]=U8[(sprite$0+5)]&-241|((f_IndexOfSpritePaletteTag(U16[(((b$2>>1)<<1)+4126740)>>1])&255)&15)<<4);
+(U8[(sprite$0+5)]=U8[(sprite$0+5)]&-241|((f_IndexOfSpritePaletteTag(U16[(((b$2>>1)<<1)+4221556)>>1])&255)&15)<<4);
 }
 function f_AnimTask_LoadMusicNotesPals(taskId$0){const fp=SP-=4;let i$1;
 (U8[fp]=(f_IndexOfSpritePaletteTag(10206)&255));
@@ -8888,9 +8909,9 @@ if(f_IsContest()){(species$1=U16[S32[(S32[68892]+24)>>2]>>1]);}else {(species$1=
 (spriteId$2=f_GetAnimBattlerSpriteId(0));
 (newSpriteId$3=f_CreateInvisibleSpriteCopy(U8[275524],(spriteId$2&255),species$1));
 f_GetBattleAnimBg1Data(fp);
-f_AnimLoadCompressedBgTilemapHandleContest(fp,4126904,0);
-f_AnimLoadCompressedBgGfx(U8[(fp+9)],4128952,U16[(fp+10)>>1]);
-f_LoadPalette(4129048,(((0+Math.imul(U8[(fp+8)],16)|0)+1|0)>>>0),2);
+f_AnimLoadCompressedBgTilemapHandleContest(fp,4221720,0);
+f_AnimLoadCompressedBgGfx(U8[(fp+9)],4223768,U16[(fp+10)>>1]);
+f_LoadPalette(4223864,(((0+Math.imul(U8[(fp+8)],16)|0)+1|0)>>>0),2);
 (U16[134080]=(((-S16[(Math.imul(spriteId$2,72)+263500)>>1]|0)+32|0)&65535));
 (U16[134082]=(((-S16[(Math.imul(spriteId$2,72)+263502)>>1]|0)+32|0)&65535));
 (S16[(Math.imul(taskId$0,40)+262836)>>1]=(newSpriteId$3<<16>>16));
@@ -9162,7 +9183,7 @@ SP=fp+8;
 function f_MovePoisonGasCloud_15(sprite$0){const fp=SP-=8;let value$1,var0$4,var0$5,$0,$1,$2,$3;
 switch((S16[((sprite$0+46)+14)>>1]&255)){case 0:
 f_AnimTranslateLinear(sprite$0);
-(value$1=S16[((S16[((sprite$0+46)+10)>>1]<<1)+3842588)>>1]);
+(value$1=S16[((S16[((sprite$0+46)+10)>>1]<<1)+3937404)>>1]);
 (S16[(sprite$0+36)>>1]=((S16[(sprite$0+36)>>1]+(value$1>>4)|0)<<16>>16));
 if(S16[((sprite$0+46)+12)>>1]){(S16[((sprite$0+46)+10)>>1]=(((S16[((sprite$0+46)+10)>>1]-8|0)&255)<<16>>16));}else {(S16[((sprite$0+46)+10)>>1]=(((S16[((sprite$0+46)+10)>>1]+8|0)&255)<<16>>16));}
 if((S16[(sprite$0+46)>>1]<=0)){{f_SetAverageBattlerPositions(U8[275528],0,fp,(fp+4));
@@ -9176,16 +9197,16 @@ if((S16[(sprite$0+46)>>1]<=0)){{f_SetAverageBattlerPositions(U8[275528],0,fp,(fp
 ($0=(sprite$0+46),S16[($0+14)>>1]=((S16[($0+14)>>1]+1|0)<<16>>16));
 if(f_IsContest()){(S16[((sprite$0+46)+10)>>1]=80);}else {if(!(f_IsOnPlayerSide(U8[275528]))){(S16[((sprite$0+46)+10)>>1]=204);}else {(S16[((sprite$0+46)+10)>>1]=80);}}
 (S16[(sprite$0+38)>>1]=0);
-(value$1=S16[((S16[((sprite$0+46)+10)>>1]<<1)+3842588)>>1]);
+(value$1=S16[((S16[((sprite$0+46)+10)>>1]<<1)+3937404)>>1]);
 (S16[(sprite$0+36)>>1]=((value$1>>3)<<16>>16));
 (S16[((sprite$0+46)+10)>>1]=(((S16[((sprite$0+46)+10)>>1]+2|0)&255)<<16>>16));
 f_InitAnimLinearTranslation(sprite$0);}}
 break;
 case 1:
 f_AnimTranslateLinear(sprite$0);
-(value$1=S16[((S16[((sprite$0+46)+10)>>1]<<1)+3842588)>>1]);
+(value$1=S16[((S16[((sprite$0+46)+10)>>1]<<1)+3937404)>>1]);
 (S16[(sprite$0+36)>>1]=((S16[(sprite$0+36)>>1]+(value$1>>3)|0)<<16>>16));
-(S16[(sprite$0+38)>>1]=((S16[(sprite$0+38)>>1]+(Math.imul(S16[(((S16[((sprite$0+46)+10)>>1]+64|0)<<1)+3842588)>>1],(-3))>>8)|0)<<16>>16));
+(S16[(sprite$0+38)>>1]=((S16[(sprite$0+38)>>1]+(Math.imul(S16[(((S16[((sprite$0+46)+10)>>1]+64|0)<<1)+3937404)>>1],(-3))>>8)|0)<<16>>16));
 if(!(f_IsContest())){{var0$4=((S16[((sprite$0+46)+10)>>1]-64|0)&65535);
 if((var0$4<=127)){(U8[(sprite$0+5)]=U8[(sprite$0+5)]&-13|(((S16[((sprite$0+46)+14)>>1]>>8)&255)&3)<<2);}else {(U8[(sprite$0+5)]=U8[(sprite$0+5)]&-13|((((S16[((sprite$0+46)+14)>>1]>>8)+1|0)&255)&3)<<2);}
 (S16[((sprite$0+46)+10)>>1]=(((S16[((sprite$0+46)+10)>>1]+4|0)&255)<<16>>16));}}else {{var0$5=((S16[((sprite$0+46)+10)>>1]-64|0)&65535);
@@ -9563,7 +9584,7 @@ f_StoreSpriteCallbackInData6(sprite$0,376);
 (S32[(sprite$0+28)>>2]=384);
 }
 function f_AnimTask_CreateRaindrops(taskId$0){let x$1,y$2,$0;
-if(!(f_TryLoadSpriteAssets(4129688))){{f_DestroyAnimVisualTask(taskId$0);
+if(!(f_TryLoadSpriteAssets(4224504))){{f_DestroyAnimVisualTask(taskId$0);
 return;}}
 if((S16[(Math.imul(taskId$0,40)+262836)>>1]===0)){{(S16[((Math.imul(taskId$0,40)+262836)+2)>>1]=S16[137788]);
 (S16[((Math.imul(taskId$0,40)+262836)+4)>>1]=S16[137789]);
@@ -9571,7 +9592,7 @@ if((S16[(Math.imul(taskId$0,40)+262836)>>1]===0)){{(S16[((Math.imul(taskId$0,40)
 ($0=(Math.imul(taskId$0,40)+262836),S16[$0>>1]=((S16[$0>>1]+1|0)<<16>>16));
 if(((S16[(Math.imul(taskId$0,40)+262836)>>1]%S16[((Math.imul(taskId$0,40)+262836)+4)>>1]|0)===1)){{x$1=((f_Random2()%240|0)>>>0);
 y$2=((f_Random2()%80|0)>>>0);
-f_CreateSprite(4129688,(x$1<<16>>16),(y$2<<16>>16),4);}}
+f_CreateSprite(4224504,(x$1<<16>>16),(y$2<<16>>16),4);}}
 if((S16[(Math.imul(taskId$0,40)+262836)>>1]===S16[((Math.imul(taskId$0,40)+262836)+6)>>1])){f_DestroyAnimVisualTask(taskId$0);}
 }
 function f_AnimRainDrop_28(sprite$0){
@@ -9712,7 +9733,7 @@ f_StoreSpriteCallbackInData6(sprite$0,376);
 }
 function f_AnimTask_LeafBlade(taskId$0){let task$1;
 task$1=(Math.imul(taskId$0,40)+262828);
-if(!(f_TryLoadSpriteAssets(4130024))){{f_DestroyAnimVisualTask(taskId$0);
+if(!(f_TryLoadSpriteAssets(4224840))){{f_DestroyAnimVisualTask(taskId$0);
 return;}}
 (S16[((task$1+8)+8)>>1]=((f_GetBattlerSpriteSubpriority(U8[275528])-1|0)<<16>>16));
 (S16[((task$1+8)+12)>>1]=f_GetBattlerSpriteCoord(U8[275528],2));
@@ -9722,7 +9743,7 @@ return;}}
 (S16[((task$1+8)+10)>>1]=((!(f_IsOnPlayerSide(U8[275528]))?1:(-1))<<16>>16));
 (S16[((task$1+8)+18)>>1]=((56-Math.imul(S16[((task$1+8)+10)>>1],64)|0)<<16>>16));
 (S16[((task$1+8)+16)>>1]=(((S16[((task$1+8)+14)>>1]-S16[((task$1+8)+18)>>1]|0)+S16[((task$1+8)+12)>>1]|0)<<16>>16));
-(S16[((task$1+8)+4)>>1]=(f_CreateSpriteUnchecked(4130024,S16[((task$1+8)+16)>>1],S16[((task$1+8)+18)>>1],(S16[((task$1+8)+8)>>1]>>>0))<<16>>16));
+(S16[((task$1+8)+4)>>1]=(f_CreateSpriteUnchecked(4224840,S16[((task$1+8)+16)>>1],S16[((task$1+8)+18)>>1],(S16[((task$1+8)+8)>>1]>>>0))<<16>>16));
 if((S16[((task$1+8)+4)>>1]===64)){{f_DestroyAnimVisualTask(taskId$0);
 return;}}
 (S16[(Math.imul(S16[((task$1+8)+4)>>1],72)+263514)>>1]=10);
@@ -9892,7 +9913,7 @@ function f_AnimTask_LeafBlade_Step2_6(task$0,taskId$1){let spriteId$2,spriteX$3,
 if((S16[((task$0+8)+28)>>1]>0)){{(S16[((task$0+8)+28)>>1]=0);
 (spriteX$3=((S16[(Math.imul(S16[((task$0+8)+4)>>1],72)+263500)>>1]+S16[(Math.imul(S16[((task$0+8)+4)>>1],72)+263504)>>1]|0)<<16>>16));
 (spriteY$4=((S16[(Math.imul(S16[((task$0+8)+4)>>1],72)+263502)>>1]+S16[(Math.imul(S16[((task$0+8)+4)>>1],72)+263506)>>1]|0)<<16>>16));
-(spriteId$2=(f_CreateSpriteUnchecked(4130024,spriteX$3,spriteY$4,(S16[((task$0+8)+8)>>1]>>>0))&255));
+(spriteId$2=(f_CreateSpriteUnchecked(4224840,spriteX$3,spriteY$4,(S16[((task$0+8)+8)>>1]>>>0))&255));
 if((spriteId$2!==64)){{(S16[((Math.imul(spriteId$2,72)+263514)+12)>>1]=taskId$1);
 (S16[((Math.imul(spriteId$2,72)+263514)+14)>>1]=12);
 ($1=(Math.imul(taskId$1,40)+262836),S16[($1+24)>>1]=((S16[($1+24)>>1]+1|0)<<16>>16));
@@ -9937,7 +9958,7 @@ if((S16[(sprite$0+38)>>1]>=0)){{H.PlaySE12WithPanning(205,f_BattleAnimAdjustPann
 break;
 case 1:
 ($1=(sprite$0+46),S16[($1+2)>>1]=((S16[($1+2)>>1]+4|0)<<16>>16));
-(S16[(sprite$0+38)>>1]=((-(S16[((S16[((sprite$0+46)+2)>>1]<<1)+3842588)>>1]>>3)|0)<<16>>16));
+(S16[(sprite$0+38)>>1]=((-(S16[((S16[((sprite$0+46)+2)>>1]<<1)+3937404)>>1]>>3)|0)<<16>>16));
 if((S16[((sprite$0+46)+2)>>1]>127)){{H.PlaySE12WithPanning(205,f_BattleAnimAdjustPanning(63));
 (S16[((sprite$0+46)+2)>>1]=0);
 (S16[(sprite$0+38)>>1]=0);
@@ -9945,7 +9966,7 @@ if((S16[((sprite$0+46)+2)>>1]>127)){{H.PlaySE12WithPanning(205,f_BattleAnimAdjus
 break;
 case 2:
 ($3=(sprite$0+46),S16[($3+2)>>1]=((S16[($3+2)>>1]+6|0)<<16>>16));
-(S16[(sprite$0+38)>>1]=((-(S16[((S16[((sprite$0+46)+2)>>1]<<1)+3842588)>>1]>>4)|0)<<16>>16));
+(S16[(sprite$0+38)>>1]=((-(S16[((S16[((sprite$0+46)+2)>>1]<<1)+3937404)>>1]>>4)|0)<<16>>16));
 if((S16[((sprite$0+46)+2)>>1]>127)){{(S16[((sprite$0+46)+2)>>1]=0);
 (S16[(sprite$0+38)>>1]=0);
 ($4=(sprite$0+46),S16[$4>>1]=((S16[$4>>1]+1|0)<<16>>16));}}
@@ -9988,14 +10009,14 @@ function f_AnimTask_TransparentCloneGrowAndShrink_Step_21(taskId$0){let task$1,$
 task$1=(Math.imul(taskId$0,40)+262828);
 switch(S16[(task$1+8)>>1]){case 0:
 ($0=(task$1+8),S16[($0+2)>>1]=((S16[($0+2)>>1]+4|0)<<16>>16));
-(S16[((task$1+8)+4)>>1]=((256-(S16[((S16[((task$1+8)+2)>>1]<<1)+3842588)>>1]>>1)|0)<<16>>16));
+(S16[((task$1+8)+4)>>1]=((256-(S16[((S16[((task$1+8)+2)>>1]<<1)+3937404)>>1]>>1)|0)<<16>>16));
 f_SetSpriteRotScale((S16[((task$1+8)+30)>>1]&255),S16[((task$1+8)+4)>>1],S16[((task$1+8)+4)>>1],0);
 f_SetBattlerSpriteYOffsetFromOtherYScale((S16[((task$1+8)+30)>>1]&255),(S16[((task$1+8)+26)>>1]&255));
 if((S16[((task$1+8)+2)>>1]===48)){($1=(task$1+8),S16[$1>>1]=((S16[$1>>1]+1|0)<<16>>16));}
 break;
 case 1:
 ($2=(task$1+8),S16[($2+2)>>1]=((S16[($2+2)>>1]-4|0)<<16>>16));
-(S16[((task$1+8)+4)>>1]=((256-(S16[((S16[((task$1+8)+2)>>1]<<1)+3842588)>>1]>>1)|0)<<16>>16));
+(S16[((task$1+8)+4)>>1]=((256-(S16[((S16[((task$1+8)+2)>>1]<<1)+3937404)>>1]>>1)|0)<<16>>16));
 f_SetSpriteRotScale((S16[((task$1+8)+30)>>1]&255),S16[((task$1+8)+4)>>1],S16[((task$1+8)+4)>>1],0);
 f_SetBattlerSpriteYOffsetFromOtherYScale((S16[((task$1+8)+30)>>1]&255),(S16[((task$1+8)+26)>>1]&255));
 if((S16[((task$1+8)+2)>>1]===0)){($3=(task$1+8),S16[$3>>1]=((S16[$3>>1]+1|0)<<16>>16));}
@@ -10030,7 +10051,7 @@ for(;(i$1<64);(i$1=((i$1+1|0)&65535))){{if(!((U8[(Math.imul(i$1,72)+263530)]&1))
 return (-1);
 }
 function f_AnimTask_WaterSpoutRain(taskId$0){let task$1;
-if(!!!(f_TryLoadSpriteAssets(4130140)&&f_TryLoadSpriteAssets(2344400))){{f_DestroyAnimVisualTask(taskId$0);
+if(!!!(f_TryLoadSpriteAssets(4224956)&&f_TryLoadSpriteAssets(2344400))){{f_DestroyAnimVisualTask(taskId$0);
 return;}}
 task$1=(Math.imul(taskId$0,40)+262828);
 (S16[((task$1+8)+2)>>1]=f_GetWaterSpoutPowerForAnim_28());
@@ -10066,8 +10087,8 @@ if((S16[((task$1+8)+18)>>1]===0)){f_DestroyAnimVisualTask(taskId$0);}
 break;}
 }
 function f_CreateWaterSpoutRainDroplet_28(task$0,taskId$1){let yPosArg$2,spriteId$3,$0,$1;
-yPosArg$2=((((S16[((S16[((task$0+8)+16)>>1]<<1)+3842588)>>1]+3|0)>>4)+S16[((task$0+8)+12)>>1]|0)&65535);
-spriteId$3=(f_CreateSpriteUnchecked(4130140,S16[((task$0+8)+14)>>1],S16[((task$0+8)+28)>>1],0)&255);
+yPosArg$2=((((S16[((S16[((task$0+8)+16)>>1]<<1)+3937404)>>1]+3|0)>>4)+S16[((task$0+8)+12)>>1]|0)&65535);
+spriteId$3=(f_CreateSpriteUnchecked(4224956,S16[((task$0+8)+14)>>1],S16[((task$0+8)+28)>>1],0)&255);
 if((spriteId$3!==64)){{(S32[(Math.imul(spriteId$3,72)+263496)>>2]=766);
 (S16[((Math.imul(spriteId$3,72)+263514)+10)>>1]=(yPosArg$2<<16>>16));
 (S16[((Math.imul(spriteId$3,72)+263514)+12)>>1]=taskId$1);
@@ -10118,7 +10139,7 @@ f_DestroySprite(sprite$0);}}
 break;}
 }
 function f_AnimTask_WaterSpoutLaunch(taskId$0){let task$1;
-if(!(f_TryLoadSpriteAssets(4130140))){{f_DestroyAnimVisualTask(taskId$0);
+if(!(f_TryLoadSpriteAssets(4224956))){{f_DestroyAnimVisualTask(taskId$0);
 return;}}
 task$1=(Math.imul(taskId$0,40)+262828);
 (S16[((task$1+8)+30)>>1]=f_GetAnimBattlerSpriteId(0));
@@ -10182,7 +10203,7 @@ subpriority$6=((f_GetBattlerSpriteSubpriority(U8[275524])-1|0)&255);
 increment$7=((4-S16[((task$0+8)+2)>>1]|0)<<16>>16);
 if((increment$7<=0)){(increment$7=1);}
 (i$2=0);
-for(;(i$2<20);(i$2=((i$2+increment$7|0)<<16>>16))){{(spriteId$8=(f_CreateSpriteUnchecked(4130140,attackerCoordX$3,attackerCoordY$4,subpriority$6)&255));
+for(;(i$2<20);(i$2=((i$2+increment$7|0)<<16>>16))){{(spriteId$8=(f_CreateSpriteUnchecked(4224956,attackerCoordX$3,attackerCoordY$4,subpriority$6)&255));
 if((spriteId$8!==64)){{(S16[((Math.imul(spriteId$8,72)+263514)+2)>>1]=i$2);
 (S16[((Math.imul(spriteId$8,72)+263514)+4)>>1]=(Math.imul(attackerCoordX$3,16)<<16>>16));
 (S16[((Math.imul(spriteId$8,72)+263514)+6)>>1]=(Math.imul(attackerCoordY$4,16)<<16>>16));
@@ -10302,7 +10323,7 @@ if((S16[(cmd$1+4)>>1]===0)){{(S16[(sprite$0+32)>>1]=((S16[(sprite$0+32)>>1]+S16[
 if((S16[((sprite$0+46)+10)>>1]===1)){(S16[((sprite$0+46)+2)>>1]=((-S16[((sprite$0+46)+2)>>1]|0)<<16>>16));}
 }
 function f_AnimTask_AirCutterProjectile(taskId$0){const fp=SP-=8;let attackerY$1,attackerX$2,xDiff$5,var$6,var$7,var$8,var$9,$0,$1,$2,$3;
-if(!(f_TryLoadSpriteAssets(4130172))){{f_DestroyAnimVisualTask(taskId$0);
+if(!(f_TryLoadSpriteAssets(4224988))){{f_DestroyAnimVisualTask(taskId$0);
 SP=fp+8;return;}}
 attackerY$1=0;
 attackerX$2=0;
@@ -10337,7 +10358,7 @@ if((S16[((Math.imul(taskId$0,40)+262836)+4)>>1]<3)){(S16[((Math.imul(taskId$0,40
 SP=fp+8;
 }
 function f_AirCutterProjectileStep1_7(taskId$0){let spriteId$1,sprite$2,$0,$1,$2;
-if((($0=(Math.imul(taskId$0,40)+262836),$1=S16[$0>>1],S16[$0>>1]=(($1-1|0)<<16>>16),$1)<=0)){{(spriteId$1=(f_CreateSprite(4130172,S16[((Math.imul(taskId$0,40)+262836)+18)>>1],S16[((Math.imul(taskId$0,40)+262836)+20)>>1],((S16[((Math.imul(taskId$0,40)+262836)+4)>>1]-S16[((Math.imul(taskId$0,40)+262836)+2)>>1]|0)>>>0))&255));
+if((($0=(Math.imul(taskId$0,40)+262836),$1=S16[$0>>1],S16[$0>>1]=(($1-1|0)<<16>>16),$1)<=0)){{(spriteId$1=(f_CreateSprite(4224988,S16[((Math.imul(taskId$0,40)+262836)+18)>>1],S16[((Math.imul(taskId$0,40)+262836)+20)>>1],((S16[((Math.imul(taskId$0,40)+262836)+4)>>1]-S16[((Math.imul(taskId$0,40)+262836)+2)>>1]|0)>>>0))&255));
 (sprite$2=(Math.imul(spriteId$1,72)+263468));
 switch(S16[((Math.imul(taskId$0,40)+262836)+8)>>1]){case 1:
 (U8[(sprite$2+3)]=U8[(sprite$2+3)]&-63|((((U8[(sprite$2+3)]>>>1&31)|24)&255)&31)<<1);
@@ -10466,7 +10487,7 @@ break;}
 function f_AnimFlyingParticle_Step_6(sprite$0){let a$1,$0;
 a$1=S16[((sprite$0+46)+14)>>1];
 ($0=(sprite$0+46),S16[($0+14)>>1]=((S16[($0+14)>>1]+1|0)<<16>>16));
-(S16[(sprite$0+38)>>1]=((Math.imul(S16[((sprite$0+46)+2)>>1],S16[((S16[(sprite$0+46)>>1]<<1)+3842588)>>1])>>8)<<16>>16));
+(S16[(sprite$0+38)>>1]=((Math.imul(S16[((sprite$0+46)+2)>>1],S16[((S16[(sprite$0+46)>>1]<<1)+3937404)>>1])>>8)<<16>>16));
 (S16[(sprite$0+36)>>1]=(Math.imul(S16[((sprite$0+46)+4)>>1],a$1)<<16>>16));
 (S16[(sprite$0+46)>>1]=((Math.imul(S16[((sprite$0+46)+6)>>1],a$1)&255)<<16>>16));
 if(!(S16[((sprite$0+46)+8)>>1])){{if(((S16[(sprite$0+36)>>1]+S16[(sprite$0+32)>>1]|0)<248)){return;}}}else {{if(((S16[(sprite$0+36)>>1]+S16[(sprite$0+32)>>1]|0)>(-16))){return;}}}
@@ -10477,7 +10498,7 @@ task$1=(Math.imul(taskId$0,40)+262828);
 animBattler$2=(S16[137788]>>>0);
 (S16[(task$1+8)>>1]=0);
 (S16[((task$1+8)+30)>>1]=f_GetAnimBattlerSpriteId(animBattler$2));
-f_PrepareAffineAnimInTaskData(task$1,(S16[((task$1+8)+30)>>1]&255),4130228);
+f_PrepareAffineAnimInTaskData(task$1,(S16[((task$1+8)+30)>>1]&255),4225044);
 (S32[task$1>>2]=782);
 }
 function f_AnimTask_SlackOffSquish_Step_8(taskId$0){let task$1,$0,$1,$2,$3;
@@ -10524,9 +10545,9 @@ if(!(f_IsContest())){f_SetAnimBgAttribute(1,3,1);}
 f_SetGpuReg(20,U16[134080]);
 f_SetGpuReg(22,U16[134082]);
 f_GetBattleAnimBg1Data(fp);
-f_LoadBgTiles(U8[(fp+9)],4130296,2048,U16[(fp+10)>>1]);
-f_AnimLoadCompressedBgTilemapHandleContest(fp,4132344,0);
-f_LoadPalette(4134392,((0+Math.imul(U8[(fp+8)],16)|0)>>>0),32);
+f_LoadBgTiles(U8[(fp+9)],4225112,2048,U16[(fp+10)>>1]);
+f_AnimLoadCompressedBgTilemapHandleContest(fp,4227160,0);
+f_LoadPalette(4229208,((0+Math.imul(U8[(fp+8)],16)|0)>>>0),32);
 (S16[((Math.imul(taskId$0,40)+262836)+30)>>1]=(-1));
 (S32[(Math.imul(taskId$0,40)+262828)>>2]=785);
 SP=fp+16;
@@ -10536,7 +10557,7 @@ function f_AnimTask_MistBallFog_Step_15(taskId$0){const fp=SP-=16;let $0,$1,$2,$
 (U16[134082]=((U16[134082]+0|0)&65535));
 switch(S16[((Math.imul(taskId$0,40)+262836)+24)>>1]){case 0:
 ($0=(Math.imul(taskId$0,40)+262836),S16[($0+18)>>1]=((S16[($0+18)>>1]+1|0)<<16>>16));
-(S16[((Math.imul(taskId$0,40)+262836)+22)>>1]=U8[(S16[((Math.imul(taskId$0,40)+262836)+18)>>1]+4134424)]);
+(S16[((Math.imul(taskId$0,40)+262836)+22)>>1]=U8[(S16[((Math.imul(taskId$0,40)+262836)+18)>>1]+4229240)]);
 f_SetGpuReg(82,((((17-S16[((Math.imul(taskId$0,40)+262836)+22)>>1]|0)<<8)|S16[((Math.imul(taskId$0,40)+262836)+22)>>1])&65535));
 if((S16[((Math.imul(taskId$0,40)+262836)+22)>>1]===5)){{($1=(Math.imul(taskId$0,40)+262836),S16[($1+24)>>1]=((S16[($1+24)>>1]+1|0)<<16>>16));
 (S16[((Math.imul(taskId$0,40)+262836)+22)>>1]=0);}}
@@ -10633,7 +10654,7 @@ if((S16[((sprite$0+46)+2)>>1]===S16[(sprite$0+46)>>1])){f_DestroyAnimSprite(spri
 ($0=(sprite$0+46),S16[($0+2)>>1]=((S16[($0+2)>>1]+1|0)<<16>>16));
 }
 function f_AnimTask_ImprisonOrbs(taskId$0){let task$1,var0$2,var1$3;
-if(!(f_TryLoadSpriteAssets(4134492))){{f_DestroyAnimVisualTask(taskId$0);
+if(!(f_TryLoadSpriteAssets(4229308))){{f_DestroyAnimVisualTask(taskId$0);
 return;}}
 task$1=(Math.imul(taskId$0,40)+262828);
 (S16[((task$1+8)+6)>>1]=16);
@@ -10651,7 +10672,7 @@ function f_AnimTask_ImprisonOrbs_Step_21(taskId$0){let i$1,spriteId$2,task$3,$0,
 task$3=(Math.imul(taskId$0,40)+262828);
 switch(S16[(task$3+8)>>1]){case 0:
 if((($0=(task$3+8),$1=((S16[($0+2)>>1]+1|0)<<16>>16),S16[($0+2)>>1]=$1,$1)>8)){{(S16[((task$3+8)+2)>>1]=0);
-(spriteId$2=(f_CreateSpriteUnchecked(4134492,S16[((task$3+8)+26)>>1],S16[((task$3+8)+28)>>1],0)&255));
+(spriteId$2=(f_CreateSpriteUnchecked(4229308,S16[((task$3+8)+26)>>1],S16[((task$3+8)+28)>>1],0)&255));
 (S16[((task$3+8)+((S16[((task$3+8)+4)>>1]+8|0)<<1))>>1]=spriteId$2);
 if((spriteId$2!==64)){{switch(S16[((task$3+8)+4)>>1]){case 0:
 (S16[(Math.imul(spriteId$2,72)+263504)>>1]=S16[((task$3+8)+24)>>1]);
@@ -10688,7 +10709,7 @@ f_DestroyAnimVisualTask(taskId$0);
 break;}
 }
 function f_AnimTask_SkillSwap(taskId$0){let task$1;
-if(!(f_TryLoadSpriteAssets(4134524))){{f_DestroyAnimVisualTask(taskId$0);
+if(!(f_TryLoadSpriteAssets(4229340))){{f_DestroyAnimVisualTask(taskId$0);
 return;}}
 task$1=(Math.imul(taskId$0,40)+262828);
 if(f_IsContest()){{if((S16[137788]===1)){{(S16[((task$1+8)+20)>>1]=(-10));
@@ -10715,7 +10736,7 @@ function f_AnimTask_SkillSwap_Step_21(taskId$0){let spriteId$1,task$2,$0,$1,$2,$
 task$2=(Math.imul(taskId$0,40)+262828);
 switch(S16[(task$2+8)>>1]){case 0:
 if((($0=(task$2+8),$1=((S16[($0+2)>>1]+1|0)<<16>>16),S16[($0+2)>>1]=$1,$1)>6)){{(S16[((task$2+8)+2)>>1]=0);
-(spriteId$1=(f_CreateSpriteUnchecked(4134524,S16[((task$2+8)+22)>>1],S16[((task$2+8)+24)>>1],0)&255));
+(spriteId$1=(f_CreateSpriteUnchecked(4229340,S16[((task$2+8)+22)>>1],S16[((task$2+8)+24)>>1],0)&255));
 if((spriteId$1!==64)){{(S16[(Math.imul(spriteId$1,72)+263514)>>1]=16);
 (S16[((Math.imul(spriteId$1,72)+263514)+4)>>1]=S16[((task$2+8)+26)>>1]);
 (S16[((Math.imul(spriteId$1,72)+263514)+8)>>1]=S16[((task$2+8)+28)>>1]);
@@ -10733,7 +10754,7 @@ if(f_TranslateAnimHorizontalArc(sprite$0)){{f_FreeOamMatrix((U8[(sprite$0+3)]>>>
 f_DestroySprite(sprite$0);}}
 }
 function f_AnimTask_EruptionLaunchRocks(taskId$0){let task$1;
-if(!(f_TryLoadSpriteAssets(4134688))){{f_DestroyAnimVisualTask(taskId$0);
+if(!(f_TryLoadSpriteAssets(4229504))){{f_DestroyAnimVisualTask(taskId$0);
 return;}}
 task$1=(Math.imul(taskId$0,40)+262828);
 (S16[((task$1+8)+30)>>1]=f_GetAnimBattlerSpriteId(0));
@@ -10803,10 +10824,10 @@ if(f_IsOnPlayerSide(U8[275524])){{(x$7=((x$7-12|0)&65535));
 (sign$5=1);}}else {{(x$7=((x$7+16|0)&65535));
 (sign$5=(-1));}}
 ((i$3=0),(j$4=0));
-for(;(i$3<=6);(i$3=((i$3+1|0)&65535))){{spriteId$8=(f_CreateSpriteUnchecked(4134688,(x$7<<16>>16),(y$6<<16>>16),2)&255);
+for(;(i$3<=6);(i$3=((i$3+1|0)&65535))){{spriteId$8=(f_CreateSpriteUnchecked(4229504,(x$7<<16>>16),(y$6<<16>>16),2)&255);
 if((spriteId$8!==64)){{($0=Math.imul(spriteId$8,72),U16[($0+263472)>>1]=U16[($0+263472)>>1]&-1024|((((U16[($0+263472)>>1]&1023)+(Math.imul(j$4,4)+64|0)|0)&65535)&1023)<<0);
 if(((j$4=((j$4+1|0)&65535))>=5)){(j$4=0);}
-f_InitEruptionLaunchRockCoordData_11((Math.imul(spriteId$8,72)+263468),(Math.imul(S16[((i$3<<2)+4134720)>>1],sign$5)<<16>>16),S16[(((i$3<<2)+4134720)+2)>>1]);
+f_InitEruptionLaunchRockCoordData_11((Math.imul(spriteId$8,72)+263468),(Math.imul(S16[((i$3<<2)+4229536)>>1],sign$5)<<16>>16),S16[(((i$3<<2)+4229536)+2)>>1]);
 (S16[((Math.imul(spriteId$8,72)+263514)+12)>>1]=taskId$1);
 (S16[((Math.imul(spriteId$8,72)+263514)+14)>>1]=activeSpritesIdx$2);
 ($1=((Math.imul(taskId$1,40)+262836)+(activeSpritesIdx$2<<1)),S16[$1>>1]=((S16[$1>>1]+1|0)<<16>>16));}}}}
@@ -11017,7 +11038,7 @@ if((S16[((sprite$0+46)+2)>>1]>254)){{if((($1=(sprite$0+46),$2=((S16[$1>>1]-1|0)<
 return;}}else {{($3=(sprite$0+46),S16[($3+2)>>1]=((S16[($3+2)>>1]&255)<<16>>16));}}}}
 if((S16[((sprite$0+46)+2)>>1]>79)){(U8[(sprite$0+67)]=(S16[((sprite$0+46)+6)>>1]&255));}
 if((S16[((sprite$0+46)+2)>>1]>159)){(U8[(sprite$0+67)]=(S16[((sprite$0+46)+4)>>1]&255));}
-(x1$1=S16[((S16[((sprite$0+46)+2)>>1]<<1)+3842588)>>1]);
+(x1$1=S16[((S16[((sprite$0+46)+2)>>1]<<1)+3937404)>>1]);
 (x2$2=((x1$1>>3)<<16>>16));
 (S16[(sprite$0+36)>>1]=(((x1$1>>3)+(x2$2>>1)|0)<<16>>16));
 }
@@ -11030,7 +11051,7 @@ function f_AnimTask_SmellingSaltsSquish(taskId$0){let animBattler$1;
 animBattler$1=(S16[137788]>>>0);
 if((animBattler$1===0)){{f_DestroyAnimVisualTask(taskId$0);}}else {{(S16[(Math.imul(taskId$0,40)+262836)>>1]=S16[137789]);
 (S16[((Math.imul(taskId$0,40)+262836)+30)>>1]=f_GetAnimBattlerSpriteId(animBattler$1));
-f_PrepareAffineAnimInTaskData((Math.imul(taskId$0,40)+262828),(S16[((Math.imul(taskId$0,40)+262836)+30)>>1]&255),4135004);
+f_PrepareAffineAnimInTaskData((Math.imul(taskId$0,40)+262828),(S16[((Math.imul(taskId$0,40)+262836)+30)>>1]&255),4229820);
 (S32[(Math.imul(taskId$0,40)+262828)>>2]=811);}}
 }
 function f_AnimTask_SmellingSaltsSquish_Step_8(taskId$0){let task$1,$0,$1,$2,$3;
@@ -11038,7 +11059,7 @@ task$1=(Math.imul(taskId$0,40)+262828);
 if((($0=(task$1+8),$1=((S16[($0+2)>>1]+1|0)<<16>>16),S16[($0+2)>>1]=$1,$1)>1)){{(S16[((task$1+8)+2)>>1]=0);
 if(!((S16[((task$1+8)+4)>>1]&1))){(S16[(Math.imul(S16[((task$1+8)+30)>>1],72)+263504)>>1]=2);}else {(S16[(Math.imul(S16[((task$1+8)+30)>>1],72)+263504)>>1]=(-2));}}}
 if(!(f_RunAffineAnimFromTaskData(task$1))){{(S16[(Math.imul(S16[((task$1+8)+30)>>1],72)+263504)>>1]=0);
-if(($2=(task$1+8),$3=((S16[$2>>1]-1|0)<<16>>16),S16[$2>>1]=$3,$3)){{f_PrepareAffineAnimInTaskData((Math.imul(taskId$0,40)+262828),(S16[((Math.imul(taskId$0,40)+262836)+30)>>1]&255),4135004);
+if(($2=(task$1+8),$3=((S16[$2>>1]-1|0)<<16>>16),S16[$2>>1]=$3,$3)){{f_PrepareAffineAnimInTaskData((Math.imul(taskId$0,40)+262828),(S16[((Math.imul(taskId$0,40)+262836)+30)>>1]&255),4229820);
 (S16[((task$1+8)+2)>>1]=0);
 (S16[((task$1+8)+4)>>1]=0);}}else {{f_DestroyAnimVisualTask(taskId$0);}}}}
 }
@@ -11082,7 +11103,7 @@ animBattler$2=(S16[137788]>>>0);
 (S32[(Math.imul(taskId$0,40)+262828)>>2]=814);
 }
 function f_AnimTask_FacadeColorBlend_Step_8(taskId$0){let $0,$1,$2;
-if(S16[((Math.imul(taskId$0,40)+262836)+2)>>1]){{f_BlendPalette((S16[((Math.imul(taskId$0,40)+262836)+4)>>1]&65535),16,8,U16[((S16[(Math.imul(taskId$0,40)+262836)>>1]<<1)+4135024)>>1]);
+if(S16[((Math.imul(taskId$0,40)+262836)+2)>>1]){{f_BlendPalette((S16[((Math.imul(taskId$0,40)+262836)+4)>>1]&65535),16,8,U16[((S16[(Math.imul(taskId$0,40)+262836)>>1]<<1)+4229840)>>1]);
 if((($0=(Math.imul(taskId$0,40)+262836),$1=((S16[$0>>1]+1|0)<<16>>16),S16[$0>>1]=$1,$1)>23)){(S16[(Math.imul(taskId$0,40)+262836)>>1]=0);}
 ($2=(Math.imul(taskId$0,40)+262836),S16[($2+2)>>1]=((S16[($2+2)>>1]-1|0)<<16>>16));}}else {{f_BlendPalette((S16[((Math.imul(taskId$0,40)+262836)+4)>>1]&65535),16,0,0);
 f_DestroyAnimVisualTask(taskId$0);}}
@@ -11100,7 +11121,7 @@ if((animBattler$3===0)){(battler$1=U8[275524]);}else {(battler$1=U8[275528]);}
 (S16[((task$2+8)+10)>>1]=f_GetBattlerSpriteCoord(battler$1,1));
 (S16[((task$2+8)+12)>>1]=f_GetBattlerSpriteSubpriority(battler$1));
 (S16[((task$2+8)+30)>>1]=f_GetAnimBattlerSpriteId(animBattler$3));
-f_PrepareAffineAnimInTaskData(task$2,(S16[((task$2+8)+30)>>1]&255),4135072);
+f_PrepareAffineAnimInTaskData(task$2,(S16[((task$2+8)+30)>>1]&255),4229888);
 (S32[task$2>>2]=815);
 }
 function f_AnimTask_SquishAndSweatDroplets_Step_8(taskId$0){let task$1,$0,$1,$2,$3;
@@ -11110,14 +11131,14 @@ switch(S16[(task$1+8)>>1]){case 0:
 if((S16[((task$1+8)+2)>>1]===6)){f_CreateSweatDroplets_8(taskId$0,1);}
 if((S16[((task$1+8)+2)>>1]===18)){f_CreateSweatDroplets_8(taskId$0,0);}
 if(!(f_RunAffineAnimFromTaskData(task$1))){{if((($1=(task$1+8),$2=((S16[($1+6)>>1]-1|0)<<16>>16),S16[($1+6)>>1]=$2,$2)===0)){{($3=(task$1+8),S16[$3>>1]=((S16[$3>>1]+1|0)<<16>>16));}}else {{(S16[((task$1+8)+2)>>1]=0);
-f_PrepareAffineAnimInTaskData(task$1,(S16[((task$1+8)+30)>>1]&255),4135072);}}}}
+f_PrepareAffineAnimInTaskData(task$1,(S16[((task$1+8)+30)>>1]&255),4229888);}}}}
 break;
 case 1:
 if((S16[((task$1+8)+4)>>1]===0)){f_DestroyAnimVisualTask(taskId$0);}
 break;}
 }
 function f_CreateSweatDroplets_8(taskId$0,lowerDroplets$1){const fp=SP-=12;let xOffset$2,yOffset$3,task$4,i$7,spriteId$8,$0;
-if(!(f_TryLoadSpriteAssets(4135096))){SP=fp+12;return;}
+if(!(f_TryLoadSpriteAssets(4229912))){SP=fp+12;return;}
 (task$4=(Math.imul(taskId$0,40)+262828));
 if(!lowerDroplets$1){{(xOffset$2=18);
 (yOffset$3=(-20));}}else {{(xOffset$2=30);
@@ -11129,7 +11150,7 @@ if(!lowerDroplets$1){{(xOffset$2=18);
 (S16[(fp+8)>>1]=((S16[((task$4+8)+10)>>1]+yOffset$3|0)<<16>>16));
 (S16[((fp+8)+2)>>1]=(((S16[((task$4+8)+10)>>1]+yOffset$3|0)+6|0)<<16>>16));
 i$7=0;
-for(;(i$7<4);(i$7=(i$7+1>>>0))){{spriteId$8=(f_CreateSpriteUnchecked(4135096,S16[(fp+(i$7<<1))>>1],S16[((fp+8)+(((i$7&1)>>>0)<<1))>>1],((S16[((task$4+8)+12)>>1]-5|0)>>>0))&255);
+for(;(i$7<4);(i$7=(i$7+1>>>0))){{spriteId$8=(f_CreateSpriteUnchecked(4229912,S16[(fp+(i$7<<1))>>1],S16[((fp+8)+(((i$7&1)>>>0)<<1))>>1],((S16[((task$4+8)+12)>>1]-5|0)>>>0))&255);
 if((spriteId$8!==64)){{(S16[(Math.imul(spriteId$8,72)+263514)>>1]=0);
 (S16[((Math.imul(spriteId$8,72)+263514)+2)>>1]=(((i$7<2)?(-2):2)<<16>>16));
 (S16[((Math.imul(spriteId$8,72)+263514)+4)>>1]=(-1));
@@ -11172,7 +11193,7 @@ if((spriteId$7!==64)){{(U8[(Math.imul(spriteId$7,72)+263531)]=U8[(Math.imul(spri
 (S32[(Math.imul(spriteId$7,72)+263496)>>2]=341);}}
 if((S16[((task$8+8)+2)>>1]&1)){{($0=(task$8+8),S16[($0+8)>>1]=((S16[($0+8)>>1]-6|0)<<16>>16));
 ($1=(task$8+8),S16[($1+10)>>1]=((S16[($1+10)>>1]-6|0)<<16>>16));}}
-f_PrepareAffineAnimInTaskData(task$8,(S16[((task$8+8)+30)>>1]&255),4135128);
+f_PrepareAffineAnimInTaskData(task$8,(S16[((task$8+8)+30)>>1]&255),4229944);
 ($2=(task$8+8),S16[($2+2)>>1]=((S16[($2+2)>>1]+1|0)<<16>>16));
 (S16[(task$8+8)>>1]=1);
 break;
@@ -11206,7 +11227,7 @@ if((U8[(sprite$0+63)]>>>4&1)){{($0=((Math.imul(S16[(sprite$0+46)>>1],40)+262836)
 f_DestroySprite(sprite$0);}}
 }
 function f_AnimTask_Hail(taskId$0){let task$1;
-if(!(f_TryLoadSpriteAssets(4135152))){{f_DestroyAnimVisualTask(taskId$0);
+if(!(f_TryLoadSpriteAssets(4229968))){{f_DestroyAnimVisualTask(taskId$0);
 return;}}
 task$1=(Math.imul(taskId$0,40)+262828);
 (S32[task$1>>2]=819);
@@ -11229,8 +11250,8 @@ break;}
 }
 function f_GenerateHailParticle_15(hailStructId$0,affineAnimNum$1,taskId$2,c$3){let id$4,battlerX$5,battlerY$6,spriteX$7,shouldSpawnImpactEffect$8,type$9,battler$10;
 shouldSpawnImpactEffect$8=0;
-type$9=((S8[((hailStructId$0<<2)+4135199)]<<24>>28)<<24>>24);
-if((type$9!==2)){{battler$10=f_GetBattlerAtPosition(((S16[((hailStructId$0<<2)+4135198)>>1]<<20>>24)>>>0));
+type$9=((S8[((hailStructId$0<<2)+4230015)]<<24>>28)<<24>>24);
+if((type$9!==2)){{battler$10=f_GetBattlerAtPosition(((S16[((hailStructId$0<<2)+4230014)>>1]<<20>>24)>>>0));
 if(f_IsBattlerSpriteVisible(battler$10)){{(shouldSpawnImpactEffect$8=1);
 (battlerX$5=f_GetBattlerSpriteCoord(battler$10,2));
 (battlerY$6=f_GetBattlerSpriteCoord(battler$10,3));
@@ -11241,11 +11262,11 @@ break;
 case 1:
 (battlerX$5=((battlerX$5+(f_GetBattlerSpriteCoordAttr(battler$10,1)/6|0)|0)<<16>>16));
 (battlerY$6=((battlerY$6+(f_GetBattlerSpriteCoordAttr(battler$10,0)/6|0)|0)<<16>>16));
-break;}}}else {{(battlerX$5=((S16[((hailStructId$0<<2)+4135196)>>1]<<22>>22)<<16>>16));
-(battlerY$6=((S32[((hailStructId$0<<2)+4135196)>>2]<<12>>22)<<16>>16));}}}}else {{(battlerX$5=((S16[((hailStructId$0<<2)+4135196)>>1]<<22>>22)<<16>>16));
-(battlerY$6=((S32[((hailStructId$0<<2)+4135196)>>2]<<12>>22)<<16>>16));}}
+break;}}}else {{(battlerX$5=((S16[((hailStructId$0<<2)+4230012)>>1]<<22>>22)<<16>>16));
+(battlerY$6=((S32[((hailStructId$0<<2)+4230012)>>2]<<12>>22)<<16>>16));}}}}else {{(battlerX$5=((S16[((hailStructId$0<<2)+4230012)>>1]<<22>>22)<<16>>16));
+(battlerY$6=((S32[((hailStructId$0<<2)+4230012)>>2]<<12>>22)<<16>>16));}}
 (spriteX$7=((battlerX$5-((battlerY$6+8|0)/2|0)|0)<<16>>16));
-(id$4=(f_CreateSpriteUnchecked(4135152,spriteX$7,(-8),18)&255));
+(id$4=(f_CreateSpriteUnchecked(4229968,spriteX$7,(-8),18)&255));
 if((id$4===64)){{return 0;}}else {{f_StartSpriteAffineAnim((Math.imul(id$4,72)+263468),affineAnimNum$1);
 (S16[(Math.imul(id$4,72)+263514)>>1]=shouldSpawnImpactEffect$8);
 (S16[((Math.imul(id$4,72)+263514)+6)>>1]=battlerX$5);
@@ -11283,7 +11304,7 @@ f_DestroyAnimVisualTask(taskId$0);
 SP=fp+16;
 }
 function f_AnimTask_SpeedDust(taskId$0){let task$1;
-if(!(f_TryLoadSpriteAssets(4135272))){{f_DestroyAnimVisualTask(taskId$0);
+if(!(f_TryLoadSpriteAssets(4230088))){{f_DestroyAnimVisualTask(taskId$0);
 return;}}
 task$1=(Math.imul(taskId$0,40)+262828);
 (S16[(task$1+8)>>1]=0);
@@ -11318,11 +11339,11 @@ case 2:
 break;}
 switch(S16[(task$1+8)>>1]){case 0:
 if((($6=(task$1+8),$7=((S16[($6+2)>>1]+1|0)<<16>>16),S16[($6+2)>>1]=$7,$7)>4)){{(S16[((task$1+8)+2)>>1]=0);
-(spriteId$2=(f_CreateSpriteUnchecked(4135272,S16[((task$1+8)+28)>>1],S16[((task$1+8)+30)>>1],0)&255));
+(spriteId$2=(f_CreateSpriteUnchecked(4230088,S16[((task$1+8)+28)>>1],S16[((task$1+8)+30)>>1],0)&255));
 if((spriteId$2!==64)){{(S16[(Math.imul(spriteId$2,72)+263514)>>1]=taskId$0);
 (S16[((Math.imul(spriteId$2,72)+263514)+2)>>1]=13);
-(S16[(Math.imul(spriteId$2,72)+263504)>>1]=S8[((S16[((task$1+8)+4)>>1]<<1)+4135304)]);
-(S16[(Math.imul(spriteId$2,72)+263506)>>1]=S8[(((S16[((task$1+8)+4)>>1]<<1)+4135304)+1)]);
+(S16[(Math.imul(spriteId$2,72)+263504)>>1]=S8[((S16[((task$1+8)+4)>>1]<<1)+4230120)]);
+(S16[(Math.imul(spriteId$2,72)+263506)>>1]=S8[(((S16[((task$1+8)+4)>>1]<<1)+4230120)+1)]);
 ($8=(task$1+8),S16[($8+26)>>1]=((S16[($8+26)>>1]+1|0)<<16>>16));
 if((($9=(task$1+8),$10=((S16[($9+4)>>1]+1|0)<<16>>16),S16[($9+4)>>1]=$10,$10)>3)){{(S16[((task$1+8)+4)>>1]=0);
 if((($11=(task$1+8),$12=((S16[($11+6)>>1]+1|0)<<16>>16),S16[($11+6)>>1]=$12,$12)>5)){($13=(task$1+8),S16[$13>>1]=((S16[$13>>1]+1|0)<<16>>16));}}}}}}}
@@ -11626,7 +11647,7 @@ switch(S16[(task$1+8)>>1]){case 0:
 (S16[((task$1+8)+24)>>1]=var3$10);
 (var0$7=S16[((task$1+8)+28)>>1]);
 while((var0$7>S16[((task$1+8)+26)>>1])){{(U16[((Math.imul(U8[268220],1920)+810276)+((offset$6+1|0)<<1))>>1]=(((i$8-var2$3|0)+bgY$5|0)&65535));
-(U16[((Math.imul(U8[268220],1920)+810276)+(offset$6<<1))>>1]=(((bgX$4+var3$10|0)+(S16[((sineIndex$9<<1)+3842588)>>1]>>5)|0)&65535));
+(U16[((Math.imul(U8[268220],1920)+810276)+(offset$6<<1))>>1]=(((bgX$4+var3$10|0)+(S16[((sineIndex$9<<1)+3937404)>>1]>>5)|0)&65535));
 (sineIndex$9=(((sineIndex$9+10|0)&255)<<16>>16));
 ($0=(task$1+8),S16[($0+22)>>1]=((S16[($0+22)>>1]+S16[((task$1+8)+20)>>1]|0)<<16>>16));
 (var3$10=((S16[((task$1+8)+22)>>1]>>5)<<16>>16));
@@ -11691,14 +11712,14 @@ function f_AnimTask_GetTargetIsAttackerPartner(taskId$0){
 f_DestroyAnimVisualTask(taskId$0);
 }
 function f_AnimTask_BarrageBall(taskId$0){let task$1;
-if(!(f_TryLoadSpriteAssets(4135520))){{f_DestroyAnimVisualTask(taskId$0);
+if(!(f_TryLoadSpriteAssets(4230336))){{f_DestroyAnimVisualTask(taskId$0);
 return;}}
 task$1=(Math.imul(taskId$0,40)+262828);
 (S16[((task$1+8)+22)>>1]=f_GetBattlerSpriteCoord(U8[275524],2));
 (S16[((task$1+8)+24)>>1]=f_GetBattlerSpriteCoord(U8[275524],3));
 (S16[((task$1+8)+26)>>1]=f_GetBattlerSpriteCoord(U8[275528],2));
 (S16[((task$1+8)+28)>>1]=((f_GetBattlerSpriteCoord(U8[275528],3)+(f_GetBattlerSpriteCoordAttr(U8[275528],0)/4|0)|0)<<16>>16));
-(S16[((task$1+8)+30)>>1]=(f_CreateSpriteUnchecked(4135520,S16[((task$1+8)+22)>>1],S16[((task$1+8)+24)>>1],((f_GetBattlerSpriteSubpriority(U8[275528])-5|0)>>>0))<<16>>16));
+(S16[((task$1+8)+30)>>1]=(f_CreateSpriteUnchecked(4230336,S16[((task$1+8)+22)>>1],S16[((task$1+8)+24)>>1],((f_GetBattlerSpriteSubpriority(U8[275528])-5|0)>>>0))<<16>>16));
 if((S16[((task$1+8)+30)>>1]!==64)){{(S16[(Math.imul(S16[((task$1+8)+30)>>1],72)+263514)>>1]=16);
 (S16[((Math.imul(S16[((task$1+8)+30)>>1],72)+263514)+4)>>1]=S16[((task$1+8)+26)>>1]);
 (S16[((Math.imul(S16[((task$1+8)+30)>>1],72)+263514)+8)>>1]=S16[((task$1+8)+28)>>1]);
@@ -12059,8 +12080,8 @@ if((($0=(sprite$0+46),$1=((S16[($0+6)>>1]+1|0)<<16>>16),S16[($0+6)>>1]=$1,$1)>1)
 if((S16[(sprite$0+46)>>1]>64)){{($3=(Math.imul(S16[((sprite$0+46)+4)>>1],40)+262836),S16[($3+6)>>1]=((S16[($3+6)>>1]-1|0)<<16>>16));
 if(!!(S16[((Math.imul(S16[((sprite$0+46)+4)>>1],40)+262836)+10)>>1]&&(S16[((Math.imul(S16[((sprite$0+46)+4)>>1],40)+262836)+8)>>1]===f_GetPartnerBattler(U8[275508])))){{f_DestroySprite((Math.imul(U8[(U8[275508]+268148)],72)+263468));
 f_DestroySprite((Math.imul(U8[(f_GetPartnerBattler(U8[275508])+268148)],72)+263468));}}
-f_DestroySpriteWithActiveSheet(sprite$0);}}else {{(S16[((sprite$0+46)+8)>>1]=((S16[((S16[(sprite$0+46)>>1]<<1)+3842588)>>1]/6|0)<<16>>16));
-(S16[((sprite$0+46)+10)>>1]=((S16[((S16[(sprite$0+46)>>1]<<1)+3842588)>>1]/13|0)<<16>>16));
+f_DestroySpriteWithActiveSheet(sprite$0);}}else {{(S16[((sprite$0+46)+8)>>1]=((S16[((S16[(sprite$0+46)>>1]<<1)+3937404)>>1]/6|0)<<16>>16));
+(S16[((sprite$0+46)+10)>>1]=((S16[((S16[(sprite$0+46)>>1]<<1)+3937404)>>1]/13|0)<<16>>16));
 (S16[((sprite$0+46)+2)>>1]=(((S16[((sprite$0+46)+2)>>1]+S16[((sprite$0+46)+10)>>1]|0)&255)<<16>>16));
 (S16[(sprite$0+36)>>1]=f_Sin(S16[((sprite$0+46)+2)>>1],S16[((sprite$0+46)+8)>>1]));
 if(S16[((Math.imul(S16[((sprite$0+46)+4)>>1],40)+262836)+10)>>1]){{if(S16[((sprite$0+46)+12)>>1]){(S16[(sprite$0+36)>>1]=(((S16[(sprite$0+36)>>1]<0)?(-S16[(sprite$0+36)>>1]|0):S16[(sprite$0+36)>>1])<<16>>16));}else {(S16[(sprite$0+36)>>1]=((-((S16[(sprite$0+36)>>1]<0)?(-S16[(sprite$0+36)>>1]|0):S16[(sprite$0+36)>>1])|0)<<16>>16));}}}}}
@@ -12072,7 +12093,7 @@ spriteId$2=f_GetAnimBattlerSpriteId(0);
 (S16[((task$1+8)+2)>>1]=0);
 (S16[((task$1+8)+4)>>1]=0);
 (S16[((task$1+8)+6)>>1]=((!(f_IsOnPlayerSide(U8[275524]))?4:8)<<16>>16));
-f_PrepareAffineAnimInTaskData(task$1,(S16[(task$1+8)>>1]&255),4135768);
+f_PrepareAffineAnimInTaskData(task$1,(S16[(task$1+8)>>1]&255),4230584);
 (S32[task$1>>2]=851);
 }
 function f_AnimTask_Teleport_Step_21(taskId$0){let task$1,$0,$1,$2,$3,$4;
@@ -12093,7 +12114,7 @@ function f_AnimTask_MeditateStretchAttacker(taskId$0){let task$1,spriteId$2;
 task$1=(Math.imul(taskId$0,40)+262828);
 spriteId$2=f_GetAnimBattlerSpriteId(0);
 (S16[(task$1+8)>>1]=spriteId$2);
-f_PrepareAffineAnimInTaskData(task$1,spriteId$2,4135788);
+f_PrepareAffineAnimInTaskData(task$1,spriteId$2,4230604);
 (S32[task$1>>2]=852);
 }
 function f_AnimTask_MeditateStretchAttacker_Step_21(taskId$0){
@@ -12197,7 +12218,7 @@ case 2:
 (S16[((task$2+8)+4)>>1]=(((S16[((task$2+8)+4)>>1]+6|0)&127)<<16>>16));
 if((($2=(task$2+8),$3=((S16[($2+8)>>1]+1|0)<<16>>16),S16[($2+8)>>1]=$3,$3)>2)){{(S16[((task$2+8)+8)>>1]=0);
 ($4=(task$2+8),S16[($4+6)>>1]=((S16[($4+6)>>1]+1|0)<<16>>16));}}
-(S16[((task$2+8)+10)>>1]=((S16[((task$2+8)+6)>>1]+(S16[((S16[((task$2+8)+4)>>1]<<1)+3842588)>>1]>>4)|0)<<16>>16));
+(S16[((task$2+8)+10)>>1]=((S16[((task$2+8)+6)>>1]+(S16[((S16[((task$2+8)+4)>>1]<<1)+3937404)>>1]>>4)|0)<<16>>16));
 if((S16[((task$2+8)+22)>>1]===1)){(U16[134082]=((S16[((task$2+8)+26)>>1]-S16[((task$2+8)+10)>>1]|0)&65535));}else {(U16[134086]=((S16[((task$2+8)+26)>>1]-S16[((task$2+8)+10)>>1]|0)&65535));}
 if((S16[((task$2+8)+10)>>1]>63)){{(S16[((task$2+8)+10)>>1]=((120-S16[((task$2+8)+28)>>1]|0)<<16>>16));
 if((S16[((task$2+8)+22)>>1]===1)){(U16[134082]=((S16[((task$2+8)+26)>>1]-S16[((task$2+8)+10)>>1]|0)&65535));}else {(U16[134086]=((S16[((task$2+8)+26)>>1]-S16[((task$2+8)+10)>>1]|0)&65535));}
@@ -12255,7 +12276,7 @@ task$1=(Math.imul(taskId$0,40)+262828);
 spriteId$2=f_GetAnimBattlerSpriteId(0);
 (S16[(task$1+8)>>1]=spriteId$2);
 (S16[((task$1+8)+2)>>1]=0);
-f_PrepareAffineAnimInTaskData(task$1,spriteId$2,4135812);
+f_PrepareAffineAnimInTaskData(task$1,spriteId$2,4230628);
 (S32[task$1>>2]=858);
 }
 function f_AnimTask_ThrashMoveMonHorizontal_Step_7(taskId$0){let task$1;
@@ -12661,9 +12682,9 @@ if(!(f_IsContest())){f_SetAnimBgAttribute(1,3,1);}
 f_SetGpuReg(20,U16[134080]);
 f_SetGpuReg(22,U16[134082]);
 f_GetBattleAnimBg1Data(fp);
-f_AnimLoadCompressedBgGfx(U8[(fp+9)],4136068,U16[(fp+10)>>1]);
-f_AnimLoadCompressedBgTilemapHandleContest(fp,4144260,0);
-f_LoadPalette(4146308,((0+Math.imul(U8[(fp+8)],16)|0)>>>0),32);
+f_AnimLoadCompressedBgGfx(U8[(fp+9)],4230884,U16[(fp+10)>>1]);
+f_AnimLoadCompressedBgTilemapHandleContest(fp,4239076,0);
+f_LoadPalette(4241124,((0+Math.imul(U8[(fp+8)],16)|0)>>>0),32);
 (S32[(Math.imul(taskId$0,40)+262828)>>2]=891);
 SP=fp+16;
 }
@@ -13416,7 +13437,7 @@ task$1=(Math.imul(taskId$0,40)+262828);
 animBattler$2=(S16[137788]>>>0);
 (S16[(task$1+8)>>1]=0);
 (S16[((task$1+8)+30)>>1]=f_GetAnimBattlerSpriteId(animBattler$2));
-f_PrepareAffineAnimInTaskData((Math.imul(taskId$0,40)+262828),(S16[((task$1+8)+30)>>1]&255),4146764);
+f_PrepareAffineAnimInTaskData((Math.imul(taskId$0,40)+262828),(S16[((task$1+8)+30)>>1]&255),4241580);
 (S32[task$1>>2]=937);
 }
 function f_AnimTask_DeepInhale_Step_8(taskId$0){let var0$1,task$2,$0,$1,$2,$3;
@@ -13432,7 +13453,7 @@ if(!(f_RunAffineAnimFromTaskData((Math.imul(taskId$0,40)+262828)))){f_DestroyAni
 function f_AnimTask_CompressTargetHorizontallyFast(taskId$0){let task$1,spriteId$2;
 task$1=(Math.imul(taskId$0,40)+262828);
 spriteId$2=f_GetAnimBattlerSpriteId(1);
-f_PrepareAffineAnimInTaskData(task$1,spriteId$2,4146800);
+f_PrepareAffineAnimInTaskData(task$1,spriteId$2,4241616);
 (S32[task$1>>2]=938);
 }
 function f_AnimTask_CompressTargetStep_6(taskId$0){let task$1;
@@ -13446,7 +13467,7 @@ if((S16[(Math.imul(taskId$0,40)+262836)>>1]===0)){{(S16[((Math.imul(taskId$0,40)
 (S16[((Math.imul(taskId$0,40)+262836)+8)>>1]=S16[137791]);}}
 ($0=(Math.imul(taskId$0,40)+262836),S16[$0>>1]=((S16[$0>>1]+1|0)<<16>>16));
 (spriteId$2=U8[(U8[275528]+268148)]);
-if((S16[((Math.imul(taskId$0,40)+262836)+8)>>1]===0)){(dir$1=S8[((S16[(Math.imul(taskId$0,40)+262836)>>1]%10|0)+4146824)]);}else {(dir$1=S8[((S16[(Math.imul(taskId$0,40)+262836)>>1]%10|0)+4146840)]);}
+if((S16[((Math.imul(taskId$0,40)+262836)+8)>>1]===0)){(dir$1=S8[((S16[(Math.imul(taskId$0,40)+262836)>>1]%10|0)+4241640)]);}else {(dir$1=S8[((S16[(Math.imul(taskId$0,40)+262836)>>1]%10|0)+4241656)]);}
 if((S16[((Math.imul(taskId$0,40)+262836)+6)>>1]===1)){(S16[(Math.imul(spriteId$2,72)+263506)>>1]=(((Math.imul(S16[137789],dir$1)<0)?(-Math.imul(S16[137789],dir$1)|0):Math.imul(S16[137789],dir$1))<<16>>16));}else {(S16[(Math.imul(spriteId$2,72)+263504)>>1]=(Math.imul(S16[137789],dir$1)<<16>>16));}
 if((S16[(Math.imul(taskId$0,40)+262836)>>1]===S16[((Math.imul(taskId$0,40)+262836)+2)>>1])){{(S16[(Math.imul(spriteId$2,72)+263504)>>1]=0);
 (S16[(Math.imul(spriteId$2,72)+263506)>>1]=0);
@@ -13546,7 +13567,7 @@ F[S32[(sprite$0+28)>>2]](sprite$0);
 function f_AnimTask_SquishTargetShort(taskId$0){let task$1,spriteId$2;
 task$1=(Math.imul(taskId$0,40)+262828);
 spriteId$2=f_GetAnimBattlerSpriteId(1);
-f_PrepareAffineAnimInTaskData(task$1,spriteId$2,4146884);
+f_PrepareAffineAnimInTaskData(task$1,spriteId$2,4241700);
 (S32[task$1>>2]=944);
 }
 function f_AnimTask_WaitAffineAnim_18(taskId$0){let task$1;
@@ -13628,9 +13649,9 @@ if(!(f_IsContest())){f_SetAnimBgAttribute(1,3,1);}
 f_SetGpuReg(20,U16[134080]);
 f_SetGpuReg(22,U16[134082]);
 f_GetBattleAnimBg1Data(fp);
-f_LoadBgTiles(U8[(fp+9)],4130296,2048,U16[(fp+10)>>1]);
-f_AnimLoadCompressedBgTilemapHandleContest(fp,4132344,0);
-f_LoadPalette(4134392,((0+Math.imul(U8[(fp+8)],16)|0)>>>0),32);
+f_LoadBgTiles(U8[(fp+9)],4225112,2048,U16[(fp+10)>>1]);
+f_AnimLoadCompressedBgTilemapHandleContest(fp,4227160,0);
+f_LoadPalette(4229208,((0+Math.imul(U8[(fp+8)],16)|0)>>>0),32);
 (S32[(Math.imul(taskId$0,40)+262828)>>2]=952);
 SP=fp+16;
 }
@@ -13640,7 +13661,7 @@ function f_AnimTask_HazeScrollingFog_Step_15(taskId$0){const fp=SP-=16;let $0,$1
 switch(S16[((Math.imul(taskId$0,40)+262836)+24)>>1]){case 0:
 if((($0=(Math.imul(taskId$0,40)+262836),$1=((S16[($0+20)>>1]+1|0)<<16>>16),S16[($0+20)>>1]=$1,$1)===4)){{(S16[((Math.imul(taskId$0,40)+262836)+20)>>1]=0);
 ($2=(Math.imul(taskId$0,40)+262836),S16[($2+18)>>1]=((S16[($2+18)>>1]+1|0)<<16>>16));
-(S16[((Math.imul(taskId$0,40)+262836)+22)>>1]=U8[(S16[((Math.imul(taskId$0,40)+262836)+18)>>1]+4147012)]);
+(S16[((Math.imul(taskId$0,40)+262836)+22)>>1]=U8[(S16[((Math.imul(taskId$0,40)+262836)+18)>>1]+4241828)]);
 f_SetGpuReg(82,((((16-S16[((Math.imul(taskId$0,40)+262836)+22)>>1]|0)<<8)|S16[((Math.imul(taskId$0,40)+262836)+22)>>1])&65535));
 if((S16[((Math.imul(taskId$0,40)+262836)+22)>>1]===9)){{($3=(Math.imul(taskId$0,40)+262836),S16[($3+24)>>1]=((S16[($3+24)>>1]+1|0)<<16>>16));
 (S16[((Math.imul(taskId$0,40)+262836)+22)>>1]=0);}}}}
@@ -13673,7 +13694,7 @@ break;}
 SP=fp+16;
 }
 function f_AnimTask_StrongFrustrationGrowAndShrink(taskId$0){let $0;
-if((S16[(Math.imul(taskId$0,40)+262836)>>1]===0)){{f_PrepareAffineAnimInTaskData((Math.imul(taskId$0,40)+262828),f_GetAnimBattlerSpriteId(0),4147032);
+if((S16[(Math.imul(taskId$0,40)+262836)>>1]===0)){{f_PrepareAffineAnimInTaskData((Math.imul(taskId$0,40)+262828),f_GetAnimBattlerSpriteId(0),4241848);
 ($0=(Math.imul(taskId$0,40)+262836),S16[$0>>1]=((S16[$0>>1]+1|0)<<16>>16));}}else {{if(!(f_RunAffineAnimFromTaskData((Math.imul(taskId$0,40)+262828)))){f_DestroyAnimVisualTask(taskId$0);}}}
 }
 function f_AnimSpinningKickOrPunch(sprite$0){
@@ -13691,7 +13712,7 @@ f_StartSpriteAffineAnim(sprite$0,0);
 f_StoreSpriteCallbackInData6(sprite$0,376);
 }
 function f_AnimTask_WaterSport(taskId$0){let task$1,$0;
-if(!(f_TryLoadSpriteAssets(4130140))){{f_DestroyAnimVisualTask(taskId$0);
+if(!(f_TryLoadSpriteAssets(4224956))){{f_DestroyAnimVisualTask(taskId$0);
 return;}}
 task$1=(Math.imul(taskId$0,40)+262828);
 (S16[((task$1+8)+6)>>1]=f_GetBattlerSpriteCoord(U8[275524],2));
@@ -13750,7 +13771,7 @@ break;}
 }
 function f_CreateWaterSportDroplet_28(task$0){let spriteId$1,$0,$1,$2;
 if((($0=(task$0+8),$1=((S16[($0+4)>>1]+1|0)<<16>>16),S16[($0+4)>>1]=$1,$1)>1)){{(S16[((task$0+8)+4)>>1]=0);
-(spriteId$1=(f_CreateSpriteUnchecked(4130140,S16[((task$0+8)+6)>>1],S16[((task$0+8)+8)>>1],10)&255));
+(spriteId$1=(f_CreateSpriteUnchecked(4224956,S16[((task$0+8)+6)>>1],S16[((task$0+8)+8)>>1],10)&255));
 if((spriteId$1!==64)){{(S16[(Math.imul(spriteId$1,72)+263514)>>1]=16);
 (S16[((Math.imul(spriteId$1,72)+263514)+4)>>1]=S16[((task$0+8)+10)>>1]);
 (S16[((Math.imul(spriteId$1,72)+263514)+8)>>1]=S16[((task$0+8)+12)>>1]);
@@ -13797,7 +13818,7 @@ if((($2=(sprite$0+46),$3=((S16[$2>>1]+1|0)<<16>>16),S16[$2>>1]=$3,$3)>S16[((spri
 function f_AnimTask_ShrinkAndGrow(taskId$0){let task$1,spriteId$2;
 task$1=(Math.imul(taskId$0,40)+262828);
 spriteId$2=f_GetAnimBattlerSpriteId(0);
-f_PrepareAffineAnimInTaskData(task$1,spriteId$2,4147080);
+f_PrepareAffineAnimInTaskData(task$1,spriteId$2,4241896);
 (S32[task$1>>2]=960);
 }
 function f_AnimTask_GrowAndShrink_Step_7(taskId$0){let task$1;
@@ -13922,7 +13943,7 @@ if((S16[137788]===0)){{(S16[(sprite$0+32)>>1]=((f_GetBattlerSpriteCoord(U8[27552
 }
 function f_AnimRapidSpin_Step_8(sprite$0){
 (S16[((sprite$0+46)+2)>>1]=(((S16[((sprite$0+46)+2)>>1]+S16[((sprite$0+46)+4)>>1]|0)&255)<<16>>16));
-(S16[(sprite$0+36)>>1]=((S16[((S16[((sprite$0+46)+2)>>1]<<1)+3842588)>>1]>>4)<<16>>16));
+(S16[(sprite$0+36)>>1]=((S16[((S16[((sprite$0+46)+2)>>1]<<1)+3937404)>>1]>>4)<<16>>16));
 (S16[(sprite$0+38)>>1]=((S16[(sprite$0+38)>>1]+S16[((sprite$0+46)+6)>>1]|0)<<16>>16));
 if(S16[(sprite$0+46)>>1]){{if((S16[(sprite$0+38)>>1]<S16[((sprite$0+46)+8)>>1])){f_DestroyAnimSprite(sprite$0);}}}else {{if((S16[(sprite$0+38)>>1]>S16[((sprite$0+46)+8)>>1])){f_DestroyAnimSprite(sprite$0);}}}
 }
@@ -14025,7 +14046,7 @@ function f_AnimTask_ShellSmashShrinkAttacker(taskId$0){let task$1,spriteId$2;
 task$1=(Math.imul(taskId$0,40)+262828);
 (S16[(task$1+8)>>1]=S16[137788]);
 (spriteId$2=f_GetAnimBattlerSpriteId(1));
-f_PrepareAffineAnimInTaskData(task$1,spriteId$2,4147352);
+f_PrepareAffineAnimInTaskData(task$1,spriteId$2,4242168);
 (S32[task$1>>2]=372);
 }
 function f_AnimTask_AllBattlersVisible(taskId$0){let spriteId$1,i$2;
@@ -14090,7 +14111,7 @@ task$3=(Math.imul(taskId$0,40)+262828);
 switch(S16[(task$3+8)>>1]){case 0:
 (sineIndex$1=S16[((task$3+8)+26)>>1]);
 (i$2=S16[((task$3+8)+28)>>1]);
-while((i$2<=S16[((task$3+8)+30)>>1])){{var2$4=((S16[((sineIndex$1<<1)+3842588)>>1]>>S16[((task$3+8)+24)>>1])<<16>>16);
+while((i$2<=S16[((task$3+8)+30)>>1])){{var2$4=((S16[((sineIndex$1<<1)+3937404)>>1]>>S16[((task$3+8)+24)>>1])<<16>>16);
 if((var2$4>0)){(var2$4=((var2$4+(S16[((task$3+8)+2)>>1]&3)|0)<<16>>16));}else {if((var2$4<0)){(var2$4=((var2$4-(S16[((task$3+8)+2)>>1]&3)|0)<<16>>16));}}
 (U16[((i$2<<1)+810276)>>1]=((S16[((task$3+8)+20)>>1]+var2$4|0)&65535));
 (U16[((i$2<<1)+812196)>>1]=((S16[((task$3+8)+20)>>1]+var2$4|0)&65535));
@@ -14188,8 +14209,8 @@ function f_AnimTask_SpiteTargetShadow_Step2_13(taskId$0){let task$1,$0;
 task$1=(Math.imul(taskId$0,40)+262828);
 ($0=(task$1+8),S16[($0+2)>>1]=((S16[($0+2)>>1]+1|0)<<16>>16));
 (S16[((task$1+8)+10)>>1]=((S16[((task$1+8)+2)>>1]&1)<<16>>16));
-if((S16[((task$1+8)+10)>>1]===0)){(S16[((task$1+8)+4)>>1]=((S16[((S16[((task$1+8)+2)>>1]<<1)+3842588)>>1]/18|0)<<16>>16));}
-if((S16[((task$1+8)+10)>>1]===1)){(S16[((task$1+8)+6)>>1]=((16-(S16[((S16[((task$1+8)+2)>>1]<<1)+3842588)>>1]/18|0)|0)<<16>>16));}
+if((S16[((task$1+8)+10)>>1]===0)){(S16[((task$1+8)+4)>>1]=((S16[((S16[((task$1+8)+2)>>1]<<1)+3937404)>>1]/18|0)<<16>>16));}
+if((S16[((task$1+8)+10)>>1]===1)){(S16[((task$1+8)+6)>>1]=((16-(S16[((S16[((task$1+8)+2)>>1]<<1)+3937404)>>1]/18|0)|0)<<16>>16));}
 f_SetGpuReg(82,(((S16[((task$1+8)+6)>>1]<<8)|S16[((task$1+8)+4)>>1])&65535));
 if((S16[((task$1+8)+2)>>1]===128)){{(S16[((task$1+8)+30)>>1]=0);
 (S32[task$1>>2]=982);
@@ -14247,7 +14268,7 @@ SP=fp+12;
 function f_GenerateWave_35(buffer$0,frequency$1,amplitude$2,unused$3){let i$4,theta$5;
 i$4=0;
 theta$5=0;
-while((i$4<256)){{(U16[(buffer$0+(i$4<<1))>>1]=((Math.imul(S16[((theta$5<<1)+3842588)>>1],amplitude$2)/256|0)&65535));
+while((i$4<256)){{(U16[(buffer$0+(i$4<<1))>>1]=((Math.imul(S16[((theta$5<<1)+3937404)>>1],amplitude$2)/256|0)&65535));
 (theta$5=((theta$5+frequency$1|0)&255));
 (i$4=((i$4+1|0)&65535));}}
 }
@@ -14304,7 +14325,7 @@ if((($3=(sprite$0+46),$4=((S16[($3+4)>>1]+1|0)<<16>>16),S16[($3+4)>>1]=$4,$4)>20
 if((S16[((sprite$0+46)+4)>>1]===30)){f_DestroyAnimSprite(sprite$0);}
 }
 function f_AnimTask_GrudgeFlames(taskId$0){let task$1;
-if(!(f_TryLoadSpriteAssets(4147572))){{f_DestroyAnimVisualTask(taskId$0);
+if(!(f_TryLoadSpriteAssets(4242388))){{f_DestroyAnimVisualTask(taskId$0);
 return;}}
 task$1=(Math.imul(taskId$0,40)+262828);
 (S16[(task$1+8)>>1]=0);
@@ -14326,7 +14347,7 @@ function f_AnimTask_GrudgeFlames_Step(taskId$0){let i$1,spriteId$2,task$3,$0,$1,
 task$3=(Math.imul(taskId$0,40)+262828);
 switch(S16[(task$3+8)>>1]){case 0:
 (i$1=0);
-for(;(i$1<6);(i$1=((i$1+1|0)&65535))){{(spriteId$2=(f_CreateSpriteUnchecked(4147572,S16[((task$3+8)+18)>>1],S16[((task$3+8)+20)>>1],(S16[((task$3+8)+12)>>1]>>>0))&255));
+for(;(i$1<6);(i$1=((i$1+1|0)&65535))){{(spriteId$2=(f_CreateSpriteUnchecked(4242388,S16[((task$3+8)+18)>>1],S16[((task$3+8)+20)>>1],(S16[((task$3+8)+12)>>1]>>>0))&255));
 if((spriteId$2!==64)){{(S16[(Math.imul(spriteId$2,72)+263514)>>1]=taskId$0);
 (S16[((Math.imul(spriteId$2,72)+263514)+2)>>1]=(f_IsOnPlayerSide(U8[275524])<<16>>16));
 (S16[((Math.imul(spriteId$2,72)+263514)+4)>>1]=((Math.imul(i$1,42)&255)<<16>>16));
@@ -14398,7 +14419,7 @@ if((($0=(sprite$0+46),$1=S16[($0+14)>>1],S16[($0+14)>>1]=(($1+1|0)<<16>>16),$1)>
 f_StoreSpriteCallbackInData6(sprite$0,376);}}
 }
 function f_AnimTask_CentredFrozenIceCube(taskId$0){let x$1,y$2,spriteId$3,battler1$4,battler2$5;
-if(!(f_TryLoadSpriteAssets(3844740))){{f_DestroyAnimVisualTask(taskId$0);
+if(!(f_TryLoadSpriteAssets(3939556))){{f_DestroyAnimVisualTask(taskId$0);
 return;}}
 battler1$4=U8[275528];
 battler2$5=f_GetPartnerBattler(battler1$4);
@@ -14407,14 +14428,14 @@ if(!!(!(f_IsDoubleBattle())||f_IsBattlerAlly(U8[275524],U8[275528]))){{(x$1=f_Ge
 (y$2=(((f_GetBattlerSpriteCoord(battler1$4,3)+f_GetBattlerSpriteCoord(battler2$5,3)|0)/2|0)<<16>>16));}}
 (x$1=((x$1-32|0)<<16>>16));
 (y$2=((y$2-36|0)<<16>>16));
-(spriteId$3=(f_CreateSprite(3844740,x$1,y$2,4)&255));
+(spriteId$3=(f_CreateSprite(3939556,x$1,y$2,4)&255));
 if((f_GetSpriteTileStartByTag(10010)===65535)){(U8[(Math.imul(spriteId$3,72)+263530)]=U8[(Math.imul(spriteId$3,72)+263530)]&-5|(1&1)<<2);}
-f_SetSubspriteTables((Math.imul(spriteId$3,72)+263468),3844772);
+f_SetSubspriteTables((Math.imul(spriteId$3,72)+263468),3939588);
 (S16[((Math.imul(taskId$0,40)+262836)+30)>>1]=spriteId$3);
 (S32[(Math.imul(taskId$0,40)+262828)>>2]=452);
 }
 function f_AnimTask_GlareEyeDots(taskId$0){let task$1;
-if(!(f_TryLoadSpriteAssets(4147700))){{f_DestroyAnimVisualTask(taskId$0);
+if(!(f_TryLoadSpriteAssets(4242516))){{f_DestroyAnimVisualTask(taskId$0);
 return;}}
 task$1=(Math.imul(taskId$0,40)+262828);
 if(f_IsContest()){{(S16[((task$1+8)+10)>>1]=8);
@@ -14434,7 +14455,7 @@ switch(S16[(task$4+8)>>1]){case 0:
 if((($0=(task$4+8),$1=((S16[($0+2)>>1]+1|0)<<16>>16),S16[($0+2)>>1]=$1,$1)>3)){{(S16[((task$4+8)+2)>>1]=0);
 f_GetGlareEyeDotCoords_8(S16[((task$4+8)+22)>>1],S16[((task$4+8)+24)>>1],S16[((task$4+8)+26)>>1],S16[((task$4+8)+28)>>1],(S16[((task$4+8)+10)>>1]&255),(S16[((task$4+8)+4)>>1]&255),fp,(fp+4));
 (i$1=0);
-for(;(i$1<2);(i$1=((i$1+1|0)&255))){{spriteId$5=(f_CreateSpriteUnchecked(4147700,S16[fp>>1],S16[(fp+4)>>1],35)&255);
+for(;(i$1<2);(i$1=((i$1+1|0)&255))){{spriteId$5=(f_CreateSpriteUnchecked(4242516,S16[fp>>1],S16[(fp+4)>>1],35)&255);
 if((spriteId$5!==64)){{if(!(S16[((task$4+8)+14)>>1])){{if((i$1===0)){(S16[(Math.imul(spriteId$5,72)+263504)>>1]=($2=((-S16[((task$4+8)+12)>>1]|0)<<16>>16),S16[(Math.imul(spriteId$5,72)+263506)>>1]=$2,$2));}else {(S16[(Math.imul(spriteId$5,72)+263504)>>1]=($3=S16[((task$4+8)+12)>>1],S16[(Math.imul(spriteId$5,72)+263506)>>1]=$3,$3));}}}else {{if((i$1===0)){{(S16[(Math.imul(spriteId$5,72)+263504)>>1]=((-S16[((task$4+8)+12)>>1]|0)<<16>>16));
 (S16[(Math.imul(spriteId$5,72)+263506)>>1]=S16[((task$4+8)+12)>>1]);}}else {{(S16[(Math.imul(spriteId$5,72)+263504)>>1]=S16[((task$4+8)+12)>>1]);
 (S16[(Math.imul(spriteId$5,72)+263506)>>1]=((-S16[((task$4+8)+12)>>1]|0)<<16>>16));}}}}
@@ -14527,10 +14548,10 @@ if((S16[((task$4+8)+2)>>1]>S16[((task$4+8)+10)>>1])){{if((S16[((task$4+8)+2)>>1]
 (S16[(sprite$5+34)>>1]=S16[((task$4+8)+6)>>1]);
 f_ResetSpriteRotScale((S16[(task$4+8)>>1]&255));
 f_DestroyAnimVisualTask(taskId$0);}}else {($0=(task$4+8),S16[($0+2)>>1]=((S16[($0+2)>>1]+1|0)<<16>>16));}
-return;}}else {if(((S16[((task$4+8)+2)>>1]&65535)<36)){{movement$6=S8[(S16[((task$4+8)+2)>>1]+4147800)];
+return;}}else {if(((S16[((task$4+8)+2)>>1]&65535)<36)){{movement$6=S8[(S16[((task$4+8)+2)>>1]+4242616)];
 if((S16[((task$4+8)+8)>>1]===0)){(movement$6=(Math.imul(movement$6,(-1))<<24>>24));}
 (S16[(sprite$5+32)>>1]=((S16[(sprite$5+32)>>1]+movement$6|0)<<16>>16));
-(movement$6=S8[(S16[((task$4+8)+2)>>1]+4147836)]);
+(movement$6=S8[(S16[((task$4+8)+2)>>1]+4242652)]);
 if((S16[((task$4+8)+8)>>1]===0)){(movement$6=(Math.imul(movement$6,(-1))<<24>>24));}
 (S16[(sprite$5+34)>>1]=((S16[(sprite$5+34)>>1]+movement$6|0)<<16>>16));}}}
 (xScale$2=384);
@@ -14567,7 +14588,7 @@ if((($6=(sprite$0+46),$7=((S16[($6+4)>>1]-1|0)<<16>>16),S16[($6+4)>>1]=$7,$7)===
 break;}
 }
 function f_AnimTask_CreateSnowflakes(taskId$0){let x$1,y$2,$0;
-if(!(f_TryLoadSpriteAssets(4147872))){{f_DestroyAnimVisualTask(taskId$0);
+if(!(f_TryLoadSpriteAssets(4242688))){{f_DestroyAnimVisualTask(taskId$0);
 return;}}
 if((S16[(Math.imul(taskId$0,40)+262836)>>1]===0)){{(S16[((Math.imul(taskId$0,40)+262836)+2)>>1]=S16[137788]);
 (S16[((Math.imul(taskId$0,40)+262836)+4)>>1]=S16[137789]);
@@ -14575,7 +14596,7 @@ if((S16[(Math.imul(taskId$0,40)+262836)>>1]===0)){{(S16[((Math.imul(taskId$0,40)
 ($0=(Math.imul(taskId$0,40)+262836),S16[$0>>1]=((S16[$0>>1]+1|0)<<16>>16));
 if(((S16[(Math.imul(taskId$0,40)+262836)>>1]%S16[((Math.imul(taskId$0,40)+262836)+4)>>1]|0)===1)){{x$1=((f_Random2()%240|0)>>>0);
 y$2=((f_Random2()%80|0)>>>0);
-f_CreateSprite(4147872,(x$1<<16>>16),(y$2<<16>>16),4);}}
+f_CreateSprite(4242688,(x$1<<16>>16),(y$2<<16>>16),4);}}
 if((S16[(Math.imul(taskId$0,40)+262836)>>1]===S16[((Math.imul(taskId$0,40)+262836)+6)>>1])){f_DestroyAnimVisualTask(taskId$0);}
 }
 function f_AnimSnowflakes_15(sprite$0){
@@ -14588,7 +14609,7 @@ if((($0=(sprite$0+46),$1=((S16[$0>>1]+1|0)<<16>>16),S16[$0>>1]=$1,$1)<=13)){{(S1
 if((U8[(sprite$0+63)]>>>4&1)){f_DestroySprite(sprite$0);}
 }
 function f_AnimTask_StatusClearedEffect(taskId$0){
-f_StartMonScrollingBgMask(taskId$0,416,U8[275524],(S16[137788]&255),10,2,30,4147940,4148452,4150500);
+f_StartMonScrollingBgMask(taskId$0,416,U8[275524],(S16[137788]&255),10,2,30,4242756,4243268,4245316);
 }
 function f_StartMonScrollingBgMask(taskId$0,scrollSpeed$1,battler$2,includePartner$3,numFadeSteps$4,fadeStepDelay$5,duration$6,gfx$7,tilemap$8,palette$9){const fp=SP-=20;let species$10,spriteId$11,spriteId2$12,battler2$15;
 (spriteId2$12=0);
@@ -14669,7 +14690,7 @@ if(!(f_IsOnPlayerSide(U8[275528]))){(S16[137789]=((-S16[137789]|0)<<16>>16));}
 (S32[(sprite$0+28)>>2]=636);
 }
 function f_AnimTask_PoltergeistItem(taskId$0){let task$1,x$2,y$3;
-if(!(f_TryLoadSpriteAssets(4150644))){{f_DestroyAnimVisualTask(taskId$0);
+if(!(f_TryLoadSpriteAssets(4245460))){{f_DestroyAnimVisualTask(taskId$0);
 return;}}
 task$1=(Math.imul(taskId$0,40)+262828);
 x$2=f_GetBattlerSpriteCoord(U8[275528],0);
@@ -14683,7 +14704,7 @@ if((S16[(task$1+8)>>1]!==64)){{(S16[(Math.imul(S16[(task$1+8)>>1],72)+263500)>>1
 (S16[((Math.imul(S16[(task$1+8)>>1],72)+263514)+2)>>1]=((y$3+4|0)<<16>>16));
 (S32[(Math.imul(S16[(task$1+8)>>1],72)+263496)>>2]=1003);
 (U8[275656]=((U8[275656]+1|0)&255));}}
-(S16[((task$1+8)+2)>>1]=(f_CreateSprite(4150644,x$2,y$3,1)<<16>>16));
+(S16[((task$1+8)+2)>>1]=(f_CreateSprite(4245460,x$2,y$3,1)<<16>>16));
 (S16[(Math.imul(S16[((task$1+8)+2)>>1],72)+263514)>>1]=x$2);
 (S16[((Math.imul(S16[((task$1+8)+2)>>1],72)+263514)+2)>>1]=y$3);
 (U8[275656]=((U8[275656]+1|0)&255));
@@ -14793,7 +14814,7 @@ f_SetAnimSpriteInitialXOffset(sprite$0,S16[137788]);
 (S16[(sprite$0+34)>>1]=((S16[(sprite$0+34)>>1]+S16[137789]|0)<<16>>16));
 }
 function f_AnimTask_CreateSmallSteelBeamOrbs(taskId$0){let $0,$1,$2;
-if((($0=(Math.imul(taskId$0,40)+262836),$1=((S16[$0>>1]-1|0)<<16>>16),S16[$0>>1]=$1,$1)===(-1))){{if(!(f_TryLoadSpriteAssets(4150712))){{f_DestroyAnimVisualTask(taskId$0);
+if((($0=(Math.imul(taskId$0,40)+262836),$1=((S16[$0>>1]-1|0)<<16>>16),S16[$0>>1]=$1,$1)===(-1))){{if(!(f_TryLoadSpriteAssets(4245528))){{f_DestroyAnimVisualTask(taskId$0);
 return;}}
 ($2=(Math.imul(taskId$0,40)+262836),S16[($2+2)>>1]=((S16[($2+2)>>1]+1|0)<<16>>16));
 (S16[(Math.imul(taskId$0,40)+262836)>>1]=6);
@@ -14801,7 +14822,7 @@ return;}}
 (S16[137789]=0);
 (S16[137790]=80);
 (S16[137791]=0);
-f_CreateSpriteAndAnimate(4150712,0,0,((f_GetBattlerSpriteSubpriority(U8[275528])+1|0)>>>0));}}
+f_CreateSpriteAndAnimate(4245528,0,0,((f_GetBattlerSpriteSubpriority(U8[275528])+1|0)>>>0));}}
 if((S16[((Math.imul(taskId$0,40)+262836)+2)>>1]===15)){f_DestroyAnimVisualTask(taskId$0);}
 }
 function f_AnimSolarBeamSmallOrb_6(sprite$0){let cmd$1;
@@ -14935,7 +14956,7 @@ cmd$1=275576;
 f_SetSpriteCoordsToAnimAttackerCoords(sprite$0);
 (S16[(sprite$0+34)>>1]=((S16[(sprite$0+34)>>1]+8|0)<<16>>16));
 f_StartSpriteAnim(sprite$0,(S16[(cmd$1+2)>>1]&255));
-(index$3=(f_IndexOfSpritePaletteTag(U16[(Math.imul(S16[(cmd$1+4)>>1],12)+4150948)>>1])&255));
+(index$3=(f_IndexOfSpritePaletteTag(U16[(Math.imul(S16[(cmd$1+4)>>1],12)+4245764)>>1])&255));
 if((index$3!==255)){(U8[(sprite$0+5)]=U8[(sprite$0+5)]&-241|(index$3&15)<<4);}
 (xDiff$2=(((S16[cmd$1>>1]===0)?(-32):32)<<16>>16));
 (S16[(sprite$0+46)>>1]=40);
@@ -14978,12 +14999,12 @@ break;}
 if((S16[137793]===0)){{(S16[(sprite$0+32)>>1]=f_GetBattlerSpriteCoord(battler$1,0));
 (S16[(sprite$0+34)>>1]=f_GetBattlerSpriteCoord(battler$1,1));}}else {{(S16[(sprite$0+32)>>1]=f_GetBattlerSpriteCoord(battler$1,2));
 (S16[(sprite$0+34)>>1]=f_GetBattlerSpriteCoord(battler$1,3));}}
-(S16[(sprite$0+36)>>1]=((Math.imul(S16[((S16[137788]<<1)+3842588)>>1],S16[137789])>>8)<<16>>16));
-(S16[(sprite$0+38)>>1]=((Math.imul(S16[(((S16[137788]+64|0)<<1)+3842588)>>1],S16[137789])>>8)<<16>>16));
+(S16[(sprite$0+36)>>1]=((Math.imul(S16[((S16[137788]<<1)+3937404)>>1],S16[137789])>>8)<<16>>16));
+(S16[(sprite$0+38)>>1]=((Math.imul(S16[(((S16[137788]+64|0)<<1)+3937404)>>1],S16[137789])>>8)<<16>>16));
 if((S16[137794]&1)){(U8[(sprite$0+5)]=U8[(sprite$0+5)]&-13|(((f_GetBattlerSpriteBGPriority(battler$1)+1|0)&255)&3)<<2);}
 (matrixNum$2=(U8[(sprite$0+3)]>>>1&31));
-(sineVal$3=S16[((S16[137790]<<1)+3842588)>>1]);
-(S16[((matrixNum$2<<3)+274924)>>1]=($0=S16[(((S16[137790]+64|0)<<1)+3842588)>>1],S16[((matrixNum$2<<3)+274930)>>1]=$0,$0));
+(sineVal$3=S16[((S16[137790]<<1)+3937404)>>1]);
+(S16[((matrixNum$2<<3)+274924)>>1]=($0=S16[(((S16[137790]+64|0)<<1)+3937404)>>1],S16[((matrixNum$2<<3)+274930)>>1]=$0,$0));
 (S16[((matrixNum$2<<3)+274926)>>1]=sineVal$3);
 (S16[((matrixNum$2<<3)+274928)>>1]=((-sineVal$3|0)<<16>>16));
 (S16[(sprite$0+46)>>1]=S16[137791]);
@@ -15123,7 +15144,7 @@ if((($0=(Math.imul(taskId$0,40)+262836),$1=((S16[($0+4)>>1]-1|0)<<16>>16),S16[($
 f_DestroyAnimVisualTask(taskId$0);}}}}else {{($2=(Math.imul(taskId$0,40)+262836),S16[($2+6)>>1]=((S16[($2+6)>>1]-1|0)<<16>>16));}}
 }
 function f_AnimTask_ElectricBolt(taskId$0){
-if(!(f_TryLoadSpriteAssets(4151336))){{f_DestroyAnimVisualTask(taskId$0);
+if(!(f_TryLoadSpriteAssets(4246152))){{f_DestroyAnimVisualTask(taskId$0);
 return;}}
 (S16[(Math.imul(taskId$0,40)+262836)>>1]=((f_GetBattlerSpriteCoord(U8[275528],0)+S16[137788]|0)<<16>>16));
 (S16[((Math.imul(taskId$0,40)+262836)+2)>>1]=((f_GetBattlerSpriteCoord(U8[275528],1)+S16[137789]|0)<<16>>16));
@@ -15143,30 +15164,30 @@ if(!(S16[((Math.imul(taskId$0,40)+262836)+4)>>1])){{(r8$1=0);
 (r2$2=4);}}
 switch(S16[((Math.imul(taskId$0,40)+262836)+20)>>1]){case 0:
 (r12$3=(Math.imul(r12$3,1)<<16>>16));
-(spriteId$4=(f_CreateSprite(4151336,x$7,((y$8+r12$3|0)<<16>>16),2)&255));
+(spriteId$4=(f_CreateSprite(4246152,x$7,((y$8+r12$3|0)<<16>>16),2)&255));
 (r7$5=((r7$5+1|0)&255));
 break;
 case 2:
 (r12$3=(Math.imul(r12$3,2)<<16>>16));
 (r8$1=((r8$1+r2$2|0)&65535));
-(spriteId$4=(f_CreateSprite(4151336,x$7,((y$8+r12$3|0)<<16>>16),2)&255));
+(spriteId$4=(f_CreateSprite(4246152,x$7,((y$8+r12$3|0)<<16>>16),2)&255));
 (r7$5=((r7$5+1|0)&255));
 break;
 case 4:
 (r12$3=(Math.imul(r12$3,3)<<16>>16));
 (r8$1=((r8$1+Math.imul(r2$2,2)|0)&65535));
-(spriteId$4=(f_CreateSprite(4151336,x$7,((y$8+r12$3|0)<<16>>16),2)&255));
+(spriteId$4=(f_CreateSprite(4246152,x$7,((y$8+r12$3|0)<<16>>16),2)&255));
 (r7$5=((r7$5+1|0)&255));
 break;
 case 6:
 (r12$3=(Math.imul(r12$3,4)<<16>>16));
 (r8$1=((r8$1+Math.imul(r2$2,3)|0)&65535));
-(spriteId$4=(f_CreateSprite(4151336,x$7,((y$8+r12$3|0)<<16>>16),2)&255));
+(spriteId$4=(f_CreateSprite(4246152,x$7,((y$8+r12$3|0)<<16>>16),2)&255));
 (r7$5=((r7$5+1|0)&255));
 break;
 case 8:
 (r12$3=(Math.imul(r12$3,5)<<16>>16));
-(spriteId$4=(f_CreateSprite(4151336,x$7,((y$8+r12$3|0)<<16>>16),2)&255));
+(spriteId$4=(f_CreateSprite(4246152,x$7,((y$8+r12$3|0)<<16>>16),2)&255));
 (r7$5=((r7$5+1|0)&255));
 break;
 case 10:
@@ -15652,7 +15673,7 @@ f_StartSpriteAnim(sprite$0,(S16[137791]&255));
 f_StoreSpriteCallbackInData6(sprite$0,376);}}
 }
 function f_AnimTask_CreateSmallSolarBeamOrbs(taskId$0){let $0,$1,$2;
-if((($0=(Math.imul(taskId$0,40)+262836),$1=((S16[$0>>1]-1|0)<<16>>16),S16[$0>>1]=$1,$1)===(-1))){{if(!(f_TryLoadSpriteAssets(4151708))){{f_DestroyAnimVisualTask(taskId$0);
+if((($0=(Math.imul(taskId$0,40)+262836),$1=((S16[$0>>1]-1|0)<<16>>16),S16[$0>>1]=$1,$1)===(-1))){{if(!(f_TryLoadSpriteAssets(4246524))){{f_DestroyAnimVisualTask(taskId$0);
 return;}}
 ($2=(Math.imul(taskId$0,40)+262836),S16[($2+2)>>1]=((S16[($2+2)>>1]+1|0)<<16>>16));
 (S16[(Math.imul(taskId$0,40)+262836)>>1]=6);
@@ -15660,7 +15681,7 @@ return;}}
 (S16[137789]=0);
 (S16[137790]=80);
 (S16[137791]=0);
-f_CreateSpriteAndAnimate(4151708,0,0,((f_GetBattlerSpriteSubpriority(U8[275528])+1|0)>>>0));}}
+f_CreateSpriteAndAnimate(4246524,0,0,((f_GetBattlerSpriteSubpriority(U8[275528])+1|0)>>>0));}}
 if((S16[((Math.imul(taskId$0,40)+262836)+2)>>1]===15)){f_DestroyAnimVisualTask(taskId$0);}
 }
 function f_AnimFlashingHitSplat(sprite$0){let cmd$1;
@@ -15703,8 +15724,8 @@ case 1:
 (S16[(sprite$0+38)>>1]=0);
 (S16[(sprite$0+36)>>1]=0);
 (S16[(sprite$0+46)>>1]=8);
-(S16[((sprite$0+46)+4)>>1]=((S16[(sprite$0+32)>>1]+S8[(((S16[((sprite$0+46)+10)>>1]>>8)<<1)+4151740)]|0)<<16>>16));
-(S16[((sprite$0+46)+8)>>1]=((S16[(sprite$0+34)>>1]+S8[((((S16[((sprite$0+46)+10)>>1]>>8)<<1)+4151740)+1)]|0)<<16>>16));
+(S16[((sprite$0+46)+4)>>1]=((S16[(sprite$0+32)>>1]+S8[(((S16[((sprite$0+46)+10)>>1]>>8)<<1)+4246556)]|0)<<16>>16));
+(S16[((sprite$0+46)+8)>>1]=((S16[(sprite$0+34)>>1]+S8[((((S16[((sprite$0+46)+10)>>1]>>8)<<1)+4246556)+1)]|0)<<16>>16));
 (S32[(sprite$0+28)>>2]=384);
 f_StoreSpriteCallbackInData6(sprite$0,1080);
 ($0=(sprite$0+46),S16[($0+10)>>1]=((S16[($0+10)>>1]+256|0)<<16>>16));
@@ -15997,8 +16018,8 @@ if(!(f_IsContest())){f_SetAnimBgAttribute(1,3,1);}
 f_SetGpuReg(20,U16[134080]);
 f_SetGpuReg(22,U16[134082]);
 f_GetBattleAnimBg1Data(fp);
-f_AnimLoadCompressedBgGfx(U8[(fp+9)],4103032,U16[(fp+10)>>1]);
-f_AnimLoadCompressedBgTilemapHandleContest(fp,4105080,0);
+f_AnimLoadCompressedBgGfx(U8[(fp+9)],4197848,U16[(fp+10)>>1]);
+f_AnimLoadCompressedBgTilemapHandleContest(fp,4199896,0);
 f_LoadPalette(2686064,((0+Math.imul(U8[(fp+8)],16)|0)>>>0),32);
 if(!!(S16[137788]&&!(f_IsOnPlayerSide(U8[275524])))){(var0$1=1);}
 (S16[(Math.imul(taskId$0,40)+262836)>>1]=(var0$1<<16>>16));
@@ -16061,7 +16082,7 @@ if((S16[(sprite$0+46)>>1]===0)){{if(!!((S16[137791]!==0)&&!(f_IsOnPlayerSide(U8[
 (S16[((sprite$0+46)+10)>>1]=1);
 (U8[(sprite$0+3)]=U8[(sprite$0+3)]&-63|(8&31)<<1);}}else {{(S16[(sprite$0+32)>>1]=(-64));}}
 (S16[(sprite$0+34)>>1]=S16[137788]);
-f_SetSubspriteTables(sprite$0,4151948);
+f_SetSubspriteTables(sprite$0,4246764);
 (S16[((sprite$0+46)+2)>>1]=S16[137789]);
 (S16[((sprite$0+46)+4)>>1]=S16[137790]);
 ($0=(sprite$0+46),S16[$0>>1]=((S16[$0>>1]+1|0)<<16>>16));}}else {{($1=(sprite$0+46),S16[($1+6)>>1]=((S16[($1+6)>>1]+S16[((sprite$0+46)+2)>>1]|0)<<16>>16));
@@ -16119,7 +16140,7 @@ break;}
 function f_AnimTask_GrowAndShrink(taskId$0){let task$1,spriteId$2;
 task$1=(Math.imul(taskId$0,40)+262828);
 spriteId$2=f_GetAnimBattlerSpriteId(0);
-f_PrepareAffineAnimInTaskData(task$1,spriteId$2,4151980);
+f_PrepareAffineAnimInTaskData(task$1,spriteId$2,4246796);
 (S32[task$1>>2]=960);
 }
 function f_AnimHelpingHandClap_8(sprite$0){
@@ -16144,7 +16165,7 @@ break;
 case 2:
 ($6=(sprite$0+46),S16[($6+2)>>1]=((S16[($6+2)>>1]+1|0)<<16>>16));
 (S16[(sprite$0+34)>>1]=((S16[(sprite$0+34)>>1]+Math.imul(S16[((sprite$0+46)+14)>>1],3)|0)<<16>>16));
-(S16[(sprite$0+36)>>1]=(Math.imul(S16[((sprite$0+46)+14)>>1],(S16[((Math.imul(S16[((sprite$0+46)+2)>>1],10)<<1)+3842588)>>1]>>3))<<16>>16));
+(S16[(sprite$0+36)>>1]=(Math.imul(S16[((sprite$0+46)+14)>>1],(S16[((Math.imul(S16[((sprite$0+46)+2)>>1],10)<<1)+3937404)>>1]>>3))<<16>>16));
 if((S16[((sprite$0+46)+2)>>1]===12)){{(S16[((sprite$0+46)+2)>>1]=0);
 ($7=(sprite$0+46),S16[$7>>1]=((S16[$7>>1]+1|0)<<16>>16));}}
 break;
@@ -16155,13 +16176,13 @@ break;
 case 4:
 ($11=(sprite$0+46),S16[($11+2)>>1]=((S16[($11+2)>>1]+1|0)<<16>>16));
 (S16[(sprite$0+34)>>1]=((S16[(sprite$0+34)>>1]-Math.imul(S16[((sprite$0+46)+14)>>1],3)|0)<<16>>16));
-(S16[(sprite$0+36)>>1]=(Math.imul(S16[((sprite$0+46)+14)>>1],(S16[((Math.imul(S16[((sprite$0+46)+2)>>1],10)<<1)+3842588)>>1]>>3))<<16>>16));
+(S16[(sprite$0+36)>>1]=(Math.imul(S16[((sprite$0+46)+14)>>1],(S16[((Math.imul(S16[((sprite$0+46)+2)>>1],10)<<1)+3937404)>>1]>>3))<<16>>16));
 if((S16[((sprite$0+46)+2)>>1]===12)){($12=(sprite$0+46),S16[$12>>1]=((S16[$12>>1]+1|0)<<16>>16));}
 break;
 case 5:
 ($13=(sprite$0+46),S16[($13+2)>>1]=((S16[($13+2)>>1]+1|0)<<16>>16));
 (S16[(sprite$0+34)>>1]=((S16[(sprite$0+34)>>1]+Math.imul(S16[((sprite$0+46)+14)>>1],3)|0)<<16>>16));
-(S16[(sprite$0+36)>>1]=(Math.imul(S16[((sprite$0+46)+14)>>1],(S16[((Math.imul(S16[((sprite$0+46)+2)>>1],10)<<1)+3842588)>>1]>>3))<<16>>16));
+(S16[(sprite$0+36)>>1]=(Math.imul(S16[((sprite$0+46)+14)>>1],(S16[((Math.imul(S16[((sprite$0+46)+2)>>1],10)<<1)+3937404)>>1]>>3))<<16>>16));
 if((S16[((sprite$0+46)+2)>>1]===15)){(U16[(sprite$0+4)>>1]=U16[(sprite$0+4)>>1]&-1024|((((U16[(sprite$0+4)>>1]&1023)+16|0)&65535)&1023)<<0);}
 if((S16[((sprite$0+46)+2)>>1]===18)){{(S16[((sprite$0+46)+2)>>1]=0);
 ($14=(sprite$0+46),S16[$14>>1]=((S16[$14>>1]+1|0)<<16>>16));}}
@@ -16471,13 +16492,13 @@ function f_AnimTask_VoltTackleBolt(taskId$0){let task$1,template$2,temp$3,$0,$1,
 task$1=(Math.imul(taskId$0,40)+262828);
 switch(S16[(task$1+8)>>1]){case 0:
 {switch(U16[137786]){case 587:
-(template$2=4152172);
+(template$2=4246988);
 break;
 case 804:
-(template$2=4152204);
+(template$2=4247020);
 break;
 default:
-(template$2=4152236);}
+(template$2=4247052);}
 if(!(f_TryLoadSpriteAssets(template$2))){{f_DestroyAnimVisualTask(taskId$0);
 return;}}
 (S16[((task$1+8)+2)>>1]=((f_IsOnPlayerSide(U8[275524])?1:(-1))<<16>>16));
@@ -16513,13 +16534,13 @@ if((S16[((task$1+8)+14)>>1]===0)){f_DestroyAnimVisualTask(taskId$0);}}
 }
 function f_CreateVoltTackleBolt_9(task$0,taskId$1){let spriteId$2,doDestroyOamMatrix$3,$0,$1,$2;
 switch(U16[137786]){case 587:
-(spriteId$2=f_CreateSpriteUnchecked(4152172,S16[((task$0+8)+6)>>1],((S16[((task$0+8)+10)>>1]+10|0)<<16>>16),35));
+(spriteId$2=f_CreateSpriteUnchecked(4246988,S16[((task$0+8)+6)>>1],((S16[((task$0+8)+10)>>1]+10|0)<<16>>16),35));
 break;
 case 804:
-(spriteId$2=f_CreateSpriteUnchecked(4152204,S16[((task$0+8)+6)>>1],S16[((task$0+8)+10)>>1],35));
+(spriteId$2=f_CreateSpriteUnchecked(4247020,S16[((task$0+8)+6)>>1],S16[((task$0+8)+10)>>1],35));
 break;
 default:
-(spriteId$2=f_CreateSpriteUnchecked(4152236,S16[((task$0+8)+6)>>1],S16[((task$0+8)+10)>>1],35));
+(spriteId$2=f_CreateSpriteUnchecked(4247052,S16[((task$0+8)+6)>>1],S16[((task$0+8)+10)>>1],35));
 break;}
 doDestroyOamMatrix$3=(!!((U16[137786]===587)||(U16[137786]===804))?1:0);
 if((spriteId$2!==64)){{(S16[((Math.imul(spriteId$2,72)+263514)+12)>>1]=taskId$1);
@@ -16602,16 +16623,16 @@ function f_SoundTask_WaitForCry(taskId$0){let $0;
 if((S16[((Math.imul(taskId$0,40)+262836)+18)>>1]<2)){{($0=(Math.imul(taskId$0,40)+262836),S16[($0+18)>>1]=((S16[($0+18)>>1]+1|0)<<16>>16));}}else {{if(!(H.IsCryPlaying())){f_DestroyAnimVisualTask(taskId$0);}}}
 }
 function f_AnimTask_FrozenIceCube(taskId$0){let x$1,y$2,spriteId$3;
-if(!(f_TryLoadSpriteAssets(3844740))){{f_DestroyAnimVisualTask(taskId$0);
+if(!(f_TryLoadSpriteAssets(3939556))){{f_DestroyAnimVisualTask(taskId$0);
 return;}}
 x$1=((f_GetBattlerSpriteCoord(U8[275528],2)-32|0)<<16>>16);
 y$2=((f_GetBattlerSpriteCoord(U8[275528],3)-36|0)<<16>>16);
 if(f_IsContest()){(x$1=((x$1-6|0)<<16>>16));}
 f_SetGpuReg(80,16192);
 f_SetGpuReg(82,4096);
-(spriteId$3=(f_CreateSprite(3844740,x$1,y$2,4)&255));
+(spriteId$3=(f_CreateSprite(3939556,x$1,y$2,4)&255));
 if((f_GetSpriteTileStartByTag(10010)===65535)){(U8[(Math.imul(spriteId$3,72)+263530)]=U8[(Math.imul(spriteId$3,72)+263530)]&-5|(1&1)<<2);}
-f_SetSubspriteTables((Math.imul(spriteId$3,72)+263468),3844772);
+f_SetSubspriteTables((Math.imul(spriteId$3,72)+263468),3939588);
 (S16[((Math.imul(taskId$0,40)+262836)+30)>>1]=spriteId$3);
 (S32[(Math.imul(taskId$0,40)+262828)>>2]=452);
 }
@@ -16656,7 +16677,7 @@ task$1=(Math.imul(taskId$0,40)+262828);
 animBattler$2=(S16[137788]>>>0);
 target$3=f_GetAnimBattlerId(animBattler$2);
 switch(S16[(task$1+8)>>1]){case 0:
-if(!(f_TryLoadSpriteAssets(4152236))){{f_DestroyAnimVisualTask(taskId$0);
+if(!(f_TryLoadSpriteAssets(4247052))){{f_DestroyAnimVisualTask(taskId$0);
 return;}}
 (S16[((task$1+8)+12)>>1]=f_GetBattlerSpriteCoord(U8[275524],2));
 (S16[((task$1+8)+14)>>1]=f_GetBattlerSpriteCoord(U8[275524],3));
@@ -16697,7 +16718,7 @@ if(S16[((task$1+8)+22)>>1]){($8=(task$1+8),S16[($8+22)>>1]=((S16[($8+22)>>1]-1|0
 break;}
 }
 function f_CreateShockWaveBoltSprite_9(task$0,taskId$1){let spriteId$2,$0,$1,$2,$3,$4,$5,$6;
-spriteId$2=(f_CreateSpriteUnchecked(4152368,S16[((task$0+8)+12)>>1],S16[((task$0+8)+14)>>1],35)&255);
+spriteId$2=(f_CreateSpriteUnchecked(4247184,S16[((task$0+8)+12)>>1],S16[((task$0+8)+14)>>1],35)&255);
 if((spriteId$2!==64)){{($0=Math.imul(spriteId$2,72),U16[($0+263472)>>1]=U16[($0+263472)>>1]&-1024|((((U16[($0+263472)>>1]&1023)+S16[((task$0+8)+8)>>1]|0)&65535)&1023)<<0);
 ($1=(task$0+8),S16[($1+8)>>1]=((S16[($1+8)>>1]+S16[((task$0+8)+10)>>1]|0)<<16>>16));
 if((S16[((task$0+8)+8)>>1]<0)){(S16[((task$0+8)+8)>>1]=7);}
@@ -16721,7 +16742,7 @@ function f_AnimTask_IsDoubleBattle(taskId$0){
 f_DestroyAnimVisualTask(taskId$0);
 }
 function f_AnimTask_CreateIons(taskId$0){let x$1,y$2,$0;
-if(!(f_TryLoadSpriteAssets(4152400))){{f_DestroyAnimVisualTask(taskId$0);
+if(!(f_TryLoadSpriteAssets(4247216))){{f_DestroyAnimVisualTask(taskId$0);
 return;}}
 if((S16[(Math.imul(taskId$0,40)+262836)>>1]===0)){{(S16[((Math.imul(taskId$0,40)+262836)+2)>>1]=S16[137788]);
 (S16[((Math.imul(taskId$0,40)+262836)+4)>>1]=S16[137789]);
@@ -16729,7 +16750,7 @@ if((S16[(Math.imul(taskId$0,40)+262836)>>1]===0)){{(S16[((Math.imul(taskId$0,40)
 ($0=(Math.imul(taskId$0,40)+262836),S16[$0>>1]=((S16[$0>>1]+1|0)<<16>>16));
 if(((S16[(Math.imul(taskId$0,40)+262836)>>1]%S16[((Math.imul(taskId$0,40)+262836)+4)>>1]|0)===1)){{x$1=((f_Random2()%240|0)>>>0);
 y$2=((f_Random2()%80|0)>>>0);
-f_CreateSprite(4152400,(x$1<<16>>16),(y$2<<16>>16),4);}}
+f_CreateSprite(4247216,(x$1<<16>>16),(y$2<<16>>16),4);}}
 if((S16[(Math.imul(taskId$0,40)+262836)>>1]===S16[((Math.imul(taskId$0,40)+262836)+6)>>1])){f_DestroyAnimVisualTask(taskId$0);}
 }
 function f_AnimIon_9(sprite$0){
@@ -16752,9 +16773,9 @@ if(!(f_IsContest())){f_SetAnimBgAttribute(1,3,1);}
 f_SetGpuReg(20,U16[134080]);
 f_SetGpuReg(22,U16[134082]);
 f_GetBattleAnimBg1Data(fp);
-if(f_IsContest()){f_AnimLoadCompressedBgTilemapHandleContest(fp,4152468,0);}else {if(onPlayer$2){f_AnimLoadCompressedBgTilemapHandleContest(fp,4154516,0);}else {f_AnimLoadCompressedBgTilemapHandleContest(fp,4156564,0);}}
-f_AnimLoadCompressedBgGfx(U8[(fp+9)],4158612,U16[(fp+10)>>1]);
-f_LoadPalette(4161172,((0+Math.imul(U8[(fp+8)],16)|0)>>>0),32);
+if(f_IsContest()){f_AnimLoadCompressedBgTilemapHandleContest(fp,4247284,0);}else {if(onPlayer$2){f_AnimLoadCompressedBgTilemapHandleContest(fp,4249332,0);}else {f_AnimLoadCompressedBgTilemapHandleContest(fp,4251380,0);}}
+f_AnimLoadCompressedBgGfx(U8[(fp+9)],4253428,U16[(fp+10)>>1]);
+f_LoadPalette(4255988,((0+Math.imul(U8[(fp+8)],16)|0)>>>0),32);
 (S32[(Math.imul(taskId$0,40)+262828)>>2]=1127);
 SP=fp+16;
 }
@@ -16883,7 +16904,7 @@ if((f_GetItemHoldEffect(U16[(Math.imul(U8[275524],140)+262308)>>1])===89)){(S16[
 f_DestroyAnimVisualTask(taskId$0);
 }
 function f_GetItemHoldEffect(itemId$0){
-if((itemId$0===581)){{const r=(U8[(S32[0]+12766)]&255);return r;}}else {{const r=U8[(Math.imul(f_SanitizeItemId_54(itemId$0),48)+3860704)];return r;}}
+if((itemId$0===581)){{const r=(U8[(S32[0]+12766)]&255);return r;}}else {{const r=U8[(Math.imul(f_SanitizeItemId_54(itemId$0),48)+3955520)];return r;}}
 }
 function f_SpriteCB_SearingShotRock_18(sprite$0){let target$1;
 target$1=f_LoadBattleAnimTarget_18(4);
@@ -16978,7 +16999,7 @@ spriteId$3=f_GetAnimBattlerSpriteId(animBattler$2);
 (S16[((task$1+8)+4)>>1]=S16[137789]);
 (S16[((task$1+8)+6)>>1]=0);
 (S16[((task$1+8)+8)>>1]=0);
-f_PrepareAffineAnimInTaskData(task$1,spriteId$3,4161396);
+f_PrepareAffineAnimInTaskData(task$1,spriteId$3,4256212);
 (S32[task$1>>2]=1141);}}
 }
 function f_AnimTask_Splash_Step_7(taskId$0){let task$1,$0,$1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13;
@@ -17002,7 +17023,7 @@ if((S16[((task$1+8)+8)>>1]!==0)){{($9=Math.imul(S16[(task$1+8)>>1],72),S16[($9+2
 break;
 case 3:
 if(!(f_RunAffineAnimFromTaskData(task$1))){{if((($12=(task$1+8),$13=((S16[($12+4)>>1]-1|0)<<16>>16),S16[($12+4)>>1]=$13,$13)===0)){{(S16[(Math.imul(S16[(task$1+8)>>1],72)+263506)>>1]=0);
-f_DestroyAnimVisualTask(taskId$0);}}else {{f_PrepareAffineAnimInTaskData(task$1,(S16[(task$1+8)>>1]&255),4161396);
+f_DestroyAnimVisualTask(taskId$0);}}else {{f_PrepareAffineAnimInTaskData(task$1,(S16[(task$1+8)>>1]&255),4256212);
 (S16[((task$1+8)+2)>>1]=0);}}}}
 break;}
 }
@@ -17257,7 +17278,7 @@ f_InitSpritePosToAnimTarget(sprite$0,1);
 (U8[(Math.imul(f_GetAnimBattlerSpriteId(0),72)+263530)]=U8[(Math.imul(f_GetAnimBattlerSpriteId(0),72)+263530)]&-5|(1&1)<<2);
 }
 function f_AnimTask_PurpleFlamesOnTarget(taskId$0){let task$1;
-if(!(f_TryLoadSpriteAssets(4147572))){{f_DestroyTask(taskId$0);
+if(!(f_TryLoadSpriteAssets(4242388))){{f_DestroyTask(taskId$0);
 return;}}
 task$1=(Math.imul(taskId$0,40)+262828);
 (S16[(task$1+8)>>1]=0);
@@ -17330,19 +17351,19 @@ function f_AnimSpitUpOrb_Step_7(sprite$0){let $0,$1;
 if((($0=(sprite$0+46),$1=S16[($0+6)>>1],S16[($0+6)>>1]=(($1+1|0)<<16>>16),$1)>=S16[((sprite$0+46)+4)>>1])){f_DestroyAnimSprite(sprite$0);}
 }
 function f_AnimTask_SpitUpDeformMon(taskId$0){let $0;
-if(!(S16[(Math.imul(taskId$0,40)+262836)>>1])){{f_PrepareAffineAnimInTaskData((Math.imul(taskId$0,40)+262828),f_GetAnimBattlerSpriteId(0),4161892);
+if(!(S16[(Math.imul(taskId$0,40)+262836)>>1])){{f_PrepareAffineAnimInTaskData((Math.imul(taskId$0,40)+262828),f_GetAnimBattlerSpriteId(0),4256708);
 ($0=(Math.imul(taskId$0,40)+262836),S16[$0>>1]=((S16[$0>>1]+1|0)<<16>>16));}}else {{if(!(f_RunAffineAnimFromTaskData((Math.imul(taskId$0,40)+262828)))){f_DestroyAnimVisualTask(taskId$0);}}}
 }
 function f_AnimTask_MusicNotesClearRainbowBlend(taskId$0){let i$1;
 (i$1=1);
-for(;(i$1<4);(i$1=((i$1+1|0)&65535))){f_FreeSpritePaletteByTag(U16[(Math.imul(i$1,12)+4150948)>>1]);}
+for(;(i$1<4);(i$1=((i$1+1|0)&65535))){f_FreeSpritePaletteByTag(U16[(Math.imul(i$1,12)+4245764)>>1]);}
 f_DestroyAnimVisualTask(taskId$0);
 }
 function f_AnimWavyMusicNotes_6(sprite$0){let cmd$1,index$2,x$3,y$4;
 cmd$1=275576;
 f_SetSpriteCoordsToAnimAttackerCoords(sprite$0);
 f_StartSpriteAnim(sprite$0,(S16[cmd$1>>1]&255));
-if(((index$2=(f_IndexOfSpritePaletteTag(U16[(Math.imul(S16[(cmd$1+2)>>1],12)+4150948)>>1])&255))!==255)){(U8[(sprite$0+5)]=U8[(sprite$0+5)]&-241|(index$2&15)<<4);}
+if(((index$2=(f_IndexOfSpritePaletteTag(U16[(Math.imul(S16[(cmd$1+2)>>1],12)+4245764)>>1])&255))!==255)){(U8[(sprite$0+5)]=U8[(sprite$0+5)]&-241|(index$2&15)<<4);}
 (S16[((sprite$0+46)+2)>>1]=S16[(cmd$1+2)>>1]);
 (S16[((sprite$0+46)+4)>>1]=0);
 (S16[((sprite$0+46)+6)>>1]=S16[(cmd$1+4)>>1]);
@@ -17365,7 +17386,7 @@ function f_AnimWavyMusicNotes_Step_6(sprite$0){let y$1,trigIdx$2,index$3,$0,$1,$
 (y$1=S16[(sprite$0+34)>>1]);
 if(!!(!!(!!((S16[(sprite$0+32)>>1]<(-16))||(S16[(sprite$0+32)>>1]>256))||(y$1<(-16)))||(y$1>128))){{f_DestroySpriteAndMatrix(sprite$0);}}else {{if(!!(S16[((sprite$0+46)+6)>>1]&&(($3=(sprite$0+46),$4=((S16[($3+4)>>1]+1|0)<<16>>16),S16[($3+4)>>1]=$4,$4)>S16[((sprite$0+46)+6)>>1]))){{(S16[((sprite$0+46)+4)>>1]=0);
 if((($5=(sprite$0+46),$6=((S16[($5+2)>>1]+1|0)<<16>>16),S16[($5+2)>>1]=$6,$6)>3)){(S16[((sprite$0+46)+2)>>1]=0);}
-(index$3=(f_IndexOfSpritePaletteTag(U16[(Math.imul(S16[((sprite$0+46)+2)>>1],12)+4150948)>>1])&255));
+(index$3=(f_IndexOfSpritePaletteTag(U16[(Math.imul(S16[((sprite$0+46)+2)>>1],12)+4245764)>>1])&255));
 if((index$3!==255)){(U8[(sprite$0+5)]=U8[(sprite$0+5)]&-241|(index$3&15)<<4);}}}}}
 }
 function f_AnimWavyMusicNotes_CalcVelocity_6(x$0,y$1,velocX$2,velocY$3,xSpeedFactor$4){let x2$5,time$6;
@@ -17399,15 +17420,15 @@ if((species$1!==0)){f_PlayCry_ByMode(species$1,pan$2,3);}
 f_DestroyAnimVisualTask(taskId$0);
 }
 function f_AnimTask_MusicNotesRainbowBlend(taskId$0){let i$1,j$2,index$3;
-(index$3=(f_IndexOfSpritePaletteTag(U16[2075474])&65535));
+(index$3=(f_IndexOfSpritePaletteTag(U16[2122882])&65535));
 if((index$3!==255)){{(index$3=((256+Math.imul(index$3,16)|0)&65535));
 (i$1=1);
-for(;(i$1<6);(i$1=((i$1+1|0)&65535))){(U16[(((index$3+i$1|0)<<1)+268252)>>1]=U16[((i$1<<1)+4150948)>>1]);}}}
+for(;(i$1<6);(i$1=((i$1+1|0)&65535))){(U16[(((index$3+i$1|0)<<1)+268252)>>1]=U16[((i$1<<1)+4245764)>>1]);}}}
 (j$2=1);
-for(;(j$2<4);(j$2=((j$2+1|0)&65535))){{(index$3=(f_AllocSpritePalette(U16[(Math.imul(j$2,12)+4150948)>>1])&65535));
+for(;(j$2<4);(j$2=((j$2+1|0)&65535))){{(index$3=(f_AllocSpritePalette(U16[(Math.imul(j$2,12)+4245764)>>1])&65535));
 if((index$3!==255)){{(index$3=((256+Math.imul(index$3,16)|0)&65535));
 (i$1=1);
-for(;(i$1<6);(i$1=((i$1+1|0)&65535))){(U16[(((index$3+i$1|0)<<1)+268252)>>1]=U16[((Math.imul(j$2,12)+4150948)+(i$1<<1))>>1]);}}}}}
+for(;(i$1<6);(i$1=((i$1+1|0)&65535))){(U16[(((index$3+i$1|0)<<1)+268252)>>1]=U16[((Math.imul(j$2,12)+4245764)+(i$1<<1))>>1]);}}}}}
 f_DestroyAnimVisualTask(taskId$0);
 }
 function f_AnimAngerMark(sprite$0){let battler$1;
@@ -17436,17 +17457,17 @@ task$1=(Math.imul(taskId$0,40)+262828);
 switch(S16[(task$1+8)>>1]){case 0:
 ($0=(task$1+8),S16[($0+22)>>1]=((S16[($0+22)>>1]+8|0)<<16>>16));
 ($1=(task$1+8),S16[($1+22)>>1]=((S16[($1+22)>>1]&255)<<16>>16));
-(S16[(Math.imul(S16[((task$1+8)+6)>>1],72)+263504)>>1]=((S16[((S16[((task$1+8)+22)>>1]<<1)+3842588)>>1]>>5)<<16>>16));
+(S16[(Math.imul(S16[((task$1+8)+6)>>1],72)+263504)>>1]=((S16[((S16[((task$1+8)+22)>>1]<<1)+3937404)>>1]>>5)<<16>>16));
 ($2=(task$1+8),S16[($2+18)>>1]=((S16[($2+18)>>1]+2|0)<<16>>16));
 ($3=(task$1+8),S16[($3+18)>>1]=((S16[($3+18)>>1]&255)<<16>>16));
-(S16[(Math.imul(S16[((task$1+8)+6)>>1],72)+263500)>>1]=((Math.imul((S16[((S16[((task$1+8)+18)>>1]<<1)+3842588)>>1]>>3),S16[((task$1+8)+8)>>1])+S16[((task$1+8)+10)>>1]|0)<<16>>16));
+(S16[(Math.imul(S16[((task$1+8)+6)>>1],72)+263500)>>1]=((Math.imul((S16[((S16[((task$1+8)+18)>>1]<<1)+3937404)>>1]>>3),S16[((task$1+8)+8)>>1])+S16[((task$1+8)+10)>>1]|0)<<16>>16));
 if((S16[((task$1+8)+18)>>1]===0)){{(S16[(Math.imul(S16[((task$1+8)+6)>>1],72)+263500)>>1]=S16[((task$1+8)+10)>>1]);
 ($4=(task$1+8),S16[$4>>1]=((S16[$4>>1]+1|0)<<16>>16));}}
 break;
 case 1:
 ($5=(task$1+8),S16[($5+22)>>1]=((S16[($5+22)>>1]+8|0)<<16>>16));
 ($6=(task$1+8),S16[($6+22)>>1]=((S16[($6+22)>>1]&255)<<16>>16));
-(S16[(Math.imul(S16[((task$1+8)+6)>>1],72)+263504)>>1]=((S16[((S16[((task$1+8)+22)>>1]<<1)+3842588)>>1]>>5)<<16>>16));
+(S16[(Math.imul(S16[((task$1+8)+6)>>1],72)+263504)>>1]=((S16[((S16[((task$1+8)+22)>>1]<<1)+3937404)>>1]>>5)<<16>>16));
 if((S16[((task$1+8)+22)>>1]===0)){{(S16[(Math.imul(S16[((task$1+8)+6)>>1],72)+263504)>>1]=0);
 ($7=(task$1+8),S16[$7>>1]=((S16[$7>>1]+1|0)<<16>>16));}}
 break;
@@ -17537,9 +17558,9 @@ f_SetAnimBgAttribute(1,4,1);
 f_SetAnimBgAttribute(1,0,1);
 f_GetBattleAnimBg1Data(fp);
 if(!(f_IsContest())){{f_SetAnimBgAttribute(1,3,1);
-if(!(f_IsOnPlayerSide(U8[275524]))){f_AnimLoadCompressedBgTilemap(U8[(fp+9)],4162020);}else {f_AnimLoadCompressedBgTilemap(U8[(fp+9)],4166116);}}}else {{f_AnimLoadCompressedBgTilemapHandleContest(fp,4170212,1);}}
-f_AnimLoadCompressedBgGfx(U8[(fp+9)],4174308,U16[(fp+10)>>1]);
-zero(fp+16,16);S32[(fp+16)>>2]=4182500;S32[(fp+20)>>2]=4182532;S32[(fp+24)>>2]=4182564;S32[(fp+28)>>2]=4182596;
+if(!(f_IsOnPlayerSide(U8[275524]))){f_AnimLoadCompressedBgTilemap(U8[(fp+9)],4256836);}else {f_AnimLoadCompressedBgTilemap(U8[(fp+9)],4260932);}}}else {{f_AnimLoadCompressedBgTilemapHandleContest(fp,4265028,1);}}
+f_AnimLoadCompressedBgGfx(U8[(fp+9)],4269124,U16[(fp+10)>>1]);
+zero(fp+16,16);S32[(fp+16)>>2]=3840972;S32[(fp+20)>>2]=4277316;S32[(fp+24)>>2]=4277348;S32[(fp+28)>>2]=3840940;
 f_LoadPalette(S32[((fp+16)+(S16[cmd$1>>1]<<2))>>2],((0+Math.imul(U8[(fp+8)],16)|0)>>>0),32);
 (taskId2$3=f_CreateTask(1173,((U8[(Math.imul(taskId$0,40)+262835)]+1|0)&255)));
 (S16[((Math.imul(taskId$0,40)+262836)+30)>>1]=taskId2$3);
@@ -17656,26 +17677,26 @@ f_SmokescreenImpact(((f_GetBattlerSpriteCoord(U8[275528],2)+8|0)<<16>>16),((f_Ge
 f_DestroyAnimVisualTask(taskId$0);
 }
 function f_SmokescreenImpact(x$0,y$1,persist$2){let mainSpriteId$3,spriteId1$4,spriteId2$5,spriteId3$6,spriteId4$7,mainSprite$8,$0,$1,$2,$3;
-if((f_GetSpriteTileStartByTag(U16[2091317])===65535)){{f_LoadCompressedSpriteSheetUsingHeap(4182628);
-f_LoadSpritePalette(4182636);}}
+if((f_GetSpriteTileStartByTag(U16[2138693])===65535)){{f_LoadCompressedSpriteSheetUsingHeap(4277380);
+f_LoadSpritePalette(4277388);}}
 (mainSpriteId$3=f_CreateInvisibleSpriteWithCallback(1176));
 (mainSprite$8=(Math.imul(mainSpriteId$3,72)+263468));
 (S16[((mainSprite$8+46)+2)>>1]=persist$2);
-(spriteId1$4=(f_CreateSprite(4182644,((x$0-16|0)<<16>>16),((y$1-16|0)<<16>>16),2)&255));
+(spriteId1$4=(f_CreateSprite(4277396,((x$0-16|0)<<16>>16),((y$1-16|0)<<16>>16),2)&255));
 (S16[(Math.imul(spriteId1$4,72)+263514)>>1]=mainSpriteId$3);
 ($0=(mainSprite$8+46),S16[$0>>1]=((S16[$0>>1]+1|0)<<16>>16));
 f_AnimateSprite((Math.imul(spriteId1$4,72)+263468));
-(spriteId2$5=(f_CreateSprite(4182644,x$0,((y$1-16|0)<<16>>16),2)&255));
+(spriteId2$5=(f_CreateSprite(4277396,x$0,((y$1-16|0)<<16>>16),2)&255));
 (S16[(Math.imul(spriteId2$5,72)+263514)>>1]=mainSpriteId$3);
 ($1=(mainSprite$8+46),S16[$1>>1]=((S16[$1>>1]+1|0)<<16>>16));
 f_StartSpriteAnim((Math.imul(spriteId2$5,72)+263468),1);
 f_AnimateSprite((Math.imul(spriteId2$5,72)+263468));
-(spriteId3$6=(f_CreateSprite(4182644,((x$0-16|0)<<16>>16),y$1,2)&255));
+(spriteId3$6=(f_CreateSprite(4277396,((x$0-16|0)<<16>>16),y$1,2)&255));
 (S16[(Math.imul(spriteId3$6,72)+263514)>>1]=mainSpriteId$3);
 ($2=(mainSprite$8+46),S16[$2>>1]=((S16[$2>>1]+1|0)<<16>>16));
 f_StartSpriteAnim((Math.imul(spriteId3$6,72)+263468),2);
 f_AnimateSprite((Math.imul(spriteId3$6,72)+263468));
-(spriteId4$7=(f_CreateSprite(4182644,x$0,y$1,2)&255));
+(spriteId4$7=(f_CreateSprite(4277396,x$0,y$1,2)&255));
 (S16[(Math.imul(spriteId4$7,72)+263514)>>1]=mainSpriteId$3);
 ($3=(mainSprite$8+46),S16[$3>>1]=((S16[$3>>1]+1|0)<<16>>16));
 f_StartSpriteAnim((Math.imul(spriteId4$7,72)+263468),3);
@@ -17687,8 +17708,8 @@ if((U8[(sprite$0+63)]>>>4&1)){{($0=(Math.imul(S16[(sprite$0+46)>>1],72)+263514),
 f_DestroySprite(sprite$0);}}
 }
 function f_SpriteCB_SmokescreenImpactMain_23(sprite$0){
-if((S16[(sprite$0+46)>>1]===0)){{f_FreeSpriteTilesByTag(U16[2091317]);
-f_FreeSpritePaletteByTag(U16[2091320]);
+if((S16[(sprite$0+46)>>1]===0)){{f_FreeSpriteTilesByTag(U16[2138693]);
+f_FreeSpritePaletteByTag(U16[2138696]);
 if(!(S16[((sprite$0+46)+2)>>1])){f_DestroySprite(sprite$0);}else {(S32[(sprite$0+28)>>2]=341);}}}
 }
 function f_AnimTask_ConversionAlphaBlend(taskId$0){let $0,$1,$2,$3,$4;
@@ -17864,7 +17885,7 @@ f_DestroyAnimVisualTask(taskId$0);}}
 function f_AnimTask_CompressTargetHorizontally(taskId$0){let task$1,spriteId$2;
 task$1=(Math.imul(taskId$0,40)+262828);
 spriteId$2=f_GetAnimBattlerSpriteId(1);
-f_PrepareAffineAnimInTaskData(task$1,spriteId$2,4183348);
+f_PrepareAffineAnimInTaskData(task$1,spriteId$2,4278100);
 (S32[task$1>>2]=938);
 }
 function f_AnimMoon_6(sprite$0){let cmd$1;
@@ -18030,7 +18051,7 @@ function f_AnimTask_AttackerStretchAndDisappear(taskId$0){let task$1,spriteId$2;
 task$1=(Math.imul(taskId$0,40)+262828);
 spriteId$2=f_GetAnimBattlerSpriteId(0);
 (S16[(task$1+8)>>1]=spriteId$2);
-f_PrepareAffineAnimInTaskData(task$1,spriteId$2,4183404);
+f_PrepareAffineAnimInTaskData(task$1,spriteId$2,4278156);
 (S32[task$1>>2]=1194);
 }
 function f_AnimTask_AttackerStretchAndDisappear_Step_7(taskId$0){let task$1;
@@ -18263,7 +18284,7 @@ if(opponentRight$3){{if(f_IsBattlerSpriteVisible(f_GetBattlerAtPosition(3))){{(s
 {const r=selectedPalettes$4;return r;}
 }
 function f_AnimTask_ElectricChargingParticles(taskId$0){let template$1,task$2;
-if(!!((U16[137786]===430)||(U16[137786]===724))){(template$1=4183656);}else {(template$1=4183688);}
+if(!!((U16[137786]===430)||(U16[137786]===724))){(template$1=4278408);}else {(template$1=4278440);}
 if(!(f_TryLoadSpriteAssets(template$1))){{f_DestroyAnimVisualTask(taskId$0);
 return;}}
 task$2=(Math.imul(taskId$0,40)+262828);
@@ -18283,10 +18304,10 @@ if((S16[137788]===0)){{(S16[((task$2+8)+28)>>1]=f_GetBattlerSpriteCoord(U8[27552
 function f_AnimTask_ElectricChargingParticles_Step_9(taskId$0){let task$1,spriteId$2,sprite$3,$0,$1,$2,$3,$4,$5,$6,$7,$8;
 task$1=(Math.imul(taskId$0,40)+262828);
 if(S16[((task$1+8)+12)>>1]){{if((($0=(task$1+8),$1=((S16[($0+24)>>1]+1|0)<<16>>16),S16[($0+24)>>1]=$1,$1)>S16[((task$1+8)+26)>>1])){{(S16[((task$1+8)+24)>>1]=0);
-if(!!((U16[137786]===430)||(U16[137786]===724))){(spriteId$2=(f_CreateSpriteUnchecked(4183656,S16[((task$1+8)+28)>>1],S16[((task$1+8)+30)>>1],2)&255));}else {(spriteId$2=(f_CreateSpriteUnchecked(4183688,S16[((task$1+8)+28)>>1],S16[((task$1+8)+30)>>1],2)&255));}
+if(!!((U16[137786]===430)||(U16[137786]===724))){(spriteId$2=(f_CreateSpriteUnchecked(4278408,S16[((task$1+8)+28)>>1],S16[((task$1+8)+30)>>1],2)&255));}else {(spriteId$2=(f_CreateSpriteUnchecked(4278440,S16[((task$1+8)+28)>>1],S16[((task$1+8)+30)>>1],2)&255));}
 if((spriteId$2!==64)){{sprite$3=(Math.imul(spriteId$2,72)+263468);
-(S16[(sprite$3+32)>>1]=((S16[(sprite$3+32)>>1]+S8[((S16[((task$1+8)+18)>>1]<<1)+4183720)]|0)<<16>>16));
-(S16[(sprite$3+34)>>1]=((S16[(sprite$3+34)>>1]+S8[(((S16[((task$1+8)+18)>>1]<<1)+4183720)+1)]|0)<<16>>16));
+(S16[(sprite$3+32)>>1]=((S16[(sprite$3+32)>>1]+S8[((S16[((task$1+8)+18)>>1]<<1)+4278472)]|0)<<16>>16));
+(S16[(sprite$3+34)>>1]=((S16[(sprite$3+34)>>1]+S8[(((S16[((task$1+8)+18)>>1]<<1)+4278472)+1)]|0)<<16>>16));
 (S16[(sprite$3+46)>>1]=((40-Math.imul(S16[((task$1+8)+16)>>1],5)|0)<<16>>16));
 (S16[((sprite$3+46)+2)>>1]=S16[(sprite$3+32)>>1]);
 (S16[((sprite$3+46)+4)>>1]=S16[((task$1+8)+28)>>1]);
@@ -18441,8 +18462,8 @@ f_TrySetSpriteRotScale(sprite$0,0,256,256,rot$3);
 f_StoreSpriteCallbackInData6(sprite$0,376);
 }
 function f_AnimTask_DestinyBondWhiteShadow(taskId$0){let task$1,battler$2,spriteId$3,baseX$4,baseY$5,x$6,y$7,$0;
-if(!!((U16[137786]===464)||(U16[137786]===737))){{if(!(f_TryLoadSpriteAssets(4183800))){{f_DestroyAnimVisualTask(taskId$0);
-return;}}}}else {{if(!(f_TryLoadSpriteAssets(3844324))){{f_DestroyAnimVisualTask(taskId$0);
+if(!!((U16[137786]===464)||(U16[137786]===737))){{if(!(f_TryLoadSpriteAssets(4278552))){{f_DestroyAnimVisualTask(taskId$0);
+return;}}}}else {{if(!(f_TryLoadSpriteAssets(3939140))){{f_DestroyAnimVisualTask(taskId$0);
 return;}}}}
 (task$1=(Math.imul(taskId$0,40)+262828));
 f_SetGpuReg(80,16192);
@@ -18456,7 +18477,7 @@ f_SetGpuReg(82,4096);
 (baseX$4=f_GetBattlerSpriteCoord(U8[275524],2));
 (baseY$5=f_GetBattlerSpriteCoordAttr(U8[275524],3));
 if(!(f_IsContest())){{(battler$2=0);
-for(;(battler$2<4);(battler$2=((battler$2+1|0)&255))){{if(!!(!!(!!((battler$2!==U8[275524])&&(battler$2!==f_GetPartnerBattler(U8[275524])))&&f_IsBattlerSpriteVisible(battler$2))&&!!(!!((f_GetMoveTarget(U16[137786])===6)||(f_GetMoveTarget(U16[137786])===7))||(battler$2===U8[275528])))){{if(!!((U16[137786]===464)||(U16[137786]===737))){(spriteId$3=(f_CreateSpriteUnchecked(4183800,baseX$4,baseY$5,55)&255));}else {(spriteId$3=(f_CreateSpriteUnchecked(3844324,baseX$4,baseY$5,55)&255));}
+for(;(battler$2<4);(battler$2=((battler$2+1|0)&255))){{if(!!(!!(!!((battler$2!==U8[275524])&&(battler$2!==f_GetPartnerBattler(U8[275524])))&&f_IsBattlerSpriteVisible(battler$2))&&!!(!!((f_GetMoveTarget(U16[137786])===6)||(f_GetMoveTarget(U16[137786])===7))||(battler$2===U8[275528])))){{if(!!((U16[137786]===464)||(U16[137786]===737))){(spriteId$3=(f_CreateSpriteUnchecked(4278552,baseX$4,baseY$5,55)&255));}else {(spriteId$3=(f_CreateSpriteUnchecked(3939140,baseX$4,baseY$5,55)&255));}
 if((spriteId$3!==64)){{(x$6=f_GetBattlerSpriteCoord(battler$2,2));
 (y$7=f_GetBattlerSpriteCoordAttr(battler$2,3));
 (S16[(Math.imul(spriteId$3,72)+263514)>>1]=((baseX$4<<4)<<16>>16));
@@ -18468,7 +18489,7 @@ if((spriteId$3!==64)){{(x$6=f_GetBattlerSpriteCoord(battler$2,2));
 (S16[((Math.imul(spriteId$3,72)+263514)+12)>>1]=y$7);
 (S32[(Math.imul(spriteId$3,72)+263496)>>2]=439);
 (S16[((task$1+8)+((S16[((task$1+8)+24)>>1]+13|0)<<1))>>1]=spriteId$3);
-($0=(task$1+8),S16[($0+24)>>1]=((S16[($0+24)>>1]+1|0)<<16>>16));}}}}}}}}else {{if((U16[137786]===464)){(spriteId$3=(f_CreateSpriteUnchecked(4183800,baseX$4,baseY$5,55)&255));}else {(spriteId$3=(f_CreateSpriteUnchecked(3844324,baseX$4,baseY$5,55)&255));}
+($0=(task$1+8),S16[($0+24)>>1]=((S16[($0+24)>>1]+1|0)<<16>>16));}}}}}}}}else {{if((U16[137786]===464)){(spriteId$3=(f_CreateSpriteUnchecked(4278552,baseX$4,baseY$5,55)&255));}else {(spriteId$3=(f_CreateSpriteUnchecked(3939140,baseX$4,baseY$5,55)&255));}
 if((spriteId$3!==64)){{(x$6=48);
 (y$7=40);
 (S16[(Math.imul(spriteId$3,72)+263514)>>1]=((baseX$4<<4)<<16>>16));
@@ -18588,7 +18609,7 @@ f_StoreSpriteCallbackInData6(sprite$0,1229);
 }
 function f_AnimQuestionMark_Step1_21(sprite$0){
 (U8[(sprite$0+1)]=U8[(sprite$0+1)]&-4|(1&3)<<0);
-(S32[(sprite$0+16)>>2]=4183900);
+(S32[(sprite$0+16)>>2]=4278652);
 (S16[(sprite$0+46)>>1]=0);
 f_InitSpriteAffineAnim(sprite$0);
 (S32[(sprite$0+28)>>2]=1230);
@@ -19104,7 +19125,7 @@ if(!(S16[((task$1+8)+4)>>1])){{if(($4=(task$1+8),$5=((S16[($4+14)>>1]-1|0)<<16>>
 return;}}}}}}}}
 }
 function f_AnimTask_HeartSwap(taskId$0){let task$1;
-if(!(f_TryLoadSpriteAssets(4184404))){{f_DestroyAnimVisualTask(taskId$0);
+if(!(f_TryLoadSpriteAssets(4279156))){{f_DestroyAnimVisualTask(taskId$0);
 return;}}
 task$1=(Math.imul(taskId$0,40)+262828);
 if(f_IsContest()){{if((S16[137788]===1)){{(S16[((task$1+8)+20)>>1]=(-10));
@@ -19131,7 +19152,7 @@ function f_AnimTask_HeartSwap_Step_21(taskId$0){let spriteId$1,task$2,$0,$1,$2,$
 task$2=(Math.imul(taskId$0,40)+262828);
 switch(S16[(task$2+8)>>1]){case 0:
 if((($0=(task$2+8),$1=((S16[($0+2)>>1]+1|0)<<16>>16),S16[($0+2)>>1]=$1,$1)>6)){{(S16[((task$2+8)+2)>>1]=0);
-(spriteId$1=(f_CreateSpriteUnchecked(4184404,S16[((task$2+8)+22)>>1],S16[((task$2+8)+24)>>1],0)&255));
+(spriteId$1=(f_CreateSpriteUnchecked(4279156,S16[((task$2+8)+22)>>1],S16[((task$2+8)+24)>>1],0)&255));
 if((spriteId$1!==64)){{(S16[(Math.imul(spriteId$1,72)+263514)>>1]=16);
 (S16[((Math.imul(spriteId$1,72)+263514)+4)>>1]=S16[((task$2+8)+26)>>1]);
 (S16[((Math.imul(spriteId$1,72)+263514)+8)>>1]=S16[((task$2+8)+28)>>1]);
@@ -19264,7 +19285,7 @@ function f_AnimMovePowerSwapGuardSwapWait_19(sprite$0){
 if(f_TranslateAnimHorizontalArc(sprite$0)){f_DestroyAnimSprite(sprite$0);}
 }
 function f_AnimTask_StockpileDeformMon(taskId$0){let $0;
-if(!(S16[(Math.imul(taskId$0,40)+262836)>>1])){{f_PrepareAffineAnimInTaskData((Math.imul(taskId$0,40)+262828),f_GetAnimBattlerSpriteId(0),4184736);
+if(!(S16[(Math.imul(taskId$0,40)+262836)>>1])){{f_PrepareAffineAnimInTaskData((Math.imul(taskId$0,40)+262828),f_GetAnimBattlerSpriteId(0),4279488);
 ($0=(Math.imul(taskId$0,40)+262836),S16[$0>>1]=((S16[$0>>1]+1|0)<<16>>16));}}else {{if(!(f_RunAffineAnimFromTaskData((Math.imul(taskId$0,40)+262828)))){f_DestroyAnimVisualTask(taskId$0);}}}
 }
 function f_AnimTask_ShrinkTargetCopy(taskId$0){let cmd$1,spriteId$2;
@@ -19315,7 +19336,7 @@ f_StartBlendAnimSpriteColor(taskId$0,selectedPalettes$2);
 function f_AnimTask_UproarDistortion(taskId$0){let animBattler$1,spriteId$2;
 animBattler$1=(S16[137788]>>>0);
 spriteId$2=f_GetAnimBattlerSpriteId(animBattler$1);
-f_PrepareAffineAnimInTaskData((Math.imul(taskId$0,40)+262828),spriteId$2,4184768);
+f_PrepareAffineAnimInTaskData((Math.imul(taskId$0,40)+262828),spriteId$2,4279520);
 (S32[(Math.imul(taskId$0,40)+262828)>>2]=1281);
 }
 function f_AnimTask_UproarDistortion_Step_7(taskId$0){
@@ -19456,7 +19477,7 @@ return;}}}}
 }
 function f_AnimTask_DefenseCurlDeformMon(taskId$0){let $0;
 switch(S16[(Math.imul(taskId$0,40)+262836)>>1]){case 0:
-f_PrepareAffineAnimInTaskData((Math.imul(taskId$0,40)+262828),f_GetAnimBattlerSpriteId(0),4184944);
+f_PrepareAffineAnimInTaskData((Math.imul(taskId$0,40)+262828),f_GetAnimBattlerSpriteId(0),4279696);
 ($0=(Math.imul(taskId$0,40)+262836),S16[$0>>1]=((S16[$0>>1]+1|0)<<16>>16));
 break;
 case 1:
@@ -19651,12 +19672,12 @@ break;}
 function f_UpdateDragonDanceScanlineEffect_5(task$0){let sineIndex$1,i$2;
 sineIndex$1=(S16[((task$0+8)+10)>>1]&65535);
 (i$2=(S16[((task$0+8)+6)>>1]&65535));
-for(;(i$2<=S16[((task$0+8)+8)>>1]);(i$2=((i$2+1|0)&65535))){{(U16[((Math.imul(U8[268220],1920)+810276)+(i$2<<1))>>1]=(((Math.imul(S16[((sineIndex$1<<1)+3842588)>>1],S16[((task$0+8)+12)>>1])>>7)+S16[((task$0+8)+4)>>1]|0)&65535));
+for(;(i$2<=S16[((task$0+8)+8)>>1]);(i$2=((i$2+1|0)&65535))){{(U16[((Math.imul(U8[268220],1920)+810276)+(i$2<<1))>>1]=(((Math.imul(S16[((sineIndex$1<<1)+3937404)>>1],S16[((task$0+8)+12)>>1])>>7)+S16[((task$0+8)+4)>>1]|0)&65535));
 (sineIndex$1=(((sineIndex$1+8|0)&255)&65535));}}
 (S16[((task$0+8)+10)>>1]=(((S16[((task$0+8)+10)>>1]+9|0)&255)<<16>>16));
 }
 function f_AnimTask_BrineRain(taskId$0){let task$1;
-if(!!!(f_TryLoadSpriteAssets(4130140)&&f_TryLoadSpriteAssets(2344400))){{f_DestroyAnimVisualTask(taskId$0);
+if(!!!(f_TryLoadSpriteAssets(4224956)&&f_TryLoadSpriteAssets(2344400))){{f_DestroyAnimVisualTask(taskId$0);
 return;}}
 task$1=(Math.imul(taskId$0,40)+262828);
 if(f_IsOnPlayerSide(U8[275524])){{(S16[((task$1+8)+12)>>1]=40);
@@ -19904,9 +19925,9 @@ if(f_IsContest()){(species$2=U16[S32[(S32[68892]+24)>>2]>>1]);}else {(species$2=
 (spriteId$3=f_GetAnimBattlerSpriteId(0));
 (newSpriteId$4=f_CreateInvisibleSpriteCopy(U8[275524],spriteId$3,species$2));
 f_GetBattleAnimBg1Data(fp);
-f_AnimLoadCompressedBgTilemap(U8[(fp+9)],4185032);
-f_AnimLoadCompressedBgGfx(U8[(fp+9)],4187080,U16[(fp+10)>>1]);
-f_LoadPalette(4189128,((0+Math.imul(U8[(fp+8)],16)|0)>>>0),32);
+f_AnimLoadCompressedBgTilemap(U8[(fp+9)],4279784);
+f_AnimLoadCompressedBgGfx(U8[(fp+9)],4281832,U16[(fp+10)>>1]);
+f_LoadPalette(4283880,((0+Math.imul(U8[(fp+8)],16)|0)>>>0),32);
 (U16[134080]=(((-S16[(Math.imul(spriteId$3,72)+263500)>>1]|0)+96|0)&65535));
 (U16[134082]=(((-S16[(Math.imul(spriteId$3,72)+263502)>>1]|0)+32|0)&65535));
 (paletteNum$5=((16+(U8[(Math.imul(spriteId$3,72)+263473)]>>>4&15)|0)&65535));
@@ -19945,7 +19966,7 @@ SP=fp+16;
 function f_AnimTask_SquishTarget(taskId$0){let task$1,spriteId$2;
 task$1=(Math.imul(taskId$0,40)+262828);
 spriteId$2=f_GetAnimBattlerSpriteId(1);
-f_PrepareAffineAnimInTaskData(task$1,spriteId$2,4189160);
+f_PrepareAffineAnimInTaskData(task$1,spriteId$2,4283912);
 (S32[task$1>>2]=944);
 }
 function f_AnimSmellingSaltExclamation_8(sprite$0){
@@ -20090,11 +20111,11 @@ if((S16[(data$5+4)>>1]&32768)){{(U8[(sprite$0+63)]=U8[(sprite$0+63)]&-2|((((U8[(
 (U8[(sprite$0+63)]=U8[(sprite$0+63)]&-5|(1&1)<<2);
 (U8[(sprite$0+63)]=U8[(sprite$0+63)]&-17|(0&1)<<4);}}}}
 (U8[data$5]=U8[data$5]&-241|(((U16[(data$5+2)>>1]>>6)&255)&15)<<4);
-(S16[(sprite$0+36)>>1]=((Math.imul(S16[((U16[(data$5+2)>>1]<<1)+3842588)>>1],U8[(data$5+12)])>>8)<<16>>16));
+(S16[(sprite$0+36)>>1]=((Math.imul(S16[((U16[(data$5+2)>>1]<<1)+3937404)>>1],U8[(data$5+12)])>>8)<<16>>16));
 (matrixNum$2=(U8[(sprite$0+3)]>>>1&31));
 (sinIndex$3=((((-S16[(sprite$0+36)>>1]|0)>>1)+U16[(data$5+10)>>1]|0)&255));
-(spriteCoord$4=S16[((sinIndex$3<<1)+3842588)>>1]);
-(S16[((matrixNum$2<<3)+274924)>>1]=($0=S16[(((sinIndex$3+64|0)<<1)+3842588)>>1],S16[((matrixNum$2<<3)+274930)>>1]=$0,$0));
+(spriteCoord$4=S16[((sinIndex$3<<1)+3937404)>>1]);
+(S16[((matrixNum$2<<3)+274924)>>1]=($0=S16[(((sinIndex$3+64|0)<<1)+3937404)>>1],S16[((matrixNum$2<<3)+274930)>>1]=$0,$0));
 (S16[((matrixNum$2<<3)+274926)>>1]=spriteCoord$4);
 (S16[((matrixNum$2<<3)+274928)>>1]=((-spriteCoord$4|0)<<16>>16));
 (S32[(sprite$0+28)>>2]=1322);
@@ -20167,11 +20188,11 @@ if((U8[data$4]>>>2&1)){{if(!(f_IsContest())){{if(!((U8[(data$4+14)]&1))){{(U8[(s
 (U8[data$4]=U8[data$4]&-9|(0&1)<<3);}}}}
 (U8[data$4]=U8[data$4]&-241|(3&15)<<4);
 break;}
-(S16[(sprite$0+36)>>1]=((Math.imul(U8[((data$4+12)+(U8[data$4]>>>1&1))],S16[((U16[(data$4+2)>>1]<<1)+3842588)>>1])>>8)<<16>>16));
+(S16[(sprite$0+36)>>1]=((Math.imul(U8[((data$4+12)+(U8[data$4]>>>1&1))],S16[((U16[(data$4+2)>>1]<<1)+3937404)>>1])>>8)<<16>>16));
 (matrixNum$1=(U8[(sprite$0+3)]>>>1&31));
 (sinIndex$2=((((-S16[(sprite$0+36)>>1]|0)>>1)+U16[(data$4+10)>>1]|0)&255));
-(sinVal$3=S16[((sinIndex$2<<1)+3842588)>>1]);
-(S16[((matrixNum$1<<3)+274924)>>1]=($1=S16[(((sinIndex$2+64|0)<<1)+3842588)>>1],S16[((matrixNum$1<<3)+274930)>>1]=$1,$1));
+(sinVal$3=S16[((sinIndex$2<<1)+3937404)>>1]);
+(S16[((matrixNum$1<<3)+274924)>>1]=($1=S16[(((sinIndex$2+64|0)<<1)+3937404)>>1],S16[((matrixNum$1<<3)+274930)>>1]=$1,$1));
 (S16[((matrixNum$1<<3)+274926)>>1]=sinVal$3);
 (S16[((matrixNum$1<<3)+274928)>>1]=((-sinVal$3|0)<<16>>16));
 (U16[(data$4+8)>>1]=((U16[(data$4+8)>>1]+U16[(data$4+6)>>1]|0)&65535));
@@ -20233,7 +20254,7 @@ for(;(j$2<4);(j$2=(j$2+1|0))){{temp$9=U16[(bgTilemap$7+((j$2+Math.imul(i$1,32)|0
 (i$1=0);
 for(;(i$1<8);(i$1=(i$1+1|0))){{(j$2=0);
 for(;(j$2<8);(j$2=(j$2+1|0))){{($5=(bgTilemap$7+((j$2+Math.imul(i$1,32)|0)<<1)),U16[$5>>1]=((U16[$5>>1]^1024)&65535));}}}}}}
-if(f_IsSpeciesNotUnown(U16[(S32[(S32[68892]+24)>>2]+2)>>1])){(S32[(Math.imul(U8[(U8[275524]+268148)],72)+263484)>>2]=3840376);}else {(S32[(Math.imul(U8[(U8[275524]+268148)],72)+263484)>>2]=3842036);}
+if(f_IsSpeciesNotUnown(U16[(S32[(S32[68892]+24)>>2]+2)>>1])){(S32[(Math.imul(U8[(U8[275524]+268148)],72)+263484)>>2]=3840376);}else {(S32[(Math.imul(U8[(U8[275524]+268148)],72)+263484)>>2]=3936852);}
 f_StartSpriteAffineAnim((Math.imul(U8[(U8[275524]+268148)],72)+263468),0);}}
 if((S16[((Math.imul(taskId$0,40)+262836)+20)>>1]===2)){{f_DestroyAnimVisualTask(taskId$0);
 break;}}
@@ -20296,13 +20317,13 @@ f_SetAnimBgAttribute(2,0,0);
 f_SetGpuReg(24,U16[134084]);
 f_SetGpuReg(26,U16[134086]);
 f_GetBattleAnimBgData(fp,2);
-f_AnimLoadCompressedBgGfx(U8[(fp+9)],4158612,U16[(fp+10)>>1]);
-f_LoadPalette(4161172,((0+Math.imul(U8[(fp+8)],16)|0)>>>0),32);
+f_AnimLoadCompressedBgGfx(U8[(fp+9)],4253428,U16[(fp+10)>>1]);
+f_LoadPalette(4255988,((0+Math.imul(U8[(fp+8)],16)|0)>>>0),32);
 break;
 case 3:
 f_GetBattleAnimBgData(fp,2);
 (S32[(S32[202561]+216)>>2]=f_AllocZeroed_(8192,0));
-H.DecompressDataWithHeaderWram(4154516,S32[(S32[202561]+216)>>2]);
+H.DecompressDataWithHeaderWram(4249332,S32[(S32[202561]+216)>>2]);
 f_RelocateBattleBgPal(U8[(fp+8)],S32[(S32[202561]+216)>>2],256,0);
 f_CopyToBgTilemapBufferRect_ChangePalette(U8[(fp+9)],S32[(S32[202561]+216)>>2],0,0,32,32,17);
 f_CopyBgTilemapBufferToVram(2);
@@ -20345,8 +20366,8 @@ function f_AnimTask_GhostGetOut_Step2_13(taskId$0){let task$1,$0;
 task$1=(Math.imul(taskId$0,40)+262828);
 ($0=(task$1+8),S16[($0+2)>>1]=((S16[($0+2)>>1]+1|0)<<16>>16));
 (S16[((task$1+8)+16)>>1]=((S16[((task$1+8)+2)>>1]&1)<<16>>16));
-if(!(S16[((task$1+8)+16)>>1])){(S16[((task$1+8)+4)>>1]=((S16[((S16[((task$1+8)+2)>>1]<<1)+3842588)>>1]/18|0)<<16>>16));}
-if((S16[((task$1+8)+16)>>1]===1)){(S16[((task$1+8)+6)>>1]=((16-(S16[((S16[((task$1+8)+2)>>1]<<1)+3842588)>>1]/18|0)|0)<<16>>16));}
+if(!(S16[((task$1+8)+16)>>1])){(S16[((task$1+8)+4)>>1]=((S16[((S16[((task$1+8)+2)>>1]<<1)+3937404)>>1]/18|0)<<16>>16));}
+if((S16[((task$1+8)+16)>>1]===1)){(S16[((task$1+8)+6)>>1]=((16-(S16[((S16[((task$1+8)+2)>>1]<<1)+3937404)>>1]/18|0)|0)<<16>>16));}
 f_SetGpuReg(82,(((S16[((task$1+8)+6)>>1]<<8)|S16[((task$1+8)+4)>>1])&65535));
 if((S16[((task$1+8)+2)>>1]===128)){{(S16[((task$1+8)+30)>>1]=0);
 (S32[task$1>>2]=1325);
@@ -20426,7 +20447,7 @@ break;}}}
 }
 function f_AnimTask_StretchTargetUp(taskId$0){let spriteId$1,$0,$1;
 spriteId$1=f_GetAnimBattlerSpriteId(1);
-if((($0=(Math.imul(taskId$0,40)+262836),$1=((S16[$0>>1]+1|0)<<16>>16),S16[$0>>1]=$1,$1)===1)){{f_PrepareAffineAnimInTaskData((Math.imul(taskId$0,40)+262828),f_GetAnimBattlerSpriteId(1),4126180);
+if((($0=(Math.imul(taskId$0,40)+262836),$1=((S16[$0>>1]+1|0)<<16>>16),S16[$0>>1]=$1,$1)===1)){{f_PrepareAffineAnimInTaskData((Math.imul(taskId$0,40)+262828),f_GetAnimBattlerSpriteId(1),4220996);
 (S16[(Math.imul(spriteId$1,72)+263504)>>1]=4);}}else {{(S16[(Math.imul(spriteId$1,72)+263504)>>1]=((-S16[(Math.imul(spriteId$1,72)+263504)>>1]|0)<<16>>16));
 if(!(f_RunAffineAnimFromTaskData((Math.imul(taskId$0,40)+262828)))){{(S16[(Math.imul(spriteId$1,72)+263504)>>1]=0);
 (S16[(Math.imul(spriteId$1,72)+263506)>>1]=0);
@@ -20568,4 +20589,4 @@ H.m4aSoundVSync();
 (U16[135542]=((U16[135542]|4)&65535));
 }
 const F=[null,f_AnimTask_SetAttackerTargetLeftPos,f_AnimTask_ShakeMon2,f_AnimTask_StretchTargetUp,f_AnimTask_GhostGetOut,f_AnimTask_TransformMon,f_AnimTask_SafariGetReaction,f_AnimTask_RotateMonToSideAndRestore,f_AnimTask_SetAnimTargetToAttackerOpposite,f_AnimTask_ShakeAndSinkMon,f_AnimTask_ShakeMon,f_AnimTask_BlendColorCycle,f_AnimTask_SquishTarget,f_AnimTask_MetallicShine,f_AnimTask_TranslateMonEllipticalRespectSide,f_AnimTask_RotateMonSpriteToSide,f_AnimTask_ShakeMonInPlace,f_AnimTask_AlphaFadeIn,f_AnimTask_MoonlightEndFade,f_AnimTask_BrineRain,f_AnimTask_DragonDanceWaver,f_AnimTask_BlendPalInAndOutByTag,f_AnimTask_TraceMonBlended,f_AnimTask_SetGrayscaleOrOriginalPal,f_AnimTask_DefenseCurlDeformMon,f_AnimTask_ScaleMonAndRestore,f_SoundTask_PlaySeChangingVolume,f_AnimTask_BlendBattleAnimPal,f_AnimTask_UproarDistortion,f_AnimTask_BlendParticle,f_AnimTask_ShrinkTargetCopy,f_AnimTask_StockpileDeformMon,f_AnimTask_StartSlidingBg,f_AnimTask_HeartSwap,f_AnimTask_BlendMonInAndOut,f_AnimTask_WindUpLunge,f_AnimTask_SwayMon,f_AnimTask_BlendNightSlash,f_SoundTask_LoopSEAdjustPanning,f_AnimTask_AttackerFadeToInvisible,f_SoundTask_PlaySE2WithPanning,f_SoundTask_PlaySE1WithPanning,f_AnimTask_AttackerFadeFromInvisible,f_AnimTask_HorizontalShake,f_AnimTask_PositionFissureBgOnBattler,f_AnimTask_IsContest,f_AnimTask_IsTargetPlayerSide,f_AnimTask_FadeScreenToWhite,f_AnimTask_InvertScreenColor,f_AnimTask_DestinyBondWhiteShadow,f_AnimTask_BlendBattleAnimPalExclude,f_AnimTask_ElectricChargingParticles,f_AnimTask_Flash,f_AnimTask_Rollout,f_AnimTask_ShakeTargetBasedOnMovePowerOrDmg,f_AnimTask_StartSinAnimTimer,f_SoundTask_PlayDoubleCry,f_AnimTask_AttackerStretchAndDisappear,f_AnimTask_SetAttackerInvisibleWaitForSignal,f_AnimTask_ExtremeSpeedMonReappear,f_AnimTask_SkullBashPosition,f_AnimTask_CompressTargetHorizontally,f_AnimTask_MoveSeismicTossBg,f_AnimTask_SeismicTossBgAccelerateDownAtEnd,f_AnimTask_GetAttackerSide,f_AnimTask_NightShadeClone,f_AnimTask_RockMonBackAndForth,f_AnimTask_ConversionAlphaBlend,f_AnimTask_SmokescreenImpact,f_AnimTask_CreateSurfWave,f_AnimTask_TeeterDanceMovement,f_AnimTask_MusicNotesRainbowBlend,f_SoundTask_PlayCryHighPitch,f_AnimTask_MusicNotesClearRainbowBlend,f_AnimTask_SpitUpDeformMon,f_AnimTask_AllySwitchAttacker,f_AnimTask_AllySwitchPartner,f_AnimTask_PurpleFlamesOnTarget,f_AnimTask_AttackerPunchWithTrace,f_AnimTask_CreateBestowItem,f_AnimTask_FlailMovement,f_AnimTask_ShakeTargetPartnerBasedOnMovePowerOrDmg,f_AnimTask_Splash,f_AnimTask_FlashAnimTagWithColor,f_AnimTask_AnimateGustTornadoPalette,f_AnimTask_TechnoBlast,f_SoundTask_PlayCryWithEcho,f_AnimTask_VoltTackleAttackerReappear,f_AnimTask_ScaryFace,f_AnimTask_CreateIons,f_AnimTask_IsDoubleBattle,f_AnimTask_ShockWaveProgressingBolt,f_AnimTask_ShockWaveLightning,f_AnimTask_FrozenIceCube,f_SoundTask_WaitForCry,f_AnimTask_RotateVertically,f_AnimTask_TranslateMonElliptical,f_AnimTask_VoltTackleBolt,f_AnimTask_IsTargetSameSide,f_AnimTask_SnatchOpposingMonMove,f_AnimTask_HelpingHandAttackerMovement,f_AnimTask_GrowAndShrink,f_AnimTask_MoveHeatWaveTargets,f_AnimTask_SetPsychicBackground,f_AnimTask_LoadSandstormBackground,f_AnimTask_CreateSpotlight,f_AnimTask_HardwarePaletteFade,f_AnimTask_RemoveSpotlight,f_AnimTask_AllocBackupPalBuffer,f_AnimTask_CopyPalUnfadedToBackup,f_AnimTask_CopyPalFadedToUnfaded,f_AnimTask_CopyPalUnfadedFromBackup,f_AnimTask_FreeBackupPalBuffer,f_AnimTask_CreateSmallSolarBeamOrbs,f_AnimTask_DrillPeckHitSplats,f_AnimTask_NightmareClone,f_AnimTask_MoveTargetMementoShadow,f_AnimTask_GetReturnPowerLevel,f_AnimTask_ElectricBolt,f_AnimTask_ShakeBattlePlatforms,f_AnimTask_InitAttackerFadeFromInvisible,f_AnimTask_CreateSmallSteelBeamOrbs,f_AnimTask_ShellSideArm,f_AnimTask_GetFieldTerrain,f_AnimTask_TerrainPulse,f_AnimTask_PoltergeistItem,f_AnimTask_StatusClearedEffect,f_AnimTask_CreateSnowflakes,f_AnimTask_TwinkleTackleLaunch,f_AnimTask_GlareEyeDots,f_AnimTask_CentredFrozenIceCube,f_AnimTask_GrudgeFlames,f_AnimTask_SpiteTargetShadow,f_AnimTask_ExtrasensoryDistortion,f_AnimTask_BlendNonAttackerPalettes,f_AnimTask_AllBattlersInvisibleExceptAttackerAndTarget,f_AnimTask_AllBattlersVisible,f_AnimTask_ShellSmashShrinkAttacker,f_AnimTask_FadeOutParticles,f_AnimTask_IsAttackerPlayerSide,f_AnimTask_AllBattlersInvisible,f_AnimTask_SyrupBomb,f_AnimTask_StickySyrup,f_AnimTask_RapinSpinMonElevation,f_AnimTask_FakeOut,f_AnimTask_ShrinkAndGrow,f_AnimTask_WaterSport,f_AnimTask_StrongFrustrationGrowAndShrink,f_AnimTask_HazeScrollingFog,f_AnimTask_DuckDownHop,f_AnimTask_SquishTargetShort,f_AnimTask_MonToSubstitute,f_AnimTask_IsPowerOver99,f_AnimTask_ShakeTargetInPattern,f_AnimTask_CompressTargetHorizontallyFast,f_AnimTask_DeepInhale,f_AnimTask_RandomBool,f_AnimTask_SketchDrawMon,f_AnimTask_InitMementoShadow,f_AnimTask_MoveAttackerMementoShadow,f_AnimTask_MementoHandleBg,f_AnimTask_GetCommanderType,f_SoundTask_FireBlast,f_AnimTask_BlendColorCycleExclude,f_AnimTask_IsFuryCutterHitRight,f_AnimTask_GetFuryCutterHitCount,f_AnimTask_GetFrustrationPowerLevel,f_AnimTask_PainSplitMovement,f_AnimTask_HeartsBackground,f_AnimTask_SlideOffScreen,f_SoundTask_AdjustPanningVar,f_AnimTask_BlendColorCycleByTag,f_AnimTask_Conversion2AlphaBlend,f_AnimTask_ThrashMoveMonHorizontal,f_AnimTask_ThrashMoveMonVertical,f_AnimTask_DigDownMovement,f_AnimTask_DigUpMovement,f_AnimTask_MeditateStretchAttacker,f_AnimTask_Teleport,f_AnimTask_DoubleTeam,f_AnimTask_Minimize,f_AnimTask_BarrageBall,f_AnimTask_GetTargetIsAttackerPartner,f_AnimTask_AcidArmor,f_AnimTask_ExtremeSpeedImpact,f_AnimTask_SpeedDust,f_AnimTask_BlendBackground,f_AnimTask_Hail,f_AnimTask_TormentAttacker,f_AnimTask_SquishAndSweatDroplets,f_AnimTask_FacadeColorBlend,f_AnimTask_SmellingSaltsSquish,f_AnimTask_EruptionLaunchRocks,f_AnimTask_SkillSwap,f_AnimTask_ImprisonOrbs,f_AnimTask_SetCamouflageBlend,f_AnimTask_MistBallFog,f_AnimTask_SlackOffSquish,f_AnimTask_AirCutterProjectile,f_AnimTask_OdorSleuthMovement,f_AnimTask_WaterSpoutLaunch,f_AnimTask_WaterSpoutRain,f_AnimTask_TransparentCloneGrowAndShrink,f_AnimTask_SetAllNonAttackersInvisiblity,f_AnimTask_LeafBlade,f_AnimTask_SetAnimTargetToBattlerTarget,f_AnimTask_CreateRaindrops,f_AnimTask_Withdraw,f_AnimTask_RotateAuroraRingColors,f_AnimTask_SporeDoubleBattle,f_AnimTask_GrowAndGrayscale,f_AnimTask_CurseStretchingBlackBg,f_AnimTask_DrawFallingWhiteLinesOnAttacker,f_AnimTask_LoadMusicNotesPals,f_AnimTask_FreeMusicNotesPals,f_AnimTask_IsHealingMove,f_AnimTask_StretchAttackerUp,f_AnimTask_GetStockpileCounter,f_AnimTask_SwallowDeformMon,f_AnimTask_MorningSunLightBeam,f_AnimTask_RolePlaySilhouette,f_AnimTask_GetSeismicTossDamageLevel,f_GetIsDoomDesireHitTurn,f_AnimTask_DoomDesireLightBeam,f_AnimTask_MoveSkyUppercutBg,f_AnimTask_CycleMagicalLeafPal,f_AnimTask_GetIceBallCounter,f_AnimTask_GetWeather,f_AnimTask_StatsChange,f_AnimTask_SubstituteFadeToInvisible,f_AnimTask_SwapMonSpriteToFromSubstitute,f_AnimTask_LoadPokeblockGfx,f_AnimTask_FreePokeblockGfx,f_AnimTask_KnockOffItem,f_AnimTask_GetTrappedMoveAnimId,f_AnimTask_SlideMonForFocusBand,f_AnimTask_GetBattlersFromArg,f_AnimTask_SetAnimAttackerAndTargetForEffectAtk,f_AnimTask_SetTargetToEffectBattler,f_AnimTask_StealItem,f_AnimTask_SetAnimAttackerAndTargetForEffectTgt,f_AnimTask_SnatchPartnerMove,f_AnimTask_SetInvisible,f_SoundTask_PlayNormalCry,f_AnimTask_HideSwapSprite,f_AnimTask_HideOpponentShadows,f_AnimTask_SetOpponentShadowCallbacks,f_AnimTask_LoadWindstormBackground,f_AnimTask_PrimalReversion,f_AnimTask_AffectionHangedOn,f_AnimTask_IsAttackerBehindSubstitute,f_AnimTask_LoadHealthboxPalsForLevelUp,f_AnimTask_FlashHealthboxOnLevelUp,f_AnimTask_FreeHealthboxPalsForLevelUp,f_AnimTask_SwitchOutBallEffect,f_AnimTask_SwitchOutShrinkMon,f_AnimTask_LoadBallGfx,f_AnimTask_ThrowBall,f_AnimTask_IsBallBlockedByTrainer,f_AnimTask_FreeBallGfx,f_AnimTask_ThrowBall_StandingTrainer,f_AnimTask_TectonicRageRollout,f_AnimTask_GetTimeOfDay,f_AnimTask_IsTargetPartner,f_AnimTask_FrozenIceCubeAttacker,f_AnimTask_PulverizingPancakeWhiteShadow,f_AnimTask_GetLycanrocForm,f_AnimTask_GrowTarget,f_AnimTask_GetWeatherToSet,f_AnimTask_DynamaxGrowth,f_SoundTask_PlayDynamaxCry,f_ContinueAffineAnim,f_BeginAffineAnim,f_AffineAnimCmd_loop,f_AffineAnimCmd_jump,f_AffineAnimCmd_end,f_AffineAnimCmd_frame,f_ContinueAnim,f_BeginAnim,f_AnimCmd_loop,f_AnimCmd_jump,f_AnimCmd_end,f_AnimCmd_frame,f_Nop_2,f_RunAnimScriptCommand_2,f_Cmd_unloadspritegfx_2,f_Cmd_unloadspritepal_2,f_Cmd_createsprite_2,f_Cmd_createvisualtask_2,f_Cmd_delay_2,f_Cmd_waitforvisualfinish_2,f_Cmd_nop_2,f_Cmd_nop2_2,f_Cmd_end_2,f_Cmd_playse_2,f_Cmd_monbg_2,f_Cmd_clearmonbg_2,f_Cmd_setalpha_2,f_Cmd_blendoff_2,f_Cmd_call_2,f_Cmd_return_2,f_Cmd_setarg_2,f_Cmd_choosetwoturnanim_2,f_Cmd_jumpifmoveturn_2,f_Cmd_goto_2,f_Cmd_fadetobg_2,f_Cmd_restorebg_2,f_Cmd_waitbgfadeout_2,f_Cmd_waitbgfadein_2,f_Cmd_changebg_2,f_Cmd_playsewithpan_2,f_Cmd_setpan_2,f_Cmd_panse_2,f_Cmd_loopsewithpan_2,f_Cmd_waitplaysewithpan_2,f_Cmd_setbldcnt_2,f_Cmd_createsoundtask_2,f_Cmd_waitsound_2,f_Cmd_jumpargeq_2,f_Cmd_monbg_static_2,f_Cmd_clearmonbg_static_2,f_Cmd_jumpifcontest_2,f_Cmd_fadetobgfromset_2,f_Cmd_panse_adjustnone_2,f_Cmd_panse_adjustall_2,f_Cmd_splitbgprio_2,f_Cmd_splitbgprio_all_2,f_Cmd_splitbgprio_foes_2,f_Cmd_invisible_2,f_Cmd_visible_2,f_Cmd_teamattack_moveback_2,f_Cmd_teamattack_movefwd_2,f_Cmd_stopsound_2,f_Cmd_createvisualtaskontargets_2,f_Cmd_createspriteontargets_2,f_Cmd_createspriteontargets_onpos_2,f_Cmd_jumpifmovetypeequal_2,f_Cmd_createdragondartsprite_2,f_Cmd_unloadallspritepals_2,f_Cmd_jumpifuseroftype_2,f_AnimShadowBall,f_SpriteCallbackDummy,f_CB2_Overworld,f_AnimShadowBall_Step_13,f_Task_PanFromInitialToTarget,f_Task_FadeToBg_2,f_Task_ClearMonBgStatic_2,f_Task_WaitAndPlaySE_2,f_Task_LoopAndPlaySE_2,f_Task_ClearMonBg_2,f_Task_InitUpdateMonBg_2,f_WaitAnimFrameCount_2,f_Task_UpdateMonBg_2,f_BattleIntroSlide1,f_BattleIntroSlide2,f_BattleIntroSlide3,f_SpriteCB_SetInvisible,f_SpriteCB_EnemyShadow,f_TaskDummy,f_SpriteCB_BattleSpriteStartSlideLeft,f_SpriteCB_WildMon,f_SpriteCB_MoveWildMonToRight_39,f_SpriteCB_WildMonShowHealthbox_39,f_SpriteCB_WildMonAnimate_39,f_SpriteCB_HealthboxSlideIn_47,f_SpriteCB_HealthboxSlideInDelayed_47,f_SpriteCB_BattleSpriteSlideLeft_39,f_SpriteCB_Idle_39,f_SpriteCB_Protect_18,f_AnimSpiderWeb,f_AnimSpiderWeb_Step_3,f_AnimSpiderWeb_End_3,f_AnimTask_DynamaxGrowthStep_18,f_AnimSpriteOnMonPos,f_AnimElectricity,f_WaitAnimForDuration,f_DestroyAnimSprite,f_AnimEndureEnergy,f_AnimEndureEnergy_Step_6,f_AnimCrossImpact,f_AnimSoulStealingStar_18,f_AnimSoulStealingStar_Step1_18,f_AnimSoulStealingStar_Step2_18,f_AnimJumpKick,f_StartAnimLinearTranslation,f_AnimTranslateLinear_WithFollowup,f_AnimFlyBallUp,f_AnimFlyBallUp_Step,f_AnimFirePlume,f_AnimLargeFlame_Step_11,f_AnimSparkElectricityFlashing,f_AnimSparkElectricityFlashing_Step_9,f_AnimBlastBurnTargetPlume_18,f_AnimBlastBurnTargetPlume_Step1_18,f_AnimHyperBeamOrb,f_AnimHyperBeamOrb_Step_6,f_AnimParticleInVortex,f_AnimParticleInVortex_Step_22,f_AnimGrantingStars,f_TranslateSpriteLinearFixedPoint,f_AnimGrowingShockWaveOrbOnTarget_18,f_AnimSuperpowerFireball,f_AnimCuttingSlice,f_AnimSlice_Step_6,f_AnimGrowingChargeOrb,f_DestroySpriteAndMatrix,f_RunStoredCallbackWhenAffineAnimEnds,f_AnimMudSportDirt,f_AnimMudSportDirtRising,f_AnimMudSportDirtFalling_14,f_AnimStompFoot,f_AnimStompFoot_Step_10,f_AnimStompFoot_End_10,f_TranslateAnimSpriteToTargetMonLocation,f_AnimDizzyPunchDuck,f_AnimTask_GrowStep_18,f_AnimSpinningSparkle,f_RunStoredCallbackWhenAnimEnds,f_AnimMagentaHeart,f_AnimAssistPawprint,f_InitAndRunAnimFastLinearTranslation,f_AnimFastTranslateLinearWaitEnd_17,f_AnimBite,f_AnimBite_Step1_4,f_AnimBite_Step2_4,f_AnimThrowMistBall,f_AnimOceanicOperettaSpotlight_18,f_AnimFlatterSpotlight_Step,f_AnimFireCross,f_TranslateSpriteLinear,f_AnimHitSplatBasic,f_AnimBounceBallLand,f_AnimFlyBallAttack,f_AnimFlyBallAttack_Step,f_AnimReversalOrb,f_AnimReversalOrb_Step_8,f_AnimBubbleEffect,f_AnimBubbleEffect_Step_20,f_SpriteCB_GrowingSuperpower_18,f_AnimDestinyBondWhiteShadow_Step_13,f_AnimTask_DestinyBondWhiteShadow_Step_13,f_AnimDestinyBondWhiteShadow_13,f_AnimPowerAbsorptionOrb,f_AnimExtremeEvoboostCircle_18,f_AnimExtremeEvoboostCircle_Step_18,f_AnimDirtPlumeParticle,f_AnimDirtPlumeParticle_Step_14,f_SpriteCB_TwinkleOnBattler_18,f_AnimWillOWispOrb,f_AnimWillOWispOrb_Step_11,f_AnimGrowingShockWaveOrb,f_SpriteCB_Geyser_18,f_AnimTask_FrozenIceCube_Step1_25,f_AnimTask_FrozenIceCube_Step2_25,f_AnimTask_FrozenIceCube_Step3_25,f_AnimTask_FrozenIceCube_Step4_25,f_AnimFireSpiralOutward,f_AnimFireSpiralOutward_Step1_11,f_AnimFireSpiralOutward_Step2_11,f_SpriteCB_GeyserTarget_18,f_AnimNeedleArmSpike,f_AnimNeedleArmSpike_Step,f_AnimEllipticalGustAttacker_18,f_AnimEllipticalGustAttacker_Step_18,f_AnimEllipticalGust,f_AnimEllipticalGust_Step_12,f_AnimAirWaveCrescent,f_SpriteCB_FallingObject_18,f_SpriteCB_FallingObjectStep_18,f_AnimEruptionFallingRock,f_AnimEruptionFallingRock_Step_11,f_AnimTask_Rollout_Step_22,f_AnimRolloutParticle_22,f_AnimDragonDanceOrb,f_AnimDragonDanceOrb_Step_5,f_SpriteCB_TrainerThrowObject,f_AnimTask_ThrowBall_StandingTrainer_Step_26,f_SpriteCB_Ball_Throw_26,f_Task_PlayerThrow_Wait_26,f_AnimTask_ThrowBall_Step_26,f_SpriteCB_Ball_Arc_26,f_SpriteCB_Ball_Block_26,f_GhostBallDodge_26,f_SpriteCB_Ball_MonShrink_26,f_Task_FadeMon_ToBallColor_26,f_Task_FadeMon_ToNormal_26,f_Task_FadeMon_ToNormal_Step_26,f_DestroyBallOpenAnimationParticle_26,f_GreatBallOpenParticleAnimation_26,f_PokeBallOpenParticleAnimation_26,f_UltraBallOpenParticleAnimation_26,f_MasterBallOpenParticleAnimation_26,f_PremierBallOpenParticleAnimation_26,f_SafariBallOpenParticleAnimation_26,f_DiveBallOpenParticleAnimation_26,f_TimerBallOpenParticleAnimation_26,f_RepeatBallOpenParticleAnimation_26,f_RepeatBallOpenParticleAnimation_Step1_26,f_FanOutBallOpenParticles_Step1_26,f_PremierBallOpenParticleAnimation_Step1_26,f_PokeBallOpenParticleAnimation_Step1_26,f_PokeBallOpenParticleAnimation_Step2_26,f_SpriteCB_Ball_MonShrink_Step_26,f_SpriteCB_Ball_Bounce_26,f_CB_CriticalCaptureThrownBallMovement_26,f_SpriteCB_Ball_Bounce_Step_26,f_SpriteCB_Ball_Release_26,f_SpriteCB_Ball_Wobble_26,f_SpriteCB_Ball_Wobble_Step_26,f_SpriteCB_Ball_Capture_26,f_SpriteCB_Ball_Capture_Step_26,f_SpriteCB_Ball_FadeOut_26,f_DestroySpriteAfterOneFrame_26,f_SpriteCB_CaptureStar_Flicker_26,f_SpriteCB_Ball_Release_Step_26,f_SpriteCB_Ball_Release_Wait_26,f_GhostBallDodge2_26,f_SpriteCB_Ball_Block_Step_26,f_SpriteCB_TrainerThrowObject_Main_39,f_SpriteCB_BallThrow_47,f_SpriteCB_BallThrow_ReachMon_47,f_SpriteCB_BallThrow_StartShrinkMon_47,f_SpriteCB_BallThrow_ShrinkMon_47,f_SpriteCB_BallThrow_Close_47,f_SpriteCB_BallThrow_FallToGround_47,f_SpriteCB_ReleaseMonFromBall_47,f_SpriteCB_BallThrow_StartShakes_47,f_SpriteCB_BallThrow_Shake_47,f_SpriteCB_BallThrow_StartCaptureMon_47,f_SpriteCB_BallThrow_CaptureMon_47,f_HandleBallAnimEnd_47,f_Task_PlayCryWhenReleasedFromBall_47,f_SpriteCB_OpponentMonFromBall,f_SpriteCB_PlayerMonFromBall,f_SpriteCB_PlayerMonSlideIn,H.ItemUseOutOfBattle_CannotUse,H.ItemUseOutOfBattle_Medicine,H.ItemUseOutOfBattle_PPRecovery,H.ItemUseOutOfBattle_SacredAsh,H.ItemUseOutOfBattle_PPUp,H.ItemUseOutOfBattle_AbilityCapsule,H.ItemUseOutOfBattle_AbilityPatch,H.ItemUseOutOfBattle_Mint,H.ItemUseOutOfBattle_RareCandy,H.ItemUseOutOfBattle_DynamaxCandy,H.ItemUseOutOfBattle_BlackWhiteFlute,H.ItemUseOutOfBattle_Repel,H.ItemUseOutOfBattle_Lure,H.ItemUseOutOfBattle_EscapeRope,H.ItemUseOutOfBattle_Honey,H.ItemUseOutOfBattle_Mail,H.ItemUseOutOfBattle_EvolutionStone,H.ItemUseOutOfBattle_FormChange_ConsumedOnUse,H.ItemUseOutOfBattle_ExpShare,H.ItemUseOutOfBattle_ReduceEV,H.ItemUseOutOfBattle_EnigmaBerry,H.ItemUseOutOfBattle_TMHM,H.ItemUseOutOfBattle_RotomCatalog,H.ItemUseOutOfBattle_FormChange,H.ItemUseOutOfBattle_Fusion,H.ItemUseOutOfBattle_ZygardeCube,H.ItemUseOutOfBattle_Bike,H.ItemUseOutOfBattle_Rod,H.ItemUseOutOfBattle_Itemfinder,H.ItemUseOutOfBattle_TownMap,H.ItemUseOutOfBattle_PokemonBoxLink,H.ItemUseOutOfBattle_CoinCase,H.ItemUseOutOfBattle_PowderJar,H.ItemUseOutOfBattle_WailmerPail,H.ItemUseOutOfBattle_PokeblockCase,H.ItemUseOutOfBattle_PokeFlute,H.ItemUseOutOfBattle_ResetEVs,f_AnimTask_FlashHealthboxOnLevelUp_Step_26,f_AnimMoveTwisterParticle,f_AnimMoveTwisterParticle_Step_6,f_AnimIceEffectParticle,f_AnimFlickerIceEffectParticle_15,f_AnimTask_LoadWindstormBackground_Step_12,f_AnimTask_TeraCrystalShatter_8,f_AnimTask_TeraCrystalShatter_Step_8,f_AnimItemSteal_6,f_AnimItemSteal_Step3_6,f_AnimItemSteal_Step2_6,f_AnimTask_SlideMonForFocusBand_Step1_8,f_AnimTask_SlideMonForFocusBand_Step2_8,f_AnimKnockOffItem_6,f_AnimItemSteal_Step1_6,f_AnimKnockOffOpponentsItem_6,f_SpriteCB_PokeBlock_Throw_26,f_SpriteCB_PokeBlock_LiftArm_26,f_SpriteCB_PokeBlock_Arc_26,f_SpriteCB_ThrowPokeBlock_Free_26,f_InitStatsChangeAnimation,f_StatsChangeAnimation_Step1_27,f_StatsChangeAnimation_Step2_27,f_StatsChangeAnimation_Step3_27,f_AnimGhostStatusSprite,f_AnimGhostStatusSprite_Step_13,f_AnimSleepLetterZ_6,f_AnimSleepLetterZ_Step_6,f_AnimBurnFlame_11,f_AnimTravelDiagonally,f_AnimConfusionDuck_19,f_AnimConfusionDuck_Step_19,f_AnimWaveFromCenterOfTarget_15,f_AnimWeatherBallDown,f_AnimWeatherBallUp,f_AnimWeatherBallUp_Step_17,f_InitIceBallParticle_15,f_AnimIceBallParticle_15,f_InitIceBallAnim_15,f_AnimThrowIceBall_15,f_AnimKnockOffStrike_8,f_AnimKnockOffStrike_Step,f_AnimPsychoBoost,f_AnimWaterPulseRing,f_AnimWaterPulseRing_Step_28,f_AnimWaterPulseRingBubble_28,f_AnimWaterPulseBubble,f_AnimWaterPulseBubble_Step_28,f_AnimDefensiveWall_21,f_AnimDefensiveWall_Step2_21,f_AnimDefensiveWall_Step1_21,f_AnimDefensiveWall_Step3_21,f_AnimDefensiveWall_Step4_21,f_AnimDefensiveWall_Step5_21,f_AnimHydroCannonBeam_28,f_AnimHydroCannonCharge_28,f_AnimHydroCannonCharge_Step_28,f_AnimDiveBall_12,f_AnimDiveBall_Step1,f_AnimDiveBall_Step2_12,f_AnimRockTomb,f_AnimRockTomb_Step_22,f_AnimFocusPunchFist_10,f_AnimHitSplatPersistent_19,f_DestroyAnimSpriteAfterTimer,f_AnimRevengeScratch,f_AnimMeteorMashStar_8,f_AnimMeteorMashStar_Step_8,f_AnimMiniTwinklingStar_8,f_AnimMiniTwinklingStar_Step_8,f_AnimToTargetInSinWave_28,f_AnimToTargetInSinWave_Step_28,f_AnimArmThrustHit_10,f_AnimArmThrustHit_Step_10,f_AnimTask_RolePlaySilhouette_Step1_8,f_AnimTask_RolePlaySilhouette_Step2_8,f_DestroyAnimVisualTaskAndDisableBlend,f_AnimFlatterConfetti_8,f_AnimFlatterConfetti_Step_8,f_AnimFlatterSpotlight_8,f_AnimGreenStar_8,f_AnimGreenStar_Callback_8,f_AnimGreenStar_Step1_8,f_AnimGreenStar_Step2_8,f_AnimSwallowBlueOrb_8,f_AnimWishStar_8,f_AnimWishStar_Step_8,f_AnimTrickBag_6,f_AnimTrickBag_Step1_6,f_AnimTrickBag_Step2_6,f_AnimTrickBag_Step3_6,f_AnimClappingHand2_8,f_AnimClappingHand_Step_8,f_AnimClappingHand_8,f_AnimTriAttackTriangle_8,f_AnimFang_8,f_AnimLetterZ_8,f_AnimPerishSongMusicNote2_7,f_AnimPerishSongMusicNote_7,f_AnimPerishSongMusicNote_Step1_7,f_AnimPerishSongMusicNote_Step2_7,f_AnimBatonPassPokeball_8,f_AnimPresent_6,f_AnimIngrainOrb_6,f_AnimIngrainRoot_6,f_AnimRootFlickerOut_6,f_AnimPinkHeart_7,f_AnimPinkHeart_Step_7,f_AnimDevil_7,f_AnimAngel_7,f_AnimHealBellMusicNote_7,f_AnimSoftBoiledEgg_7,f_AnimSoftBoiledEgg_Step1_7,f_AnimSoftBoiledEgg_Step2_7,f_AnimSoftBoiledEgg_Step3_7,f_AnimSoftBoiledEgg_Step3_Callback1_7,f_AnimSoftBoiledEgg_Step4_7,f_AnimSoftBoiledEgg_Step4_Callback_7,f_AnimSoftBoiledEgg_Step3_Callback2_7,f_AnimTask_DrawFallingWhiteLinesOnAttacker_Step_27,f_AnimCurseNail_13,f_AnimCurseNail_Step1_13,f_AnimCurseNail_Step2_13,f_AnimCurseNail_End_13,f_AnimTask_CurseStretchingBlackBg_Step1_13,f_AnimTask_CurseStretchingBlackBg_Step2_13,f_AnimConstrictBinding_6,f_AnimConstrictBinding_Step1_6,f_AnimConstrictBinding_Step2_6,f_AnimTask_GrowAndGrayscale_Step_7,f_AnimRazorWindTornado_7,f_TranslateSpriteInCircle,f_AnimTranslateWebThread_3,f_AnimTranslateWebThread_Step_3,f_AnimStringWrap_3,f_AnimStringWrap_Step,f_AnimLick_13,f_AnimLick_Step_13,f_AnimThrowProjectile,f_AnimThrowProjectile_Step_17,f_InitPoisonGasCloudAnim_15,f_MovePoisonGasCloud_15,f_AnimFireSpiralInward_11,f_TranslateSpriteInGrowingCircle,f_AnimRaiseSprite,f_AnimRazorLeafParticle_6,f_AnimRazorLeafParticle_Step1_6,f_AnimRazorLeafParticle_Step2_6,f_AnimPetalDanceSmallFlower,f_AnimPetalDanceSmallFlower_Step_6,f_AnimPetalDanceBigFlower,f_AnimPetalDanceBigFlower_Step_6,f_AnimSporeParticle,f_AnimSporeParticle_Step_6,f_AnimCrossChopHand_10,f_AnimCrossChopHand_Step_10,f_AnimBounceBallShrink_12,f_AnimWaterGunDroplet_28,f_AnimMegahornHorn_3,f_AnimSpikes_8,f_AnimSpikes_Step1_8,f_AnimSpikes_Step2_8,f_AnimBonemerangProjectile_14,f_AnimBonemerangProjectile_Step_14,f_AnimBonemerangProjectile_End_14,f_AnimLeechLifeNeedle_3,f_AnimAbsorptionOrb,f_AnimAbsorptionOrb_Step_6,f_AnimMoveParticleBeyondTarget,f_AnimWiggleParticleTowardsTarget_15,f_AnimSolarBeamBigOrb,f_AnimAuroraBeamRings_28,f_AnimAuroraBeamRings_Step_28,f_AnimTask_RotateAuroraRingColors_Step_28,f_AnimTask_Withdraw_Step_7,f_AnimIceBeamParticle,f_AnimRainDrop_28,f_AnimRainDrop_Step_28,f_AnimDragonFireToTarget,f_AnimDirtScatter,f_InitSwirlingFogAnim_15,f_AnimSwirlingFogAnim_15,f_AnimWallSparkle_21,f_AnimRoarNoiseLine_8,f_AnimRoarNoiseLine_Step_8,f_AnimLargeFlame_11,f_AnimIcePunchSwirlingParticle_15,f_AnimBellyDrumHand_6,f_AnimTask_LeafBlade_Step_6,f_AnimTask_LeafBlade_Step2_Callback_6,f_AnimBlockX,f_AnimBlockX_Step_8,f_AnimTask_TransparentCloneGrowAndShrink_Step_21,f_AnimTask_WaterSpoutRain_Step_28,f_AnimWaterSpoutRain_28,f_AnimWaterSpoutRainHit_28,f_AnimSmallWaterOrb_28,f_AnimTask_WaterSpoutLaunch_Step_28,f_MoveOdorSleuthClone_8,f_AnimTask_OdorSleuthMovementWaitFinish_8,f_AnimAirCutterSlice_6,f_AirCutterProjectileStep1_7,f_AirCutterProjectileStep2_7,f_AnimAirWaveProjectile_7,f_AnimAirWaveProjectile_Step1_7,f_AnimAirWaveProjectile_Step2_7,f_AnimBlendThinRing_7,f_AnimSparklingStars_6,f_AnimFlyingParticle_6,f_AnimFlyingParticle_Step_6,f_AnimTask_SlackOffSquish_Step_8,f_AnimFlyingMusicNotes_6,f_AnimFlyingMusicNotes_Step_6,f_AnimTask_MistBallFog_Step_15,f_AnimTailGlowOrb_3,f_AnimTask_BlendSpriteColor_Step2_27,f_AnimRedX_21,f_AnimRedX_Step_21,f_AnimTask_ImprisonOrbs_Step_21,f_AnimTask_SkillSwap_Step_21,f_AnimSkillSwapOrb_21,f_AnimTask_EruptionLaunchRocks_Step_11,f_AnimEruptionLaunchRock_11,f_AnimYawnCloud_8,f_AnimYawnCloud_Step_8,f_AnimBrickBreakWallShard_10,f_AnimBrickBreakWallShard_Step_10,f_AnimRecycle_8,f_AnimRecycle_Step_8,f_AnimSuperpowerRock_10,f_AnimSuperpowerRock_Step1_10,f_AnimSuperpowerRock_Step2_10,f_AnimTauntFinger_6,f_AnimTauntFinger_Step1_6,f_AnimTauntFinger_Step2_6,f_AnimFollowMeFinger,f_AnimFollowMeFinger_Step1_6,f_AnimFollowMeFinger_Step2_6,f_AnimMetronomeFinger_Step_6,f_AnimTask_SmellingSaltsSquish_Step_8,f_AnimSmellingSaltsHand_8,f_AnimSmellingSaltsHand_Step_8,f_AnimTask_FacadeColorBlend_Step_8,f_AnimTask_SquishAndSweatDroplets_Step_8,f_AnimFacadeSweatDrop_8,f_TormentAttacker_Step_8,f_TormentAttacker_Callback_8,f_AnimTask_Hail2_15,f_AnimHailBegin_15,f_AnimHailContinue_15,f_AnimTask_SpeedDust_Step_7,f_AnimSpeedDust_7,f_AnimHitSplatOnMonEdge,f_AnimTask_ExtremeSpeedImpact_Step_7,f_AnimMilkBottle_6,f_AnimMilkBottle_Step1_6,f_AnimFalseSwipeSlice_6,f_AnimFalseSwipeSlice_Step1_6,f_AnimFalseSwipeSlice_Step2_6,f_AnimFalseSwipeSlice_Step3,f_AnimForesightMagnifyingGlass_8,f_AnimForesightMagnifyingGlass_Step_8,f_AnimSuperFang_6,f_AnimSharpenSphere_6,f_AnimSharpenSphere_Step_6,f_AnimTask_AcidArmor_Step_8,f_CopyValue16Bit_35,f_CopyValue32Bit_35,f_AnimTask_BarrageBall_Step_8,f_AnimKinesisZapEnergy_7,f_AnimBentSpoon_21,f_SlideMonToOffsetAndBack_16,f_SlideMonToOffsetAndBack_End_16,f_TranslateSpriteLinearByIdFixedPoint,f_AnimTask_Minimize_Step_7,f_ClonedMinizeSprite_Step_7,f_AnimDoubleTeam_6,f_AnimTask_DoubleTeam_Step_6,f_AnimTask_AllySwitchDataSwap_6,f_AnimTask_Teleport_Step_21,f_AnimTask_MeditateStretchAttacker_Step_21,f_AnimTask_DigSetVisibleUnderground_14,f_AnimTask_DigRiseUpFromHole_14,f_AnimTask_DigBounceMovement_14,f_AnimTask_DigEndBounceMovementSetInvisible_14,f_AnimTask_ThrashMoveMonVertical_Step_7,f_AnimTask_ThrashMoveMonHorizontal_Step_7,f_AnimConversion2_6,f_AnimConversion2_Step_6,f_AnimConversion,f_AnimBlackSmoke,f_AnimBlackSmoke_Step_8,f_AnimWaterBubbleProjectile_28,f_AnimWaterBubbleProjectile_Step1_28,f_AnimWaterBubbleProjectile_Step2_28,f_AnimWaterBubbleProjectile_Step3_28,f_AnimFallingRock,f_AnimFallingRock_Step,f_TranslateSpriteInEllipse,f_AnimMeanLookEye_8,f_AnimMeanLookEye_Step1_8,f_AnimMeanLookEye_Step2_8,f_AnimMeanLookEye_Step3_8,f_AnimMeanLookEye_Step4_8,f_AnimConfuseRayBallSpiral_13,f_AnimConfuseRayBallSpiral_Step_13,f_AnimConfuseRayBallBounce_13,f_AnimConfuseRayBallBounce_Step1_13,f_AnimConfuseRayBallBounce_Step2_13,f_DestroyAnimSpriteAndDisableBlend,f_AnimTask_BlendColorCycleByTagLoop_19,f_SoundTask_AdjustPanningVar_Step_24,f_AnimTask_SlideOffScreen_Step_16,f_AnimWhirlwindLine_12,f_AnimWhirlwindLine_Step_12,f_AnimRedHeartProjectile_7,f_AnimRedHeartProjectile_Step_7,f_AnimRedHeartRising_7,f_AnimRedHeartRising_Step_7,f_AnimTask_HeartsBackground_Step_7,f_AnimOutrageFlame,f_TranslateSpriteLinearAndFlicker,f_AnimViceGripPincer_7,f_AnimViceGripPincer_Step_7,f_AnimPainSplitProjectile_8,f_AnimWeakFrustrationAngerMark_8,f_AnimTask_BlendColorCycleExcludeLoop_19,f_AnimThunderWave,f_AnimThunderWave_Step_9,f_AnimSonicBoomProjectile,f_AnimEmberFlare_11,f_AnimLeechSeed_6,f_AnimLeechSeed_Step_6,f_AnimLeechSeedSprouts_6,f_AnimFireRing,f_AnimFireRing_Step1_11,f_AnimFireRing_Step2_11,f_AnimFireRing_Step3_11,f_SoundTask_FireBlast_Step1_24,f_SoundTask_FireBlast_Step2_24,f_AnimHitSplatHandleInvert_19,f_AnimMissileArc,f_AnimMissileArc_Step,f_AnimTranslateLinearSingleSineWave,f_AnimTranslateLinearSingleSineWave_Step_6,f_AnimMovePowderParticle,f_AnimMovePowderParticle_Step_6,f_AnimSludgeProjectile_20,f_AnimSludgeProjectile_Step_20,f_AnimDracoMeteorRock,f_AnimDracoMeteorRock_Step_5,f_AnimPoisonJabProjectile,f_SpriteCB_MaxFlutterby_18,f_SpriteCB_MaxFlutterbyStep1_18,f_SpriteCB_MaxFlutterbyStep2_18,f_AnimTask_MoveAttackerMementoShadow_Step_4,f_AnimPencil_7,f_AnimPencil_Step_7,f_AnimTask_SketchDrawMon_Step_7,f_AnimSkyAttackBird_12,f_AnimSkyAttackBird_Step,f_AnimTeraStarstormBeam_6,f_AnimTeraStarstormBeam_Step_6,f_AnimTeraStarstormStars,f_AnimTeraStarstormStars_Step_6,f_AnimTask_DeepInhale_Step_8,f_AnimTask_CompressTargetStep_6,f_AnimTask_MonToSubstituteDoll_8,f_AnimFallingCoin_7,f_AnimFallingCoin_Step_7,f_AnimCoinThrow_7,f_InitAnimLinearTranslationWithSpeedAndPos,f_AnimTask_WaitAffineAnim_18,f_AnimSludgeBombHitParticle,f_AnimSludgeBombHitParticle_Step_20,f_AnimWoodHammerHammer_6,f_AnimWoodHammerHammer_WaitForPunch_6,f_AnimWoodHammerHammer_WaitForDestruction_6,f_AnimTask_DuckDownHop_Step1_16,f_AnimTask_DuckDownHop_Step2_16,f_AnimTask_HazeScrollingFog_Step_15,f_AnimSpinningKickOrPunch,f_AnimSpinningKickOrPunchFinish,f_AnimTask_WaterSport_Step_28,f_AnimWaterSportDroplet_28,f_AnimWaterSportDroplet_Step_28,f_AnimOverheatFlame,f_AnimOverheatFlame_Step_5,f_AnimTask_GrowAndShrink_Step_7,f_AnimTask_FakeOut_Step1_7,f_AnimTask_FakeOut_Step2_7,f_AnimBreathPuff_7,f_RapinSpinMonElevation_Step_8,f_AnimRapidSpin_8,f_AnimRapidSpin_Step_8,f_AnimFalseSwipePositionedSlice_6,f_AnimAnimSyrupBomb_20,f_AnimSyrupBomb_Step_20,f_AnimClawSlash,f_SpriteCB_SurroundingRing_18,f_SpriteCB_FlippableSlash_18,f_SpriteCB_TripleArrowKick_18,f_SpriteCB_PowerShiftBallStep_18,f_AnimTask_FadeOutParticlesHelper_18,f_AnimTask_ExtrasensoryDistortion_Step_21,f_SpriteCB_HorizontalSlice_18,f_SpriteCB_HorizontalSliceStep,f_SpriteCB_PowerShiftBall_18,f_AnimTask_SpiteTargetShadow_Step1_13,f_AnimTask_SpiteTargetShadow_Step2_13,f_AnimTask_SpiteTargetShadow_Step3_13,f_TaskFunc_UpdateWavePerFrame_35,f_AnimWillOWispFire_11,f_AnimTask_GrudgeFlames_Step,f_AnimGrudgeFlame_13,f_SpriteCB_GlacialLance_18,f_SpriteCB_GlacialLance_Step1_18,f_SpriteCB_GlacialLance_Step2_18,f_AnimTask_GlareEyeDots_Step_8,f_AnimGlareEyeDot_8,f_SpriteCB_DragonEnergyShot_18,f_AnimThunderboltOrb_9,f_AnimThunderboltOrb_Step_9,f_SpriteCB_SurgingStrikes_18,f_AnimTask_TwinkleTackleLaunchStep,f_SpriteCB_SpriteOnMonForDurationUseY_18,f_AnimBrickBreakWall_Step,f_AnimSnowflakes_15,f_AnimSnowflakes_Step_15,f_UpdateMonScrollingBgMask_27,f_AnimSmokeBallEscapeCloud,f_AnimPoltergeistItem_13,f_AnimEyeSparkle_7,f_AnimEyeSparkle_Step_7,f_SpriteCB_LashOutStrike_18,f_SpriteCB_MoveSpriteUpwardsForDuration_18,f_SpriteCB_MoveSpriteUpwardsForDurationStep_18,f_AnimRockBlastRock,f_SpriteCB_SteelRoller_18,f_SpriteCB_SteelRoller_Down_18,f_SpriteCB_SteelRoller_LeftRight_18,f_SpriteCB_LeftRightSliceStep0_18,f_SpriteCB_LeftRightSliceStep1_18,f_SpriteCB_AnimSpriteOnTargetSideCentre_18,f_AnimSolarBeamSmallOrb_6,f_AnimSolarBeamSmallOrb_Step_6,f_SpriteCB_AnimSpriteOnSelectedMonPos_18,f_SpriteCB_WaterDroplet_18,f_SpriteCB_WaterDropletDrip_18,f_SpriteCB_WaterDropletDrop_18,f_AnimMetronomeFinger,f_SpriteCB_CentredElectricity_18,f_SpriteCB_PyroBallLaunch_18,f_SpriteCB_PyroBallRockBounce_18,f_SpriteCB_PyroBallRockBounceStep_18,f_AnimFrenzyPlantRoot_6,f_AnimSlowFlyingMusicNotes,f_AnimSlowFlyingMusicNotes_Step_6,f_SpriteCB_LeftRightSlice_18,f_AnimSparkElectricity,f_AnimHornHit_6,f_AnimHornHit_Step_6,f_SpriteCB_AcidDripSingleTarget_18,f_SpriteCB_AcidLaunchSingleTarget_18,f_AnimAcidPoisonBubble_Step,f_SpriteCB_SpriteOnMonForDuration_18,f_SpriteCB_LockingJaw_18,f_SpriteCB_LockingJawStep_18,f_SpriteCB_LockingJawFinish_18,f_AnimGustToTarget_12,f_AnimGustToTarget_Step_12,f_AnimTask_ShakeBattlePlatforms_Step_19,f_AnimTask_ElectricBolt_Step_9,f_AnimElectricBoltSegment_9,f_SpriteCB_SpriteOnMonUntilAffineAnimEnds_18,f_SpriteCB_PhotonGeyserBeam_18,f_SpriteCB_BeamUpStep_18,f_AnimUproarRing,f_AnimZapCannonSpark,f_AnimZapCannonSpark_Step_9,f_SpriteCB_MindBlownExplosion_18,f_SpriteCB_RandomCentredHits,f_SpriteCB_MindBlownBall_18,f_AnimMindBlownBallStep_18,f_AnimSmallBubblePair,f_AnimSmallBubblePair_Step_28,f_AnimTearDrop,f_AnimTearDrop_Step_4,f_SpriteCB_MoongeistCharge_18,f_SpriteCB_SunsteelStrikeRings_18,f_AnimMimicOrb,f_AnimTask_MoveTargetMementoShadow_Step_4,f_AnimTask_NightmareClone_Step_13,f_AnimBoneHitProjectile,f_AnimBrickBreakWall_10,f_AnimElectricPuff,f_AnimHitSplatRandom,f_SpriteCB_TranslateAnimSpriteToTargetMonLocationDoubles_18,f_AnimFireSpread,f_SpriteCB_SpriteToCentreOfSide_18,f_SpriteCB_CentredSpiderWeb_18,f_SpriteCB_CoreEnforcerHits_18,f_AnimFlashingHitSplat_Step,f_SpriteCB_CoreEnforcerBeam_18,f_AnimFlashingHitSplat,f_AnimLockOnMoveTarget_6,f_AnimLockOnTarget_6,f_AnimLockOnTarget_Step1_6,f_AnimLockOnTarget_Step2_6,f_AnimLockOnTarget_Step3_6,f_AnimLockOnTarget_Step4_6,f_AnimLockOnTarget_Step5_6,f_AnimLockOnTarget_Step6_6,f_AnimTealAlert,f_AnimOrbitScatter,f_AnimOrbitScatter_Step_7,f_AnimOrbitFast,f_AnimOrbitFast_Step_7,f_AnimLeer_8,f_SpriteCB_ToxicThreadWrap_18,f_AnimSpotlight_8,f_AnimSpotlight_Step1_8,f_AnimSpotlight_Step2_8,f_AnimTask_HardwarePaletteFade_Step_27,f_AnimSunlight_11,f_AnimSweetScentPetal,f_AnimSweetScentPetal_Step_8,f_AnimTranslateStinger,f_AnimTask_LoadSandstormBackground_Step_22,f_SetPsychicBackground_Step_8,f_AnimFlyingSandCrescent,f_AnimTask_MoveHeatWaveTargets_Step_11,f_AnimHelpingHandClap_8,f_AnimHelpingHandClap_Step_8,f_AnimTask_HelpingHandAttackerMovement_Step_8,f_AnimHappyHourCoinShower_18,f_AnimDragonRageFirePlume,f_AnimHyperVoiceRing,f_AnimHyperVoiceRing_WaitEnd_7,f_AnimProtect_6,f_AnimProtect_Step_6,f_AnimSwirlingSnowball_15,f_InitAnimFastLinearTranslationWithSpeedAndPos,f_AnimSwirlingSnowball_Step1,f_AnimSwirlingSnowball_Step2_15,f_AnimSwirlingSnowball_End_15,f_AnimThoughtBubble,f_AnimThoughtBubble_Step_6,f_AnimVoltTackleBolt_9,f_AnimTask_TranslateMonElliptical_Step_16,f_AnimTask_RotateVerticallyStep_16,f_AnimShockWaveLightning_9,f_AnimShockWaveProgressingBolt_9,f_AnimIon_9,f_AnimIon_Step_9,f_AnimTask_ScaryFace_Step_7,f_AnimDigDirtMound_14,f_AnimVoltTackleOrbSlide_9,f_AnimVoltTackleOrbSlide_Step_9,f_SoundTask_PlayCryWithEcho_Step_24,f_SpriteCB_SearingShotRock_18,f_AnimEllipticalGustCentered_12,f_AnimTask_AnimateGustTornadoPalette_Step_12,f_AnimTask_FlashAnimTagWithColor_Step1_19,f_AnimTask_FlashAnimTagWithColor_Step2_19,f_AnimSwordsDanceBlade_7,f_AnimSwordsDanceBlade_Step_7,f_AnimWhipHit_6,f_AnimWhipHit_WaitEnd_6,f_AnimTask_Splash_Step_7,f_AnimTask_ShakeTargetBasedOnMovePowerOrDmg_Step_16,f_AnimMovementWaves_7,f_AnimMovementWaves_Step_7,f_AnimTask_FlailMovement_Step_8,f_AnimTask_VoltSwitch,f_VoltSwitch_Step_9,f_AnimFlyUpTarget,f_AnimFlyUpTarget_Step_28,f_AnimGuillotinePincer_7,f_AnimGuillotinePincer_Step1_7,f_AnimGuillotinePincer_Step2_7,f_AnimGuillotinePincer_Step3_7,f_AnimTask_AttackerPunchWithTrace_Step_17,f_AnimBattlerTrace_17,f_AnimAcrobaticsSlashes_6,f_AnimSkyDropBallUp_18,f_AnimPresentHealParticle_6,f_AnimRockFragment,f_AnimBasicFistOrFoot,f_AnimSpitUpOrb_7,f_AnimSpitUpOrb_Step_7,f_AnimWavyMusicNotes_6,f_AnimWavyMusicNotes_Step_6,f_AnimAngerMark,f_AnimTask_TeeterDanceMovement_Step_8,f_AnimAcidPoisonDroplet_20,f_AnimAcidPoisonBubble_20,f_AnimSlidingKick_10,f_AnimSlidingKick_Step_10,f_AnimSmallDriftingBubbles_28,f_AnimSmallDriftingBubbles_Step_28,f_AnimTask_SurfWaveScanlineEffect_28,f_AnimTask_CreateSurfWave_Step1_28,f_AnimTask_CreateSurfWave_Step2_28,f_SpriteCB_SmokescreenImpactMain_23,f_SpriteCB_SmokescreenImpact_23,f_AnimTask_RockMonBackAndForth_Step_8,f_AnimFurySwipes_7,f_AnimTask_NightShadeClone_Step1_13,f_AnimTask_NightShadeClone_Step2_13,f_SlideMonToOriginalPosPartner_16,f_SlideMonToOriginalPos_Step_16,f_SlideMonToOffsetPartner_16,f_AnimMoon_6,f_AnimMoon_Step_6,f_AnimRockScatter_22,f_AnimRockScatter_Step_22,f_AnimTask_SkullBashPositionSet_6,f_AnimTask_SkullBashPositionReset_6,f_AnimTask_ExtremeSpeedMonReappear_Step_7,f_AnimDiveWaterSplash_12,f_AnimTask_WaitAndRestoreVisibility_27,f_AnimTask_AttackerStretchAndDisappear_Step_7,f_AnimWoodHammerSmall_6,f_SoundTask_PlayDoubleCry_Step_24,f_AnimGrassKnot_6,f_AnimGrassKnotStep_6,f_AnimStealthRock_22,f_AnimStealthRockStep_22,f_AnimStealthRockStep2_22,f_AnimGunkShotImpact_20,f_AnimGunkShotParticles_20,f_AnimGunkShotParticlesStep_20,f_AnimTask_RunSinAnimTimer_28,f_AnimLavaPlumeOrbitScatter_11,f_AnimLavaPlumeOrbitScatterStep_11,f_AnimTask_Flash_Step_27,f_AnimTask_ElectricChargingParticles_Step_9,f_AnimElectricChargingParticles_9,f_AnimElectricChargingParticles_Step_9,f_AnimBowMon_6,f_AnimBowMon_Step1_6,f_AnimBowMon_Step2_6,f_AnimBowMon_Step3_6,f_AnimBowMon_Step4_6,f_AnimBowMon_Step3_Callback_6,f_TranslateSpriteLinearById,f_AnimBowMon_Step1_Callback_6,f_AnimateZenHeadbutt_21,f_AnimPsychoCut_21,f_AnimLightning_9,f_AnimLightning_Step_9,f_AvalancheAnim_Step_15,f_AvalancheAnim_Step2_15,f_AnimShakeMonOrBattlePlatforms_19,f_AnimShakeMonOrBattlePlatforms_Step_19,f_AnimQuestionMark_21,f_AnimQuestionMark_Step1_21,f_AnimQuestionMark_Step2_21,f_FadeScreenToWhite_Step_8,f_DoVerticalDip_16,f_ReverseVerticalDipDirection_16,f_WaitForFissureCompletion_14,f_AnimTask_ShakePlatforms_14,f_AnimTask_ShakeBattlers_14,f_AnimTask_AttackerFadeFromInvisible_Step_4,f_AnimTask_AttackerFadeToInvisible_Step_4,f_AnimSuperpowerOrb_10,f_AnimSuperpowerOrb_Step_10,f_AnimDragonRush_5,f_AnimDragonRushStep_5,f_SoundTask_LoopSEAdjustPanning_Step_24,f_AnimJaggedMusicNote_7,f_AnimJaggedMusicNote_Step_7,f_AnimSlashSlice_6,f_AnimBulletSeed_7,f_AnimBulletSeed_Step1_7,f_AnimBulletSeed_Step2_7,f_AnimAquaTail_28,f_AnimKnockOffAquaTail_28,f_AnimKnockOffAquaTailStep_28,f_DoHorizontalLunge_16,f_ReverseHorizontalLungeDirection_16,f_AnimNightSlash_6,f_AnimTask_SwayMonStep_16,f_AnimRockPolishSparkle_6,f_AnimRockPolishStreak_6,f_AnimForcePalm_10,f_AnimTask_WindUpLunge_Step1_16,f_AnimTask_WindUpLunge_Step2_16,f_AnimGuardRing_7,f_AnimParticleBurst,f_AnimTask_BlendMonInAndOut_Step_17,f_AnimTask_HeartSwap_Step_21,f_AnimSuckerPunch_20,f_AnimSuckerPunchStep_20,f_AnimMoveSmallCloud_6,f_AnimMoveSmallCloudAnimate_6,f_AnimMoveWorrySeed_6,f_AnimMoveWorrySeedWait_6,f_AnimComplexPaletteBlend_19,f_AnimComplexPaletteBlend_Step1_19,f_AnimComplexPaletteBlend_Step2_19,f_AnimTask_UpdateSlidingBg_27,f_AnimPunishment_4,f_AnimMovePowerSwapGuardSwap_19,f_AnimMovePowerSwapGuardSwapWait_19,f_AnimTask_DuplicateAndShrinkToPos_Step1_6,f_AnimTask_DuplicateAndShrinkToPos_Step2_6,f_AnimTask_UproarDistortion_Step_7,f_AnimMoveWringOut_6,f_AnimMoveWringOutCircle_6,f_SoundTask_SeVolumeChange_24,f_AnimMoveTrumpCardParticle_6,f_AnimMoveTrumpCardParticleAlive_6,f_AnimMoveTrumpCard_6,f_AnimMoveTrumpCardArc_6,f_AnimFistOrFootRandomPos_10,f_AnimFistOrFootRandomPos_Step_10,f_AnimTask_ScaleMonAndRestore_Step_16,f_AnimMoveAccupressure_6,f_AnimMoveAccupressureTransition_6,f_AnimTask_TraceMonBlended_Step_27,f_AnimMonTrace_27,f_AnimPluck_6,f_AnimPluckParticle_6,f_AnimMoveFeintZoom_6,f_AnimMoveFeintSwipe_6,f_AnimMoveFeintSwipeStep_6,f_AnimTask_DragonDanceWaver_Step_5,f_AnimTask_BrineRain_Step_28,f_AnimTask_MoonlightEndFade_Step_6,f_AnimMoonlightSparkle_6,f_AnimMoonlightSparkle_Step_6,f_AnimTask_AlphaFadeIn_Step_17,f_SlideMonToOriginalPos_16,f_AnimTask_ShakeMonInPlace_Step_16,f_AnimTask_RotateMonSpriteToSide_Step_16,f_SlideMonToOffset_16,f_AnimTask_MetallicShine_Step_4,f_AnimSmellingSaltExclamation_8,f_AnimSmellingSaltExclamation_Step_8,f_AnimSlideHandOrFootToTarget_10,f_AnimTask_BlendColorCycleLoop_19,f_AnimWhiteHalo_8,f_AnimWhiteHalo_Step1_8,f_AnimWhiteHalo_Step2_8,f_AnimTask_ShakeMon_Step_16,f_AnimTask_ShakeAndSinkMon_Step_16,f_AnimFallingFeather_12,f_AnimFallingFeather_Step_12,f_AnimTask_GhostGetOut_Step1_13,f_AnimTask_GhostGetOut_Step2_13,f_AnimTask_GhostGetOut_Step3_13,f_AnimSprayWaterDroplet_12,f_AnimSprayWaterDroplet_Step_12,f_AnimTask_ShakeMon2_Step_16,f_AnimSimplePaletteBlend_19,f_AnimSimplePaletteBlend_Step_19,f_VCountIntr_45,f_SerialIntr_45,H.Timer3Intr,f_HBlankIntr_45,f_VBlankIntr_45,f_IntrDummy_45];
-return {HostInit:f_HostInit,HostCommander:f_HostCommander,HostSpecies:f_HostSpecies,HostBattler:f_HostBattler,HostContestant:f_HostContestant,HostContestTarget:f_HostContestTarget,HostMove:f_HostMove,HostLaunch:f_HostLaunch,HostFrame:f_HostFrame,HostVBlank:f_HostVBlank,HostVisible:f_HostVisible,HostSpriteX:f_HostSpriteX,HostSpriteY:f_HostSpriteY,HostTasks:f_HostTasks,HostTime:f_HostTime,HostForm:f_HostForm,Alloc_:f_Alloc_,call:(i,...a)=>F[i](...a),reset:()=>{SP=262128;}};
+return {HostInit:f_HostInit,HostNewLook:f_HostNewLook,HostCommander:f_HostCommander,HostSpecies:f_HostSpecies,HostBattler:f_HostBattler,HostContestant:f_HostContestant,HostContestTarget:f_HostContestTarget,HostMove:f_HostMove,HostLaunch:f_HostLaunch,HostFrame:f_HostFrame,HostVBlank:f_HostVBlank,HostVisible:f_HostVisible,HostSpriteX:f_HostSpriteX,HostSpriteY:f_HostSpriteY,HostTasks:f_HostTasks,HostTime:f_HostTime,HostForm:f_HostForm,Alloc_:f_Alloc_,call:(i,...a)=>F[i](...a),reset:()=>{SP=262128;}};

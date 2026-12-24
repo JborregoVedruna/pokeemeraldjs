@@ -86,6 +86,8 @@ export interface BattleEngine {
    * cuando están todas, se resuelve el turno completo.
    */
   submitActions(state: BattleState, actions: readonly BattleAction[]): Result<BattleTransition>;
+  /** El movimiento que va a usar el compañero este turno y contra quién, si ya se puede saber. */
+  partnerPlan(state: BattleState): { readonly moveId: MoveId; readonly target: BattleAction['actor'] } | null;
   /** Sustituye a un Pokémon debilitado (fase awaiting_replacement). */
   submitReplacement(state: BattleState, partyIndex: number): Result<BattleTransition>;
   /**

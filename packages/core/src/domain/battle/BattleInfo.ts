@@ -4,8 +4,6 @@ import type { BattlerRef, BattleState, SideId } from './BattleTypes';
 /** El menú de información del combate (config/battle_info.h). */
 export interface BattleInfoConfig {
   readonly enabled: boolean;
-  /** Enseña también el objeto y la habilidad de los rivales (B_INFO_OPPOSING_INFORMATION). */
-  readonly opposingInformation: boolean;
   /** Enseña la duración alargada por un objeto también cuando la ha puesto el rival. */
   readonly accurateDuration: boolean;
   /** Los nombres de los entrenadores: nunca, solo por cable o siempre. */

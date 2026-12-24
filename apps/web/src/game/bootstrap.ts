@@ -81,6 +81,7 @@ export const bootstrap = async (root: HTMLElement, baseUrl: string): Promise<Gam
     battleDexPage: (id, n, shiny) => renderer?.battleDexPage?.(id, n, shiny) ?? Promise.resolve(),
     battleAskName: (o) => renderer?.battleAskName?.(o) ?? Promise.resolve(''),
     battleChooseForBox: (party, locked) => renderer?.battleChooseForBox?.(party, locked) ?? Promise.resolve(-1),
+    showMultiParties: (own, partner, frames) => renderer?.showMultiParties?.(own, partner, frames) ?? Promise.resolve(),
     chooseMoveToForget: (r) => renderer?.chooseMoveToForget(r) ?? Promise.resolve(4),
     choosePokeblock: (blocks, mode) => renderer?.choosePokeblock?.(blocks, mode) ?? Promise.resolve(-1),
     runBerryBlender: (controller) => renderer?.runBerryBlender?.(controller) ?? Promise.resolve(),

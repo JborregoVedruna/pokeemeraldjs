@@ -59,7 +59,7 @@ const DEFINES = ['MODERN 1', 'EMERALD 1', 'TESTING 0', 'RELEASE 1', 'NDEBUG 1', 
   'assertf(c, ...) if (!(c))', 'fatalAssertf(c, ...) ((void)0)', 'errorf(...) ((void)0)', 'DebugPrintf(...) ((void)0)'];
 
 /** Roots del pegamento (cc/glue/battleAnims.c). */
-const ROOTS = ['HostInit', 'HostCommander', 'HostSpecies', 'HostBattler', 'HostContestant', 'HostContestTarget', 'HostMove', 'HostLaunch', 'HostFrame', 'HostVBlank', 'HostVisible', 'HostSpriteX', 'HostSpriteY', 'HostTasks', 'HostTime', 'HostForm', 'Alloc_'];
+const ROOTS = ['HostInit', 'HostNewLook', 'HostCommander', 'HostSpecies', 'HostBattler', 'HostContestant', 'HostContestTarget', 'HostMove', 'HostLaunch', 'HostFrame', 'HostVBlank', 'HostVisible', 'HostSpriteX', 'HostSpriteY', 'HostTasks', 'HostTime', 'HostForm', 'Alloc_'];
 
 /**
  * Compila el motor de las animaciones de combate del original: los scripts (data/battle_anim_scripts.s), los

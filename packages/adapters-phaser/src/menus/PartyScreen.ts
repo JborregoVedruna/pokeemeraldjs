@@ -1,3 +1,4 @@
+import { everyFrame } from './screenFx';
 import Phaser from 'phaser';
 import { errorText, fieldMovesOf, isMailItem, text as tr, type PokemonData, pokerusShown } from '@pokejs/core';
 import { GLYPH_BASE } from '../gba/GbaFonts';
@@ -22,7 +23,7 @@ const IMG = (name: string): string => `party_menu:${name}`;
 const IMAGES = [
   'bg', 'cancel_selected', 'slot_wide_empty', 'hold_icons', 'status_icons', 'confirm', 'confirm_selected', 'cancel_multi', 'cancel_multi_selected',
   ...['slot_main', 'slot_main_no_hp', 'slot_wide', 'slot_wide_no_hp'].flatMap((s) =>
-    ['normal', 'selected', 'fainted', 'fainted_selected', 'switching', 'switching_selected'].map((st) => `${s}_${st}`),
+    ['normal', 'selected', 'fainted', 'fainted_selected', 'switching', 'switching_selected', 'partner'].map((st) => `${s}_${st}`),
   ),
 ];
 
@@ -38,6 +39,11 @@ const SLOT_WINDOWS_DOUBLE: readonly WindowRect[] = [
   { left: 1, top: 8, width: 10, height: 7 },
   ...[1, 5, 9, 13].map((top) => ({ left: 12, top, width: 18, height: 3 })),
 ];
+
+/** sShowcaseMultiPartyMenuWindowTemplate: los tres del jugador arriba y los tres del compañero abajo. */
+const SLOT_WINDOWS_SHOWCASE: readonly WindowRect[] = [2, 11].flatMap((top) => [
+  { left: 1, top, width: 10, height: 7 }, { left: 12, top: top + 1, width: 18, height: 3 }, { left: 12, top: top + 4, width: 18, height: 3 },
+]);
 
 /** sPartyBoxInfoRects: posiciones (dentro de la caja) del nombre, nivel, género, PS, PS máx. y barra. */
 const INFO = {
@@ -63,6 +69,16 @@ const SPRITES_DOUBLE: readonly (readonly number[])[] = [
   [104, 50, 108, 60, 136, 59, 102, 57],
   [104, 82, 108, 92, 136, 91, 102, 89],
   [104, 114, 108, 124, 136, 123, 102, 121],
+];
+
+/** sPartyMenuSpriteCoords[PARTY_LAYOUT_MULTI_SHOWCASE]. */
+const SPRITES_SHOWCASE: readonly (readonly number[])[] = [
+  [16, 32, 20, 42, 50, 44, 16, 26],
+  [104, 34, 106, 44, 136, 43, 102, 41],
+  [104, 58, 106, 68, 136, 67, 102, 65],
+  [16, 104, 20, 114, 50, 116, 16, 98],
+  [104, 106, 106, 116, 136, 115, 102, 113],
+  [104, 130, 106, 140, 136, 139, 102, 137],
 ];
 
 /** sMonIconAnims según la barra de PS (UpdateHPBar -> SetPartyHPBarSprite): fotogramas por imagen del icono. */
@@ -100,7 +116,7 @@ export const loadIcons = async (ctx: MenuContext, party: readonly PokemonData[])
 /** Número alineado a la derecha como ConvertIntToDecimalStringN(STR_CONV_MODE_RIGHT_ALIGN): rellena con el hueco 0x77. */
 const rightAlign = (n: number, digits: number): string => String(n).padStart(digits, String.fromCodePoint(GLYPH_BASE + 0x77));
 
-type BoxState = 'normal' | 'selected' | 'fainted' | 'fainted_selected' | 'switching' | 'switching_selected';
+type BoxState = 'partner' | 'normal' | 'selected' | 'fainted' | 'fainted_selected' | 'switching' | 'switching_selected';
 
 /**
  * Pantalla del equipo (party_menu.c, PARTY_LAYOUT_SINGLE): el fondo, la caja grande del primero y las cinco
@@ -119,7 +135,7 @@ export class PartyView {
   private frameCounter = 0;
   private selected = 0;
   private swapping: number | null = null;
-  private party: readonly PokemonData[] = [];
+  private party: readonly (PokemonData | null)[] = [];
   /** Ranuras con descripción (CAPAZ, PRIMERO…): sin el marco de PS (blitFunc con hideHP). */
   private hideHp: readonly boolean[] = [];
 
@@ -127,26 +143,27 @@ export class PartyView {
   /** Botones CONFIRMAR (6) y CANCELAR (7) de PARTY_MENU_TYPE_CHOOSE_HALF, en vez de SALIR. */
   private confirmButtons: { confirm: Phaser.GameObjects.Image; cancel: Phaser.GameObjects.Image; balls: Phaser.GameObjects.Sprite[] } | null = null;
 
-  constructor(private readonly ctx: MenuContext, private readonly layout: 'single' | 'double' = 'single', private readonly chooseHalf = false) {}
+  constructor(private readonly ctx: MenuContext, private readonly layout: 'single' | 'double' | 'showcase' = 'single', private readonly chooseHalf = false) {}
 
   /** ¿La caja de ese hueco es de las grandes de la izquierda? */
   private isMain(slot: number): boolean {
-    return slot === 0 || (this.layout === 'double' && slot === 1);
+    return slot === 0 || (this.layout === 'double' && slot === 1) || (this.layout === 'showcase' && slot === 3);
   }
 
   private get windows(): readonly WindowRect[] {
-    return this.layout === 'double' ? SLOT_WINDOWS_DOUBLE : SLOT_WINDOWS;
+    return this.layout === 'double' ? SLOT_WINDOWS_DOUBLE : this.layout === 'showcase' ? SLOT_WINDOWS_SHOWCASE : SLOT_WINDOWS;
   }
 
   private get coords(): readonly (readonly number[])[] {
-    return this.layout === 'double' ? SPRITES_DOUBLE : SPRITES;
+    return this.layout === 'double' ? SPRITES_DOUBLE : this.layout === 'showcase' ? SPRITES_SHOWCASE : SPRITES;
   }
 
   private get data(): PartyMenuData | null {
     return (this.ctx.scene.cache.json.get(DATA_KEY) as PartyMenuData | undefined) ?? null;
   }
 
-  draw(party: readonly PokemonData[], tags: readonly ({ label: string; ok: boolean } | null)[] = []): void {
+  /** Los huecos pueden estar vacíos (`null`). */
+  draw(party: readonly (PokemonData | null)[], tags: readonly ({ label: string; ok: boolean } | null)[] = []): void {
     const { scene, catalog } = this.ctx;
     this.clear();
     this.party = party;
@@ -159,6 +176,15 @@ export class PartyView {
       const t = new GbaText(scene, x, y, value, { font, colors: c }).setDepth(depth + 3).setScrollFactor(0);
       o.push(t);
       return t;
+    };
+    this.sliding = [];
+    this.slid = this.layout === 'showcase' ? 248 : 0;
+    const enters = <T extends { x: number }>(slot: number, image: T): T => {
+      if (this.slid > 0 && slot > 2) {
+        this.sliding.push({ x: image.x, image });
+        image.x += this.slid;
+      }
+      return image;
     };
     for (let i = 0; i < 6; i++) {
       const win = this.windows[i];
@@ -175,7 +201,7 @@ export class PartyView {
       }
       const egg = !!p.isEgg;
       const tag = tags[i] ?? null;
-      const box = scene.add.image(x0, y0, IMG(this.boxKey(i, 'normal'))).setOrigin(0).setDepth(depth + 1).setScrollFactor(0);
+      const box = scene.add.image(x0, y0, IMG(this.boxKey(i, this.layout === 'showcase' && i > 2 ? 'partner' : 'normal'))).setOrigin(0).setDepth(depth + 1).setScrollFactor(0);
       this.boxes.push(box);
       o.push(box);
       const info = this.isMain(i) ? INFO.left : INFO.right;
@@ -184,7 +210,7 @@ export class PartyView {
       if (!egg) {
         const ailment = p.currentHp <= 0 ? 'fainted' : p.status.kind !== 'none' ? p.status.kind : pokerusShown(p, catalog) === 'active' ? 'pokerus' : null;
         if (ailment && STATUS_FRAME[ailment] !== undefined) {
-          o.push(scene.add.image(coords[4] ?? 0, coords[5] ?? 0, IMG('status_icons'), `f${STATUS_FRAME[ailment]}`).setDepth(depth + 4).setScrollFactor(0));
+          o.push(enters(i, scene.add.image(coords[4] ?? 0, coords[5] ?? 0, IMG('status_icons'), `f${STATUS_FRAME[ailment]}`).setDepth(depth + 4).setScrollFactor(0)));
         } else put(x0 + info.level[0], y0 + info.level[1], `{LV}${p.level}`);
         if (p.gender === 'male' || p.gender === 'female') {
           // Nidoran♂/♀ con su nombre de especie ya lo llevan en el nombre.
@@ -206,10 +232,18 @@ export class PartyView {
         this.icons.push({ sprite, slot: i, duration: iconFrameDuration(p) });
         o.push(sprite);
       }
-      if (p.heldItemId && !egg) o.push(scene.add.image((coords[2] ?? 0) + 0, coords[3] ?? 0, IMG('hold_icons'), /mail/.test(p.heldItemId) ? 'f1' : 'f0').setDepth(depth + 6).setScrollFactor(0));
+      if (p.heldItemId && !egg) o.push(enters(i, scene.add.image(coords[2] ?? 0, coords[3] ?? 0, IMG('hold_icons'), /mail/.test(p.heldItemId) ? 'f1' : 'f0').setDepth(depth + 6).setScrollFactor(0)));
       const ball = scene.add.sprite(coords[6] ?? 0, coords[7] ?? 0, IMG('pokeball'), 0).setDepth(depth + 2).setScrollFactor(0);
       this.balls.push(ball);
-      o.push(ball);
+      o.push(enters(i, ball));
+    }
+    if (this.layout === 'showcase') {
+      this.selected = -1;
+      // Sin el botón SALIR del fondo: en su sitio, el fondo liso de encima.
+      const plain = scene.add.image(0, 32, IMG('bg')).setOrigin(0).setCrop(23 * 8, 13 * 8, 7 * 8, 16).setDepth(depth).setScrollFactor(0);
+      o.push(plain);
+      this.timer = scene.time.addEvent({ delay: 1000 / 60, loop: true, callback: () => this.tick() });
+      return;
     }
     if (this.chooseHalf) {
       // DrawCancelConfirmButtons: CONFIRMAR (24,16) y CANCELAR (24,18) con sus Poké Balls pequeñas (191,136 / 191,152).
@@ -253,7 +287,7 @@ export class PartyView {
     this.swapping = swapping;
     this.party.forEach((p, i) => {
       const box = this.boxes[i];
-      if (!box) return;
+      if (!box || !p) return;
       const on = i === index;
       const fainted = !p.isEgg && p.currentHp <= 0;
       let state: BoxState = on ? 'selected' : 'normal';
@@ -272,6 +306,19 @@ export class PartyView {
     this.frameCounter = 0;
   }
 
+  /** Lo que les falta por entrar a los del compañero (MoveMultiPartyMenuBoxSprite). */
+  private slid = 0;
+  private sliding: { readonly x: number; readonly image: { x: number } }[] = [];
+
+  /** Task_MultiPartnerPartySlideIn: los iconos del compañero entran por la derecha, 8 píxeles por fotograma. */
+  async slidePartnerIn(): Promise<void> {
+    await everyFrame(this.ctx.scene, (n) => {
+      this.slid = Math.max(0, 248 - 8 * n);
+      for (const s of this.sliding) s.image.x = s.x + this.slid;
+      return this.slid === 0;
+    }).done;
+  }
+
   private tick(): void {
     this.frameCounter++;
     for (const icon of this.icons) {
@@ -280,7 +327,7 @@ export class PartyView {
       icon.sprite.setFrame(icon.duration > 0 ? step % 2 : 0);
       const coords = this.coords[icon.slot] ?? [];
       // AnimateSelectedPartyIcon: sin elegir, desplazado 4 px; elegido, salta (y2 = -3 / +1) con cada imagen.
-      const bx = coords[0] ?? 0;
+      const bx = (coords[0] ?? 0) + (icon.slot > 2 ? this.slid : 0);
       const by = coords[1] ?? 0;
       if (on) icon.sprite.setPosition(bx, by + (icon.duration > 0 ? (step % 2 === 1 ? -3 : 1) : 0));
       else icon.sprite.setPosition(bx + (this.isMain(icon.slot) ? 0 : -4), by + (this.isMain(icon.slot) ? -4 : 0));
@@ -761,6 +808,17 @@ export interface HalfPartyRules {
   readonly eligible?: readonly number[];
   readonly distinct?: boolean;
 }
+
+/** ShowPartyMenuToShowcaseMultiBattleParty: los tres de cada uno, un rato, antes de luchar juntos. */
+export const showMultiParties = async (ctx: MenuContext, own: readonly PokemonData[], partner: readonly PokemonData[], frames: number): Promise<void> => {
+  const view = new PartyView(ctx, 'showcase');
+  await loadIcons(ctx, [...own, ...partner]);
+  view.draw([0, 1, 2].map((i) => own[i] ?? null).concat([0, 1, 2].map((i) => partner[i] ?? null)));
+  await view.slidePartnerIn();
+  ctx.audio?.playSound('se_m_harden');
+  await new Promise<void>((resolve) => ctx.scene.time.delayedCall((frames * 1000) / 60, resolve));
+  view.clear();
+};
 
 /**
  * Elegir la mitad del equipo para un combate con pareja (ChooseHalfPartyForBattle, PARTY_MENU_TYPE_CHOOSE_HALF con

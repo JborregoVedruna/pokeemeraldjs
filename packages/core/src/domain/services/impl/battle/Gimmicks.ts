@@ -1,3 +1,4 @@
+import { feature } from '../../../config/Features';
 import { monStats } from '../../../pokemon/MonStats';
 import { GIMMICK_KINDS, type BattlerRef, type BattleState, type GimmickKind } from '../../../battle/BattleTypes';
 import { formChangeTarget, hasFormChangeMethod, revertedForm, withForm } from '../../../pokemon/FormChanges';
@@ -291,6 +292,7 @@ export class Gimmicks {
     draft.events.length = events;
     const grown = draft.updatePokemon(ref.side, uid, withDynamaxHp(draft.pokemon(ref)!));
     draft.emit({ type: 'battle.form_changed', battleId: draft.id, at: ref, pokemon: grown, silent: true, anim: 'dynamax' });
+    if (feature(this.catalog, 'battleUi.dynamaxMessage')) draft.message(giga ? 'STRINGID_PKMNGIGANTAMAXED' : 'STRINGID_PKMNDYNAMAXED', { atk: this.exec.nameOf(draft, ref), atkSide: ref.side });
   }
 
   /** UndoDynamax: vuelve a sus PS y a su forma (al tercer turno, al retirarse, al debilitarse o al acabar). */

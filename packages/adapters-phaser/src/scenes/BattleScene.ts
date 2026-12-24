@@ -1,3 +1,4 @@
+import { TypeIcons } from '../battle/TypeIcons';
 import { BALL_PARTICLES_KEY, fadeCaughtBall, recallMon, releaseMon, throwToCatch, throwToSendOut, type BallFxHost, type BallParticleStyle } from '../battle/BallFx';
 import { animMachine, pictureOf, playAnimation, type AnimBattler, type AnimLaunch, type PlayResult } from '../battle/anims/AnimPlayer';
 import { GENERAL_ANIMS, HIDES_HEALTHBOXES, statChangeArg } from '../battle/anims/generalAnims';
@@ -153,7 +154,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   /** Recuerdo de los cursores de acción y de movimiento de cada combatiente (gActionSelectionCursor…). */
   private readonly actionCursor = new Map<number, number>();
   private readonly moveCursor = new Map<number, number>();
-  private readonly text = new BattleText(this, () => this.windows);
+  private readonly text = new BattleText(this, () => this.windows, () => feature(this.catalog, 'battleUi.waitTime'));
   /** El fondo del sitio (debajo del de un campo). */
   private environment = 'plain';
   /** La última bola, mientras se elige la acción (y la que se ha mandado lanzar con R). */
@@ -284,7 +285,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     this.huds.clear();
     for (const side of ['opponent', 'player'] as const) {
       for (const slot of double ? [0, 1] : [0]) {
-        this.huds.set(keyOf({ side, slot }), new BattleHud(this, side === 'player', DEPTH.ui - 2, double ? slot : null));
+        this.huds.set(keyOf({ side, slot }), new BattleHud(this, side === 'player', DEPTH.ui - 2, double ? slot : null, side === 'opponent' && feature(this.catalog, 'battleUi.foeHpPercent')));
       }
     }
   }
@@ -359,14 +360,16 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
         actors.push({ target: sprite, x: sprite.x, from: -240 }, { target: tone.shade, x: sprite.x, from: -240 });
       }
     }
-    if (await this.enterWithPartner(state, context)) return;
+    const noSlide = feature(this.catalog, 'battleUi.noIntroSlide');
+    if (!noSlide && await this.enterWithPartner(state, context)) return;
     await this.createPlayerBacks(state, context, ui);
     for (const b of this.playerBacks) actors.push({ target: b.sprite, x: b.sprite.x, from: 240 });
     const env = this.environment;
     const [backdrop, entry] = await this.loadIntroImages(env);
     this.curtain?.destroy();
     this.curtain = null;
-    if (!backdrop) {
+    // Sin deslizamiento (`battleUi.noIntroSlide`), todos están ya en su sitio.
+    if (!backdrop || noSlide) {
       if (wild.length > 0) this.wildReveal = this.revealWild(wild);
       return;
     }
@@ -825,7 +828,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
         return this.showAbilityPopUp(event.at, event.pokemon, event.ability);
       case 'battle.terrain_changed':
         // B_TERRAIN_BG_CHANGE: el fondo del campo mientras dura; al acabarse, el del sitio.
-        return this.setEnvironment(event.terrain !== 'none' ? `terrain_${event.terrain}` : this.environment);
+        return this.setEnvironment(event.terrain !== 'none' ? `terrain_${feature(this.catalog, 'battleUi.newTerrains') ? 'new_' : ''}${event.terrain}` : this.environment);
       case 'battle.semi_invulnerable':
         // Vuelo, Excavar, Buceo…: desaparece hasta que ataca.
         this.sprites.get(keyOf(event.at))?.setVisible(!event.hidden);
@@ -966,14 +969,14 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     if (!state || !windows) return null;
     const mine = this.activeOf(state, ref);
     if (Number(state.field?.['safari'] ?? 0) > 0) return this.chooseSafariAction(ref);
-    const prompt = tr('gText_WhatWillPkmnDo', { B_BUFF1: mine ? this.nameOfMon(mine) : '' });
+    const prompt = this.partnerPlan(state) ?? tr('gText_WhatWillPkmnDo', { B_BUFF1: mine ? this.nameOfMon(mine) : '' });
     const stop = this.startSelectionBounce(ref);
     try {
       for (;;) {
         this.showWeatherIndicator(state);
         this.lastBall = this.showLastBall(state);
         this.infoHint = this.battleInfo?.enabled ? new BattleInfoHint(this, state.format === 'double' || !!this.lastBall, DEPTH.ui - 3) : null;
-        const choice = await windows.chooseAction(prompt, this.actionCursor.get(ref.slot) ?? 0, canGoBack);
+        const choice = await windows.chooseAction(prompt, this.actionCursor.get(ref.slot) ?? 0, canGoBack, 'gText_BattleMenu', state.kind === 'wild' && feature(this.catalog, 'battleUi.cursorToRun'));
         this.lastBall?.hide();
         this.lastBall = null;
         this.infoHint?.hide();
@@ -1013,6 +1016,45 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     } finally {
       stop();
     }
+  }
+
+  /** B_SHOW_PARTNER_TARGET: "Partner will use:", su movimiento y unas flechas que dicen contra quién. */
+  private partnerPlan(state: BattleState): string | null {
+    if (!feature(this.catalog, 'battleUi.partnerTarget') || !state.sides.player.trainerB) return null;
+    const plan = (this.registry.get(REGISTRY_KEYS.app) as GameApplication).queries.partnerPlan(state);
+    if (!plan) return null;
+    const move = this.catalog?.moves.get(plan.moveId);
+    if (!move) return null;
+    const at = plan.target.side === 'opponent' ? '{UP_ARROW}' : '{DOWN_ARROW}';
+    const arrows: Readonly<Partial<Record<Move['target'], string>>> = {
+      selected: plan.target.slot === (plan.target.side === 'opponent' ? 0 : 1) ? ` -${at}` : ` ${at}-`,
+      user_and_ally: ' {DOWN_ARROW}{DOWN_ARROW}', all_opponents: ' {UP_ARROW}{UP_ARROW}', all_others: ' {V_D_ARROW}{UP_ARROW}', field: ' {V_D_ARROW}{V_D_ARROW}',
+    };
+    return tr('battle.partner_will_use', { move: move.name, arrows: arrows[move.target] ?? '' });
+  }
+
+  /** ¿Se enseña algo de esa especie? (SHOW_*_NEVER, _ALWAYS, _CAUGHT y _SEEN). */
+  private known(when: 'never' | 'always' | 'caught' | 'seen', mon: PokemonData): boolean {
+    if (when === 'never' || when === 'always') return when === 'always';
+    const dex = (this.registry.get(REGISTRY_KEYS.app) as GameApplication | undefined)?.queries.player()?.pokedex;
+    const id = String(this.catalog?.species.get(mon.speciesId)?.baseSpecies ?? mon.speciesId);
+    return (dex?.[when] as readonly string[] | undefined)?.includes(id) ?? false;
+  }
+
+  /** LoadTypeIcons: los tipos de todos los que están en pie, si toca (B_SHOW_TYPES); los que no se conocen, "???". */
+  private showTypeIcons(state: BattleState, ref: BattlerRef): TypeIcons | null {
+    const when = feature(this.catalog, 'battleUi.types');
+    const own = this.activeOf(state, ref);
+    if (when === 'never' || (when === 'seen' && own && !this.known(when, own))) return null;
+    const { queries } = this.registry.get(REGISTRY_KEYS.app) as GameApplication;
+    const alive = this.activeRefs(state).filter((r) => (this.activeOf(state, r)?.currentHp ?? 0) > 0);
+    return new TypeIcons(this, alive.map((r) => {
+      const mon = this.activeOf(state, r)!;
+      const looks = this.looksLike(mon);
+      const types = !this.known(when, mon) ? (['mystery'] as const)
+        : looks !== String(mon.speciesId) ? this.catalog?.species.get(looks as never)?.types ?? [] : queries.moveAgainst(state, ref, mon.moves[0]!.moveId, r).against;
+      return { ref: r, types, double: state.format === 'double' && state.sides[r.side].active.filter(Boolean).length > 1, bounce: () => this.huds.get(keyOf(r))?.dy ?? 0 };
+    }), DEPTH.ui - 4);
   }
 
   /**
@@ -1092,6 +1134,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       const move = this.catalog!.moves.get(slot.moveId);
       return move && slot.pp > 0 ? zMoveFor(mon, move, this.catalog!) : null;
     }) : [];
+    const typeIcons = this.showTypeIcons(state, ref);
     const cursorNow = Math.min(this.moveCursor.get(ref.slot) ?? 0, mon.moves.length - 1);
     if (gimmick === 'z_move') trigger?.setShown(!!zMoves[cursorNow]);
     // Con Dinamax (activo o elegido), los nombres son los de los movimientos Dinamax.
@@ -1149,6 +1192,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       }
     } finally {
       trigger?.destroy();
+      typeIcons?.hide();
     }
   }
 
@@ -1183,7 +1227,9 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       return !!mon && mon.currentHp > 0 && ['cloud_nine', 'air_lock'].includes(String(b.vol?.['ability'] ?? mon.abilityId));
     }));
     if (calm || state.weather.weather === 'none' || !this.textures.exists(key)) return;
-    this.weatherIndicator = this.add.image(120, -8, key).setDepth(DEPTH.ui - 3);
+    const instant = feature(this.catalog, 'battleUi.instantWeather');
+    this.weatherIndicator = this.add.image(120, instant ? 8 : -8, key).setDepth(DEPTH.ui - 3);
+    if (instant) return;
     this.tweens.add({ targets: this.weatherIndicator, y: 8, duration: (16 * 1000) / 60 });
   }
 
@@ -1193,6 +1239,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     if (!image) return;
     this.weatherIndicator = null;
     this.tweens.killTweensOf(image);
+    if (feature(this.catalog, 'battleUi.instantWeather')) return image.destroy();
     this.tweens.add({ targets: image, y: -8, duration: ((image.y + 8) * 1000) / 60, onComplete: () => image.destroy() });
   }
 
@@ -1242,7 +1289,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       const effect = zEffectOf(base, !!this.catalog?.species.get(mon.speciesId)?.types.includes('ghost'));
       const boost = /^(atk|def|spd|spatk|spdef|acc|evsn)_up_(\d)$/.exec(effect);
       const stat = boost ? Z_STAT[boost[1] ?? ''] : undefined;
-      const line = stat ? `${'+'.repeat(Number(boost![2]))} ${statName(stat)}` : effect === 'none' ? '' : tr(`battle.z_effect.${effect}`);
+      const line = stat ? `${'+'.repeat(Number(boost![2]))} ${statName(stat)}` : effect === 'none' ? (feature(this.catalog, 'battleUi.uselessZInfo') ? tr('battle_z_move.sText_NoAdditionalEffect') : '') : tr(`battle.z_effect.${effect}`);
       return { name: tr('battle.z_status_move', { move: base.name }), line, type: TYPE_LABEL[base.type] };
     }
     if (z.category === 'status') return { name: z.name, line: tr('battle.z_effect.all_stats_up_2'), type };
@@ -1259,7 +1306,8 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   private effectivenessAgainst(user: BattlerRef, moveId: string, target: BattlerRef): string {
     const move = this.catalog?.moves.get(moveId);
     const { state } = this;
-    if (!move || !state || !this.activeOf(state, target) || move.category === 'status' || !this.catalog) return '';
+    const foe = state ? this.activeOf(state, target) : null;
+    if (!move || !state || !foe || move.category === 'status' || !this.catalog || !this.known(feature(this.catalog, 'battleUi.effectiveness'), foe)) return '';
     const { type, against } = (this.registry.get(REGISTRY_KEYS.app) as GameApplication).queries.moveAgainst(state, user, move.id, target);
     const chart = Number(state.field?.['inverse'] ?? 0) > 0 ? this.catalog.typeChart.inverse() : this.catalog.typeChart;
     return effectivenessIcon(chart.effectiveness(type ?? move.type, against));
@@ -1501,7 +1549,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   /** SwapHpBarsWithHpText (START en dobles): los PS del jugador en números o en barra. */
   private swapHpBarsWithText(): void {
     this.hpNumbers = !this.hpNumbers;
-    for (const [key, hud] of this.huds) if (key.startsWith('player')) hud.showHpNumbers(this.hpNumbers);
+    for (const hud of this.huds.values()) hud.showHpNumbers(this.hpNumbers);
   }
 
   // ------------------------------------------------------------- animaciones
@@ -1604,7 +1652,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   /** Ejecuta una animación del original con los Pokémon que hay en el campo (battle/anims). */
   private async playAnim(launch: Omit<AnimLaunch, 'attacker' | 'target'>, user: BattlerRef, target: BattlerRef, extra: { readonly form?: { readonly ref: BattlerRef; readonly mon: PokemonData } } = {}): Promise<PlayResult | null> {
     this.settle();
-    const terrain = /^battle:env_terrain_(\w+)$/.exec(this.bg?.texture.key ?? '')?.[1];
+    const terrain = /^battle:env_terrain_(?:new_)?(\w+)$/.exec(this.bg?.texture.key ?? '')?.[1];
     const battlers = [...this.sprites].flatMap(([key, sprite]) => {
       const mon = this.onField.get(key);
       const [side, slot] = key.split(':');
@@ -1933,7 +1981,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       ...(ref.side === 'player' ? { expRatio: this.expRatio(mon) } : {}),
       indicator: this.indicatorOf(ref, mon),
     });
-    if (ref.side === 'player') hud?.showHpNumbers(this.hpNumbers);
+    hud?.showHpNumbers(this.hpNumbers);
     this.lowHealth(ref);
     return (slide === undefined ? null : hud?.slideIn(slide)) ?? Promise.resolve();
   }

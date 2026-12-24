@@ -119,7 +119,7 @@ export class ExecuteBattleTurnUseCase {
     const events = next.phase === 'finished' ? [...result.value.events, ...this.endingEvents(next), ...this.payDayEvents(next)] : result.value.events;
     this.session.battle = next;
     // Los eventos se publican antes de esperar al renderer para que la UI externa se sincronice.
-    const sentOut = opponentsSentOut(events);
+    const sentOut = opponentsSentOut(events, !!state.sides.player.trainerB && feature(this.rules, 'battle.partnerMonsSeen'));
     if (sentOut.length > 0) this.session.player = markSeen(this.session.requirePlayer(), await pokedexIds(this.data, sentOut));
     this.events.publishAll(events);
     const cut = next.phase === 'finished' ? endMusicAt(events, next) : -1;

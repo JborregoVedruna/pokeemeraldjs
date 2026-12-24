@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { battleInfoEffects, durationKeys, type BattleInfoConfig, type BattleState } from '../src';
 
-const CONFIG: BattleInfoConfig = { enabled: true, opposingInformation: false, accurateDuration: false, trainerNames: 'always' };
+const CONFIG: BattleInfoConfig = { enabled: true, accurateDuration: false, trainerNames: 'always' };
 const ME = { side: 'player', slot: 0 } as const;
 const FOE = { side: 'opponent', slot: 0 } as const;
 const CONDITIONS = { reflectTurns: 0, lightScreenTurns: 0, safeguardTurns: 0, mistTurns: 0, tailwindTurns: 0, spikesLayers: 0, toxicSpikesLayers: 0, stealthRock: false };

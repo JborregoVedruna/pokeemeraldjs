@@ -63,8 +63,9 @@ export const markCaught = (player: PlayerState, id: string): PlayerState => {
 };
 
 /** Especies rivales que salen al combate en estos eventos (se marcan como vistas). */
-export const opponentsSentOut = (events: readonly { readonly type: string }[]): string[] =>
+/** `partner`: también los que saca el compañero (`battle.partnerMonsSeen`). */
+export const opponentsSentOut = (events: readonly { readonly type: string }[], partner = false): string[] =>
   events.flatMap((e) => {
-    const sent = e as { type: string; at?: { side: string }; pokemon?: { speciesId: string } };
-    return sent.type === 'battle.pokemon_sent_out' && sent.at?.side === 'opponent' && sent.pokemon ? [sent.pokemon.speciesId] : [];
+    const sent = e as { type: string; at?: { side: string; slot: number }; pokemon?: { speciesId: string } };
+    return sent.type === 'battle.pokemon_sent_out' && (sent.at?.side === 'opponent' || (partner && sent.at?.slot === 1)) && sent.pokemon ? [sent.pokemon.speciesId] : [];
   });

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { battleInfoEffects, battlerTypes, hasText, text as tr, type BattleCatalog, type BattleInfoConfig, type BattleInfoEffect, type BattlerRef, type BattleState, type PokemonData } from '@pokejs/core';
+import { battleInfoEffects, battlerTypes, hasText, text as tr, type BattleCatalog, type BattleInfoConfig, type BattleInfoEffect, type BattlerRef, type BattleState, type PokemonData, feature } from '@pokejs/core';
 import { fontHeight, fontToFit, measureText, wrapText, type GbaFontId } from '../gba/GbaFonts';
 import { GbaText, type TextColors } from '../gba/GbaText';
 import type { PadButton } from '../input/VirtualPad';
@@ -307,7 +307,7 @@ export class BattleInfoScreen {
     this.icon(mon, 33, 52);
     this.hpBar(mon, 13, 70, 5);
     this.status(mon, 46, 66);
-    if (ref.side === 'player' || this.o.config.opposingInformation) {
+    if (ref.side === 'player' || feature(this.o.catalog, 'battleUi.foeInfo')) {
       const none = tr('battle_info.none');
       const item = mon.heldItemId ? this.o.catalog.items.get(mon.heldItemId)?.name ?? none : none;
       const id = String(active.vol?.['ability'] ?? mon.abilityId);

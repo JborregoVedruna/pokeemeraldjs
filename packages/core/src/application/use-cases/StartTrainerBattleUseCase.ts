@@ -39,6 +39,9 @@ export class StartTrainerBattleUseCase {
     private readonly audio: IAudioPort,
   ) {}
 
+  /** El acompañante que lucha a su lado, si lo hay (lo pone createGameApplication). */
+  followerPartner: (() => Promise<string | null>) | null = null;
+
   /**
    * `trainer` ya lleva el texto de derrota del script (defeatText). Con `second`, combate doble contra los dos
    * entrenadores que vieron al jugador a la vez (BATTLE_TYPE_TWO_OPPONENTS): cada uno con su equipo.
@@ -180,9 +183,12 @@ export class StartTrainerBattleUseCase {
     this.audio.playMusic(trainer.battleMusic);
     const context = { inventory: player.data.inventory, playerGender: player.data.gender, environment: this.session.battleEnvironment(trainer.trainerClass) };
     await this.enter(trainer, second, partner, true);
+    // CB2_PreInitIngamePlayerPartnerBattle: los dos equipos (con el acompañante, menos rato y solo con `followerNpc.partyPreview`).
+    const follower = (await this.followerPartner?.()) === String(partner.id);
+    if (!follower || feature(config, 'followerNpc.partyPreview')) await this.renderer.showMultiParties?.(mine, theirs, follower ? 128 : 256);
     await this.renderer.setMode('battle');
     await this.renderer.showBattle(state, context);
-    this.session.player = markSeen(this.session.requirePlayer(), await pokedexIds(this.data, opponentsSentOut(transition.events))).incrementStat('total_battles').incrementStat('trainer_battles');
+    this.session.player = markSeen(this.session.requirePlayer(), await pokedexIds(this.data, opponentsSentOut(transition.events, feature(config, 'battle.partnerMonsSeen')))).incrementStat('total_battles').incrementStat('trainer_battles');
     await this.tryGymLeaderRematch();
     this.events.publishAll(transition.events);
     await this.renderer.playSequence(transition.events);

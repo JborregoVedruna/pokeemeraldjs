@@ -108,7 +108,8 @@ export class BattleWindows {
    * Acción (BG0_Y = 160): devuelve 0 LUCHA, 1 MOCHILA, 2 POKéMON, 3 HUIR (en la Zona Safari, `menu` es
    * gText_SafariZoneMenu: BALL, POKéCUBO, ACERCARSE, HUIR).
    */
-  chooseAction(prompt: string, initial: number, cancellable = false, menu = 'gText_BattleMenu'): Promise<number> {
+  chooseAction(prompt: string, initial: number, cancellable = false, menu = 'gText_BattleMenu', /** B lleva el cursor a HUIR (B_QUICK_MOVE_CURSOR_TO_RUN). */ bToRun = false): Promise<number> {
+    this.bToRun = bToRun;
     this.clearMenu();
     this.box.setTexture('battle:textbox_action');
     this.message.setVisible(false);
@@ -151,6 +152,7 @@ export class BattleWindows {
     });
   }
 
+  private bToRun = false;
   private hooks: MoveMenuHooks | null = null;
   private describe: ((index: number) => MoveInfo | null) | null = null;
   /** La ventana con la descripción del movimiento (B_SHOW_MOVE_DESCRIPTION, con L). */
@@ -292,6 +294,11 @@ export class BattleWindows {
       return true;
     } else if (button === 'b') {
       if (p.cancellable) this.finish(-1);
+      else if (p.kind === 'action' && this.bToRun && this.index !== 3) {
+        this.index = 3;
+        this.sound();
+        this.placeCursor();
+      }
       return true;
     }
     if (next !== this.index && next < p.count) {

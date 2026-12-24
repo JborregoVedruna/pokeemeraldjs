@@ -223,6 +223,20 @@ export const battleInterfaceExtractor: Extractor = {
     };
     save('healthbox_player.png', sprite(ui('healthbox_singles_player.png')));
     save('healthbox_opponent.png', sprite(ui('healthbox_singles_opponent.png')));
+    // Con los PS en tanto por ciento (B_HP_PERCENTAGE_DISPLAY), más alto.
+    save('healthbox_opponent_large.png', sprite(ui('healthbox_singles_opponent_large.png')));
+    // Los tipos junto al recuadro (type_icons.c): 19 casillas de 8×16, las diez primeras con una paleta y las demás con otra.
+    const strip = blank(8 * 19, 16);
+    for (const [n, first, count] of [[1, 0, 10], [2, 10, 9]] as const) {
+      const icons = indexed(join(root, `graphics/types/battle_icons${n}.png`));
+      const pal = loadPalette(join(root, `graphics/types/battle_icons${n}.pal`));
+      for (let i = 0; i < count; i++) for (let y = 0; y < 16; y++) for (let x = 0; x < 8; x++) {
+        const px = (icons.pixels[(i * 16 + y) * icons.width + x] ?? 0) & 0xf;
+        const c = px ? pal[px] : null;
+        if (c) strip.rgba.set([c[0], c[1], c[2], 255], (y * strip.width + (first + i) * 8 + x) * 4);
+      }
+    }
+    save('type_icons.png', strip);
     // Sombras de los rivales (gEnemyMonShadowsSized_Gfx): cuatro tamaños de 64×8, con la paleta de los recuadros.
     save('enemy_shadows.png', sprite(ui('enemy_mon_shadows_sized.png')));
     save('enemy_shadow_gba.png', sprite(ui('enemy_mon_shadow.png')));
@@ -231,6 +245,8 @@ export const battleInterfaceExtractor: Extractor = {
     // Dobles (gHealthboxDoublesPlayerGfx / OpponentGfx): dos sprites de 64×32 seguidos, sin PS en números ni EXP.
     save('healthbox_doubles_player.png', sprite(ui('healthbox_doubles_player.png')));
     save('healthbox_doubles_opponent.png', sprite(ui('healthbox_doubles_opponent.png')));
+    // El final del recuadro de dobles cuando se ven los números en vez de la barra (HEALTHBOX_GFX_*_FRAME_END).
+    for (const who of ['player', 'opponent']) save(`healthbox_end_${who}.png`, sprite(ui(`healthbox_doubles_${who}_frameend.png`)));
     // Sustituto (gBattleAnimSpriteGfx_Substitute / SubstituteBack, y los suyos de Game Boy Advance) con su paleta.
     for (const [file, name] of [['substitute.png', 'substitute_front.png'], ['substitute_back.png', 'substitute_back.png'], ['substitute_gba.png', 'substitute_front_gba.png'], ['substitute_back_gba.png', 'substitute_back_gba.png']] as const) {
       const path = join(root, 'graphics/battle_anims/sprites', file);
@@ -371,7 +387,7 @@ export const battleInterfaceExtractor: Extractor = {
     }
 
     // Fondos de los campos (DrawTerrainTypeBattleBackground: el fondo del movimiento, con una sola paleta).
-    for (const terrain of ['electric', 'misty', 'grassy', 'psychic']) {
+    for (const terrain of ['', 'new_'].flatMap((look) => ['electric', 'misty', 'grassy', 'psychic'].map((t) => `${look}${t}`))) {
       const base = join(root, 'graphics/battle_anims/backgrounds', `${terrain}_terrain`);
       if (!existsSync(`${base}.png`)) {
         warnings.push(`Sin el fondo del campo ${terrain}`);

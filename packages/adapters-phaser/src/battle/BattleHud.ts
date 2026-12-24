@@ -34,7 +34,7 @@ export const BATTLE_UI_KEY = 'battle:interface';
 /** Texturas de la interfaz de combate (battle/*.png del data-pipeline). */
 export const BATTLE_IMAGES = [
   'textbox_msg', 'textbox_action', 'textbox_move', 'cursor', 'healthbox_player', 'healthbox_opponent', 'healthbox_safari',
-  'healthbox_doubles_player', 'healthbox_doubles_opponent',
+  'healthbox_doubles_player', 'healthbox_doubles_opponent', 'healthbox_opponent_large', 'healthbox_end_player', 'healthbox_end_opponent', 'type_icons',
   'hp_label', 'hp_black', 'hp_empty', 'hp_green', 'hp_yellow', 'hp_red', 'hp_frame_end', 'exp_empty', 'exp_full',
   'status_poison', 'status_paralysis', 'status_sleep', 'status_freeze', 'status_burn', 'status_frostbite',
   'last_ball_window', 'last_ball_window_arrows', 'move_info_window',
@@ -113,6 +113,7 @@ export class BattleHud {
   private readonly barX: number;
   private readonly hpEmpty: Phaser.GameObjects.TileSprite;
   private readonly doublesHpText: GbaText | null;
+  private readonly numbersEnd: Phaser.GameObjects.Image | null;
   private numbersShown = false;
 
   /**
@@ -124,16 +125,18 @@ export class BattleHud {
     private readonly isPlayer: boolean,
     depth: number,
     slot: number | null = null,
+    /** Los PS del rival en tanto por ciento (`battleUi.foeHpPercent`). */
+    percent = false,
   ) {
     const data = scene.cache.json.get(BATTLE_UI_KEY) as BattleInterfaceData | undefined;
     this.colors = data?.healthbox ?? TEXT_COLORS.dark;
     const doubles = slot !== null;
     const DOUBLES_CENTER = isPlayer ? [[159, 76], [171, 101]] : [[44, 19], [32, 44]];
-    const center = doubles ? (DOUBLES_CENTER[slot] ?? DOUBLES_CENTER[0]!) : isPlayer ? [158, 88] : [44, 30];
+    const center = doubles ? (DOUBLES_CENTER[slot] ?? DOUBLES_CENTER[0]!) : isPlayer ? [158, 88] : [44, percent ? 22 : 30];
     // Esquina del sprite izquierdo (centro menos centerToCornerVec de un 64×32).
     const x = (center[0] ?? 0) - 32;
     const y = (center[1] ?? 0) - 16;
-    const image = doubles ? (isPlayer ? 'battle:healthbox_doubles_player' : 'battle:healthbox_doubles_opponent') : isPlayer ? 'battle:healthbox_player' : 'battle:healthbox_opponent';
+    const image = doubles ? (isPlayer ? 'battle:healthbox_doubles_player' : 'battle:healthbox_doubles_opponent') : isPlayer ? 'battle:healthbox_player' : percent ? 'battle:healthbox_opponent_large' : 'battle:healthbox_opponent';
     const parts: Phaser.GameObjects.GameObject[] = [scene.add.image(0, 0, image).setOrigin(0)];
     // Barra de PS: el jugador en 32,16 ("HP" y 48 px); el rival en 24,16.
     const labelX = isPlayer ? 32 : 24;
@@ -149,7 +152,9 @@ export class BattleHud {
     this.name = text(isPlayer ? 16 : 8, 3);
     this.level = text(0, 3);
     parts.push(this.name, this.level);
-    this.doublesHpText = isPlayer && doubles ? text(0, 13).setVisible(false) : null;
+    this.doublesHpText = (isPlayer || percent) && doubles ? text(0, 13).setVisible(false) : null;
+    this.numbersEnd = this.doublesHpText ? scene.add.image(isPlayer ? 96 : 88, 16, `battle:healthbox_end_${isPlayer ? 'player' : 'opponent'}`).setOrigin(0).setVisible(false) : null;
+    if (this.numbersEnd) parts.push(this.numbersEnd);
     if (this.doublesHpText) parts.push(this.doublesHpText);
     if (isPlayer && !doubles) {
       this.hpText = text(0, 21);
@@ -157,7 +162,9 @@ export class BattleHud {
       this.expFill = scene.add.tileSprite(32, 32, EXP_WIDTH, 8, 'battle:exp_full').setOrigin(0).setVisible(false);
       parts.push(this.expFill);
     } else {
-      this.hpText = null;
+      // PrintHPPercentageOnHealthbox: debajo de la barra.
+      this.hpText = percent && !doubles && !isPlayer ? text(0, 21) : null;
+      if (this.hpText) parts.push(this.hpText);
       this.expFill = null;
     }
     this.container = scene.add.container(x, y, parts).setDepth(depth).setVisible(false);
@@ -194,6 +201,7 @@ export class BattleHud {
     if (!this.doublesHpText) return;
     this.numbersShown = on;
     this.doublesHpText.setVisible(on);
+    this.numbersEnd?.setVisible(on);
     this.label.setVisible(!on);
     this.hpEmpty.setVisible(!on);
     this.drawHp(this.hp);
@@ -220,6 +228,16 @@ export class BattleHud {
 
   private gender: GbaText | null = null;
 
+  /** El recuadro alto del rival, con sitio para los PS y el estado debajo de la barra. */
+  private get tall(): boolean {
+    return !this.isPlayer && this.hpText !== null;
+  }
+
+  /** Lo que el vaivén lo tiene ahora fuera de su sitio. */
+  get dy(): number {
+    return this.container.y - this.homeY;
+  }
+
   setStatus(status: MajorStatusKind): void {
     this.status?.destroy();
     this.status = null;
@@ -227,10 +245,10 @@ export class BattleHud {
     const shown = status !== 'none' && this.scene.textures.exists(key);
     if (shown) {
       // UpdateStatusIconInHealthbox: jugador en 16,24 (0x1A); rival en 8,16 (0x11), que tapa el "HP" con negro y el final.
-      this.status = this.scene.add.image(this.isPlayer ? 16 : 8, this.isPlayer ? 24 : 16, key).setOrigin(0);
+      this.status = this.scene.add.image(this.isPlayer ? 16 : 8, this.isPlayer || this.tall ? 24 : 16, key).setOrigin(0);
       this.container.add(this.status);
     }
-    if (!this.isPlayer) {
+    if (!this.isPlayer && !this.tall) {
       this.label.setTexture(shown ? 'battle:hp_black' : 'battle:hp_label');
       this.labelEnd?.setVisible(shown);
     }
@@ -329,14 +347,20 @@ export class BattleHud {
     const px = filled(hp, this.maxHp, HP_WIDTH);
     this.hpFill.setVisible(px > 0 && !this.numbersShown);
     if (this.doublesHpText) {
-      this.doublesHpText.setText(`${rightAligned(Math.max(0, hp), 4)}/${this.maxHp}`);
-      this.doublesHpText.setX(96 - this.doublesHpText.width);
+      this.doublesHpText.setText(this.hpLabel(hp));
+      this.doublesHpText.setX((this.isPlayer ? 96 : 88) - this.doublesHpText.width);
     }
     if (px > 0) this.hpFill.setTexture(`battle:hp_${hpColor(px)}`).setSize(px, 8);
     if (this.hpText) {
-      this.hpText.setText(`${rightAligned(Math.max(0, hp), 4)}/${this.maxHp}`);
-      this.hpText.setX(96 - this.hpText.width);
+      this.hpText.setText(this.hpLabel(hp));
+      this.hpText.setX((this.isPlayer ? 96 : 88) - this.hpText.width);
     }
+  }
+
+  /** "actual/máx" en los del jugador y "N%" en los del rival (al menos un 1 % si le quedan PS). */
+  private hpLabel(hp: number): string {
+    if (this.isPlayer) return `${rightAligned(Math.max(0, hp), 4)}/${this.maxHp}`;
+    return `${hp <= 0 ? 0 : Math.max(1, Math.floor((hp * 100) / this.maxHp))}%`;
   }
 }
 

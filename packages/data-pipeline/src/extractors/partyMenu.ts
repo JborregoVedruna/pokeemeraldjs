@@ -67,6 +67,8 @@ export const partyMenuExtractor: Extractor = {
     const states: Record<string, Rgb[]> = {
       normal: boxPalette([[ids('sPartyBoxEmptySlotPalIds1'), offsets1], [ids('sPartyBoxEmptySlotPalIds2'), offsets2]]),
       selected: boxPalette([[ids('sPartyBoxCurrSelectionPalIds1'), offsets1], [ids('sPartyBoxCurrSelectionPalIds2'), offsets2]]),
+      // Los del compañero al enseñar los dos equipos (PARTY_PAL_MULTI_ALT).
+      partner: boxPalette([[ids('sPartyBoxMultiPalIds1'), offsets1], [ids('sPartyBoxMultiPalIds2'), offsets2]]),
       fainted: boxPalette([[ids('sPartyBoxFaintedPalIds1'), offsets1], [ids('sPartyBoxFaintedPalIds2'), offsets2]]),
       fainted_selected: boxPalette([[ids('sPartyBoxCurrSelectionFaintedPalIds'), offsets1], [ids('sPartyBoxCurrSelectionPalIds2'), offsets2]]),
       switching: boxPalette([[ids('sPartyBoxSelectedForActionPalIds1'), offsets1], [ids('sPartyBoxSelectedForActionPalIds2'), offsets2]]),

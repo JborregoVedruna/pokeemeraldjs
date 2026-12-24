@@ -8,7 +8,7 @@ export type PageEnd = 'auto' | 'press' | 'keep';
 export class BattleText {
   private next: (() => void) | null = null;
 
-  constructor(private readonly scene: Phaser.Scene, private readonly windows: () => BattleWindows | null) {}
+  constructor(private readonly scene: Phaser.Scene, private readonly windows: () => BattleWindows | null, /** Lo que esperan los textos, sobre 16 (B_WAIT_TIME_MULTIPLIER). */ private readonly waitTime: () => number = () => 16) {}
 
   /** A o B: termina de escribir la página o pasa a la siguiente. */
   advance(): void {
@@ -53,7 +53,7 @@ export class BattleText {
         windows.setMessage(message);
         if (end === 'keep') return finish();
         // Los mensajes del combate siguen solos tras una pausa (B_WAIT_TIME_LONG), o al pulsar A.
-        if (end === 'auto') hold = scene.time.delayedCall(1000, finish);
+        if (end === 'auto') hold = scene.time.delayedCall((1000 * this.waitTime()) / 16, finish);
         this.next = finish;
       };
       const timer = scene.time.addEvent({

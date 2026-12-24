@@ -24,6 +24,9 @@ const MOVEMENT_OP = /^(enter_pokeball|exit_pokeball|walk|face|jump|delay|slide|p
  * Solo exporta las etiquetas alcanzables desde los mapas exportados
  * (scripts de mapa, objetos, disparadores y carteles) y todo lo que ellas usan.
  */
+/** Las que el motor entiende enteras (multi_2_vs_2, el combate con pareja): no se abren. */
+const WHOLE_MACROS = /^multi_(2_vs_[12]|wild|do|fixed)/;
+
 /** Los textos que cambian con una función opcional. */
 const SCRIPT_VARIANTS: readonly { readonly feature: FeatureId; readonly define: string; readonly file: string; /** Con qué valor se lee y qué valores de la función lo piden, si no es un sí o no; entonces cuentan también los scripts. */ readonly choice?: { readonly value: string; readonly values: readonly string[] } }[] = [
   { feature: 'berries.sixStages', define: 'OW_BERRY_SIX_STAGES', file: 'data/scripts/berry_tree.inc' },
@@ -96,7 +99,7 @@ export const scriptsExtractor: Extractor = {
       ...readdirSync(join(source.root, 'asm/macros/battle_frontier')).filter((f) => f.endsWith('.inc')).map((f) => `asm/macros/battle_frontier/${f}`)];
     for (const file of facilityMacroFiles) {
       const text = source.read(file);
-      for (const [name, macro] of parseMacros(text, [...text.matchAll(/\.macro\s+(\w+)/g)].map((m) => m[1] ?? ''))) macros.set(name, macro);
+      for (const [name, macro] of parseMacros(text, [...text.matchAll(/\.macro\s+(\w+)/g)].map((m) => m[1] ?? '').filter((name) => !WHOLE_MACROS.test(name)))) macros.set(name, macro);
     }
 
     for (const [name, macro] of safariMacros(source.read('src/data/safaris.h'), source.enumValues(source.read('include/constants/safaris.h'), 'SAFARI_EVENT_NONE'))) macros.set(name, macro);

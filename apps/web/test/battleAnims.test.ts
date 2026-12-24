@@ -83,4 +83,41 @@ describe('animaciones de combate del original', () => {
     expect(at(after, 72, 90)).not.toBe(at(before, 72, 90));
     expect((at(after, 20, 90) >> 16) & 0xff).toBeGreaterThan(150);
   });
+
+  it('con los dibujos nuevos (`particles.*`), cambian solo los que se piden y acaban igual', () => {
+    const fresh = (mask: number, terrains = false): AnimMachine => {
+      const m = new AnimMachine(readFileSync(join(DIR, 'engine.js'), 'utf8'), new Uint8Array(inflateSync(readFileSync(join(DIR, 'engine.bin')))), meta);
+      m.newLook(mask, terrains);
+      return m;
+    };
+    const film = (m: AnimMachine, id: string, setup: Partial<AnimSetup> = {}): string => {
+      m.setup({ environment: 'grass', double: false, battlers: single, seed: 1, hour: 12, ...setup }, sounds);
+      m.launch({ kind: 'move', id, attacker: 0, target: 1, turn: ['fly', 'curse'].includes(id) ? 0 : 1, damage: 50, power: 80 });
+      let hash = 0;
+      let frames = 0;
+      const screen = newScreen();
+      clock = until = 0;
+      while (m.frame() && frames++ < LIMIT) {
+        clock++;
+        if (frames % 2) continue;
+        m.render(screen);
+        for (let i = 0; i < screen.length; i += 3) hash = (Math.imul(hash, 31) + (screen[i] ?? 0)) | 0;
+      }
+      expect(frames).toBeLessThan(LIMIT);
+      return `${frames}:${hash}`;
+    };
+    const old = fresh(0);
+    const all = fresh(0xffff, true);
+    // Uno por cada función, en el orden de sus bits.
+    const examples = ['swords_dance', 'leech_seed', 'horn_attack', 'rock_slide', 'razor_leaf', 'ember', 'mean_look', 'bite', 'karate_chop', 'spikes', 'fly', 'curse', 'baton_pass', 'morning_sun', 'tackle', 'surf'];
+    examples.forEach((id, bit) => {
+      // El dibujo nuevo de la estrella de Sol Matinal es igual que el de antes en expansion.
+      if (id === 'morning_sun') return;
+      const before = film(old, id);
+      expect(film(fresh(1 << bit), id), id).not.toBe(before);
+      expect(film(fresh(0xffff & ~(1 << bit)), id).split(':')[0], id).toBe(before.split(':')[0]);
+    });
+    expect(film(all, 'tail_whip', { terrain: 'electric' })).not.toBe(film(old, 'tail_whip', { terrain: 'electric' }));
+    expect(film(all, 'tail_whip')).toBe(film(old, 'tail_whip'));
+  }, 60_000);
 });

@@ -294,6 +294,21 @@ export class TurnBasedBattleEngine implements BattleEngine {
     return actions;
   }
 
+  /** Lo que ya ha decidido el compañero para ese estado (B_SHOW_PARTNER_TARGET lo enseña antes de elegir). */
+  private readonly partnerChoices = new WeakMap<BattleState, BattleAction>();
+
+  partnerPlan(state: BattleState): { readonly moveId: MoveId; readonly target: BattlerRef } | null {
+    const side = state.sides.player;
+    const ref: BattlerRef = { side: 'player', slot: 1 };
+    const draft = this.draftOf(state);
+    const mon = draft.pokemon(ref);
+    if (state.phase !== 'awaiting_actions' || !side.trainerB || !side.owners || !mon || mon.currentHp === 0) return null;
+    let action = this.partnerChoices.get(state);
+    if (!action) this.partnerChoices.set(state, (action = this.withGimmick(draft, this.ai.chooseAction(draft, ref, this.legalActions(state, ref)))));
+    const moveId = action.kind === 'fight' ? mon.moves[action.moveSlot]?.moveId : undefined;
+    return moveId && action.kind === 'fight' ? { moveId, target: action.target } : null;
+  }
+
   submitActions(state: BattleState, actions: readonly BattleAction[]): Result<BattleTransition> {
     if (state.phase !== 'awaiting_actions') return err(domainError('battle.wrong_phase', `Fase actual: ${state.phase}`));
     // Una acción por cada Pokémon del jugador en el campo (dos en dobles).
@@ -334,7 +349,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
           ? { kind: 'run', actor: ref }
           : this.withGimmick(draft, this.ai.chooseAction(draft, ref, this.legalActions(state, ref)))));
     const partnerActions = draft.activeRefs('player').filter((r) => byAi(r) && (draft.pokemon(r)?.currentHp ?? 0) > 0 && !isCommanding(state, r))
-      .map((ref) => this.withGimmick(draft, this.ai.chooseAction(draft, ref, this.legalActions(state, ref).filter((a) => a.kind !== 'run'))));
+      .map((ref) => this.partnerChoices.get(state) ?? this.withGimmick(draft, this.ai.chooseAction(draft, ref, this.legalActions(state, ref).filter((a) => a.kind !== 'run'))));
     // Palacio Batalla: cada uno usa lo que le pide su naturaleza (ChooseMoveAndTargetInBattlePalace).
     const palace = state.rules?.palace;
     const styled = (list: readonly BattleAction[]): BattleAction[] => (palace ? list.map((a) => (a.kind === 'fight' ? this.palaceSelect(draft, state, a, palace) : a)) : [...list]);

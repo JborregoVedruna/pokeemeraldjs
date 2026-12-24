@@ -134767,25 +134767,13 @@
       "kind": "script",
       "commands": [
         {
-          "op": "special",
-          "args": [
-            "SavePlayerParty"
-          ]
-        },
-        {
-          "op": "setmultitrainerbattle",
+          "op": "multi_2_vs_2",
           "args": [
             "TRAINER_MAXIE_MOSSDEEP",
             "MossdeepCity_SpaceCenter_2F_Text_JustWantToExpandLand",
             "TRAINER_TABITHA_MOSSDEEP",
             "MossdeepCity_SpaceCenter_Text_TabithaDefeat",
             1
-          ]
-        },
-        {
-          "op": "multi_do",
-          "args": [
-            0
           ]
         },
         {

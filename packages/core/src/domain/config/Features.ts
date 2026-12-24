@@ -293,6 +293,46 @@ export const FEATURES = {
   'tera.alwaysCharged': onOff(),
   /** La amistad sube hasta un 10 % las estadísticas (menos los PS). */
   'stats.friendshipBoost': onOff(),
+  /** Los tipos de cada uno junto a su recuadro mientras se elige el movimiento, y la eficacia de cada movimiento. */
+  'battleUi.types': choice('never', ['never', 'always', 'caught', 'seen']),
+  'battleUi.effectiveness': choice('seen', ['never', 'always', 'caught', 'seen']),
+  /** Los PS del rival en tanto por ciento (en dobles, con START). */
+  'battleUi.foeHpPercent': onOff(),
+  /** Qué movimiento va a usar el compañero y contra quién, al elegir la acción. */
+  'battleUi.partnerTarget': onOff(),
+  /** Otros fondos para los campos (Eléctrico, de Hierba, de Niebla y Psíquico). */
+  'battleUi.newTerrains': onOff(),
+  /** Sin el deslizamiento del principio, y el indicador del clima ya en su sitio. */
+  'battleUi.noIntroSlide': onOff(),
+  'battleUi.instantWeather': onOff(),
+  /** Contra un salvaje, B en el menú lleva el cursor a HUIR. */
+  'battleUi.cursorToRun': onOff(),
+  /** Un mensaje más al crecer con Dinamax y "Sin efecto adicional" en los movimientos Z que no lo tienen. */
+  'battleUi.dynamaxMessage': onOff(),
+  'battleUi.uselessZInfo': onOff(),
+  /** El menú de información enseña también el objeto y la habilidad de los rivales. */
+  'battleUi.foeInfo': onOff(),
+  /** Lo que esperan los textos (16, lo del original; menos, más rápido). */
+  'battleUi.waitTime': amount(16),
+  /** Los Pokémon que saca el compañero quedan vistos en la Pokédex. */
+  'battle.partnerMonsSeen': onOff(),
+  /** Otros dibujos para las animaciones de los movimientos. */
+  'particles.sword': onOff(),
+  'particles.leechSeed': onOff(),
+  'particles.hornAttack': onOff(),
+  'particles.rocks': onOff(),
+  'particles.leaf': onOff(),
+  'particles.ember': onOff(),
+  'particles.meanLook': onOff(),
+  'particles.teeth': onOff(),
+  'particles.handsFeet': onOff(),
+  'particles.spikes': onOff(),
+  'particles.flyBubble': onOff(),
+  'particles.curseNail': onOff(),
+  'particles.batonPassBall': onOff(),
+  'particles.morningSunStar': onOff(),
+  'particles.impact': onOff(),
+  'particles.surf': onOff(),
 } as const;
 
 export type FeatureId = keyof typeof FEATURES;

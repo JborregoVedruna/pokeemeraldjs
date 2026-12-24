@@ -15,7 +15,7 @@ import { runEasyChat } from '../menus/EasyChatScreen';
 import { chooseBall, chooseBattleItem, chooseLadyItem, runMartSell, tossFromPyramidBag } from '../menus/BagScreen';
 import { runFactorySelect, runFactorySwap } from '../menus/FactoryScreen';
 import { runDomeTree } from '../menus/DomeScreen';
-import { chooseHalfParty, choosePartyInBattle, choosePartyMon, type BattlePartyRequest } from '../menus/PartyScreen';
+import { chooseHalfParty, showMultiParties, choosePartyInBattle, choosePartyMon, type BattlePartyRequest } from '../menus/PartyScreen';
 import { runShopBuy } from '../menus/ShopBuyScreen';
 import { runStorage } from '../menus/StorageScreen';
 import { runPokenav } from '../menus/PokenavScreen';
@@ -67,6 +67,7 @@ export type MenuRequest =
   /** La ficha para olvidar un movimiento (SUMMARY_MODE_SELECT_MOVE): devuelve el hueco (0..3) o 4. */
   | { readonly kind: 'forgetMove'; readonly request: ForgetMoveRequest }
   /** Elegir la mitad del equipo para un combate con pareja: índices en orden o null. */
+  | { readonly kind: 'multiParties'; readonly own: readonly PokemonData[]; readonly partner: readonly PokemonData[]; readonly frames: number }
   | { readonly kind: 'chooseHalfParty'; readonly max: number; readonly rules?: { readonly eligible?: readonly number[]; readonly min?: number; readonly distinct?: boolean } }
   /** Las pantallas de alquiler y cambio de la Fábrica Batalla (battle_factory_screen.c). */
   | { readonly kind: 'factorySelect'; readonly mons: readonly PokemonData[] }
@@ -308,6 +309,9 @@ export class MenuScene extends Phaser.Scene {
           break;
         case 'forgetMove':
           result = await forgetMoveScreen(ctx, this.request.request);
+          break;
+        case 'multiParties':
+          await showMultiParties(ctx, this.request.own, this.request.partner, this.request.frames);
           break;
         case 'chooseHalfParty':
           result = await chooseHalfParty(ctx, this.request.max, this.request.rules?.min ?? 1, this.request.rules ?? {});

@@ -91,6 +91,7 @@ export interface AnimLaunch {
 
 interface Exports {
   HostInit(environment: number, terrain: number, battlers: number, contest: number, seed: number): void;
+  HostNewLook(mask: number, terrains: number): void;
   HostCommander(species: number): void;
   HostSpecies(species: number, frontSize: number, frontY: number, backSize: number, backY: number, elevation: number, shadow: number, shadowX: number, shadowY: number): void;
   HostBattler(battler: number, species: number, personality: number, hp: number, maxHp: number, visible: number, substitute: number, dx: number, dy: number): void;
@@ -177,6 +178,11 @@ export class AnimMachine {
     }
     for (const f of s.forms ?? []) this.game.HostForm(f.id, this.species(f.species));
     if (s.contestTarget) this.game.HostContestTarget(this.species(s.contestTarget.species));
+  }
+
+  /** Cambia los dibujos por los nuevos (`particles.*`, un bit cada uno) y los fondos de los campos. Vale ya para siempre. */
+  newLook(mask: number, terrains: boolean): void {
+    if (mask || terrains) this.game.HostNewLook(mask, terrains ? 1 : 0);
   }
 
   get stats(): Readonly<Record<string, number>> { return this.meta.stats; }

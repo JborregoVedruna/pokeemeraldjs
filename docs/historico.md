@@ -1293,3 +1293,9 @@ detalle, y lo que queda (menú de información del combate, Comandar: FASE 27), 
   no quitaba el tipo Volador, Allanamiento no pasaba el sustituto, Brecha Negra la usaba cualquiera, Escaldar no descongelaba al rival, Vasta
   Guardia y Anticipo fallaban al repetirse, Cambio de Banda y Mismo Destino no, Eructo se podía elegir sin baya, el veneno grave no se
   quedaba en normal al acabar, Calcinación no quemaba gemas y Sellar fallaba sin movimientos en común.
+- **Tanda 11 (presentación del combate)**: tipos junto al recuadro, eficacia según la Pokédex, PS del rival en tanto por ciento, qué va a usar el compañero, fondos
+  de campo y partículas nuevas, entrada sin deslizamiento, B a HUIR, mensajes de Dinamax y de los movimientos Z sin efecto, datos del rival en el
+  menú de información y lo que esperan los textos. Sin opción, porque faltaba o estaba mal: **el combate con pareja del Centro Espacial de
+  Algaria no se hacía** (el extractor abría la macro `multi_2_vs_2`, que el motor entiende entera, y la historia seguía como si se hubiera
+  ganado), enseñar los dos equipos antes de un combate con compañero y el final del recuadro de dobles con los PS en números. En expansion,
+  `B_NEW_HORN_ATTACK_PARTICLE` y `B_NEW_MORNING_SUN_STAR_PARTICLE` no se notan (paleta y dibujo iguales); la primera aquí sí usa su dibujo nuevo.

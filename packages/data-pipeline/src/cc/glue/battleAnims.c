@@ -161,6 +161,75 @@ u16 LoadCompressedSpriteSheetUsingHeap(const struct CompressedSpriteSheet *src)
     return start;
 }
 
+/* Los dibujos nuevos de las animaciones (B_NEW_*): un bit por cada función, en el orden de PARTICLES (AnimPlayer.ts). */
+struct HostParticle { u32 bit; u32 tag; const u32 *gfx; const u16 *pal; };
+static const u32 sNewElectricTiles[] = INCGFX_U32("graphics/battle_anims/backgrounds/new_electric_terrain.png", ".4bpp.smol");
+static const u16 sNewElectricPalette[] = INCGFX_U16("graphics/battle_anims/backgrounds/new_electric_terrain.pal", ".gbapal");
+static const u32 sNewElectricMap[] = INCGFX_U32("graphics/battle_anims/backgrounds/new_electric_terrain.bin", ".smolTM");
+static const u32 sNewGrassyTiles[] = INCGFX_U32("graphics/battle_anims/backgrounds/new_grassy_terrain.png", ".4bpp.smol");
+static const u16 sNewGrassyPalette[] = INCGFX_U16("graphics/battle_anims/backgrounds/new_grassy_terrain.pal", ".gbapal");
+static const u32 sNewGrassyMap[] = INCGFX_U32("graphics/battle_anims/backgrounds/new_grassy_terrain.bin", ".smolTM");
+static const u32 sNewMistyTiles[] = INCGFX_U32("graphics/battle_anims/backgrounds/new_misty_terrain.png", ".4bpp.smol");
+static const u16 sNewMistyPalette[] = INCGFX_U16("graphics/battle_anims/backgrounds/new_misty_terrain.pal", ".gbapal");
+static const u32 sNewMistyMap[] = INCGFX_U32("graphics/battle_anims/backgrounds/new_misty_terrain.bin", ".smolTM");
+static const u32 sNewPsychicTiles[] = INCGFX_U32("graphics/battle_anims/backgrounds/new_psychic_terrain.png", ".4bpp.smol");
+static const u16 sNewPsychicPalette[] = INCGFX_U16("graphics/battle_anims/backgrounds/new_psychic_terrain.pal", ".gbapal");
+static const u32 sNewPsychicMap[] = INCGFX_U32("graphics/battle_anims/backgrounds/new_psychic_terrain.bin", ".smolTM");
+
+void HostNewLook(u32 mask, bool32 terrains)
+{
+    static const struct HostParticle sParticles[] =
+    {
+        { 0, ANIM_TAG_SWORD, gBattleAnimSpriteGfx_NewSword, gBattleAnimSpritePal_NewSword },
+        { 1, ANIM_TAG_SEED, gBattleAnimSpriteGfx_NewLeechSeed, gBattleAnimSpritePal_NewLeechSeed },
+        { 2, ANIM_TAG_HORN_HIT, gBattleAnimSpriteGfx_NewHornHit, gBattleAnimSpritePal_NewHornHit }, /* En expansion solo cambia la paleta, que es igual: el dibujo nuevo no se usaba. */
+        { 3, ANIM_TAG_ROCKS, gBattleAnimSpriteGfx_NewRocks, gBattleAnimSpritePal_NewRocks },
+        { 4, ANIM_TAG_LEAF, gBattleAnimSpriteGfx_NewLeaf, gBattleAnimSpritePal_NewLeaf },
+        { 5, ANIM_TAG_SMALL_EMBER, gBattleAnimSpriteGfx_NewEmbers, gBattleAnimSpritePal_NewEmbers },
+        { 6, ANIM_TAG_EYE, gBattleAnimSpriteGfx_NewEye, gBattleAnimSpritePal_NewEye },
+        { 7, ANIM_TAG_SHARP_TEETH, gBattleAnimSpriteGfx_NewTeeth, gBattleAnimSpritePal_NewTeeth },
+        { 8, ANIM_TAG_HANDS_AND_FEET, gBattleAnimSpriteGfx_NewHandsAndFeet, gBattleAnimSpritePal_NewHandsAndFeet },
+        { 9, ANIM_TAG_SPIKES, gBattleAnimSpriteGfx_NewSpikes, gBattleAnimSpritePal_NewSpikes },
+        { 9, ANIM_TAG_TOXIC_SPIKES, gBattleAnimSpriteGfx_NewSpikes, NULL },
+        { 10, ANIM_TAG_ROUND_SHADOW, gBattleAnimSpriteGfx_NewFly, gBattleAnimSpritePal_NewFly },
+        { 11, ANIM_TAG_NAIL, gBattleAnimSpriteGfx_NewNail, NULL },
+        { 12, ANIM_TAG_POKEBALL, gBattleAnimSpriteGfx_NewPokeball, gBattleAnimSpritePal_NewPokeball },
+        { 13, ANIM_TAG_GREEN_STAR, gBattleAnimSpriteGfx_NewGreenStar, gBattleAnimSpritePal_NewGreenStar },
+        { 14, ANIM_TAG_IMPACT, NULL, gBattleAnimSpritePal_NewImpact },
+    };
+    u32 i;
+
+    for (i = 0; i < ARRAY_COUNT(sParticles); i++)
+    {
+        struct BattleAnimation *anim = (struct BattleAnimation *)&gBattleAnimTable[GET_TRUE_SPRITE_INDEX(sParticles[i].tag)];
+        if (!(mask & (1u << sParticles[i].bit)))
+            continue;
+        if (sParticles[i].gfx != NULL)
+            anim->pic.data = sParticles[i].gfx;
+        if (sParticles[i].pal != NULL)
+            anim->palette.data = sParticles[i].pal;
+    }
+    /* Surf: ANIM_SURF_PAL_SURF pasa a ser la paleta nueva. */
+    if (mask & (1u << 15))
+        CpuCopy16(gBattleAnimSpritePal_NewSurf, (void *)gBattleAnimBgPalette_Surf, 32);
+    if (terrains)
+    {
+        struct BattleAnimBackground *bgs = (struct BattleAnimBackground *)gBattleAnimBackgroundTable;
+        bgs[BG_ELECTRIC_TERRAIN].image = sNewElectricTiles;
+        bgs[BG_ELECTRIC_TERRAIN].palette = sNewElectricPalette;
+        bgs[BG_ELECTRIC_TERRAIN].tilemap = sNewElectricMap;
+        bgs[BG_GRASSY_TERRAIN].image = sNewGrassyTiles;
+        bgs[BG_GRASSY_TERRAIN].palette = sNewGrassyPalette;
+        bgs[BG_GRASSY_TERRAIN].tilemap = sNewGrassyMap;
+        bgs[BG_MISTY_TERRAIN].image = sNewMistyTiles;
+        bgs[BG_MISTY_TERRAIN].palette = sNewMistyPalette;
+        bgs[BG_MISTY_TERRAIN].tilemap = sNewMistyMap;
+        bgs[BG_PSYCHIC_TERRAIN].image = sNewPsychicTiles;
+        bgs[BG_PSYCHIC_TERRAIN].palette = sNewPsychicPalette;
+        bgs[BG_PSYCHIC_TERRAIN].tilemap = sNewPsychicMap;
+    }
+}
+
 static void SetUpVideo(void)
 {
     ResetPaletteFade();
