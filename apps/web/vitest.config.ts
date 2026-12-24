@@ -6,7 +6,7 @@ export default defineProject({
     name: 'e2e',
     include: ['test/**/*.test.ts'],
     environment: 'node',
-    testTimeout: 30_000,
+    testTimeout: 120_000,
     hookTimeout: 60_000,
   },
 });

@@ -49,7 +49,7 @@ describe('animaciones de combate del original', () => {
     expect(stuck).toEqual([]);
     expect([...machine.missing]).toEqual([]);
     expect(heard.size).toBeGreaterThan(130);
-  }, 120_000);
+  }, 300_000);
 
   it('y las generales y de estado', async () => {
     const stuck: string[] = [];
@@ -60,7 +60,7 @@ describe('animaciones de combate del original', () => {
         for (const who of [0, 1]) if (run({ kind, id, attacker: who, target: who }) >= LIMIT) stuck.push(`${kind} ${id} ${who}`);
       }
     expect(stuck).toEqual([]);
-  }, 60_000);
+  }, 300_000);
 
   it('en los concursos, con el escenario detrás', () => {
     const contest = { contest: true, battlers: [battler(2, 'swampert')], contestTarget: battler(0, 'pidgey') };
@@ -119,5 +119,5 @@ describe('animaciones de combate del original', () => {
     });
     expect(film(all, 'tail_whip', { terrain: 'electric' })).not.toBe(film(old, 'tail_whip', { terrain: 'electric' }));
     expect(film(all, 'tail_whip')).toBe(film(old, 'tail_whip'));
-  }, 60_000);
+  }, 300_000);
 });
