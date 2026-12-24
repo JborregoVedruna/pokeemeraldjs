@@ -466,9 +466,10 @@ export class ExecuteBattleTurnUseCase {
     await this.renderer.setMode('overworld');
     await this.renderer.showMap(this.session.effectiveMap(), this.session.requirePlayer());
     this.events.publish({ type: 'player.updated', player: this.session.requirePlayer().toJSON() });
-    // Evoluciones de los que subieron de nivel (no tras perder: se vuelve a casa).
+    // Evoluciones de los que subieron de nivel (también tras perder, desde la 6.ª generación).
     // Las que piden algo del combate (críticos de Farfetch'd de Galar) se miran en todo el equipo.
-    if (this.evolution && !untouched && outcome?.kind !== 'lose') await this.evolution.afterBattle(leveled, (uid) => Number(state.field?.[`crits:${uid}`] ?? 0));
+    const rules = await this.data.getGameConfig().catch(() => null);
+    if (this.evolution && !untouched && (outcome?.kind !== 'lose' || gen(rules, 'evolutionAfterWhiteout') >= 6)) await this.evolution.afterBattle(leveled, (uid) => Number(state.field?.[`crits:${uid}`] ?? 0));
     await this.onReturnToOverworld(outcome ?? null);
   }
 

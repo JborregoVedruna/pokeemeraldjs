@@ -32,6 +32,8 @@ export const BATTLE_RULES = [
   'abilityWeather', 'sandstormSpdefBoost', 'sandstormSolarBeam', 'snowWarning', 'terrainTypeBoost',
   // Captura
   'incapacitatedCatchBonus', 'lowLevelCatchBonus', 'missingBadgeCatchMalus', 'criticalCaptureIfOwned', 'catchSwapIntoParty', 'trainerClassPokeBalls', 'toxicReversal',
+  // Según el sitio, las medallas y el resto del equipo
+  'secretPowerEffect', 'naturePowerMoves', 'camouflageTypes', 'beatUp', 'metronomeMoves', 'sereneGraceBoost', 'badgeBoost', 'obedienceMechanics', 'evolutionAfterWhiteout', 'pressureAllies', 'brickBreak', 'quashTurnOrder', 'snatch', 'rageBuilds',
 ] as const;
 
 export type BattleRule = (typeof BATTLE_RULES)[number];

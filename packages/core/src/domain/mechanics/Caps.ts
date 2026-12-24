@@ -1,3 +1,4 @@
+import { gen } from '../config/BattleRules';
 import { storeMon } from '../storage/PokemonStorage';
 import { MAX_PARTY_SIZE, type PokemonData } from '../pokemon/PokemonInstance';
 import { type Species } from '../pokemon/Species';
@@ -57,14 +58,28 @@ const catchAfterWin = (config: GameConfig, player: PlayerState): { readonly catc
 export const canSkyBattle = (config: GameConfig, mon: PokemonData, species: Species | undefined): boolean =>
   !mon.isEgg && !!species && (species.types.includes('flying') || ['levitate', 'eelevate'].includes(String(mon.abilityId))) && !(species.skyBattleBanned && feature(config, 'skyBattle.strict'));
 
+/** Las medallas que suben características hasta la 3.ª generación (B_FLAG_BADGE_BOOST_*), por su orden. */
+const BADGE_STATS: readonly (readonly string[])[] = [['attack'], [], ['speed'], [], ['defense'], [], ['spAttack', 'spDefense'], []];
+
+/** Hasta qué nivel obedecen los Pokémon (GetAttackerObedienceForAction): 10 más por medalla; con la última, todos (null). */
+export const obedienceLevel = (config: Pick<GameConfig, 'flags'>, player: Pick<PlayerState, 'hasFlag'>): number | null => {
+  const badges = config.flags.badges;
+  const last = badges.reduce((best, flag, i) => (player.hasFlag(flag) ? i + 1 : best), 0);
+  return badges.length === 0 || last >= badges.length ? null : 10 * (last + 1);
+};
+
 /** Lo que el combate tiene que saber del jugador, para `BattleState.field`. Solo lo que se sale de lo normal. */
 export const battleProgress = (config: GameConfig, player: PlayerState, kind: 'wild' | 'trainer'): Readonly<Record<string, number | string>> => {
   const gain = feature(config, 'caps.expGain');
   const evs = evCap(config, player);
   const noBag = featureNumber(config, 'battle.noBagVariable', player);
+  const obeys = obedienceLevel(config, player);
+  const boosted = gen(config, 'badgeBoost') <= 3 ? config.flags.badges.flatMap((flag, i) => (player.hasFlag(flag) ? BADGE_STATS[i] ?? [] : [])) : [];
   const wildAi = kind === 'wild' ? featureNumber(config, 'wild.extraAiFlags', player) : 0;
   return {
     ...(gain !== 'normal' ? { expCapGain: gain, levelCap: levelCap(config, player), ...(feature(config, 'caps.moreExpBelow') ? { expCapMore: 1 } : {}) } : {}),
+    ...(obeys !== null ? { obeyLevel: obeys } : {}),
+    ...(boosted.length > 0 ? { badgeBoost: boosted.join(',') } : {}),
     ...(evs !== MAX_EV_TOTAL ? { evCap: evs } : {}),
     ...(featureOn(config, 'expShare.teamFlag', player) ? { expShareTeam: 1 } : {}),
     ...(noBag === 2 || (noBag === 1 && kind === 'trainer') ? { noBag: 1 } : {}),

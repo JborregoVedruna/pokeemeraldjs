@@ -15,7 +15,8 @@ export const loadDomainServices = async (
   const [species, moves, typeChart] = await Promise.all([data.getAllSpecies(), data.getAllMoves(), data.getTypeChart()]);
   const items = await data.getAllItems().catch(() => new Map<string, Item>());
   const abilities = data.getAllAbilities ? await data.getAllAbilities().catch(() => undefined) : undefined;
-  const features = (await data.getGameConfig().catch(() => null))?.features;
-  const catalog: BattleCatalog = { species, moves, items, typeChart, ...(abilities ? { abilities } : {}), ...(features ? { features } : {}) };
+  const config = await data.getGameConfig().catch(() => null);
+  const features = config?.features;
+  const catalog: BattleCatalog = { species, moves, items, typeChart, ...(abilities ? { abilities } : {}), ...(features ? { features } : {}), ...(config?.battleEnvironments ? { environments: config.battleEnvironments } : {}) };
   return { services: createDomainServices(catalog, random), catalog };
 };

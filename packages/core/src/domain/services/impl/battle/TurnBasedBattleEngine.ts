@@ -539,7 +539,14 @@ export class TurnBasedBattleEngine implements BattleEngine {
         if (i >= 0) {
           const [moved] = queue.splice(i, 1);
           if (reorder.to === 'next') queue.unshift(moved!);
-          else queue.push(moved!);
+          else {
+            // Último Lugar: desde la 8.ª, los relegados van entre ellos por velocidad.
+            draft.setVol(reorder.ref, 'quashed', 1);
+            const speed = this.effectiveSpeed(draft, reorder.ref);
+            const at = gen(this.catalog, 'quashTurnOrder') < 8 ? -1 : queue.findIndex((a) => draft.num(a.actor, 'quashed') > 0 && this.effectiveSpeed(draft, a.actor) < speed);
+            if (at >= 0) queue.splice(at, 0, moved!);
+            else queue.push(moved!);
+          }
         }
       }
       const out = draft.switchOut;
@@ -1841,6 +1848,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
   private awaitActions(draft: BattleDraft): void {
     draft.phase = 'awaiting_actions';
     draft.acted.clear();
+    for (const r of draft.activeRefs()) if (draft.num(r, 'quashed') > 0) draft.setVol(r, 'quashed', undefined);
     const first = draft.activeRefs('player').find((r) => (draft.pokemon(r)?.currentHp ?? 0) > 0) ?? PLAYER;
     draft.emit({ type: 'battle.awaiting_action', battleId: draft.id, actor: first, turn: draft.turn });
   }

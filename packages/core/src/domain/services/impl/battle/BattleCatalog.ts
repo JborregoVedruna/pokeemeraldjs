@@ -13,6 +13,8 @@ export interface BattleCatalog {
   /** Nombres de las habilidades (textos {B_*_ABILITY}); opcional. */
   /** Las funciones opcionales del juego que tocan al combate. */
   readonly features?: import('../../../config/Features').FeatureConfig;
+  /** Lo que cambia según el sitio del combate. */
+  readonly environments?: import('../../../config/GameConfig').GameConfig['battleEnvironments'];
   readonly abilities?: ReadonlyMap<string, { readonly name: string; readonly description?: string; readonly flags?: readonly AbilityFlag[]; readonly aiRating?: number }>;
 }
 

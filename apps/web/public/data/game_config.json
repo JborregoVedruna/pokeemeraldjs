@@ -1059,6 +1059,410 @@
     "odds": 50,
     "unreachable": 3
   },
+  "battleEnvironments": {
+    "grass": {
+      "secretPower": {
+        "3": "poison",
+        "4": "sleep"
+      },
+      "naturePower": {
+        "3": "stun_spore",
+        "4": "seed_bomb",
+        "6": "energy_ball"
+      },
+      "camouflage": {
+        "3": "grass"
+      }
+    },
+    "long_grass": {
+      "secretPower": {
+        "3": "sleep"
+      },
+      "naturePower": {
+        "3": "razor_leaf",
+        "4": "seed_bomb",
+        "6": "energy_ball"
+      },
+      "camouflage": {
+        "3": "grass"
+      }
+    },
+    "sand": {
+      "secretPower": {
+        "3": "accuracy_down"
+      },
+      "naturePower": {
+        "3": "earthquake",
+        "6": "earth_power"
+      },
+      "camouflage": {
+        "3": "ground"
+      }
+    },
+    "underwater": {
+      "secretPower": {
+        "3": "defense_down",
+        "6": "attack_down"
+      },
+      "naturePower": {
+        "3": "hydro_pump"
+      },
+      "camouflage": {
+        "3": "water"
+      }
+    },
+    "water": {
+      "secretPower": {
+        "3": "attack_down"
+      },
+      "naturePower": {
+        "3": "surf",
+        "4": "hydro_pump"
+      },
+      "camouflage": {
+        "3": "water"
+      }
+    },
+    "pond": {
+      "secretPower": {
+        "3": "speed_down",
+        "4": "attack_down"
+      },
+      "naturePower": {
+        "3": "bubble_beam",
+        "4": "hydro_pump"
+      },
+      "camouflage": {
+        "3": "water"
+      }
+    },
+    "mountain": {
+      "secretPower": {
+        "3": "confusion",
+        "4": "flinch",
+        "5": "accuracy_down"
+      },
+      "naturePower": {
+        "3": "rock_slide",
+        "5": "earthquake",
+        "6": "earth_power"
+      },
+      "camouflage": {
+        "3": "rock",
+        "5": "ground"
+      }
+    },
+    "cave": {
+      "secretPower": {
+        "3": "flinch"
+      },
+      "naturePower": {
+        "3": "shadow_ball",
+        "4": "rock_slide",
+        "6": "power_gem"
+      },
+      "camouflage": {
+        "3": "rock"
+      }
+    },
+    "building": {
+      "secretPower": {
+        "3": "paralysis"
+      },
+      "naturePower": {
+        "3": "swift",
+        "4": "tri_attack"
+      },
+      "camouflage": {
+        "3": "normal"
+      }
+    },
+    "plain": {
+      "secretPower": {
+        "3": "paralysis",
+        "4": "accuracy_down",
+        "6": "paralysis"
+      },
+      "naturePower": {
+        "3": "swift",
+        "4": "earthquake",
+        "6": "tri_attack"
+      },
+      "camouflage": {
+        "3": "normal",
+        "4": "ground",
+        "6": "normal"
+      }
+    },
+    "frontier": {
+      "secretPower": {
+        "3": "paralysis"
+      },
+      "naturePower": {},
+      "camouflage": {
+        "3": "normal"
+      }
+    },
+    "gym": {
+      "secretPower": {
+        "3": "paralysis"
+      },
+      "naturePower": {},
+      "camouflage": {
+        "3": "normal"
+      }
+    },
+    "leader": {
+      "secretPower": {
+        "3": "paralysis"
+      },
+      "naturePower": {},
+      "camouflage": {
+        "3": "normal"
+      }
+    },
+    "magma": {
+      "secretPower": {
+        "3": "paralysis"
+      },
+      "naturePower": {},
+      "camouflage": {
+        "3": "normal"
+      }
+    },
+    "aqua": {
+      "secretPower": {
+        "3": "paralysis"
+      },
+      "naturePower": {},
+      "camouflage": {
+        "3": "normal"
+      }
+    },
+    "sidney": {
+      "secretPower": {
+        "3": "paralysis"
+      },
+      "naturePower": {},
+      "camouflage": {
+        "3": "normal"
+      }
+    },
+    "phoebe": {
+      "secretPower": {
+        "3": "paralysis"
+      },
+      "naturePower": {},
+      "camouflage": {
+        "3": "normal"
+      }
+    },
+    "glacia": {
+      "secretPower": {
+        "3": "paralysis"
+      },
+      "naturePower": {},
+      "camouflage": {
+        "3": "normal"
+      }
+    },
+    "drake": {
+      "secretPower": {
+        "3": "paralysis"
+      },
+      "naturePower": {},
+      "camouflage": {
+        "3": "normal"
+      }
+    },
+    "champion": {
+      "secretPower": {
+        "3": "paralysis"
+      },
+      "naturePower": {},
+      "camouflage": {
+        "3": "normal"
+      }
+    },
+    "groudon": {
+      "secretPower": {
+        "3": "flinch"
+      },
+      "naturePower": {
+        "3": "shadow_ball",
+        "4": "rock_slide",
+        "6": "power_gem"
+      },
+      "camouflage": {
+        "3": "rock"
+      }
+    },
+    "kyogre": {
+      "secretPower": {
+        "3": "flinch"
+      },
+      "naturePower": {
+        "3": "shadow_ball",
+        "4": "rock_slide",
+        "6": "power_gem"
+      },
+      "camouflage": {
+        "3": "rock"
+      }
+    },
+    "rayquaza": {
+      "secretPower": {
+        "3": "paralysis",
+        "4": "accuracy_down",
+        "6": "paralysis"
+      },
+      "naturePower": {
+        "3": "swift",
+        "4": "earthquake",
+        "6": "tri_attack"
+      },
+      "camouflage": {
+        "3": "normal",
+        "4": "ground",
+        "6": "normal"
+      }
+    },
+    "soaring": {
+      "secretPower": {
+        "3": "speed_down"
+      },
+      "naturePower": {
+        "3": "air_slash"
+      },
+      "camouflage": {
+        "3": "flying"
+      }
+    },
+    "sky_pillar": {
+      "secretPower": {
+        "3": "speed_down"
+      },
+      "naturePower": {
+        "3": "air_slash"
+      },
+      "camouflage": {
+        "3": "flying"
+      }
+    },
+    "burial_ground": {
+      "secretPower": {
+        "3": "flinch"
+      },
+      "naturePower": {
+        "3": "shadow_ball"
+      },
+      "camouflage": {
+        "3": "ghost"
+      }
+    },
+    "puddle": {
+      "secretPower": {
+        "3": "accuracy_down",
+        "5": "speed_down"
+      },
+      "naturePower": {
+        "3": "mud_bomb"
+      },
+      "camouflage": {
+        "3": "ground"
+      }
+    },
+    "marsh": {
+      "secretPower": {
+        "3": "speed_down"
+      },
+      "naturePower": {
+        "3": "mud_bomb"
+      },
+      "camouflage": {
+        "3": "ground"
+      }
+    },
+    "swamp": {
+      "secretPower": {
+        "3": "speed_down"
+      },
+      "naturePower": {
+        "3": "mud_bomb"
+      },
+      "camouflage": {
+        "3": "ground"
+      }
+    },
+    "snow": {
+      "secretPower": {
+        "3": "freeze"
+      },
+      "naturePower": {
+        "3": "blizzard",
+        "6": "frost_breath",
+        "7": "ice_beam"
+      },
+      "camouflage": {
+        "3": "ice"
+      }
+    },
+    "ice": {
+      "secretPower": {
+        "3": "freeze"
+      },
+      "naturePower": {
+        "3": "ice_beam"
+      },
+      "camouflage": {
+        "3": "ice"
+      }
+    },
+    "volcano": {
+      "secretPower": {
+        "3": "burn"
+      },
+      "naturePower": {
+        "3": "lava_plume"
+      },
+      "camouflage": {
+        "3": "fire"
+      }
+    },
+    "distortion_world": {
+      "secretPower": {
+        "3": "paralysis"
+      },
+      "naturePower": {
+        "3": "tri_attack"
+      },
+      "camouflage": {
+        "3": "normal"
+      }
+    },
+    "space": {
+      "secretPower": {
+        "3": "flinch"
+      },
+      "naturePower": {
+        "3": "draco_meteor"
+      },
+      "camouflage": {
+        "3": "dragon"
+      }
+    },
+    "ultra_space": {
+      "secretPower": {
+        "3": "defense_down"
+      },
+      "naturePower": {
+        "3": "psyshock"
+      },
+      "camouflage": {
+        "3": "psychic"
+      }
+    }
+  },
   "naturalEnemies": {
     "zangoose": "seviper",
     "seviper": "zangoose",

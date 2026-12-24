@@ -100,6 +100,8 @@ export interface Move extends Described {
    * damagesAirborne, damagesUnderground, damagesUnderwater, thawsUser, alwaysCriticalHit, healingMove, powderMove,
    * ballisticMove, windMove, slicingMove, ignoresKingsRock, skyBattleBanned…
    */
+  /** La generación en la que salió (para Metrónomo). */
+  readonly generation?: number;
   readonly traits?: readonly string[];
   /** Al usarlo con un cristal Z: efecto extra (Z_EFFECT_* en minúsculas) o potencia propia. */
   readonly z?: { readonly effect?: string; readonly power?: number };

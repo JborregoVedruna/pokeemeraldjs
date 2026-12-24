@@ -460,9 +460,9 @@ export class HeldItems {
   }
 
   /** Roca del Rey / Colmillo Agudo: a veces hace retroceder (param %). */
-  flinches(mon: PokemonData): boolean {
+  flinches(mon: PokemonData, times = 1): boolean {
     const hold = this.info(mon);
-    return hold?.effect === 'flinch' && this.random.nextInt(100) < (hold.param || 10);
+    return hold?.effect === 'flinch' && this.random.nextInt(100) < (hold.param || 10) * times;
   }
 
   /**

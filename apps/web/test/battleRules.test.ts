@@ -117,9 +117,12 @@ describe('combates especiales', () => {
   it('las flags del juego los encienden', async () => {
     const player = (await startGame('01-littleroot')).app.session.requirePlayer().setFlag('FLAG_X');
     const progress = async (features: FeatureConfig, kind: 'wild' | 'trainer' = 'trainer') => battleProgress(await dataWith(features).getGameConfig(), player, kind);
-    expect(await progress({})).toEqual({});
+    expect(await progress({})).toEqual({ obeyLevel: 10 });
     expect(await progress({ 'battle.inverseFlag': 'FLAG_X', 'battle.sleepClause': true, 'battle.aiPlaysFlag': 'FLAG_X', 'skyBattle.flag': 'FLAG_X' })).toMatchObject({ inverse: 1, sleepClause: 1, aiPlays: 1, skyBattle: 1 });
-    expect(await progress({ 'battle.inverseFlag': 'FLAG_Y' })).toEqual({});
+    expect(await progress({ 'battle.inverseFlag': 'FLAG_Y' })).toEqual({ obeyLevel: 10 });
+    // Con la primera medalla y las reglas de la 3.ª, obedecen hasta el 20 y sube el Ataque.
+    const badge = player.setFlag('FLAG_BADGE01_GET');
+    expect(battleProgress(await dataWith({ 'rules.badgeBoost': 3 }).getGameConfig(), badge, 'wild')).toEqual({ obeyLevel: 20, badgeBoost: 'attack' });
   });
 
   it('Dinamax y Teraorbe del jugador, con su objeto y su flag', async () => {

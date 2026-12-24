@@ -41,6 +41,7 @@ export const movesExtractor: Extractor = {
     const species = JSON.parse(readFileSync(join(ctx.dataDir, 'species.json'), 'utf8')) as { id: string }[];
     const changed = changedDescriptions(source, SOURCE_PATHS.movesInfo, 'MOVE_[A-Z0-9_]+');
     const special = specialMoves(source, new Set(species.map((s) => s.id)));
+    const generations = moveGenerations(source);
     for (const entry of designatedEntries(text, 'MOVE_[A-Z0-9_]+')) {
       if (NOT_MOVES.has(entry.key)) continue;
       const f = parseFields(entry.body);
@@ -81,6 +82,7 @@ export const movesExtractor: Extractor = {
           mirrorMove: !flag(f, 'mirrorMoveBanned'),
           highCritRatio: criticalHitStage > 0,
         },
+        ...(generations.has(entry.key) ? { generation: generations.get(entry.key)! } : {}),
         description: stringLiterals(get('description', '""')).replace(/\n/g, ' '),
         ...(changed.has(entry.key) ? { descriptionWith: changed.get(entry.key)! } : {}),
         // Concursos: categoría, efecto y combos (contestComboMoves = {A, B, …}).
@@ -248,4 +250,16 @@ const parseAdditionalEffects = (expr: string, resolve: (e: string) => string, ev
       ...(Object.keys(params).length > 0 ? { params } : {}),
     };
   });
+};
+
+/** En qué generación salió cada movimiento: los de include/constants/moves.h, entre un MOVES_COUNT_GENn y el siguiente. */
+const moveGenerations = (source: ExtractContext['source']): ReadonlyMap<string, number> => {
+  const out = new Map<string, number>();
+  let generation = 1;
+  for (const m of source.read('include/constants/moves.h').matchAll(/^\s*(MOVES?_\w+)\s*(?:=[^,\n]*)?,/gm)) {
+    const next = /^MOVES_COUNT_GEN(\d)$/.exec(m[1] ?? '')?.[1];
+    if (next) generation = Number(next) + 1;
+    else if (generation <= 9) out.set(m[1] ?? '', generation);
+  }
+  return out;
 };

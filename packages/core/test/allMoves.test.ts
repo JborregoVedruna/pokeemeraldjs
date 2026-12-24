@@ -6,9 +6,10 @@ import abilitiesAll from '../../../apps/web/public/data/abilities.json';
 import stringsAll from '../../../apps/web/public/data/strings-en.json';
 import battleTexts from '../../adapters-phaser/src/text/battle-en.json';
 import {
-  DefaultDamageCalculator, DefaultPokemonFactory, SeededRandom, TurnBasedBattleEngine,
-  type BattleAction, type BattleCatalog, type BattleState, type BattlerRef, type DomainEvent, type Item, type Move, type PokemonData, type RandomSource, type Species,
+  DefaultDamageCalculator, DefaultPokemonFactory, SeededRandom, TurnBasedBattleEngine, obedienceLevel,
+  type BattleAction, type BattleCatalog, type BattleState, type BattlerRef, type DomainEvent, type GameConfig, type Item, type Move, type PokemonData, type RandomSource, type Species,
 } from '../src';
+import gameConfig from '../../../apps/web/public/data/game_config.json';
 import { MidRandom, TYPE_CHART } from './helpers';
 
 /** Todos los movimientos del juego: que ninguno rompa el combate ni diga un texto que no existe, y los que solo salen con Metrónomo. */
@@ -200,5 +201,87 @@ describe('los que solo salen con Metrónomo', () => {
     expect(first('no_guard')).toBeGreaterThan(0);
     expect(first('guts')).toBe(0);
     expect(dig('guts')).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe('según el sitio del combate', () => {
+  const config = gameConfig as unknown as GameConfig;
+  const at = (environment: string, team: PokemonData[], foes: PokemonData[], rules: Record<string, number> = {}, random: RandomSource = new MidRandom()) => {
+    const catalog = { ...CAT, environments: config.battleEnvironments, features: Object.fromEntries(Object.entries(rules).map(([k, v]) => [`rules.${k}`, v])) } as unknown as BattleCatalog;
+    const engine = new TurnBasedBattleEngine(catalog, new DefaultDamageCalculator(), random);
+    return { engine, state: engine.start({ kind: 'wild', format: 'single', playerParty: team, opponentParty: foes, opponentTrainer: null, environment, initialWeather: { weather: 'none', turnsLeft: null } }).state };
+  };
+  const usedMoves = (events: readonly DomainEvent[]): string[] => events.flatMap((e) => (e.type === 'battle.move_used' && e.user.side === 'player' ? [String(e.moveId)] : []));
+
+  it('Adaptación saca otro movimiento en cada sitio y en cada generación', () => {
+    const called = (environment: string, rules = {}): string | undefined => {
+      const { engine, state } = at(environment, [mon('swampert', 60, ['nature_power'])], [mon('blissey', 60, ['splash'])], rules);
+      return usedMoves(act(engine, state, fight()).events)[1];
+    };
+    expect(['grass', 'cave', 'building', 'water', 'gym'].map((e) => called(e))).toEqual(['energy_ball', 'power_gem', 'tri_attack', 'hydro_pump', 'tri_attack']);
+    expect(['grass', 'cave', 'building'].map((e) => called(e, { naturePowerMoves: 3 }))).toEqual(['stun_spore', 'shadow_ball', 'swift']);
+  });
+
+  it('Camuflaje toma el tipo del sitio', () => {
+    const type = (environment: string): unknown => {
+      const { engine, state } = at(environment, [mon('swampert', 60, ['camouflage'])], [mon('blissey', 60, ['splash'])]);
+      return act(engine, state, fight()).state.sides.player.active[0]!.vol?.['types'];
+    };
+    expect(['grass', 'cave', 'sand', 'plain'].map(type)).toEqual(['grass', 'rock', 'ground', 'normal']);
+  });
+
+  it('Poder Secreto: dormir en la hierba, parálisis en un edificio, menos Ataque en el agua', () => {
+    // Siempre sale el efecto.
+    class Low extends MidRandom { override nextInt(n: number): number { return n === 100 ? 0 : super.nextInt(n); } }
+    const after = (environment: string) => {
+      const { engine, state } = at(environment, [mon('swampert', 60, ['secret_power'])], [mon('blissey', 60, ['splash'], { abilityId: 'healer' })], {}, new Low());
+      return act(engine, state, fight()).state;
+    };
+    expect(foe(after('grass')).status.kind).toBe('sleep');
+    expect(foe(after('building')).status.kind).toBe('paralysis');
+    expect(after('pond').sides.opponent.active[0]!.stages.attack).toBe(-1);
+  });
+});
+
+describe('Paliza', () => {
+  const team = (): PokemonData[] => [mon('absol', 60, ['beat_up']), mon('snorlax', 60, ['splash']), mon('swampert', 60, ['splash'], { status: { kind: 'burn' } }), mon('gardevoir', 60, ['splash'], { currentHp: 0 })];
+  it('un golpe por cada uno del equipo que pueda luchar y no tenga problemas de estado', () => {
+    const { engine, state } = start(team(), [mon('blissey', 60, ['splash'])]);
+    const r = act(engine, state, fight());
+    expect(r.events.filter((e) => e.type === 'battle.message' && e.key === 'STRINGID_HITXTIMES').map((e) => (e as { params: Record<string, unknown> }).params['buff1'])).toEqual(['2']);
+  });
+});
+
+describe('obediencia', () => {
+  const battle = (patch: Partial<Record<keyof PokemonData, unknown>>, obeyLevel: number | null, seed = 3) => {
+    const engine = new TurnBasedBattleEngine(CAT, new DefaultDamageCalculator(), new SeededRandom(seed));
+    const state = engine.start({ kind: 'wild', format: 'single', playerParty: [mon('swampert', 80, ['tackle', 'growl'], patch)], opponentParty: [mon('blissey', 60, ['splash'])], opponentTrainer: null, playerTrainerId: 7, ...(obeyLevel === null ? {} : { progress: { obeyLevel } }), initialWeather: { weather: 'none', turnsLeft: null } }).state;
+    return { engine, state };
+  };
+  const DISOBEYS = /IGNOREDORDERS|LOAFING|WONTOBEY|TURNEDAWAY|PRETENDNOTNOTICE|BEGANTONAP/;
+  const times = (patch: Partial<Record<keyof PokemonData, unknown>>, obeyLevel: number | null): number => {
+    let n = 0;
+    for (let seed = 1; seed <= 40; seed++) {
+      const { engine, state } = battle(patch, obeyLevel, seed);
+      if (keys(act(engine, state, fight()).events).some((k) => DISOBEYS.test(k))) n++;
+    }
+    return n;
+  };
+  const other = { originalTrainer: { name: 'Otro', id: 99 } };
+  const own = { originalTrainer: { name: 'Yo', id: 7 } };
+  it('uno de otro entrenador por encima del nivel de las medallas no siempre hace caso', () => {
+    expect(times(other, 20)).toBeGreaterThan(20);
+    expect(times(other, 80)).toBe(0);
+    expect(times(other, null)).toBe(0);
+  });
+  it('los propios, según el nivel al que se consiguieron', () => {
+    expect(times(own, 20)).toBe(0);
+    expect(times({ ...own, met: { level: 5, mapSection: null } }, 20)).toBe(0);
+    expect(times({ ...own, met: { level: 70, mapSection: null } }, 20)).toBeGreaterThan(20);
+  });
+  it('el nivel sube diez por medalla y con la octava obedecen todos', () => {
+    const badges = Array.from({ length: 8 }, (_, i) => `M${i}`);
+    const level = (n: number): number | null => obedienceLevel({ flags: { badges } } as never, { hasFlag: (f: string) => badges.indexOf(f) < n });
+    expect([0, 1, 4, 7, 8].map(level)).toEqual([10, 20, 50, 80, null]);
   });
 });

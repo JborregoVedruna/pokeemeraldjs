@@ -68,6 +68,10 @@ const BATON_PASS_VOL = ['confusion', 'substitute', 'leechSeedBy', 'trappedBy', '
 /** IsTelekinesisBannedSpecies. */
 const NO_TELEKINESIS: ReadonlySet<string> = new Set(['diglett', 'dugtrio', 'diglett_alola', 'dugtrio_alola', 'sandygast', 'palossand', 'gengar_mega']);
 
+/** gBattleTerrainInfo: qué sale de Adaptación y qué hace Poder Secreto con cada campo. */
+const TERRAIN_NATURE_POWER: Readonly<Record<string, string>> = { grassy: 'energy_ball', misty: 'moonblast', electric: 'thunderbolt', psychic: 'psychic' };
+const TERRAIN_SECRET_POWER: Readonly<Record<string, string>> = { grassy: 'sleep', misty: 'sp_attack_down', electric: 'paralysis', psychic: 'speed_down' };
+
 const STAT_NAME: Readonly<Record<string, string>> = { attack: 'Attack', defense: 'Defense', speed: 'Speed', spAttack: 'Sp. Atk', spDefense: 'Sp. Def', accuracy: 'accuracy', evasion: 'evasiveness' };
 
 const has = (move: Move, trait: string): boolean => move.traits?.includes(trait) ?? false;
@@ -120,6 +124,8 @@ export class MoveExecutor {
   /** Quién está usando un movimiento ahora (Rompemoldes, quién causa los cambios de estadística o de estado). */
   private currentUser: BattlerRef | null = null;
   private moldBreaking = false;
+  /** El movimiento que usa por su cuenta el que no obedece. */
+  private ownIdea: number | null = null;
   /** Copiando subidas con Oportunista. */
   private copying = false;
 
@@ -244,6 +250,9 @@ export class MoveExecutor {
       const v = draft.vol(ref, `stat:${stat}`);
       if (typeof v === 'number') over[stat] = v;
     }
+    // Las medallas, hasta la 3.ª generación: un 10 % más a la suya.
+    const badges = ref.side === 'player' && draft.fieldNum('facility') === 0 ? String(draft.field['badgeBoost'] ?? '') : '';
+    for (const stat of badges.split(',').filter(Boolean) as BattleStat[]) over[stat] = Math.floor(((over[stat] ?? mon.stats[stat as 'attack']) * 110) / 100);
     return Object.keys(over).length > 0 ? { ...mon, stats: { ...mon.stats, ...over } } : mon;
   }
 
@@ -394,6 +403,7 @@ export class MoveExecutor {
         draft.message('thawed', name);
       }
     }
+    if (move && !this.obeys(draft, ref, move)) return false;
     // Ausente: un turno sí y otro no. Solo avanza cuando llega a intentar moverse: dormido o congelado, no (B_TRUANT Gen 5+).
     if (this.abilityOf(draft, ref) === 'truant') {
       if (draft.num(ref, 'truant') > 0) {
@@ -471,6 +481,55 @@ export class MoveExecutor {
       }
     }
     return true;
+  }
+
+  /**
+   * GetAttackerObedienceForAction: los de otro entrenador por encima del nivel que dan las medallas (y los propios, según el que
+   * tenían al conseguirlos) pueden no hacer caso: usan otro movimiento, se duermen, se golpean o no hacen nada.
+   */
+  private obeys(draft: BattleDraft, ref: BattlerRef, move: Move): boolean {
+    this.ownIdea = null;
+    const limit = draft.fieldNum('obeyLevel');
+    const mon = draft.pokemon(ref);
+    if (!mon || limit === 0 || ref.side !== 'player' || draft.fieldNum('facility') > 0 || draft.fieldNum('aiPlays') > 0 || (ref.slot === 1 && draft.side('player').trainerB)) return true;
+    // El segundo turno de uno de dos (y lo que obliga a seguir) ya está decidido.
+    if (this.forcedMove(draft, ref)) return true;
+    const foreign = mon.originalTrainer !== null && mon.originalTrainer.id !== draft.playerTrainerId;
+    if (!foreign && gen(this.catalog, 'obedienceMechanics') < 8) return true;
+    const level = foreign ? mon.level : mon.met?.level ?? 0;
+    if (level <= limit) return true;
+    const roll = (): number => ((level + limit) * this.random.nextInt(256)) >> 8;
+    if (roll() < limit) return true;
+    const say = (key: string): false => (draft.message(key, { atk: this.nameOf(draft, ref), atkSide: ref.side }), false);
+    if (move.effect.kind === 'rage' || move.id === 'rage') draft.setVol(ref, 'rage', undefined);
+    if (mon.status.kind === 'sleep' && (move.effect.kind === 'snore' || move.effect.kind === 'sleep_talk')) return say('STRINGID_PKMNIGNORESASLEEP');
+    const loaf = (): false => say((['STRINGID_PKMNLOAFING', 'STRINGID_PKMNWONTOBEY', 'STRINGID_PKMNTURNEDAWAY', 'STRINGID_PKMNPRETENDNOTNOTICE'] as const)[this.random.nextInt(4)] ?? 'STRINGID_PKMNLOAFING');
+    if (roll() < limit) {
+      const others = mon.moves.flatMap((m, i) => (m.pp > 0 && draft.vol(ref, 'disableMove') !== m.moveId ? [i] : []));
+      if (others.length === 0) return loaf();
+      this.ownIdea = others[this.random.nextInt(others.length)] ?? null;
+      say('STRINGID_PKMNIGNOREDORDERS');
+      return true;
+    }
+    const excess = level - limit;
+    const chance = this.random.nextInt(256);
+    if (chance < excess && mon.status.kind === 'none' && !draft.activeRefs().some((r) => draft.vol(r, 'lockMove') === 'uproar')) {
+      say('STRINGID_PKMNBEGANTONAP');
+      this.tryStatus(draft, ref, 'sleep', move, false);
+      return false;
+    }
+    if (chance - excess >= excess) return loaf();
+    say('STRINGID_PKMNWONTOBEY');
+    draft.message('hurt_itself_in_confusion', this.who(draft, ref));
+    this.dealDamage(draft, ref, this.confusionDamage(draft, ref), 1, false);
+    return false;
+  }
+
+  /** Lo que toca según el sitio (gBattleEnvironmentInfo), con la generación de su regla. */
+  private environment(draft: BattleDraft, what: 'secretPower' | 'naturePower' | 'camouflage', rule: 'secretPowerEffect' | 'naturePowerMoves' | 'camouflageTypes'): string | null {
+    const values = this.catalog.environments?.[String(draft.field['environment'] ?? '')]?.[what];
+    const from = Object.keys(values ?? {}).map(Number).filter((n) => n <= gen(this.catalog, rule)).sort((a, b) => b - a)[0];
+    return from === undefined ? null : values?.[String(from)] ?? null;
   }
 
   /** Daño de la confusión: Placaje de 40 sin tipo, con su Ataque y su Defensa. */
@@ -611,11 +670,19 @@ export class MoveExecutor {
     // Movimientos que obligan (Golpe, Rodar, segundo turno de los de carga) o llamados por otro (Metrónomo…).
     const forced = called ? null : this.forcedMove(draft, userRef);
     const forcedIndex = forced ? user.moves.findIndex((m) => m.moveId === forced) : -1;
-    const index = forced && forcedIndex >= 0 ? forcedIndex : moveSlot;
-    const slot = called ? undefined : user.moves[index];
-    const base = called ?? (slot ? this.catalog.moves.get(slot.moveId) : (forced ? this.catalog.moves.get(forced) : STRUGGLE)) ?? STRUGGLE;
+    let index = forced && forcedIndex >= 0 ? forcedIndex : moveSlot;
+    let slot = called ? undefined : user.moves[index];
+    let base = called ?? (slot ? this.catalog.moves.get(slot.moveId) : (forced ? this.catalog.moves.get(forced) : STRUGGLE)) ?? STRUGGLE;
 
     if (!called && !this.canAct(draft, userRef, base)) return;
+    // Sin hacer caso: el que él ha elegido, contra quien le parece.
+    if (!called && this.ownIdea !== null) {
+      index = this.ownIdea;
+      this.ownIdea = null;
+      slot = user.moves[index];
+      base = (slot ? this.catalog.moves.get(slot.moveId) : undefined) ?? base;
+      requestedTarget = this.foesOf(draft, userRef)[0] ?? requestedTarget;
+    }
     this.currentUser = userRef;
     // Movimiento Z: el de daño pasa a ser el suyo; el de estado hace antes su efecto Z.
     const move = called ? base : this.gimmicks.maxMove(draft, userRef, this.gimmicks.unleashZMove(draft, userRef, base));
@@ -631,6 +698,9 @@ export class MoveExecutor {
       const foes = this.foesOf(draft, userRef);
       const felt = has(move, 'forcePressure') || ['field', 'opponents_field', 'all_opponents', 'all_others'].includes(move.target) ? foes
         : SELF_TARGETS.has(move.target) || move.target === 'ally' ? [] : foes.filter((f) => refKey(f) === refKey(requestedTarget));
+      // Hasta la 4.ª, la de su compañero también.
+      const ally = gen(this.catalog, 'pressureAllies') < 5 ? this.allyOf(draft, userRef) : null;
+      if (ally && (move.target === 'ally' || move.target === 'all_others' || refKey(requestedTarget) === refKey(ally))) felt.push(ally);
       const pressure = 1 + felt.filter((f) => this.abilityOf(draft, f) === 'pressure').length;
       draft.updatePokemon(userRef.side, user.uid, {
         moves: draft.pokemon(userRef)!.moves.map((m, i) => (i === index ? { ...m, pp: Math.max(0, m.pp - pressure) } : m)),
@@ -660,6 +730,8 @@ export class MoveExecutor {
     draft.setVol(userRef, 'grudge', undefined);
     draft.setVol(userRef, 'glaiveRush', undefined);
     if (move.id !== 'rage') draft.setVol(userRef, 'rage', undefined);
+    // Hasta la 3.ª, Furia vale aunque falle.
+    else if (gen(this.catalog, 'rageBuilds') <= 3) draft.setVol(userRef, 'rage', 1);
     // Polvo Explosivo: si usa un movimiento de fuego, explota.
     if (draft.num(userRef, 'powder') > 0 && this.moveType(draft, userRef, move) === 'fire' && (draft.weather.weather !== 'heavy_rain' || gen(this.catalog, 'powderStatusHeavyRain') < 7)) {
       draft.emit({ type: 'battle.move_used', battleId: draft.id, user: userRef, moveId: move.id, targets: [] });
@@ -669,8 +741,11 @@ export class MoveExecutor {
     }
     // Robo: el primero que esté esperando se queda el movimiento (los que suben estadísticas, curan…).
     if (has(move, 'snatchAffected')) {
-      const thief = draft.activeRefs().find((r) => refKey(r) !== refKey(userRef) && draft.num(r, 'snatch') > 0 && (draft.pokemon(r)?.currentHp ?? 0) > 0);
+      const thieves = draft.activeRefs().filter((r) => refKey(r) !== refKey(userRef) && draft.num(r, 'snatch') > 0 && (draft.pokemon(r)?.currentHp ?? 0) > 0);
+      // Hasta la 4.ª, a un ladrón se lo puede quitar otro.
+      const thief = gen(this.catalog, 'snatch') < 5 ? thieves[thieves.length - 1] : thieves[0];
       if (thief) {
+        for (const other of thieves) if (gen(this.catalog, 'snatch') < 5) draft.setVol(other, 'snatch', undefined);
         draft.setVol(thief, 'snatch', undefined);
         draft.emit({ type: 'battle.move_used', battleId: draft.id, user: userRef, moveId: move.id, targets: [] });
         draft.anim(thief, 'snatch', { from: userRef });
@@ -1167,7 +1242,8 @@ export class MoveExecutor {
     const user = draft.pokemon(userRef)!;
     switch (move.effect.kind) {
       case 'metronome': {
-        const pool = [...this.catalog.moves.values()].filter((m) => !has(m, 'metronomeBanned') && !m.special && m.id !== move.id);
+        const last = gen(this.catalog, 'metronomeMoves');
+        const pool = [...this.catalog.moves.values()].filter((m) => !has(m, 'metronomeBanned') && !m.special && m.id !== move.id && (last >= 9 || (m.generation ?? 1) <= last));
         return pool[this.random.nextInt(Math.max(1, pool.length))] ?? null;
       }
       case 'sleep_talk': {
@@ -1194,8 +1270,8 @@ export class MoveExecutor {
         return m ?? null;
       }
       case 'nature_power':
-        // Sin terreno ni entorno especial (Gen 5+ en edificios): Triataque.
-        return this.catalog.moves.get('tri_attack' as Move['id']) ?? null;
+        // GetNaturePowerMove: el del campo o el del sitio; si no hay, Triataque (hasta la 3.ª, Rapidez).
+        return this.catalog.moves.get((TERRAIN_NATURE_POWER[this.terrain(draft) ?? ''] ?? this.environment(draft, 'naturePower', 'naturePowerMoves') ?? (gen(this.catalog, 'naturePowerMoves') >= 4 ? 'tri_attack' : 'swift')) as Move['id']) ?? null;
       case 'copycat': {
         const m = draft.lastMoveUsed ? this.catalog.moves.get(draft.lastMoveUsed) : undefined;
         return m && !has(m, 'copycatBanned') ? m : null;
@@ -1218,7 +1294,8 @@ export class MoveExecutor {
     // Encadenado: siempre 5; Dado Trucado: 4 o 5; Amor Filial: un segundo golpe de 1/4.
     const loaded = this.items.info(user)?.effect === 'loaded_dice';
     const parentalBond = this.abilityOf(draft, userRef) === 'parental_bond' && !has(baseMove, 'parentalBondBanned') && !baseMove.strikeCount && !baseMove.multiHit && targetsCount === 1 && !this.isFixedDamage(baseMove) && !isTwoTurnMove(baseMove);
-    const strikes = baseMove.strikeCount ?? (baseMove.multiHit ? (this.abilityOf(draft, userRef) === 'skill_link' ? 5 : loaded ? 4 + this.random.nextInt(2) : multiHitCount(this.random, gen(this.catalog, 'multiHitChance'))) : parentalBond ? 2 : 1);
+    const beaters = baseMove.effect.kind === 'beat_up' ? draft.parties[userRef.side].filter((p) => p.currentHp > 0 && !p.isEgg && (p.status.kind === 'none' || p.uid === user.uid)) : null;
+    const strikes = beaters ? beaters.filter((p) => p.status.kind === 'none').length : baseMove.strikeCount ?? (baseMove.multiHit ? (this.abilityOf(draft, userRef) === 'skill_link' ? 5 : loaded ? 4 + this.random.nextInt(2) : multiHitCount(this.random, gen(this.catalog, 'multiHitChance'))) : parentalBond ? 2 : 1);
     let total = 0;
     let hits = 0;
     let lastEffectiveness = 1;
@@ -1227,7 +1304,17 @@ export class MoveExecutor {
       if (!target || target.currentHp === 0 || (draft.pokemon(userRef)?.currentHp ?? 0) === 0) break;
       // Triple Patada / Triple Axel: cada golpe más fuerte y con su propia precisión.
       if (i > 0 && (baseMove.effect.kind === 'triple_kick' || baseMove.effect.kind === 'population_bomb') && !this.hits(draft, userRef, targetRef, baseMove)) break;
-      const power = basePowerOf(draft, this.powerContext(draft), userRef, targetRef, baseMove, i);
+      const beater = beaters?.filter((p) => p.status.kind === 'none')[i];
+      if (beater && gen(this.catalog, 'beatUp') < 5) {
+        // CalcBeatUpDamage: hasta la 4.ª se dice quién pega, con su Ataque y su nivel y sin tipo.
+        draft.message('STRINGID_PKMNATTACK', { buff1: beater.nickname ?? this.catalog.species.get(beater.speciesId)?.name ?? '' });
+        const raw = Math.floor((this.baseStat(beater, 'attack') * 10 * (Math.floor((beater.level * 2) / 5) + 2)) / this.baseStat(target, 'defense'));
+        total += this.dealDamage(draft, targetRef, Math.floor(raw / 50) + 2, 1, false);
+        hits++;
+        continue;
+      }
+      // CalcBeatUpPower: el Ataque base del que pega entre 10, más 5.
+      const power = beater ? Math.floor(this.baseStat(beater, 'attack') / 10) + 5 : basePowerOf(draft, this.powerContext(draft), userRef, targetRef, baseMove, i);
       if (i > 0 && draft.animated) this.armAnimation(draft, userRef, targetRef, { ...baseMove, power }, i, true);
       // Presente que cura: una cuarta parte de los PS del objetivo.
       if (power === 0 && baseMove.effect.kind === 'present') {
@@ -1245,6 +1332,9 @@ export class MoveExecutor {
       this.announceEffectiveness = strikes === 1;
       const result = this.strike(draft, userRef, targetRef, move, targetsCount);
       if (result === null) {
+        // Hasta la 4.ª, Demolición rompe las pantallas aunque el objetivo sea inmune.
+        const shatter = gen(this.catalog, 'brickBreak') < 5 ? baseMove.secondaryEffects.find((e) => e.kind === 'break_screen') : undefined;
+        if (shatter) this.applySecondary(draft, userRef, targetRef, baseMove, shatter, 0);
         // B_CRASH_IF_TARGET_IMMUNE: contra quien es inmune también se estrella.
         if (baseMove.effect.kind === 'recoil_if_miss' && gen(this.catalog, 'crashIfTargetImmune') >= 4) this.crash(draft, userRef, targetRef, baseMove);
         return total;
@@ -1277,6 +1367,11 @@ export class MoveExecutor {
     if (move.effect.kind === 'final_gambit') this.dealDamage(draft, userRef, draft.pokemon(userRef)?.currentHp ?? 0, 1, false);
     this.afterDamageEffects(draft, userRef, targetRef, move, total);
     return total;
+  }
+
+  /** El Ataque o la Defensa base de una especie. */
+  private baseStat(mon: PokemonData, stat: 'attack' | 'defense'): number {
+    return this.catalog.species.get(mon.speciesId)?.baseStats[stat] ?? 50;
   }
 
   /** Todo lo que cuenta en el cálculo de un golpe (lo usan el golpe de verdad y las cuentas de la IA). */
@@ -1628,7 +1723,7 @@ export class MoveExecutor {
     // Globo Helio: estalla al recibir un golpe. Tarjeta Roja y Botón Escape.
     if (dealt > 0) this.hitItems(draft, userRef, targetRef);
     // Roca del Rey: a veces hace retroceder (si el objetivo aún no ha actuado).
-    if (dealt > 0 && (draft.pokemon(targetRef)?.currentHp ?? 0) > 0 && !draft.acted.has(refKey(targetRef)) && !has(move, 'ignoresKingsRock') && this.items.flinches(user)) draft.addVolatile(targetRef, 'flinch');
+    if (dealt > 0 && (draft.pokemon(targetRef)?.currentHp ?? 0) > 0 && !draft.acted.has(refKey(targetRef)) && !has(move, 'ignoresKingsRock') && this.abilityOf(draft, userRef) !== 'stench' && this.items.flinches(user, (this.abilityOf(draft, userRef) === 'serene_grace' && gen(this.catalog, 'sereneGraceBoost') >= 5) || draft.fieldNum(`rainbow:${userRef.side}`) > 0 ? 2 : 1)) draft.addVolatile(targetRef, 'flinch');
     // Objetos del que recibe el golpe y sus bayas de PS.
     if (dealt > 0) {
       this.items.onHit(draft, targetRef, move, effectiveness, {
@@ -1785,8 +1880,14 @@ export class MoveExecutor {
         if (target && target.currentHp > 0 && draft.num(targetRef, 'substitute') === 0) this.forceOut(draft, userRef, targetRef, move);
         return;
       case 'secret_power':
-        // Daño Secreto en un edificio o sin entorno especial: puede paralizar (30 %).
-        if (target && target.currentHp > 0 && this.random.nextInt(100) < 30) this.tryStatus(draft, targetRef, 'paralysis', move, false);
+        // Poder Secreto (HandleSetEffectSecretPower): un 30 % de las veces, lo del campo o lo del sitio.
+        if (target && target.currentHp > 0) {
+          const what = TERRAIN_SECRET_POWER[this.terrain(draft) ?? ''] ?? this.environment(draft, 'secretPower', 'secretPowerEffect') ?? 'paralysis';
+          const down = /^(\w+)_down$/.exec(what)?.[1];
+          this.applySecondary(draft, userRef, targetRef, move, down
+            ? { kind: 'stat_change_effect_minus', chance: 30, params: { [({ attack: 'attack', defense: 'defense', speed: 'speed', sp_attack: 'spAtk', accuracy: 'accuracy' } as Record<string, string>)[down] ?? down]: 1 } }
+            : { kind: what, chance: 30 }, dealt);
+        }
         return;
       default:
         return;
@@ -1906,6 +2007,8 @@ export class MoveExecutor {
         return;
       case 'break_screen': {
         // Demolición / Psicocolmillo: rompen Reflejo, Pantalla de Luz y Velo Aurora del rival.
+        // Hasta la 3.ª, las de su propio lado no.
+        if (ref.side === userRef.side && gen(this.catalog, 'brickBreak') < 4) return;
         const c = draft.conditions[ref.side];
         if (c.reflectTurns || c.lightScreenTurns || c.auroraVeilTurns) {
           draft.conditions[ref.side] = { ...c, reflectTurns: 0, lightScreenTurns: 0, auroraVeilTurns: 0 };
@@ -2517,11 +2620,15 @@ export class MoveExecutor {
         draft.message('STRINGID_PKMNCOPIEDSTATCHANGES', { scr: this.nameOf(draft, userRef), scrSide: userRef.side, eff: this.nameOf(draft, targetRef), effSide: targetRef.side });
         return;
       case 'camouflage':
-        // Camuflaje en un edificio o sin entorno especial (Gen 5+): tipo Normal.
-        if (this.typesOf(user, draft, userRef).length === 1 && this.typesOf(user, draft, userRef)[0] === 'normal') return fail();
-        draft.setVol(userRef, 'types', 'normal');
-        draft.message('STRINGID_PKMNCHANGEDTYPE', { ...atk, buff1: 'NORMAL' });
+      {
+        // Camuflaje: el tipo del campo o el del sitio.
+        const type = TERRAIN_TYPE[this.terrain(draft) ?? ''] ?? this.environment(draft, 'camouflage', 'camouflageTypes') ?? 'normal';
+        const now = this.typesOf(user, draft, userRef);
+        if (now.length === 1 && now[0] === type) return fail();
+        draft.setVol(userRef, 'types', type);
+        draft.message('STRINGID_PKMNCHANGEDTYPE', { ...atk, buff1: type.toUpperCase() });
         return;
+      }
       case 'conversion': {
         // Conversión (Gen 6+): el tipo de su primer movimiento.
         // Conversión: hasta la 5.ª, uno de sus movimientos al azar.

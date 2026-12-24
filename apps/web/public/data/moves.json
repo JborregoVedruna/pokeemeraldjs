@@ -105,6 +105,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "An attack that absorbs half the damage inflicted.",
     "contest": {
       "category": "smart",
@@ -143,6 +144,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Hits with a high-speed rock that always goes first.",
     "contest": {
       "category": "tough",
@@ -186,6 +188,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Sprays a hide-melting acid. May lower Sp. Def.",
     "contest": {
       "category": "smart",
@@ -228,6 +231,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Liquifies the user's body to sharply raise Defense.",
     "contest": {
       "category": "tough",
@@ -308,6 +312,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Sprays a hide-melting acid. Harshly lowers Sp. Def.",
     "contest": {
       "category": "beauty",
@@ -344,6 +349,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Does double damage if the user has no item.",
     "contest": {
       "category": "cool",
@@ -378,6 +384,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "The user sharply raises one of its stats.",
     "contest": {
       "category": "tough",
@@ -415,6 +422,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "An extremely speedy and unavoidable attack.",
     "contest": {
       "category": "cool",
@@ -452,6 +460,7 @@
       "mirrorMove": true,
       "highCritRatio": true
     },
+    "generation": 2,
     "description": "Launches a vacuumed blast. High critical-hit ratio.",
     "contest": {
       "category": "cool",
@@ -489,6 +498,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Helps out the target, letting it move next.",
     "contest": {
       "category": "cute",
@@ -537,6 +547,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Relaxes the body to sharply raise Speed.",
     "contest": {
       "category": "cool",
@@ -579,6 +590,7 @@
       "mirrorMove": true,
       "highCritRatio": true
     },
+    "generation": 3,
     "description": "Hacks with razorlike wind. High critical-hit ratio.",
     "contest": {
       "category": "cool",
@@ -622,6 +634,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Attacks with a blade of air. May cause flinching.",
     "contest": {
       "category": "cool",
@@ -698,6 +711,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "Confuses foe if its stats were raised this turn.",
     "traits": [
       "ignoresSubstitute"
@@ -728,6 +742,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "The user switches places with its partner.",
     "contest": {
       "category": "smart",
@@ -773,6 +788,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Forgets about something and sharply raises Sp. Def.",
     "contest": {
       "category": "cute",
@@ -818,6 +834,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Strangles the foe with a chain. The foe can't escape.",
     "contest": {
       "category": "smart",
@@ -865,6 +882,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "An attack that may raise all stats.",
     "contest": {
       "category": "tough",
@@ -909,6 +927,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Attacks with tart apple acid to lower the foe's Sp. Def.",
     "contest": {
       "category": "tough",
@@ -945,6 +964,7 @@
       "mirrorMove": true,
       "highCritRatio": true
     },
+    "generation": 9,
     "description": "Pressurized water cut with a high critical-hit ratio.",
     "traits": [
       "slicingMove"
@@ -975,6 +995,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Strikes first by dashing at the foe at a high speed.",
     "contest": {
       "category": "cool",
@@ -1011,6 +1032,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Forms a veil of water that restores HP.",
     "contest": {
       "category": "beauty",
@@ -1059,6 +1081,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "Hits with light, fluid dance steps. Ups the user's Speed.",
     "traits": [
       "danceMove"
@@ -1089,6 +1112,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "The user swings its tail like a wave to attack.",
     "contest": {
       "category": "beauty",
@@ -1125,6 +1149,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Straight-arm punches that strike the foe 2 to 5 times.",
     "contest": {
       "category": "tough",
@@ -1173,6 +1198,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "Shoots armor. This lowers the user's defensive stats.",
     "contest": {
       "category": "cool",
@@ -1209,6 +1235,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Heals all status problems with a soothing scent.",
     "contest": {
       "category": "smart",
@@ -1257,6 +1284,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Raises the Sp. Def of a partner Pokémon.",
     "contest": {
       "category": "beautiful",
@@ -1296,6 +1324,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Attacks randomly with one of the party's moves.",
     "contest": {
       "category": "cute",
@@ -1339,6 +1368,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "An attack that gains power if the foe has been hurt.",
     "contest": {
       "category": "smart",
@@ -1381,6 +1411,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "An attack that may shock the foe into flinching.",
     "contest": {
       "category": "cute",
@@ -1417,6 +1448,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Sends a frightful amount of small ghosts at foes.",
     "contest": {
       "category": "smart",
@@ -1453,6 +1485,7 @@
       "mirrorMove": true,
       "highCritRatio": true
     },
+    "generation": 4,
     "description": "Underlings pummel the foe. High critical-hit ratio.",
     "contest": {
       "category": "smart",
@@ -1490,6 +1523,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Makes the opposite gender less likely to attack.",
     "contest": {
       "category": "cute",
@@ -1531,6 +1565,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Attacks with an aura blast that cannot be evaded.",
     "contest": {
       "category": "beauty",
@@ -1577,6 +1612,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Raises Speed to attack. The Type is based on its form.",
     "contest": {
       "category": "beauty",
@@ -1621,6 +1657,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Fires a rainbow-colored beam that may lower Attack.",
     "contest": {
       "category": "beauty",
@@ -1657,6 +1694,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Weakens all attacks if used in hail or snow.",
     "contest": {
       "category": "beauty",
@@ -1706,6 +1744,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Sheds additional weight to sharply raise Speed.",
     "contest": {
       "category": "beauty",
@@ -1745,6 +1784,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "An attack that gains power if injured by the foe.",
     "contest": {
       "category": "beauty",
@@ -1784,6 +1824,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "May miss and hurt the kicker. May cause confusion.",
     "traits": []
   },
@@ -1820,6 +1861,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Lowers the foe's Attack before it can move.",
     "contest": {
       "category": "cute",
@@ -1867,6 +1909,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Acts bad and puts up a wall to weaken physical moves.",
     "traits": [
       "metronomeBanned"
@@ -1900,6 +1943,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Protects user and poisons foes on contact.",
     "contest": {
       "category": "tough",
@@ -1949,6 +1993,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Can poison on impact. Powers up against a poisoned foe.",
     "traits": []
   },
@@ -1977,6 +2022,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Hurls round objects at the foe 2 to 5 times.",
     "contest": {
       "category": "cute",
@@ -2022,6 +2068,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Creates a barrier that sharply raises Defense.",
     "contest": {
       "category": "cool",
@@ -2062,6 +2109,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Switches out the user while keeping effects in play.",
     "contest": {
       "category": "cute",
@@ -2108,6 +2156,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Heats beak to attack last. Burns foe on contact.",
     "contest": {
       "category": "cool",
@@ -2159,6 +2208,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Summons party Pokémon to join in the attack.",
     "contest": {
       "category": "smart",
@@ -2195,6 +2245,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Attacks as a shield. Deals 2x damage to a Dynamaxed foe.",
     "contest": {
       "category": "tough",
@@ -2234,6 +2285,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Strikes as a sword. Deals 2x damage to a Dynamaxed foe.",
     "contest": {
       "category": "tough",
@@ -2274,6 +2326,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Lets out a loud belch. Must eat a Berry to use it.",
     "contest": {
       "category": "tough",
@@ -2324,6 +2377,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Maximizes Attack while sacrificing half the max HP.",
     "contest": {
       "category": "cute",
@@ -2364,6 +2418,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "The user gives its held item to the foe.",
     "contest": {
       "category": "cute",
@@ -2411,6 +2466,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Endures attack for 2 turns to retaliate double.",
     "contest": {
       "category": "tough",
@@ -2456,6 +2512,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Binds and squeezes the foe for  turns.",
     "contest": {
       "category": "tough",
@@ -2499,6 +2556,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Bites with vicious fangs. May cause flinching.",
     "contest": {
       "category": "tough",
@@ -2546,6 +2604,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "A slash that absorbs half the damage inflicted.",
     "traits": [
       "healingMove",
@@ -2585,6 +2644,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "A spine-chilling resentment. Lowers the foe's Attack.",
     "traits": []
   },
@@ -2653,6 +2713,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Powerful, but leaves the user immobile the next turn.",
     "contest": {
       "category": "beauty",
@@ -2696,6 +2757,7 @@
       "mirrorMove": true,
       "highCritRatio": true
     },
+    "generation": 3,
     "description": "A kick with a high critical- hit ratio. May cause a burn.",
     "contest": {
       "category": "cool",
@@ -2740,6 +2802,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "---",
     "traits": [
       "assistBanned",
@@ -2786,6 +2849,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Hits with brutal, cold winds. May lower foes' Speed.",
     "traits": [
       "alwaysHitsInRain",
@@ -2822,6 +2886,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Hits the foes with an icy storm that may freeze.",
     "descriptionWith": [
       {
@@ -2869,6 +2934,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Blocks the foe's way to prevent escape.",
     "contest": {
       "category": "cute",
@@ -2909,6 +2975,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "Unleashes the blood moon. Can't be used twice in a row.",
     "traits": [
       "cantUseTwice"
@@ -2976,6 +3043,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Engulfs the foe in a blue flame. May inflict a burn.",
     "contest": {
       "category": "beauty",
@@ -3010,6 +3078,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Does more damage the higher the user's Defense.",
     "contest": {
       "category": "beauty",
@@ -3052,6 +3121,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "A full-body slam that may cause paralysis.",
     "contest": {
       "category": "tough",
@@ -3090,6 +3160,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Power is doubled if the user moves before the foe.",
     "contest": {
       "category": "tough",
@@ -3129,6 +3200,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Strikes with a great amount of lightning. May paralyze.",
     "contest": {
       "category": "beauty",
@@ -3168,6 +3240,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Clubs the foe with a bone. May cause flinching.",
     "contest": {
       "category": "tough",
@@ -3206,6 +3279,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Strikes the foe with a bone in hand 2 to 5 times.",
     "contest": {
       "category": "tough",
@@ -3246,6 +3320,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Throws a bone boomerang that strikes twice.",
     "contest": {
       "category": "tough",
@@ -3287,6 +3362,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Attacks everything with a destructive sound wave.",
     "contest": {
       "category": "tough",
@@ -3332,6 +3408,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Bounces up, then down the next turn. May paralyze.",
     "contest": {
       "category": "cute",
@@ -3380,6 +3457,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Shoots bubbles that absorb all the damage inflicted.",
     "traits": [
       "healingMove",
@@ -3411,6 +3489,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "The user pokes the target with a pointed branch.",
     "contest": {
       "category": "cool",
@@ -3450,6 +3529,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "A low altitude charge that also hurts the user.",
     "contest": {
       "category": "cool",
@@ -3492,6 +3572,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Swings its tail and attacks. This lowers Attack stats.",
     "contest": {
       "category": "cool",
@@ -3568,6 +3649,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Destroys barriers such as Reflect and causes damage.",
     "contest": {
       "category": "cool",
@@ -3606,6 +3688,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Does double damage to a foe with half HP or less.",
     "contest": {
       "category": "tough",
@@ -3642,6 +3725,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Violently swings around to hurt everyone nearby.",
     "contest": {
       "category": "tough",
@@ -3684,6 +3768,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "An attack using bubbles. May lower the foes' Speed.",
     "contest": {
       "category": "cute",
@@ -3728,6 +3813,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Forcefully sprays bubbles that may lower Speed.",
     "contest": {
       "category": "beauty",
@@ -3769,6 +3855,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Eats the foe's held Berry and gains its effect.",
     "contest": {
       "category": "cute",
@@ -3811,6 +3898,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "A damaging sound wave that may lower Sp. Def.",
     "contest": {
       "category": "beautiful",
@@ -3856,6 +3944,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Bulks up the body to raise both Attack and Defense.",
     "contest": {
       "category": "cool",
@@ -3904,6 +3993,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Stomps down on the ground. Hits all and lowers Speed.",
     "contest": {
       "category": "tough",
@@ -3940,6 +4030,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Punches as fast as a bul- let. It always hits first.",
     "contest": {
       "category": "tough",
@@ -3974,6 +4065,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Shoots 2 to 5 seeds in a row to strike the foe.",
     "contest": {
       "category": "cool",
@@ -4025,6 +4117,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Burns out the user fully removing the Fire type.",
     "contest": {
       "category": "beauty",
@@ -4066,6 +4159,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "Evades attack, and burns the foe if struck.",
     "z": {
       "effect": "reset_stats"
@@ -4108,6 +4202,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Foes that have stats upped during the turn get burned.",
     "contest": {
       "category": "beauty",
@@ -4147,6 +4242,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Shoots a jolt of electricity. This always paralyzes.",
     "traits": [
       "metronomeBanned"
@@ -4186,6 +4282,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Raises Sp. Atk and Sp. Def by focusing the mind.",
     "contest": {
       "category": "smart",
@@ -4226,6 +4323,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Alters the Pokémon's type depending on the location.",
     "contest": {
       "category": "smart",
@@ -4274,6 +4372,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Makes the opposite gender harshly lower its Sp. Atk.",
     "contest": {
       "category": "cute",
@@ -4391,6 +4490,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Leaves spikes under the foe.",
     "traits": [
       "slicingMove"
@@ -4421,6 +4521,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Congratulates you on your special day.",
     "contest": {
       "category": "cute",
@@ -4473,6 +4574,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Ups the user's next Electric move. It also raises Sp. Def.",
     "contest": {
       "category": "smart",
@@ -4522,6 +4624,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Fires a beam of electricity. May raise Sp. Atk.",
     "contest": {
       "category": "beauty",
@@ -4566,6 +4669,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Charms the foe and harshly lowers its Attack.",
     "contest": {
       "category": "cute",
@@ -4611,6 +4715,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Attacks with a sound wave that causes confusion.",
     "contest": {
       "category": "cute",
@@ -4662,6 +4767,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "A shower with ice-cold water lowers the target's Attack.",
     "contest": {
       "category": "cool",
@@ -4701,6 +4807,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "Bad joke summons snowstorm. The user also switches out.",
     "z": {
       "effect": "spd_up_1"
@@ -4734,6 +4841,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "The foe's stat changes don't affect this attack's damage.",
     "contest": {
       "category": "tough",
@@ -4770,6 +4878,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "A user-hurting blast of amassed chlorophyll.",
     "traits": []
   },
@@ -4798,6 +4907,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "The foe is thrown to switch it out or end wild battles.",
     "contest": {
       "category": "cool",
@@ -4846,6 +4956,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Traps and squeezes the foe for  turns.",
     "contest": {
       "category": "tough",
@@ -4893,6 +5004,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Makes a huge noise to attack, but lowers Defense.",
     "contest": {
       "category": "beauty",
@@ -4941,6 +5053,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "The user uses some of its HP to raise all its stats.",
     "contest": {
       "category": "tough",
@@ -5037,6 +5150,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Attacks with white haze that eliminates all stat changes.",
     "contest": {
       "category": "beauty",
@@ -5081,6 +5195,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Fights up close. This lowers the user's defensive stats.",
     "contest": {
       "category": "tough",
@@ -5127,6 +5242,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Properly coaches allies to up their Attack and Defense.",
     "contest": {
       "category": "cool",
@@ -5173,6 +5289,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Coils up to raise Attack, Defense and Accuracy.",
     "contest": {
       "category": "tough",
@@ -5212,6 +5329,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "Prehistoric explosion that's stronger if super effective.",
     "traits": [
       "metronomeBanned"
@@ -5247,6 +5365,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "---",
     "traits": [
       "assistBanned",
@@ -5285,6 +5404,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Repeatedly punches the foe 2 to 5 times.",
     "contest": {
       "category": "tough",
@@ -5324,6 +5444,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "Retaliates against the foe that last damaged the user.",
     "contest": {
       "category": "cool",
@@ -5369,6 +5490,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Shares a secret with the foe, lowering Sp. Atk.",
     "contest": {
       "category": "cute",
@@ -5409,6 +5531,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "A sinister ray that confuses the foe.",
     "contest": {
       "category": "smart",
@@ -5454,6 +5577,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "A psychic attack that may cause confusion.",
     "contest": {
       "category": "smart",
@@ -5500,6 +5624,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Constricts to inflict pain. May lower Speed.",
     "contest": {
       "category": "tough",
@@ -5566,6 +5691,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Changes the user's type into the first known move's type.",
     "contest": {
       "category": "beauty",
@@ -5606,6 +5732,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Makes the user resistant to the last attack's type.",
     "contest": {
       "category": "beauty",
@@ -5646,6 +5773,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "The user mimics the last move used by a foe.",
     "contest": {
       "category": "cute",
@@ -5696,6 +5824,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Hits with a ray that nullifies the foe's Ability.",
     "contest": {
       "category": "tough",
@@ -5765,6 +5894,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Highly acidic gas melts items held by surrounding Pokémon.",
     "contest": {
       "category": "cool",
@@ -5810,6 +5940,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Raises Defense and Sp. Def with a mystic power.",
     "contest": {
       "category": "beauty",
@@ -5858,6 +5989,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Wraps its body in cotton. Drastically raises Defense.",
     "contest": {
       "category": "cute",
@@ -5905,6 +6037,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Spores cling to the foes, harshly lowering Speed.",
     "contest": {
       "category": "beauty",
@@ -5950,6 +6083,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Retaliates any physical hit with double the power.",
     "contest": {
       "category": "tough",
@@ -5994,6 +6128,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "The user swaps effects on either side of the field.",
     "contest": {
       "category": "cool",
@@ -6028,6 +6163,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Cutely begs to obtain an item held by the foe.",
     "contest": {
       "category": "cute",
@@ -6068,6 +6204,7 @@
       "mirrorMove": true,
       "highCritRatio": true
     },
+    "generation": 1,
     "description": "Hammers with a pincer. Has a high critical-hit ratio.",
     "contest": {
       "category": "tough",
@@ -6110,6 +6247,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Evades status moves for one turn.",
     "contest": {
       "category": "smart",
@@ -6149,6 +6287,7 @@
       "mirrorMove": true,
       "highCritRatio": true
     },
+    "generation": 2,
     "description": "A double-chopping attack. High critical-hit ratio.",
     "contest": {
       "category": "cool",
@@ -6192,6 +6331,7 @@
       "mirrorMove": true,
       "highCritRatio": true
     },
+    "generation": 4,
     "description": "A slash that may poison a foe and do critical damage.",
     "contest": {
       "category": "cool",
@@ -6237,6 +6377,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Crunches with sharp fangs. May lower Defense.",
     "contest": {
       "category": "tough",
@@ -6283,6 +6424,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Tears at the foe with sharp claws. May lower Defense.",
     "contest": {
       "category": "cool",
@@ -6321,6 +6463,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "The more HP the foe has, the greater the power.",
     "contest": {
       "category": "tough",
@@ -6371,6 +6514,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "A move that functions differently for Ghosts.",
     "contest": {
       "category": "tough",
@@ -6411,6 +6555,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Cuts the foe with sharp scythes, claws, etc.",
     "contest": {
       "category": "cool",
@@ -6454,6 +6599,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Attacks with a horrible aura. May cause flinching.",
     "contest": {
       "category": "cool",
@@ -6493,6 +6639,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Drags the foes into total darkness, inducing Sleep.",
     "contest": {
       "category": "smart",
@@ -6533,6 +6680,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Swings the arms to strike It ignores stat changes.",
     "contest": {
       "category": "cool",
@@ -6569,6 +6717,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Damages foes by emitting a bright flash.",
     "contest": {
       "category": "beauty",
@@ -6612,6 +6761,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "The user sharply raises the target's Attack and Sp. Atk.",
     "contest": {
       "category": "cute",
@@ -6657,6 +6807,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Raises Defense and Sp. Def with a living shield.",
     "contest": {
       "category": "smart",
@@ -6707,6 +6858,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Curls up to conceal weak spots and raise Defense.",
     "contest": {
       "category": "cute",
@@ -6755,6 +6907,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Removes obstacles and lowers evasion.",
     "contest": {
       "category": "cool",
@@ -6794,6 +6947,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "If the user faints, the foe is also made to faint.",
     "contest": {
       "category": "smart",
@@ -6847,6 +7001,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Evades attack, but may fail if used in succession.",
     "contest": {
       "category": "cool",
@@ -6932,6 +7087,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Whips up a storm of diamonds. May up Defense.",
     "contest": {
       "category": "beauty",
@@ -6972,6 +7128,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Digs underground the first turn and strikes next turn.",
     "contest": {
       "category": "tough",
@@ -7020,6 +7177,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "High critical-hit ratio. May paralyze, poison or sleep.",
     "traits": []
   },
@@ -7048,6 +7206,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Prevents the foe from using its last move for 4 turns.",
     "contest": {
       "category": "smart",
@@ -7089,6 +7248,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Lets out a charming cry that cannot be evaded.",
     "contest": {
       "category": "cute",
@@ -7130,6 +7290,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Zaps all others with electricity. May paralyze.",
     "contest": {
       "category": "beauty",
@@ -7170,6 +7331,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Dives underwater the first turn and strikes next turn.",
     "contest": {
       "category": "beauty",
@@ -7218,6 +7380,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "A rhythmic punch that may confuse the foe.",
     "contest": {
       "category": "cute",
@@ -7254,6 +7417,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "Changes user's and ally's Ability into the target's.",
     "traits": [
       "metronomeBanned"
@@ -7284,6 +7448,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Summons strong light to attack 2 turns later.",
     "contest": {
       "category": "beauty",
@@ -7323,6 +7488,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "A life-risking tackle that also hurts the user.",
     "contest": {
       "category": "tough",
@@ -7362,6 +7528,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Slams the foe with a tail etc. Strikes twice.",
     "contest": {
       "category": "cool",
@@ -7402,6 +7569,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "The user spins and hits with its arms. May cause flinch.",
     "contest": {
       "category": "tough",
@@ -7439,6 +7607,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "A double-kicking attack that strikes the foe twice.",
     "contest": {
       "category": "cool",
@@ -7487,6 +7656,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "Discharges all electricity, losing the Electric type.",
     "traits": [
       "metronomeBanned"
@@ -7517,6 +7687,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Repeatedly slaps the foe 2 to 5 times.",
     "contest": {
       "category": "cute",
@@ -7564,6 +7735,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Creates illusory copies to raise evasiveness.",
     "contest": {
       "category": "cool",
@@ -7613,6 +7785,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Summons comets from the sky, but harshly lowers Sp. Atk.",
     "contest": {
       "category": "beauty",
@@ -7657,6 +7830,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Drops out of the sky. This lowers the user's defenses.",
     "contest": {
       "category": "beauty",
@@ -7698,6 +7872,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Strikes the foe with a blast of breath. May paralyze.",
     "contest": {
       "category": "cool",
@@ -7739,6 +7914,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "Raises allies' critical-hit ratio, sharply if Dragons.",
     "traits": [
       "ignoresSubstitute"
@@ -7769,6 +7945,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Slashes the foe with sharp claws.",
     "contest": {
       "category": "cool",
@@ -7820,6 +7997,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "A mystical dance that raises Attack and Speed.",
     "contest": {
       "category": "cool",
@@ -7866,6 +8044,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "The user attacks twice. Two targets are hit once each.",
     "contest": {
       "category": "cool",
@@ -7903,6 +8082,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "The higher the user's HP, the more damage caused.",
     "contest": {
       "category": "cool",
@@ -7939,6 +8119,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Swings its whole body like a hammer to damage.",
     "contest": {
       "category": "cool",
@@ -7979,6 +8160,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Generates a shock wave to damage the foe.",
     "contest": {
       "category": "beauty",
@@ -8018,6 +8200,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Launches shock waves that always inflict 40 HP damage.",
     "contest": {
       "category": "cool",
@@ -8064,6 +8247,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Tackles the foe with menace. May cause flinching.",
     "contest": {
       "category": "tough",
@@ -8105,6 +8289,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Knocks away foe to switch it out or end wild battles.",
     "contest": {
       "category": "tough",
@@ -8158,6 +8343,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "A punch that drains half the damage inflicted.",
     "contest": {
       "category": "tough",
@@ -8204,6 +8390,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "A kiss that steals over half the damage inflicted.",
     "contest": {
       "category": "cute",
@@ -8248,6 +8435,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Absorbs one half the damage inflicted on a sleeping foe.",
     "contest": {
       "category": "smart",
@@ -8295,6 +8483,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "A corkscrewing attack with the beak acting as a drill.",
     "contest": {
       "category": "cool",
@@ -8333,6 +8522,7 @@
       "mirrorMove": true,
       "highCritRatio": true
     },
+    "generation": 5,
     "description": "Spins its body like a drill. High critical-hit ratio.",
     "contest": {
       "category": "tough",
@@ -8377,6 +8567,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Plays a drum to attack. The foe's Speed is lowered.",
     "contest": {
       "category": "smart",
@@ -8413,6 +8604,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Attacks with brutal hits that strike twice.",
     "contest": {
       "category": "tough",
@@ -8448,6 +8640,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "User slams the target with wings and hits twice in a row.",
     "contest": {
       "category": "cool",
@@ -8483,6 +8676,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Unleashes core energy. 2x against a Dynamaxed foe.",
     "contest": {
       "category": "smart",
@@ -8531,6 +8725,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Powerful and sure to cause confusion, but inaccurate.",
     "contest": {
       "category": "cool",
@@ -8578,6 +8773,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Makes the ground erupt with power. May lower Sp. Def.",
     "contest": {
       "category": "beauty",
@@ -8614,6 +8810,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "A powerful quake that hits all other Pokémon.",
     "contest": {
       "category": "tough",
@@ -8652,6 +8849,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Does more damage every turn it is used.",
     "contest": {
       "category": "beauty",
@@ -8696,6 +8894,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Exposes the foe to a pulse that harshly cuts Sp. Atk.",
     "contest": {
       "category": "smart",
@@ -8740,6 +8939,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Attacks with psychic power. Foe's last move has 3 PP cut.",
     "contest": {
       "category": "smart",
@@ -8776,6 +8976,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "An egg is forcibly hurled at the foe.",
     "contest": {
       "category": "cute",
@@ -8818,6 +9019,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Electrifies the ground for 5 turns. Prevents sleep.",
     "contest": {
       "category": "smart",
@@ -8857,6 +9059,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Electrifies the foe, making its next move Electric-type.",
     "contest": {
       "category": "smart",
@@ -8896,6 +9099,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Hurls an orb that does more damage to a slower foe.",
     "contest": {
       "category": "cool",
@@ -8936,6 +9140,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "Futuristic electricity. It's stronger if super effective.",
     "traits": [
       "metronomeBanned"
@@ -8981,6 +9186,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "Gathers electricity, then fires a high-voltage shot.",
     "traits": [
       "instructBanned",
@@ -9020,6 +9226,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Snares the foes with an electric net. Lowers Speed.",
     "contest": {
       "category": "beauty",
@@ -9056,6 +9263,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Prevents the foe from using any items.",
     "contest": {
       "category": "smart",
@@ -9100,6 +9308,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "A weak fire attack that may inflict a burn.",
     "contest": {
       "category": "cute",
@@ -9136,6 +9345,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Makes the foe repeat its last move over 3 turns.",
     "contest": {
       "category": "cute",
@@ -9178,6 +9388,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Cuts down the foe's HP to equal the user's HP.",
     "contest": {
       "category": "tough",
@@ -9220,6 +9431,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Endures any attack for 1 turn, leaving at least 1 HP.",
     "contest": {
       "category": "tough",
@@ -9270,6 +9482,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Draws power from nature to attack. May lower Sp. Def.",
     "contest": {
       "category": "beauty",
@@ -9308,6 +9521,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Makes the foe mimic the user, gaining its Ability.",
     "contest": {
       "category": "cute",
@@ -9347,6 +9561,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "The higher the user's HP, the more damage caused.",
     "contest": {
       "category": "beauty",
@@ -9396,6 +9611,7 @@
       "mirrorMove": true,
       "highCritRatio": true
     },
+    "generation": 8,
     "description": "High critical-hit ratio. Raises the user's Speed.",
     "traits": []
   },
@@ -9432,6 +9648,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Eternatus' strongest move. The user rests next turn.",
     "contest": {
       "category": "smart",
@@ -9474,6 +9691,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Power goes up and damages all foes on Psychic Terrain.",
     "contest": {
       "category": "smart",
@@ -9510,6 +9728,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Inflicts severe damage but makes the user faint.",
     "contest": {
       "category": "beauty",
@@ -9557,6 +9776,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Attacks with a peculiar power. May cause flinching.",
     "contest": {
       "category": "cool",
@@ -9645,6 +9865,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "An extremely powerful attack. Always goes first.",
     "contest": {
       "category": "cool",
@@ -9681,6 +9902,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Boosts power when burned, paralyzed, or poisoned.",
     "contest": {
       "category": "cute",
@@ -9717,6 +9939,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Locks down the battlefield preventing escape next turn.",
     "contest": {
       "category": "smart",
@@ -9756,6 +9979,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Stirs up a fairy wind to strike the foe.",
     "contest": {
       "category": "beauty",
@@ -9797,6 +10021,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "A 1st-turn only, 1st-strike move that causes flinching.",
     "contest": {
       "category": "cute",
@@ -9841,6 +10066,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Feigns crying to harshly lower the foe's Sp. Def.",
     "contest": {
       "category": "cute",
@@ -9881,6 +10107,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Bows to stab the foe with hair. It never misses.",
     "contest": {
       "category": "tough",
@@ -9917,6 +10144,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "An attack that leaves the foe with at least 1 HP.",
     "contest": {
       "category": "cool",
@@ -9963,6 +10191,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Envelops the foe with down to harshly lower Attack.",
     "contest": {
       "category": "beauty",
@@ -10012,6 +10241,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Hits a protecting foe and lifts those effects.",
     "contest": {
       "category": "smart",
@@ -10050,6 +10280,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Draws the foe close, then strikes without fail.",
     "contest": {
       "category": "smart",
@@ -10090,6 +10321,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "If the foe is KO'd, Attack is drastically raised.",
     "contest": {
       "category": "cool",
@@ -10124,6 +10356,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "Shoots a beam of light. Sometimes twice as strong.",
     "traits": []
   },
@@ -10161,6 +10394,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Dances cloaked in flames. May raise Sp. Atk.",
     "contest": {
       "category": "beauty",
@@ -10202,6 +10436,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "An attack fueled by your wrath. May cause flinching.",
     "contest": {
       "category": "beauty",
@@ -10248,6 +10483,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "Sharply raises offenses and Speed by using its own HP.",
     "z": {
       "effect": "recover_hp"
@@ -10282,6 +10518,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "The user faints to damage the foe equal to its HP.",
     "contest": {
       "category": "tough",
@@ -10323,6 +10560,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Incinerates everything it strikes. May cause a burn.",
     "contest": {
       "category": "beauty",
@@ -10370,6 +10608,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "May cause flinching or leave the foe with a burn.",
     "contest": {
       "category": "cool",
@@ -10415,6 +10654,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Whips the foe with fire lowering its Defense.",
     "contest": {
       "category": "beauty",
@@ -10463,6 +10703,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Attacks with a column of fire. May burn the grass.",
     "contest": {
       "category": "beauty",
@@ -10504,6 +10745,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "A fiery punch that may burn the foe.",
     "contest": {
       "category": "cool",
@@ -10552,6 +10794,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Traps the foe in a ring of fire for  turns.",
     "contest": {
       "category": "beauty",
@@ -10593,6 +10836,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Hits hard and first. Only works first turn.",
     "contest": {
       "category": "cool",
@@ -10627,6 +10871,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Power is doubled if the user moves before the foe.",
     "contest": {
       "category": "tough",
@@ -10661,6 +10906,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "A one-hit KO move that drops the foe in a fissure.",
     "contest": {
       "category": "tough",
@@ -10701,6 +10947,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Inflicts more damage when the user's HP is down.",
     "contest": {
       "category": "cute",
@@ -10744,6 +10991,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "A bursting flame that does damage to all foes.",
     "contest": {
       "category": "beauty",
@@ -10787,6 +11035,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Attacks in a cloak of flames. Raises Speed.",
     "contest": {
       "category": "cool",
@@ -10826,6 +11075,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "A fiery charge attack that may inflict a burn.",
     "contest": {
       "category": "beauty",
@@ -10869,6 +11119,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "A powerful fire attack that may inflict a burn.",
     "contest": {
       "category": "beauty",
@@ -10915,6 +11166,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "A charge that may burn the foe. Also hurts the user.",
     "contest": {
       "category": "cool",
@@ -10961,6 +11213,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Looses a powerful blast of light that lowers accuracy.",
     "contest": {
       "category": "beauty",
@@ -11009,6 +11262,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Releases a blast of light that may lower Sp. Def.",
     "contest": {
       "category": "beauty",
@@ -11051,6 +11305,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Confuses the foe, but sharply raises its Sp. Atk.",
     "contest": {
       "category": "smart",
@@ -11102,6 +11357,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Unleashes a strong beam, but harshly lowers Sp. Atk.",
     "contest": {
       "category": "cute",
@@ -11151,6 +11407,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "The effectiveness varies with the held item.",
     "contest": {
       "category": "cute",
@@ -11192,6 +11449,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Attacks and rushes back to switch with a party Pokémon.",
     "contest": {
       "category": "cool",
@@ -11234,6 +11492,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Floats in air and dives at angle. May cause flinching.",
     "traits": [
       "gravityBanned",
@@ -11268,6 +11527,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Restores the target's HP. More HP on Grassy Terrain.",
     "contest": {
       "category": "cute",
@@ -11319,6 +11579,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Raises the Defense of Grass-type Pokémon.",
     "contest": {
       "category": "beauty",
@@ -11356,6 +11617,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "Rigged bouquet. Always gets a critical hit, never missing.",
     "traits": [
       "alwaysCriticalHit"
@@ -11390,6 +11652,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Flies up on the first turn, then strikes the next turn.",
     "contest": {
       "category": "smart",
@@ -11433,6 +11696,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "This attack does Fighting- and Flying-type damage.",
     "contest": {
       "category": "tough",
@@ -11482,6 +11746,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Attacks at full power. May lower Sp. Def.",
     "contest": {
       "category": "cool",
@@ -11523,6 +11788,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Focuses power to raise the critical-hit ratio.",
     "contest": {
       "category": "cool",
@@ -11563,6 +11829,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Focuses before launching. Fails if the user if hit.",
     "contest": {
       "category": "tough",
@@ -11607,6 +11874,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Draws attention to make foes attack only the user.",
     "contest": {
       "category": "cute",
@@ -11654,6 +11922,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "A shock wave attack that may paralyze the foe.",
     "contest": {
       "category": "cool",
@@ -11688,6 +11957,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Negates evasion and the Ghost type's immunities.",
     "contest": {
       "category": "smart",
@@ -11732,6 +12002,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Puts a curse on the foe, adding the Grass type.",
     "contest": {
       "category": "smart",
@@ -11771,6 +12042,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "The higher the foe's Attack the more damage caused.",
     "contest": {
       "category": "smart",
@@ -11813,6 +12085,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Super effective on Water- types. May cause freezing.",
     "descriptionWith": [
       {
@@ -11861,6 +12134,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "A powerful 2-turn move that may paralyze the foe.",
     "contest": {
       "category": "beauty",
@@ -11904,6 +12178,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Shoots psychic power from the eyes. May freeze the foe.",
     "descriptionWith": [
       {
@@ -11951,6 +12226,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Attacks with a crystal. Eliminates all stat changes.",
     "traits": [
       "metronomeBanned"
@@ -11989,6 +12265,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Powerful, but leaves the user immobile the next turn.",
     "contest": {
       "category": "cool",
@@ -12028,6 +12305,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "This cold breath always lands a critical hit.",
     "contest": {
       "category": "beauty",
@@ -12064,6 +12342,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "An attack that is stronger if the Trainer is disliked.",
     "contest": {
       "category": "cute",
@@ -12100,6 +12379,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Jabs the foe 2 to 5 times with sharp horns, etc.",
     "contest": {
       "category": "cool",
@@ -12138,6 +12418,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "An attack that intensifies on each successive hit.",
     "contest": {
       "category": "cool",
@@ -12177,6 +12458,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Rakes the foe with sharp claws, etc., 2 to 5 times.",
     "contest": {
       "category": "tough",
@@ -12214,6 +12496,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Summons a thunderbolt. Works well with a fireball.",
     "contest": {
       "category": "cool",
@@ -12248,6 +12531,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Summons a fireball. Works well with a thunderbolt.",
     "contest": {
       "category": "beauty",
@@ -12284,6 +12568,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Heightens inner power to strike 2 turns later.",
     "contest": {
       "category": "smart",
@@ -13774,6 +14059,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Stomach acid suppresses the foe's Ability.",
     "contest": {
       "category": "tough",
@@ -13813,6 +14099,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Throws two steel gears that strike twice.",
     "contest": {
       "category": "smart",
@@ -13862,6 +14149,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Raises the offenses of those with Plus or Minus.",
     "contest": {
       "category": "smart",
@@ -13958,6 +14246,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Raises Sp. Atk, Sp. Def and Speed on the 2nd turn.",
     "contest": {
       "category": "beautiful",
@@ -14007,6 +14296,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "An attack that steals half the damage inflicted.",
     "contest": {
       "category": "smart",
@@ -14054,6 +14344,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Powerful, but leaves the user immobile the next turn.",
     "contest": {
       "category": "tough",
@@ -14088,6 +14379,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "Swings a huge hammer. Can't be used twice in a row.",
     "traits": [
       "cantUseTwice"
@@ -14150,6 +14442,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Hurls a blizzard-cloaked icicle lance at foes.",
     "contest": {
       "category": "beauty",
@@ -14194,6 +14487,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Blows very cold air at the foes. It lowers their Speed.",
     "contest": {
       "category": "beauty",
@@ -14238,6 +14532,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "Foe attacks next turn can't miss and do double damage.",
     "traits": []
   },
@@ -14269,6 +14564,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Intimidates and frightens the foe into paralysis.",
     "contest": {
       "category": "tough",
@@ -14319,6 +14615,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Force puts up a wall of light to weaken special moves.",
     "traits": [
       "metronomeBanned"
@@ -14349,6 +14646,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "A snare attack that does more damage to a heavier foe.",
     "contest": {
       "category": "cute",
@@ -14397,6 +14695,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Attacks with a column of grass. May create a swamp.",
     "contest": {
       "category": "beauty",
@@ -14436,6 +14735,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Lulls the foe into sleep with a pleasant melody.",
     "contest": {
       "category": "smart",
@@ -14477,6 +14777,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Gliding on ground, hits. Goes first on Grassy Terrain.",
     "contest": {
       "category": "smart",
@@ -14518,6 +14819,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "The ground turns to grass for 5 turns. Restores HP.",
     "contest": {
       "category": "beauty",
@@ -14565,6 +14867,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Drops an apple from above. Lowers the foe's Defense.",
     "contest": {
       "category": "cute",
@@ -14601,6 +14904,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Gravity is intensified negating levitation.",
     "contest": {
       "category": "smart",
@@ -14648,6 +14952,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Growls cutely to lower the foes' Attack.",
     "contest": {
       "category": "cute",
@@ -14699,6 +15004,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Forces the body to grow and raises Attack and Sp. Atk.",
     "contest": {
       "category": "beauty",
@@ -14741,6 +15047,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "If the user faints, deletes all PP of foe's last move.",
     "contest": {
       "category": "tough",
@@ -14786,6 +15093,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Averages changes to Defense and Sp. Def with the foe.",
     "contest": {
       "category": "smart",
@@ -14823,6 +15131,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Swaps changes to Defense and Sp. Def with the foe.",
     "contest": {
       "category": "smart",
@@ -14918,6 +15227,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "A powerful pincer attack that causes fainting.",
     "contest": {
       "category": "cool",
@@ -14961,6 +15271,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Shoots filthy garbage at the foe. May also poison.",
     "contest": {
       "category": "tough",
@@ -14995,6 +15306,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Strikes the foe with a gust of wind whipped up by wings.",
     "contest": {
       "category": "smart",
@@ -15032,6 +15344,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "A high-speed spin that does more damage to faster a foe.",
     "contest": {
       "category": "cool",
@@ -15071,6 +15384,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Summons a hailstorm that strikes every turn.",
     "contest": {
       "category": "beauty",
@@ -15119,6 +15433,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Swings with a heavy fist. Lowers the user's Speed.",
     "contest": {
       "category": "tough",
@@ -15155,6 +15470,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Doubles the amount of Prize Money received.",
     "contest": {
       "category": "cute",
@@ -15192,6 +15508,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "The more HP the foe has, the greater the power.",
     "traits": []
   },
@@ -15228,6 +15545,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Stiffens the body's  muscles to raise Defense.",
     "contest": {
       "category": "tough",
@@ -15268,6 +15586,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Creates a black haze that eliminates all stat changes.",
     "contest": {
       "category": "beauty",
@@ -15313,6 +15632,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "A charge using guard hair. It hurts the user a little.",
     "contest": {
       "category": "tough",
@@ -15350,6 +15670,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "A life-risking headbutt that seriously hurts the user.",
     "contest": {
       "category": "tough",
@@ -15389,6 +15710,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "A ramming attack that may cause flinching.",
     "contest": {
       "category": "tough",
@@ -15437,6 +15759,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "A full-body tackle. Lowers the user's defensive stats.",
     "contest": {
       "category": "cool",
@@ -15471,6 +15794,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Chimes soothingly to heal the party's status problems.",
     "contest": {
       "category": "beauty",
@@ -15514,6 +15838,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Prevents the foes from recovering HP for 5 turns.",
     "contest": {
       "category": "smart",
@@ -15553,6 +15878,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "The user's underlings heal up to half of its max HP.",
     "contest": {
       "category": "smart",
@@ -15596,6 +15922,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Restores the target by up to half their max HP.",
     "contest": {
       "category": "beauty",
@@ -15637,6 +15964,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Faints to restore the HP and status of the next Pokémon.",
     "contest": {
       "category": "beauty",
@@ -15679,6 +16007,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "A sudden blow after a cute act. May cause flinching.",
     "contest": {
       "category": "cute",
@@ -15713,6 +16042,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Swaps any stat changes with the foe.",
     "contest": {
       "category": "smart",
@@ -15752,6 +16082,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Greater power the more the user outweighs the foe.",
     "contest": {
       "category": "tough",
@@ -15793,6 +16124,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Exhales a hot breath on the foes. May inflict a burn.",
     "contest": {
       "category": "beauty",
@@ -15832,6 +16164,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Greater power the more the user outweighs the foe.",
     "contest": {
       "category": "tough",
@@ -15869,6 +16202,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Boosts the power of an ally's move.",
     "contest": {
       "category": "smart",
@@ -15915,6 +16249,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Does double damage if the foe has a status problem.",
     "contest": {
       "category": "smart",
@@ -15970,6 +16305,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "The effectiveness varies with the user.",
     "contest": {
       "category": "smart",
@@ -16006,6 +16342,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Slams hard into the foe with its entire body.",
     "contest": {
       "category": "tough",
@@ -16040,6 +16377,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "A jumping knee kick. If it misses, the user is hurt.",
     "contest": {
       "category": "cool",
@@ -16079,6 +16417,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "An attack that leaves the foe with at least 1 HP.",
     "contest": {
       "category": "cool",
@@ -16113,6 +16452,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "The user and ally hold hands making them happy.",
     "contest": {
       "category": "cute",
@@ -16167,6 +16507,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Sharpens its claws to raise Attack and Accuracy.",
     "contest": {
       "category": "cute",
@@ -16206,6 +16547,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Jabs the foe with sharp horns.",
     "contest": {
       "category": "cool",
@@ -16242,6 +16584,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "A one-hit KO attack that uses a horn like a drill.",
     "contest": {
       "category": "cool",
@@ -16288,6 +16631,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Uses horns to drain half the damage inflicted.",
     "contest": {
       "category": "tough",
@@ -16332,6 +16676,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Howls to raise the spirit and raises allies' Attack.",
     "contest": {
       "category": "cool",
@@ -16377,6 +16722,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Traps the foe in a fierce wind. May cause confusion.",
     "contest": {
       "category": "tough",
@@ -16426,6 +16772,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Powerful, but leaves the user immobile the next turn.",
     "contest": {
       "category": "cool",
@@ -16464,6 +16811,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Blasts water at high power to strike the foe.",
     "contest": {
       "category": "beauty",
@@ -16502,6 +16850,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "This move's power increases under harsh sunlight.",
     "traits": [
       "thawsUser"
@@ -16572,6 +16921,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Powerful, but leaves the user immobile the next turn.",
     "contest": {
       "category": "cool",
@@ -16608,6 +16958,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "A spinning pointed part bypasses a foe's Protect.",
     "traits": [
       "metronomeBanned"
@@ -16643,6 +16994,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Attacks with sharp fangs. May cause flinching.",
     "contest": {
       "category": "cool",
@@ -16679,6 +17031,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "A loud attack that uses sound waves to injure.",
     "contest": {
       "category": "cool",
@@ -16732,6 +17085,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Ignores protection, but lowers the user's Defense.",
     "contest": {
       "category": "tough",
@@ -16780,6 +17134,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Uses a hyperspace hole to attack. Ignores protection.",
     "contest": {
       "category": "smart",
@@ -16822,6 +17177,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "A hypnotizing move that induces sleep.",
     "contest": {
       "category": "smart",
@@ -16862,6 +17218,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "A 5-turn attack that gains power on successive hits.",
     "contest": {
       "category": "beauty",
@@ -16908,6 +17265,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Blasts the foe with an icy beam that may freeze it.",
     "descriptionWith": [
       {
@@ -16960,6 +17318,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "A powerful 2-turn move that may inflict a burn.",
     "contest": {
       "category": "beauty",
@@ -17007,6 +17366,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "May cause flinching or leave the foe frozen.",
     "descriptionWith": [
       {
@@ -17059,6 +17419,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Swings with a heavy fist. Lowers the user's Speed.",
     "contest": {
       "category": "beauty",
@@ -17100,6 +17461,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "An icy punch that may freeze the foe.",
     "descriptionWith": [
       {
@@ -17145,6 +17507,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Hurls a chunk of ice that always strikes first.",
     "contest": {
       "category": "beauty",
@@ -17179,6 +17542,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "Ice-covered feet hit a foe and destroy the terrain.",
     "traits": [
       "skyBattleBanned"
@@ -17214,6 +17578,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Drops large icicles on the foe. May cause flinching.",
     "contest": {
       "category": "beauty",
@@ -17250,6 +17615,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Attacks the foe by firing 2 to 5 icicles in a row.",
     "contest": {
       "category": "beauty",
@@ -17293,6 +17659,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "A chilling attack that lowers the foes' Speed.",
     "contest": {
       "category": "beauty",
@@ -17332,6 +17699,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Prevents foes from using moves known by the user.",
     "contest": {
       "category": "smart",
@@ -17379,6 +17747,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Burns up certain items, making them unusable.",
     "contest": {
       "category": "tough",
@@ -17421,6 +17790,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Hurts a foe harder if it has an ailment. May leave a burn.",
     "traits": []
   },
@@ -17454,6 +17824,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Powerful and sure to inflict a burn, but inaccurate.",
     "contest": {
       "category": "beauty",
@@ -17528,6 +17899,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "The foe is infested and attacked for  turns.",
     "contest": {
       "category": "cute",
@@ -17562,6 +17934,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Lays roots that restore HP. The user can't switch out.",
     "contest": {
       "category": "smart",
@@ -17603,6 +17976,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Orders the target to use its last move again.",
     "contest": {
       "category": "smart",
@@ -17644,6 +18018,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Electrifies Normal-type moves with charged atoms.",
     "contest": {
       "category": "beauty",
@@ -17689,6 +18064,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Hardens the body's surface to sharply raise Defense.",
     "contest": {
       "category": "tough",
@@ -17734,6 +18110,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Slams the foe with a hard head. May cause flinching.",
     "contest": {
       "category": "tough",
@@ -17776,6 +18153,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Attacks with a rock-hard tail. May lower Defense.",
     "contest": {
       "category": "cool",
@@ -17812,6 +18190,7 @@
       "mirrorMove": true,
       "highCritRatio": true
     },
+    "generation": 9,
     "description": "Type changes with held mask. High critical-hit ratio.",
     "traits": []
   },
@@ -17845,6 +18224,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Prevents the user and the target from escaping.",
     "contest": {
       "category": "tough",
@@ -17879,6 +18259,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "A punch is thrown at blinding speed to strike first.",
     "contest": {
       "category": "cool",
@@ -17918,6 +18299,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "The type varies with the kind of Plate held.",
     "contest": {
       "category": "beauty",
@@ -17952,6 +18334,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "A strong jumping kick. May miss and hurt the kicker.",
     "contest": {
       "category": "cool",
@@ -17991,6 +18374,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Heals HP and status of itself and allies in battle.",
     "contest": {
       "category": "smart",
@@ -18029,6 +18413,7 @@
       "mirrorMove": true,
       "highCritRatio": true
     },
+    "generation": 1,
     "description": "A chopping attack with a high critical-hit ratio.",
     "contest": {
       "category": "tough",
@@ -18075,6 +18460,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Distracts the foe. Lowers accuracy.",
     "contest": {
       "category": "smart",
@@ -18121,6 +18507,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Evades damage and lowers Attack on contact.",
     "contest": {
       "category": "cool",
@@ -18163,6 +18550,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Deals more damage to a foe with an item and removes it.",
     "contest": {
       "category": "smart",
@@ -18201,6 +18589,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "User slashes the foe after kowtowing. It never misses.",
     "traits": [
       "slicingMove"
@@ -18231,6 +18620,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Gathers the energy of the land to attack every foe.",
     "contest": {
       "category": "beauty",
@@ -18267,6 +18657,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Guarantees the next move will be a critical hit.",
     "contest": {
       "category": "cool",
@@ -18306,6 +18697,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "If user's stats were lowered this turn, power is doubled.",
     "contest": {
       "category": "cool",
@@ -18340,6 +18732,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Can only be used if every other move has been used.",
     "contest": {
       "category": "cute",
@@ -18374,6 +18767,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "This move deals more damage for each defeated ally.",
     "traits": []
   },
@@ -18407,6 +18801,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Torches all others with scarlet flames. May burn.",
     "contest": {
       "category": "tough",
@@ -18443,6 +18838,7 @@
       "mirrorMove": true,
       "highCritRatio": true
     },
+    "generation": 3,
     "description": "Slashes with a sharp leaf. High critical-hit ratio.",
     "contest": {
       "category": "cool",
@@ -18489,6 +18885,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Whips up a storm of leaves, but harshly lowers Sp. Atk.",
     "contest": {
       "category": "beauty",
@@ -18531,6 +18928,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Circles the foe with leaves to damage and cut accuracy.",
     "contest": {
       "category": "cool",
@@ -18565,6 +18963,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Attacks with a flurry of small leaves.",
     "contest": {
       "category": "cool",
@@ -18609,6 +19008,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "An attack that steals half the damage inflicted.",
     "contest": {
       "category": "smart",
@@ -18645,6 +19045,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Plants a seed on the foe to steal HP on every turn.",
     "contest": {
       "category": "smart",
@@ -18697,6 +19098,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Frightens the foes with a leer to lower Defense.",
     "contest": {
       "category": "cool",
@@ -18797,6 +19199,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Licks with a long tongue to injure. May also paralyze.",
     "contest": {
       "category": "cute",
@@ -18833,6 +19236,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Scatters water to restore the HP of itself and allies.",
     "contest": {
       "category": "cute",
@@ -18875,6 +19279,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Fires a great beam of light that also hurts the user.",
     "contest": {
       "category": "beauty",
@@ -18911,6 +19316,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "For 5 turns, a wall of light reduces special damage.",
     "contest": {
       "category": "beauty",
@@ -19001,6 +19407,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Slams the foe with water. Can lower Defense.",
     "contest": {
       "category": "tough",
@@ -19037,6 +19444,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Locks on to the foe to ensure the next move hits.",
     "contest": {
       "category": "smart",
@@ -19079,6 +19487,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Demands a kiss with a scary face that induces sleep.",
     "contest": {
       "category": "beauty",
@@ -19119,6 +19528,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "A kick that inflicts more damage on heavier foes.",
     "contest": {
       "category": "tough",
@@ -19163,6 +19573,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Attacks the foe's legs lowering its Speed.",
     "contest": {
       "category": "smart",
@@ -19197,6 +19608,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Prevents the foe from landing critical hits.",
     "contest": {
       "category": "cute",
@@ -19246,6 +19658,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "A mind-affecting light harshly lowers Sp. Def.",
     "traits": []
   },
@@ -19274,6 +19687,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "The user heals and cures itself and its ally.",
     "traits": [
       "healingMove",
@@ -19305,6 +19719,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Faints to heal the HP, PP, and status of the next Pokémon.",
     "contest": {
       "category": "beauty",
@@ -19351,6 +19766,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Lunges at the foe to lower its Attack stat.",
     "contest": {
       "category": "cute",
@@ -19393,6 +19809,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Attacks with a burst of light. May lower Sp. Def.",
     "contest": {
       "category": "smart",
@@ -19431,6 +19848,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "A punch is thrown at wicked speed to strike first.",
     "contest": {
       "category": "cool",
@@ -19467,6 +19885,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Reflects special effects back to the attacker.",
     "contest": {
       "category": "beauty",
@@ -19509,6 +19928,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Magic powder changes the target into a Psychic-type.",
     "contest": {
       "category": "cute",
@@ -19546,6 +19966,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Held items lose their effects for 5 turns.",
     "contest": {
       "category": "smart",
@@ -19583,6 +20004,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Attacks with a strange leaf that cannot be evaded.",
     "contest": {
       "category": "beauty",
@@ -19626,6 +20048,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "---",
     "traits": [
       "assistBanned",
@@ -19672,6 +20095,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Traps the foe in a vortex of fire for  turns.",
     "contest": {
       "category": "tough",
@@ -19708,6 +20132,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Launches a magnet that strikes without fail.",
     "contest": {
       "category": "cool",
@@ -19744,6 +20169,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "The user levitates with electromagnetism.",
     "contest": {
       "category": "smart",
@@ -19793,6 +20219,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Raises the defenses of those with Plus or Minus.",
     "contest": {
       "category": "smart",
@@ -19833,6 +20260,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "A ground-shaking attack of random intensity.",
     "contest": {
       "category": "tough",
@@ -19883,6 +20311,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "Lowers the user's Sp. Atk. Money is recovered after.",
     "traits": [
       "metronomeBanned"
@@ -19958,6 +20387,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "A corrosive chain attack that may badly poison.",
     "traits": []
   },
@@ -19989,6 +20419,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Evades damaging moves. Only works on 1st turn.",
     "contest": {
       "category": "cool",
@@ -20044,6 +20475,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "Absorbs half the damage inflicted. May cause a burn.",
     "traits": [
       "healingMove",
@@ -20822,6 +21254,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Executes the foe's attack with greater power.",
     "contest": {
       "category": "smart",
@@ -20869,6 +21302,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Fixes the foe with a mean look that prevents escape.",
     "contest": {
       "category": "beauty",
@@ -20919,6 +21353,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Meditates in a peaceful fashion to raise Attack.",
     "contest": {
       "category": "beauty",
@@ -20969,6 +21404,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "An attack that absorbs half the damage inflicted.",
     "contest": {
       "category": "smart",
@@ -21010,6 +21446,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "An extremely powerful kick with intense force.",
     "contest": {
       "category": "cool",
@@ -21049,6 +21486,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "A strong punch thrown with incredible power.",
     "contest": {
       "category": "tough",
@@ -21088,6 +21526,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "A brutal ramming attack using out-thrust horns.",
     "contest": {
       "category": "cool",
@@ -21133,6 +21572,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "The user faints and harshly lowers the foe's offenses.",
     "contest": {
       "category": "tough",
@@ -21224,6 +21664,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Retaliates against the foe that last damaged the user.",
     "contest": {
       "category": "cool",
@@ -21274,6 +21715,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "A claw attack that may raise the user's Attack.",
     "contest": {
       "category": "cool",
@@ -21320,6 +21762,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Emits a horrible screech that harshly lowers Sp. Def.",
     "contest": {
       "category": "smart",
@@ -21369,6 +21812,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Attacks with a thick leek. The user must then rest.",
     "contest": {
       "category": "tough",
@@ -21419,6 +21863,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "A 2-turn move that raises Sp. Atk before attacking.",
     "contest": {
       "category": "cool",
@@ -21465,6 +21910,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Fires a meteor-like punch. May raise Attack.",
     "contest": {
       "category": "cool",
@@ -21501,6 +21947,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Waggles a finger to use any Pokémon move at random.",
     "contest": {
       "category": "cute",
@@ -21544,6 +21991,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "Wields light to cleave the foe. Ignores protection.",
     "traits": [
       "slicingMove"
@@ -21574,6 +22022,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Recovers up to half the user's maximum HP.",
     "contest": {
       "category": "cute",
@@ -21615,6 +22064,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Copies the last move used by the foe during one battle.",
     "contest": {
       "category": "cute",
@@ -21662,6 +22112,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "It explodes the user's head to damage everything around.",
     "contest": {
       "category": "beauty",
@@ -21699,6 +22150,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Senses the foe's action to ensure the next move's hit.",
     "contest": {
       "category": "smart",
@@ -21746,6 +22198,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Minimizes the user's size to sharply raise evasion.",
     "contest": {
       "category": "cute",
@@ -21786,6 +22239,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Negates evasion and the Dark type's immunities.",
     "contest": {
       "category": "smart",
@@ -21830,6 +22284,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Counters the foe's special attack at double the power.",
     "contest": {
       "category": "beauty",
@@ -21873,6 +22328,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Counters the foe's attack with the same move.",
     "contest": {
       "category": "smart",
@@ -21927,6 +22383,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Emits a flash of energy to damage and cut accuracy.",
     "contest": {
       "category": "beauty",
@@ -21961,6 +22418,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Creates a mist that stops lowering of allies' stats.",
     "contest": {
       "category": "beauty",
@@ -22009,6 +22467,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Attacks with a flurry of down. May lower Sp. Atk.",
     "contest": {
       "category": "smart",
@@ -22053,6 +22512,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Hit everything and faint. Powers up on Misty Terrain.",
     "contest": {
       "category": "cute",
@@ -22095,6 +22555,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Covers the ground with mist for 5 turns. Blocks status.",
     "contest": {
       "category": "beauty",
@@ -22142,6 +22603,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Attacks with the power of the moon. May lower Sp. Atk.",
     "contest": {
       "category": "beauty",
@@ -22176,6 +22638,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "A moon-powered beam that ignores Abilities.",
     "contest": {
       "category": "smart",
@@ -22213,6 +22676,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Restores HP. The amount varies with the weather.",
     "contest": {
       "category": "beauty",
@@ -22256,6 +22720,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Restores HP. The amount varies with the weather.",
     "contest": {
       "category": "beauty",
@@ -22304,6 +22769,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "Erases trap moves and Leech Seed. Poisons all foes.",
     "traits": []
   },
@@ -22337,6 +22803,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Giant chunks of ice damage the foe. It may flinch.",
     "traits": []
   },
@@ -22373,6 +22840,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Throws a blob of mud to damage and cut accuracy.",
     "contest": {
       "category": "cute",
@@ -22417,6 +22885,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Hurls mud at the foe and lowers Speed.",
     "contest": {
       "category": "tough",
@@ -22461,6 +22930,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Hurls mud in the foe's face to lower its accuracy.",
     "contest": {
       "category": "cute",
@@ -22501,6 +22971,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Mud weakens Electric- type moves for 5 turns.",
     "contest": {
       "category": "cute",
@@ -22553,6 +23024,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Attacks with muddy water. May lower accuracy.",
     "contest": {
       "category": "tough",
@@ -22595,6 +23067,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "An attack that changes with Memories.",
     "contest": {
       "category": "beauty",
@@ -22637,6 +23110,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Breathes a special, hot fire. Lowers Sp. Atk.",
     "contest": {
       "category": "beauty",
@@ -22680,6 +23154,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "A mysterious power strikes, raising the user's Sp. Atk.",
     "traits": []
   },
@@ -22716,6 +23191,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Thinks bad thoughts to sharply raise Sp. Atk.",
     "contest": {
       "category": "smart",
@@ -22755,6 +23231,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "The effectiveness varies with the held Berry.",
     "contest": {
       "category": "smart",
@@ -22789,6 +23266,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "The type of attack varies depending on the location.",
     "contest": {
       "category": "beauty",
@@ -22835,6 +23313,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Halves the foe's HP with the power of nature.",
     "contest": {
       "category": "cute",
@@ -22876,6 +23355,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Attacks with thorny arms. May cause flinching.",
     "contest": {
       "category": "smart",
@@ -22952,6 +23432,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Looses a pitch-black shock wave. May lower accuracy.",
     "contest": {
       "category": "cool",
@@ -22986,6 +23467,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Inflicts damage identical to the user's level.",
     "contest": {
       "category": "smart",
@@ -23022,6 +23504,7 @@
       "mirrorMove": true,
       "highCritRatio": true
     },
+    "generation": 4,
     "description": "Hits as soon as possible. High critical-hit ratio.",
     "contest": {
       "category": "cool",
@@ -23060,6 +23543,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Inflicts 1/4 damage on a sleeping foe every turn.",
     "contest": {
       "category": "smart",
@@ -23120,6 +23604,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Raises all of the user's stats but prevents escape.",
     "contest": {
       "category": "tough",
@@ -23165,6 +23650,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Intimidates the foe, to cut Attack and Sp. Atk.",
     "contest": {
       "category": "tough",
@@ -23210,6 +23696,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "---",
     "traits": [
       "assistBanned",
@@ -23253,6 +23740,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Rubs its cheeks against the foe, paralyzing it.",
     "contest": {
       "category": "cute",
@@ -23297,6 +23785,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "A wave that absorbs over half the damage inflicted.",
     "contest": {
       "category": "cool",
@@ -23336,6 +23825,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Protects itself, harshly lowering Defense on contact.",
     "contest": {
       "category": "cool",
@@ -23419,6 +23909,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Fires a lump of ink to damage. May lower accuracy.",
     "contest": {
       "category": "tough",
@@ -23459,6 +23950,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Prevents the foe's escape. Lowers defenses every turn.",
     "contest": {
       "category": "cool",
@@ -23493,6 +23985,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Negates evasion and the Ghost type's immunities.",
     "contest": {
       "category": "smart",
@@ -23547,6 +24040,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "A repulsive attack that may raise all stats.",
     "contest": {
       "category": "beauty",
@@ -23591,6 +24085,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "Raises the user's stats depending on Tatsugiri.",
     "traits": [
       "metronomeBanned"
@@ -23621,6 +24116,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Beams of glowing blue light blast both foes.",
     "contest": {
       "category": "beauty",
@@ -23666,6 +24162,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "A rampage of 2 to 3 turns that confuses the user.",
     "contest": {
       "category": "cool",
@@ -23703,6 +24200,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "The user twangs its guitar, causing strong vibrations.",
     "contest": {
       "category": "cool",
@@ -23749,6 +24247,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Allows a full-power attack, but harshly lowers Sp. Atk.",
     "contest": {
       "category": "beauty",
@@ -23787,6 +24286,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Adds the user and foe's HP, then shares them equally.",
     "contest": {
       "category": "smart",
@@ -23836,6 +24336,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Damages all others and restores by half of it.",
     "contest": {
       "category": "smart",
@@ -23883,6 +24384,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Lowers the foe's Attack and Sp. Atk, then switches out.",
     "contest": {
       "category": "cool",
@@ -23928,6 +24430,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Throws coins at the foe. Money is recovered after.",
     "contest": {
       "category": "smart",
@@ -23962,6 +24465,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "An attack that gains power if the user moves last.",
     "contest": {
       "category": "tough",
@@ -23998,6 +24502,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Attacks the foe with a jabbing beak, etc.",
     "contest": {
       "category": "cool",
@@ -24032,6 +24537,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Any Pokémon hearing this song faints in 3 turns.",
     "contest": {
       "category": "beauty",
@@ -24076,6 +24582,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Stirs up a violent storm of petals to attack all.",
     "contest": {
       "category": "beauty",
@@ -24120,6 +24627,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "A rampage of 2 to 3 turns that confuses the user.",
     "contest": {
       "category": "beauty",
@@ -24172,6 +24680,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Vanishes, then strikes next turn. Ignores protection.",
     "contest": {
       "category": "cool",
@@ -24210,6 +24719,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "User's highest attack stat determines its category.",
     "contest": {
       "category": "smart",
@@ -24247,6 +24757,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Pikachu's love increases its power. It never misses.",
     "traits": [
       "metronomeBanned"
@@ -24277,6 +24788,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Sharp pins are fired to strike 2 to 5 times.",
     "contest": {
       "category": "cool",
@@ -24317,6 +24829,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Hits with electrical fists. Normal moves turn Electric.",
     "contest": {
       "category": "cool",
@@ -24361,6 +24874,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Befriend the foe, lowering its Attack without fail.",
     "contest": {
       "category": "cute",
@@ -24409,6 +24923,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Plays rough with the foe. May lower Attack.",
     "contest": {
       "category": "cute",
@@ -24448,6 +24963,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Eats the foe's held Berry and gains its effect.",
     "contest": {
       "category": "cute",
@@ -24487,6 +25003,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "A sharp-fanged attack. May badly poison the foe.",
     "contest": {
       "category": "smart",
@@ -24524,6 +25041,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Envelops the foes in a toxic gas that poisons.",
     "contest": {
       "category": "smart",
@@ -24568,6 +25086,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "A stabbing attack that may poison the foe.",
     "contest": {
       "category": "tough",
@@ -24605,6 +25124,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Scatters a toxic powder that poisons the foe.",
     "contest": {
       "category": "smart",
@@ -24653,6 +25173,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "A toxic attack with barbs, etc., that may poison.",
     "contest": {
       "category": "smart",
@@ -24692,6 +25213,7 @@
       "mirrorMove": true,
       "highCritRatio": true
     },
+    "generation": 3,
     "description": "Has a high critical-hit ratio. May also poison.",
     "contest": {
       "category": "smart",
@@ -24738,6 +25260,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Explodes on a foe, but restores ally's HP.",
     "contest": {
       "category": "cute",
@@ -24782,6 +25305,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Control foe's item to attack. Fails if foe has no item.",
     "contest": {
       "category": "smart",
@@ -24816,6 +25340,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "The user's fellows hit one to ten times in a row.",
     "strikeCount": 10,
     "traits": [
@@ -24856,6 +25381,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "The user pounces on the foe, lowering its Speed.",
     "traits": [
       "metronomeBanned"
@@ -24886,6 +25412,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Pounds the foe with forelegs or tail.",
     "contest": {
       "category": "tough",
@@ -24920,6 +25447,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Damages the foe if it uses a Fire-type move.",
     "contest": {
       "category": "smart",
@@ -24965,6 +25493,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Blasts the foes with a snowy gust. May cause freezing.",
     "descriptionWith": [
       {
@@ -25007,6 +25536,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Attacks with rays of light that sparkle like diamonds.",
     "contest": {
       "category": "beauty",
@@ -25041,6 +25571,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "The user swaps its Attack and Defense stats.",
     "traits": [
       "metronomeBanned",
@@ -25072,6 +25603,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Averages changes to Attack and Sp. Atk with the foe.",
     "contest": {
       "category": "smart",
@@ -25109,6 +25641,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Swaps changes to Attack and Sp. Atk with the foe.",
     "contest": {
       "category": "smart",
@@ -25148,6 +25681,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "The user swaps its Attack and Defense stats.",
     "contest": {
       "category": "smart",
@@ -25187,6 +25721,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Greater power the more the user's stats are raised.",
     "contest": {
       "category": "tough",
@@ -25230,6 +25765,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "A hard punch that raises the user's Attack.",
     "contest": {
       "category": "tough",
@@ -25264,6 +25800,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Violently lashes the foe with vines or tentacles.",
     "contest": {
       "category": "tough",
@@ -25300,6 +25837,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Fearsome blades of stone attack both foes.",
     "contest": {
       "category": "cool",
@@ -25342,6 +25880,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "A gift in the form of a bomb. May restore HP.",
     "contest": {
       "category": "cute",
@@ -25391,6 +25930,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "A high power laser that forces recharge next turn.",
     "contest": {
       "category": "smart",
@@ -25428,6 +25968,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Evades attack, but may fail if used in succession.",
     "contest": {
       "category": "cute",
@@ -25477,6 +26018,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Fires a peculiar ray that may confuse the foe.",
     "contest": {
       "category": "beauty",
@@ -25520,6 +26062,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "This move's power increases when on Electric Terrain.",
     "traits": [
       "slicingMove"
@@ -25550,6 +26093,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Copies foe's stat changes and gives to the user.",
     "contest": {
       "category": "smart",
@@ -25598,6 +26142,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "A powerful psychic attack that may lower Sp. Def.",
     "contest": {
       "category": "smart",
@@ -25646,6 +26191,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Chomps with psychic fangs. Destroys any barriers.",
     "contest": {
       "category": "cute",
@@ -25685,6 +26231,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "Sound waves that damage and prevent healing for 2 turns.",
     "traits": [
       "ignoresSubstitute"
@@ -25718,6 +26265,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "The ground turns weird for 5 turns. Blocks priority.",
     "contest": {
       "category": "smart",
@@ -25766,6 +26314,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Allows a full-power attack, but harshly lowers Sp. Atk.",
     "contest": {
       "category": "smart",
@@ -25804,6 +26353,7 @@
       "mirrorMove": true,
       "highCritRatio": true
     },
+    "generation": 4,
     "description": "Tears with psychic blades. High critical-hit ratio.",
     "contest": {
       "category": "cool",
@@ -25840,6 +26390,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Transfers status problems to the foe.",
     "contest": {
       "category": "smart",
@@ -25886,6 +26437,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Hits a foe with psychic energy. May raise Defense.",
     "traits": []
   },
@@ -25914,6 +26466,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "An odd psychic wave that deals physical damage.",
     "contest": {
       "category": "beauty",
@@ -25948,6 +26501,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "An odd psychic wave that deals physical damage.",
     "contest": {
       "category": "cool",
@@ -25982,6 +26536,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Attacks with a psychic wave of varying intensity.",
     "contest": {
       "category": "smart",
@@ -26058,6 +26613,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Does more damage the more the foe has powered up.",
     "contest": {
       "category": "cool",
@@ -26092,6 +26648,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Cures the foe's status to restore HP.",
     "contest": {
       "category": "smart",
@@ -26132,6 +26689,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Inflicts double damage if used on a foe switching out.",
     "contest": {
       "category": "smart",
@@ -26173,6 +26731,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Launches a fiery ball at the target. It may cause a burn.",
     "contest": {
       "category": "beauty",
@@ -26211,6 +26770,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Suppresses the foe, making it move last.",
     "contest": {
       "category": "smart",
@@ -26250,6 +26810,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "An extremely fast attack that always strikes first.",
     "contest": {
       "category": "cool",
@@ -26291,6 +26852,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Evades priority attacks for one turn.",
     "contest": {
       "category": "cool",
@@ -26341,6 +26903,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Dances to raise Sp. Atk Sp. Def and Speed.",
     "contest": {
       "category": "beauty",
@@ -26389,6 +26952,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Raises the user's Attack every time it is hit.",
     "contest": {
       "category": "tough",
@@ -26423,6 +26987,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "The more the user has been hit, the stronger the move.",
     "traits": [
       "metronomeBanned"
@@ -26453,6 +27018,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Scatters powder to make foes attack only the user.",
     "contest": {
       "category": "smart",
@@ -26503,6 +27069,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "Tackle that breaks barriers. User's form determines type.",
     "traits": [
       "metronomeBanned"
@@ -26541,6 +27108,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "A rampage of 2 to 3 turns that confuses the user.",
     "contest": {
       "category": "cool",
@@ -26580,6 +27148,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Boosts the power of Water- type moves for 5 turns.",
     "contest": {
       "category": "beauty",
@@ -26628,6 +27197,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Spins to remove traps and raise Speed.",
     "contest": {
       "category": "cool",
@@ -26664,6 +27234,7 @@
       "mirrorMove": true,
       "highCritRatio": true
     },
+    "generation": 1,
     "description": "Cuts enemies with leaves. High critical-hit ratio.",
     "contest": {
       "category": "cool",
@@ -26711,6 +27282,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Tears at the foe with sharp shells. May lower Defense.",
     "contest": {
       "category": "cool",
@@ -26750,6 +27322,7 @@
       "mirrorMove": true,
       "highCritRatio": true
     },
+    "generation": 1,
     "description": "A 2-turn move with a high critical-hit ratio.",
     "contest": {
       "category": "cool",
@@ -26788,6 +27361,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Recovers up to half the user's maximum HP.",
     "contest": {
       "category": "smart",
@@ -26829,6 +27403,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Recycles a used item for one more use.",
     "contest": {
       "category": "smart",
@@ -26869,6 +27444,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "For 5 turns, a wall of light weakens physical attacks.",
     "contest": {
       "category": "smart",
@@ -26911,6 +27487,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "The user reflects the foe's type, copying it.",
     "contest": {
       "category": "smart",
@@ -26950,6 +27527,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Heals poisoning, paralysis, or a burn.",
     "contest": {
       "category": "cute",
@@ -27001,6 +27579,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Attacks with an ancient song. May induce sleep.",
     "contest": {
       "category": "beautiful",
@@ -27038,6 +27617,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "The user sleeps for 2 turns, restoring HP and status.",
     "contest": {
       "category": "cute",
@@ -27083,6 +27663,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "An attack that does more damage if an ally fainted.",
     "contest": {
       "category": "cool",
@@ -27117,6 +27698,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "An attack that increases in power with friendship.",
     "contest": {
       "category": "cute",
@@ -27153,6 +27735,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Dances with mystical power. Matches user's first type.",
     "contest": {
       "category": "beauty",
@@ -27189,6 +27772,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "An attack that gains power if injured by the foe.",
     "contest": {
       "category": "tough",
@@ -27227,6 +27811,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Inflicts more damage when the user's HP is down.",
     "contest": {
       "category": "cool",
@@ -27265,6 +27850,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "Revives a fainted party member and heals half its HP.",
     "traits": [
       "healingMove",
@@ -27302,6 +27888,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "This move's power doubles when on Electric Terrain.",
     "contest": {
       "category": "beauty",
@@ -27338,6 +27925,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "The foe is scared to switch it out or end wild battles.",
     "contest": {
       "category": "cool",
@@ -27395,6 +27983,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Powerful, but leaves the user immobile the next turn.",
     "contest": {
       "category": "beauty",
@@ -27429,6 +28018,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Hurls boulders at the foe 2 to 5 times in a row.",
     "contest": {
       "category": "tough",
@@ -27471,6 +28061,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "A charging attack that may confuse the foe.",
     "contest": {
       "category": "cool",
@@ -27513,6 +28104,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Polishes the body to sharply raise Speed.",
     "contest": {
       "category": "tough",
@@ -27557,6 +28149,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Large boulders are hurled. May cause flinching.",
     "contest": {
       "category": "tough",
@@ -27603,6 +28196,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "A rock-crushing attack that may lower Defense.",
     "contest": {
       "category": "tough",
@@ -27639,6 +28233,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Throws small rocks to strike the foe.",
     "contest": {
       "category": "tough",
@@ -27681,6 +28276,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Stops the foe from moving with rocks and lowers Speed.",
     "contest": {
       "category": "smart",
@@ -27727,6 +28323,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Powerful, but leaves the user immobile the next turn.",
     "contest": {
       "category": "tough",
@@ -27763,6 +28360,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Mimics the target and copies its Ability.",
     "contest": {
       "category": "cute",
@@ -27808,6 +28406,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "A fast kick delivered from a rapid spin. May flinch.",
     "contest": {
       "category": "cool",
@@ -27844,6 +28443,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "An attack lasting 5 turns with rising intensity.",
     "contest": {
       "category": "cute",
@@ -27885,6 +28485,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Restores the user's HP by half of its max HP.",
     "contest": {
       "category": "smart",
@@ -27939,6 +28540,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Ups the Attack and Sp. Atk of Grass-type Pokémon.",
     "contest": {
       "category": "tough",
@@ -27983,6 +28585,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "A song that inflicts damage. Others can join in too.",
     "contest": {
       "category": "beauty",
@@ -28022,6 +28625,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "Summons a ruinous disaster and cuts half the foe's HP.",
     "contest": {
       "category": "cool",
@@ -28063,6 +28667,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "A mystical fire attack that may inflict a burn.",
     "contest": {
       "category": "beauty",
@@ -28102,6 +28707,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "The foe's stat changes don't affect this attack's damage.",
     "contest": {
       "category": "cool",
@@ -28139,6 +28745,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Protects allies from status problems for 5 turns.",
     "contest": {
       "category": "beauty",
@@ -28184,6 +28791,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "Hurts foe every turn. Double damage to Steel and Water.",
     "traits": [
       "metronomeBanned"
@@ -28222,6 +28830,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Lowers the foe's accuracy by hurling sand in its face.",
     "contest": {
       "category": "cute",
@@ -28273,6 +28882,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Traps and hurts the foe in quicksand for  turns.",
     "contest": {
       "category": "smart",
@@ -28316,6 +28926,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Hits with brutally hot sand. May inflict a burn.",
     "traits": [
       "alwaysHitsInRain",
@@ -28350,6 +28961,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Causes a sandstorm that rages for 5 turns.",
     "contest": {
       "category": "tough",
@@ -28395,6 +29007,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "A stalk scatters seeds that drain HP every turn.",
     "traits": [
       "magicCoatAffected",
@@ -28463,6 +29076,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Shoots boiling water at the foe. May inflict a burn.",
     "contest": {
       "category": "tough",
@@ -28499,6 +29113,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Shoots scales 2 to 5 times. Ups Speed, lowers Defense.",
     "contest": {
       "category": "cool",
@@ -28542,6 +29157,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Frightens with a scary face to harshly lower Speed.",
     "contest": {
       "category": "tough",
@@ -28590,6 +29206,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Throws scorching sand at the target. May leave a burn.",
     "contest": {
       "category": "tough",
@@ -28626,6 +29243,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Scratches the foe with sharp claws.",
     "contest": {
       "category": "tough",
@@ -28670,6 +29288,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Emits a screech to harshly lower the foe's Defense.",
     "contest": {
       "category": "smart",
@@ -28716,6 +29335,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Torches all others with scarlet flames. May burn.",
     "contest": {
       "category": "cool",
@@ -28808,6 +29428,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "An attack with effects that vary by location.",
     "contest": {
       "category": "smart",
@@ -28844,6 +29465,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Cuts with a long horn that does physical damage.",
     "contest": {
       "category": "beautiful",
@@ -28881,6 +29503,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "A barrage of hard seeds is fired at the foe.",
     "contest": {
       "category": "tough",
@@ -28927,6 +29550,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Generates a shock wave that harshly lowers Sp. Def.",
     "contest": {
       "category": "beauty",
@@ -28961,6 +29585,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Inflicts damage identical to the user's level.",
     "contest": {
       "category": "tough",
@@ -29002,6 +29627,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Inflicts severe damage but makes the user faint.",
     "contest": {
       "category": "beauty",
@@ -29052,6 +29678,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Hurls a black blob that may lower the foe's Sp. Def.",
     "contest": {
       "category": "smart",
@@ -29097,6 +29724,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Strikes with a haunted bone. May lower Defense.",
     "contest": {
       "category": "tough",
@@ -29135,6 +29763,7 @@
       "mirrorMove": true,
       "highCritRatio": true
     },
+    "generation": 4,
     "description": "Strikes with a shadow claw. High critical-hit ratio.",
     "contest": {
       "category": "cool",
@@ -29183,6 +29812,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Vanishes, then strikes next turn. Ignores protection.",
     "contest": {
       "category": "cool",
@@ -29221,6 +29851,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "An unavoidable punch that is thrown from shadows.",
     "contest": {
       "category": "smart",
@@ -29257,6 +29888,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Extends the user's shadow to strike first.",
     "contest": {
       "category": "smart",
@@ -29299,6 +29931,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Reduces the polygon count and raises Attack.",
     "contest": {
       "category": "cute",
@@ -29371,6 +30004,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "Creates a Substitute for itself before switching out.",
     "z": {
       "effect": "reset_stats"
@@ -29404,6 +30038,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Causes fainting. Unlikely to hit if user isn't Ice-type.",
     "contest": {
       "category": "beauty",
@@ -29450,6 +30085,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Deals better of physical and special damage. May poison.",
     "contest": {
       "category": "smart",
@@ -29502,6 +30138,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Sharply raises offenses and Speed, but lowers defenses.",
     "contest": {
       "category": "tough",
@@ -29541,6 +30178,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Sets a shell trap that damages on contact.",
     "contest": {
       "category": "beauty",
@@ -29590,6 +30228,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "The user hardens their skin, sharply raising its Defense.",
     "traits": [
       "snatchAffected"
@@ -29629,6 +30268,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Rotates its gears to raise Attack and Speed.",
     "contest": {
       "category": "smart",
@@ -29668,6 +30308,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "A fast and unavoidable electric attack.",
     "contest": {
       "category": "cool",
@@ -29706,6 +30347,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Restores the user's HP. More HP in a sandstorm.",
     "contest": {
       "category": "cute",
@@ -29753,6 +30395,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "A strange beam attack that may confuse the foe.",
     "contest": {
       "category": "beauty",
@@ -29792,6 +30435,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "Protects itself, lowering Speed on contact.",
     "traits": [
       "metronomeBanned"
@@ -29835,6 +30479,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "A powdery attack that may raise all stats.",
     "contest": {
       "category": "beauty",
@@ -29875,6 +30520,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "A beam that changes the foe's Ability to Simple.",
     "contest": {
       "category": "cute",
@@ -29917,6 +30563,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "A soothing song lulls the foe into a deep slumber.",
     "contest": {
       "category": "cute",
@@ -30001,6 +30648,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Cloaks in fire and charges. This always inflicts a burn.",
     "traits": [
       "metronomeBanned",
@@ -30032,6 +30680,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Copies the foe's last move permanently.",
     "contest": {
       "category": "smart",
@@ -30080,6 +30729,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "The user swaps Abilities with the target.",
     "contest": {
       "category": "smart",
@@ -30128,6 +30778,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "User skitters behind foe to attack. Lowers foe's Sp. Atk.",
     "contest": {
       "category": "cute",
@@ -30175,6 +30826,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Tucks in to raise Defense, then attacks the next turn.",
     "contest": {
       "category": "tough",
@@ -30221,6 +30873,7 @@
       "mirrorMove": true,
       "highCritRatio": true
     },
+    "generation": 1,
     "description": "2-turn move. May flinch and has a high critical-hit rate.",
     "contest": {
       "category": "cool",
@@ -30263,6 +30916,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Takes the foe into the sky then drops it the next turn.",
     "contest": {
       "category": "tough",
@@ -30305,6 +30959,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "An uppercut thrown as if leaping into the sky.",
     "contest": {
       "category": "cool",
@@ -30344,6 +30999,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Slacks off and restores half the maximum HP.",
     "contest": {
       "category": "cute",
@@ -30385,6 +31041,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Slams the foe with a long tail, vine, etc.",
     "contest": {
       "category": "tough",
@@ -30424,6 +31081,7 @@
       "mirrorMove": true,
       "highCritRatio": true
     },
+    "generation": 1,
     "description": "Slashes with claws, etc. Has a high critical-hit ratio.",
     "contest": {
       "category": "cool",
@@ -30467,6 +31125,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Scatters a powder that causes the foe to sleep.",
     "contest": {
       "category": "smart",
@@ -30510,6 +31169,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Uses an available move randomly while asleep.",
     "contest": {
       "category": "cute",
@@ -30563,6 +31223,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Sludge is hurled to inflict damage. May also poison.",
     "contest": {
       "category": "tough",
@@ -30604,6 +31265,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Sludge is hurled to inflict damage. May also poison.",
     "contest": {
       "category": "tough",
@@ -30648,6 +31310,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Swamps all others with a wave of sludge. May also poison.",
     "contest": {
       "category": "tough",
@@ -30682,6 +31345,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Throws a rock to knock the foe down to the ground.",
     "contest": {
       "category": "tough",
@@ -30722,6 +31386,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Hits with an accurate horn that never misses.",
     "contest": {
       "category": "smart",
@@ -30764,6 +31429,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Powerful against a paralyzed foe, but also heals it.",
     "contest": {
       "category": "tough",
@@ -30809,6 +31475,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "An exhaust-gas attack that may also poison.",
     "contest": {
       "category": "tough",
@@ -30851,6 +31518,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Lowers the foe's accuracy using smoke, ink, etc.",
     "contest": {
       "category": "smart",
@@ -30901,6 +31569,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Snares the target in a snap trap for four to five turns.",
     "contest": {
       "category": "tough",
@@ -30946,6 +31615,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Yells and rants at the foe lowering its Sp. Atk.",
     "contest": {
       "category": "tough",
@@ -30983,6 +31653,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Steals the next healing or stat-changing move.",
     "contest": {
       "category": "smart",
@@ -31027,6 +31698,7 @@
       "mirrorMove": true,
       "highCritRatio": true
     },
+    "generation": 8,
     "description": "The user ignores effects that draw in moves.",
     "contest": {
       "category": "beauty",
@@ -31066,6 +31738,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "A loud move that can be used only while asleep. May flinch.",
     "contest": {
       "category": "cute",
@@ -31109,6 +31782,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "Boosts the Defense of Ice- type Pokémon for 5 turns.",
     "contest": {
       "category": "beauty",
@@ -31151,6 +31825,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Sprays water at the foe, changing it to a Water-type.",
     "contest": {
       "category": "cute",
@@ -31192,6 +31867,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Recovers up to half the user's maximum HP.",
     "contest": {
       "category": "cute",
@@ -31237,6 +31913,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Absorbs light in one turn, then attacks next turn.",
     "contest": {
       "category": "cool",
@@ -31282,6 +31959,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Charges first turn, then chops with a blade of light.",
     "contest": {
       "category": "tough",
@@ -31325,6 +32003,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Launches shock waves that always inflict 20 HP damage.",
     "contest": {
       "category": "cool",
@@ -31399,6 +32078,7 @@
       "mirrorMove": true,
       "highCritRatio": true
     },
+    "generation": 4,
     "description": "Tears the foe, and space. High critical-hit ratio.",
     "contest": {
       "category": "beauty",
@@ -31438,6 +32118,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "An electrified tackle that may paralyze the foe.",
     "contest": {
       "category": "cool",
@@ -31485,6 +32166,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Sings with bubbles. Cures burns on contact.",
     "contest": {
       "category": "beauty",
@@ -31531,6 +32213,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Wraps foe with a whirlwind of scent. Heals party's status.",
     "traits": [
       "metronomeBanned"
@@ -31569,6 +32252,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Steals the target's stat boosts, then attacks.",
     "contest": {
       "category": "smart",
@@ -31606,6 +32290,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Swaps user's Speed with the target's.",
     "contest": {
       "category": "smart",
@@ -31660,6 +32345,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "Sharply ups target's Attack, harshly lowers its Defense.",
     "traits": [
       "magicCoatAffected",
@@ -31691,6 +32377,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Ensnares the foe to stop it from fleeing or switching.",
     "contest": {
       "category": "smart",
@@ -31733,6 +32420,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Launches sharp spikes that strike 2 to 5 times.",
     "contest": {
       "category": "cool",
@@ -31768,6 +32456,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Sets spikes that hurt a  foe switching in.",
     "contest": {
       "category": "smart",
@@ -31813,6 +32502,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Evades attack, and damages the foe if struck.",
     "contest": {
       "category": "tough",
@@ -31863,6 +32553,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "Furiously strains its legs. Harshly lowers user's Speed.",
     "traits": [
       "skyBattleBanned"
@@ -31901,6 +32592,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Attacks with spirit-breaking force. Lowers Sp. Atk.",
     "contest": {
       "category": "cute",
@@ -31942,6 +32634,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "After being hit, a foe can no longer escape.",
     "contest": {
       "category": "smart",
@@ -31976,6 +32669,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Releases stockpiled power (the more the better).",
     "contest": {
       "category": "tough",
@@ -32014,6 +32708,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Spitefully cuts the PP of the foe's last move by 4.",
     "contest": {
       "category": "tough",
@@ -32060,6 +32755,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "It's just a splash... Has no effect whatsoever.",
     "contest": {
       "category": "cute",
@@ -32152,6 +32848,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "A huge electrified wave that may paralyze the foes.",
     "traits": [
       "metronomeBanned"
@@ -32185,6 +32882,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Scatters a cloud of spores that always induce sleep.",
     "contest": {
       "category": "beauty",
@@ -32226,6 +32924,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Makes the foe attack the spotlighted Pokémon.",
     "contest": {
       "category": "cute",
@@ -32276,6 +32975,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Wraps a foe in fierce winds. Varies with the user's form.",
     "traits": [
       "metronomeBanned",
@@ -32307,6 +33007,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Sets floating stones that hurt a foe switching in.",
     "contest": {
       "category": "cool",
@@ -32354,6 +33055,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Immerses the foe in heated steam. May inflict a burn.",
     "contest": {
       "category": "beauty",
@@ -32398,6 +33100,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Crushes the foe with its body. May cause flinching.",
     "contest": {
       "category": "tough",
@@ -32434,6 +33137,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Fires a beam of steel from its body. It hurts the user.",
     "contest": {
       "category": "beauty",
@@ -32470,6 +33174,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Destroys terrain. Fails if ground isn't terrain.",
     "contest": {
       "category": "tough",
@@ -32515,6 +33220,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Strikes the foe with hard wings. May raise Defense.",
     "contest": {
       "category": "cool",
@@ -32551,6 +33257,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Weaves a sticky net that slows foes switching in.",
     "contest": {
       "category": "tough",
@@ -32602,6 +33309,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Charges up power for up to 3 turns. Raises defenses.",
     "contest": {
       "category": "tough",
@@ -32690,6 +33398,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Stomps the enemy with a big foot. May cause flinching.",
     "contest": {
       "category": "tough",
@@ -32730,6 +33439,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Power is doubled if the user's previous move failed.",
     "contest": {
       "category": "tough",
@@ -32774,6 +33484,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Leaves stones under the foe.",
     "traits": [
       "slicingMove"
@@ -32804,6 +33515,7 @@
       "mirrorMove": true,
       "highCritRatio": true
     },
+    "generation": 4,
     "description": "Stabs the foe with stones. High critical-hit ratio.",
     "contest": {
       "category": "tough",
@@ -32840,6 +33552,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Greater power the more the user's stats are raised.",
     "contest": {
       "category": "smart",
@@ -32879,6 +33592,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "This fierce blow always lands a critical hit.",
     "contest": {
       "category": "cool",
@@ -32923,6 +33637,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Emits a strange steam to potentially confuse the foe.",
     "contest": {
       "category": "smart",
@@ -32959,6 +33674,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Builds enormous power, then slams the foe.",
     "contest": {
       "category": "tough",
@@ -33003,6 +33719,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Restores HP equal to the foe's Attack and lowers it.",
     "contest": {
       "category": "smart",
@@ -33051,6 +33768,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Binds the foe with string to harshly lower its Speed.",
     "contest": {
       "category": "smart",
@@ -33098,6 +33816,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Resisting, the user attacks the foes. Lowers Sp. Atk.",
     "contest": {
       "category": "cute",
@@ -33140,6 +33859,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Consumes the user's Berry, then sharply raises Defense.",
     "contest": {
       "category": "cute",
@@ -33179,6 +33899,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Scatters a powder that paralyzes the foe.",
     "contest": {
       "category": "smart",
@@ -33225,6 +33946,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "A reckless body slam that also hurts the user.",
     "contest": {
       "category": "cool",
@@ -33263,6 +33985,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Creates a decoy using 1/4 of the user's maximum HP.",
     "contest": {
       "category": "cute",
@@ -33336,6 +34059,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Attacks first if the foe is readying an attack.",
     "contest": {
       "category": "smart",
@@ -33373,6 +34097,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Boosts the power of Fire- type moves for 5 turns.",
     "contest": {
       "category": "beauty",
@@ -33412,6 +34137,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "A sun-fueled strike that ignores Abilities.",
     "contest": {
       "category": "cool",
@@ -33452,6 +34178,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Attacks with sharp fangs and cuts half the foe's HP.",
     "contest": {
       "category": "tough",
@@ -33490,6 +34217,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "An electrified slam. If it misses, the user is hurt.",
     "contest": {
       "category": "cool",
@@ -33536,6 +34264,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Powerful, but it lowers the user's Attack and Defense.",
     "contest": {
       "category": "tough",
@@ -33575,6 +34304,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Emits bizarre sound waves that confuse the foe.",
     "contest": {
       "category": "smart",
@@ -33648,6 +34378,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Creates a huge wave, then crashes it on all others.",
     "contest": {
       "category": "beauty",
@@ -33689,6 +34420,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Mastering the Water style, strikes with 3 critical hits.",
     "contest": {
       "category": "tough",
@@ -33735,6 +34467,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Confuses the foe, but also sharply raises its Attack.",
     "contest": {
       "category": "cute",
@@ -33775,6 +34508,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Absorbs stockpiled power and restores HP.",
     "contest": {
       "category": "tough",
@@ -33818,6 +34552,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Demands a kiss with a cute look. Causes confusion.",
     "contest": {
       "category": "cute",
@@ -33868,6 +34603,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Allures the foes to harshly lower evasiveness.",
     "contest": {
       "category": "cute",
@@ -33908,6 +34644,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Sprays star-shaped rays that never miss.",
     "contest": {
       "category": "cool",
@@ -33944,6 +34681,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Swaps items with the foe faster than the eye can see.",
     "contest": {
       "category": "smart",
@@ -33993,6 +34731,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "A fighting dance that sharply raises Attack.",
     "contest": {
       "category": "beauty",
@@ -34034,6 +34773,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "A shock wave that hurts all Pokémon of the user's type.",
     "contest": {
       "category": "smart",
@@ -34068,6 +34808,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Restores HP. The amount varies with the weather.",
     "contest": {
       "category": "smart",
@@ -34116,6 +34857,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "Lowers the foe's Speed each turn for 3 turns.",
     "traits": [
       "ballisticMove"
@@ -34146,6 +34888,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "Launches particle blades at the target. Strikes twice.",
     "strikeCount": 2,
     "traits": [
@@ -34177,6 +34920,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Charges the foe with a full- body tackle.",
     "contest": {
       "category": "tough",
@@ -34223,6 +34967,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Flashes a light that drastically raises Sp. Atk.",
     "contest": {
       "category": "beauty",
@@ -34263,6 +35008,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Strikes the foe with its tail 2 to 5 times.",
     "contest": {
       "category": "cute",
@@ -34306,6 +35052,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Wags the tail to lower the foes' Defense.",
     "contest": {
       "category": "cute",
@@ -34347,6 +35094,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Whips up a wind that boosts allies' Speed for 4 turns.",
     "contest": {
       "category": "cool",
@@ -34390,6 +35138,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "A reckless charge attack that also hurts the user.",
     "contest": {
       "category": "tough",
@@ -34438,6 +35187,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Cures status problems and raises offensive stats.",
     "traits": [
       "snatchAffected"
@@ -34476,6 +35226,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Lowers the foe's Speed and makes it weak to Fire.",
     "contest": {
       "category": "beauty",
@@ -34512,6 +35263,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "The foe can use only attack moves for 3 turns.",
     "contest": {
       "category": "smart",
@@ -34562,6 +35314,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "The user tears up, lowering Attack and Sp. Atk.",
     "contest": {
       "category": "cute",
@@ -34601,6 +35354,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "All Pokémon have teatime and eat their Berries.",
     "contest": {
       "category": "beauty",
@@ -34640,6 +35394,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "The type varies with the kind of Drive held.",
     "contest": {
       "category": "cool",
@@ -34710,6 +35465,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Confuses all others.",
     "contest": {
       "category": "cute",
@@ -34750,6 +35506,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Makes the foe float. It is easier to hit for 3 turns.",
     "contest": {
       "category": "smart",
@@ -34790,6 +35547,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "The user switches places with another party Pokémon.",
     "contest": {
       "category": "cool",
@@ -34832,6 +35590,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "Power is doubled if the user's previous move failed.",
     "traits": []
   },
@@ -34868,6 +35627,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "If the user's Terastallized, it hits with its Tera type.",
     "traits": [
       "forcePressure"
@@ -34898,6 +35658,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "In Terapagos's Stellar Form, it hits all foes.",
     "traits": [
       "assistBanned",
@@ -34931,6 +35692,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Type and power changes depending on the terrain.",
     "contest": {
       "category": "cute",
@@ -34972,6 +35734,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "While attacking, it steals the foe's held item.",
     "contest": {
       "category": "tough",
@@ -35012,6 +35775,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Can hit a Flying foe, then knocks it to the ground.",
     "contest": {
       "category": "beautiful",
@@ -35058,6 +35822,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Those hit by the wave can no longer escape.",
     "contest": {
       "category": "tough",
@@ -35105,6 +35870,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "A rampage of 2 to 3 turns that confuses the user.",
     "contest": {
       "category": "tough",
@@ -35149,6 +35915,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Chops the throat to disable sound moves for 2 turns.",
     "contest": {
       "category": "smart",
@@ -35188,6 +35955,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "A lightning attack that may cause paralysis.",
     "contest": {
       "category": "cool",
@@ -35239,6 +36007,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Traps the foe in a cage of electricity for  turns.",
     "contest": {
       "category": "cool",
@@ -35284,6 +36053,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "May cause flinching or leave the foe paralyzed.",
     "contest": {
       "category": "cool",
@@ -35327,6 +36097,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "An electrified punch that may paralyze the foe.",
     "contest": {
       "category": "cool",
@@ -35372,6 +36143,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "An electrical attack that may paralyze the foe.",
     "contest": {
       "category": "cool",
@@ -35411,6 +36183,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "A weak jolt of electricity that paralyzes the foe.",
     "contest": {
       "category": "cool",
@@ -35458,6 +36231,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "A strong electrical attack that may paralyze the foe.",
     "contest": {
       "category": "cool",
@@ -35496,6 +36270,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "Attacks first if the foe is readying an attack.",
     "contest": {
       "category": "cool",
@@ -35538,6 +36313,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Uses a lightning-like kick to hit. Lowers foe's Defense.",
     "contest": {
       "category": "tough",
@@ -35583,6 +36359,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Makes the foe laugh to lower Attack and Defense.",
     "contest": {
       "category": "cute",
@@ -35632,6 +36409,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "User tidies up hazards and raises its Attack and Speed.",
     "traits": [
       "metronomeBanned"
@@ -35662,6 +36440,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Swaps all stat changes that affect the target.",
     "contest": {
       "category": "smart",
@@ -35710,6 +36489,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "Flames scorch the target. Raises the user's Sp. Atk.",
     "traits": [
       "ignoresSubstitute"
@@ -35740,6 +36520,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Torments the foe and stops successive use of a move.",
     "contest": {
       "category": "tough",
@@ -35783,6 +36564,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Poisons the foe with an intensifying toxin.",
     "contest": {
       "category": "smart",
@@ -35824,6 +36606,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Sets spikes that poison a foe switching in.",
     "contest": {
       "category": "smart",
@@ -35873,6 +36656,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Attacks with a thread that poisons and lowers Speed.",
     "contest": {
       "category": "tough",
@@ -35923,6 +36707,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "The user attacks suddenly, raising its Speed.",
     "contest": {
       "category": "cool",
@@ -35959,6 +36744,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Alters the user's cells to become a copy of the foe.",
     "contest": {
       "category": "smart",
@@ -36012,6 +36798,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Fires three types of beams. May burn/paralyze/freeze.",
     "descriptionWith": [
       {
@@ -36056,6 +36843,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Tricks the foe into trading held items.",
     "contest": {
       "category": "smart",
@@ -36101,6 +36889,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Goes trick-or-treating, adding Ghost type to foe.",
     "contest": {
       "category": "cute",
@@ -36140,6 +36929,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Slower Pokémon get to move first for 5 turns.",
     "contest": {
       "category": "smart",
@@ -36189,6 +36979,7 @@
       "mirrorMove": true,
       "highCritRatio": true
     },
+    "generation": 8,
     "description": "High critical-hit ratio. May lower Defense or flinch.",
     "traits": []
   },
@@ -36217,6 +37008,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "A 3-kick attack that gets more powerful with each hit.",
     "contest": {
       "category": "beauty",
@@ -36252,6 +37044,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "Hits target with splashes of water 3 times in a row.",
     "strikeCount": 3,
     "traits": []
@@ -36281,6 +37074,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Kicks the foe 3 times in a row with rising intensity.",
     "contest": {
       "category": "cool",
@@ -36328,6 +37122,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "An intense kick from the tropics. Lowers Attack.",
     "contest": {
       "category": "tough",
@@ -36362,6 +37157,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "The less PP the move has the more damage it does.",
     "contest": {
       "category": "cool",
@@ -36396,6 +37192,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "Mystical eye-beams that hit the target twice in a row.",
     "strikeCount": 2,
     "traits": [
@@ -36432,6 +37229,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Stingers on the forelegs jab the foe twice. May poison.",
     "contest": {
       "category": "cool",
@@ -36506,6 +37304,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Whips up a vicious twister to tear at foes. May flinch.",
     "contest": {
       "category": "cool",
@@ -36543,6 +37342,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Attacks and rushes back to switch with a party Pokémon.",
     "contest": {
       "category": "cute",
@@ -36582,6 +37382,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "Makes the target flinch if readying a priority move.",
     "traits": []
   },
@@ -36618,6 +37419,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Causes an uproar for 3 turns and prevents sleep.",
     "contest": {
       "category": "cute",
@@ -36669,6 +37471,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Very powerful, but lowers Defense, Sp. Def and Speed.",
     "contest": {
       "category": "cool",
@@ -36708,6 +37511,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Whirls its fists to send a wave that strikes first.",
     "contest": {
       "category": "cool",
@@ -36742,6 +37546,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Eevee's love increases its power. It never misses.",
     "traits": [
       "metronomeBanned"
@@ -36785,6 +37590,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Lowers the Attack, Sp. Atk and Speed of poisoned foes.",
     "contest": {
       "category": "smart",
@@ -36832,6 +37638,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Does double damage if the foe is poisoned.",
     "contest": {
       "category": "beauty",
@@ -36881,6 +37688,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Dances to raise Attack, Defense and Speed.",
     "contest": {
       "category": "cool",
@@ -36918,6 +37726,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Strikes the foe with slender, whiplike vines.",
     "contest": {
       "category": "cool",
@@ -36954,6 +37763,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Grips the foe with large and powerful pincers.",
     "contest": {
       "category": "tough",
@@ -36988,6 +37798,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Makes the user's move last, but it never misses.",
     "contest": {
       "category": "cool",
@@ -37028,6 +37839,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Attacks and rushes back to switch with a party Pokémon.",
     "contest": {
       "category": "cool",
@@ -37072,6 +37884,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "A life-risking tackle that hurts the user. May paralyze.",
     "contest": {
       "category": "cool",
@@ -37118,6 +37931,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Powerful against a sleeping foe, but also wakes it.",
     "contest": {
       "category": "tough",
@@ -37163,6 +37977,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Squirts water to attack the foe.",
     "contest": {
       "category": "cute",
@@ -37214,6 +38029,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Attacks with a column of water. May make a rainbow.",
     "contest": {
       "category": "beauty",
@@ -37255,6 +38071,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Attacks with ultrasonic waves. May confuse the foe.",
     "contest": {
       "category": "beauty",
@@ -37299,6 +38116,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 6,
     "description": "Hits 2-5 times with throwing stars. Always goes first.",
     "contest": {
       "category": "cool",
@@ -37334,6 +38152,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Water weakens Fire- type moves for 5 turns.",
     "contest": {
       "category": "cute",
@@ -37377,6 +38196,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Inflicts more damage if the user's HP is high.",
     "contest": {
       "category": "beauty",
@@ -37420,6 +38240,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Charges with speed to climb waterfalls. May flinch.",
     "contest": {
       "category": "tough",
@@ -37461,6 +38282,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "A slam shrouded in water. It also hurts the user.",
     "contest": {
       "category": "cool",
@@ -37497,6 +38319,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "The move's type and power change with the weather.",
     "contest": {
       "category": "beauty",
@@ -37550,6 +38373,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Traps and hurts the foe in a whirlpool for  turns.",
     "contest": {
       "category": "beauty",
@@ -37589,6 +38413,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Blows away the foe to switch it out or end wild battles.",
     "contest": {
       "category": "smart",
@@ -37637,6 +38462,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Mastering the Dark style, strikes with a critical hit.",
     "contest": {
       "category": "cool",
@@ -37679,6 +38505,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 9,
     "description": "---",
     "traits": [
       "assistBanned",
@@ -37720,6 +38547,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Evades wide-ranging attacks for one turn.",
     "contest": {
       "category": "tough",
@@ -37763,6 +38591,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "An electrical tackle that also hurts the user.",
     "contest": {
       "category": "tough",
@@ -37802,6 +38631,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 8,
     "description": "Hits with a brutal tempest. May inflict paralysis.",
     "traits": [
       "alwaysHitsInRain",
@@ -37836,6 +38666,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Inflicts a burn on the foe with intense fire.",
     "contest": {
       "category": "beauty",
@@ -37878,6 +38709,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Strikes the foe with wings spread wide.",
     "contest": {
       "category": "cool",
@@ -37912,6 +38744,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "A wish that restores HP. It takes one turn to work.",
     "contest": {
       "category": "cute",
@@ -37961,6 +38794,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Withdraws the body into its hard shell to raise Defense.",
     "contest": {
       "category": "cute",
@@ -38003,6 +38837,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "Defense and Sp. Def stats are swapped for 5 turns.",
     "contest": {
       "category": "smart",
@@ -38043,6 +38878,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Slams the body into a foe. The user gets hurt too.",
     "contest": {
       "category": "tough",
@@ -38086,6 +38922,7 @@
       "mirrorMove": false,
       "highCritRatio": false
     },
+    "generation": 5,
     "description": "The user is roused. Ups Attack and Sp. Atk.",
     "contest": {
       "category": "tough",
@@ -38128,6 +38965,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Plants a seed on the foe giving it Insomnia.",
     "contest": {
       "category": "smart",
@@ -38178,6 +39016,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 1,
     "description": "Wraps and squeezes the foe  times with vines, etc.",
     "contest": {
       "category": "tough",
@@ -38214,6 +39053,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "The more HP the foe has, the greater the power.",
     "contest": {
       "category": "tough",
@@ -38248,6 +39088,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Slashes the foe with crossed scythes, claws, etc.",
     "contest": {
       "category": "cool",
@@ -38289,6 +39130,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 3,
     "description": "Lulls the foe into yawning, then sleeping next turn.",
     "contest": {
       "category": "cute",
@@ -38334,6 +39176,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 2,
     "description": "Powerful and sure to cause paralysis, but inaccurate.",
     "contest": {
       "category": "cool",
@@ -38379,6 +39222,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 4,
     "description": "Hits with a strong head- butt. May cause flinching.",
     "contest": {
       "category": "smart",
@@ -38418,6 +39262,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "An electrified impact that can cause flinching.",
     "contest": {
       "category": "cool",
@@ -38463,6 +39308,7 @@
       "mirrorMove": true,
       "highCritRatio": false
     },
+    "generation": 7,
     "description": "Electric bursts always go first and raise evasion.",
     "traits": [
       "metronomeBanned"
