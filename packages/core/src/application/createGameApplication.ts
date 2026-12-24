@@ -138,6 +138,9 @@ export interface GameApplication {
 }
 
 /** Composition root del hexágono: conecta puertos, servicios y casos de uso. */
+/** Efectos de los objetos clave que se usan en una pantalla. */
+const ON_SCREEN: ReadonlySet<string> = new Set(['pokeblock_case', 'form_change', 'form_menu', 'fusion', 'poke_flute', 'evolution']);
+
 export const createGameApplication = (ports: DrivenPorts, services: DomainServices): GameApplication => {
   const session = new GameSession();
   const bus = new GameCommandBus();
@@ -168,7 +171,7 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     const config = await scripts.gameConfig();
     return featureOn(config, 'followerNpc.partnerInWildBattles', session.requirePlayer()) ? scripts.companion() : null;
   };
-  const updateWorld = new UpdateWorldUseCase(session, ports.random, ports.clock, ports.renderer, () => session.mode === 'overworld' && !session.openMenu && !scripts.isRunning && !session.suspendedScript);
+  const updateWorld = new UpdateWorldUseCase(session, ports.random, ports.clock, ports.renderer, () => session.mode === 'overworld' && !session.openMenu && !scripts.isRunning && !session.suspendedScript && ports.renderer.isWorldFrozen?.() !== true);
   scripts.onPlayerStep = (step) => updateWorld.copyPlayer(step);
   const movePlayer = new MovePlayerUseCase(session, services.overworld, ports.data, ports.random, ports.events, ports.renderer, scripts, ports.audio);
   const evolution = new EvolutionService(session, ports.data, ports.renderer, ports.events, ports.audio, worldClock);
@@ -536,6 +539,12 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     if (!id) return err(domainError('item.none_registered', 'No hay ningún objeto registrado.'));
     const item = await ports.data.getItem(id as never).catch(() => null);
     if (item?.effect.kind === 'counter') return scripts.sayItemCount(item.effect.of);
+    // Los que se usan en el estuche o eligiendo a un Pokémon abren su pantalla sin pasar por la mochila.
+    if (item && ON_SCREEN.has(item.effect.kind) && ports.renderer.useItemOnScreen) {
+      if (session.mode !== 'overworld' || session.openMenu || scripts.isRunning || session.suspendedScript) return ok(undefined);
+      await ports.renderer.useItemOnScreen(String(item.id));
+      return ok(undefined);
+    }
     return handleUseItem({ type: 'item.use', itemId: id as never, targetUid: null });
   });
   bus.register('game.save', async (c) => saveGame.execute(c.slot));

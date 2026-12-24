@@ -215,6 +215,11 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     return this.cutscene || this.registry.get(MENU_BLOCKING_KEY) === true;
   }
 
+  /** Con un cuadro de texto o un menú delante, los personajes no se mueven. */
+  isFrozen(): boolean {
+    return this.dialog?.isActive === true || this.menuBlocking();
+  }
+
   override update(_time: number, delta: number): void {
     if (!this.menuBlocking()) this.keyboard?.update();
     this.updateDarkness();
@@ -1771,7 +1776,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
 
   /** Quien anda, trota o corre en el sitio (MovementType_WalkInPlace…): un pie en la primera mitad de cada paso; parado durante los guiones. */
   private updateInPlace(): void {
-    const frozen = this.dialog?.isActive === true || this.menuBlocking() || (this.registry.get(REGISTRY_KEYS.app) as GameApplication | undefined)?.scripts?.isRunning === true;
+    const frozen = this.isFrozen() || (this.registry.get(REGISTRY_KEYS.app) as GameApplication | undefined)?.scripts?.isRunning === true;
     for (const actor of this.mapObjects.values()) {
       const pace = actor.getData('inPlace') as InPlacePace | undefined;
       if (!pace || !(actor instanceof Phaser.GameObjects.Sprite) || actor.getData('prop')) continue;

@@ -269,6 +269,14 @@ export class PhaserRenderer implements IRendererPort {
     return this.overworld()?.closeBraille() ?? Promise.resolve();
   }
 
+  isWorldFrozen(): boolean {
+    return this.overworld()?.isFrozen() ?? false;
+  }
+
+  async useItemOnScreen(itemId: string): Promise<void> {
+    await openMenu(this.game, { kind: 'registeredItem', itemId });
+  }
+
   async showDiploma(view: { readonly playerName: string; readonly national: boolean }): Promise<void> {
     await openMenu(this.game, { kind: 'diploma', view });
   }

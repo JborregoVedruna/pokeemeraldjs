@@ -587,6 +587,8 @@ export interface IScriptPresenterPort {
    */
   porthole?(view: { readonly ship: string; readonly facing: 'left' | 'right'; readonly screen: readonly [number, number] }, step: () => Promise<boolean>): Promise<void>;
   /** El diploma de la Pokédex (CB2_ShowDiploma): el nacional o el de Hoenn, hasta pulsar A o B. */
+  /** Un objeto registrado que se usa en una pantalla (el estuche de Pokécubos, los que cambian de forma, la Poké Flauta…). */
+  useItemOnScreen?(itemId: string): Promise<void>;
   showDiploma?(view: { readonly playerName: string; readonly national: boolean }): Promise<void>;
   /**
    * special SaveGame (start_menu.c): el diálogo de guardar la partida; true si se guardó (SAVE_SUCCESS). `write` guarda

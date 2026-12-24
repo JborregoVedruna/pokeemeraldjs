@@ -12,7 +12,7 @@ import { DialogBox } from '../overworld/DialogBox';
 import { ButtonQueue } from '../menus/ButtonQueue';
 import { runCaughtDexPage } from '../menus/PokedexScreen';
 import { runEasyChat } from '../menus/EasyChatScreen';
-import { chooseBall, chooseBattleItem, chooseLadyItem, runMartSell, tossFromPyramidBag } from '../menus/BagScreen';
+import { chooseBall, chooseBattleItem, chooseLadyItem, runMartSell, tossFromPyramidBag, useItem } from '../menus/BagScreen';
 import { runMining } from '../menus/MiningScreen';
 import { runBringPick } from '../menus/BringPickScreen';
 import { runFactorySelect, runFactorySwap } from '../menus/FactoryScreen';
@@ -106,6 +106,8 @@ export type MenuRequest =
   /** La escena de un intercambio (trade.c). */
   | { readonly kind: 'trade'; readonly view: TradeView }
   /** El diploma de la Pokédex. */
+  /** SELECT con un objeto que se usa en una pantalla (tUsingRegisteredKeyItem). */
+  | { readonly kind: 'registeredItem'; readonly itemId: string }
   | { readonly kind: 'diploma'; readonly view: { readonly playerName: string; readonly national: boolean } }
   /** El tablón de tiempos de la Colina Entrenador. */
   | { readonly kind: 'trainerHillRecords'; readonly view: TrainerHillRecordsView };
@@ -383,6 +385,11 @@ export class MenuScene extends Phaser.Scene {
         case 'pokeblockCase':
           result = await pokeblockCaseScreen(ctx, this.request.mode);
           break;
+        case 'registeredItem': {
+          const item = ctx.catalog.items.get(this.request.itemId as never);
+          if (item) await useItem(ctx, item);
+          break;
+        }
         case 'moveRelearner':
           await runMoveRelearnerScreen(ctx, this.request.view, this.request.onChoose);
           break;

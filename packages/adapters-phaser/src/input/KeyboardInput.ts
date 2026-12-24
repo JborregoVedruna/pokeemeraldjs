@@ -63,9 +63,9 @@ export class KeyboardInput {
         void this.bus.dispatch({ type: 'dexnav.search_registered' });
         break;
       case 'select':
-        // SELECT usa el objeto registrado (la bici, la caña…); sin ninguno, avisa (como el original).
+        // SELECT usa el objeto registrado (la bici, la caña…); sin ninguno, o donde no se puede, avisa (como el original).
         void this.bus.dispatch({ type: 'item.use_registered' }).then((r) => {
-          if (!r.ok && r.error.code === 'item.none_registered') this.notice?.(errorText(r.error));
+          if (!r.ok && !/busy|^command\./.test(r.error.code)) this.notice?.(errorText(r.error));
         });
         break;
       default:

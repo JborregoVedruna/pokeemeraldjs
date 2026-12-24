@@ -37,6 +37,8 @@ export interface IRendererPort extends IScriptPresenterPort {
   setMode(mode: RenderMode): Promise<void>;
   showMap(map: WorldMap, player: PlayerState): Promise<void>;
   /** La transición de entrada al combate, sobre el mapa; al acabar, la pantalla está en negro. */
+  /** ¿Hay un cuadro de texto o un menú delante? Entonces los personajes del mapa no se mueven (FreezeObjectEvents). */
+  isWorldFrozen?(): boolean;
   battleTransition?(view: BattleTransitionView): Promise<void>;
   battleDemo?(step: DemoBattleStep): Promise<void>;
   showBattle(state: BattleState, context: BattleViewContext): Promise<void>;

@@ -755,7 +755,7 @@ const resultMessage = (ctx: MenuContext, item: Item, before: PokemonData | undef
 };
 
 /** Usar un objeto desde la mochila. Devuelve true si hay que cerrar el menú. */
-const useItem = async (ctx: MenuContext, item: Item): Promise<boolean> => {
+export const useItem = async (ctx: MenuContext, item: Item): Promise<boolean> => {
   const { catalog } = ctx;
   // ItemUseOutOfBattle_PokeblockCase: el estuche en modo campo y luego otra vez la mochila.
   if (item.effect.kind === 'pokeblock_case') {
