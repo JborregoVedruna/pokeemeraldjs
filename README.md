@@ -426,6 +426,7 @@ npm run dev              # Astro en apps/web
 npm run typecheck        # tsc --noEmit en cada paquete + astro check
 npm test                 # Vitest: tests de todos los paquetes (core y data-pipeline)
 npm run data:extract     # pipeline (FASE 2); --verify comprueba rutas del repo original
+npm run data:extract:firered  # lo mismo, leído como Rojo Fuego (ver "Probar Rojo Fuego")
 ```
 
 `POKEEMERALD_PATH` permite apuntar a otra copia de pokeemerald-expansion.
@@ -461,6 +462,403 @@ npm run data:extract     # pipeline (FASE 2); --verify comprueba rutas del repo 
   - **IMPORTAR PARTIDA**: se elige la ranura (pide confirmación si tiene partida) y se escoge un `.json`; se
     comprueba que sea una partida válida (comando `game.import_save`).
   - Tests de estos extras: `packages/adapters-phaser/test/optionsExtras.test.ts`.
+
+## Funciones opcionales
+
+El motor trae hechas las funciones que `pokeemerald-expansion` deja apagadas, las de Rojo Fuego y Verde Hoja y las reglas de
+otras generaciones. **Esmeralda no enciende ninguna**: juega con los valores por defecto. El catálogo es
+`core/src/domain/config/Features.ts`. Hay tres maneras de cambiarlas:
+
+- **En el juego:** en `features` de la configuración (`data/game_config.json`), solo las que cambian:
+  `"features": { "followers.enabled": true, "wild.doubleChance": 20 }`.
+- **En el decompilado:** se cambia su `#define` de `include/config/` y se vuelve a extraer (`npm run data:extract`).
+- **Para probar** (en desarrollo): `?features=followers.enabled,wild.doubleChance=20` en la dirección. Sin valor, encendida.
+
+«Sin flag» y «sin variable» son las que funcionan mientras está puesta una flag del juego o según lo que valga una variable:
+se les da su nombre (`FLAG_…`, `VAR_…`); a las de flag, también `*` para que estén siempre encendidas.
+
+<details><summary>Quien sigue al jugador</summary>
+
+| Opción | Qué hace | Por defecto | En la config de expansion |
+|---|---|---|---|
+| `followers.enabled` | El primer Pokémon del equipo sigue al jugador | no | `OW_FOLLOWERS_ENABLED` |
+| `followers.bobbing` | Se mueve arriba y abajo aunque esté quieto | sí | `OW_FOLLOWERS_BOBBING` |
+| `followers.pokeballs` | Sale de su Poké Ball y vuelve a ella | sí | `OW_FOLLOWERS_POKEBALLS` |
+| `followers.weatherForms` | Cambia de forma con el tiempo del mapa (Castform, Cherrim) | no | `OW_FOLLOWERS_WEATHER_FORMS` |
+| `followers.copyWild` | Los que saben Transformación o tienen Ilusión copian a veces a un salvaje | no | `OW_FOLLOWERS_COPY_WILD_PKMN` |
+| `followers.disabledFlag` | Mientras está puesta, no sale ninguno | sin flag | `B_FLAG_FOLLOWERS_DISABLED` |
+| `followers.allowedSpecies` | Solo sigue esta especie | sin variable | `OW_FOLLOWERS_ALLOWED_SPECIES` |
+| `followers.allowedMetLevel` | Solo siguen los que se consiguieron a este nivel | sin variable | `OW_FOLLOWERS_ALLOWED_MET_LVL` |
+| `followers.allowedMetLocation` | Solo siguen los que se consiguieron en este sitio | sin variable | `OW_FOLLOWERS_ALLOWED_MET_LOC` |
+| `followerNpc.enabled` | Un personaje puede acompañar al jugador y luchar a su lado | no | `FNPC_ENABLE_NPC_FOLLOWERS` |
+| `followerNpc.healAfterBattle` | Cura al equipo después de cada combate | sin flag | `FNPC_FLAG_HEAL_AFTER_FOLLOWER_BATTLE` |
+| `followerNpc.partnerInWildBattles` | El compañero también lucha contra los salvajes | sin flag | `FNPC_FLAG_PARTNER_WILD_BATTLES` |
+| `followerNpc.wildVersusTwo` | Contra los salvajes con compañero, salen dos | sí | `FNPC_NPC_FOLLOWER_WILD_BATTLE_VS_2` |
+| `followerNpc.partyPreview` | Enseña los dos equipos antes de un combate con compañero | sí | `FNPC_NPC_FOLLOWER_PARTY_PREVIEW` |
+| `followerNpc.faceOnDoorExit` | El jugador mira al compañero al salir por una puerta | sí | `FNPC_FACE_NPC_FOLLOWER_ON_DOOR_EXIT` |
+| `followerNpc.showAfterLeaving` | El compañero reaparece tras Vuelo, la Cuerda Huida o Teletransporte | sí | `FNPC_NPC_FOLLOWER_SHOW_AFTER_LEAVE_ROUTE` |
+
+</details>
+
+<details><summary>Encuentros con salvajes</summary>
+
+| Opción | Qué hace | Por defecto | En la config de expansion |
+|---|---|---|---|
+| `encounters.random` | Encuentros al azar al andar | sí | `WE_VANILLA_RANDOM` |
+| `encounters.disabledFlag` | Mientras está puesta, no hay encuentros | sin flag | `WE_FLAG_NO_ENCOUNTER` |
+| `encounters.byTime` | Tablas distintas a cada hora del día | no | `OW_TIME_OF_DAY_ENCOUNTERS` |
+| `encounters.byTimeFallback` | La hora cuyas tablas valen donde no hay de la de ahora | `morning` (morning, day, evening, night) | `OW_TIME_OF_DAY_FALLBACK` |
+| `encounters.byTimeStrict` | Sin tablas de esa hora no sale nadie | no | `OW_TIME_OF_DAY_DISABLE_FALLBACK` |
+| `wild.doubleChance` | Probabilidad (%) de que salgan dos a la vez | 0 | `WE_DOUBLE_WILD_CHANCE` |
+| `wild.doubleNeedsTwo` | Solo salen dos si el jugador tiene dos que puedan luchar | no | `WE_DOUBLE_WILD_REQUIRE_2_MONS` |
+| `wild.forceDoubleFlag` | Mientras está puesta, salen siempre dos | sin flag | `WE_FLAG_FORCE_DOUBLE_WILD` |
+| `wild.naturalEnemies` | Los enemigos naturales (Zangoose y Seviper) se atacan entre ellos | sí | `WE_WILD_NATURAL_ENEMIES` |
+| `wild.smartFlag` | Los salvajes luchan como un entrenador | sin flag | `WE_SMART_WILD_AI_FLAG` |
+| `wild.extraAiFlags` | Banderas de la IA que llevan además los salvajes | sin variable | `B_VAR_WILD_AI_FLAGS` |
+| `wild.noCatchingFlag` | No se puede capturar | sin flag | `WE_FLAG_NO_CATCHING` |
+| `wild.noRunningFlag` | No se puede huir | sin flag | `WE_FLAG_NO_RUNNING` |
+| `shiny.alwaysFlag` | Todos los salvajes salen variocolor | sin flag | `P_FLAG_FORCE_SHINY` |
+| `shiny.neverFlag` | Ninguno sale variocolor | sin flag | `P_FLAG_FORCE_NO_SHINY` |
+| `shiny.onlyObtainable` | No salen variocolor donde no se puede capturar (la Pirámide…) | no | `P_ONLY_OBTAINABLE_SHINIES` |
+| `shiny.needsPokeballs` | No salen variocolor sin Poké Balls en la mochila | no | `P_NO_SHINIES_WITHOUT_POKEBALLS` |
+
+</details>
+
+<details><summary>Salvajes a la vista</summary>
+
+| Opción | Qué hace | Por defecto | En la config de expansion |
+|---|---|---|---|
+| `visibleWild.enabled` | Los salvajes se ven andar por el mapa | no | `WE_OW_ENCOUNTERS` |
+| `visibleWild.disabledFlag` | Mientras está puesta, no salen | sin flag | `WE_OWE_FLAG_DISABLED` |
+| `visibleWild.specialOnly` | Solo se ven los especiales (brotes, errantes…); los demás, al azar | no | `WE_OWE_SPECIAL_ONLY` |
+| `visibleWild.inPike` | También en la Conquista Batalla | sí | `WE_OWE_BATTLE_PIKE` |
+| `visibleWild.inPyramid` | También en la Pirámide Batalla | sí | `WE_OWE_BATTLE_PYRAMID` |
+| `visibleWild.stayInTiles` | No salen de su clase de casilla (hierba, agua…) | sí | `WE_OWE_RESTRICT_METATILE` |
+| `visibleWild.stayInMap` | No pasan a otro mapa | sí | `WE_OWE_RESTRICT_MAP` |
+| `visibleWild.chaseAnywhere` | Si ven al jugador, lo persiguen por cualquier casilla | no | `WE_OWE_UNRESTRICT_SIGHT` |
+| `visibleWild.replaceOldest` | Al rato, el más antiguo deja su sitio a uno nuevo | no | `WE_OWE_SPAWN_REPLACEMENT` |
+| `visibleWild.fleeDespawn` | Los que huyen desaparecen si se quedan sin salida | sí | `WE_OWE_FLEE_DESPAWN` |
+| `visibleWild.shinySparkle` | Los variocolor brillan | no | `WE_OWE_SHINY_SPARKLE` |
+| `visibleWild.rareFishingSpots` | Se ven en el agua las casillas de Feebas | no | `WE_OWE_FEEBAS_SPOTS` |
+| `visibleWild.despawnSound` | Suena cuando uno se va | no | `WE_OWE_DESPAWN_SOUND` |
+| `visibleWild.approachForBattle` | El que alcanza al jugador se le acerca antes de luchar | sí | `WE_OWE_APPROACH_FOR_BATTLE` |
+| `visibleWild.keepShiny` | Los variocolor no se van solos | no | `WE_OWE_PREVENT_SHINY_DESPAWN` |
+| `visibleWild.keepRareFishing` | Los Feebas no se van solos | no | `WE_OWE_PREVENT_FEEBAS_DESPAWN` |
+| `visibleWild.keepAgainstMovement` | Los de las dos de arriba tampoco se van por su forma de moverse | sí | `WE_OWE_PREVENT_SPECIAL_MOVEMENT_DESPAWN` |
+| `visibleWild.despawnInTowns` | Se van al entrar el jugador en un pueblo | sí | `WE_OWE_DESPAWN_ON_ENTER_TOWN` |
+| `visibleWild.repelStopsCollision` | Con repelente o DexNav, chocar con uno no empieza el combate | no | `WE_OWE_NO_REPEL_DEXNAV_COLLISION` |
+
+</details>
+
+<details><summary>Pesca</summary>
+
+| Opción | Qué hace | Por defecto | En la config de expansion |
+|---|---|---|---|
+| `fishing.followerBoost` | La amistad del que sigue al jugador ayuda a que piquen | no | `I_FISHING_FOLLOWER_BOOST` |
+| `fishing.chain` | Pescar seguido la misma especie hace más probable un variocolor | no | `I_FISHING_CHAIN` |
+| `fishing.proximity` | Pican más con casillas sin agua alrededor del anzuelo | no | `I_FISHING_PROXIMITY` |
+| `fishing.timeOfDayBoost` | Pican más por la mañana y al atardecer | no | `I_FISHING_TIME_OF_DAY_BOOST` |
+
+</details>
+
+<details><summary>DexNav</summary>
+
+| Opción | Qué hace | Por defecto | En la config de expansion |
+|---|---|---|---|
+| `dexnav.enabled` | El DexNav: buscar, acercarse de puntillas y cadenas | no | `DEXNAV_ENABLED` |
+| `dexnav.menuFlag` | Con ella sale en el menú START | sin flag | `DN_FLAG_DEXNAV_GET` |
+| `dexnav.detectorFlag` | Con ella avisa solo de Pokémon escondidos | sin flag | `DN_FLAG_DETECTOR_MODE` |
+| `dexnav.searchLevels` | Cada especie buscada sube de nivel de búsqueda | no | `USE_DEXNAV_SEARCH_LEVELS` |
+
+</details>
+
+<details><summary>Pokédex</summary>
+
+| Opción | Qué hace | Por defecto | En la config de expansion |
+|---|---|---|---|
+| `pokedex.hgss` | La Pokédex al estilo HeartGold y SoulSilver | no | `POKEDEX_PLUS_HGSS` |
+| `pokedex.hgssLowercase` | Sus textos en minúsculas | no | `HGSS_DECAPPED` |
+| `pokedex.hgssDark` | Con colores oscuros | no | `HGSS_DARK_MODE` |
+| `pokedex.hideUnseenEvolutions` | No dice cómo se llaman las evoluciones sin ver | no | `HGSS_HIDE_UNSEEN_EVOLUTION_NAMES` |
+| `pokedex.hideUnownedMethods` | No dice cómo evolucionan los que no se tienen | no | `HGSS_HIDE_UNOWNED_EVOLUTION_METHODS` |
+| `pokedex.machinesByNumber` | Las MT, por su número | no | `HGSS_SORT_TMS_BY_NUM` |
+| `pokedex.eggMovesForEvolutions` | Los movimientos huevo también en sus evoluciones | no | `HGSS_SHOW_EGG_MOVES_FOR_EVOS` |
+
+</details>
+
+<details><summary>Bayas</summary>
+
+| Opción | Qué hace | Por defecto | En la config de expansion |
+|---|---|---|---|
+| `berries.mutations` | Dos plantas vecinas pueden dar otra baya | no | `OW_BERRY_MUTATIONS` |
+| `berries.mutationChance` | Probabilidad (%) de esa mutación | 25 | `OW_BERRY_MUTATION_CHANCE` |
+| `berries.moisture` | La tierra se seca y hay que regar | no | `OW_BERRY_MOISTURE` |
+| `berries.alwaysWaterable` | Se puede regar siempre | no | `OW_BERRY_ALWAYS_WATERABLE` |
+| `berries.drainRate` | A qué ritmo se seca, según la generación | `gen6oras` (gen4, gen6xy, gen6oras) | `OW_BERRY_DRAIN_RATE` |
+| `berries.mulch` | Los abonos funcionan | no | `OW_BERRY_MULCH_USAGE` |
+| `berries.weeds` | Salen malas hierbas | no | `OW_BERRY_WEEDS` |
+| `berries.pests` | Salen plagas | no | `OW_BERRY_PESTS` |
+| `berries.sixStages` | La planta crece en seis fases | no | `OW_BERRY_SIX_STAGES` |
+| `berries.immortal` | La planta no se marchita | no | `OW_BERRY_IMMORTAL` |
+| `berries.growthRate` | Cuánto tarda en crecer, según la generación | `gen3` (gen3, gen4, gen5, gen6xy, gen6oras, gen7) | `OW_BERRY_GROWTH_RATE` |
+| `berries.yieldRate` | Cuántas da, según la generación | `gen3` (gen3, gen4, gen5, gen6xy, gen6oras, gen7) | `OW_BERRY_YIELD_RATE` |
+| `berries.colors` | Los colores de las bayas para las mutaciones, según la generación | `gen6oras` (gen6xy, gen6oras) | `OW_BERRY_COLORS` |
+
+</details>
+
+<details><summary>Mapa, reloj y textos</summary>
+
+| Opción | Qué hace | Por defecto | En la config de expansion |
+|---|---|---|---|
+| `overworld.hideRepeatPopup` | El cartel del nombre no sale si el sitio es el mismo | no | `OW_HIDE_REPEAT_MAP_POPUP` |
+| `overworld.slowStairs` | Se anda más despacio en las escaleras | no | `SLOW_MOVEMENT_ON_STAIRS` |
+| `overworld.doublesWithOneMon` | Se puede luchar en dobles con un solo Pokémon | no | `OW_DOUBLE_APPROACH_WITH_ONE_MON` |
+| `overworld.noTrainerSightFlag` | Los entrenadores no retan hasta que se les habla | sin flag | `OW_FLAG_NO_TRAINER_SEE` |
+| `overworld.safariSaving` | Se puede guardar en la Zona Safari | no | `OW_ALLOW_SAFARI_SAVING` |
+| `overworld.dailySeed` | Una sola semilla al día para la lotería y la Isla Espejismo | no | `OW_USE_DAILY_SEED_FOR_VANILLA_VARIABLES` |
+| `clock.playTime` | El reloj del juego corre solo mientras se juega | no | `OW_USE_FAKE_RTC` |
+| `clock.ratio` | Segundos del juego por cada uno de verdad | `20` (1, 20, 60) | `OW_ALTERED_TIME_RATIO` |
+| `clock.pausedFlag` | Mientras está puesta, el reloj se para | sin flag | `OW_FLAG_PAUSE_TIME` |
+| `pyramid.randomEncounters` | Los salvajes de la Pirámide, al azar entre los del tema de la ronda | no | `BATTLE_PYRAMID_RANDOM_ENCOUNTERS` |
+| `mapPopup.style` | El cartel del nombre: el de siempre o las franjas de Blanco y Negro | `classic` (classic, bw) | `OW_POPUP_GENERATION` |
+| `mapPopup.time` | Con la hora, en 12 o 24 horas | `none` (none, 12h, 24h) | `OW_POPUP_BW_TIME_MODE` |
+| `mapPopup.color` | El color de las franjas | `black` (black, white) | `OW_POPUP_BW_COLOR` |
+| `mapPopup.transparent` | Las franjas dejan ver el mapa | no | `OW_POPUP_BW_ALPHA_BLEND` |
+| `mapPreview.enabled` | Vista previa de los sitios al entrar (las de Rojo Fuego) | no | `MPS_ENABLE_MAP_PREVIEWS` |
+| `mapPreview.framesFirst` | Cuánto dura la primera vez (fotogramas) | 120 | `MPS_DURATION_LONG` |
+| `mapPreview.framesLater` | Cuánto dura las siguientes | 40 | `MPS_DURATION_SHORT` |
+| `mapPreview.framesWithoutFlag` | Cuánto dura si el sitio no apunta que ya se ha visto | 40 | `MPS_DURATION_NO_FLAG` |
+| `text.instant` | El texto sale de golpe | no | `TEXT_SPEED_INSTANT` |
+| `text.instantFlag` | Lo mismo, mientras está puesta | sin flag | `FLAG_TEXT_SPEED_INSTANT` |
+| `text.autoScroll` | Los mensajes pasan solos | no | `AUTO_SCROLL_TEXT` |
+| `text.autoScrollFrames` | Cuánto esperan antes de pasar (fotogramas) | 49 | `NUM_FRAMES_AUTO_SCROLL_DELAY` |
+| `nameBox.trainers` | El recuadro con el nombre también en los entrenadores | no | `OW_NAME_BOX_NPC_TRAINER` |
+| `nameBox.suppressFlag` | Mientras está puesta, no sale el recuadro | sin flag | `OW_FLAG_SUPPRESS_NAME_BOX` |
+| `nameBox.dynamicWidth` | El recuadro mide lo que ocupa el nombre | sí | `OW_NAME_BOX_USE_DYNAMIC_WIDTH` |
+| `nameBox.maxWidth` | Lo que mide si no (casillas) | 8 | `OW_NAME_BOX_DEFAULT_WIDTH` |
+| `fieldMoves.rockClimb` | Treparrocas fuera de combate | no | `OW_ROCK_CLIMB_FIELD_MOVE` |
+| `fieldMoves.defog` | Despejar fuera de combate (quita la niebla) | no | `OW_DEFOG_FIELD_MOVE` |
+| `fly.fromMapFlag` | Se vuela desde el mapa de la región sin que haga falta Vuelo | sin flag | `OW_FLAG_POKE_RIDER` |
+| `rockSmash.items` | Salen objetos al romper rocas, con las reglas de una generación | `none` (none, gen4, gen6) | `OW_ROCK_SMASH_ITEMS` |
+| `rockSmash.itemChance` | Probabilidad (%) con las de la 4.ª | 10 | `OW_ROCK_SMASH_ITEMS_USE_DEFAULT_CHANCE` |
+| `items.showDescription` | Al conseguir un objeto, su dibujo y qué hace | `never` (never, first, always) | `OW_SHOW_ITEM_DESCRIPTIONS` |
+| `items.heldEvolution` | Los objetos de evolucionar por intercambio se usan desde la mochila | no | `I_USE_EVO_HELD_ITEMS_FROM_BAG` |
+| `machines.reusable` | Las MT no se gastan | no | `I_REUSABLE_TMS` |
+| `vsSeeker.chargingFlag` | El Buscapelea funciona; la flag está puesta mientras se carga | sin flag | `I_VS_SEEKER_CHARGING` |
+| `dowsing.flag` | El Zahorí de Rubí Omega y Zafiro Alfa, que se lleva puesto | sin flag | `I_ORAS_DOWSING_FLAG` |
+| `dowsing.sounds` | Con sonidos | sí | `I_ORAS_DOWSING_SOUNDS` |
+| `mining.minItems` | Minería: cuántos objetos hay en la pared, como poco | 2 | `MINING_MIN_NUM_BURIED_ITEMS` |
+| `mining.maxItems` | Minería: y como mucho | 4 | `MINING_MAX_NUM_BURIED_ITEMS` |
+| `mining.stones` | Minería: cuántas piedras | 2 | `MINING_NUM_BURIED_STONES` |
+
+</details>
+
+<details><summary>Movimientos y ficha</summary>
+
+| Opción | Qué hace | Por defecto | En la config de expansion |
+|---|---|---|---|
+| `moves.forgetHidden` | Las MO se pueden olvidar | no | `P_CAN_FORGET_HIDDEN_MOVE` |
+| `moves.confirmStop` | Pregunta antes de renunciar a un movimiento | no | `P_ASK_MOVE_CONFIRMATION` |
+| `moves.dynamicTypes` | Se ve el tipo que tiene ahora cada movimiento (Poder Oculto…) | no | `P_SHOW_DYNAMIC_TYPES` |
+| `contest.hideData` | Sin datos de concursos en la ficha | no | `C_HIDE_CONTEST_DATA` |
+| `relearner.all` | Recordar movimientos: también los huevo, de MT y de tutor | no | `P_ENABLE_MOVE_RELEARNERS` |
+| `relearner.sorted` | Por orden alfabético | no | `P_SORT_MOVES` |
+| `relearner.preEvolution` | También los de sus preevoluciones | no | `P_PRE_EVO_MOVES` |
+| `relearner.anyLevel` | También los que aún no toca aprender | no | `P_ENABLE_ALL_LEVEL_UP_MOVES` |
+| `relearner.machines` | Los de las MT que se tienen | no | `P_TM_MOVES_RELEARNER` |
+| `relearner.allMachines` | Los de todas las MT | no | `P_ENABLE_ALL_TM_MOVES` |
+| `relearner.eggFlag` | Con ella, los movimientos huevo | sin flag | `P_FLAG_EGG_MOVES` |
+| `relearner.tutorFlag` | Con ella, los de los tutores | sin flag | `P_FLAG_TUTOR_MOVES` |
+| `relearner.inSummary` | Se recuerdan desde la ficha | sí | `P_SUMMARY_SCREEN_MOVE_RELEARNER` |
+| `relearner.fullPp` | Vuelven con todos sus PP | sí | `P_SUMMARY_MOVE_RELEARNER_FULL_PP` |
+| `summary.rename` | Cambiar el mote desde la ficha | sí | `P_SUMMARY_SCREEN_RENAME` |
+| `summary.natureColors` | En color, lo que sube y baja la naturaleza | sí | `P_SUMMARY_SCREEN_NATURE_COLORS` |
+| `summary.ivEv` | Ver los IV y EV en la ficha (con A) | no | `P_SUMMARY_SCREEN_IV_EV_INFO` |
+| `summary.ivEvFlag` | Lo mismo, si está puesta | sin flag | `P_FLAG_SUMMARY_SCREEN_IV_EV_INFO` |
+| `summary.ivEvBoxOnly` | Solo desde el PC | no | `P_SUMMARY_SCREEN_IV_EV_BOX_ONLY` |
+| `summary.ivEvLabels` | Con su rótulo | no | `P_SUMMARY_SCREEN_IV_EV_TILESET` |
+| `summary.ivValues` | Los IV en número y no en letra | no | `P_SUMMARY_SCREEN_IV_EV_VALUES` |
+| `summary.ivOnly` | Solo los IV | no | `P_SUMMARY_SCREEN_IV_ONLY` |
+| `summary.evOnly` | Solo los EV | no | `P_SUMMARY_SCREEN_EV_ONLY` |
+| `summary.teraType` | Ver el teratipo | no | `P_SHOW_TERA_TYPE` |
+| `stats.friendshipBoost` | La amistad sube hasta un 10 % las estadísticas | no | `B_FRIENDSHIP_BOOST` |
+| `graphics.gbaSprites` | Los dibujos de los Pokémon de Game Boy Advance | no | `P_GBA_STYLE_SPECIES_GFX` |
+| `graphics.gbaIcons` | Sus iconos | no | `P_GBA_STYLE_SPECIES_ICONS` |
+| `graphics.gbaFootprints` | Sus huellas | no | `P_GBA_STYLE_SPECIES_FOOTPRINTS` |
+
+</details>
+
+<details><summary>Pokérus</summary>
+
+| Opción | Qué hace | Por defecto | En la config de expansion |
+|---|---|---|---|
+| `pokerus.enabled` | Hay Pokérus | sí | `P_POKERUS_ENABLED` |
+| `pokerus.infectionOdds` | Veces de cada 65536 que se coge tras un combate | 3 | `P_POKERUS_INFECTION_ODDS` |
+| `pokerus.spreadOdds` | Y que pasa a un compañero | 21846 | `P_POKERUS_SPREAD_ODDS` |
+| `pokerus.strains` | Qué cepas hay, según la generación | `gen4` (gen2, gen3, gen4) | `P_POKERUS_STRAIN_DISTRIBUTION` |
+| `pokerus.spreadBothSides` | Pasa a los dos vecinos y no solo a uno | sí | `P_POKERUS_SPREAD_ADJACENCY` |
+| `pokerus.spreadKeepsDays` | El contagiado hereda los días que quedaban | sí | `P_POKERUS_SPREAD_DAYS_LEFT` |
+| `pokerus.onlyWhenHealthy` | No se coge si alguien del equipo ya lo tiene | sí | `P_POKERUS_INFECT_AGAIN` |
+| `pokerus.visibleOnEgg` | Se ve en los huevos | no | `P_POKERUS_VISIBLE_ON_EGG` |
+| `pokerus.infectEggs` | Los huevos también lo cogen al azar, no solo por contagio | no | `P_POKERUS_INFECT_EGG` |
+| `pokerus.flag` | Solo se coge mientras está puesta | sin flag | `P_POKERUS_FLAG_INFECTION` |
+| `pokerus.herdImmunity` | Quien ya lo ha pasado corta el contagio | no | `P_POKERUS_HERD_IMMUNITY` |
+| `pokerus.weakVariant` | La cepa más floja la sustituye otra más fuerte al contagiarse | no | `P_POKERUS_WEAK_VARIANT` |
+
+</details>
+
+<details><summary>Niveles, experiencia y dificultad</summary>
+
+| Opción | Qué hace | Por defecto | En la config de expansion |
+|---|---|---|---|
+| `caps.expGain` | Qué pasa al llegar al tope de nivel: nada, no se gana experiencia o se gana menos | `normal` (normal, none, reduced) | `B_EXP_CAP_TYPE` |
+| `caps.levelFrom` | De dónde sale el tope: las medallas o una variable | `none` (none, milestones, variable) | `B_LEVEL_CAP_TYPE` |
+| `caps.levelVariable` | Esa variable | sin variable | `B_LEVEL_CAP_VARIABLE` |
+| `caps.rareCandy` | Los Caramelos Raros también lo respetan | no | `B_RARE_CANDY_CAP` |
+| `caps.moreExpBelow` | Por debajo del tope se gana más | no | `B_LEVEL_CAP_EXP_UP` |
+| `caps.evsFrom` | Tope de EV: por medallas, por variable o sin ganar ninguno | `none` (none, milestones, variable, noGain) | `B_EV_CAP_TYPE` |
+| `caps.evVariable` | Esa variable | 8 | `B_EV_CAP_VARIABLE` |
+| `caps.evItems` | Los objetos que dan EV también lo respetan | no | `B_EV_ITEMS_CAP` |
+| `expShare.teamFlag` | Con ella, todo el equipo gana experiencia | sin flag | `I_EXP_SHARE_FLAG` |
+| `expShare.keyItem` | El Repartir Experiencia es un objeto clave que lo enciende y lo apaga | no | `I_EXP_SHARE_ITEM` |
+| `difficulty.variable` | La variable de la dificultad: 0 fácil, 1 normal, 2 difícil | sin variable | `B_VAR_DIFFICULTY` |
+| `trainers.randomAbility` | La habilidad de los Pokémon de entrenador que no la tienen puesta | `first` (first, normal, any) | `B_TRAINER_MON_RANDOM_ABILITY` |
+| `pools.sameEachTime` | En la misma partida, cada entrenador saca siempre los mismos | no | `B_POOL_SETTING_CONSISTENT_RNG` |
+| `pools.fixedSeed` | Con una semilla fija para todas las partidas | no | `B_POOL_SETTING_USE_FIXED_SEED` |
+| `pools.seed` | Esa semilla | 1917223 | `B_POOL_SETTING_FIXED_SEED` |
+| `pools.speciesClause` | Sin especies repetidas | no | `B_POOL_RULE_SPECIES_CLAUSE` |
+| `pools.formsAreDifferent` | Dos formas cuentan como especies distintas | no | `B_POOL_RULE_EXCLUDE_FORMS` |
+| `pools.itemClause` | Sin objetos repetidos | no | `B_POOL_RULE_ITEM_CLAUSE` |
+| `pools.itemExceptions` | Salvo los de su lista de excepciones | no | `B_POOL_RULES_USE_ITEM_EXCLUSIONS` |
+| `pools.megaStoneClause` | Una megapiedra como mucho | no | `B_POOL_RULE_MEGA_STONE_CLAUSE` |
+| `pools.zCrystalClause` | Un cristal Z como mucho | no | `B_POOL_RULE_Z_CRYSTAL_CLAUSE` |
+
+</details>
+
+<details><summary>Combate</summary>
+
+| Opción | Qué hace | Por defecto | En la config de expansion |
+|---|---|---|---|
+| `battle.noBagVariable` | Sin mochila: 1, contra entrenadores; 2, nunca | sin variable | `B_VAR_NO_BAG_USE` |
+| `battle.noWhiteoutFlag` | Perder contra un entrenador no lleva al Centro Pokémon | sin flag | `B_FLAG_NO_WHITEOUT` |
+| `battle.resetAfterWhiteout` | Al perder se apagan las flags y variables de esta lista | sí | `B_RESET_FLAGS_VARS_AFTER_WHITEOUT` |
+| `battle.inverseFlag` | Combate inverso: lo muy eficaz es poco eficaz y al revés | sin flag | `B_FLAG_INVERSE_BATTLE` |
+| `battle.sleepClause` | No se puede dormir a dos del mismo lado | no | `B_SLEEP_CLAUSE` |
+| `battle.sleepClauseFlag` | Lo mismo, mientras está puesta | sin flag | `B_FLAG_SLEEP_CLAUSE` |
+| `battle.frostbite` | Los movimientos que congelan causan quemadura por frío | no | `B_USE_FROSTBITE` |
+| `battle.halfTeams` | Con dos entrenadores en un lado, tres Pokémon cada uno | no | `B_MULTI_HALF_TEAMS` |
+| `battle.aiPlaysFlag` | La IA lucha por el jugador | sin flag | `B_FLAG_AI_VS_AI_BATTLE` |
+| `battle.catchAfterWinFlag` | Tras debilitar a un salvaje se le puede capturar, seguro | sin flag | `B_FLAG_VICTORY_CATCH_GUARANTEED` |
+| `battle.catchAfterWinRandomFlag` | Lo mismo, según lo difícil que sea | sin flag | `B_FLAG_VICTORY_CATCH_RANDOM` |
+| `battle.partnerMonsSeen` | Los Pokémon del compañero quedan vistos en la Pokédex | no | `B_PARTNER_MONS_MARKED_SEEN` |
+| `skyBattle.flag` | Está puesta en los combates aéreos: solo luchan los que vuelan | sin flag | `B_FLAG_SKY_BATTLE` |
+| `skyBattle.variable` | Donde se apunta quiénes luchan | sin variable | `B_VAR_SKY_BATTLE` |
+| `skyBattle.strict` | Solo los que valían en X e Y | no | `B_SKY_BATTLE_STRICT_ELIGIBILITY` |
+| `dynamax.flag` | Con ella, el jugador puede usar Dinamax | sin flag | `B_FLAG_DYNAMAX_BATTLE` |
+| `tera.chargedFlag` | Está puesta mientras el Teraorbe tiene carga | sin flag | `B_FLAG_TERA_ORB_CHARGED` |
+| `tera.freeFlag` | Con ella, el Teraorbe no se gasta | sin flag | `B_FLAG_TERA_ORB_NO_COST` |
+| `tera.alwaysCharged` | El Teraorbe está siempre cargado | no | `B_TERA_ORB_ALWAYS_CHARGED` |
+| `ai.badMovesIgnoreStatus` | La IA no cuenta los movimientos de estado al ver si le queda alguno bueno | no | `ALL_MOVES_BAD_STATUS_MOVES_BAD` |
+| `ai.badMovesNeedSwitchin` | Con todos malos, solo se retira si tiene a quién sacar | no | `ALL_MOVES_BAD_NEEDS_GOOD_SWITCHIN` |
+| `ai.badScoresNeedSwitchin` | Con todas las puntuaciones malas, lo mismo | no | `ALL_SCORES_BAD_NEEDS_GOOD_SWITCHIN` |
+| `ai.lastMonSpares` | Con el último no usa movimientos que lo debilitan | no | `LAST_MON_PREFERS_NOT_SACRIFICE` |
+| `ai.switchLosing` | Probabilidad (%) de retirarse de un cruce perdido | 0 | `SHOULD_SWITCH_LOSES_1V1_PERCENTAGE` |
+| `ai.boostIntoHaze` | Probabilidad (%) de subirse características si el jugador ha usado Niebla | 0 | `BOOST_INTO_HAZE_CHANCE` |
+| `ai.attacksPartnerFirst` | Quien ataca a su compañero va a por él antes que a por el rival | no | `AI_FLAG_ATTACKS_PARTNER_FOCUSES_PARTNER` |
+
+</details>
+
+<details><summary>Pantalla de combate</summary>
+
+| Opción | Qué hace | Por defecto | En la config de expansion |
+|---|---|---|---|
+| `battleUi.types` | Los tipos junto a cada recuadro al elegir el movimiento | `never` (never, always, caught, seen) | `B_SHOW_TYPES` |
+| `battleUi.effectiveness` | La eficacia de cada movimiento | `seen` (never, always, caught, seen) | `B_SHOW_EFFECTIVENESS` |
+| `battleUi.foeHpPercent` | Los PS del rival en tanto por ciento | no | `B_HP_PERCENTAGE_DISPLAY` |
+| `battleUi.partnerTarget` | Qué va a hacer el compañero, al elegir la acción | no | `B_SHOW_PARTNER_TARGET` |
+| `battleUi.newTerrains` | Otros fondos para los campos | no | `B_NEW_TERRAIN_BACKGROUNDS` |
+| `battleUi.noIntroSlide` | Sin el deslizamiento del principio | no | `B_FAST_INTRO_NO_SLIDE` |
+| `battleUi.instantWeather` | El indicador del tiempo, ya en su sitio | no | `B_INSTANT_WEATHER_INDICATORS` |
+| `battleUi.cursorToRun` | Contra un salvaje, B lleva el cursor a HUIR | no | `B_QUICK_MOVE_CURSOR_TO_RUN` |
+| `battleUi.dynamaxMessage` | Un mensaje más al crecer con Dinamax | no | `B_SHOW_DYNAMAX_MESSAGE` |
+| `battleUi.uselessZInfo` | Lo dice si un movimiento Z no tiene efecto adicional | no | `B_SHOW_USELESS_Z_MOVE_INFO` |
+| `battleUi.foeInfo` | El menú de información enseña también el objeto y la habilidad del rival | no | `B_INFO_OPPOSING_INFORMATION` |
+| `battleUi.waitTime` | Lo que esperan los textos: 16, lo del original; menos, más rápido | 16 | `B_WAIT_TIME_MULTIPLIER` |
+
+</details>
+
+<details><summary>Elegir equipo antes de combatir</summary>
+
+| Opción | Qué hace | Por defecto | En la config de expansion |
+|---|---|---|---|
+| `bringPick.flag` | Está puesta mientras dura; sin ella no se puede usar | sin flag | `B_FLAG_BXPY` |
+| `bringPick.minimumMons` | Hacen falta tantos Pokémon como se eligen | sí | `BXPY_FORCE_MINIMUM_MONS` |
+| `bringPick.itemClause` | Sin objetos repetidos | sí | `BXPY_CLAUSE_ITEMS` |
+| `bringPick.speciesClause` | Sin especies repetidas | sí | `BXPY_CLAUSE_SPECIES` |
+| `bringPick.specialClause` | Sin legendarios especiales | sí | `BXPY_CLAUSE_SPECIAL_POKEMON` |
+| `bringPick.heal` | Cuándo se cura el equipo | `never` (never, before, after, always) | `BXPY_HEAL` |
+| `bringPick.retainChanges` | El equipo vuelve como queda tras el combate | no | `BXPY_RETAIN_CHANGES` |
+| `bringPick.teamSheet` | Se puede mirar la ficha de los rivales | sí | `BXPY_OPEN_TEAM_SHEET` |
+| `bringPick.showAbility` | En la ficha, su habilidad | sí | `BXPY_OPEN_TEAM_SHEET_SHOW_ENEMY_ABILITY` |
+| `bringPick.showItem` | Su objeto: no, si lleva alguno, o cuál | `full` (hidden, held, full) | `BXPY_OPEN_TEAM_SHEET_SHOW_ENEMY_ITEM` |
+| `bringPick.showNature` | Su naturaleza | sí | `BXPY_OPEN_TEAM_SHEET_SHOW_ENEMY_STAT_NATURE` |
+| `bringPick.showEvs` | Sus EV | no | `BXPY_OPEN_TEAM_SHEET_SHOW_ENEMY_STAT_EV` |
+| `bringPick.showIvs` | Sus IV | no | `BXPY_OPEN_TEAM_SHEET_SHOW_ENEMY_STAT_IV` |
+| `bringPick.showTera` | Su teratipo | sí | `BXPY_OPEN_TEAM_SHEET_SHOW_ENEMY_GIMMICK_TERA` |
+| `bringPick.showMoves` | Sus movimientos | sí | `BXPY_OPEN_TEAM_SHEET_SHOW_ENEMY_MOVE` |
+| `bringPick.showSpecies` | Qué especie se ve: ninguna, la de base o la de verdad | `full` (hidden, base, full) | `BXPY_TEAM_PREVIEW_SHOW_ENEMY_SPECIES` |
+| `bringPick.showGender` | Su sexo | sí | `BXPY_TEAM_PREVIEW_SHOW_ENEMY_GENDER` |
+| `bringPick.showLevel` | Su nivel | sí | `BXPY_TEAM_PREVIEW_SHOW_ENEMY_LEVEL` |
+| `bringPick.defensePoints` | Lo que puntúa la IA que aguante bien a un rival | 2 | `DEFENSIVE_MATCHUP_POINTS` |
+| `bringPick.offensePoints` | Que le haga mucho daño | 2 | `OFFENSIVE_MATCHUP_POINTS` |
+| `bringPick.speedPoints` | Que sea más rápido | 1 | `OUTSPEED_MATCHUP_POINTS` |
+| `bringPick.winPoints` | Que le gane solo | 5 | `CAN_1V1_MATCHUP_POINTS` |
+| `bringPick.skin` | El aspecto: el clásico o el de Champions | `classic` (classic, champions) | `BXPY_SKIN` |
+| `bringPick.scrolling` | El fondo se mueve | sí | `BXPY_SCROLLING_BACKGROUND` |
+
+</details>
+
+<details><summary>Otros dibujos en las animaciones</summary>
+
+| Opción | Qué hace | Por defecto | En la config de expansion |
+|---|---|---|---|
+| `particles.sword` | La espada | no | `B_NEW_SWORD_PARTICLE` |
+| `particles.leechSeed` | Drenadoras | no | `B_NEW_LEECH_SEED_PARTICLE` |
+| `particles.hornAttack` | El cuerno | no | `B_NEW_HORN_ATTACK_PARTICLE` |
+| `particles.rocks` | Las rocas | no | `B_NEW_ROCKS_PARTICLE` |
+| `particles.leaf` | Las hojas | no | `B_NEW_LEAF_PARTICLE` |
+| `particles.ember` | Las ascuas | no | `B_NEW_EMBER_PARTICLES` |
+| `particles.meanLook` | Mal de Ojo | no | `B_NEW_MEAN_LOOK_PARTICLE` |
+| `particles.teeth` | Los dientes | no | `B_NEW_TEETH_PARTICLE` |
+| `particles.handsFeet` | Las manos y los pies | no | `B_NEW_HANDS_FEET_PARTICLE` |
+| `particles.spikes` | Las púas | no | `B_NEW_SPIKES_PARTICLE` |
+| `particles.flyBubble` | La burbuja de Vuelo | no | `B_NEW_FLY_BUBBLE_PARTICLE` |
+| `particles.curseNail` | El clavo de Maldición | no | `B_NEW_CURSE_NAIL_PARTICLE` |
+| `particles.batonPassBall` | La bola de Relevo | no | `B_NEW_BATON_PASS_BALL_PARTICLE` |
+| `particles.morningSunStar` | La estrella de Sol Matinal | no | `B_NEW_MORNING_SUN_STAR_PARTICLE` |
+| `particles.impact` | El golpe | no | `B_NEW_IMPACT_PALETTE` |
+| `particles.surf` | La ola de Surf | no | `B_NEW_SURF_PARTICLE_PALETTE` |
+
+</details>
+
+<details><summary>La generación de cada regla de combate (169 reglas)</summary>
+
+Cada `rules.<nombre>` es la generación cuya versión se usa: de la 1 a la 9 (por defecto, la 9) o 10, la de Pokémon
+Champions. En expansion, `B_<NOMBRE>` de `include/config/battle.h`, donde se explica lo que cambia en cada una
+(`rules.critChance`, `B_CRIT_CHANCE`).
+
+`critChance`, `critMultiplier`, `paralysisSpeed`, `confusionSelfDmgChance`, `multiHitChance`, `whiteoutMoney`, `lightBallAttackBoost`, `paralysisChance`, `hpRestorationRounding`, `expCatch`, `trainerExpMultiplier`, `splitExp`, `scaledExp`, `unevolvedExpMultiplier`, `maxLevelEvGains`, `burnDamage`, `burnFacadeDmg`, `bindingDamage`, `psywaveDmg`, `paybackSwitchBoost`, `hiddenPowerDmg`, `roughSkinDmg`, `knockOffDmg`, `sportDmgReduction`, `explosionDefense`, `parentalBondDmg`, `multipleTargetsDmg`, `struggleRecoil`, `recoilIfMissDmg`, `returnFrustrationDmg`, `saltCureDamage`, `ghostsEscape`, `paralyzeElectric`, `powderGrass`, `pranksterDarkTypes`, `sheerColdImmunity`, `roostPureFlying`, `statusTypeImmunity`, `fixedDmgIgnoresType`, `physicalSpecialSplit`, `bindingTurns`, `uproarTurns`, `uproarIgnoreSoundproof`, `disableTurns`, `tailwindTurns`, `sleepTurns`, `tauntTurns`, `encoreTurns`, `sportTurns`, `freezeTurns`, `recalcTurnAfterActions`, `megaEvoTurnOrder`, `protectFailureRate`, `toxicNeverMiss`, `minimizeDmgAcc`, `blizzardHail`, `sheerColdAcc`, `fellStingerStatRaise`, `kingsShieldLowerAtk`, `speedBuffingRapidSpin`, `chargeSpdefRaise`, `minimizeEvasion`, `growthStatRaise`, `focusEnergyCritRatio`, `psychUpCritRatio`, `ppReducedBySpite`, `canSpiteFail`, `hiddenPowerCounter`, `incinerateGems`, `crashIfTargetImmune`, `mementoFail`, `partingShotSwitch`, `glareGhost`, `skillSwap`, `wishHpSource`, `rootedGrounding`, `teleportBehavior`, `darkVoidFail`, `hitThaw`, `healingWishSwitch`, `defogEffectClearing`, `hazeFocusEnergy`, `stockpileRaisesDefs`, `transformTargetFail`, `transformUserFail`, `transformSubstituteFail`, `transformShiny`, `wideGuard`, `quickGuard`, `imprison`, `tauntMeFirst`, `allySwitchFailChance`, `healBellSoundproof`, `charge`, `powderStatusHeavyRain`, `destinyBondFail`, `foresightFail`, `miracleEyeFail`, `pursuitTarget`, `skipRecharge`, `dreamEaterLiquidOoze`, `dreamEaterSubstitute`, `counterMirrorCoatAlly`, `counterTryHitPartner`, `absorbMessage`, `updatedConversion`, `rageFist`, `firstTurnMove`, `belchSelectable`, `stuffCheeksSelectable`, `spitUpSelectable`, `movesThatRemoveType`, `lastResortSelectable`, `galeWings`, `shadowTagEscape`, `moodyAccEvasion`, `flashFireFrozen`, `synchronizeToxic`, `updatedIntimidate`, `obliviousTaunt`, `sturdy`, `plusMinusInteraction`, `redirectAbilityImmunity`, `redirectAbilityAllies`, `leafGuardPreventsRest`, `transistorBoost`, `illuminateEffect`, `weakArmorSpeed`, `proteanLibero`, `intrepidSword`, `dauntlessShield`, `disguiseHpLoss`, `abilityTriggerChance`, `pickupWild`, `ateMultiplier`, `powderOvercoat`, `infiltratorSubstitute`, `healer`, `unseenFistPiercingDrill`, `runAway`, `confuseBerriesHeal`, `xItemsBuff`, `mentalHerb`, `stealWildItems`, `restoreHeldBattleItems`, `soulDewBoost`, `ironBall`, `netBallModifier`, `nestBallModifier`, `repeatBallModifier`, `timerBallModifier`, `duskBallModifier`, `quickBallModifier`, `lureBallModifier`, `heavyBallModifier`, `dreamBallModifier`, `friendBallModifier`, `abilityWeather`, `sandstormSpdefBoost`, `sandstormSolarBeam`, `snowWarning`, `terrainTypeBoost`, `incapacitatedCatchBonus`, `lowLevelCatchBonus`, `missingBadgeCatchMalus`, `criticalCaptureIfOwned`, `catchSwapIntoParty`, `trainerClassPokeBalls`, `toxicReversal`.
+
+</details>
+
+### Probar Rojo Fuego
+
+`npm run data:extract:firered` lee el mismo decompilado como Rojo Fuego y saca unos pocos mapas de Kanto en
+`apps/web/public/firered` (no se publican). Con `npm run dev`:
+
+- `?game=firered`: desde la portada, con la presentación de Oak;
+- `?game=firered&save=05-gym-roxanne&at=VermilionCity_Frlg,24,10,down`: con una partida de prueba, en un mapa y una casilla
+  (`&mode=surf` para empezar en el agua). `at` vale también en Esmeralda.
 
 ## Histórico
 

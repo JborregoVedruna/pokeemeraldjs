@@ -220,7 +220,10 @@ export const startGame = async (save: string | null, answers: Answers = {}, seed
       const battle = app.session.battle;
       if (battle.phase === 'finished') return;
       if (turn > MAX_TURNS) throw new Error(`El combate no acaba (${battle.phase})`);
-      if (battle.phase === 'awaiting_shift') await dispatch({ type: 'battle.shift', partyIndex: null });
+      // La Poké Ball que se le puede lanzar al salvaje ya vencido, si la hay.
+      if (battle.phase === 'awaiting_catch') {
+        if (!(await dispatch({ type: 'battle.catch', itemId: 'poke_ball' as never }))) await dispatch({ type: 'battle.catch', itemId: null });
+      } else if (battle.phase === 'awaiting_shift') await dispatch({ type: 'battle.shift', partyIndex: null });
       else if (battle.phase === 'awaiting_replacement' || battle.phase === 'awaiting_switch') {
         let sent = false;
         for (let i = 0; i < battle.sides.player.party.length && !sent; i++) sent = await dispatch({ type: 'battle.replace', partyIndex: i });
