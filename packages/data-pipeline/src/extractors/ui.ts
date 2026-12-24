@@ -58,7 +58,8 @@ export const uiExtractor: Extractor = {
       const m = /^([A-Z_0-9]+)\s*=\s*((?:[0-9A-F]{2}\s*)+)$/.exec(line.trim());
       if (!m) continue;
       const bytes = (m[2] ?? '').trim().split(/\s+/).map((h) => parseInt(h, 16));
-      if (bytes.every((b) => b < 0xf7)) named[m[1] ?? ''] = bytes;
+      // EMOJI_DIZZYEGG (F7) es una letra más de la fuente.
+      if (bytes.every((b) => b < 0xf7) || (bytes.length === 1 && (m[1] ?? '').startsWith('EMOJI_'))) named[m[1] ?? ''] = bytes;
       else if (bytes.length === 2 && bytes[0] === 0xf9) named[m[1] ?? ''] = [0x100 + (bytes[1] ?? 0)];
     }
 

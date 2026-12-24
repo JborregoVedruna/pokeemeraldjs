@@ -130,6 +130,32 @@ export const stringsExtractor: Extractor = {
         });
       }
     }
+    // La Pokédex HGSS: cómo evoluciona cada uno (PrintEvolutionTargetSpeciesAndMethod), trozo a trozo, como
+    // "pokedex_plus_hgss.evo.<caso>[.<caso de dentro>].<n>".
+    {
+      const body = /\nstatic void PrintEvolutionTargetSpeciesAndMethod\([^;{]*\)\n\{([\s\S]*?)\n\}/.exec(ctx.source.read('src/pokedex_plus_hgss.c').replace(/\r/g, ''))?.[1] ?? '';
+      let outer: string[] = [];
+      let inner = '';
+      let labels = false;
+      const count = new Map<string, number>();
+      for (const line of body.split('\n')) {
+        const label = /^\s*case (\w+):/.exec(line)?.[1];
+        if (label && /^(EVO|IF)_/.test(label)) {
+          outer = labels ? [...outer, label] : [label];
+          inner = '';
+        } else if (label) inner = `.${label}`;
+        labels = !!label && /^(EVO|IF)_/.test(label);
+        for (const m of line.matchAll(/COMPOUND_STRING\("([^"]*)"\)/g)) for (const o of outer) {
+          const key = `pokedex_plus_hgss.evo.${o}${inner}`.toLowerCase();
+          const n = count.get(key) ?? 0;
+          count.set(key, n + 1);
+          strings[`${key}.${n}`] = m[1] ?? '';
+        }
+      }
+      // {0x5B} es el signo de tanto por ciento.
+      const rate = 'pokedex_plus_hgss.sText_Stats_CatchRate';
+      if (strings[rate]) strings[rate] = strings[rate].replace('{0x5B}', '%');
+    }
     // POKéNAV: la barra de ayuda ("pokenav.help.<pantalla>"), la descripción de cada opción ("pokenav.page.<opción>") y los
     // monumentos del mapa ("landmark.<nombre>").
     for (const [file, table, prefix, key] of [['src/pokenav_main_menu.c', 'sHelpBarTexts', 'HELPBAR_', 'help'], ['src/pokenav_menu_handler_gfx.c', 'sPageDescriptions', 'POKENAV_MENUITEM_', 'page']] as const) {

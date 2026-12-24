@@ -67,6 +67,13 @@ export const FEATURE_DEFINES: Readonly<Record<FeatureId, Rule>> = {
   'visibleWild.keepAgainstMovement': 'WE_OWE_PREVENT_SPECIAL_MOVEMENT_DESPAWN',
   'visibleWild.despawnInTowns': 'WE_OWE_DESPAWN_ON_ENTER_TOWN',
   'visibleWild.repelStopsCollision': 'WE_OWE_NO_REPEL_DEXNAV_COLLISION',
+  'pokedex.hgss': 'POKEDEX_PLUS_HGSS',
+  'pokedex.hgssLowercase': 'HGSS_DECAPPED',
+  'pokedex.hgssDark': 'HGSS_DARK_MODE',
+  'pokedex.hideUnseenEvolutions': 'HGSS_HIDE_UNSEEN_EVOLUTION_NAMES',
+  'pokedex.hideUnownedMethods': 'HGSS_HIDE_UNOWNED_EVOLUTION_METHODS',
+  'pokedex.machinesByNumber': 'HGSS_SORT_TMS_BY_NUM',
+  'pokedex.eggMovesForEvolutions': 'HGSS_SHOW_EGG_MOVES_FOR_EVOS',
 };
 
 /** El nombre de la flag o la variable que el juego ha puesto en un `#define` (0 = ninguna). */

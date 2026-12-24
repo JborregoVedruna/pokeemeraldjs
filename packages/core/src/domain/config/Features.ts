@@ -106,6 +106,14 @@ export const FEATURES = {
   'visibleWild.keepAgainstMovement': onOff(true),
   'visibleWild.despawnInTowns': onOff(true),
   'visibleWild.repelStopsCollision': onOff(),
+  // ---- Pokédex al estilo HeartGold y SoulSilver (pokedex_plus_hgss.h)
+  'pokedex.hgss': onOff(),
+  'pokedex.hgssLowercase': onOff(),
+  'pokedex.hgssDark': onOff(),
+  'pokedex.hideUnseenEvolutions': onOff(),
+  'pokedex.hideUnownedMethods': onOff(),
+  'pokedex.machinesByNumber': onOff(),
+  'pokedex.eggMovesForEvolutions': onOff(),
 } as const;
 
 export type FeatureId = keyof typeof FEATURES;

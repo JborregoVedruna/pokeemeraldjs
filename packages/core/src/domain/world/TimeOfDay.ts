@@ -1,5 +1,6 @@
 /** Partes del día (enum TimeOfDay de rtc.h). */
-export type TimeOfDay = 'morning' | 'day' | 'evening' | 'night';
+export const TIMES_OF_DAY = ['morning', 'day', 'evening', 'night'] as const;
+export type TimeOfDay = (typeof TIMES_OF_DAY)[number];
 
 /** Horas de cada parte del día: [inicio, fin) en horas; inicio = fin = 0 si no existe (como en la 3.ª gen.). */
 export type TimesOfDay = Readonly<Record<TimeOfDay, readonly [number, number]>>;
@@ -10,7 +11,7 @@ const between = (hour: number, [begin, end]: readonly [number, number]): boolean
 
 /** Parte del día para una hora (0-23). */
 export const timeOfDay = (hour: number, times: TimesOfDay): TimeOfDay =>
-  (['morning', 'day', 'evening', 'night'] as const).find((t) => between(hour, times[t])) ?? 'day';
+  TIMES_OF_DAY.find((t) => between(hour, times[t])) ?? 'day';
 
 /** Multiplicador de cada canal (de 0 a 256: 256 deja el color igual), como los tintes de gTimeOfDayBlend. */
 export type TimeTint = readonly [number, number, number];

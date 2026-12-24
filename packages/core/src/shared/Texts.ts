@@ -47,7 +47,7 @@ export const hasText = (key: string): boolean => lookup(key) !== undefined;
 const GLYPH_CODES = new Set([
   'LV', 'LV_2', 'PK', 'MN', 'PKMN', 'ID', 'NO', 'PP', 'POKEBLOCK', 'UP_ARROW', 'DOWN_ARROW', 'LEFT_ARROW', 'RIGHT_ARROW',
   'UP_ARROW_2', 'DOWN_ARROW_2', 'LEFT_ARROW_2', 'RIGHT_ARROW_2', 'PLUS', 'EQUALS', 'SUPER_E', 'SUPER_ER', 'SUPER_RE',
-  'EMOJI_CIRCLE', 'EMOJI_SQUARE', 'EMOJI_TRIANGLE', 'A_BUTTON', 'B_BUTTON', 'L_BUTTON', 'R_BUTTON', 'START_BUTTON',
+  'UNK_SPACER', 'CIRCLE_1', 'CIRCLE_2', 'CIRCLE_3', 'A_BUTTON', 'B_BUTTON', 'L_BUTTON', 'R_BUTTON', 'START_BUTTON',
   'SELECT_BUTTON', 'DPAD_UP', 'DPAD_DOWN', 'DPAD_LEFT', 'DPAD_RIGHT', 'DPAD_UPDOWN', 'DPAD_LEFTRIGHT', 'DPAD_NONE',
 ]);
 
@@ -64,7 +64,7 @@ export const textPages = (key: string, vars: Vars = {}): string[] => pagesOf(key
 const pagesOf = (key: string, vars: Vars, clears: boolean): string[] => {
   const raw = (lookup(key) ?? key)
     .replace(/\{([A-Za-z][A-Za-z0-9_]*)\}/g, (m, name: string) => (vars[name] !== undefined ? String(vars[name]) : m))
-    .replace(/\{([A-Z][A-Z0-9_]*)(?: [^}]*)?\}/g, (m, name: string) => ((GLYPH_CODES.has(name) && !m.includes(' ')) || (clears && /^\{CLEAR(_TO)? \d+\}$/.test(m)) ? m : ''))
+    .replace(/\{([A-Z][A-Z0-9_]*)(?: [^}]*)?\}/g, (m, name: string) => (((GLYPH_CODES.has(name) || name.startsWith('EMOJI_')) && !m.includes(' ')) || (clears && /^\{CLEAR(_TO)? \d+\}$/.test(m)) ? m : ''))
     .replace(/\\[nl]/g, '\n')
     .replace(/\\"/g, '"')
     // En el charmap del original, ¥ es el glifo del Pokédólar.

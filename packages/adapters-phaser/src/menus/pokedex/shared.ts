@@ -1,7 +1,8 @@
 import type Phaser from 'phaser';
-import { hasText, text as tr, type PlayerStateData, type PokedexEntry, type PokedexListing, type PokedexMode, type PokedexOrder, type PokedexOrderTables, type PokedexSummary, type Species } from '@pokejs/core';
-import type { TextColors } from '../../gba/GbaText';
+import { hasText, text as tr, type GameConfig, type PlayerStateData, type PokedexEntry, type PokedexListing, type PokedexMode, type PokedexOrder, type PokedexOrderTables, type PokedexSummary, type Species, type TimeOfDay } from '@pokejs/core';
+import { TEXT_COLORS, type TextColors } from '../../gba/GbaText';
 import { everyFrame } from '../screenFx';
+import { dexSkin, pic, type DexSkin } from './dexLogic';
 import { MENU_DEPTH, textureKey, type MenuContext } from '../ui';
 
 /** Lo que exporta el pipeline (pokedex_screen.json). */
@@ -14,13 +15,33 @@ export interface DexData {
   readonly orders: PokedexOrderTables;
   readonly colors: readonly string[];
   readonly species: Readonly<Record<string, { readonly color: string; readonly scale: number; readonly y: number; readonly trainerScale: number; readonly trainerY: number }>>;
-  readonly areas: Readonly<Record<string, { readonly routes: readonly string[]; readonly spots: readonly string[] }>>;
+  /** Lo que sale en cada mapa: `time`, su hora, o 'always' los que salen siempre; sin ella, la tabla de siempre. */
+  readonly wild: readonly WildArea[];
   readonly landmarks: Readonly<Record<string, string>>;
   readonly layout: readonly (readonly string[])[];
   readonly glow: Readonly<Record<string, number>>;
+  /** Los colores de los textos al estilo HGSS, por tema y aspecto. */
+  readonly hgss?: Readonly<Record<string, Readonly<Record<string, { readonly text: TextColors; readonly white: TextColors; readonly label: AreaLabel }>>>>;
+  /** Los rótulos del ÁREA con el estilo de siempre. */
+  readonly areaLabels: Readonly<Record<string, AreaLabel>>;
+}
+
+export interface AreaLabel {
+  readonly fill: number;
+  readonly shadow: number;
+}
+
+export interface WildArea {
+  readonly map: string;
+  readonly section: string;
+  readonly kind: 'routes' | 'spots';
+  readonly time?: string;
+  readonly species: readonly string[];
 }
 
 export type DexScreen = 'area' | 'cry' | 'size' | 'cancel';
+
+export { dexSkin, pic, type DexSkin };
 
 /** La Pokédex abierta (struct PokedexView). */
 export interface DexView {
@@ -30,6 +51,8 @@ export interface DexView {
   readonly seen: ReadonlySet<string>;
   readonly caught: ReadonlySet<string>;
   readonly summary: PokedexSummary;
+  readonly config: GameConfig;
+  readonly skin: DexSkin | null;
   /** Con la nacional activada cambian los fondos, las cuentas y la búsqueda. */
   readonly national: boolean;
   mode: PokedexMode;
@@ -38,6 +61,8 @@ export interface DexView {
   /** Giro de las Poké Balls (de 0 a 255 una vuelta). */
   rotation: number;
   screen: DexScreen;
+  /** La hora de la que se ven las zonas (gAreaTimeOfDay), si los encuentros cambian con ella. */
+  areaTime: TimeOfDay;
   /** Se están viendo los resultados de una búsqueda. */
   results: boolean;
 }
@@ -49,6 +74,10 @@ export const ROTATION_BOTTOM = ROTATION_TOP - 16;
 export const DEPTH = { back: MENU_DEPTH, mons: MENU_DEPTH + 1, text: MENU_DEPTH + 2, front: MENU_DEPTH + 3, over: MENU_DEPTH + 4, menu: MENU_DEPTH + 5, icons: MENU_DEPTH + 6, fade: MENU_DEPTH + 100, kept: MENU_DEPTH + 101 } as const;
 
 export const look = (dex: Pick<DexView, 'results' | 'national'>): string => (dex.results ? 'results' : dex.national ? 'national' : 'hoenn');
+
+/** Los colores de los textos: `text`, los normales; `white`, los de los títulos del estilo HGSS. */
+export const dexColors = (dex: Pick<DexView, 'data' | 'skin' | 'results' | 'national'>, page: 'pages' | 'search' = 'pages'): { readonly text: TextColors; readonly white: TextColors } =>
+  (dex.skin && dex.data.hgss?.[dex.skin.theme]?.[page === 'search' ? 'search' : look(dex)]) || { text: page === 'search' ? dex.data.searchText : dex.data.listText, white: TEXT_COLORS.white };
 
 /** Texto del juego que puede estar vacío en el original. */
 export const optional = (key: string): string => (hasText(key) ? tr(key) : '');

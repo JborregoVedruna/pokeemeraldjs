@@ -3,7 +3,7 @@ import { text as tr, type CryWave } from '@pokejs/core';
 import { CryNeedle, WAVE_HEIGHT, waveY } from './dexLogic';
 import type { NextPage, PageHost } from './infoPages';
 import { Layer, runFrames, sine } from '../frameScreen';
-import { DEPTH, frontKey, look } from './shared';
+import { DEPTH, dexColors, frontKey, look, pic } from './shared';
 
 export const CRY_IMAGES = [...['hoenn', 'national', 'results'].flatMap((l) => [`cry_on_${l}`, `cry_off_${l}`]), 'cry_background', 'cry_meter', 'cry_needle'];
 
@@ -61,11 +61,13 @@ export const cryPage = async ({ dex, entry, species, fade }: PageHost): Promise<
   void audio?.cryWave?.(id).then((w) => (wave = w));
   void audio?.fadeMusic?.('out', 0);
   const strip = new Waveform(layer, data.waves.map((c) => `#${c.toString(16).padStart(6, '0')}`));
-  const back = layer.image(`cry_off_${look(dex)}`, 0, 0, DEPTH.mons, 0);
+  const back = layer.image(pic(dex.skin, `cry_off_${look(dex)}`), 0, 0, DEPTH.mons, 0);
+  // Detrás del medidor, el estilo HGSS deja negro el fondo (FillCryMeterWindowTilemapWithBg).
+  if (dex.skin) layer.keep(scene.add.rectangle(144, 24, 80, 64, 0).setOrigin(0).setDepth(DEPTH.mons).setScrollFactor(0));
   layer.image('cry_meter', 144, 24, DEPTH.text, 0);
   const needleImage = layer.image('cry_needle', 184, 80, DEPTH.icons);
-  layer.text(tr('gText_CryOf'), 82, 33, { colors: data.listText });
-  layer.text(species.name, 82, 49, { colors: data.listText });
+  layer.text(tr('gText_CryOf'), 82, 33, { colors: dexColors(dex).text });
+  layer.text(species.name, 82, 49, { colors: dexColors(dex).text });
   layer.keep(scene.add.image(48, 56, frontKey(species), 0).setDepth(DEPTH.over).setScrollFactor(0));
 
   const needle = new CryNeedle();
@@ -125,7 +127,7 @@ export const cryPage = async ({ dex, entry, species, fade }: PageHost): Promise<
     needleImage.setRotation((-needle.rotation * Math.PI) / 128);
     needleImage.setPosition(184 + Math.trunc((sine(needle.rotation + 0x7f) * 24) / 256), 80 + Math.trunc((sine(needle.rotation + 0x7f + 64) * 24) / 256));
     if (next) return faded || undefined;
-    back.setTexture(`pokedex:cry_${playing ? 'on' : 'off'}_${look(dex)}`);
+    back.setTexture(`pokedex:${pic(dex.skin, `cry_${playing ? 'on' : 'off'}_${look(dex)}`)}`);
     if (!ready) return b.flush(), undefined;
     if (b.new('a')) {
       // CryScreenPlayButton: si ya sonaba, se corta y empieza de nuevo a los dos fotogramas.
@@ -139,7 +141,7 @@ export const cryPage = async ({ dex, entry, species, fade }: PageHost): Promise<
       return undefined;
     }
     if (b.new('b')) next = 'info';
-    else if (b.new('left')) next = 'area';
+    else if (b.new('left')) next = dex.skin ? 'evolutions' : 'area';
     else if (b.new('right')) {
       if (entry.owned) next = 'size';
       else audio?.playSound('se_failure');

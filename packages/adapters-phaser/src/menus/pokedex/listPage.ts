@@ -1,10 +1,12 @@
 import type Phaser from 'phaser';
 import { text as tr, type PokedexEntry, type PokedexListing, type Species } from '@pokejs/core';
+import { fontToFit } from '../../gba/GbaFonts';
 import { GbaText } from '../../gba/GbaText';
 import { everyFrame } from '../screenFx';
 import type { DexFade } from './shared';
 import { Layer, runFrames, sine } from '../frameScreen';
-import { DEPTH, ROTATION_BOTTOM, ROTATION_TOP, entryAt, frontKey, loadFronts, look, type DexView } from './shared';
+import { STAT_BAR_COLORS, statBars } from './hgssLogic';
+import { DEPTH, ROTATION_BOTTOM, ROTATION_TOP, dexColors, entryAt, frontKey, loadFronts, look, pic, type DexView } from './shared';
 
 export const LIST_IMAGES = [
   ...['hoenn', 'national', 'results'].flatMap((l) => [`list_back_${l}`, `list_front_${l}`, `start_menu_${l}`]),
@@ -31,24 +33,25 @@ interface WheelMon {
 
 /** La lista (o los resultados de una búsqueda): la rueda de sprites, los nombres, las cuentas y el menú START. */
 export const runListPage = async (dex: DexView, listing: PokedexListing, fade: DexFade): Promise<ListExit> => {
-  const { ctx, data } = dex;
+  const { ctx, skin } = dex;
   const { scene } = ctx;
+  const colors = dexColors(dex);
   const layer = new Layer(scene, 'pokedex', DEPTH.text);
   const se = (id: string): void => ctx.audio?.playSound(id);
   const last = Math.max(0, listing.count - 1);
   dex.selected = Math.min(dex.selected, last);
 
-  layer.image(`list_back_${look(dex)}`, 0, 0, DEPTH.back, 0);
-  layer.image(`list_front_${look(dex)}`, 0, 0, DEPTH.front, 0);
-  const startMenu = layer.image(`start_menu_${look(dex)}`, 0, 160, DEPTH.menu, 0);
-  const cursor = layer.image('menu_cursor', 136, dex.results ? 80 : 96, DEPTH.icons + 1).setVisible(false);
-  const arrows = [layer.image('scroll_arrow', 184, 4, DEPTH.icons), layer.image('scroll_arrow', 184, 156, DEPTH.icons).setFlipY(true)] as const;
-  const bar = layer.image('scroll_bar', 230, 20, DEPTH.over);
-  const balls = [layer.image('rotating_ball', 0, 80, DEPTH.over), layer.image('rotating_ball', 0, 80, DEPTH.over)];
-  layer.image('start_button', 16, 120, DEPTH.icons);
-  layer.image('menu_text', 48, 120, DEPTH.icons);
-  layer.image('select_button', 16, 144, DEPTH.icons);
-  layer.image('search_text', 48, 144, DEPTH.icons);
+  const image = (name: string, x: number, y: number, depth: number, origin?: number): Phaser.GameObjects.Image => layer.image(pic(skin, name), x, y, depth, origin);
+  image(`list_back_${look(dex)}`, 0, 0, DEPTH.back, 0);
+  image(`list_front_${look(dex)}`, 0, 0, DEPTH.front, 0);
+  const startMenu = image(`start_menu_${look(dex)}`, 0, 160, DEPTH.menu, 0);
+  const cursor = image('menu_cursor', 136, dex.results ? 80 : 96, DEPTH.icons + 1).setVisible(false);
+  const arrowX = skin ? 10 : 184;
+  const arrows = [image('scroll_arrow', arrowX, 4, DEPTH.icons), image('scroll_arrow', arrowX, 156, DEPTH.icons).setFlipY(true)] as const;
+  const bar = image('scroll_bar', skin ? 6 : 230, 20, DEPTH.over);
+  const balls = skin ? [] : [image('rotating_ball', 0, 80, DEPTH.over), image('rotating_ball', 0, 80, DEPTH.over)];
+  // El estilo HGSS lleva los botones pintados en el fondo.
+  if (!skin) for (const [name, x, y] of [['start_button', 16, 120], ['menu_text', 48, 120], ['select_button', 16, 144], ['search_text', 48, 144]] as const) image(name, x, y, DEPTH.icons);
   if (!dex.results) drawCounts(dex, layer);
 
   // ---- los nombres: cada línea en su sitio de una tira que se desplaza
@@ -65,12 +68,14 @@ export const runListPage = async (dex: DexView, listing: PokedexListing, fade: D
       const e = entryAt(listing, i);
       if (!e || rows.has(i)) continue;
       const y = i * ROW;
-      const style = { font: 'narrow', colors: data.listText } as const;
+      const style = { font: 'narrow', colors: colors.text } as const;
+      const name = e.seen && e.species ? e.species.name : tr('pokedex.sText_TenDashes');
+      const number = String(e.number).padStart(digits, '0');
       const line: Phaser.GameObjects.GameObject[] = [
-        new GbaText(scene, 18 * 8, y + 1, `{NO}${String(e.number).padStart(digits, '0')}`, style),
-        new GbaText(scene, 22 * 8, y + 1, e.seen && e.species ? e.species.name : tr('pokedex.sText_TenDashes'), style),
+        new GbaText(scene, skin ? 20 : 18 * 8, y + 1, skin ? number : `{NO}${number}`, style),
+        new GbaText(scene, skin ? 43 : 22 * 8, y + 1, name, { ...style, font: fontToFit(name, 'narrow', skin ? 63 : 50) }),
       ];
-      if (e.owned) line.push(scene.add.image(17 * 8, y, 'pokedex:caught_ball').setOrigin(0));
+      if (e.owned) line.push(scene.add.image(skin ? 12 : 17 * 8, y, `pokedex:${pic(skin, 'caught_ball')}`).setOrigin(0));
       strip.add(line);
       rows.set(i, line);
     }
@@ -112,13 +117,35 @@ export const runListPage = async (dex: DexView, listing: PokedexListing, fade: D
       }
       m.shown ||= visible;
       const key = m.entry.seen && m.entry.species ? frontKey(m.entry.species) : 'pokedex:unknown_mon';
-      if (!m.image && scene.textures.exists(key)) m.image = layer.keep(scene.add.image(0x60, 0x50, key, m.entry.seen ? 0 : undefined).setDepth(DEPTH.mons).setScrollFactor(0));
+      if (!m.image && scene.textures.exists(key)) m.image = layer.keep(scene.add.image(skin ? 0x92 : 0x60, 0x50, key, m.entry.seen ? 0 : undefined).setDepth(DEPTH.mons).setScrollFactor(0));
       m.image?.setVisible(visible).setY(0x50 + Math.trunc((sine(m.angle) * 76) / 256)).setScale(1, Math.max(0.01, sine(m.angle + 64) / 256));
       return true;
     });
   };
+  // ---- las barras de estadísticas del estilo HGSS (CreateStatBars): llenas, solo de lo capturado y con la lista quieta
+  const statLetters = skin ? layer.image('hgss/stat_bars', 188, 91, DEPTH.icons + 1, 0) : null;
+  let statBoxes: Phaser.GameObjects.Rectangle[] = [];
+  let statsOf: PokedexEntry | null = null;
+  const placeStats = (menuOpen: boolean): void => {
+    if (!skin) return;
+    statLetters?.setVisible(!menuOpen);
+    const entry = menuOpen || scroll ? null : entryAt(listing, dex.selected) ?? null;
+    if (entry === statsOf) return;
+    statsOf = entry;
+    statBoxes.forEach((b) => b.destroy());
+    statBoxes = [];
+    if (!entry?.owned || !entry.species) return;
+    const box = (x: number, y: number, w: number, h: number, color: number): void => void statBoxes.push(layer.keep(scene.add.rectangle(x, y, w, h, color).setOrigin(0).setDepth(DEPTH.icons).setScrollFactor(0)));
+    statBars(entry.species.baseStats).forEach(({ width, color }, i) => {
+      const [x, y] = [198, 94 + i * 10];
+      box(x, y, width, 5, 0xffffff);
+      box(x + 1, y + 1, width - 2, 1, STAT_BAR_COLORS[color].shadow);
+      box(x + 1, y + 2, width - 2, 2, STAT_BAR_COLORS[color].fill);
+    });
+  };
   const decorate = (frame: number, menuOpen: boolean): void => {
     placeWheel();
+    placeStats(menuOpen);
     bar.setY(20 + (last > 0 ? Math.floor((dex.selected * 120) / last) : 0));
     const wave = Math.trunc(sine(frame * 8) / 64);
     arrows[0].setVisible(!menuOpen && dex.selected > 0).setY(4 - wave);
@@ -129,12 +156,12 @@ export const runListPage = async (dex: DexView, listing: PokedexListing, fade: D
     });
   };
 
+  let scroll: { direction: 1 | -1; timer: number; readonly total: number; readonly increment: number } | null = null;
   resetWheel();
   await pending;
   decorate(0, false);
 
   let speed = 0;
-  let scroll: { direction: 1 | -1; timer: number; readonly total: number; readonly increment: number } | null = null;
   let menu: { y: number; state: 'opening' | 'open' | 'closing'; option: number; frames: number } | null = null;
   const menuHeight = dex.results ? 96 : 80;
   const jump = (to: number, rotation: number): void => {
@@ -258,6 +285,7 @@ export const runListPage = async (dex: DexView, listing: PokedexListing, fade: D
 
 /** CreateInterfaceSprites: vistos y capturados; con la nacional, los de la región y los de todas, sin ceros a la izquierda. */
 const drawCounts = (dex: DexView, layer: Layer): void => {
+  if (dex.skin) return drawHgssCounts(dex, layer);
   const { regional, national } = dex.summary;
   const number = (kind: 'hoenn' | 'national', value: number, right: number, step: number, y: number): void => {
     [...String(value)].reverse().forEach((d, i) => layer.image(`${kind}_digit_${d}`, right - i * step, y, DEPTH.icons));
@@ -277,4 +305,23 @@ const drawCounts = (dex: DexView, layer: Layer): void => {
     number('national', regional[key], right, 7, y);
     number('national', national[key], right, 7, y + 10);
   });
+};
+
+/** CreateInterfaceSprites (pokedex_plus_hgss.c): las cuentas, en la columna de la derecha. */
+const drawHgssCounts = (dex: DexView, layer: Layer): void => {
+  const { regional, national } = dex.summary;
+  const image = (name: string, x: number, y: number): void => void layer.image(pic(dex.skin, name), x, y, DEPTH.icons);
+  const X = 204;
+  const thousands = dex.national && national.seen > 999;
+  const [right, step] = dex.national ? [X + 29 - (thousands ? 0 : 1), 6] : [X + 29, 8];
+  const number = (value: number, y: number): void => [...String(value)].reverse().forEach((d, i) => image(`national_digit_${d}`, right - i * step, y));
+  const block = (title: string, count: { readonly seen: number; readonly caught: number }, y: number, ownY: number): void => {
+    image(title, X, y - 5 - 6);
+    image('seen_text', X, y + 6);
+    image('own_text', X, ownY);
+    number(count.seen, y);
+    number(count.caught, y + 10);
+  };
+  block('hoenn_text', regional, 32, 49);
+  if (dex.national) block('national_text', national, 65, 81);
 };

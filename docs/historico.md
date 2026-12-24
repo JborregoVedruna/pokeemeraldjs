@@ -1259,3 +1259,7 @@ detalle, y lo que queda (menú de información del combate, Comandar: FASE 27), 
 - **Tanda 4 (DexNav)**: su pantalla en el menú START, buscar a uno (o al registrado, con R), acercarse despacio
   con A sin espantarlo, lo que se va sabiendo de él según el nivel de búsqueda, el modo detector, la cadena (nivel, estrellas y
   variocolor) y los niveles de búsqueda. Sin opción, porque estaba mal: nadando se va deprisa, como en el original, y buceando no se corre.
+- **Tanda 5 (Pokédex HGSS)**: la lista con las barras de estadísticas, INFO, ÁREA, STATS (cría, combate, concursos
+  y todos los movimientos), EVO (de quién sale, en qué evoluciona y cómo) y sus FORMAS, GRITO y TAMAÑO, con su tema oscuro. Mejorado
+  sobre el original: las formas de Unown salen todas (allí, 13) y los textos largos de EVO no se pisan. En ÁREA, arriba y abajo cambian la hora si
+  los encuentros dependen de ella; `pokedex_screen.json` lleva ahora las tablas por mapa (`wild`) en vez de las zonas de cada especie.

@@ -4,7 +4,7 @@ import { fontToFit } from '../../gba/GbaFonts';
 import type { GbaText } from '../../gba/GbaText';
 import { TOP_ITEMS, searchMove, type SearchItem, type TopItem } from './dexLogic';
 import { Layer, runFrames, sine } from '../frameScreen';
-import { DEPTH, ROTATION_TOP, optional, type DexFade, type DexView } from './shared';
+import { DEPTH, ROTATION_TOP, dexColors, optional, pic, type DexFade, type DexView } from './shared';
 
 export const SEARCH_IMAGES = [...['hoenn', 'national'].flatMap((d) => ['', '_0', '_1', '_3'].map((s) => `search_${d}${s}`)), 'search_box'];
 
@@ -41,8 +41,8 @@ export const runSearchPage = async (dex: DexView, current: { mode: PokedexMode; 
   const { scene } = ctx;
   const layer = new Layer(scene, 'pokedex', DEPTH.text);
   const se = (id: string): void => ctx.audio?.playSound(id);
-  const base = `search_${national ? 'national' : 'hoenn'}`;
-  const style = { colors: data.searchText } as const;
+  const base = pic(dex.skin, `search_${national ? 'national' : 'hoenn'}`);
+  const style = { colors: dexColors(dex, 'search').text } as const;
   layer.image(base, 0, 0, DEPTH.back, 0);
 
   // ---- el fondo: cada zona, de la imagen con su paleta
@@ -107,10 +107,10 @@ export const runSearchPage = async (dex: DexView, current: { mode: PokedexMode; 
   };
 
   // ---- el cuadro de opciones
-  const box = layer.image('search_box', 17 * 8, 0, DEPTH.mons, 0).setVisible(false);
+  const box = layer.image(pic(dex.skin, 'search_box'), 17 * 8, 0, DEPTH.mons, 0).setVisible(false);
   const pointer = layer.text(tr('gText_SelectorArrow'), 144, 9, style).setVisible(false);
   const lines = Array.from({ length: SHOWN }, (_, i) => layer.text('', 152, 16 * i + 9, style));
-  const arrows = [layer.image('scroll_arrow', 184, 4, DEPTH.icons).setVisible(false), layer.image('scroll_arrow', 184, 108, DEPTH.icons).setFlipY(true).setVisible(false)] as const;
+  const arrows = [layer.image(pic(dex.skin, 'scroll_arrow'), 184, 4, DEPTH.icons).setVisible(false), layer.image(pic(dex.skin, 'scroll_arrow'), 184, 108, DEPTH.icons).setFlipY(true).setVisible(false)] as const;
   const showBox = (k: keyof typeof options | null): void => {
     box.setVisible(k !== null);
     pointer.setVisible(k !== null);

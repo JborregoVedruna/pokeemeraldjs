@@ -6,7 +6,7 @@ import type { MenuContext } from '../ui';
 import { AREA_IMAGES, areaPage } from './areaPage';
 import { CRY_IMAGES, cryPage } from './cryPage';
 import { Layer, runFrames } from '../frameScreen';
-import { DEPTH, entryAt, frontKey, loadFronts, look, type DexData, type DexFade, type DexScreen, type DexView } from './shared';
+import { DEPTH, dexColors, entryAt, frontKey, loadFronts, look, pic, type DexData, type DexFade, type DexScreen, type DexSkin, type DexView } from './shared';
 
 const LOOKS = ['hoenn', 'national', 'results'];
 export const INFO_IMAGES = [
@@ -19,7 +19,7 @@ export const CAUGHT_IMAGES = ['info_caught_hoenn', 'info_caught_national', 'info
 const SCREENS: readonly DexScreen[] = ['area', 'cry', 'size', 'cancel'];
 
 /** A qué pantalla se va desde una de las de la ficha. */
-export type NextPage = 'info' | 'area' | 'cry' | 'size';
+export type NextPage = 'info' | 'area' | 'cry' | 'size' | 'stats' | 'evolutions' | 'forms';
 
 /** Lo que comparten las pantallas de la ficha: la especie, el fundido y la barra de pestañas, que nunca se apaga. */
 export interface PageHost {
@@ -41,26 +41,45 @@ const weight = (hg: number): { readonly text: string; readonly x: number } => {
   return { text: `${text} lbs.`, x: Math.max(0, 6 - text.length) * measureText('normal', '0') };
 };
 
+/** Dónde va cada dato de la ficha: el de siempre y el del estilo HGSS (GetMeasurementTextPositions). */
+const INFO_LAYOUT = {
+  classic: { number: [0x60, 0x19], name: 114, category: [0x64, 0x29], labels: 96, values: 129, height: 57, weight: 73, text: 95, footprint: [200, 64] },
+  hgss: { number: [123, 17], name: 139, category: [123, 31], labels: 155, values: 180, height: 64, weight: 77, text: 93, footprint: [120, 56] },
+} as const;
+
 /** PrintMonInfo: número, nombre, categoría, medidas, descripción y huella (de lo no capturado, interrogantes). */
-export const printMonInfo = (layer: Layer, data: DexData, s: Species, number: number, digits: number, owned: boolean): void => {
-  const put = (value: string, x: number, y: number): void => void layer.text(value, x, y, { colors: data.listText });
-  put('{NO}', 0x60, 0x19);
-  put(String(number).padStart(digits, '0'), 0x60 + measureText('normal', '{NO}') + 1, 0x19);
-  put(s.name, 114 + 6 * digits, 0x19);
-  put(owned && s.category ? tr('pokedex.category', { category: s.category }) : tr('gText_5MarksPokemon'), 0x64, 0x29);
-  put(tr('pokedex.sText_HTHeight'), 96, 57);
-  put(tr('pokedex.sText_WTWeight'), 96, 73);
+export const printMonInfo = (layer: Layer, dex: Pick<DexView, 'data' | 'skin' | 'results' | 'national'>, s: Species, number: number, digits: number, owned: boolean): void => {
+  const colors = dexColors(dex);
+  const at = dex.skin ? INFO_LAYOUT.hgss : INFO_LAYOUT.classic;
+  const put = (value: string, x: number, y: number, title = false): void => void layer.text(value, x, y, { colors: title && dex.skin ? colors.white : colors.text });
+  put('{NO}', at.number[0], at.number[1], true);
+  put(String(number).padStart(digits, '0'), at.number[0] + measureText('normal', '{NO}') + 1, at.number[1], true);
+  put(s.name, at.name + 6 * digits, at.number[1], true);
+  put(owned && s.category ? tr('pokedex.category', { category: s.category }) : tr('gText_5MarksPokemon'), at.category[0], at.category[1]);
+  put(tr('pokedex.sText_HTHeight'), at.labels, at.height);
+  put(tr('pokedex.sText_WTWeight'), at.labels, at.weight);
   const unknown = (key: string): string => tr(key).replace(/\{CLEAR_TO \d+\}/g, '');
   const h = owned ? height(s.heightDm) : { text: unknown('pokedex.sText_UnkHeight'), x: 12 };
   const w = owned ? weight(s.weightHg) : { text: unknown('pokedex.sText_UnkWeight'), x: 0 };
-  put(h.text, 129 + h.x, 57);
-  put(w.text, 129 + w.x, 73);
+  put(h.text, at.values + h.x, at.height);
+  put(w.text, at.values + w.x, at.weight);
   if (owned && s.description) {
-    const d = layer.text(s.description, 0, 95, { colors: data.listText });
+    const d = layer.text(s.description, 0, at.text, { colors: colors.text });
     d.setX(Math.max(0, Math.floor((240 - d.width) / 2)));
   }
-  // DrawFootprint: la ventana de 16×16 de la casilla (25, 8).
-  layer.keep(layer.scene.add.image(200, 64, 'pokedex:footprints', s.nationalDex).setOrigin(0).setTintFill(data.footprint).setDepth(DEPTH.text).setScrollFactor(0));
+  // DrawFootprint: la ventana de 16×16 de la casilla (25, 8), o (15, 7) en el estilo HGSS.
+  layer.keep(layer.scene.add.image(at.footprint[0], at.footprint[1], 'pokedex:footprints', s.nationalDex).setOrigin(0).setTintFill(dex.data.footprint).setDepth(DEPTH.text).setScrollFactor(0));
+  if (dex.skin && owned) [...new Set<string>(s.types)].forEach((type, i) => typeIcon(layer, type, 147 + 33 * i, 48));
+};
+
+/** Las etiquetas de los tipos (gSpriteTemplate_MoveTypes), por su esquina. */
+export const typeIcon = (layer: Layer, type: string, x: number, y: number): void => {
+  if (layer.scene.textures.exists(typeKey(type))) layer.keep(layer.scene.add.image(x, y, typeKey(type)).setOrigin(0).setDepth(DEPTH.over).setScrollFactor(0));
+};
+export const typeKey = (type: string): string => `pokedex:type:${type}`;
+/** Pide las etiquetas que falten: las de los tipos y las de los concursos ("contest_cool"). */
+export const queueTypes = (ctx: MenuContext, types: Iterable<string>): void => {
+  for (const type of new Set(types)) if (!ctx.scene.textures.exists(typeKey(type))) ctx.scene.load.image(typeKey(type), ctx.asset(`ui/types/${type}.png`));
 };
 
 /**
@@ -82,7 +101,7 @@ export const runInfoPages = async (dex: DexView, listing: PokedexListing, fade: 
       if (!entry || !species) return;
       const host: PageHost = { dex, entry, species, fade };
       await loadFronts(ctx, [species]);
-      if (page !== 'info') {
+      if (page === 'area' || page === 'cry' || page === 'size') {
         dex.screen = page;
         bar.setTexture(`pokedex:subbar_${SCREENS.indexOf(page)}_${look(dex)}`).setDepth(DEPTH.kept);
         page = page === 'area' ? await areaPage(host) : page === 'cry' ? await cryPage(host) : await sizePage(host);
@@ -106,7 +125,7 @@ const infoPage = async (host: PageHost, listing: PokedexListing, bar: Phaser.Gam
   const layer = new Layer(ctx.scene, 'pokedex', DEPTH.text);
   const se = (id: string): void => ctx.audio?.playSound(id);
   layer.image(`info${entry.owned ? '' : '_unowned'}_${look(dex)}`, 0, 0, DEPTH.back, 0);
-  printMonInfo(layer, dex.data, species, entry.number, dex.national ? 4 : 3, entry.owned);
+  printMonInfo(layer, dex, species, entry.number, dex.national ? 4 : 3, entry.owned);
   const mon = kept ? layer.keep(kept) : layer.keep(ctx.scene.add.image(48, 56, frontKey(species), 0).setScrollFactor(0).setDepth(DEPTH.over));
   await fade.in();
   mon.setDepth(DEPTH.over);
@@ -149,16 +168,16 @@ const infoPage = async (host: PageHost, listing: PokedexListing, bar: Phaser.Gam
 };
 
 /** TAMAÑO (Task_LoadSizeScreen): las siluetas del Pokémon y del jugador, cada una a la escala que dice su especie. */
-const sizePage = async ({ dex, species, fade }: PageHost): Promise<NextPage> => {
-  const { ctx, data, player } = dex;
+export const sizePage = async ({ dex, species, fade }: PageHost): Promise<NextPage> => {
+  const { ctx, data, player, skin } = dex;
   const { scene } = ctx;
   const layer = new Layer(scene, 'pokedex', DEPTH.text);
   const trainer = `trainers/${player.gender === 'female' ? 'may' : 'brendan'}.png`;
   await ctx.load(() => {
     if (!scene.textures.exists(trainer)) scene.load.image(trainer, ctx.asset(trainer));
   });
-  layer.image(`size_${look(dex)}`, 0, 0, DEPTH.back, 0);
-  const title = layer.text(tr('gText_SizeComparedTo') + player.name, 0, 121, { colors: data.listText });
+  layer.image(pic(skin, `size_${look(dex)}`), 0, 0, DEPTH.back, 0);
+  const title = layer.text(tr('gText_SizeComparedTo') + player.name, 0, 121, { colors: dexColors(dex).text });
   title.setX(Math.floor((240 - title.width) / 2));
   const sizes = data.species[species.nationalDex] ?? { scale: 256, y: 0, trainerScale: 256, trainerY: 0 };
   const shadow = (key: string, x: number, y: number, scale: number): void => {
@@ -181,21 +200,23 @@ const sizePage = async ({ dex, species, fade }: PageHost): Promise<NextPage> => 
  * DisplayCaughtMonDexPage: la ficha de un recién capturado, sin pestañas y con los cuadros parpadeando. Al cerrarla se apaga
  * todo menos el Pokémon, que empieza a deslizarse al centro (la escena de combate sigue desde ahí).
  */
-export const runCaughtPage = async (ctx: MenuContext, data: DexData, species: Species, number: number, national: boolean, shiny: boolean, fade: DexFade): Promise<void> => {
+export const runCaughtPage = async (ctx: MenuContext, data: DexData, skin: DexSkin | null, species: Species, number: number, national: boolean, shiny: boolean, fade: DexFade): Promise<void> => {
   const { scene } = ctx;
   const layer = new Layer(scene, 'pokedex', DEPTH.text);
   const name = national ? 'national' : 'hoenn';
+  const view = { data, skin, national, results: false };
   await loadFronts(ctx, [species]);
   if (shiny) await loadFronts(ctx, [species], true);
-  const back = layer.image(`info_caught_${name}`, 0, 0, DEPTH.back, 0);
-  const title = layer.text(tr('pokedex.sText_PokedexRegistration'), 0, 0, { colors: data.listText });
+  await ctx.load(() => queueTypes(ctx, skin ? species.types : []));
+  const back = layer.image(skin ? pic(skin, `info_${name}`) : `info_caught_${name}`, 0, 0, DEPTH.back, 0);
+  const title = layer.text(skin ? '' : tr('pokedex.sText_PokedexRegistration'), 0, 0, { colors: dexColors(view).text });
   title.setX(Math.floor((240 - title.width) / 2));
-  printMonInfo(layer, data, species, number, national ? 4 : 3, true);
+  printMonInfo(layer, view, species, number, national ? 4 : 3, true);
   const mon = layer.keep(scene.add.image(48, 56, frontKey(species), 0).setDepth(DEPTH.over).setScrollFactor(0));
   await fade.in();
   void ctx.audio?.playCry(String(species.id));
   await runFrames(ctx, (b, frame) => {
-    back.setTexture(`pokedex:info_${(frame + 1) & 16 ? 'new' : 'caught'}_${name}`);
+    if (!skin) back.setTexture(`pokedex:info_${(frame + 1) & 16 ? 'new' : 'caught'}_${name}`);
     return b.new('a', 'b') ? true : undefined;
   });
   mon.setDepth(DEPTH.kept);

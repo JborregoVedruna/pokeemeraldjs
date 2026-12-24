@@ -1,8 +1,42 @@
-import type { DexData } from './shared';
+import { feature, type EncounterTime, type FeatureConfig } from '@pokejs/core';
+import type { DexData, WildArea } from './shared';
 
 /** Cuentas de las pantallas de la Pokédex que no dibujan nada (así se pueden probar sin Phaser). */
 
+// ---------------------------------------------------------------- el estilo
+
+/** El estilo HeartGold y SoulSilver (`pokedex.hgss`): de qué carpeta salen sus imágenes y si van en minúsculas. */
+export interface DexSkin {
+  readonly theme: 'light' | 'dark';
+  readonly lowercase: boolean;
+}
+
+/** El estilo que ha encendido el juego (null: el de siempre). */
+export const dexSkin = (from: { readonly features?: FeatureConfig }): DexSkin | null =>
+  feature(from, 'pokedex.hgss') ? { theme: feature(from, 'pokedex.hgssDark') ? 'dark' : 'light', lowercase: feature(from, 'pokedex.hgssLowercase') } : null;
+
+/** Las imágenes que tienen también las letras en minúscula. */
+const LOWERCASE = /^(list_|start_menu_|search_|menu_|scroll_|rotating_|start_button|select_button|seen_|own_|hoenn_|national_)/;
+
+/** El nombre de una imagen de la Pokédex en el estilo que se usa. */
+export const pic = (skin: DexSkin | null, name: string): string => (skin ? `hgss/${skin.theme}/${skin.lowercase && LOWERCASE.test(name) ? 'deca_' : ''}${name}` : name);
+
 // ---------------------------------------------------------------- ÁREA
+
+/** FindMapsWithMon: dónde sale una especie a una hora (null: el juego no las distingue). */
+export const areasOf = (wild: readonly WildArea[], speciesId: string, time: EncounterTime | null): { readonly routes: readonly string[]; readonly spots: readonly string[] } => {
+  const byMap = new Map<string, WildArea[]>();
+  for (const w of wild) if (w.time !== 'always') byMap.set(w.map, [...(byMap.get(w.map) ?? []), w]);
+  const shown = [...byMap.values()].flatMap((tables): WildArea[] => {
+    const at = (when: string | null | undefined): WildArea | undefined => tables.find((t) => t.time === (when ?? undefined));
+    const timed = tables.some((t) => t.time);
+    const table = !timed ? tables[0] : !time ? at(null) ?? tables[0] : at(time.now) ?? (time.fallback ? at(time.fallback) ?? at(null) : undefined);
+    return table ? [table] : [];
+  });
+  const found = [...shown, ...wild.filter((w) => w.time === 'always')].filter((w) => w.species.includes(speciesId));
+  const sections = (kind: WildArea['kind']): string[] => [...new Set(found.filter((w) => w.kind === kind).map((w) => w.section))];
+  return { routes: sections('routes'), spots: sections('spots') };
+};
 
 export const AREA_WIDTH = 32;
 const AREA_HEIGHT = 20;
