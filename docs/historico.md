@@ -1245,3 +1245,9 @@ detalle, y lo que queda (menú de información del combate, Comandar: FASE 27), 
 - **Tanda 1 (base)**: el catálogo de funciones opcionales (`core/src/domain/config/Features.ts`), de qué `#define` sale cada una
   (`data-pipeline/src/extractors/features.ts`), las que van con una flag o una variable del juego, y `?features=` para encenderlas en
   desarrollo.
+- **Tanda 2 (quien sigue al jugador)**: el primer Pokémon que puede luchar va detrás del jugador: sale de su Ball al andar, salta los
+  bordillos, cruza a pie a otro mapa, va detrás en las escenas, se guarda en bici y en el agua, y contesta según su ánimo (142 mensajes
+  y sus movimientos). Opciones: la forma del clima, copiar a los salvajes, el vaivén, la Ball de cada uno y quién puede salir. Y un
+  personaje que acompaña (`setfollowernpc`, `createfollowernpc`…), que se guarda en la partida, puede prohibir la bici, volar, nadar o
+  bucear, sale por la puerta detrás del jugador y lucha a su lado. Sin opción: evolucionar tras mil pasos el primero (Pawmo, Bramblin,
+  Rellor) y los estanques, que ya no son agua de mar (su fondo de combate es el de estanque).

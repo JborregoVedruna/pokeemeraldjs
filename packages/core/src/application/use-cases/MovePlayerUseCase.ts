@@ -59,6 +59,9 @@ export class MovePlayerUseCase {
   /** Cuenta el paso; cada 128, la amistad del equipo puede subir (UpdateFriendshipStepCounter, 50 %). */
   private walked(player: PlayerState): PlayerState {
     const next = player.incrementStat('steps');
+    const uid = player.data.party[0]?.uid ?? null;
+    const before = this.session.leaderSteps;
+    this.session.leaderSteps = { uid, count: before.uid === uid ? Math.min(0xffff, before.count + 1) : 1 };
     if (next.stat('steps') % 128 !== 0) return next;
     const mapSection = this.session.currentMap?.data.regionMapSection ?? null;
     const party = next.data.party.map((p) => (this.random.nextInt(2) === 0 ? adjustFriendship(p, 'walking', { mapSection }) : p));
@@ -91,7 +94,8 @@ export class MovePlayerUseCase {
     // Mapa con los objetos en su estado actual (los scripts los mueven, ocultan…).
     const map = this.session.effectiveMap();
     const objects = map.data.events.filter((e): e is MapObjectEvent => (e.kind === 'npc' || e.kind === 'trainer' || e.kind === 'item_ball') && isObjectVisible(e, player));
-    const occupied = objects.map((e) => TilePosition.fromJSON(e.at));
+    // Quien sigue al jugador no le corta el paso (GetObjectObjectCollidesWith).
+    const occupied = objects.filter((e) => !e.follower).map((e) => TilePosition.fromJSON(e.at));
     // Con Fuerza activa, las rocas empujables se mueven al chocar con ellas.
     this.config ??= await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG);
     const field = this.config.field;
@@ -129,6 +133,7 @@ export class MovePlayerUseCase {
     if (challenge && result.outcome.kind === 'blocked' && challenge.collisions < 100) challenge.collisions++;
 
     const outcome = result.outcome;
+    const pace = { running: input.running || player.data.movementMode !== 'walk', ...(input.forced ? { forced: true } : {}) };
     if (result.encounter) this.session.wildImmunitySteps = 0;
     else if (outcome.kind === 'moved' || outcome.kind === 'jumped_ledge') this.session.wildImmunitySteps++;
     if (outcome.kind === 'pushed') {
@@ -175,7 +180,12 @@ export class MovePlayerUseCase {
         this.session.player = result.player.with({ escape: { mapId: map.id, x: at.x, y: at.y + 1 } });
       }
       this.events.publishAll(result.events);
-      await this.renderer.playSequence(result.events);
+      const crossing = result.events.find((e) => e.type === 'player.moved');
+      await Promise.all([
+        this.renderer.playSequence(result.events),
+        crossing?.type === 'player.moved' && outcome.kind === 'connection' ? this.lifecycle.duringStep?.(crossing.from, crossing.to, pace) : undefined,
+      ]);
+      this.session.crossing = outcome.kind === 'connection' ? outcome.direction : null;
 
       const arrived = dynamic && dynamic.x !== null && dynamic.y !== null
         ? this.session.requirePlayer().moveTo(next.id, TilePosition.of(dynamic.x, dynamic.y), this.session.requirePlayer().facing)
@@ -199,6 +209,8 @@ export class MovePlayerUseCase {
         await this.renderer.fadeOut(250);
       }
       const effective = await this.lifecycle.prepareMap(next);
+      const door = arrived.position.step('up');
+      if (outcome.kind === 'warp' && next.contains(door) && next.tileAt(door).behavior === 'door' && next.warpAt(door)) this.lifecycle.cameThroughDoor?.(door.toJSON());
       if (teleport?.exitSound) this.audio?.playSound(teleport.exitSound);
       await this.renderer.showMap(effective, this.session.requirePlayer());
       if (effect && this.renderer.playWarpEffect) await this.renderer.moveObject('player', [{ kind: 'visibility', visible: false }]);
@@ -224,7 +236,9 @@ export class MovePlayerUseCase {
     this.session.player = outcome.kind === 'moved' || outcome.kind === 'jumped_ledge' ? this.walked(result.player) : result.player;
     this.session.rememberOutdoor();
     this.events.publishAll(result.events);
-    const alongside = outcome.kind === 'moved' ? this.lifecycle.duringStep?.(player.position.toJSON(), result.player.position.toJSON()) : undefined;
+    const alongside = outcome.kind === 'moved' || outcome.kind === 'jumped_ledge'
+      ? this.lifecycle.duringStep?.(player.position.toJSON(), result.player.position.toJSON(), { ...pace, ...(outcome.kind === 'jumped_ledge' ? { jump: true } : {}) })
+      : undefined;
     await Promise.all([this.renderer.playSequence(result.events), alongside]);
     if (result.events.some((e) => e.type === 'player.surf_dismounted')) this.lifecycle.playMapMusic((16 * 8 * 1000) / 60);
 

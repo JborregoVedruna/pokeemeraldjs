@@ -17,7 +17,7 @@ interface RawLabel {
 }
 
 /** Macros de movimiento: si una etiqueta solo contiene estas, es una lista de pasos. */
-const MOVEMENT_OP = /^(walk|face|jump|delay|slide|player_run|ride|step_end|lock_facing|unlock_facing|set_invisible|set_visible|emote|disable_|enable_|nurse_joy|walk_in_place|fly|levitate|store_lock|figure_8|init_affine|clear_affine|reveal_trainer|rock_smash|cut_tree|set_fixed|acro_|spin_|walk_slow|walk_fast|walk_faster|walk_fastest|walk_diag|glide|hop)/;
+const MOVEMENT_OP = /^(enter_pokeball|exit_pokeball|walk|face|jump|delay|slide|player_run|ride|step_end|lock_facing|unlock_facing|set_invisible|set_visible|emote|disable_|enable_|nurse_joy|walk_in_place|fly|levitate|store_lock|figure_8|init_affine|clear_affine|reveal_trainer|rock_smash|cut_tree|set_fixed|acro_|spin_|walk_slow|walk_fast|walk_faster|walk_fastest|walk_diag|glide|hop)/;
 
 /**
  * Convierte los scripts de eventos (.inc) en scripts.json.
@@ -160,6 +160,7 @@ export const scriptsExtractor: Extractor = {
         abnormalWeather?: { endScript?: string };
         trainerHill?: { battleScript?: string };
         specials?: { continueAt?: Record<string, string> };
+        followers?: { script: string; messages: Record<string, { script: string; list: { script?: string }[] }>; conditional: { script?: string }[] };
         frontier?: { partnerTexts?: Record<string, string[]>; pyramid?: { hintTexts?: string[][][] }; lounges?: { natureGirl?: Record<string, string> }; apprentice?: { texts?: Record<string, string[] | string[][]> } };
       } & { field?: { lapPuzzles?: { script: string }[] } };
       for (const label of Object.values(config.field?.scripts ?? {})) if (label) roots.add(label);
@@ -169,6 +170,11 @@ export const scriptsExtractor: Extractor = {
       for (const entry of Object.values(config.behaviorScripts ?? {})) roots.add(entry.script);
       const sb = config.secretBases?.scripts;
       if (sb) for (const label of [sb.checkEntrance, sb.enter, ...(sb.pcCancel ? [sb.pcCancel] : []), ...Object.values(sb.useSecretPower)]) roots.add(label);
+      // El Pokémon que sigue al jugador (GetFollowerAction llama desde C a los que enseñan cada mensaje).
+      if (config.followers) {
+        const { script, messages, conditional } = config.followers;
+        for (const label of [script, 'EnterPokeballMovement', ...Object.values(messages).flatMap((m) => [m.script, ...m.list.map((x) => x.script)]), ...conditional.map((x) => x.script)]) if (label) roots.add(label);
+      }
       if (config.breeding?.hatchScript) roots.add(config.breeding.hatchScript);
       for (const label of Object.values(config.safari?.scripts ?? {})) roots.add(label);
       // Los que lanza el motor desde C: la llegada del S.S. Tidal, la apertura de Regice y la vuelta al menú del PC.

@@ -9,6 +9,8 @@ import { MENU_BLOCKING_KEY, chooseMoveToForget, openMenu, readMail, runMoveRelea
 import {
   text as tr,
   FRAMES_PER_TILE,
+  feature,
+  type GameConfig,
   isObjectVisible,
   type Direction,
   type DomainEvent,
@@ -45,6 +47,7 @@ import { DEPTH, QUIET_WEATHER, REGISTRY_KEYS, RUN_STEP_MS, SCENE_KEYS, SCREEN_HE
 import { CHARACTER_FRAME, NPC_PALETTES, PLAYER_PALETTE, characterFrame, ensureCharacterTexture, ensureItemTexture, ensureSurfBlobTexture, ensureBikeTexture } from '../graphics/CharacterSprites';
 import { KeyboardInput } from '../input/KeyboardInput';
 import { GrassFx, type FieldEffectSheet } from '../overworld/GrassFx';
+import { isFollowerEmote, playPokeball, playTransform, showFollowerEmote } from '../overworld/FollowerFx';
 import { DialogBox } from '../overworld/DialogBox';
 import { runMatchCall } from '../overworld/MatchCallBox';
 import { GbaText, TEXT_COLORS, type TextColors } from '../gba/GbaText';
@@ -209,6 +212,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
       if (this.surfBlob.texture.key === charTexture('surf_blob')) this.surfBlob.setFrame(characterFrame((this.player.getData('facing') as Direction | undefined) ?? 'down'));
     }
     this.weather?.update(delta);
+    this.updateFollower();
     this.updateShadows();
     this.grass.update(delta);
     this.updateUnderwaterBob(delta);
@@ -260,6 +264,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     await this.loadProps(map);
     // Personas y Pokémon del mapa, y el avatar del jugador (andar, correr, bicis, surf).
     this.gender = state.data.gender;
+    const game = await (this.registry.get(REGISTRY_KEYS.app) as { queries?: { gameConfig(): Promise<GameConfig> } } | undefined)?.queries?.gameConfig().catch(() => null);
+    this.followerBobs = feature(game, 'followers.bobbing');
     const avatar = Object.values((await this.characterIndex()).player[this.gender] ?? {});
     await this.loadCharacters([...avatar, 'surf_blob', ...map.data.events.flatMap((e) => ('graphicsId' in e && e.graphicsId ? [this.resolveGfx(e.graphicsId, state, (e as { gfxValue?: number }).gfxValue)] : []))]);
     await this.fieldEffectSheets();
@@ -402,9 +408,15 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     actor.setOrigin(0.5, 1).setDepth(this.depthFor(actor, y, x));
     actor.setData('facing', event.facing).setData('originalFacing', event.facing);
     // shadowSize de su gráfico (las bolas de objeto: la del gráfico de la bola).
-    const shadow = this.props?.[propId]?.shadow ?? this.chars?.sprites[gfx]?.shadow ?? (event.kind === 'item_ball' ? this.chars?.sprites['item_ball']?.shadow ?? 's' : undefined);
+    const shadow = this.props?.[propId]?.shadow ?? this.chars?.sprites[gfx]?.shadow ?? (event.follower ? this.monSheet(gfx)?.shadow : undefined) ?? (event.kind === 'item_ball' ? this.chars?.sprites['item_ball']?.shadow ?? 's' : undefined);
     if (shadow && event.berryTreeId === undefined) actor.setData('shadow', shadow);
+    if (event.follower) actor.setData('follower', event.follower);
     this.mapObjects.set(event.localId, actor);
+    if (event.onSurfBlob && this.textures.exists(charTexture('surf_blob'))) {
+      const blob = this.add.sprite(x, y + 2, charTexture('surf_blob'), 0).setOrigin(0.5, 1);
+      actor.setData('blob', blob);
+      actor.once(Phaser.GameObjects.Events.DESTROY, () => blob.destroy());
+    }
     this.grass.enter(actor, event.at, false);
   }
 
@@ -1478,6 +1490,23 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
   /** La sombra de cada objeto del mapa y del jugador. */
   private readonly shadows = new Map<Phaser.GameObjects.GameObject, Phaser.GameObjects.Image>();
 
+  /** Ajustes de quien sigue al jugador (GameConfig), leídos al montar el mapa. */
+  private followerBobs = false;
+
+  /** El Pokémon que sigue al jugador no para quieto (UpdateMonMoveInPlace) y el acompañante lleva debajo el suyo en el agua. */
+  private updateFollower(): void {
+    for (const actor of this.mapObjects.values()) {
+      const kind = actor.getData('follower') as string | undefined;
+      const blob = actor.getData('blob') as Phaser.GameObjects.Sprite | undefined;
+      if (blob?.active) blob.setPosition(actor.x, actor.y + 2).setDepth(actor.depth - 1).setVisible(actor.visible).setFrame(characterFrame((actor.getData('facing') as Direction | undefined) ?? 'down'));
+      if (kind !== 'pokemon' || !(actor instanceof Phaser.GameObjects.Sprite) || !actor.visible) continue;
+      const phase = Math.floor(this.time.now / (8 * FRAME_MS)) % 4;
+      if (!this.tweens.isTweening(actor)) actor.setFrame(characterFrame((actor.getData('facing') as Direction | undefined) ?? 'down', phase === 0 ? 1 : phase === 2 ? 2 : 0));
+      // sprite->y2 ^= -1: un píxel arriba y abajo mientras anda.
+      actor.setDisplayOrigin(actor.width / 2, actor.height + (this.followerBobs && phase % 2 === 0 ? 1 : 0));
+    }
+  }
+
   private async loadShadows(): Promise<void> {
     const index = await this.characterIndex();
     const paths = index.shadows;
@@ -2228,17 +2257,18 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
   }
 
   /**
-   * Hoja de un Pokémon en el mapa (`mon:<especie>[:shiny]`, de OBJ_EVENT_MON): su sprite de seguidor, con el
+   * Hoja de un Pokémon en el mapa (`mon:<especie>[:f][:shiny]`, de OBJ_EVENT_MON): su sprite de seguidor, con el
    * mismo formato que las de personajes.
    */
-  private monSheet(id: string): { sheet: string; frameWidth: number; frameHeight: number } | null {
-    const m = /^mon:([^:]+)(:shiny)?$/.exec(id);
+  private monSheet(id: string): { sheet: string; frameWidth: number; frameHeight: number; shadow?: 's' | 'm' | 'l' } | null {
+    const m = /^mon:([^:]+)(:f)?(:shiny)?$/.exec(id);
     if (!m) return null;
     const catalog = this.registry.get(REGISTRY_KEYS.catalog) as BattleCatalog | undefined;
     const species = catalog?.species.get(m[1] ?? '');
-    const path = m[2] ? species?.sprites.overworldShiny : species?.sprites.overworld;
-    const size = species?.sprites.overworldSize ?? 32;
-    return path ? { sheet: path, frameWidth: size, frameHeight: size } : null;
+    const sprites = species ? monSprites(species, m[2] ? { gender: 'female' } : {}) : undefined;
+    const path = m[3] ? sprites?.overworldShiny : sprites?.overworld;
+    const size = sprites?.overworldSize ?? 32;
+    return path ? { sheet: path, frameWidth: size, frameHeight: size, ...(sprites?.overworldShadow ? { shadow: sprites.overworldShadow } : {}) } : null;
   }
 
   /** Carga las hojas que falten de estos gráficos. */
@@ -2423,7 +2453,17 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
         return;
       case 'delay':
         return this.wait(step.frames * FRAME_MS);
+      case 'wait_step':
+        return this.wait(FRAMES_PER_TILE[step.speed] * FRAME_MS);
+      case 'pokeball':
+        if (actor instanceof Phaser.GameObjects.Sprite) await playPokeball(this, (q) => this.loadOnce(q), actor, step.phase, step.ball ?? 'poke_ball', step.fast === true);
+        return;
+      case 'transform':
+        await this.loadCharacters([step.graphicsId]);
+        if (actor instanceof Phaser.GameObjects.Sprite) await playTransform(this, actor, charTexture(step.graphicsId));
+        return;
       case 'emote':
+        if (isFollowerEmote(step.emote)) return actor instanceof Phaser.GameObjects.Sprite ? showFollowerEmote(this, (q) => this.loadOnce(q), actor, step.emote) : undefined;
         return this.emote(actor, step.emote);
       case 'visibility':
         actor.setVisible(step.visible);
@@ -2753,7 +2793,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
    * Bocadillo del original (FldEff_ExclamationMarkIcon de trainer_see.c): 16 px por encima del centro del
    * personaje, que salta (velocidad -5 que va frenando) y se queda hasta que acaba su animación (60 fotogramas).
    */
-  private async emote(actor: Actor, kind: 'exclamation' | 'question' | 'heart'): Promise<void> {
+  private async emote(actor: Actor, kind: 'exclamation' | 'question' | 'heart' | 'double_exclamation' | 'x'): Promise<void> {
     const key = `field_effects:emotion_${kind}`;
     await this.loadOnce(() => {
       if (!this.textures.exists(key)) this.load.image(key, `field_effects/emotion_${kind}.png`);

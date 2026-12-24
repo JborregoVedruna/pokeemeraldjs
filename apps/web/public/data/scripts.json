@@ -7060,6 +7060,1129 @@
       "kind": "text",
       "text": "Huh?"
     },
+    "EventScript_FollowerFaceResult": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "switch",
+          "args": [
+            "VAR_RESULT"
+          ]
+        },
+        {
+          "op": "case",
+          "args": [
+            1,
+            "EventScript_FollowerFaceDown"
+          ]
+        },
+        {
+          "op": "case",
+          "args": [
+            2,
+            "EventScript_FollowerFaceUp"
+          ]
+        },
+        {
+          "op": "case",
+          "args": [
+            3,
+            "EventScript_FollowerFaceLeft"
+          ]
+        },
+        {
+          "op": "case",
+          "args": [
+            4,
+            "EventScript_FollowerFaceRight"
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "EventScript_FollowerGeneric"
+          ]
+        }
+      ]
+    },
+    "EventScript_FollowerGeneric": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "faceplayer",
+          "args": []
+        },
+        {
+          "op": "goto",
+          "args": [
+            "EventScript_FollowerGenericSkipFace"
+          ]
+        }
+      ]
+    },
+    "EventScript_FollowerGenericSkipFace": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "waitfieldeffect",
+          "args": [
+            "FLDEFF_EMOTE"
+          ]
+        },
+        {
+          "op": "message",
+          "args": [
+            0
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "EventScript_FollowerFaceRight": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "applymovement",
+          "args": [
+            "OBJ_EVENT_ID_FOLLOWER Common_Movement_FaceRight"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            254
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "EventScript_FollowerGenericSkipFace"
+          ]
+        }
+      ]
+    },
+    "EventScript_FollowerFaceLeft": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "applymovement",
+          "args": [
+            "OBJ_EVENT_ID_FOLLOWER Common_Movement_FaceLeft"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            254
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "EventScript_FollowerGenericSkipFace"
+          ]
+        }
+      ]
+    },
+    "EventScript_FollowerFaceUp": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "applymovement",
+          "args": [
+            "OBJ_EVENT_ID_FOLLOWER Common_Movement_FaceUp"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            254
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "EventScript_FollowerGenericSkipFace"
+          ]
+        }
+      ]
+    },
+    "EventScript_FollowerFaceDown": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "applymovement",
+          "args": [
+            "OBJ_EVENT_ID_FOLLOWER Common_Movement_FaceDown"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            254
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "EventScript_FollowerGenericSkipFace"
+          ]
+        }
+      ]
+    },
+    "EventScript_FollowerNostalgia": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "applymovement",
+          "args": [
+            254,
+            "FollowerNostalgiaMovement"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            254
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "EventScript_FollowerGeneric"
+          ]
+        }
+      ]
+    },
+    "FollowerNostalgiaMovement": {
+      "kind": "movement",
+      "steps": [
+        "face_away_player",
+        "lock_facing_direction",
+        "jump_in_place_down",
+        "jump_in_place_down",
+        "jump_in_place_down",
+        "unlock_facing_direction",
+        "face_player",
+        "lock_facing_direction",
+        "jump_in_place_down",
+        "unlock_facing_direction"
+      ]
+    },
+    "EventScript_FollowerGetCloser": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "faceplayer",
+          "args": []
+        },
+        {
+          "op": "compare",
+          "args": [
+            "VAR_FACING",
+            2
+          ]
+        },
+        {
+          "op": "call_if_eq",
+          "args": [
+            "CreepCloserS"
+          ]
+        },
+        {
+          "op": "compare",
+          "args": [
+            "VAR_FACING",
+            1
+          ]
+        },
+        {
+          "op": "call_if_eq",
+          "args": [
+            "CreepCloserN"
+          ]
+        },
+        {
+          "op": "compare",
+          "args": [
+            "VAR_FACING",
+            3
+          ]
+        },
+        {
+          "op": "call_if_eq",
+          "args": [
+            "CreepCloserE"
+          ]
+        },
+        {
+          "op": "compare",
+          "args": [
+            "VAR_FACING",
+            4
+          ]
+        },
+        {
+          "op": "call_if_eq",
+          "args": [
+            "CreepCloserW"
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "EventScript_FollowerGeneric"
+          ]
+        }
+      ]
+    },
+    "CreepCloserW": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "applymovement",
+          "args": [
+            "OBJ_EVENT_ID_FOLLOWER FollowerGetCloserWest"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            254
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "CreepCloserE": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "applymovement",
+          "args": [
+            "OBJ_EVENT_ID_FOLLOWER FollowerGetCloserEast"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            254
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "CreepCloserN": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "applymovement",
+          "args": [
+            "OBJ_EVENT_ID_FOLLOWER FollowerGetCloserNorth"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            254
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "CreepCloserS": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "applymovement",
+          "args": [
+            "OBJ_EVENT_ID_FOLLOWER FollowerGetCloserSouth"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            254
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "EventScript_FollowerIsShivering": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "faceplayer",
+          "args": []
+        },
+        {
+          "op": "compare",
+          "args": [
+            "VAR_FACING",
+            2
+          ]
+        },
+        {
+          "op": "call_if_eq",
+          "args": [
+            "ShiverVertical"
+          ]
+        },
+        {
+          "op": "compare",
+          "args": [
+            "VAR_FACING",
+            1
+          ]
+        },
+        {
+          "op": "call_if_eq",
+          "args": [
+            "ShiverVertical"
+          ]
+        },
+        {
+          "op": "compare",
+          "args": [
+            "VAR_FACING",
+            3
+          ]
+        },
+        {
+          "op": "call_if_eq",
+          "args": [
+            "ShiverHorizontal"
+          ]
+        },
+        {
+          "op": "compare",
+          "args": [
+            "VAR_FACING",
+            4
+          ]
+        },
+        {
+          "op": "call_if_eq",
+          "args": [
+            "ShiverHorizontal"
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "EventScript_FollowerGeneric"
+          ]
+        }
+      ]
+    },
+    "ShiverHorizontal": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "applymovement",
+          "args": [
+            254,
+            "FollowerShiverHorizontalMovement"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            254
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "FollowerShiverHorizontalMovement": {
+      "kind": "movement",
+      "steps": [
+        "lock_facing_direction",
+        "slide_up",
+        "slide_down",
+        "slide_down",
+        "slide_up",
+        "unlock_facing_direction"
+      ]
+    },
+    "ShiverVertical": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "applymovement",
+          "args": [
+            254,
+            "FollowerShiverVerticalMovement"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            254
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "FollowerShiverVerticalMovement": {
+      "kind": "movement",
+      "steps": [
+        "lock_facing_direction",
+        "slide_left",
+        "slide_right",
+        "slide_right",
+        "slide_left",
+        "unlock_facing_direction"
+      ]
+    },
+    "EventScript_FollowerDizzy": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "applymovement",
+          "args": [
+            "OBJ_EVENT_ID_FOLLOWER FollowerDizzy"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            0
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "EventScript_FollowerGenericSkipFace"
+          ]
+        }
+      ]
+    },
+    "EventScript_FollowerLookAwayBark": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "applymovement",
+          "args": [
+            "OBJ_EVENT_ID_FOLLOWER FollowerLookAwayBark"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            254
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "EventScript_FollowerGenericSkipFace"
+          ]
+        }
+      ]
+    },
+    "EventScript_FollowerDance": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "faceplayer",
+          "args": []
+        },
+        {
+          "op": "applymovement",
+          "args": [
+            "OBJ_EVENT_ID_FOLLOWER FollowerDance"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            0
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "EventScript_FollowerGenericSkipFace"
+          ]
+        }
+      ]
+    },
+    "EventScript_FollowerLookAway": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "applymovement",
+          "args": [
+            "OBJ_EVENT_ID_FOLLOWER FollowerLookAway"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            254
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "EventScript_FollowerGenericSkipFace"
+          ]
+        }
+      ]
+    },
+    "EventScript_FollowerPokeGround": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "faceplayer",
+          "args": []
+        },
+        {
+          "op": "applymovement",
+          "args": [
+            "OBJ_EVENT_ID_FOLLOWER FollowerPokeGround"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            254
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "EventScript_FollowerGeneric"
+          ]
+        }
+      ]
+    },
+    "EventScript_FollowerFastHopping": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "applymovement",
+          "args": [
+            "OBJ_EVENT_ID_FOLLOWER FollowerHopFast"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            254
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "EventScript_FollowerGenericSkipFace"
+          ]
+        }
+      ]
+    },
+    "EventScript_FollowerCuddling": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "faceplayer",
+          "args": []
+        },
+        {
+          "op": "compare",
+          "args": [
+            "VAR_FACING",
+            2
+          ]
+        },
+        {
+          "op": "call_if_eq",
+          "args": [
+            "CuddleS"
+          ]
+        },
+        {
+          "op": "compare",
+          "args": [
+            "VAR_FACING",
+            1
+          ]
+        },
+        {
+          "op": "call_if_eq",
+          "args": [
+            "CuddleN"
+          ]
+        },
+        {
+          "op": "compare",
+          "args": [
+            "VAR_FACING",
+            3
+          ]
+        },
+        {
+          "op": "call_if_eq",
+          "args": [
+            "CuddleE"
+          ]
+        },
+        {
+          "op": "compare",
+          "args": [
+            "VAR_FACING",
+            4
+          ]
+        },
+        {
+          "op": "call_if_eq",
+          "args": [
+            "CuddleW"
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "EventScript_FollowerGeneric"
+          ]
+        }
+      ]
+    },
+    "CuddleW": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "applymovement",
+          "args": [
+            254,
+            "FollowerCuddlingWest"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            254
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "FollowerCuddlingWest": {
+      "kind": "movement",
+      "steps": [
+        "face_down",
+        "lock_facing_direction",
+        "walk_left",
+        "walk_in_place_down",
+        "walk_in_place_down",
+        "unlock_facing_direction",
+        "walk_right",
+        "face_player"
+      ]
+    },
+    "CuddleE": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "applymovement",
+          "args": [
+            254,
+            "FollowerCuddlingEast"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            254
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "FollowerCuddlingEast": {
+      "kind": "movement",
+      "steps": [
+        "face_down",
+        "lock_facing_direction",
+        "walk_right",
+        "walk_in_place_down",
+        "walk_in_place_down",
+        "unlock_facing_direction",
+        "walk_left",
+        "face_player"
+      ]
+    },
+    "CuddleN": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "applymovement",
+          "args": [
+            254,
+            "FollowerCuddlingNorth"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            254
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "FollowerCuddlingNorth": {
+      "kind": "movement",
+      "steps": [
+        "face_left",
+        "lock_facing_direction",
+        "walk_up",
+        "walk_in_place_left",
+        "walk_in_place_left",
+        "unlock_facing_direction",
+        "walk_down",
+        "face_player"
+      ]
+    },
+    "CuddleS": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "applymovement",
+          "args": [
+            254,
+            "FollowerCuddlingSouth"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            254
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "FollowerCuddlingSouth": {
+      "kind": "movement",
+      "steps": [
+        "face_right",
+        "lock_facing_direction",
+        "walk_down",
+        "walk_in_place_right",
+        "walk_in_place_right",
+        "unlock_facing_direction",
+        "walk_up",
+        "face_player"
+      ]
+    },
+    "EventScript_FollowerHopping": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "faceplayer",
+          "args": []
+        },
+        {
+          "op": "applymovement",
+          "args": [
+            254,
+            "FollowerSkippingMovement"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            254
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "EventScript_FollowerGeneric"
+          ]
+        }
+      ]
+    },
+    "FollowerSkippingMovement": {
+      "kind": "movement",
+      "steps": [
+        "lock_facing_direction",
+        "jump_in_place_down",
+        "delay_4",
+        "jump_in_place_down",
+        "unlock_facing_direction"
+      ]
+    },
+    "EventScript_FollowerLookAround": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "applymovement",
+          "args": [
+            "OBJ_EVENT_ID_FOLLOWER FollowerLookAround"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            254
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "EventScript_FollowerGeneric"
+          ]
+        }
+      ]
+    },
+    "EventScript_FollowerPokingPlayer": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "faceplayer",
+          "args": []
+        },
+        {
+          "op": "compare",
+          "args": [
+            "VAR_FACING",
+            2
+          ]
+        },
+        {
+          "op": "call_if_eq",
+          "args": [
+            "PokePlayerS"
+          ]
+        },
+        {
+          "op": "compare",
+          "args": [
+            "VAR_FACING",
+            1
+          ]
+        },
+        {
+          "op": "call_if_eq",
+          "args": [
+            "PokePlayerN"
+          ]
+        },
+        {
+          "op": "compare",
+          "args": [
+            "VAR_FACING",
+            3
+          ]
+        },
+        {
+          "op": "call_if_eq",
+          "args": [
+            "PokePlayerE"
+          ]
+        },
+        {
+          "op": "compare",
+          "args": [
+            "VAR_FACING",
+            4
+          ]
+        },
+        {
+          "op": "call_if_eq",
+          "args": [
+            "PokePlayerW"
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "EventScript_FollowerGeneric"
+          ]
+        }
+      ]
+    },
+    "PokePlayerW": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "applymovement",
+          "args": [
+            "OBJ_EVENT_ID_FOLLOWER FollowerGetCloserWest"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            254
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "PokePlayerE": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "applymovement",
+          "args": [
+            "OBJ_EVENT_ID_FOLLOWER FollowerGetCloserEast"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            254
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "PokePlayerN": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "applymovement",
+          "args": [
+            "OBJ_EVENT_ID_FOLLOWER FollowerGetCloserNorth"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            254
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "PokePlayerS": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "applymovement",
+          "args": [
+            "OBJ_EVENT_ID_FOLLOWER FollowerGetCloserSouth"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            254
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "EnterPokeballMovement": {
+      "kind": "movement",
+      "steps": [
+        "enter_pokeball"
+      ]
+    },
+    "EventScript_Follower": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lock",
+          "args": []
+        },
+        {
+          "op": "bufferlivemonnickname",
+          "args": [
+            "STR_VAR_1"
+          ]
+        },
+        {
+          "op": "playfirstmoncry",
+          "args": []
+        },
+        {
+          "op": "getfolloweraction",
+          "args": []
+        },
+        {
+          "op": "goto",
+          "args": [
+            "EventScript_FollowerEnd"
+          ]
+        }
+      ]
+    },
+    "EventScript_FollowerEnd": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "waitfieldeffect",
+          "args": [
+            "FLDEFF_EMOTE"
+          ]
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
     "SecretBase_EventScript_ShrubUseSecretPower": {
       "kind": "script",
       "commands": [

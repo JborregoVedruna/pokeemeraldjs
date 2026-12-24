@@ -10,6 +10,7 @@ import type { PokedexSummary } from '../pokedex/Pokedex';
 import { PlayerState } from '../player/PlayerState';
 import type { PokemonData } from '../pokemon/PokemonInstance';
 import type { Direction } from '../world/Direction';
+import { directionTo } from '../world/Follower';
 import { parseMovementStep, type MovementStep } from './Movement';
 import type { ScriptArg, ScriptCommand, ScriptData } from './ScriptData';
 import { formatScriptText } from './ScriptText';
@@ -132,7 +133,7 @@ export type ScriptEffect =
   /** setflashlevel / animateflash: oscuridad del mapa (0 = luz normal … 8 = a oscuras). */
   | { readonly kind: 'flash'; readonly level: number; readonly animate: boolean }
   /** Efecto de un movimiento de campo; `partySlot` es el Pokémon que lo usa. */
-  | { readonly kind: 'field_effect'; readonly effect: FieldEffect; readonly partySlot: number }
+  | { readonly kind: 'field_effect'; readonly effect: FieldEffect; readonly partySlot: number; /** Sin la pose del jugador (lo hace el Pokémon que lo sigue). */ readonly noPose?: true }
   /** Encuentro salvaje especial (romper una roca con Golpe Roca…); VAR_RESULT = 1 si hay combate. */
   | { readonly kind: 'wild_encounter'; readonly method: 'rock_smash' }
   /** Specials de los árboles de bayas: los resuelve la aplicación con el estado del árbol. */
@@ -238,6 +239,12 @@ export type ScriptEffect =
   | { readonly kind: 'random_flag'; readonly flag: string; readonly chance: number }
   /** Especiales con animación o azar que hace el runner (ascensor, ordenador de la lotería, perder fans). */
   /** `resultVar`: la variable de `specialvar` (si no, cada acción deja su resultado donde lo deja el original). */
+  /** Quien sigue al jugador (FollowerService): hablar con el Pokémon, y poner, quitar o mover al personaje que lo acompaña. */
+  | { readonly kind: 'follower'; readonly op: 'talk' | 'wait_emote' | 'hide' | 'npc_destroy' | 'npc_face' }
+  | { readonly kind: 'follower'; readonly op: 'npc_set'; readonly target: ObjectRef; readonly flags: number; readonly script: string | null; readonly partner: string | null }
+  | { readonly kind: 'follower'; readonly op: 'npc_create'; readonly graphicsId: string; readonly flags: number; readonly script: string | null; readonly partner: string | null }
+  | { readonly kind: 'follower'; readonly op: 'npc_partner'; readonly partner: string | null }
+  | { readonly kind: 'follower'; readonly op: 'npc_hide'; readonly speed: 'slow' | 'normal' | 'fast' | 'faster' }
   | { readonly kind: 'field_special'; readonly action: SpecialAction; readonly resultVar?: string; /** El argumento del comando (dofacilitytrainerbattle). */ readonly arg?: number }
   /** showcontestpainting: el cuadro de un ganador (CONTEST_WINNER_*). */
   | { readonly kind: 'contest_painting'; readonly id: number }
@@ -289,9 +296,14 @@ export interface ScriptRun {
   readonly scriptedWild?: { readonly species: string; readonly level: number; readonly item: string | null; readonly fateful?: true } | null;
   /** Entrenador del último trainerbattle (TRAINER_BATTLE_PARAM.opponentA: ShouldTryRematchBattle, revanchas). */
   readonly trainer?: string;
+  /** Texto preparado para `message 0x0` (el banco 0 del script). */
+  readonly loadedText?: string;
 }
 
 export interface ScriptEnvironment {
+  /** El Pokémon que sigue al jugador: su hueco en el equipo y si se le ve; y dónde está cada objeto. */
+  readonly follower?: { readonly index: number; readonly visible: boolean };
+  readonly positionOf?: (target: ObjectRef) => { readonly x: number; readonly y: number } | null;
   readonly player: PlayerState;
   readonly speciesName: (speciesConstant: string) => string;
   /** Local id numérico de un LOCALID_* del mapa actual (para usarlo como valor). */
@@ -328,7 +340,7 @@ export interface ScriptStep {
 /** Acciones que necesitan el reloj o la escena y las resuelve el runner (con `resultVar` si vienen de un specialvar). */
 const RUNNER_ACTIONS: ReadonlySet<string> = new Set([
   'clock.week_count', 'battle.white_out', 'music.fade_out', 'orb_effect.start', 'orb_effect.fade_out', 'camera.spawn', 'camera.remove',
-  'event_ticket.give', 'puzzle.step_limit', 'puzzle.step_limit_show', 'hide_and_seek.above_grass', 'hide_and_seek.clear_grass',
+  'follower.update', 'follower.remove', 'event_ticket.give', 'puzzle.step_limit', 'puzzle.step_limit_show', 'hide_and_seek.above_grass', 'hide_and_seek.clear_grass',
   'rayquaza_scene.play', 'thin_ice.restore', 'weekly_gift.days_left', 'weekly_gift.set_received',
   'spray.last_type', 'spray.count', 'spray.first', 'spray.menu', 'spray.apply',
   'fan_club.gain_from_counter', 'game.clear', 'hall_of_fame.pc', 'cruise.porthole', 'diploma.show', 'roamer.init', 'abnormal_weather.create', 'abnormal_weather.map_name_type', 'trainer_hill.call', 'trainer_hill.records', 'trainer_hill.battle', 'save.game', 'frontier.util', 'frontier.get_points', 'frontier.give_points', 'frontier.take_points', 'frontier.points_window', 'frontier.close_points_window', 'frontier.choose_party', 'camera.offset_for_battle', 'tower.call', 'tower.elevator_floors', 'tower.hide_reporter', 'palace.call', 'arena.call', 'factory.call', 'dome.call', 'dome.confetti', 'pike.call', 'pike.curtain', 'frontier.tutor_move_name', 'frontier.ranking_hall_show', 'frontier.ranking_hall_scroll', 'frontier.maniac_message', 'frontier.gambler_looking', 'frontier.gambler_go', 'frontier.nature_girl', 'frontier.iv_rater', 'apprentice.call', 'pyramid.call', 'pyramid.lobby_hint', 'pyramid.mons_have_items', 'pyramid.store_items', 'pyramid.choose_items', 'pyramid.toss_items', 'map.name_popup', 'tent.verdanturf', 'tent.fallarbor', 'tent.slateport',
@@ -489,6 +501,18 @@ export class ScriptEngine {
     };
   }
 
+  /** Llama a otra etiqueta con un texto preparado (ScriptCall): al acabar, sigue donde estaba. */
+  call(run: ScriptRun, label: string, loadedText?: string): ScriptRun {
+    if (!this.has(label)) return run;
+    return { ...run, stack: [...run.stack, { label, pc: 0 }], ...(loadedText !== undefined ? { loadedText } : {}) };
+  }
+
+  /** PARTNER_* llega como número (es un #define): se vuelve a su nombre, la clave de battle_partners.json (0: ninguno). */
+  private partnerName(arg: ScriptArg | undefined): string | null {
+    if (arg === undefined || arg === 0 || arg === 'PARTNER_NONE') return null;
+    return typeof arg === 'number' ? this.constantName('PARTNER_', arg) ?? String(arg) : String(arg);
+  }
+
   /** Tras ganar un combate de entrenador: termina, sigue o salta a la etiqueta indicada. */
   afterTrainerBattle(run: ScriptRun, after: TrainerBattleAfter): ScriptRun {
     if (after.kind === 'continue') return run;
@@ -511,6 +535,7 @@ export class ScriptEngine {
         stack, temps, strVars, triggeredBy: run.triggeredBy, done, facing,
         ...(run.selectedItem !== undefined ? { selectedItem: run.selectedItem } : {}),
         ...(scriptedWild ? { scriptedWild } : {}),
+        ...(run.loadedText !== undefined ? { loadedText: run.loadedText } : {}),
         ...(lastTrainer ? { trainer: lastTrainer } : {}),
       },
       player,
@@ -554,15 +579,16 @@ export class ScriptEngine {
       }
       return arg ?? 'player';
     };
+    const pages = (raw: string): string[] => formatScriptText(raw, {
+      playerName: player.data.name,
+      rivalName: genderedValue(this.config.rivalName, player.data.gender),
+      strVars,
+    });
     const text = (label: ScriptArg | undefined): string[] => {
       const entry = typeof label === 'string' ? this.data.labels[label] : undefined;
       // gStringVar4 (msgbox gStringVar4): el texto preparado por un special (la presentación del rival del Frente).
       const raw = entry?.kind === 'text' ? entry.text : label === 'gStringVar4' ? strVars[3] ?? '' : String(label ?? '');
-      return formatScriptText(raw, {
-        playerName: player.data.name,
-        rivalName: genderedValue(this.config.rivalName, player.data.gender),
-        strVars,
-      });
+      return pages(raw);
     };
     const jump = (label: ScriptArg | undefined, call: boolean): void => {
       if (typeof label !== 'string' || !this.has(label)) return;
@@ -796,15 +822,53 @@ export class ScriptEngine {
           temps['VAR_0x8004'] = slot < 0 ? 0 : slot;
           continue;
         }
-        // Sin seguidores (el Pokémon que acompaña al jugador): nunca es el que usa el movimiento.
+        // IsFollowerFieldMoveUser: el Pokémon que sigue al jugador, a la vista, es el que usa el movimiento de campo.
         case 'isfollowerfieldmoveuser':
-          setVar(a0, 0);
+          setVar(a0, env.follower?.visible && env.follower.index === (temps['FIELD_EFFECT_ARG_0'] ?? 0) ? 1 : 0);
           continue;
+        // GetDirectionToFaceScript: hacia dónde tendría que mirar uno para ver al otro.
+        case 'getdirectiontoface': {
+          const from = env.positionOf?.(target(a1));
+          const to = env.positionOf?.(target(a2));
+          const facing = from && to ? directionTo(from, to) : null;
+          setVar(a0, facing ? DIR_VALUE[facing] : 0);
+          continue;
+        }
+        case 'bufferlivemonnickname':
+        case 'playfirstmoncry': {
+          const mon = player.data.party[env.follower?.index ?? -1] ?? player.data.party.find((m) => !m.isEgg && m.currentHp > 0);
+          if (cmd.op === 'playfirstmoncry') {
+            if (!mon) continue;
+            return finish({ kind: 'audio', action: 'cry', id: String(mon.speciesId) });
+          }
+          strVars[Number(String(a0).replace('STR_VAR_', '')) - 1] = mon ? mon.nickname ?? env.speciesName(mon.speciesId) : '';
+          continue;
+        }
+        case 'getfolloweraction':
+          return finish({ kind: 'follower', op: 'talk' });
+        case 'hidefollower':
+          return finish({ kind: 'follower', op: 'hide' });
+        // Personajes que acompañan al jugador (macros setfollowernpc… de event.inc).
+        case 'checkfollowernpc':
+          temps['VAR_RESULT'] = player.data.npcFollower ? 1 : 0;
+          continue;
+        case 'setfollowernpc':
+          return finish({ kind: 'follower', op: 'npc_set', target: target(a0), flags: value(a1), script: typeof a2 === 'string' ? a2 : null, partner: this.partnerName(cmd.args[3]) });
+        case 'createfollowernpc':
+          return finish({ kind: 'follower', op: 'npc_create', graphicsId: String(a0).replace(/^OBJ_EVENT_GFX_/, '').toLowerCase(), flags: value(a1), script: typeof a2 === 'string' ? a2 : null, partner: this.partnerName(cmd.args[3]) });
+        case 'destroyfollowernpc':
+          return finish({ kind: 'follower', op: 'npc_destroy' });
+        case 'facefollowernpc':
+          return finish({ kind: 'follower', op: 'npc_face' });
+        case 'changefollowerbattler':
+          return finish({ kind: 'follower', op: 'npc_partner', partner: this.partnerName(a0) });
+        case 'updatefollowingmon':
+          return finish({ kind: 'field_special', action: 'follower.update' });
         case 'setfieldeffectargument':
           temps[`FIELD_EFFECT_ARG_${value(a0)}`] = value(a1);
           continue;
         case 'hidefollowernpc':
-          continue;
+          return finish({ kind: 'follower', op: 'npc_hide', speed: (['slow', 'normal', 'fast', 'faster'] as const)[a0 === undefined ? 1 : value(a0)] ?? 'normal' });
         case 'bufferspeciesname': {
           const n = Number(String(a0).replace('STR_VAR_', '')) - 1;
           const species = a1 === this.config.vars.transferredSpecies && env.transferredSpecies
@@ -840,7 +904,7 @@ export class ScriptEngine {
         // esperar botón; los usan las salas por cable.
         case 'messageautoscroll':
         case 'messageinstant':
-          return finish({ kind: 'message', pages: text(a0), style: 'default', ask: 'none', waitForButton: false });
+          return finish({ kind: 'message', pages: a0 === 0 && run.loadedText !== undefined ? pages(run.loadedText) : text(a0), style: 'default', ask: 'none', waitForButton: false });
         case 'closemessage':
         case 'release':
         case 'releaseall':
@@ -1621,9 +1685,8 @@ export class ScriptEngine {
         case 'multi_2_vs_1': {
           const two = cmd.op === 'multi_2_vs_2';
           const textOf = (arg: ScriptArg | undefined): readonly string[] | null => (typeof arg === 'string' && arg !== 'NULL' && arg !== '0' ? text(arg) : null);
-          // PARTNER_* llega como número (es un #define): se vuelve a su nombre, que es la clave de battle_partners.json.
           const partnerArg = two ? cmd.args[4] : cmd.args[2];
-          const partner = typeof partnerArg === 'number' ? this.constantName('PARTNER_', partnerArg) ?? String(partnerArg) : String(partnerArg);
+          const partner = this.partnerName(partnerArg) ?? String(partnerArg);
           return finish({
             kind: 'trainer_battle', trainer: String(a0), intro: null, defeat: textOf(a1), after: { kind: 'result' }, facePlayer: false, double: true, partner,
             ...(two ? { trainerB: String(a2), defeatB: textOf(cmd.args[3]) } : {}),
@@ -1831,7 +1894,6 @@ export class ScriptEngine {
           if (typeof a0 === 'string') player = player.setFlag(matchCallFlag(a0));
           continue;
         case 'callnative':
-        case 'hidefollower':
         case 'vsseeker_rematchid':
         // Las posiciones de los objetos ya se guardan al moverlos; la prioridad de dibujo no afecta.
         case 'copyobjectxytoperm':
@@ -1876,7 +1938,7 @@ export class ScriptEngine {
           if (typeof a0 === 'string' && this.config.field.shatters?.[a0]) return finish({ kind: 'shatter', effect: a0, target: temps['FIELD_EFFECT_ARG_0'] ?? 0 });
           if (a0 === 'FLDEFF_POKECENTER_HEAL') return finish({ kind: 'audio', action: 'fanfare', id: this.config.audio.heal || null });
           if (typeof a0 === 'string' && a0 in FIELD_EFFECTS) {
-            return finish({ kind: 'field_effect', effect: FIELD_EFFECTS[a0] as FieldEffect, partySlot: temps['FIELD_EFFECT_ARG_0'] ?? 0 });
+            return finish({ kind: 'field_effect', effect: FIELD_EFFECTS[a0] as FieldEffect, partySlot: temps['FIELD_EFFECT_ARG_0'] ?? 0, ...(temps['FIELD_EFFECT_ARG_3'] ? { noPose: true as const } : {}) });
           }
           // Efectos con animación que describe el juego (Poder Secreto, encender el PC de la base).
           if (typeof a0 === 'string' && (this.config.secretBases?.fieldEffects[a0] || a0 === 'FLDEFF_PCTURN_ON' || a0 === this.config.secretBases?.decorationEffects?.sandPillar.trigger)) {
@@ -1890,6 +1952,7 @@ export class ScriptEngine {
           if (a0 === 'FLDEFF_POKECENTER_HEAL') return finish({ kind: 'audio', action: 'wait_fanfare', id: null });
           if (typeof a0 === 'string' && this.config.field.shatters?.[a0]) return finish({ kind: 'wait_shatter' });
           if (a0 === 'FLDEFF_SPARKLE') return finish({ kind: 'wait_sparkle' });
+          if (a0 === 'FLDEFF_EMOTE') return finish({ kind: 'follower', op: 'wait_emote' });
           continue;
         case 'fadescreenswapbuffers':
         // DoTimeBasedEvents: aplica los sucesos diarios pendientes (frases de moda…).

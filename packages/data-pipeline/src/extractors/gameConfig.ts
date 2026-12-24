@@ -1,5 +1,6 @@
 import { battleInfoConfig } from './battleInfo';
 import { extractFeatures } from './features';
+import { followersConfig, speciesIdOf } from './followers';
 import { eventIslandsField, eventTickets } from './eventIslands';
 import { readApprentice } from '../lib/apprentice';
 import { readLounges } from '../lib/lounges';
@@ -439,6 +440,7 @@ export const gameConfigExtractor: Extractor = {
     };
     const config: GameConfig = {
       features: extractFeatures(source),
+      followers: followersConfig(source, indexMapIds(source.root), speciesIdOf(source)),
       battleInfo: battleInfoConfig(source),
       summaryScreen: { rename: source.number('P_SUMMARY_SCREEN_RENAME') !== 0, moveRelearner: source.number('P_SUMMARY_SCREEN_MOVE_RELEARNER') !== 0 },
       breeding,

@@ -1,3 +1,4 @@
+import { FollowerService, type FollowedStep } from '../follower/FollowerService';
 import { pyramidBagFull } from '../../domain/frontier/Pyramid';
 import type { DemoBattleConfig } from '../../domain/config/GameConfig';
 import { closestHiddenItem, directionToHiddenItem } from '../../domain/world/HiddenItems';
@@ -149,6 +150,7 @@ export class ScriptRunner {
     private readonly startTrainerBattle: StartTrainerBattle = async () => false,
     private readonly clock: IClockPort | null = null,
   ) {
+    this.followers = new FollowerService(session, repository, presenter, random, () => this.gameConfig(), { hour: () => this.hour(), mapMusic: () => this.mapMusic(), playSound: (id) => this.audio.playSound(id) });
     this.berries = new BerryService(session, repository, presenter, random, events, clock);
     this.ambient = new AmbientCries(session, audio, random, clock ?? undefined);
     this.easyChat = new EasyChatFlow(session, repository, presenter, random);
@@ -176,6 +178,9 @@ export class ScriptRunner {
       },
     });
   }
+
+  /** Quien sigue al jugador: su primer Pokémon o un personaje. */
+  readonly followers: FollowerService;
 
   /** La dama de Lilycove. */
   private readonly lilycoveLady: LilycoveLadyService;
@@ -444,6 +449,7 @@ export class ScriptRunner {
     else if (isOnBike(mode) && !map.data.allowCycling) arrived = arrived.with({ movementMode: 'walk' });
     else if ((mode === 'underwater' || mode === 'surf') && tile) arrived = arrived.with({ movementMode: isSurfable(tile.behavior) ? 'surf' : 'walk' });
     if (arrived !== player) this.session.player = arrived;
+    this.followers.leavingMap();
     this.session.resetObjects(map, arrived);
     // Lo que pasa al pisar (setstepcallback) y los agujeros (setholewarp) son de cada mapa.
     this.session.stepCallback = null;
@@ -492,6 +498,9 @@ export class ScriptRunner {
     if (!this.keepsMusic()) this.playMapMusic(CHANGE_FADE_MS);
     this.ambient.onMapLoaded(this.session.requireMap(), config);
     this.updateTimeTint(config, true);
+    const crossing = this.session.crossing;
+    this.session.crossing = null;
+    await this.followers.onMapLoaded(crossing);
     const effective = this.session.effectiveMap();
     // FLAG_HIDE_MAP_NAME_POPUP: sin el cartel del nombre (ShowMapNamePopup no hace nada).
     if (config.field.hideMapNameFlag && effective.data.showMapName && this.session.requirePlayer().hasFlag(config.field.hideMapNameFlag)) {
@@ -522,6 +531,12 @@ export class ScriptRunner {
     const frames = (n: number): Promise<void> => this.presenter.delay((n * 1000) / 60);
     const elevator = config.elevator;
     switch (action as string) {
+      case 'follower.update':
+        await this.followers.update(silent);
+        return run;
+      case 'follower.remove':
+        await this.followers.remove(silent);
+        return run;
       case 'contest.try_enter':
       case 'contest.mon_condition':
       case 'contest.rand':
@@ -1790,7 +1805,17 @@ export class ScriptRunner {
    * Mientras el jugador da un paso, el que se esconde da el suyo (GetMewMoveDirection): sigue en su casilla aunque no se
    * le vea (se choca con él y se le puede hablar), y solo agita la hierba de vez en cuando.
    */
-  async duringStep(from: TilePositionData, to: TilePositionData): Promise<void> {
+  async duringStep(from: TilePositionData, to: TilePositionData, step: FollowedStep = { running: false }): Promise<void> {
+    await Promise.all([this.followers.follow(from, to, step), ...(step.jump ? [] : [this.hidingMove(from, to)])]);
+  }
+
+  /** El jugador ha salido por una puerta: el acompañante sale detrás. */
+  cameThroughDoor(at: TilePositionData): void {
+    this.followers.cameThroughDoor(at);
+  }
+
+  /** El que se esconde en la hierba da su paso. */
+  private async hidingMove(from: TilePositionData, to: TilePositionData): Promise<void> {
     const game = await this.hideAndSeekHere();
     const state = game ? this.session.objects.get(game.localId) : undefined;
     if (!game || !state || this.hidingStep) return;
@@ -2338,6 +2363,12 @@ export class ScriptRunner {
     }
     const pending = this.session.pendingTrainerBattle;
     this.session.pendingTrainerBattle = null;
+    if (pending && !pending.frontier && !pending.facility && (await this.followers.healsAfterBattle(outcome))) {
+      await this.healParty();
+      this.events.publish({ type: 'party.changed', party: this.session.requirePlayer().data.party });
+    }
+    // El primero puede ser otro (se debilitó, evolucionó): el nuevo saldrá cuando el jugador ande.
+    await this.followers.update();
     if (outcome?.kind === 'lose' && !pending?.facility) {
       this.session.suspendedScript = null;
       await this.whiteOut(outcome.forfeited);
@@ -2435,6 +2466,11 @@ export class ScriptRunner {
     const facing = oppositeDirection(direction);
     this.setFacing('player', facing);
     await this.presenter.faceObject('player', facing);
+  }
+
+  /** Un compañero de combate (PARTNER_*), o null. */
+  private async battlePartner(id: string | null | undefined): Promise<Trainer | null> {
+    return id ? await this.repository.getBattlePartner?.(TrainerId(id)).catch(() => null) ?? null : null;
   }
 
   /** Un entrenador por su id: los de la Colina Entrenador se hacen al vuelo; los demás, de trainers.json. */
@@ -2925,7 +2961,7 @@ export class ScriptRunner {
       ...(first[2].facility ? { facility: true } : {}),
       ...(first[2].transition ? { transition: first[2].transition } : {}),
     };
-    const started = await this.startTrainerBattle(withDefeat(first[1], first[2]), withDefeat(second[1], second[2]));
+    const started = await this.startTrainerBattle(withDefeat(first[1], first[2]), withDefeat(second[1], second[2]), first[2].facility ? null : await this.battlePartner(await this.followers.battlePartner()));
     if (!started) this.session.pendingTrainerBattle = null;
   }
 
@@ -3105,7 +3141,7 @@ export class ScriptRunner {
     let messageOpen = false;
     try {
       for (let guard = 0; guard < 2_000; guard++) {
-        const step = engine.next(run, { player: this.session.requirePlayer(), speciesName: (s) => this.speciesName(s), speciesNumber: (id) => this.speciesNumbers.get(id) ?? 0, speciesHeight: (id) => this.speciesHeights.get(id) ?? 0, battleOutcome: BATTLE_OUTCOME[this.session.lastBattleOutcome ?? ''] ?? 0, ...(this.decorations ? { decorations: this.decorations } : {}), itemName: (i) => this.itemNames.get(i) ?? i.toUpperCase().replace(/_/g, ' '), itemNamePlural: (i, q) => (q === 1 ? this.itemNames.get(i) ?? i.toUpperCase() : this.itemPlurals.get(i) ?? `${this.itemNames.get(i) ?? i.toUpperCase()}s`), itemPocket: (i) => this.itemPockets.get(i) ?? 0, tmMoveName: (i) => this.tmMoveNames.get(i) ?? null, localIdOf: (n) => this.localIdOf(n), transferredSpecies: this.session.transferredSpecies, pokedex });
+        const step = engine.next(run, { player: this.session.requirePlayer(), speciesName: (s) => this.speciesName(s), speciesNumber: (id) => this.speciesNumbers.get(id) ?? 0, speciesHeight: (id) => this.speciesHeights.get(id) ?? 0, battleOutcome: BATTLE_OUTCOME[this.session.lastBattleOutcome ?? ''] ?? 0, ...(this.decorations ? { decorations: this.decorations } : {}), itemName: (i) => this.itemNames.get(i) ?? i.toUpperCase().replace(/_/g, ' '), itemNamePlural: (i, q) => (q === 1 ? this.itemNames.get(i) ?? i.toUpperCase() : this.itemPlurals.get(i) ?? `${this.itemNames.get(i) ?? i.toUpperCase()}s`), itemPocket: (i) => this.itemPockets.get(i) ?? 0, tmMoveName: (i) => this.tmMoveNames.get(i) ?? null, localIdOf: (n) => this.localIdOf(n), transferredSpecies: this.session.transferredSpecies, pokedex, follower: { index: this.followers.leaderIndex(config), visible: this.followers.visible }, positionOf: (t) => { const at = this.resolve(t); return at === null ? null : this.positionOf(at); } });
         run = step.run;
         this.session.player = step.player;
         this.session.scriptTemps = run.temps;
@@ -3138,6 +3174,48 @@ export class ScriptRunner {
         this.events.publish({ type: 'player.updated', player: player.toJSON() });
       }
       if (!this.session.suspendedScript) this.events.publish({ type: 'script.finished', scriptId: label });
+    }
+  }
+
+  /** Lo que un script hace con quien sigue al jugador. */
+  private async followerEffect(
+    effect: Extract<ScriptEffect, { kind: 'follower' }>, run: ScriptRun, pendingMoves: Promise<void>[], messageOpen: boolean, silent: boolean,
+  ): Promise<{ run: ScriptRun; pendingMoves: Promise<void>[]; messageOpen: boolean }> {
+    const same = { run, pendingMoves, messageOpen };
+    switch (effect.op) {
+      case 'talk': {
+        // GetFollowerAction: lo que contesta y con qué script (VAR_RESULT: hacia dónde está lo que mira).
+        const reply = await this.followers.talk();
+        if (!reply) return same;
+        const engine = await this.engineReady();
+        const next = reply.looksAt ? engine.answer(run, { down: 1, up: 2, left: 3, right: 4 }[reply.looksAt]) : run;
+        return { ...same, run: engine.call(next, reply.script, text(reply.text, { STR_VAR_1: run.strVars[0] ?? '' })) };
+      }
+      case 'wait_emote':
+        await this.followers.waitEmote();
+        return same;
+      case 'hide':
+        return { ...same, pendingMoves: [...pendingMoves, this.followers.hide(silent)] };
+      case 'npc_set': {
+        const target = this.resolve(effect.target);
+        if (typeof target === 'number') await this.followers.recruit(target, effect.flags, effect.script, effect.partner);
+        return same;
+      }
+      case 'npc_create':
+        await this.followers.create(effect.graphicsId, effect.flags, effect.script, effect.partner);
+        return same;
+      case 'npc_destroy':
+        await this.followers.dismiss();
+        return same;
+      case 'npc_face':
+        await this.followers.faceEachOther();
+        return same;
+      case 'npc_partner':
+        this.followers.setPartner(effect.partner);
+        return same;
+      case 'npc_hide':
+        await this.followers.walkIntoPlayer(effect.speed);
+        return same;
     }
   }
 
@@ -3188,10 +3266,14 @@ export class ScriptRunner {
         const steps = effect.steps.map((step): MovementStep =>
           step.kind === 'face_original' && home ? { kind: 'face', direction: home } : step,
         );
+        // El Pokémon que sigue al jugador va detrás también en las escenas.
+        const behind = target === 'player' ? this.followers.scriptSteps(steps) : null;
         this.applySteps(target, steps);
-        const promise = opts.silent ? Promise.resolve() : this.presenter.moveObject(target, steps);
-        return { ...same, pendingMoves: [...pendingMoves, promise] };
+        if (opts.silent) return same;
+        return { ...same, pendingMoves: [...pendingMoves, this.presenter.moveObject(target, steps), ...(behind ? [this.presenter.moveObject(behind.id, behind.steps)] : [])] };
       }
+      case 'follower':
+        return this.followerEffect(effect, run, pendingMoves, messageOpen, opts.silent);
       case 'wait_movement':
         await Promise.all(pendingMoves);
         // El barco del señor Briney (y similares) llevan al jugador más allá del borde del mapa.
@@ -3468,7 +3550,7 @@ export class ScriptRunner {
         // El compañero de los múltiples de la Torre (FillPartnerParty) o uno de battle_partners.
         const partner = effect.partner === TOWER_PARTNER && config.frontier
           ? await this.tower.partnerTrainer(config.frontier)
-          : effect.partner ? await this.repository.getBattlePartner?.(TrainerId(effect.partner)).catch(() => null) ?? null : null;
+          : await this.battlePartner(effect.partner ?? (effect.frontier || effect.facility ? null : await this.followers.battlePartner()));
         if (effect.partner && !partner) {
           this.events.publish({ type: 'script.unsupported', op: 'multi_2_vs_2', detail: `${effect.partner} no está en battle_partners.json` });
           return same;
@@ -4111,7 +4193,7 @@ export class ScriptRunner {
         if (opts.silent) return same;
         await Promise.all(pendingMoves);
         if (messageOpen) await this.presenter.closeMessage();
-        await this.fieldEffect(effect.effect, effect.partySlot);
+        await this.fieldEffect(effect.effect, effect.partySlot, effect.noPose);
         // Segar hierba no devuelve el control al script (su waitstate no se despierta): termina ahí.
         if (effect.effect === 'cut_grass') {
           const next = this.afterCutGrass;
@@ -4381,6 +4463,7 @@ export class ScriptRunner {
     const before = config.field.whiteout?.beforeScript;
     if (before) await this.execute(before, null, { silent: true });
     await this.healParty();
+    this.followers.onWhiteOut();
     this.events.publish({ type: 'party.changed', party: this.session.requirePlayer().data.party });
     const cutscene = config.field.whiteout?.cutscene;
     const withScene = cutscene && target && (target.healer || target.home);
@@ -4404,19 +4487,17 @@ export class ScriptRunner {
   }
 
   /** La pose, solo a pie: ni montado en el agua, ni buceando (Cascada y Buceo no la hacen). */
-  private showFieldMon(mon: PokemonData): Promise<void> {
-    return this.presenter.showFieldMoveMon(mon, { pose: this.session.requirePlayer().data.movementMode !== 'surf' && this.session.requirePlayer().data.movementMode !== 'underwater' });
+  private showFieldMon(mon: PokemonData, noPose = false): Promise<void> {
+    return this.presenter.showFieldMoveMon(mon, { pose: !noPose && this.session.requirePlayer().data.movementMode !== 'surf' && this.session.requirePlayer().data.movementMode !== 'underwater' });
   }
 
   /**
    * Efecto de un movimiento de campo (FLDEFF_USE_*): sale el Pokémon con su grito y,
    * según el movimiento, el jugador se sube al agua, trepa la cascada o bucea.
    */
-  private async fieldEffect(effect: FieldEffect, partySlot: number): Promise<void> {
+  private async fieldEffect(effect: FieldEffect, partySlot: number, noPose = false): Promise<void> {
     const mon = this.session.requirePlayer().data.party[partySlot];
-    if (mon) {
-      await this.showFieldMon(mon);
-    }
+    if (mon) await this.showFieldMon(mon, noPose);
     const config = await this.gameConfig();
     const map = this.session.requireMap();
     let player = this.session.requirePlayer();
@@ -4784,7 +4865,7 @@ export class ScriptRunner {
     if (isOnBike(mode)) next = 'walk';
     else {
       const tile = map.contains(player.position) ? map.tileAt(player.position).behavior : 'normal';
-      if (!map.data.allowCycling || mode === 'surf' || mode === 'underwater' || tile === 'no_running' || tile === 'long_grass') {
+      if (!(await this.followers.allows('bike')) || !map.data.allowCycling || mode === 'surf' || mode === 'underwater' || tile === 'no_running' || tile === 'long_grass') {
         return err(domainError('bike.not_here', 'No se puede usar aquí.'));
       }
       next = bike === 'mach' ? 'mach_bike' : 'acro_bike';
@@ -4842,6 +4923,7 @@ export class ScriptRunner {
     } finally {
       this.running = false;
     }
+    await this.followers.showAfterLeaving();
     await this.afterEnter();
   }
 
@@ -4853,7 +4935,7 @@ export class ScriptRunner {
     if (this.running || this.session.mode !== 'overworld') return err(domainError('item.busy', 'Ahora no se puede usar.'));
     const player = this.session.requirePlayer();
     const escape = player.data.escape;
-    if (!this.session.effectiveMap().data.allowEscaping || !escape) return err(domainError('item.cant_use', 'No se puede usar aquí.'));
+    if (!this.session.effectiveMap().data.allowEscaping || !escape || !(await this.followers.allows('leaveRoute'))) return err(domainError('item.cant_use', 'No se puede usar aquí.'));
     // Con I_KEY_ESCAPE_ROPE la Cuerda Huida es un objeto clave que no se gasta.
     if (!reusable) {
       const removed = player.inventory.remove(pocket, itemId);
@@ -4953,6 +5035,7 @@ export class ScriptRunner {
         return runScript(scripts.flash);
       }
       case 'FIELD_MOVE_FLY': {
+        if (!(await this.followers.allows('leaveRoute'))) return cantUse;
         if (!config.field.flyMapTypes.includes(map.data.mapType ?? '')) return cantUse;
         if (!config.field.flyDestinations.some((d) => player.hasFlag(d.visitedFlag))) return cantUse;
         // Mapa de Vuelo del original (CB2_OpenFlyMap): todos los destinos, los no visitados en gris.
@@ -4970,6 +5053,7 @@ export class ScriptRunner {
         return escapeTo(await flyTarget(player.data.gender === 'female' ? destination.femaleHealLocation ?? destination.healLocation : destination.healLocation), 'fly');
       }
       case 'FIELD_MOVE_TELEPORT': {
+        if (!(await this.followers.allows('leaveRoute'))) return cantUse;
         if (!config.field.flyMapTypes.includes(map.data.mapType ?? '')) return cantUse;
         const home = genderedValue(config.playerHome, player.data.gender);
         const target = await flyTarget(player.data.respawn ?? home);
@@ -4978,6 +5062,7 @@ export class ScriptRunner {
         return escapeTo(target, 'teleport');
       }
       case 'FIELD_MOVE_DIG': {
+        if (!(await this.followers.allows('leaveRoute'))) return cantUse;
         if (!map.data.allowEscaping || !player.data.escape) return cantUse;
         await this.showFieldMon(mon);
         return escapeTo(player.data.escape, 'escape_rope');

@@ -59,6 +59,7 @@ export class EvolutionService {
       party: player.data.party,
       speciesTypes: (id) => types.get(id) ?? [],
       weather: this.session.weather,
+      leaderSteps: this.session.leaderSteps.count,
       ...(criticalHits ? { criticalHits } : {}),
       bagCount: (itemId) => player.inventory.quantityOf(ItemId(itemId)),
       moveType: (moveId) => moves.get(moveId as MoveId)?.type,

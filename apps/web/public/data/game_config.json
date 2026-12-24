@@ -1,5 +1,1381 @@
 {
   "features": {},
+  "followers": {
+    "localId": 254,
+    "npcLocalId": 253,
+    "script": "EventScript_Follower",
+    "hideFlag": "FLAG_TEMP_HIDE_FOLLOWER",
+    "indoorMaxSize": 32,
+    "messages": {
+      "happy": {
+        "script": "EventScript_FollowerGeneric",
+        "random": 31,
+        "list": [
+          {
+            "text": "follower.sHappyMsg00",
+            "script": "EventScript_FollowerPokingPlayer"
+          },
+          {
+            "text": "follower.sHappyMsg01"
+          },
+          {
+            "text": "follower.sHappyMsg02"
+          },
+          {
+            "text": "follower.sHappyMsg03"
+          },
+          {
+            "text": "follower.sHappyMsg04"
+          },
+          {
+            "text": "follower.sHappyMsg05"
+          },
+          {
+            "text": "follower.sHappyMsg06"
+          },
+          {
+            "text": "follower.sHappyMsg07"
+          },
+          {
+            "text": "follower.sHappyMsg08",
+            "script": "EventScript_FollowerLookAround"
+          },
+          {
+            "text": "follower.sHappyMsg09",
+            "script": "EventScript_FollowerHopping"
+          },
+          {
+            "text": "follower.sHappyMsg10"
+          },
+          {
+            "text": "follower.sHappyMsg11"
+          },
+          {
+            "text": "follower.sHappyMsg12",
+            "script": "EventScript_FollowerPokingPlayer"
+          },
+          {
+            "text": "follower.sHappyMsg13",
+            "script": "EventScript_FollowerLookAround"
+          },
+          {
+            "text": "follower.sHappyMsg14"
+          },
+          {
+            "text": "follower.sHappyMsg15"
+          },
+          {
+            "text": "follower.sHappyMsg16",
+            "script": "EventScript_FollowerCuddling"
+          },
+          {
+            "text": "follower.sHappyMsg17"
+          },
+          {
+            "text": "follower.sHappyMsg18"
+          },
+          {
+            "text": "follower.sHappyMsg19",
+            "script": "EventScript_FollowerFastHopping"
+          },
+          {
+            "text": "follower.sHappyMsg20"
+          },
+          {
+            "text": "follower.sHappyMsg21"
+          },
+          {
+            "text": "follower.sHappyMsg22"
+          },
+          {
+            "text": "follower.sHappyMsg23"
+          },
+          {
+            "text": "follower.sHappyMsg24"
+          },
+          {
+            "text": "follower.sHappyMsg25"
+          },
+          {
+            "text": "follower.sHappyMsg26"
+          },
+          {
+            "text": "follower.sHappyMsg27"
+          },
+          {
+            "text": "follower.sHappyMsg28"
+          },
+          {
+            "text": "follower.sHappyMsg29"
+          },
+          {
+            "text": "follower.sHappyMsg30",
+            "script": "EventScript_FollowerCuddling"
+          },
+          {
+            "text": "follower.sHappyMsg31"
+          },
+          {
+            "text": "follower.sHappyMsg32"
+          }
+        ]
+      },
+      "neutral": {
+        "script": "EventScript_FollowerGeneric",
+        "random": 14,
+        "list": [
+          {
+            "text": "follower.sNeutralMsg00",
+            "script": "EventScript_FollowerPokeGround"
+          },
+          {
+            "text": "follower.sNeutralMsg01"
+          },
+          {
+            "text": "follower.sNeutralMsg02",
+            "script": "EventScript_FollowerLookAway"
+          },
+          {
+            "text": "follower.sNeutralMsg03",
+            "script": "EventScript_FollowerLookAround"
+          },
+          {
+            "text": "follower.sNeutralMsg04"
+          },
+          {
+            "text": "follower.sNeutralMsg05",
+            "script": "EventScript_FollowerLookAround"
+          },
+          {
+            "text": "follower.sNeutralMsg06"
+          },
+          {
+            "text": "follower.sNeutralMsg07"
+          },
+          {
+            "text": "follower.sNeutralMsg08"
+          },
+          {
+            "text": "follower.sNeutralMsg09",
+            "script": "EventScript_FollowerDance"
+          },
+          {
+            "text": "follower.sNeutralMsg10"
+          },
+          {
+            "text": "follower.sNeutralMsg11",
+            "script": "EventScript_FollowerLookAway"
+          },
+          {
+            "text": "follower.sNeutralMsg12"
+          },
+          {
+            "text": "follower.sNeutralMsg13",
+            "script": "EventScript_FollowerLookAwayBark"
+          }
+        ]
+      },
+      "sad": {
+        "script": "EventScript_FollowerGeneric",
+        "random": 3,
+        "list": [
+          {
+            "text": "follower.sSadMsg00",
+            "script": "EventScript_FollowerDizzy"
+          },
+          {
+            "text": "follower.sSadMsg01"
+          },
+          {
+            "text": "follower.sSadMsg02"
+          },
+          {
+            "text": "follower.sSadMsg03"
+          },
+          {
+            "text": "follower.sSadMsg04"
+          },
+          {
+            "text": "follower.sSadMsg05"
+          },
+          {
+            "text": "follower.sSadMsg06"
+          },
+          {
+            "text": "follower.sSadMsg07"
+          }
+        ]
+      },
+      "upset": {
+        "script": "EventScript_FollowerGeneric",
+        "random": 3,
+        "list": [
+          {
+            "text": "follower.sUpsetMsg00"
+          },
+          {
+            "text": "follower.sUpsetMsg01"
+          },
+          {
+            "text": "follower.sUpsetMsg02",
+            "script": "EventScript_FollowerIsShivering"
+          },
+          {
+            "text": "follower.sUpsetMsg03"
+          }
+        ]
+      },
+      "angry": {
+        "script": "EventScript_FollowerGeneric",
+        "random": 5,
+        "list": [
+          {
+            "text": "follower.sAngryMsg00"
+          },
+          {
+            "text": "follower.sAngryMsg01"
+          },
+          {
+            "text": "follower.sAngryMsg02"
+          },
+          {
+            "text": "follower.sAngryMsg03",
+            "script": "EventScript_FollowerLookAway"
+          },
+          {
+            "text": "follower.sAngryMsg04"
+          }
+        ]
+      },
+      "pensive": {
+        "script": "EventScript_FollowerGeneric",
+        "random": 20,
+        "list": [
+          {
+            "text": "follower.sPensiveMsg00"
+          },
+          {
+            "text": "follower.sPensiveMsg01",
+            "script": "EventScript_FollowerLookAround"
+          },
+          {
+            "text": "follower.sPensiveMsg02"
+          },
+          {
+            "text": "follower.sPensiveMsg03"
+          },
+          {
+            "text": "follower.sPensiveMsg04"
+          },
+          {
+            "text": "follower.sPensiveMsg05",
+            "script": "EventScript_FollowerLookAround"
+          },
+          {
+            "text": "follower.sPensiveMsg06"
+          },
+          {
+            "text": "follower.sPensiveMsg07"
+          },
+          {
+            "text": "follower.sPensiveMsg08"
+          },
+          {
+            "text": "follower.sPensiveMsg09"
+          },
+          {
+            "text": "follower.sPensiveMsg10"
+          },
+          {
+            "text": "follower.sPensiveMsg11",
+            "script": "EventScript_FollowerLookAway"
+          },
+          {
+            "text": "follower.sPensiveMsg12",
+            "script": "EventScript_FollowerPokeGround"
+          },
+          {
+            "text": "follower.sPensiveMsg13",
+            "script": "EventScript_FollowerLookAway"
+          },
+          {
+            "text": "follower.sPensiveMsg14"
+          },
+          {
+            "text": "follower.sPensiveMsg15"
+          },
+          {
+            "text": "follower.sPensiveMsg16"
+          },
+          {
+            "text": "follower.sPensiveMsg17"
+          },
+          {
+            "text": "follower.sPensiveMsg18"
+          },
+          {
+            "text": "follower.sPensiveMsg19"
+          }
+        ]
+      },
+      "love": {
+        "script": "EventScript_FollowerGeneric",
+        "random": 10,
+        "list": [
+          {
+            "text": "follower.sLoveMsg00",
+            "script": "EventScript_FollowerGetCloser"
+          },
+          {
+            "text": "follower.sLoveMsg01"
+          },
+          {
+            "text": "follower.sLoveMsg02",
+            "script": "EventScript_FollowerCuddling"
+          },
+          {
+            "text": "follower.sLoveMsg03"
+          },
+          {
+            "text": "follower.sLoveMsg04",
+            "script": "EventScript_FollowerCuddling"
+          },
+          {
+            "text": "follower.sLoveMsg05"
+          },
+          {
+            "text": "follower.sLoveMsg06",
+            "script": "EventScript_FollowerCuddling"
+          },
+          {
+            "text": "follower.sLoveMsg07"
+          },
+          {
+            "text": "follower.sLoveMsg08",
+            "script": "EventScript_FollowerGetCloser"
+          },
+          {
+            "text": "follower.sLoveMsg09"
+          }
+        ]
+      },
+      "surprise": {
+        "script": "EventScript_FollowerGeneric",
+        "random": 20,
+        "list": [
+          {
+            "text": "follower.sSurpriseMsg00"
+          },
+          {
+            "text": "follower.sSurpriseMsg01",
+            "script": "EventScript_FollowerPokingPlayer"
+          },
+          {
+            "text": "follower.sSurpriseMsg02"
+          },
+          {
+            "text": "follower.sSurpriseMsg03"
+          },
+          {
+            "text": "follower.sSurpriseMsg04"
+          },
+          {
+            "text": "follower.sSurpriseMsg05"
+          },
+          {
+            "text": "follower.sSurpriseMsg06"
+          },
+          {
+            "text": "follower.sSurpriseMsg07",
+            "script": "EventScript_FollowerLookAwayBark"
+          },
+          {
+            "text": "follower.sSurpriseMsg08",
+            "script": "EventScript_FollowerLookAway"
+          },
+          {
+            "text": "follower.sSurpriseMsg09"
+          },
+          {
+            "text": "follower.sSurpriseMsg10",
+            "script": "EventScript_FollowerLookAround"
+          },
+          {
+            "text": "follower.sSurpriseMsg11"
+          },
+          {
+            "text": "follower.sSurpriseMsg12"
+          },
+          {
+            "text": "follower.sSurpriseMsg13"
+          },
+          {
+            "text": "follower.sSurpriseMsg14"
+          },
+          {
+            "text": "follower.sSurpriseMsg15"
+          },
+          {
+            "text": "follower.sSurpriseMsg16"
+          },
+          {
+            "text": "follower.sSurpriseMsg17",
+            "script": "EventScript_FollowerCuddling"
+          },
+          {
+            "text": "follower.sSurpriseMsg18"
+          },
+          {
+            "text": "follower.sSurpriseMsg19",
+            "script": "EventScript_FollowerLookAround"
+          },
+          {
+            "text": "follower.sSurpriseMsg20"
+          }
+        ]
+      },
+      "curious": {
+        "script": "EventScript_FollowerGeneric",
+        "random": 7,
+        "list": [
+          {
+            "text": "follower.sCuriousMsg00",
+            "script": "EventScript_FollowerLookAround"
+          },
+          {
+            "text": "follower.sCuriousMsg01",
+            "script": "EventScript_FollowerPokingPlayer"
+          },
+          {
+            "text": "follower.sCuriousMsg02"
+          },
+          {
+            "text": "follower.sCuriousMsg03"
+          },
+          {
+            "text": "follower.sCuriousMsg04",
+            "script": "EventScript_FollowerLookAround"
+          },
+          {
+            "text": "follower.sCuriousMsg05"
+          },
+          {
+            "text": "follower.sCuriousMsg06"
+          }
+        ]
+      },
+      "music": {
+        "script": "EventScript_FollowerGeneric",
+        "random": 14,
+        "list": [
+          {
+            "text": "follower.sMusicMsg00",
+            "script": "EventScript_FollowerLookAround"
+          },
+          {
+            "text": "follower.sMusicMsg01"
+          },
+          {
+            "text": "follower.sMusicMsg02",
+            "script": "EventScript_FollowerDance"
+          },
+          {
+            "text": "follower.sMusicMsg03"
+          },
+          {
+            "text": "follower.sMusicMsg04",
+            "script": "EventScript_FollowerHopping"
+          },
+          {
+            "text": "follower.sMusicMsg05",
+            "script": "EventScript_FollowerHopping"
+          },
+          {
+            "text": "follower.sMusicMsg06"
+          },
+          {
+            "text": "follower.sMusicMsg07"
+          },
+          {
+            "text": "follower.sMusicMsg08"
+          },
+          {
+            "text": "follower.sMusicMsg09"
+          },
+          {
+            "text": "follower.sMusicMsg10",
+            "script": "EventScript_FollowerDance"
+          },
+          {
+            "text": "follower.sMusicMsg11"
+          },
+          {
+            "text": "follower.sMusicMsg12",
+            "script": "EventScript_FollowerHopping"
+          },
+          {
+            "text": "follower.sMusicMsg13",
+            "script": "EventScript_FollowerNostalgia"
+          },
+          {
+            "text": "follower.sMusicMsg14"
+          }
+        ]
+      },
+      "poisoned": {
+        "script": "EventScript_FollowerGeneric",
+        "random": 1,
+        "list": [
+          {
+            "text": "follower.sPoisonedMsg00",
+            "script": "EventScript_FollowerIsShivering"
+          }
+        ]
+      }
+    },
+    "conditional": [
+      {
+        "texts": [
+          "follower_helper.sCondMsg00",
+          "follower_helper.sCondMsg01"
+        ],
+        "script": "EventScript_FollowerDance",
+        "emotion": "neutral",
+        "weight": 1,
+        "conditions": [
+          {
+            "kind": "species",
+            "species": "celebi"
+          }
+        ]
+      },
+      {
+        "texts": [
+          "follower_helper.sCondMsg02",
+          "follower_helper.sCondMsg03",
+          "follower_helper.sCondMsg04",
+          "follower_helper.sCondMsg05"
+        ],
+        "emotion": "neutral",
+        "weight": 1,
+        "conditions": [
+          {
+            "kind": "types",
+            "types": [
+              "fire"
+            ]
+          }
+        ]
+      },
+      {
+        "texts": [
+          "follower_helper.sCondMsg06"
+        ],
+        "script": "EventScript_FollowerFaceUp",
+        "emotion": "happy",
+        "weight": 1,
+        "conditions": [
+          {
+            "kind": "map",
+            "map": "EverGrandeCity"
+          }
+        ]
+      },
+      {
+        "texts": [
+          "follower_helper.sCondMsg07"
+        ],
+        "emotion": "happy",
+        "weight": 1,
+        "conditions": [
+          {
+            "kind": "map",
+            "map": "Route112"
+          }
+        ]
+      },
+      {
+        "texts": [
+          "follower_helper.sCondMsg08"
+        ],
+        "script": "EventScript_FollowerNostalgia",
+        "emotion": "neutral",
+        "weight": 1,
+        "conditions": [
+          {
+            "kind": "map",
+            "map": "Route117_PokemonDayCare"
+          }
+        ]
+      },
+      {
+        "texts": [
+          "follower_helper.sCondMsg09",
+          "follower_helper.sCondMsg10"
+        ],
+        "script": "EventScript_FollowerLookAround",
+        "emotion": "neutral",
+        "weight": 1,
+        "conditions": [
+          {
+            "kind": "music",
+            "music": "mus_poke_mart"
+          }
+        ]
+      },
+      {
+        "texts": [
+          "follower_helper.sCondMsg11"
+        ],
+        "emotion": "pensive",
+        "weight": 1,
+        "conditions": [
+          {
+            "kind": "music",
+            "music": "mus_victory_road"
+          }
+        ]
+      },
+      {
+        "texts": [
+          "follower_helper.sCondMsg12"
+        ],
+        "emotion": "pensive",
+        "weight": 1,
+        "conditions": [
+          {
+            "kind": "map",
+            "map": "MauvilleCity_BikeShop"
+          }
+        ]
+      },
+      {
+        "texts": [
+          "follower_helper.sCondMsg13",
+          "follower_helper.sCondMsg17"
+        ],
+        "emotion": "music",
+        "weight": 1,
+        "any": true,
+        "conditions": [
+          {
+            "kind": "map",
+            "map": "NewMauville_Inside"
+          },
+          {
+            "kind": "map",
+            "map": "SlateportCity_SternsShipyard_1F"
+          },
+          {
+            "kind": "map",
+            "map": "SlateportCity_SternsShipyard_2F"
+          }
+        ]
+      },
+      {
+        "texts": [
+          "follower_helper.sCondMsg14",
+          "follower_helper.sCondMsg15",
+          "follower_helper.sCondMsg16"
+        ],
+        "script": "EventScript_FollowerLookAround",
+        "emotion": "music",
+        "weight": 1,
+        "conditions": [
+          {
+            "kind": "music",
+            "music": "mus_sailing"
+          }
+        ]
+      },
+      {
+        "texts": [
+          "follower_helper.sCondMsg18"
+        ],
+        "script": "EventScript_FollowerHopping",
+        "emotion": "music",
+        "weight": 1,
+        "conditions": [
+          {
+            "kind": "on_tile",
+            "behaviors": [
+              "shallow_water",
+              "puddle"
+            ]
+          }
+        ]
+      },
+      {
+        "texts": [
+          "follower_helper.sCondMsg19"
+        ],
+        "emotion": "music",
+        "weight": 1,
+        "conditions": [
+          {
+            "kind": "on_tile",
+            "behaviors": [
+              "sand",
+              "deep_sand"
+            ]
+          }
+        ]
+      },
+      {
+        "texts": [
+          "follower_helper.sCondMsg20"
+        ],
+        "emotion": "music",
+        "weight": 1,
+        "conditions": [
+          {
+            "kind": "on_tile",
+            "behaviors": [
+              "tall_grass",
+              "long_grass"
+            ]
+          }
+        ]
+      },
+      {
+        "texts": [
+          "follower_helper.sCondMsg21"
+        ],
+        "emotion": "music",
+        "weight": 1,
+        "conditions": [
+          {
+            "kind": "on_tile",
+            "behaviors": [
+              "sand",
+              "footprints"
+            ]
+          }
+        ]
+      },
+      {
+        "texts": [
+          "follower_helper.sCondMsg22",
+          "follower_helper.sCondMsg23"
+        ],
+        "emotion": "surprise",
+        "weight": 1,
+        "conditions": [
+          {
+            "kind": "map",
+            "map": "LilycoveCity_DepartmentStoreElevator"
+          }
+        ]
+      },
+      {
+        "texts": [
+          "follower_helper.sCondMsg24",
+          "follower_helper.sCondMsg25",
+          "follower_helper.sCondMsg26"
+        ],
+        "emotion": "surprise",
+        "weight": 1,
+        "conditions": [
+          {
+            "kind": "map",
+            "map": "ShoalCave_LowTideIceRoom"
+          }
+        ]
+      },
+      {
+        "texts": [
+          "follower_helper.sCondMsg27"
+        ],
+        "emotion": "surprise",
+        "weight": 1,
+        "conditions": [
+          {
+            "kind": "map",
+            "map": "Route117"
+          }
+        ]
+      },
+      {
+        "texts": [
+          "follower_helper.sCondMsg28"
+        ],
+        "emotion": "upset",
+        "weight": 1,
+        "conditions": [
+          {
+            "kind": "types",
+            "types": [
+              "dragon"
+            ]
+          },
+          {
+            "kind": "map_section",
+            "section": "MAPSEC_SKY_PILLAR"
+          }
+        ]
+      },
+      {
+        "texts": [
+          "follower_helper.sCondMsg29",
+          "follower_helper.sCondMsg30"
+        ],
+        "emotion": "upset",
+        "weight": 1,
+        "conditions": [
+          {
+            "kind": "types",
+            "types": [
+              "ghost"
+            ],
+            "not": true
+          },
+          {
+            "kind": "map_section",
+            "section": "MAPSEC_MT_PYRE"
+          },
+          {
+            "kind": "music",
+            "music": "mus_mt_pyre"
+          }
+        ]
+      },
+      {
+        "texts": [
+          "follower_helper.sCondMsg31"
+        ],
+        "emotion": "upset",
+        "weight": 1,
+        "conditions": [
+          {
+            "kind": "types",
+            "types": [
+              "fire"
+            ]
+          },
+          {
+            "kind": "weather",
+            "weathers": [
+              "rain",
+              "rain_thunderstorm"
+            ]
+          }
+        ]
+      },
+      {
+        "texts": [
+          "follower_helper.sCondMsg32"
+        ],
+        "emotion": "upset",
+        "weight": 1,
+        "conditions": [
+          {
+            "kind": "status",
+            "status": "freeze"
+          }
+        ]
+      },
+      {
+        "texts": [
+          "follower_helper.sCondMsg33",
+          "follower_helper.sCondMsg34",
+          "follower_helper.sCondMsg35"
+        ],
+        "script": "EventScript_FollowerFaceResult",
+        "emotion": "music",
+        "weight": 1,
+        "conditions": [
+          {
+            "kind": "near_tile",
+            "behavior": "deep_water",
+            "distance": 5
+          }
+        ]
+      },
+      {
+        "texts": [
+          "follower_helper.sCondMsg36"
+        ],
+        "script": "EventScript_FollowerFaceResult",
+        "emotion": "music",
+        "weight": 1,
+        "conditions": [
+          {
+            "kind": "near_tile",
+            "behavior": "waterfall",
+            "distance": 5
+          }
+        ]
+      },
+      {
+        "texts": [
+          "follower_helper.sCondMsg37"
+        ],
+        "emotion": "music",
+        "weight": 1,
+        "conditions": [
+          {
+            "kind": "types",
+            "types": [
+              "fire"
+            ],
+            "not": true
+          },
+          {
+            "kind": "weather",
+            "weathers": [
+              "rain",
+              "rain_thunderstorm"
+            ]
+          }
+        ]
+      },
+      {
+        "texts": [
+          "follower_helper.sCondMsg38"
+        ],
+        "script": "EventScript_FollowerFaceResult",
+        "emotion": "pensive",
+        "weight": 1,
+        "conditions": [
+          {
+            "kind": "near_tile",
+            "behavior": "pond_water",
+            "distance": 1
+          }
+        ]
+      },
+      {
+        "texts": [
+          "follower_helper.sCondMsg39"
+        ],
+        "emotion": "pensive",
+        "weight": 1,
+        "conditions": [
+          {
+            "kind": "map_section",
+            "section": "MAPSEC_PETALBURG_WOODS"
+          }
+        ]
+      },
+      {
+        "texts": [
+          "follower_helper.sCondMsg26",
+          "follower_helper.sCondMsg40",
+          "follower_helper.sCondMsg41"
+        ],
+        "script": "EventScript_FollowerFaceResult",
+        "emotion": "pensive",
+        "weight": 1,
+        "conditions": [
+          {
+            "kind": "near_tile",
+            "behavior": "ice",
+            "distance": 1
+          }
+        ]
+      },
+      {
+        "texts": [
+          "follower_helper.sCondMsg42"
+        ],
+        "emotion": "sad",
+        "weight": 1,
+        "conditions": [
+          {
+            "kind": "status",
+            "status": "burn"
+          }
+        ]
+      },
+      {
+        "texts": [
+          "follower_helper.sCondMsg43",
+          "follower_helper.sCondMsg44"
+        ],
+        "emotion": "music",
+        "weight": 1,
+        "conditions": [
+          {
+            "kind": "time",
+            "time": "day"
+          }
+        ]
+      },
+      {
+        "texts": [
+          "follower_helper.sCondMsg45",
+          "follower_helper.sCondMsg46"
+        ],
+        "emotion": "music",
+        "weight": 1,
+        "conditions": [
+          {
+            "kind": "time",
+            "time": "night"
+          }
+        ]
+      },
+      {
+        "texts": [
+          "follower_helper.sCondMsg50"
+        ],
+        "emotion": "surprise",
+        "weight": 1,
+        "conditions": [
+          {
+            "kind": "music",
+            "music": "mus_abnormal_weather"
+          },
+          {
+            "kind": "species",
+            "species": "kyogre",
+            "not": true
+          },
+          {
+            "kind": "species",
+            "species": "groudon",
+            "not": true
+          },
+          {
+            "kind": "species",
+            "species": "rayquaza",
+            "not": true
+          }
+        ]
+      }
+    ],
+    "special": {
+      "goodWeather": {
+        "emotion": "happy",
+        "index": 31
+      },
+      "veryLowHp": {
+        "emotion": "sad",
+        "index": 4
+      },
+      "veryLowHp2": {
+        "emotion": "sad",
+        "index": 5
+      },
+      "lowHp": {
+        "emotion": "sad",
+        "index": 6
+      },
+      "gymAdvantage": {
+        "emotion": "happy",
+        "index": 32
+      },
+      "gymDisadvantage": {
+        "emotion": "sad",
+        "index": 7
+      }
+    },
+    "goodWeather": "sunny_clouds",
+    "gymMusic": [
+      "mus_gym",
+      "mus_rg_gym"
+    ],
+    "gymTypes": {
+      "MAPSEC_RUSTBORO_CITY": "rock",
+      "MAPSEC_PEWTER_CITY": "rock",
+      "MAPSEC_DEWFORD_TOWN": "fighting",
+      "MAPSEC_MAUVILLE_CITY": "electric",
+      "MAPSEC_VERMILION_CITY": "electric",
+      "MAPSEC_LAVARIDGE_TOWN": "fire",
+      "MAPSEC_CINNABAR_ISLAND": "fire",
+      "MAPSEC_PETALBURG_CITY": "normal",
+      "MAPSEC_FORTREE_CITY": "flying",
+      "MAPSEC_MOSSDEEP_CITY": "psychic",
+      "MAPSEC_SAFFRON_CITY": "psychic",
+      "MAPSEC_SOOTOPOLIS_CITY": "water",
+      "MAPSEC_CERULEAN_CITY": "water",
+      "MAPSEC_CELADON_CITY": "grass",
+      "MAPSEC_FUCHSIA_CITY": "poison",
+      "MAPSEC_VIRIDIAN_CITY": "ground"
+    },
+    "mapSections": [
+      "MAPSEC_LITTLEROOT_TOWN",
+      "MAPSEC_OLDALE_TOWN",
+      "MAPSEC_DEWFORD_TOWN",
+      "MAPSEC_LAVARIDGE_TOWN",
+      "MAPSEC_FALLARBOR_TOWN",
+      "MAPSEC_VERDANTURF_TOWN",
+      "MAPSEC_PACIFIDLOG_TOWN",
+      "MAPSEC_PETALBURG_CITY",
+      "MAPSEC_SLATEPORT_CITY",
+      "MAPSEC_MAUVILLE_CITY",
+      "MAPSEC_RUSTBORO_CITY",
+      "MAPSEC_FORTREE_CITY",
+      "MAPSEC_LILYCOVE_CITY",
+      "MAPSEC_MOSSDEEP_CITY",
+      "MAPSEC_SOOTOPOLIS_CITY",
+      "MAPSEC_EVER_GRANDE_CITY",
+      "MAPSEC_ROUTE_101",
+      "MAPSEC_ROUTE_102",
+      "MAPSEC_ROUTE_103",
+      "MAPSEC_ROUTE_104",
+      "MAPSEC_ROUTE_105",
+      "MAPSEC_ROUTE_106",
+      "MAPSEC_ROUTE_107",
+      "MAPSEC_ROUTE_108",
+      "MAPSEC_ROUTE_109",
+      "MAPSEC_ROUTE_110",
+      "MAPSEC_ROUTE_111",
+      "MAPSEC_ROUTE_112",
+      "MAPSEC_ROUTE_113",
+      "MAPSEC_ROUTE_114",
+      "MAPSEC_ROUTE_115",
+      "MAPSEC_ROUTE_116",
+      "MAPSEC_ROUTE_117",
+      "MAPSEC_ROUTE_118",
+      "MAPSEC_ROUTE_119",
+      "MAPSEC_ROUTE_120",
+      "MAPSEC_ROUTE_121",
+      "MAPSEC_ROUTE_122",
+      "MAPSEC_ROUTE_123",
+      "MAPSEC_ROUTE_124",
+      "MAPSEC_ROUTE_125",
+      "MAPSEC_ROUTE_126",
+      "MAPSEC_ROUTE_127",
+      "MAPSEC_ROUTE_128",
+      "MAPSEC_ROUTE_129",
+      "MAPSEC_ROUTE_130",
+      "MAPSEC_ROUTE_131",
+      "MAPSEC_ROUTE_132",
+      "MAPSEC_ROUTE_133",
+      "MAPSEC_ROUTE_134",
+      "MAPSEC_UNDERWATER_124",
+      "MAPSEC_UNDERWATER_126",
+      "MAPSEC_UNDERWATER_127",
+      "MAPSEC_UNDERWATER_128",
+      "MAPSEC_UNDERWATER_SOOTOPOLIS",
+      "MAPSEC_GRANITE_CAVE",
+      "MAPSEC_MT_CHIMNEY",
+      "MAPSEC_SAFARI_ZONE",
+      "MAPSEC_BATTLE_FRONTIER",
+      "MAPSEC_PETALBURG_WOODS",
+      "MAPSEC_RUSTURF_TUNNEL",
+      "MAPSEC_ABANDONED_SHIP",
+      "MAPSEC_NEW_MAUVILLE",
+      "MAPSEC_METEOR_FALLS",
+      "MAPSEC_METEOR_FALLS2",
+      "MAPSEC_MT_PYRE",
+      "MAPSEC_AQUA_HIDEOUT_OLD",
+      "MAPSEC_SHOAL_CAVE",
+      "MAPSEC_SEAFLOOR_CAVERN",
+      "MAPSEC_UNDERWATER_SEAFLOOR_CAVERN",
+      "MAPSEC_VICTORY_ROAD",
+      "MAPSEC_MIRAGE_ISLAND",
+      "MAPSEC_CAVE_OF_ORIGIN",
+      "MAPSEC_SOUTHERN_ISLAND",
+      "MAPSEC_FIERY_PATH",
+      "MAPSEC_FIERY_PATH2",
+      "MAPSEC_JAGGED_PASS",
+      "MAPSEC_JAGGED_PASS2",
+      "MAPSEC_SEALED_CHAMBER",
+      "MAPSEC_UNDERWATER_SEALED_CHAMBER",
+      "MAPSEC_SCORCHED_SLAB",
+      "MAPSEC_ISLAND_CAVE",
+      "MAPSEC_DESERT_RUINS",
+      "MAPSEC_ANCIENT_TOMB",
+      "MAPSEC_INSIDE_OF_TRUCK",
+      "MAPSEC_SKY_PILLAR",
+      "MAPSEC_SECRET_BASE",
+      "MAPSEC_DYNAMIC",
+      "MAPSEC_PALLET_TOWN",
+      "MAPSEC_VIRIDIAN_CITY",
+      "MAPSEC_PEWTER_CITY",
+      "MAPSEC_CERULEAN_CITY",
+      "MAPSEC_LAVENDER_TOWN",
+      "MAPSEC_VERMILION_CITY",
+      "MAPSEC_CELADON_CITY",
+      "MAPSEC_FUCHSIA_CITY",
+      "MAPSEC_CINNABAR_ISLAND",
+      "MAPSEC_INDIGO_PLATEAU",
+      "MAPSEC_SAFFRON_CITY",
+      "MAPSEC_ROUTE_4_POKECENTER",
+      "MAPSEC_ROUTE_10_POKECENTER",
+      "MAPSEC_ROUTE_1",
+      "MAPSEC_ROUTE_2",
+      "MAPSEC_ROUTE_3",
+      "MAPSEC_ROUTE_4",
+      "MAPSEC_ROUTE_5",
+      "MAPSEC_ROUTE_6",
+      "MAPSEC_ROUTE_7",
+      "MAPSEC_ROUTE_8",
+      "MAPSEC_ROUTE_9",
+      "MAPSEC_ROUTE_10",
+      "MAPSEC_ROUTE_11",
+      "MAPSEC_ROUTE_12",
+      "MAPSEC_ROUTE_13",
+      "MAPSEC_ROUTE_14",
+      "MAPSEC_ROUTE_15",
+      "MAPSEC_ROUTE_16",
+      "MAPSEC_ROUTE_17",
+      "MAPSEC_ROUTE_18",
+      "MAPSEC_ROUTE_19",
+      "MAPSEC_ROUTE_20",
+      "MAPSEC_ROUTE_21",
+      "MAPSEC_ROUTE_22",
+      "MAPSEC_ROUTE_23",
+      "MAPSEC_ROUTE_24",
+      "MAPSEC_ROUTE_25",
+      "MAPSEC_VIRIDIAN_FOREST",
+      "MAPSEC_MT_MOON",
+      "MAPSEC_S_S_ANNE",
+      "MAPSEC_UNDERGROUND_PATH",
+      "MAPSEC_UNDERGROUND_PATH_2",
+      "MAPSEC_DIGLETTS_CAVE",
+      "MAPSEC_KANTO_VICTORY_ROAD",
+      "MAPSEC_ROCKET_HIDEOUT",
+      "MAPSEC_SILPH_CO",
+      "MAPSEC_POKEMON_MANSION",
+      "MAPSEC_KANTO_SAFARI_ZONE",
+      "MAPSEC_POKEMON_LEAGUE",
+      "MAPSEC_ROCK_TUNNEL",
+      "MAPSEC_SEAFOAM_ISLANDS",
+      "MAPSEC_POKEMON_TOWER",
+      "MAPSEC_CERULEAN_CAVE",
+      "MAPSEC_POWER_PLANT",
+      "MAPSEC_ONE_ISLAND",
+      "MAPSEC_TWO_ISLAND",
+      "MAPSEC_THREE_ISLAND",
+      "MAPSEC_FOUR_ISLAND",
+      "MAPSEC_FIVE_ISLAND",
+      "MAPSEC_SEVEN_ISLAND",
+      "MAPSEC_SIX_ISLAND",
+      "MAPSEC_KINDLE_ROAD",
+      "MAPSEC_TREASURE_BEACH",
+      "MAPSEC_CAPE_BRINK",
+      "MAPSEC_BOND_BRIDGE",
+      "MAPSEC_THREE_ISLE_PORT",
+      "MAPSEC_RESORT_GORGEOUS",
+      "MAPSEC_WATER_LABYRINTH",
+      "MAPSEC_FIVE_ISLE_MEADOW",
+      "MAPSEC_MEMORIAL_PILLAR",
+      "MAPSEC_OUTCAST_ISLAND",
+      "MAPSEC_GREEN_PATH",
+      "MAPSEC_WATER_PATH",
+      "MAPSEC_RUIN_VALLEY",
+      "MAPSEC_TRAINER_TOWER",
+      "MAPSEC_CANYON_ENTRANCE",
+      "MAPSEC_SEVAULT_CANYON",
+      "MAPSEC_TANOBY_RUINS",
+      "MAPSEC_SEVII_ISLE_22",
+      "MAPSEC_SEVII_ISLE_23",
+      "MAPSEC_SEVII_ISLE_24",
+      "MAPSEC_NAVEL_ROCK_FRLG",
+      "MAPSEC_MT_EMBER",
+      "MAPSEC_BERRY_FOREST",
+      "MAPSEC_ICEFALL_CAVE",
+      "MAPSEC_ROCKET_WAREHOUSE",
+      "MAPSEC_TRAINER_TOWER_2",
+      "MAPSEC_DOTTED_HOLE",
+      "MAPSEC_LOST_CAVE",
+      "MAPSEC_PATTERN_BUSH",
+      "MAPSEC_ALTERING_CAVE_FRLG",
+      "MAPSEC_TANOBY_CHAMBERS",
+      "MAPSEC_THREE_ISLE_PATH",
+      "MAPSEC_TANOBY_KEY",
+      "MAPSEC_BIRTH_ISLAND_FRLG",
+      "MAPSEC_MONEAN_CHAMBER",
+      "MAPSEC_LIPTOO_CHAMBER",
+      "MAPSEC_WEEPTH_CHAMBER",
+      "MAPSEC_DILFORD_CHAMBER",
+      "MAPSEC_SCUFIB_CHAMBER",
+      "MAPSEC_RIXY_CHAMBER",
+      "MAPSEC_VIAPOIS_CHAMBER",
+      "MAPSEC_EMBER_SPA",
+      "MAPSEC_SPECIAL_AREA",
+      "MAPSEC_AQUA_HIDEOUT",
+      "MAPSEC_MAGMA_HIDEOUT",
+      "MAPSEC_MIRAGE_TOWER",
+      "MAPSEC_BIRTH_ISLAND",
+      "MAPSEC_FARAWAY_ISLAND",
+      "MAPSEC_ARTISAN_CAVE",
+      "MAPSEC_MARINE_CAVE",
+      "MAPSEC_UNDERWATER_MARINE_CAVE",
+      "MAPSEC_TERRA_CAVE",
+      "MAPSEC_UNDERWATER_105",
+      "MAPSEC_UNDERWATER_125",
+      "MAPSEC_UNDERWATER_129",
+      "MAPSEC_DESERT_UNDERPASS",
+      "MAPSEC_ALTERING_CAVE",
+      "MAPSEC_NAVEL_ROCK",
+      "MAPSEC_TRAINER_HILL"
+    ],
+    "weatherForms": {
+      "castform_sunny": {
+        "sunny_clouds": "castform_sunny",
+        "drought": "castform_sunny",
+        "rain": "castform_rainy",
+        "rain_thunderstorm": "castform_rainy",
+        "downpour": "castform_rainy",
+        "snow": "castform_snowy",
+        "none": "castform"
+      },
+      "castform_rainy": {
+        "sunny_clouds": "castform_sunny",
+        "drought": "castform_sunny",
+        "rain": "castform_rainy",
+        "rain_thunderstorm": "castform_rainy",
+        "downpour": "castform_rainy",
+        "snow": "castform_snowy",
+        "none": "castform"
+      },
+      "castform_snowy": {
+        "sunny_clouds": "castform_sunny",
+        "drought": "castform_sunny",
+        "rain": "castform_rainy",
+        "rain_thunderstorm": "castform_rainy",
+        "downpour": "castform_rainy",
+        "snow": "castform_snowy",
+        "none": "castform"
+      },
+      "castform": {
+        "sunny_clouds": "castform_sunny",
+        "drought": "castform_sunny",
+        "rain": "castform_rainy",
+        "rain_thunderstorm": "castform_rainy",
+        "downpour": "castform_rainy",
+        "snow": "castform_snowy",
+        "none": "castform"
+      },
+      "cherrim_sunshine": {
+        "drought": "cherrim_sunshine",
+        "none": "cherrim"
+      },
+      "cherrim": {
+        "drought": "cherrim_sunshine",
+        "none": "cherrim"
+      }
+    },
+    "copycats": {
+      "moves": [
+        "transform"
+      ],
+      "abilities": [
+        "imposter",
+        "illusion"
+      ],
+      "odds": 0.000274658203125
+    },
+    "transformSound": "se_m_minimize",
+    "npcSprites": {
+      "rival_may_normal": {
+        "mach_bike": "rival_may_mach_bike",
+        "acro_bike": "rival_may_acro_bike",
+        "surf": "rival_may_surfing",
+        "underwater": "may_underwater"
+      },
+      "rival_brendan_normal": {
+        "mach_bike": "rival_brendan_mach_bike",
+        "acro_bike": "rival_brendan_acro_bike",
+        "surf": "rival_brendan_surfing",
+        "underwater": "brendan_underwater"
+      }
+    }
+  },
   "battleInfo": {
     "enabled": true,
     "opposingInformation": false,
@@ -19367,6 +20743,8 @@
       "IsEnoughForCostInVar0x8005": "money.enough_for_0x8005",
       "SubtractMoneyFromVar0x8005": "money.subtract_0x8005",
       "HealPlayerParty": "party.heal",
+      "UpdateFollowingPokemon": "follower.update",
+      "RemoveFollowingPokemon": "follower.remove",
       "GabbyAndTyBeforeInterview": "interviewers.before",
       "GabbyAndTyAfterInterview": "interviewers.after",
       "GabbyAndTyGetBattleNum": "interviewers.battle_num",

@@ -138,6 +138,8 @@ export interface PlayerStateData {
   readonly respawn?: string;
   /** Récords de minijuegos (p. ej. `pokemonJump.jumpsInRow`); los que faltan valen 0. */
   readonly minigameRecords?: Readonly<Record<string, number>>;
+  /** El personaje que acompaña al jugador (gSaveBlock3Ptr->NPCfollower). */
+  readonly npcFollower?: import('../world/Follower').NpcFollowerData | null;
   /** Pokémon errantes (gSaveBlock1Ptr->roamer). */
   readonly roamers?: readonly import('../world/Roamer').RoamerData[];
   /** El Frente Batalla (gSaveBlock2Ptr->frontier). */

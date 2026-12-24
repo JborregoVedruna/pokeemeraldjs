@@ -26,6 +26,8 @@ export interface EvolutionContext {
   readonly speciesTypes?: (speciesId: string) => readonly string[];
   /** WEATHER_* del mapa, en minúsculas. */
   readonly weather?: string;
+  /** Pasos desde que cambió el primero del equipo (gFollowerSteps). */
+  readonly leaderSteps?: number;
   /** Críticos de ese Pokémon en el combate que acaba de terminar. */
   readonly criticalHits?: (uid: string) => number;
 }
@@ -79,6 +81,8 @@ export const meetsCondition = (mon: PokemonData, c: EvolutionCondition, ctx: Evo
       return AMPED_NATURES.has(mon.nature) === (c.mood === 'amped');
     case 'missing_hp':
       return mon.currentHp > 0 && mon.stats.hp - mon.currentHp >= c.value;
+    case 'overworld_steps':
+      return ctx.leaderSteps !== undefined && ctx.party.find((p) => !p.isEgg && p.currentHp > 0)?.uid === mon.uid && ctx.leaderSteps >= c.count;
     case 'critical_hits':
       return (ctx.criticalHits?.(String(mon.uid)) ?? 0) >= c.count;
     case 'recoil_damage':

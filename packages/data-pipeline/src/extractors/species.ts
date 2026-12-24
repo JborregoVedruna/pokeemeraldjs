@@ -157,6 +157,7 @@ export const speciesExtractor: Extractor = {
         });
 
       const overworld = exportOverworld(ctx, id, body, graphics, warnings);
+      const overworldFemale = overworld ? exportOverworld(ctx, id, body, graphics, warnings, true) : null;
       const sprites = exportSprites(ctx, id, {
         front: graphics.get(resolve(get('frontPic', ''))),
         back: graphics.get(resolve(get('backPic', ''))),
@@ -174,7 +175,8 @@ export const speciesExtractor: Extractor = {
         icon: graphics.get(resolve(get('iconSpriteFemale', ''))),
       };
       const female = get('frontPicFemale', '') || get('backPicFemale', '') || get('iconSpriteFemale', '') || paletteOnly ? exportFemaleSprites(ctx, id, femaleSources) : null;
-      if (female) (sprites as { female?: Species['sprites']['female'] }).female = female;
+      const withOverworld = overworldFemale ? { ...female, overworld: overworldFemale.overworld!, overworldShiny: overworldFemale.overworldShiny! } : female;
+      if (withOverworld) (sprites as { female?: Species['sprites']['female'] }).female = withOverworld;
 
       const formInfo = (): Partial<Pick<Species, 'baseSpecies' | 'formKind' | 'forms' | 'formChanges'>> => {
         const changes = formChangeTables.get(resolve(get('formChangeTable', ''))) ?? [];
@@ -373,6 +375,7 @@ const parseConditions = (raw: string, resolve: (e: string) => string, evaluate: 
       case 'IF_AMPED_NATURE': return { kind: 'nature', mood: 'amped' };
       case 'IF_LOW_KEY_NATURE': return { kind: 'nature', mood: 'low_key' };
       case 'IF_CURRENT_DAMAGE_GE': return { kind: 'missing_hp', value: evaluate(a) };
+      case 'IF_MIN_OVERWORLD_STEPS': return { kind: 'overworld_steps', count: evaluate(a) };
       case 'IF_CRITICAL_HITS_GE': return { kind: 'critical_hits', count: evaluate(a) };
       case 'IF_RECOIL_DAMAGE_GE': return { kind: 'recoil_damage', value: evaluate(a) };
       case 'IF_USED_MOVE_X_TIMES': return { kind: 'used_move', moveId: constToId(a, 'MOVE_'), count: evaluate(b) };
@@ -600,25 +603,32 @@ const exportOverworld = (
   body: string,
   graphics: Map<string, string>,
   warnings: string[],
-): Pick<Species['sprites'], 'overworld' | 'overworldShiny' | 'overworldSize'> | null => {
+  female = false,
+): Pick<Species['sprites'], 'overworld' | 'overworldShiny' | 'overworldSize' | 'overworldShadow'> | null => {
   const m = /OVERWORLD\s*\(\s*sPicTable_(\w+)\s*,\s*SIZE_(\d+)x\d+[\s\S]*?(gOverworldPalette_\w+)\s*,\s*(gShinyOverworldPalette_\w+)/.exec(body);
   if (!m) return null;
-  const pic = graphics.get(`gObjectEventPic_${m[1]}`);
-  const normalPal = graphics.get(m[3] ?? '');
-  const shinyPal = graphics.get(m[4] ?? '');
+  // OVERWORLD_FEMALE(sPicTable_XF, …): la hembra, con su propia paleta si la tiene.
+  const f = female ? /OVERWORLD_FEMALE\s*\(\s*sPicTable_(\w+)([^)]*)\)/.exec(body) : null;
+  if (female && !f) return null;
+  const palettes = [...(f?.[2] ?? '').matchAll(/g(?:Shiny)?OverworldPalette\w+/g)].map((x) => x[0]);
+  const pic = graphics.get(`gObjectEventPic_${f?.[1] ?? m[1]}`);
+  const normalPal = graphics.get(palettes[0] ?? m[3] ?? '');
+  const shinyPal = graphics.get(palettes[1] ?? m[4] ?? '');
   const root = ctx.source.root;
   if (!pic || !normalPal || !existsSync(join(root, pic)) || !existsSync(join(root, normalPal))) return null;
   const size = Number(m[2]) || 32;
+  const names = female ? ['overworld_f.png', 'overworld_shiny_f.png'] as const : ['overworld.png', 'overworld_shiny.png'] as const;
+  const shadow = /SHADOW_SIZE_(\w+)/.exec(m[0])?.[1]?.toLowerCase();
   const rel = (name: string): string => `pokemon/${id}/${name}`;
   const target = (name: string): string => join(ctx.assetsDir, rel(name));
-  const done = process.env['PIPELINE_RESUME'] === '1' && existsSync(target('overworld.png')) && existsSync(target('overworld_shiny.png'));
+  const done = process.env['PIPELINE_RESUME'] === '1' && existsSync(target(names[0])) && existsSync(target(names[1]));
   const outOfTime = process.env['PIPELINE_RESUME'] === '1' && Date.now() - SPRITE_START > Number(process.env['PIPELINE_BUDGET_MS'] ?? Infinity);
   if (!done && outOfTime) {
     warnings.push(`${id}: sprites pendientes (siguiente pasada)`);
-    return { overworld: rel('overworld.png'), overworldShiny: rel('overworld_shiny.png'), overworldSize: size };
+    return { overworld: rel(names[0]), overworldShiny: rel(names[1]), overworldSize: size, ...(shadow === 's' || shadow === 'm' || shadow === 'l' ? { overworldShadow: shadow } : {}) };
   }
   if (!done) {
-    for (const [name, palPath] of [['overworld.png', normalPal], ['overworld_shiny.png', shinyPal ?? normalPal]] as const) {
+    for (const [name, palPath] of [[names[0], normalPal], [names[1], shinyPal ?? normalPal]] as const) {
       if (!existsSync(join(root, palPath))) continue;
       const image = spriteRgba(join(root, pic), parseJascPal(readFileSync(join(root, palPath), 'utf8')));
       const frames = Array.from({ length: Math.max(1, Math.floor(image.width / size)) }, (_, i) => crop(image, i * size, 0, size, size));
@@ -639,9 +649,9 @@ const exportOverworld = (
       writeBinary(target(name), encodeRgba(size * 3, size * 4, sheet));
     }
   }
-  if (!existsSync(target('overworld.png'))) {
+  if (!existsSync(target(names[0]))) {
     warnings.push(`${id}: sin sprite de mapa`);
     return null;
   }
-  return { overworld: rel('overworld.png'), overworldShiny: rel('overworld_shiny.png'), overworldSize: size };
+  return { overworld: rel(names[0]), overworldShiny: rel(names[1]), overworldSize: size, ...(shadow === 's' || shadow === 'm' || shadow === 'l' ? { overworldShadow: shadow } : {}) };
 };

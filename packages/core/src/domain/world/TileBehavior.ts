@@ -12,10 +12,14 @@ export const TILE_BEHAVIORS = [
   'ash_grass',
   'long_grass',
   'sand',
+  /** Arena que guarda las huellas (MB_FOOTPRINTS). */
+  'footprints',
   'deep_sand',
   'puddle',
   'shallow_water',
   'deep_water',
+  /** Un estanque (MB_POND_WATER). */
+  'pond_water',
   /** Agua profunda en la que se puede bucear (MB_DEEP_WATER…). */
   'dive_water',
   'waterfall',
@@ -151,9 +155,12 @@ export const BEHAVIOR_SCRIPTS: Readonly<Partial<Record<TileBehavior, { readonly 
   pokemon_center_sign: { script: 'Common_EventScript_ShowPokemonCenterSign', facing: 'up' },
 };
 
+/** Hacia dónde se salta cada bordillo. */
+export const LEDGE_DIRECTIONS: Partial<Record<TileBehavior, Direction>> = { ledge_south: 'down', ledge_north: 'up', ledge_east: 'right', ledge_west: 'left' };
+
 /** Agua por la que se navega con Surf (TILE_FLAG_SURFABLE). */
 export const isSurfable = (behavior: TileBehavior): boolean =>
-  behavior === 'deep_water' || behavior === 'dive_water' || behavior === 'calm_dive_water' || behavior === 'waterfall' ||
+  behavior === 'deep_water' || behavior === 'pond_water' || behavior === 'dive_water' || behavior === 'calm_dive_water' || behavior === 'waterfall' ||
   behavior === 'seaweed' || behavior === 'no_surfacing' || behavior === 'seaweed_no_surfacing' ||
   behavior === 'current_south' || behavior === 'current_north' || behavior === 'current_west' || behavior === 'current_east';
 
@@ -195,7 +202,7 @@ export const isUnableToEmerge = (behavior: TileBehavior): boolean => behavior ==
  * Surf, o las algas buceando) o la tierra (hierba, arena profunda, cueva, ceniza).
  */
 export const wildEncounterMethod = (behavior: TileBehavior, mode: 'surf' | 'underwater' | 'land'): 'water' | 'land' | null => {
-  if (mode === 'surf') return behavior === 'deep_water' || behavior === 'dive_water' ? 'water' : null;
+  if (mode === 'surf') return behavior === 'deep_water' || behavior === 'pond_water' || behavior === 'dive_water' ? 'water' : null;
   if (mode === 'underwater') return behavior === 'seaweed' || behavior === 'seaweed_no_surfacing' ? 'water' : null;
   return behavior === 'tall_grass' || behavior === 'ash_grass' || behavior === 'long_grass' || behavior === 'cave' || behavior === 'deep_sand' ? 'land' : null;
 };
@@ -211,6 +218,6 @@ export type Collision = (typeof Collision)[keyof typeof Collision];
 export type Elevation = number;
 
 export const isEncounterTile = (b: TileBehavior): boolean =>
-  b === 'tall_grass' || b === 'ash_grass' || b === 'long_grass' || b === 'cave' || b === 'deep_water' || b === 'shallow_water';
+  b === 'tall_grass' || b === 'ash_grass' || b === 'long_grass' || b === 'cave' || b === 'deep_water' || b === 'pond_water' || b === 'shallow_water';
 
 export const isLedge = (b: TileBehavior): boolean => b.startsWith('ledge_');

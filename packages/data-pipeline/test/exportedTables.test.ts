@@ -41,7 +41,7 @@ describe('tablas exportadas', () => {
 
   it('ningún movimiento se exporta como script (los que siguen en la etiqueta de abajo, sin step_end)', () => {
     const scripts = read<{ labels: Record<string, { kind: string; commands?: { op: string }[] }> }>('scripts.json');
-    const movementOp = /^(walk|face|jump|delay|slide|set_invisible|set_visible|emote|lock_facing|unlock_facing|walk_in_place)/;
+    const movementOp = /^(walk|face_|jump|delay|slide|set_invisible|set_visible|emote|lock_facing|unlock_facing|walk_in_place)/;
     const bad = Object.entries(scripts.labels)
       .filter(([, l]) => l.kind === 'script' && (l.commands?.length ?? 0) > 0 && (l.commands ?? []).every((c) => movementOp.test(c.op) || c.op === 'goto'))
       .filter(([, l]) => (l.commands ?? []).some((c) => movementOp.test(c.op)))

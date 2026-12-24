@@ -494,12 +494,14 @@ const diveLinks = (raw: RawMap, resolveMap: (m: string) => string): { diveMap?: 
   return { ...(dive ? { diveMap: dive } : {}), ...(emerge ? { emergeMap: emerge } : {}) };
 };
 
-const toBehavior = (mb: string): TileBehavior => {
+export const toBehavior = (mb: string): TileBehavior => {
   const direct: Record<string, TileBehavior> = {
     MB_TALL_GRASS: 'tall_grass',
     MB_ASHGRASS: 'ash_grass',
     MB_LONG_GRASS: 'long_grass',
     MB_SAND: 'sand',
+    MB_FOOTPRINTS: 'footprints',
+    MB_POND_WATER: 'pond_water',
     MB_DEEP_SAND: 'deep_sand',
     MB_PUDDLE: 'puddle',
     MB_SHALLOW_WATER: 'shallow_water',

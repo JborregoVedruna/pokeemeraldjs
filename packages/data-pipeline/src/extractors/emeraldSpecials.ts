@@ -13,6 +13,8 @@ export const EMERALD_SPECIAL_ACTIONS: GameConfig['specials']['actions'] = {
   IsEnoughForCostInVar0x8005: 'money.enough_for_0x8005',
   SubtractMoneyFromVar0x8005: 'money.subtract_0x8005',
   HealPlayerParty: 'party.heal',
+  UpdateFollowingPokemon: 'follower.update',
+  RemoveFollowingPokemon: 'follower.remove',
   GabbyAndTyBeforeInterview: 'interviewers.before',
   GabbyAndTyAfterInterview: 'interviewers.after',
   GabbyAndTyGetBattleNum: 'interviewers.battle_num',

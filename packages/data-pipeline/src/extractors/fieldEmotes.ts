@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { writeBinary, writeJson } from '../lib/io';
@@ -23,6 +23,23 @@ export const fieldEmotesExtractor: Extractor = {
       const out = join(ctx.assetsDir, 'field_effects', `${name}.png`);
       writeBinary(out, encodeRgba(img.width, img.height, img.rgba));
       outputs.push(out);
+    }
+    // Los otros dos (sEmotion_DoubleExclamationMarkGfx, sEmotion_XGfx) y los ánimos del Pokémon que sigue al jugador
+    // (sEmotion_Gfx: dos dibujos por ánimo, con su paleta) y las Balls de las que sale (gObjectEventPic_*Ball).
+    const image = (from: string, to: string, palette?: string): void => {
+      const file = join(root, from);
+      if (!existsSync(file)) return;
+      const img = spriteRgba(file, loadPalette(palette ? join(root, palette) : file));
+      const out = join(ctx.assetsDir, 'field_effects', to);
+      writeBinary(out, encodeRgba(img.width, img.height, img.rgba));
+      outputs.push(out);
+    };
+    image('graphics/field_effects/pics/emotion_double_exclamation.png', 'emotion_double_exclamation.png', 'graphics/object_events/palettes/may.pal');
+    image('graphics/field_effects/pics/emote_x.png', 'emotion_x.png', 'graphics/object_events/palettes/may.pal');
+    image('graphics/misc/emotes.png', 'emotes.png', 'graphics/misc/emotes.pal');
+    for (const f of readdirSync(join(root, 'graphics/object_events/pics/misc'))) {
+      const ball = /^ball_(\w+)\.png$/.exec(f)?.[1];
+      if (ball) image(`graphics/object_events/pics/misc/${f}`, `follower_balls/${ball}_ball.png`);
     }
     // Efectos de campo animados (field_effect_objects.h): hoja de fotogramas con su paleta y las duraciones de su
     // animación en fotogramas, en field_effects/index.json. La ceniza que levanta el jugador en la hierba

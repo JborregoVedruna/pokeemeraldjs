@@ -86,6 +86,12 @@ export class GameSession {
   lastWarpFrom: string | null = null;
   /** Reto del Camino Bici en curso: inicio (ms del reloj) y choques. */
   cyclingChallenge: { startMs: number; collisions: number } | null = null;
+  /** gFollowerSteps: pasos desde que es otro el primero del equipo (no se guarda). */
+  leaderSteps: { uid: string | null; count: number } = { uid: null, count: 0 };
+  /** Hacia dónde se cruza a pie al mapa de al lado, mientras se carga. */
+  crossing: Direction | null = null;
+  /** Quien sigue al jugador, por su local id en `objects` (FollowerService), o null. */
+  followerId: number | null = null;
   /** Objetos del mapa actual por local id. */
   readonly objects = new Map<number, MapObjectState>();
   /** Variables temporales de scripts (VAR_TEMP_*, VAR_RESULT…). */
@@ -225,6 +231,8 @@ export class GameSession {
         ...(e.berryTreeId !== undefined ? { berryTree: tree && tree.stage > 0 ? { item: tree.item, stage: tree.stage } : null } : {}),
       }];
     });
+    const follower = this.followerId === null ? undefined : this.objects.get(this.followerId);
+    if (follower?.visible) events.push({ ...follower.event, at: { x: follower.x, y: follower.y }, facing: follower.facing });
     if (this.tileOverrides.size === 0) return new WorldMap({ ...map.data, events, ...flash });
     // Casillas cambiadas: colisión según el script y comportamiento del nuevo metatile.
     const tiles = [...map.data.tiles];

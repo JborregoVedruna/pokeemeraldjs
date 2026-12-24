@@ -1,6 +1,7 @@
 export * from './Direction';
 export * from './TilePosition';
 export * from './TileBehavior';
+export * from './Follower';
 export * from './WorldMap';
 export * from './NpcMovement';
 export * from './OverworldWeather';

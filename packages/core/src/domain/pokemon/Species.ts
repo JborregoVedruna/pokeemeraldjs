@@ -62,6 +62,8 @@ export type EvolutionCondition =
   /** Le faltan al menos esos PS (Yamask de Galar). */
   | { readonly kind: 'missing_hp'; readonly value: number }
   /** Críticos en un mismo combate (Farfetch'd de Galar). */
+  /** Pasos dados con él el primero de los que pueden luchar. */
+  | { readonly kind: 'overworld_steps'; readonly count: number }
   | { readonly kind: 'critical_hits'; readonly count: number }
   /** Lo que lleva la cuenta del Pokémon (evolutionTracker): PS perdidos por retroceso (Basculin). */
   | { readonly kind: 'recoil_damage'; readonly value: number }
@@ -173,9 +175,10 @@ export interface SpeciesSprites {
   readonly overworld?: string;
   readonly overworldShiny?: string;
   readonly overworldSize?: number;
+  readonly overworldShadow?: 's' | 'm' | 'l';
   /**
    * Diferencias de las hembras (P_GENDER_DIFFERENCES: frontPicFemale, backPicFemale, paletteFemale, iconSpriteFemale):
    * solo lo que cambia; lo demás es lo de la especie.
    */
-  readonly female?: Partial<Pick<SpeciesSprites, 'front' | 'frontShiny' | 'frontFrames' | 'back' | 'backShiny' | 'icon'>>;
+  readonly female?: Partial<Pick<SpeciesSprites, 'front' | 'frontShiny' | 'frontFrames' | 'back' | 'backShiny' | 'icon' | 'overworld' | 'overworldShiny'>>;
 }

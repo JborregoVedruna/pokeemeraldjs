@@ -42,7 +42,7 @@ export class UpdateWorldUseCase {
         const pos = TilePosition.of(x, y);
         if (!map.contains(pos)) return false;
         const tile = map.tileAt(pos);
-        if (tile.collision !== Collision.Passable || tile.behavior === 'deep_water' || tile.behavior === 'waterfall') return false;
+        if (tile.collision !== Collision.Passable || tile.behavior === 'deep_water' || tile.behavior === 'pond_water' || tile.behavior === 'waterfall') return false;
         if (map.warpAt(pos)) return false;
         if (player.position.x === x && player.position.y === y) return false;
         for (const other of this.session.objects.values()) {

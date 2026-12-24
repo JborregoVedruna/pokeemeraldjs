@@ -75,6 +75,10 @@ export interface MapObjectEvent {
   readonly range?: { readonly x: number; readonly y: number };
   /** Objetos de referencia para los scripts que no se dibujan (MOVEMENT_TYPE_INVISIBLE). */
   readonly invisible?: boolean;
+  /** Quien sigue al jugador (no le corta el paso): su Pokémon o un personaje. */
+  readonly follower?: 'pokemon' | 'npc';
+  /** Va montado en el agua sobre un Pokémon (el acompañante, con Surf). */
+  readonly onSurfBlob?: true;
 }
 
 /** ¿Está visible el objeto para el jugador? (Los ocultos ni se dibujan, ni bloquean, ni se habla con ellos.) */

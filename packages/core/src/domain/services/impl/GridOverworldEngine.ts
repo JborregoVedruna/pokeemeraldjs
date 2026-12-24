@@ -1,7 +1,7 @@
 import type { DomainEvent } from '../../events/DomainEvent';
 import { isOnBike, type PlayerState } from '../../player/PlayerState';
 import type { Direction } from '../../world/Direction';
-import { BEHAVIOR_SCRIPTS, Collision, isSurfable, wildEncounterMethod, type TileBehavior } from '../../world/TileBehavior';
+import { BEHAVIOR_SCRIPTS, Collision, LEDGE_DIRECTIONS, isSurfable, wildEncounterMethod, type TileBehavior } from '../../world/TileBehavior';
 import { TilePosition } from '../../world/TilePosition';
 import { isObjectVisible, type EncounterMethod, type EncounterTable, type MapEvent, type MapTile, type WorldMap } from '../../world/WorldMap';
 import { DIRECTION_DELTA } from '../../world/Direction';
@@ -11,13 +11,6 @@ import type { RandomSource } from '../RandomSource';
 
 /** Tope de la tasa de encuentro (MAX_ENCOUNTER_RATE en wild_encounter.c). */
 const MAX_ENCOUNTER_RATE = 2880;
-
-const LEDGE_DIRECTION: Partial<Record<TileBehavior, Direction>> = {
-  ledge_south: 'down',
-  ledge_north: 'up',
-  ledge_east: 'right',
-  ledge_west: 'left',
-};
 
 /** Comportamientos en los que un warp se activa aunque la celda sea sólida (se "entra" en ellos). */
 const ENTERABLE_WARP: ReadonlySet<TileBehavior> = new Set(['door', 'stairs', 'warp_pad', 'teleport_warp', 'ash_warp', 'geyser_warp']);
@@ -130,7 +123,7 @@ export class GridOverworldEngine implements OverworldEngine {
     }
 
     // 4) Bordillos: se comprueban antes que la colisión (en map.bin están marcados como sólidos).
-    if (LEDGE_DIRECTION[targetTile.behavior] === direction) {
+    if (LEDGE_DIRECTIONS[targetTile.behavior] === direction) {
       const landing = target.step(direction);
       const landingTile = map.tileAt(landing);
       if (!map.contains(landing) || landingTile.collision !== Collision.Passable || occupied(landing)) {

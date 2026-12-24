@@ -32,6 +32,8 @@ export const SPECIAL_ACTIONS = [
   'berry.data', 'berry.name', 'berry.count', 'berry.choose', 'berry.plant', 'berry.pick', 'berry.remove', 'berry.water',
   'berry.water_anim', 'berry.has_any', 'berry.can_water',
   'berry_powder.has_enough', 'berry_powder.take', 'berry_powder.show', 'berry_powder.hide', 'berry_crush.rankings',
+  // ---- quien sigue al jugador
+  'follower.update', 'follower.remove',
   // ---- encuentros
   'wild.rock_smash',
   // ---- frase del fondo de pantalla del PC

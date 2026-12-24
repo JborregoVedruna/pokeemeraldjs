@@ -1,9 +1,16 @@
+import type { FollowerEmotion } from '../world/Follower';
 import type { Direction } from '../world/Direction';
 
 /** Paso de un movimiento scriptado (macros de data/scripts/movement.inc). */
 export type MovementStep =
   /** lockAnim (MOVEMENT_ACTION_LOCK_ANIM): se desliza sin animar el sprite (las estatuas del puzle giratorio). */
   | { readonly kind: 'walk'; readonly direction: Direction; readonly speed: MovementSpeed; readonly lockAnim?: true; /** Sin agitar la hierba. */ readonly quiet?: true; readonly affine?: MovementAffine }
+  /** Lo que tarda en andar una casilla a esa velocidad, sin moverse. */
+  | { readonly kind: 'wait_step'; readonly speed: MovementSpeed }
+  /** enter_pokeball / exit_pokeball: el Pokémon entra en su Ball o sale de ella (`fast`, si el jugador corre). */
+  | { readonly kind: 'pokeball'; readonly phase: 'enter' | 'exit'; readonly ball?: string; readonly fast?: true }
+  /** Cambia de aspecto a la vista (UpdateFollowerTransformEffect: se pixela y vuelve con el otro). */
+  | { readonly kind: 'transform'; readonly graphicsId: string }
   /** init_affine_anim / clear_affine_anim: el sprite empieza a poder girar o vuelve a estar recto. */
   | { readonly kind: 'affine'; readonly on: boolean }
   | { readonly kind: 'walk_in_place'; readonly direction: Direction; readonly speed: MovementSpeed }
@@ -22,11 +29,14 @@ export type MovementStep =
   | { readonly kind: 'pose'; readonly frame: number; readonly frames: number }
   | { readonly kind: 'face_original' }
   | { readonly kind: 'delay'; readonly frames: number }
-  | { readonly kind: 'emote'; readonly emote: 'exclamation' | 'question' | 'heart' }
+  | { readonly kind: 'emote'; readonly emote: Emote }
   | { readonly kind: 'visibility'; readonly visible: boolean }
   /** Animación de un objeto al usar un movimiento de campo (árbol cortado, roca rota). */
   | { readonly kind: 'field_anim'; readonly anim: 'cut_tree' | 'rock_smash' }
   | { readonly kind: 'ignored'; readonly raw: string };
+
+/** Los bocadillos sobre la cabeza: los de las escenas y los ánimos del Pokémon que sigue al jugador. */
+export type Emote = 'exclamation' | 'question' | 'heart' | 'double_exclamation' | 'x' | FollowerEmotion;
 
 /**
  * La animación afín de Groudon y Kyogre mientras andan (sAffineAnimTable_KyogreGroudon): al despertar bajan ladeándose
@@ -72,6 +82,9 @@ export const parseMovementStep = (raw: string): MovementStep => {
   if (raw === 'emote_exclamation_mark') return { kind: 'emote', emote: 'exclamation' };
   if (raw === 'emote_question_mark') return { kind: 'emote', emote: 'question' };
   if (raw === 'emote_heart') return { kind: 'emote', emote: 'heart' };
+  if (raw === 'emote_double_exclamation_mark') return { kind: 'emote', emote: 'double_exclamation' };
+  if (raw === 'emote_x') return { kind: 'emote', emote: 'x' };
+  if (raw === 'enter_pokeball' || raw === 'exit_pokeball') return { kind: 'pokeball', phase: raw === 'enter_pokeball' ? 'enter' : 'exit' };
   if (raw === 'set_invisible') return { kind: 'visibility', visible: false };
   if (raw === 'set_visible') return { kind: 'visibility', visible: true };
   if (raw === 'cut_tree') return { kind: 'field_anim', anim: 'cut_tree' };
