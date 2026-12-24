@@ -262,12 +262,46 @@ export const FEATURES = {
   /** Al perder se apagan las flags y variables de combate de estas funciones. */
   'battle.resetAfterWhiteout': onOff(true),
   /** Ajustes de la IA (ai.h): cuándo se retira y qué evita. */
+  // ---- minería: cuántos objetos y piedras hay en la pared
+  'mining.minItems': amount(2),
+  'mining.maxItems': amount(4),
+  'mining.stones': amount(2),
+  // ---- elegir equipo antes de combatir (BXPY)
+  /** La flag que está puesta mientras dura; sin ella no se puede usar. */
+  'bringPick.flag': flag(),
+  'bringPick.minimumMons': onOff(true),
+  'bringPick.itemClause': onOff(true),
+  'bringPick.speciesClause': onOff(true),
+  'bringPick.specialClause': onOff(true),
+  'bringPick.heal': choice('never', ['never', 'before', 'after', 'always']),
+  /** El equipo vuelve como queda tras el combate; si no, como estaba. */
+  'bringPick.retainChanges': onOff(),
+  /** La hoja de equipo: mirar la ficha de los rivales, y qué se ve en ella. */
+  'bringPick.teamSheet': onOff(true),
+  'bringPick.showAbility': onOff(true),
+  'bringPick.showItem': choice('full', ['hidden', 'held', 'full']),
+  'bringPick.showNature': onOff(true),
+  'bringPick.showEvs': onOff(),
+  'bringPick.showIvs': onOff(),
+  'bringPick.showTera': onOff(true),
+  'bringPick.showMoves': onOff(true),
+  'bringPick.showSpecies': choice('full', ['hidden', 'base', 'full']),
+  'bringPick.showGender': onOff(true),
+  'bringPick.showLevel': onOff(true),
+  /** Lo que puntúa la IA de cada Pokémon contra cada rival para elegir a los suyos. */
+  'bringPick.defensePoints': amount(2),
+  'bringPick.offensePoints': amount(2),
+  'bringPick.speedPoints': amount(1),
+  'bringPick.winPoints': amount(5),
+  'bringPick.skin': choice('classic', ['classic', 'champions']),
+  'bringPick.scrolling': onOff(true),
   'ai.badMovesIgnoreStatus': onOff(),
   'ai.badMovesNeedSwitchin': onOff(),
   'ai.badScoresNeedSwitchin': onOff(),
   'ai.lastMonSpares': onOff(),
   'ai.switchLosing': amount(0),
   'ai.boostIntoHaze': amount(0),
+  'ai.attacksPartnerFirst': onOff(),
   /** Combate inverso: lo que era muy eficaz es poco eficaz y al revés. */
   'battle.inverseFlag': flag(),
   /** Cláusula del sueño: no se puede dormir a dos del mismo lado; siempre, o con una flag. */

@@ -2,47 +2,56 @@
   {
     "id": "adaptability",
     "name": "Adaptability",
-    "description": "Powers up same-type moves."
+    "description": "Powers up same-type moves.",
+    "aiRating": 8
   },
   {
     "id": "aerilate",
     "name": "Aerilate",
-    "description": "Normal moves become Flying."
+    "description": "Normal moves become Flying.",
+    "aiRating": 8
   },
   {
     "id": "aftermath",
     "name": "Aftermath",
-    "description": "Fainting damages the foe."
+    "description": "Fainting damages the foe.",
+    "aiRating": 5
   },
   {
     "id": "air_lock",
     "name": "Air Lock",
-    "description": "Negates weather effects."
+    "description": "Negates weather effects.",
+    "aiRating": 5
   },
   {
     "id": "analytic",
     "name": "Analytic",
-    "description": "Boosts power if last to act."
+    "description": "Boosts power if last to act.",
+    "aiRating": 5
   },
   {
     "id": "anger_point",
     "name": "Anger Point",
-    "description": "Maxes Attack when crit."
+    "description": "Maxes Attack when crit.",
+    "aiRating": 4
   },
   {
     "id": "anger_shell",
     "name": "Anger Shell",
-    "description": "Changes stats at half HP."
+    "description": "Changes stats at half HP.",
+    "aiRating": 3
   },
   {
     "id": "anticipation",
     "name": "Anticipation",
-    "description": "Senses dangerous moves."
+    "description": "Senses dangerous moves.",
+    "aiRating": 2
   },
   {
     "id": "arena_trap",
     "name": "Arena Trap",
-    "description": "Prevents foes from fleeing."
+    "description": "Prevents foes from fleeing.",
+    "aiRating": 9
   },
   {
     "id": "armor_tail",
@@ -50,7 +59,8 @@
     "description": "Allies block priority moves.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 5
   },
   {
     "id": "aroma_veil",
@@ -58,7 +68,8 @@
     "description": "Allies can't be move-bound.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 3
   },
   {
     "id": "as_one_ice_rider",
@@ -70,7 +81,8 @@
       "cantBeTraced",
       "cantBeSuppressed",
       "cantBeOverwritten"
-    ]
+    ],
+    "aiRating": 10
   },
   {
     "id": "as_one_shadow_rider",
@@ -82,7 +94,8 @@
       "cantBeTraced",
       "cantBeSuppressed",
       "cantBeOverwritten"
-    ]
+    ],
+    "aiRating": 10
   },
   {
     "id": "aura_break",
@@ -90,7 +103,8 @@
     "description": "Reverses Aura Abilities.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 3
   },
   {
     "id": "aura_guard",
@@ -100,7 +114,8 @@
   {
     "id": "bad_dreams",
     "name": "Bad Dreams",
-    "description": "Damages sleeping foes."
+    "description": "Damages sleeping foes.",
+    "aiRating": 4
   },
   {
     "id": "ball_fetch",
@@ -118,7 +133,8 @@
     "description": "Blocks critical hits.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 2
   },
   {
     "id": "battle_bond",
@@ -131,7 +147,8 @@
       "cantBeSuppressed",
       "cantBeOverwritten",
       "failsOnImposter"
-    ]
+    ],
+    "aiRating": 6
   },
   {
     "id": "beads_of_ruin",
@@ -139,17 +156,20 @@
     "description": "Reduces others' Sp. Def.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 5
   },
   {
     "id": "beast_boost",
     "name": "Beast Boost",
-    "description": "Raises best stat after KOs."
+    "description": "Raises best stat after KOs.",
+    "aiRating": 7
   },
   {
     "id": "berserk",
     "name": "Berserk",
-    "description": "Boosts Sp. Atk at half HP."
+    "description": "Boosts Sp. Atk at half HP.",
+    "aiRating": 5
   },
   {
     "id": "big_pecks",
@@ -157,12 +177,14 @@
     "description": "Defense can't be lowered.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 1
   },
   {
     "id": "blaze",
     "name": "Blaze",
-    "description": "Ups Fire moves at low HP."
+    "description": "Ups Fire moves at low HP.",
+    "aiRating": 5
   },
   {
     "id": "bulletproof",
@@ -170,22 +192,26 @@
     "description": "Blocks ball and bomb moves.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 7
   },
   {
     "id": "cheek_pouch",
     "name": "Cheek Pouch",
-    "description": "Eating a Berry restores HP."
+    "description": "Eating a Berry restores HP.",
+    "aiRating": 4
   },
   {
     "id": "chilling_neigh",
     "name": "Chilling Neigh",
-    "description": "Raises Attack after KOs."
+    "description": "Raises Attack after KOs.",
+    "aiRating": 7
   },
   {
     "id": "chlorophyll",
     "name": "Chlorophyll",
-    "description": "Boosts Speed in sunlight."
+    "description": "Boosts Speed in sunlight.",
+    "aiRating": 6
   },
   {
     "id": "clear_body",
@@ -193,17 +219,20 @@
     "description": "Stats can't be lowered.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 4
   },
   {
     "id": "cloud_nine",
     "name": "Cloud Nine",
-    "description": "Negates weather effects."
+    "description": "Negates weather effects.",
+    "aiRating": 5
   },
   {
     "id": "color_change",
     "name": "Color Change",
-    "description": "Changes type to foe's move."
+    "description": "Changes type to foe's move.",
+    "aiRating": 2
   },
   {
     "id": "comatose",
@@ -215,7 +244,8 @@
       "cantBeTraced",
       "cantBeSuppressed",
       "cantBeOverwritten"
-    ]
+    ],
+    "aiRating": 6
   },
   {
     "id": "commander",
@@ -225,17 +255,20 @@
       "cantBeCopied",
       "cantBeSwapped",
       "cantBeTraced"
-    ]
+    ],
+    "aiRating": 10
   },
   {
     "id": "competitive",
     "name": "Competitive",
-    "description": "Stat-lowering ups Sp. Atk."
+    "description": "Stat-lowering ups Sp. Atk.",
+    "aiRating": 5
   },
   {
     "id": "compound_eyes",
     "name": "Compound Eyes",
-    "description": "Boosts accuracy."
+    "description": "Boosts accuracy.",
+    "aiRating": 7
   },
   {
     "id": "contrary",
@@ -243,42 +276,50 @@
     "description": "Reverses stat changes.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 8
   },
   {
     "id": "corrosion",
     "name": "Corrosion",
-    "description": "Can poison Steel & Poison."
+    "description": "Can poison Steel & Poison.",
+    "aiRating": 5
   },
   {
     "id": "costar",
     "name": "Costar",
-    "description": "Copies ally's stat changes."
+    "description": "Copies ally's stat changes.",
+    "aiRating": 5
   },
   {
     "id": "cotton_down",
     "name": "Cotton Down",
-    "description": "Lowers others' Speed if hit."
+    "description": "Lowers others' Speed if hit.",
+    "aiRating": 3
   },
   {
     "id": "cud_chew",
     "name": "Cud Chew",
-    "description": "Eats Berry again next turn."
+    "description": "Eats Berry again next turn.",
+    "aiRating": 4
   },
   {
     "id": "curious_medicine",
     "name": "Curious Medicine",
-    "description": "Removes ally stat changes."
+    "description": "Removes ally stat changes.",
+    "aiRating": 3
   },
   {
     "id": "cursed_body",
     "name": "Cursed Body",
-    "description": "Contact may disable move."
+    "description": "Contact may disable move.",
+    "aiRating": 4
   },
   {
     "id": "cute_charm",
     "name": "Cute Charm",
-    "description": "May infatuate on contact."
+    "description": "May infatuate on contact.",
+    "aiRating": 2
   },
   {
     "id": "damp",
@@ -286,22 +327,26 @@
     "description": "Prevents self-destruction.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 2
   },
   {
     "id": "dancer",
     "name": "Dancer",
-    "description": "Dances along with others."
+    "description": "Dances along with others.",
+    "aiRating": 5
   },
   {
     "id": "dark_aura",
     "name": "Dark Aura",
-    "description": "Ups all Dark-type moves."
+    "description": "Ups all Dark-type moves.",
+    "aiRating": 6
   },
   {
     "id": "dauntless_shield",
     "name": "Dauntless Shield",
-    "description": "Ups Defense on entry once."
+    "description": "Ups Defense on entry once.",
+    "aiRating": 3
   },
   {
     "id": "dazzling",
@@ -309,27 +354,32 @@
     "description": "Allies block priority moves.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 5
   },
   {
     "id": "defeatist",
     "name": "Defeatist",
-    "description": "Halves offenses at half HP."
+    "description": "Halves offenses at half HP.",
+    "aiRating": -1
   },
   {
     "id": "defiant",
     "name": "Defiant",
-    "description": "Stat-lowering ups Attack."
+    "description": "Stat-lowering ups Attack.",
+    "aiRating": 5
   },
   {
     "id": "delta_stream",
     "name": "Delta Stream",
-    "description": "Summons strong winds."
+    "description": "Summons strong winds.",
+    "aiRating": 10
   },
   {
     "id": "desolate_land",
     "name": "Desolate Land",
-    "description": "Summons extreme sunlight."
+    "description": "Summons extreme sunlight.",
+    "aiRating": 10
   },
   {
     "id": "disguise",
@@ -343,12 +393,14 @@
       "cantBeOverwritten",
       "breakable",
       "failsOnImposter"
-    ]
+    ],
+    "aiRating": 8
   },
   {
     "id": "download",
     "name": "Download",
-    "description": "Ups offense based on foe."
+    "description": "Ups offense based on foe.",
+    "aiRating": 7
   },
   {
     "id": "dragonize",
@@ -358,17 +410,20 @@
   {
     "id": "dragons_maw",
     "name": "Dragon's Maw",
-    "description": "Ups Dragon-type moves."
+    "description": "Ups Dragon-type moves.",
+    "aiRating": 6
   },
   {
     "id": "drizzle",
     "name": "Drizzle",
-    "description": "Summons rain in battle."
+    "description": "Summons rain in battle.",
+    "aiRating": 9
   },
   {
     "id": "drought",
     "name": "Drought",
-    "description": "Summons sunlight in battle."
+    "description": "Summons sunlight in battle.",
+    "aiRating": 9
   },
   {
     "id": "dry_skin",
@@ -376,12 +431,14 @@
     "description": "Heat hurts, Water restores.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 6
   },
   {
     "id": "early_bird",
     "name": "Early Bird",
-    "description": "Awakens twice as fast."
+    "description": "Awakens twice as fast.",
+    "aiRating": 4
   },
   {
     "id": "earth_eater",
@@ -389,7 +446,8 @@
     "description": "Restores if hit by Ground.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 7
   },
   {
     "id": "eelevate",
@@ -399,17 +457,20 @@
   {
     "id": "effect_spore",
     "name": "Effect Spore",
-    "description": "Contact may psn/slp/par."
+    "description": "Contact may psn/slp/par.",
+    "aiRating": 4
   },
   {
     "id": "electric_surge",
     "name": "Electric Surge",
-    "description": "Makes the field electrified."
+    "description": "Makes the field electrified.",
+    "aiRating": 8
   },
   {
     "id": "electromorphosis",
     "name": "Electromorphosis",
-    "description": "Becomes charged when hit."
+    "description": "Becomes charged when hit.",
+    "aiRating": 5
   },
   {
     "id": "embody_aspect_cornerstone_mask",
@@ -420,7 +481,8 @@
       "cantBeSwapped",
       "cantBeTraced",
       "failsOnImposter"
-    ]
+    ],
+    "aiRating": 6
   },
   {
     "id": "embody_aspect_hearthflame_mask",
@@ -431,7 +493,8 @@
       "cantBeSwapped",
       "cantBeTraced",
       "failsOnImposter"
-    ]
+    ],
+    "aiRating": 6
   },
   {
     "id": "embody_aspect_teal_mask",
@@ -442,7 +505,8 @@
       "cantBeSwapped",
       "cantBeTraced",
       "failsOnImposter"
-    ]
+    ],
+    "aiRating": 6
   },
   {
     "id": "embody_aspect_wellspring_mask",
@@ -453,17 +517,20 @@
       "cantBeSwapped",
       "cantBeTraced",
       "failsOnImposter"
-    ]
+    ],
+    "aiRating": 6
   },
   {
     "id": "emergency_exit",
     "name": "Emergency Exit",
-    "description": "Switches out at half HP."
+    "description": "Switches out at half HP.",
+    "aiRating": 3
   },
   {
     "id": "fairy_aura",
     "name": "Fairy Aura",
-    "description": "Ups all Fairy-type moves."
+    "description": "Ups all Fairy-type moves.",
+    "aiRating": 6
   },
   {
     "id": "filter",
@@ -471,7 +538,8 @@
     "description": "Weakens “supereffective”.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 6
   },
   {
     "id": "fire_mane",
@@ -481,12 +549,14 @@
   {
     "id": "flame_body",
     "name": "Flame Body",
-    "description": "May burn foe on contact."
+    "description": "May burn foe on contact.",
+    "aiRating": 4
   },
   {
     "id": "flare_boost",
     "name": "Flare Boost",
-    "description": "Boosts Sp. Atk if burned."
+    "description": "Boosts Sp. Atk if burned.",
+    "aiRating": 5
   },
   {
     "id": "flash_fire",
@@ -494,7 +564,8 @@
     "description": "Powers up Fire if hit by it.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 6
   },
   {
     "id": "flower_gift",
@@ -503,7 +574,8 @@
     "flags": [
       "cantBeCopied",
       "breakable"
-    ]
+    ],
+    "aiRating": 4
   },
   {
     "id": "flower_veil",
@@ -519,7 +591,8 @@
     "description": "Halves contact, heat hurts.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 5
   },
   {
     "id": "forecast",
@@ -527,12 +600,14 @@
     "description": "Changes with the weather.",
     "flags": [
       "cantBeCopied"
-    ]
+    ],
+    "aiRating": 6
   },
   {
     "id": "forewarn",
     "name": "Forewarn",
-    "description": "Determines a foe's move."
+    "description": "Determines a foe's move.",
+    "aiRating": 2
   },
   {
     "id": "friend_guard",
@@ -545,12 +620,14 @@
   {
     "id": "frisk",
     "name": "Frisk",
-    "description": "Checks a foe's held item."
+    "description": "Checks a foe's held item.",
+    "aiRating": 3
   },
   {
     "id": "full_metal_body",
     "name": "Full Metal Body",
-    "description": "Stats can't be lowered."
+    "description": "Stats can't be lowered.",
+    "aiRating": 4
   },
   {
     "id": "fur_coat",
@@ -558,22 +635,26 @@
     "description": "Halves physical damage.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 7
   },
   {
     "id": "gale_wings",
     "name": "Gale Wings",
-    "description": "Flying moves have priority."
+    "description": "Flying moves have priority.",
+    "aiRating": 6
   },
   {
     "id": "galvanize",
     "name": "Galvanize",
-    "description": "Normal moves turn Electric."
+    "description": "Normal moves turn Electric.",
+    "aiRating": 8
   },
   {
     "id": "gluttony",
     "name": "Gluttony",
-    "description": "Eats Berries at half HP."
+    "description": "Eats Berries at half HP.",
+    "aiRating": 3
   },
   {
     "id": "good_as_gold",
@@ -581,17 +662,20 @@
     "description": "Immunity to status moves.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 8
   },
   {
     "id": "gooey",
     "name": "Gooey",
-    "description": "Contact lowers foe's Speed."
+    "description": "Contact lowers foe's Speed.",
+    "aiRating": 5
   },
   {
     "id": "gorilla_tactics",
     "name": "Gorilla Tactics",
-    "description": "Ups Attack and locks move."
+    "description": "Ups Attack and locks move.",
+    "aiRating": 4
   },
   {
     "id": "grass_pelt",
@@ -599,17 +683,20 @@
     "description": "Grassy Terrain ups Defense.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 2
   },
   {
     "id": "grassy_surge",
     "name": "Grassy Surge",
-    "description": "Makes the field grassy."
+    "description": "Makes the field grassy.",
+    "aiRating": 8
   },
   {
     "id": "grim_neigh",
     "name": "Grim Neigh",
-    "description": "Raises Sp. Atk after KOs."
+    "description": "Raises Sp. Atk after KOs.",
+    "aiRating": 7
   },
   {
     "id": "guard_dog",
@@ -617,7 +704,8 @@
     "description": "Raises Atk if intimidated.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 5
   },
   {
     "id": "gulp_missile",
@@ -627,22 +715,26 @@
       "cantBeSuppressed",
       "cantBeOverwritten",
       "failsOnImposter"
-    ]
+    ],
+    "aiRating": 3
   },
   {
     "id": "guts",
     "name": "Guts",
-    "description": "Boosts Attack if statused."
+    "description": "Boosts Attack if statused.",
+    "aiRating": 6
   },
   {
     "id": "hadron_engine",
     "name": "Hadron Engine",
-    "description": "Electr. Surge & ups Sp. Atk."
+    "description": "Electr. Surge & ups Sp. Atk.",
+    "aiRating": 8
   },
   {
     "id": "harvest",
     "name": "Harvest",
-    "description": "May create another Berry."
+    "description": "May create another Berry.",
+    "aiRating": 5
   },
   {
     "id": "healer",
@@ -655,7 +747,8 @@
     "description": "Halves Fire-type damage.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 5
   },
   {
     "id": "heavy_metal",
@@ -663,7 +756,8 @@
     "description": "Doubles weight.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": -1
   },
   {
     "id": "honey_gather",
@@ -673,12 +767,14 @@
   {
     "id": "hospitality",
     "name": "Hospitality",
-    "description": "Restores ally's HP on entry."
+    "description": "Restores ally's HP on entry.",
+    "aiRating": 5
   },
   {
     "id": "huge_power",
     "name": "Huge Power",
-    "description": "Doubles Attack."
+    "description": "Doubles Attack.",
+    "aiRating": 10
   },
   {
     "id": "hunger_switch",
@@ -689,17 +785,20 @@
       "cantBeSwapped",
       "cantBeTraced",
       "failsOnImposter"
-    ]
+    ],
+    "aiRating": 2
   },
   {
     "id": "hustle",
     "name": "Hustle",
-    "description": "Trades accuracy for power."
+    "description": "Trades accuracy for power.",
+    "aiRating": 7
   },
   {
     "id": "hydration",
     "name": "Hydration",
-    "description": "Cures status in rain."
+    "description": "Cures status in rain.",
+    "aiRating": 4
   },
   {
     "id": "hyper_cutter",
@@ -707,12 +806,14 @@
     "description": "Attack can't be lowered.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 3
   },
   {
     "id": "ice_body",
     "name": "Ice Body",
-    "description": "HP recovery in hail or snow."
+    "description": "HP recovery in hail or snow.",
+    "aiRating": 3
   },
   {
     "id": "ice_face",
@@ -726,7 +827,8 @@
       "cantBeOverwritten",
       "breakable",
       "failsOnImposter"
-    ]
+    ],
+    "aiRating": 4
   },
   {
     "id": "ice_scales",
@@ -734,7 +836,8 @@
     "description": "Halves special damage.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 7
   },
   {
     "id": "illuminate",
@@ -752,7 +855,8 @@
       "cantBeCopied",
       "cantBeSwapped",
       "cantBeTraced"
-    ]
+    ],
+    "aiRating": 8
   },
   {
     "id": "immunity",
@@ -760,7 +864,8 @@
     "description": "Prevents poisoning.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 4
   },
   {
     "id": "imposter",
@@ -769,17 +874,20 @@
     "flags": [
       "cantBeCopied",
       "cantBeTraced"
-    ]
+    ],
+    "aiRating": 9
   },
   {
     "id": "infiltrator",
     "name": "Infiltrator",
-    "description": "Passes through barriers."
+    "description": "Passes through barriers.",
+    "aiRating": 6
   },
   {
     "id": "innards_out",
     "name": "Innards Out",
-    "description": "Damages the foe if KO'd."
+    "description": "Damages the foe if KO'd.",
+    "aiRating": 5
   },
   {
     "id": "inner_focus",
@@ -787,7 +895,8 @@
     "description": "Prevents flinching.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 2
   },
   {
     "id": "insomnia",
@@ -795,32 +904,38 @@
     "description": "Prevents sleep.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 4
   },
   {
     "id": "intimidate",
     "name": "Intimidate",
-    "description": "Lowers foes' Atk on entry."
+    "description": "Lowers foes' Atk on entry.",
+    "aiRating": 7
   },
   {
     "id": "intrepid_sword",
     "name": "Intrepid Sword",
-    "description": "Ups Attack on entry once."
+    "description": "Ups Attack on entry once.",
+    "aiRating": 3
   },
   {
     "id": "iron_barbs",
     "name": "Iron Barbs",
-    "description": "Damages foe on contact."
+    "description": "Damages foe on contact.",
+    "aiRating": 6
   },
   {
     "id": "iron_fist",
     "name": "Iron Fist",
-    "description": "Powers up punching moves."
+    "description": "Powers up punching moves.",
+    "aiRating": 6
   },
   {
     "id": "justified",
     "name": "Justified",
-    "description": "Ups Attack if hit by Dark."
+    "description": "Ups Attack if hit by Dark.",
+    "aiRating": 4
   },
   {
     "id": "keen_eye",
@@ -828,12 +943,14 @@
     "description": "Accuracy can't be lowered.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 1
   },
   {
     "id": "klutz",
     "name": "Klutz",
-    "description": "Can't use held items."
+    "description": "Can't use held items.",
+    "aiRating": -1
   },
   {
     "id": "leaf_guard",
@@ -841,7 +958,8 @@
     "description": "Blocks status in sunlight.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 2
   },
   {
     "id": "levitate",
@@ -849,7 +967,8 @@
     "description": "Not hit by Ground attacks.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 7
   },
   {
     "id": "libero",
@@ -862,7 +981,8 @@
     "description": "Halves weight.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 2
   },
   {
     "id": "lightning_rod",
@@ -870,7 +990,8 @@
     "description": "Draws Electr. to up Sp. Atk.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 7
   },
   {
     "id": "limber",
@@ -878,27 +999,32 @@
     "description": "Prevents paralysis.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 3
   },
   {
     "id": "lingering_aroma",
     "name": "Lingering Aroma",
-    "description": "Ability spreads on contact."
+    "description": "Ability spreads on contact.",
+    "aiRating": 5
   },
   {
     "id": "liquid_ooze",
     "name": "Liquid Ooze",
-    "description": "Damages HP-draining foes."
+    "description": "Damages HP-draining foes.",
+    "aiRating": 3
   },
   {
     "id": "liquid_voice",
     "name": "Liquid Voice",
-    "description": "Sound moves become Water."
+    "description": "Sound moves become Water.",
+    "aiRating": 5
   },
   {
     "id": "long_reach",
     "name": "Long Reach",
-    "description": "Moves don't make contact."
+    "description": "Moves don't make contact.",
+    "aiRating": 3
   },
   {
     "id": "magic_bounce",
@@ -906,17 +1032,20 @@
     "description": "Reflects status moves.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 9
   },
   {
     "id": "magic_guard",
     "name": "Magic Guard",
-    "description": "Only damaged by attacks."
+    "description": "Only damaged by attacks.",
+    "aiRating": 9
   },
   {
     "id": "magician",
     "name": "Magician",
-    "description": "Steals the foe's held item."
+    "description": "Steals the foe's held item.",
+    "aiRating": 3
   },
   {
     "id": "magma_armor",
@@ -930,12 +1059,14 @@
     ],
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 1
   },
   {
     "id": "magnet_pull",
     "name": "Magnet Pull",
-    "description": "Traps Steel-type foes."
+    "description": "Traps Steel-type foes.",
+    "aiRating": 9
   },
   {
     "id": "marvel_scale",
@@ -943,12 +1074,14 @@
     "description": "Ups Defense if statused.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 5
   },
   {
     "id": "mega_launcher",
     "name": "Mega Launcher",
-    "description": "Powers up pulse moves."
+    "description": "Powers up pulse moves.",
+    "aiRating": 7
   },
   {
     "id": "mega_sol",
@@ -958,12 +1091,14 @@
   {
     "id": "merciless",
     "name": "Merciless",
-    "description": "Critical hits poisoned foes."
+    "description": "Critical hits poisoned foes.",
+    "aiRating": 4
   },
   {
     "id": "mimicry",
     "name": "Mimicry",
-    "description": "Changes type on terrain."
+    "description": "Changes type on terrain.",
+    "aiRating": 2
   },
   {
     "id": "minds_eye",
@@ -971,7 +1106,8 @@
     "description": "Grants Foresight.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 8
   },
   {
     "id": "minus",
@@ -984,22 +1120,26 @@
     "description": "Bounces stat-lowering.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 6
   },
   {
     "id": "misty_surge",
     "name": "Misty Surge",
-    "description": "Makes the field misty."
+    "description": "Makes the field misty.",
+    "aiRating": 8
   },
   {
     "id": "mold_breaker",
     "name": "Mold Breaker",
-    "description": "Moves ignore Abilities."
+    "description": "Moves ignore Abilities.",
+    "aiRating": 7
   },
   {
     "id": "moody",
     "name": "Moody",
-    "description": "Stats change every turn."
+    "description": "Stats change every turn.",
+    "aiRating": 10
   },
   {
     "id": "motor_drive",
@@ -1007,12 +1147,14 @@
     "description": "Ups Speed if hit by Electr.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 6
   },
   {
     "id": "moxie",
     "name": "Moxie",
-    "description": "Raises Attack after KOs."
+    "description": "Raises Attack after KOs.",
+    "aiRating": 7
   },
   {
     "id": "multiscale",
@@ -1020,7 +1162,8 @@
     "description": "Reduces damage at full HP.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 8
   },
   {
     "id": "multitype",
@@ -1032,27 +1175,32 @@
       "cantBeTraced",
       "cantBeSuppressed",
       "cantBeOverwritten"
-    ]
+    ],
+    "aiRating": 8
   },
   {
     "id": "mummy",
     "name": "Mummy",
-    "description": "Ability spreads on contact."
+    "description": "Ability spreads on contact.",
+    "aiRating": 5
   },
   {
     "id": "mycelium_might",
     "name": "Mycelium Might",
-    "description": "Status moves can't fail."
+    "description": "Status moves can't fail.",
+    "aiRating": 2
   },
   {
     "id": "natural_cure",
     "name": "Natural Cure",
-    "description": "Heals status upon switch."
+    "description": "Heals status upon switch.",
+    "aiRating": 7
   },
   {
     "id": "neuroforce",
     "name": "Neuroforce",
-    "description": "Ups “supereffective” hits."
+    "description": "Ups “supereffective” hits.",
+    "aiRating": 6
   },
   {
     "id": "neutralizing_gas",
@@ -1063,17 +1211,20 @@
       "cantBeSwapped",
       "cantBeTraced",
       "failsOnImposter"
-    ]
+    ],
+    "aiRating": 5
   },
   {
     "id": "no_guard",
     "name": "No Guard",
-    "description": "Ensures all attacks land."
+    "description": "Ensures all attacks land.",
+    "aiRating": 8
   },
   {
     "id": "normalize",
     "name": "Normalize",
-    "description": "Moves become Normal-type."
+    "description": "Moves become Normal-type.",
+    "aiRating": -1
   },
   {
     "id": "oblivious",
@@ -1081,17 +1232,20 @@
     "description": "Blocks Attract and Taunt.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 2
   },
   {
     "id": "opportunist",
     "name": "Opportunist",
-    "description": "Copies a foe's stat boost."
+    "description": "Copies a foe's stat boost.",
+    "aiRating": 5
   },
   {
     "id": "orichalcum_pulse",
     "name": "Orichalcum Pulse",
-    "description": "Summons sun and ups Atk."
+    "description": "Summons sun and ups Atk.",
+    "aiRating": 8
   },
   {
     "id": "overcoat",
@@ -1099,12 +1253,14 @@
     "description": "Blocks weather and powder.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 5
   },
   {
     "id": "overgrow",
     "name": "Overgrow",
-    "description": "Ups Grass moves at low HP."
+    "description": "Ups Grass moves at low HP.",
+    "aiRating": 5
   },
   {
     "id": "own_tempo",
@@ -1112,12 +1268,14 @@
     "description": "Prevents confusion.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 3
   },
   {
     "id": "parental_bond",
     "name": "Parental Bond",
-    "description": "Parent & child each attack."
+    "description": "Parent & child each attack.",
+    "aiRating": 10
   },
   {
     "id": "pastel_veil",
@@ -1125,22 +1283,26 @@
     "description": "Allies can't be poisoned.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 4
   },
   {
     "id": "perish_body",
     "name": "Perish Body",
-    "description": "Foe faints in 3 turns if hit."
+    "description": "Foe faints in 3 turns if hit.",
+    "aiRating": -1
   },
   {
     "id": "pickpocket",
     "name": "Pickpocket",
-    "description": "Steals foe's item if hit."
+    "description": "Steals foe's item if hit.",
+    "aiRating": 3
   },
   {
     "id": "pickup",
     "name": "Pickup",
-    "description": "May pick up items."
+    "description": "May pick up items.",
+    "aiRating": 1
   },
   {
     "id": "piercing_drill",
@@ -1150,7 +1312,8 @@
   {
     "id": "pixilate",
     "name": "Pixilate",
-    "description": "Normal moves become Fairy."
+    "description": "Normal moves become Fairy.",
+    "aiRating": 8
   },
   {
     "id": "plus",
@@ -1160,12 +1323,14 @@
   {
     "id": "poison_heal",
     "name": "Poison Heal",
-    "description": "Restores HP if poisoned."
+    "description": "Restores HP if poisoned.",
+    "aiRating": 8
   },
   {
     "id": "poison_point",
     "name": "Poison Point",
-    "description": "May poison foe on contact."
+    "description": "May poison foe on contact.",
+    "aiRating": 4
   },
   {
     "id": "poison_puppeteer",
@@ -1175,12 +1340,14 @@
       "cantBeCopied",
       "cantBeSwapped",
       "cantBeTraced"
-    ]
+    ],
+    "aiRating": 8
   },
   {
     "id": "poison_touch",
     "name": "Poison Touch",
-    "description": "Contact moves may poison."
+    "description": "Contact moves may poison.",
+    "aiRating": 4
   },
   {
     "id": "power_construct",
@@ -1193,7 +1360,8 @@
       "cantBeSuppressed",
       "cantBeOverwritten",
       "failsOnImposter"
-    ]
+    ],
+    "aiRating": 10
   },
   {
     "id": "power_of_alchemy",
@@ -1207,37 +1375,44 @@
   {
     "id": "power_spot",
     "name": "Power Spot",
-    "description": "Powers up ally's moves."
+    "description": "Powers up ally's moves.",
+    "aiRating": 2
   },
   {
     "id": "prankster",
     "name": "Prankster",
-    "description": "Status moves have priority."
+    "description": "Status moves have priority.",
+    "aiRating": 8
   },
   {
     "id": "pressure",
     "name": "Pressure",
-    "description": "Raises foe's PP usage."
+    "description": "Raises foe's PP usage.",
+    "aiRating": 5
   },
   {
     "id": "primordial_sea",
     "name": "Primordial Sea",
-    "description": "Summons heavy rain."
+    "description": "Summons heavy rain.",
+    "aiRating": 10
   },
   {
     "id": "prism_armor",
     "name": "Prism Armor",
-    "description": "Weakens “supereffective”."
+    "description": "Weakens “supereffective”.",
+    "aiRating": 6
   },
   {
     "id": "propeller_tail",
     "name": "Propeller Tail",
-    "description": "Ignores foes' move-drawing."
+    "description": "Ignores foes' move-drawing.",
+    "aiRating": 2
   },
   {
     "id": "protean",
     "name": "Protean",
-    "description": "Changes type to used move."
+    "description": "Changes type to used move.",
+    "aiRating": 8
   },
   {
     "id": "protosynthesis",
@@ -1248,12 +1423,14 @@
       "cantBeSwapped",
       "cantBeTraced",
       "failsOnImposter"
-    ]
+    ],
+    "aiRating": 7
   },
   {
     "id": "psychic_surge",
     "name": "Psychic Surge",
-    "description": "Makes the field weird."
+    "description": "Makes the field weird.",
+    "aiRating": 8
   },
   {
     "id": "punk_rock",
@@ -1261,12 +1438,14 @@
     "description": "Boosts and resists sound.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 2
   },
   {
     "id": "pure_power",
     "name": "Pure Power",
-    "description": "Doubles Attack."
+    "description": "Doubles Attack.",
+    "aiRating": 10
   },
   {
     "id": "purifying_salt",
@@ -1274,7 +1453,8 @@
     "description": "Guards from status & Ghost.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 6
   },
   {
     "id": "quark_drive",
@@ -1285,7 +1465,8 @@
       "cantBeSwapped",
       "cantBeTraced",
       "failsOnImposter"
-    ]
+    ],
+    "aiRating": 7
   },
   {
     "id": "queenly_majesty",
@@ -1293,27 +1474,32 @@
     "description": "Allies block priority moves.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 6
   },
   {
     "id": "quick_draw",
     "name": "Quick Draw",
-    "description": "Occasionally moves first."
+    "description": "Occasionally moves first.",
+    "aiRating": 4
   },
   {
     "id": "quick_feet",
     "name": "Quick Feet",
-    "description": "Boosts Speed if statused."
+    "description": "Boosts Speed if statused.",
+    "aiRating": 5
   },
   {
     "id": "rain_dish",
     "name": "Rain Dish",
-    "description": "Slight HP recovery in rain."
+    "description": "Slight HP recovery in rain.",
+    "aiRating": 3
   },
   {
     "id": "rattled",
     "name": "Rattled",
-    "description": "Raises Speed when scared."
+    "description": "Raises Speed when scared.",
+    "aiRating": 3
   },
   {
     "id": "receiver",
@@ -1327,27 +1513,32 @@
   {
     "id": "reckless",
     "name": "Reckless",
-    "description": "Powers up recoil moves."
+    "description": "Powers up recoil moves.",
+    "aiRating": 6
   },
   {
     "id": "refrigerate",
     "name": "Refrigerate",
-    "description": "Normal moves become Ice."
+    "description": "Normal moves become Ice.",
+    "aiRating": 8
   },
   {
     "id": "regenerator",
     "name": "Regenerator",
-    "description": "Restores HP upon switch."
+    "description": "Restores HP upon switch.",
+    "aiRating": 8
   },
   {
     "id": "ripen",
     "name": "Ripen",
-    "description": "Doubles Berry effects."
+    "description": "Doubles Berry effects.",
+    "aiRating": 4
   },
   {
     "id": "rivalry",
     "name": "Rivalry",
-    "description": "Strong vs. opposite gender."
+    "description": "Strong vs. opposite gender.",
+    "aiRating": 1
   },
   {
     "id": "rks_system",
@@ -1360,22 +1551,26 @@
       "cantBeSuppressed",
       "cantBeOverwritten",
       "failsOnImposter"
-    ]
+    ],
+    "aiRating": 8
   },
   {
     "id": "rock_head",
     "name": "Rock Head",
-    "description": "Prevents recoil damage."
+    "description": "Prevents recoil damage.",
+    "aiRating": 5
   },
   {
     "id": "rocky_payload",
     "name": "Rocky Payload",
-    "description": "Powers up Rock-type moves."
+    "description": "Powers up Rock-type moves.",
+    "aiRating": 6
   },
   {
     "id": "rough_skin",
     "name": "Rough Skin",
-    "description": "Damages foe on contact."
+    "description": "Damages foe on contact.",
+    "aiRating": 6
   },
   {
     "id": "run_away",
@@ -1385,22 +1580,26 @@
   {
     "id": "sand_force",
     "name": "Sand Force",
-    "description": "Powers up in a sandstorm."
+    "description": "Powers up in a sandstorm.",
+    "aiRating": 4
   },
   {
     "id": "sand_rush",
     "name": "Sand Rush",
-    "description": "Ups Speed in a sandstorm."
+    "description": "Ups Speed in a sandstorm.",
+    "aiRating": 6
   },
   {
     "id": "sand_spit",
     "name": "Sand Spit",
-    "description": "Summons a sandstorm if hit."
+    "description": "Summons a sandstorm if hit.",
+    "aiRating": 5
   },
   {
     "id": "sand_stream",
     "name": "Sand Stream",
-    "description": "Summons a sandstorm."
+    "description": "Summons a sandstorm.",
+    "aiRating": 9
   },
   {
     "id": "sand_veil",
@@ -1408,7 +1607,8 @@
     "description": "Ups evasion in a sandstorm.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 3
   },
   {
     "id": "sap_sipper",
@@ -1416,7 +1616,8 @@
     "description": "Ups Attack if hit by Grass.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 7
   },
   {
     "id": "schooling",
@@ -1429,52 +1630,62 @@
       "cantBeSuppressed",
       "cantBeOverwritten",
       "failsOnImposter"
-    ]
+    ],
+    "aiRating": 6
   },
   {
     "id": "scrappy",
     "name": "Scrappy",
-    "description": "Normal & Fight. hit Ghosts."
+    "description": "Normal & Fight. hit Ghosts.",
+    "aiRating": 6
   },
   {
     "id": "screen_cleaner",
     "name": "Screen Cleaner",
-    "description": "Nullifies barriers on entry."
+    "description": "Nullifies barriers on entry.",
+    "aiRating": 3
   },
   {
     "id": "seed_sower",
     "name": "Seed Sower",
-    "description": "Makes field grassy if hit."
+    "description": "Makes field grassy if hit.",
+    "aiRating": 5
   },
   {
     "id": "serene_grace",
     "name": "Serene Grace",
-    "description": "Promotes added effects."
+    "description": "Promotes added effects.",
+    "aiRating": 8
   },
   {
     "id": "shadow_shield",
     "name": "Shadow Shield",
-    "description": "Reduces damage at full HP."
+    "description": "Reduces damage at full HP.",
+    "aiRating": 8
   },
   {
     "id": "shadow_tag",
     "name": "Shadow Tag",
-    "description": "Prevents the foes' escape."
+    "description": "Prevents the foes' escape.",
+    "aiRating": 10
   },
   {
     "id": "sharpness",
     "name": "Sharpness",
-    "description": "Powers up slicing moves."
+    "description": "Powers up slicing moves.",
+    "aiRating": 7
   },
   {
     "id": "shed_skin",
     "name": "Shed Skin",
-    "description": "May heal status problems."
+    "description": "May heal status problems.",
+    "aiRating": 7
   },
   {
     "id": "sheer_force",
     "name": "Sheer Force",
-    "description": "Trades effects for power."
+    "description": "Trades effects for power.",
+    "aiRating": 8
   },
   {
     "id": "shell_armor",
@@ -1482,7 +1693,8 @@
     "description": "Blocks critical hits.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 2
   },
   {
     "id": "shield_dust",
@@ -1490,7 +1702,8 @@
     "description": "Blocks foes' added effects.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 5
   },
   {
     "id": "shields_down",
@@ -1503,7 +1716,8 @@
       "cantBeSuppressed",
       "cantBeOverwritten",
       "failsOnImposter"
-    ]
+    ],
+    "aiRating": 6
   },
   {
     "id": "simple",
@@ -1511,27 +1725,32 @@
     "description": "Doubles stat changes.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 8
   },
   {
     "id": "skill_link",
     "name": "Skill Link",
-    "description": "Maxes multistrike hits."
+    "description": "Maxes multistrike hits.",
+    "aiRating": 7
   },
   {
     "id": "slow_start",
     "name": "Slow Start",
-    "description": "Takes 5 turns to get going."
+    "description": "Takes 5 turns to get going.",
+    "aiRating": -2
   },
   {
     "id": "slush_rush",
     "name": "Slush Rush",
-    "description": "Ups Speed in hail or snow."
+    "description": "Ups Speed in hail or snow.",
+    "aiRating": 5
   },
   {
     "id": "sniper",
     "name": "Sniper",
-    "description": "Powers up critical hits."
+    "description": "Powers up critical hits.",
+    "aiRating": 3
   },
   {
     "id": "snow_cloak",
@@ -1539,17 +1758,20 @@
     "description": "Ups evasion in hail or snow.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 3
   },
   {
     "id": "snow_warning",
     "name": "Snow Warning",
-    "description": "Summons snow in battle."
+    "description": "Summons snow in battle.",
+    "aiRating": 8
   },
   {
     "id": "solar_power",
     "name": "Solar Power",
-    "description": "Sunlight boosts, but hurts."
+    "description": "Sunlight boosts, but hurts.",
+    "aiRating": 3
   },
   {
     "id": "solid_rock",
@@ -1557,12 +1779,14 @@
     "description": "Weakens “supereffective”.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 6
   },
   {
     "id": "soul_heart",
     "name": "Soul-Heart",
-    "description": "Others fainting ups Sp. Atk."
+    "description": "Others fainting ups Sp. Atk.",
+    "aiRating": 7
   },
   {
     "id": "soundproof",
@@ -1570,7 +1794,8 @@
     "description": "Avoids sound-based moves.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 4
   },
   {
     "id": "special_order",
@@ -1580,7 +1805,8 @@
   {
     "id": "speed_boost",
     "name": "Speed Boost",
-    "description": "Speed raises every turn."
+    "description": "Speed raises every turn.",
+    "aiRating": 9
   },
   {
     "id": "spicy_spray",
@@ -1590,22 +1816,26 @@
   {
     "id": "stakeout",
     "name": "Stakeout",
-    "description": "Stronger on foe's switch in."
+    "description": "Stronger on foe's switch in.",
+    "aiRating": 6
   },
   {
     "id": "stall",
     "name": "Stall",
-    "description": "Always last to use moves."
+    "description": "Always last to use moves.",
+    "aiRating": -1
   },
   {
     "id": "stalwart",
     "name": "Stalwart",
-    "description": "Ignores foes' move-drawing."
+    "description": "Ignores foes' move-drawing.",
+    "aiRating": 2
   },
   {
     "id": "stamina",
     "name": "Stamina",
-    "description": "Raises Defense when hit."
+    "description": "Raises Defense when hit.",
+    "aiRating": 6
   },
   {
     "id": "stance_change",
@@ -1618,37 +1848,44 @@
       "cantBeSuppressed",
       "cantBeOverwritten",
       "failsOnImposter"
-    ]
+    ],
+    "aiRating": 10
   },
   {
     "id": "static",
     "name": "Static",
-    "description": "May paralyze on contact."
+    "description": "May paralyze on contact.",
+    "aiRating": 4
   },
   {
     "id": "steadfast",
     "name": "Steadfast",
-    "description": "Flinching raises Speed."
+    "description": "Flinching raises Speed.",
+    "aiRating": 2
   },
   {
     "id": "steam_engine",
     "name": "Steam Engine",
-    "description": "Fire & Water hits up Speed."
+    "description": "Fire & Water hits up Speed.",
+    "aiRating": 3
   },
   {
     "id": "steelworker",
     "name": "Steelworker",
-    "description": "Ups Steel-type moves."
+    "description": "Ups Steel-type moves.",
+    "aiRating": 6
   },
   {
     "id": "steely_spirit",
     "name": "Steely Spirit",
-    "description": "Ups allies' Steel moves."
+    "description": "Ups allies' Steel moves.",
+    "aiRating": 2
   },
   {
     "id": "stench",
     "name": "Stench",
-    "description": "Moves may cause flinching."
+    "description": "Moves may cause flinching.",
+    "aiRating": 1
   },
   {
     "id": "sticky_hold",
@@ -1656,7 +1893,8 @@
     "description": "Held item can't be removed.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 3
   },
   {
     "id": "storm_drain",
@@ -1664,12 +1902,14 @@
     "description": "Draws Water to up Sp. Atk.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 7
   },
   {
     "id": "strong_jaw",
     "name": "Strong Jaw",
-    "description": "Boosts biting moves."
+    "description": "Boosts biting moves.",
+    "aiRating": 6
   },
   {
     "id": "sturdy",
@@ -1677,7 +1917,8 @@
     "description": "Negates 1-hit KO attacks.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 6
   },
   {
     "id": "suction_cups",
@@ -1685,32 +1926,38 @@
     "description": "Can't be forced to switch.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 2
   },
   {
     "id": "super_luck",
     "name": "Super Luck",
-    "description": "Raises critical-hit ratio."
+    "description": "Raises critical-hit ratio.",
+    "aiRating": 3
   },
   {
     "id": "supersweet_syrup",
     "name": "Supersweet Syrup",
-    "description": "Lowers foes' evasion once."
+    "description": "Lowers foes' evasion once.",
+    "aiRating": 5
   },
   {
     "id": "supreme_overlord",
     "name": "Supreme Overlord",
-    "description": "Fainted partners up power."
+    "description": "Fainted partners up power.",
+    "aiRating": 6
   },
   {
     "id": "surge_surfer",
     "name": "Surge Surfer",
-    "description": "Electric Terrain ups Speed."
+    "description": "Electric Terrain ups Speed.",
+    "aiRating": 4
   },
   {
     "id": "swarm",
     "name": "Swarm",
-    "description": "Ups Bug moves at low HP."
+    "description": "Ups Bug moves at low HP.",
+    "aiRating": 5
   },
   {
     "id": "sweet_veil",
@@ -1718,12 +1965,14 @@
     "description": "Protects allies from sleep.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 4
   },
   {
     "id": "swift_swim",
     "name": "Swift Swim",
-    "description": "Boosts Speed in rain."
+    "description": "Boosts Speed in rain.",
+    "aiRating": 6
   },
   {
     "id": "sword_of_ruin",
@@ -1731,7 +1980,8 @@
     "description": "Reduces others' Defense.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 5
   },
   {
     "id": "symbiosis",
@@ -1741,7 +1991,8 @@
   {
     "id": "synchronize",
     "name": "Synchronize",
-    "description": "Passes on brn/par/psn."
+    "description": "Passes on brn/par/psn.",
+    "aiRating": 4
   },
   {
     "id": "tablets_of_ruin",
@@ -1749,7 +2000,8 @@
     "description": "Reduces others' Attack.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 5
   },
   {
     "id": "tangled_feet",
@@ -1757,17 +2009,20 @@
     "description": "Boosts evasion if confused.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 2
   },
   {
     "id": "tangling_hair",
     "name": "Tangling Hair",
-    "description": "Contact lowers foe's Speed."
+    "description": "Contact lowers foe's Speed.",
+    "aiRating": 5
   },
   {
     "id": "technician",
     "name": "Technician",
-    "description": "Powers up weak moves."
+    "description": "Powers up weak moves.",
+    "aiRating": 8
   },
   {
     "id": "telepathy",
@@ -1786,7 +2041,8 @@
       "cantBeSwapped",
       "cantBeTraced",
       "breakable"
-    ]
+    ],
+    "aiRating": 10
   },
   {
     "id": "tera_shift",
@@ -1799,7 +2055,8 @@
       "cantBeSuppressed",
       "cantBeOverwritten",
       "failsOnImposter"
-    ]
+    ],
+    "aiRating": 10
   },
   {
     "id": "teraform_zero",
@@ -1809,12 +2066,14 @@
       "cantBeCopied",
       "cantBeSwapped",
       "cantBeTraced"
-    ]
+    ],
+    "aiRating": 10
   },
   {
     "id": "teravolt",
     "name": "Teravolt",
-    "description": "Moves ignore Abilities."
+    "description": "Moves ignore Abilities.",
+    "aiRating": 7
   },
   {
     "id": "thermal_exchange",
@@ -1822,7 +2081,8 @@
     "description": "Ups Attack if hit by Fire.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 4
   },
   {
     "id": "thick_fat",
@@ -1830,37 +2090,44 @@
     "description": "Halves Fire and Ice damage.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 7
   },
   {
     "id": "tinted_lens",
     "name": "Tinted Lens",
-    "description": "Ups “not very effective”."
+    "description": "Ups “not very effective”.",
+    "aiRating": 7
   },
   {
     "id": "torrent",
     "name": "Torrent",
-    "description": "Ups Water moves at low HP."
+    "description": "Ups Water moves at low HP.",
+    "aiRating": 5
   },
   {
     "id": "tough_claws",
     "name": "Tough Claws",
-    "description": "Powers up contact moves."
+    "description": "Powers up contact moves.",
+    "aiRating": 7
   },
   {
     "id": "toxic_boost",
     "name": "Toxic Boost",
-    "description": "Boosts Attack if poisoned."
+    "description": "Boosts Attack if poisoned.",
+    "aiRating": 6
   },
   {
     "id": "toxic_chain",
     "name": "Toxic Chain",
-    "description": "Attacks may badly poison."
+    "description": "Attacks may badly poison.",
+    "aiRating": 8
   },
   {
     "id": "toxic_debris",
     "name": "Toxic Debris",
-    "description": "Lays poison spikes if hit."
+    "description": "Lays poison spikes if hit.",
+    "aiRating": 4
   },
   {
     "id": "trace",
@@ -1869,17 +2136,20 @@
     "flags": [
       "cantBeCopied",
       "cantBeTraced"
-    ]
+    ],
+    "aiRating": 6
   },
   {
     "id": "transistor",
     "name": "Transistor",
-    "description": "Ups Electric-type moves."
+    "description": "Ups Electric-type moves.",
+    "aiRating": 6
   },
   {
     "id": "triage",
     "name": "Triage",
-    "description": "Healing moves have priority."
+    "description": "Healing moves have priority.",
+    "aiRating": 7
   },
   {
     "id": "truant",
@@ -1887,12 +2157,14 @@
     "description": "Moves only every two turns.",
     "flags": [
       "cantBeOverwritten"
-    ]
+    ],
+    "aiRating": -2
   },
   {
     "id": "turboblaze",
     "name": "Turboblaze",
-    "description": "Moves ignore Abilities."
+    "description": "Moves ignore Abilities.",
+    "aiRating": 7
   },
   {
     "id": "unaware",
@@ -1900,22 +2172,26 @@
     "description": "Ignores foes' stat changes.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 6
   },
   {
     "id": "unburden",
     "name": "Unburden",
-    "description": "Item loss boosts Speed."
+    "description": "Item loss boosts Speed.",
+    "aiRating": 7
   },
   {
     "id": "unnerve",
     "name": "Unnerve",
-    "description": "Foes can't eat Berries."
+    "description": "Foes can't eat Berries.",
+    "aiRating": 3
   },
   {
     "id": "unseen_fist",
     "name": "Unseen Fist",
-    "description": "Contact evades protection."
+    "description": "Contact evades protection.",
+    "aiRating": 6
   },
   {
     "id": "vessel_of_ruin",
@@ -1923,12 +2199,14 @@
     "description": "Reduces others' Sp. Atk.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 5
   },
   {
     "id": "victory_star",
     "name": "Victory Star",
-    "description": "Boosts allies' accuracy."
+    "description": "Boosts allies' accuracy.",
+    "aiRating": 6
   },
   {
     "id": "vital_spirit",
@@ -1936,7 +2214,8 @@
     "description": "Prevents sleep.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 4
   },
   {
     "id": "volt_absorb",
@@ -1944,12 +2223,14 @@
     "description": "Restores if hit by Electric.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 7
   },
   {
     "id": "wandering_spirit",
     "name": "Wandering Spirit",
-    "description": "Swaps Abilities on contact."
+    "description": "Swaps Abilities on contact.",
+    "aiRating": 2
   },
   {
     "id": "water_absorb",
@@ -1957,7 +2238,8 @@
     "description": "Restores HP if hit by Water.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 7
   },
   {
     "id": "water_bubble",
@@ -1965,12 +2247,14 @@
     "description": "Guards from Fire and burns.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 8
   },
   {
     "id": "water_compaction",
     "name": "Water Compaction",
-    "description": "Ups Defense if hit by Water."
+    "description": "Ups Defense if hit by Water.",
+    "aiRating": 4
   },
   {
     "id": "water_veil",
@@ -1978,12 +2262,14 @@
     "description": "Prevents burns.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 4
   },
   {
     "id": "weak_armor",
     "name": "Weak Armor",
-    "description": "Hits change Def and Speed."
+    "description": "Hits change Def and Speed.",
+    "aiRating": 2
   },
   {
     "id": "well_baked_body",
@@ -1991,7 +2277,8 @@
     "description": "Ups Defense if hit by Fire.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 5
   },
   {
     "id": "white_smoke",
@@ -1999,17 +2286,20 @@
     "description": "Stats can't be lowered.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 4
   },
   {
     "id": "wimp_out",
     "name": "Wimp Out",
-    "description": "Switches out at half HP."
+    "description": "Switches out at half HP.",
+    "aiRating": 3
   },
   {
     "id": "wind_power",
     "name": "Wind Power",
-    "description": "Gets charged if hit by wind."
+    "description": "Gets charged if hit by wind.",
+    "aiRating": 4
   },
   {
     "id": "wind_rider",
@@ -2017,7 +2307,8 @@
     "description": "Wind moves raise Attack.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 4
   },
   {
     "id": "wonder_guard",
@@ -2027,7 +2318,8 @@
       "cantBeCopied",
       "cantBeSwapped",
       "breakable"
-    ]
+    ],
+    "aiRating": 10
   },
   {
     "id": "wonder_skin",
@@ -2035,7 +2327,8 @@
     "description": "May avoid status moves.",
     "flags": [
       "breakable"
-    ]
+    ],
+    "aiRating": 4
   },
   {
     "id": "zen_mode",
@@ -2045,7 +2338,8 @@
       "cantBeCopied",
       "cantBeTraced",
       "failsOnImposter"
-    ]
+    ],
+    "aiRating": -1
   },
   {
     "id": "zero_to_hero",
@@ -2058,6 +2352,7 @@
       "cantBeSuppressed",
       "cantBeOverwritten",
       "failsOnImposter"
-    ]
+    ],
+    "aiRating": 10
   }
 ]

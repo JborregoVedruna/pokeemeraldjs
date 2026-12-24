@@ -30,7 +30,7 @@ export const SPECIAL_ACTIONS = [
   'tv.trainer_search_show', 'tv.reporters_on_air', 'tv.lotto_winner',
   // ---- bayas, polvo de bayas
   'berry.data', 'berry.name', 'berry.count', 'berry.choose', 'berry.plant', 'berry.pick', 'berry.remove', 'berry.water',
-  'sky_battle.try',
+  'sky_battle.try', 'mining.play',
   'berry.water_anim', 'item_ball.load', 'rock_smash.roll', 'rock_smash.item', 'dowsing.quiet', 'dowsing.update',
   'berry.has_any', 'berry.can_water', 'berry.has_mulch', 'berry.choose_mulch', 'berry.apply_mulch', 'berry.has_weed',
   'berry.pull_weed', 'berry.has_pests',

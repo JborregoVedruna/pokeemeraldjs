@@ -6,3 +6,4 @@ export * from './Capture';
 export * from './PokeBalls';
 export * from './Escape';
 export * from './Caps';
+export * from './Healing';

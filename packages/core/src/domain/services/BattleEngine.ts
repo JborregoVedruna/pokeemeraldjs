@@ -79,6 +79,11 @@ export interface BattleTransition {
  */
 export interface BattleEngine {
   start(setup: BattleSetup): BattleTransition;
+  /**
+   * Con quién lucharía la IA que lleva a ese combatiente y en qué orden, si puede llevar a `count` (BXPY_GetEnemyEnterMons):
+   * sitios dentro del equipo de su lado. No empieza ningún combate.
+   */
+  pickTeam(setup: BattleSetup, ref: BattlerRef, count: number): readonly number[];
   /** Acciones que puede elegir el combatiente indicado en la fase actual. */
   legalActions(state: BattleState, actor: BattleAction['actor']): readonly BattleAction[];
   /**

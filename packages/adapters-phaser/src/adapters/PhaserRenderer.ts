@@ -1,4 +1,4 @@
-import type { MessageOptions } from '@pokejs/core';
+import type { MessageOptions, BringPickView, MiningController } from '@pokejs/core';
 import type { DexNavSearchView } from '@pokejs/core';
 import { playBattleTransition } from '../battle/BattleTransitions';
 import { EvolutionScene, openEvolution } from '../scenes/EvolutionScene';
@@ -200,6 +200,16 @@ export class PhaserRenderer implements IRendererPort {
   /** DoDomeConfetti. */
   async playDomeConfetti(): Promise<void> {
     await this.overworld()?.playDomeConfetti();
+  }
+
+  /** El minijuego de minería (mining_minigame.c). */
+  playMining(controller: MiningController): Promise<void> {
+    return openMenu(this.game, { kind: 'mining', controller });
+  }
+
+  /** Elegir equipo antes de combatir (bxpy_interface.c). */
+  bringPick(view: BringPickView): Promise<number[]> {
+    return openMenu(this.game, { kind: 'bringPick', view });
   }
 
   /** DoBattleFactorySelectScreen. */

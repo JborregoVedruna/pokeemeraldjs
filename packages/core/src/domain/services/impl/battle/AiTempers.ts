@@ -66,6 +66,47 @@ export const preferBatonPass = (mind: AiMind, move: Move, foe: BattlerRef): numb
   }
 };
 
+/** AI_AttacksPartner: contra su propio compañero (los enemigos naturales, o con `ai.attacksPartnerFirst`). */
+export const attacksPartner = (mind: AiMind, move: Move, ally: BattlerRef): number => {
+  const hits = mind.hits(mind.me, ally, move);
+  if (hits === 0) return 0;
+  const both = move.target === 'all_others' && mind.foes.some((f) => mind.hits(mind.me, f, move) > 0);
+  return DECENT + (hits === 1 ? BEST : 0) + (both ? BEST : 0);
+};
+
+/** Lo que viene bien, mejor o muy bien si el otro se retira; lo que falla; y lo que lo deja encerrado en un mal cruce. */
+const ON_SWITCH: Readonly<Record<string, number>> = Object.fromEntries([
+  ...['teleport', 'hit_escape', 'parting_shot', 'weather_and_switch', 'bolt_beak', 'light_screen', 'reflect', 'magnet_rise', 'trick_room', 'stealth_rock', 'spikes', 'toxic_spikes'].map((k) => [k, BEST]),
+  ...['future_sight', 'telekinesis', 'gravity', 'weather', 'aqua_ring', 'terrain'].map((k) => [k, GOOD]),
+  ...['protect', 'reflect_damage', 'shell_trap', 'sucker_punch', 'upper_hand', 'encore', 'follow_me', 'me_first', 'disable', 'electrify', 'endure', 'haze', 'topsy_turvy', 'ion_deluge', 'magic_coat', 'snatch'].map((k) => [k, -10]),
+  ...['imprison', 'embargo', 'taunt', 'ingrain', 'no_retreat', 'mean_look'].map((k) => [k, -5]),
+]);
+
+/** AI_PredictSwitch: qué movimientos aprovechan que el rival se va a retirar. */
+export const predictSwitch = (mind: AiMind, move: Move, foe: BattlerRef): number => {
+  const kind = move.effect.kind;
+  const { me, view } = mind;
+  const hazards = (side: BattlerRef['side'], web: boolean): boolean => {
+    const c = view.conditions[side] as unknown as Readonly<Record<string, number | boolean | undefined>>;
+    return ['spikesLayers', 'toxicSpikesLayers', 'stealthRock', 'steelsurge', ...(web ? ['stickyWeb'] : [])].some((k) => Number(c[k] ?? 0) > 0);
+  };
+  let score = ON_SWITCH[kind] ?? 0;
+  if (kind === 'pursuit') {
+    const hits = mind.hits(me, foe, move);
+    score += hits === 1 ? BEST : hits === 2 ? GOOD : ['hit_escape', 'parting_shot'].includes(mind.incoming(foe)?.effect.kind ?? '') && !mind.faster(me, foe, move) ? DECENT : 0;
+  } else if (kind === 'focus_punch') {
+    const safe = view.num(me, 'substitute') > 0 || mind.incapacitated(foe) || mind.infatuated(foe) || mind.confused(foe);
+    score += DECENT + (mind.has('check_bad_move') && mind.hasDamaging(foe) && !safe ? 10 : 0);
+  } else if (kind === 'hit_switch_target') score += hazards(foe.side, false) ? BEST : GOOD;
+  else if (kind === 'roar') score += hazards(foe.side, false) ? GOOD : 0;
+  else if (kind === 'rapid_spin' || kind === 'defog') score += hazards(me.side, true) ? (kind === 'defog' ? GOOD : BEST) : 0;
+  else if (kind === 'restore_hp') score += mind.hpPercent(me) < 60 ? GOOD : 0;
+  for (const e of move.secondaryEffects) score += e.kind === 'wrap' ? -5 : e.kind === 'feint' ? -10 : 0;
+  // Vigilante y Cálculo Final pegan más al que entra.
+  if (['stakeout', 'analytic'].includes(mind.ability(me)) && move.category === 'status') score -= 1;
+  return score;
+};
+
 const FIELD_STATUS: ReadonlySet<string> = new Set(['tailwind', 'trick_room', 'magic_room', 'wonder_room', 'gravity', 'safeguard', 'mist', 'terrain', 'weather']);
 const ROOMS: ReadonlySet<string> = new Set(['trick_room', 'magic_room', 'wonder_room']);
 /** POWERFUL_STATUS_MOVE: más que debilitar. */

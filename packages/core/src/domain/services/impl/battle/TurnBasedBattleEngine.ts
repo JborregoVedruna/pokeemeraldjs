@@ -24,7 +24,7 @@ import { BattleAi } from './BattleAi';
 import { STRUGGLE, STRUGGLE_SLOT, type BattleCatalog } from './BattleCatalog';
 import { BattleDraft, freshBattler, opponentOf, refKey } from './BattleDraft';
 import { MoveExecutor } from './MoveExecutor';
-import { activeGimmick, activeGimmickOf, maxMoveFor, teraTypeOf, withDynamaxHp, usableGimmickIn, zEffectOf, zMoveFor } from './Gimmicks';
+import { activeGimmick, activeGimmickOf, maxMoveFor, withDynamaxHp, usableGimmickIn, zEffectOf, zMoveFor } from './Gimmicks';
 import { isCommanding, releaseCommander, tryCommander } from './Commander';
 import { forcedMoveSlot, isTrappedIn, moveBlockReason } from './BattleRestrictions';
 import { palaceCandidates, palaceFallback, palaceGroupFor, palaceTarget } from './PalaceStyle';
@@ -241,6 +241,14 @@ export class TurnBasedBattleEngine implements BattleEngine {
     return { state: draft.toState(), events: draft.events };
   }
 
+  pickTeam(setup: BattleSetup, ref: BattlerRef, count: number): readonly number[] {
+    const { state } = this.start(setup);
+    // Se juzga con el clima y el campo del lugar, no con lo que hagan los primeros al salir.
+    const draft = this.draftOf({ ...state, weather: setup.initialWeather, field: { ...state.field, terrain: setup.initialTerrain ?? '' } });
+    const scores = this.ai.teamScores(draft, ref).map((score, index) => ({ score, index, tie: this.random.nextInt(1000) }));
+    return scores.filter((s) => s.score > 0).sort((a, b) => b.score - a.score || a.tie - b.tie).slice(0, count).map((s) => s.index);
+  }
+
   /** ABILITYEFFECT_ON_SWITCHIN y los objetos al salir, en orden de Velocidad (el más rápido primero). */
   private switchInEffects(draft: BattleDraft, refs: readonly BattlerRef[]): void {
     const ordered = [...refs].sort((a, b) => this.effectiveSpeed(draft, b) - this.effectiveSpeed(draft, a));
@@ -369,28 +377,8 @@ export class TurnBasedBattleEngine implements BattleEngine {
     const kind = usableGimmickIn(draft, action.actor, this.catalog);
     if (!kind) return action;
     if (kind === 'z_move' && !this.shouldUseZMove(draft, action)) return action;
-    if (kind === 'tera' && !this.shouldTerastallize(draft, action)) return action;
+    if (kind === 'tera' && !this.ai.wantsTera(draft, action.actor, action)) return action;
     return { ...action, gimmick: kind };
-  }
-
-  /**
-   * ShouldTeraFromCalcs, simplificado: si el movimiento elegido gana daño, o si el teratipo recibe mejor los del rival sin
-   * perder nada; con más de uno preparado, a veces se lo guarda (AI_CONSERVE_TERA_CHANCE_PER_MON, 10 % por cada otro).
-   */
-  private shouldTerastallize(draft: BattleDraft, action: Extract<BattleAction, { kind: 'fight' }>): boolean {
-    const mon = draft.pokemon(action.actor);
-    const target = draft.pokemon(action.target);
-    const move = this.catalog.moves.get(mon?.moves[action.moveSlot]?.moveId ?? '');
-    if (!mon || !target || !move) return false;
-    const others = draft.parties[action.actor.side].filter((p) => p.currentHp > 0 && p.uid !== mon.uid && p.teraType !== undefined).length;
-    if (this.random.nextInt(100) < others * 10) return false;
-    const tera = teraTypeOf(mon, this.catalog);
-    const types = this.moves.typesOf(mon, draft, action.actor);
-    const worst = (defender: readonly PokemonType[]): number => Math.max(0, ...target.moves.map((m) => this.catalog.moves.get(m.moveId)).filter((m) => !!m && m.category !== 'status').map((m) => this.catalog.typeChart.effectiveness(m!.type, defender)));
-    const offense = move.category !== 'status' && (move.type === tera || tera === 'stellar');
-    const before = worst(types);
-    const after = tera === 'stellar' ? before : worst([tera]);
-    return after < before || (offense && after <= before);
   }
 
   /** ShouldUseZMove (battle_ai_util.c), simplificado: con daño, si el normal no debilita ya; con estado, si su efecto Z sirve. */
@@ -487,6 +475,20 @@ export class TurnBasedBattleEngine implements BattleEngine {
    * Resuelve las acciones en orden; si alguien del jugador tiene que retirarse a mitad de turno (Ida y Vuelta,
    * Relevo…), se para en la fase awaiting_switch con las que faltan.
    */
+  /**
+   * UpdateStallMons: si el movimiento de un rival no le hace nada al que el jugador acaba de sacar, lo apunta
+   * (AI_FLAG_PP_STALL_PREVENTION). Devuelve lo que hay que comprobar después del golpe.
+   */
+  private stallTarget(draft: BattleDraft, action: BattleAction): (() => void) | null {
+    if (action.kind !== 'fight' || action.actor.side !== 'opponent' || action.target.side !== 'player') return null;
+    const mon = draft.pokemon(action.target);
+    const move = this.catalog.moves.get(draft.pokemon(action.actor)?.moves[action.moveSlot]?.moveId ?? '');
+    if (!mon || !move || move.category === 'status' || (draft.isDouble && move.target !== 'selected')) return null;
+    if (draft.fieldNum(`switchedInTurn:player:${action.target.slot}`) !== draft.turn) return null;
+    if (this.moves.estimate(draft, action.actor, action.target, move).effectiveness > 0) return null;
+    return () => draft.setField(`stallMons:${mon.uid}`, draft.fieldNum(`stallMons:${mon.uid}`) + 1);
+  }
+
   private runActions(draft: BattleDraft, actions: readonly BattleAction[]): Result<BattleTransition> {
     let queue = [...actions];
     let fixedOrder = false;
@@ -507,7 +509,10 @@ export class TurnBasedBattleEngine implements BattleEngine {
         continue;
       }
       this.moves.items.suppressed = draft.fieldNum('magicRoom') > 0;
+      const missed = this.stallTarget(draft, action);
       this.perform(draft, action);
+      missed?.();
+      if (action.kind === 'switch') draft.setField(`switchedInTurn:${action.actor.side}:${action.actor.slot}`, draft.turn);
       this.afterForcedEffects(draft);
       this.moves.abilities.onFieldChange(draft);
       // Cede Paso / Último Lugar: el objetivo pasa a actuar ahora o al final.

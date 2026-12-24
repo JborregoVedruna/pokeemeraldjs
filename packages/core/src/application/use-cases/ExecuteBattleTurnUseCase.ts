@@ -1,3 +1,5 @@
+import { healsAfter } from '../../domain/battle/BringPick';
+import { fullyHealed } from '../../domain/mechanics/Healing';
 import { gen } from '../../domain/config/BattleRules';
 import { feature, featureOn, ALWAYS } from '../../domain/config/Features';
 import { teraCharge } from '../../domain/battle/PlayerGimmicks';
@@ -351,6 +353,10 @@ export class ExecuteBattleTurnUseCase {
     // HandleBattleVariantEndParty: el combate aéreo se acaba aquí.
     const sky = Number(state.field?.['skyBattle'] ?? 0) > 0 ? feature(settings, 'skyBattle.flag') : null;
     if (sky && sky !== ALWAYS) this.session.player = this.session.requirePlayer().clearFlag(sky);
+    // Tras elegir equipo, vuelve como estaba (LoadPlayerParty) salvo con `bringPick.retainChanges`, y se cura si toca.
+    const picked = Number(state.field?.['bringPick'] ?? 0) > 0 ? feature(settings, 'bringPick.flag') : null;
+    if (picked && picked !== ALWAYS) this.session.player = this.session.requirePlayer().clearFlag(picked);
+    const untouched = picked !== null && !feature(settings, 'bringPick.retainChanges');
     const player = this.session.requirePlayer();
     const outcome = state.outcome;
     // Amistad: +por cada nivel subido, -1 si se debilitó (AdjustFriendship en el combate).
@@ -403,6 +409,11 @@ export class ExecuteBattleTurnUseCase {
         party = party.map((p, k) => (k === swap ? caught : p));
       } else if (caught) toBox = caught.data;
     }
+    if (untouched) party = player.data.party.map((p) => PokemonInstance.create(p));
+    if (picked && healsAfter(settings)) {
+      const moves = await this.data.getAllMoves();
+      party = party.map((p) => PokemonInstance.create(fullyHealed(p.data, moves)));
+    }
     const updated = player.withParty(party);
     if (updated.ok) {
       let next = updated.value;
@@ -451,7 +462,7 @@ export class ExecuteBattleTurnUseCase {
     this.events.publish({ type: 'player.updated', player: this.session.requirePlayer().toJSON() });
     // Evoluciones de los que subieron de nivel (no tras perder: se vuelve a casa).
     // Las que piden algo del combate (críticos de Farfetch'd de Galar) se miran en todo el equipo.
-    if (this.evolution && outcome?.kind !== 'lose') await this.evolution.afterBattle(leveled, (uid) => Number(state.field?.[`crits:${uid}`] ?? 0));
+    if (this.evolution && !untouched && outcome?.kind !== 'lose') await this.evolution.afterBattle(leveled, (uid) => Number(state.field?.[`crits:${uid}`] ?? 0));
     await this.onReturnToOverworld(outcome ?? null);
   }
 

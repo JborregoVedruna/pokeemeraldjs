@@ -1,4 +1,4 @@
-import type { DomeTreeView, PokemonData } from '@pokejs/core';
+import type { DomeTreeView, PokemonData, BringPickView, MiningController } from '@pokejs/core';
 import { runTrade } from '../menus/TradeScreen';
 import type { TradeView } from '@pokejs/core';
 import { runStarterChoose } from '../menus/StarterScreen';
@@ -13,6 +13,8 @@ import { ButtonQueue } from '../menus/ButtonQueue';
 import { runCaughtDexPage } from '../menus/PokedexScreen';
 import { runEasyChat } from '../menus/EasyChatScreen';
 import { chooseBall, chooseBattleItem, chooseLadyItem, runMartSell, tossFromPyramidBag } from '../menus/BagScreen';
+import { runMining } from '../menus/MiningScreen';
+import { runBringPick } from '../menus/BringPickScreen';
 import { runFactorySelect, runFactorySwap } from '../menus/FactoryScreen';
 import { runDomeTree } from '../menus/DomeScreen';
 import { chooseHalfParty, showMultiParties, choosePartyInBattle, choosePartyMon, type BattlePartyRequest } from '../menus/PartyScreen';
@@ -70,6 +72,8 @@ export type MenuRequest =
   | { readonly kind: 'multiParties'; readonly own: readonly PokemonData[]; readonly partner: readonly PokemonData[]; readonly frames: number }
   | { readonly kind: 'chooseHalfParty'; readonly max: number; readonly rules?: { readonly eligible?: readonly number[]; readonly min?: number; readonly distinct?: boolean } }
   /** Las pantallas de alquiler y cambio de la Fábrica Batalla (battle_factory_screen.c). */
+  | { readonly kind: 'mining'; readonly controller: MiningController }
+  | { readonly kind: 'bringPick'; readonly view: BringPickView }
   | { readonly kind: 'factorySelect'; readonly mons: readonly PokemonData[] }
   /** El cuadro del torneo del Domo (battle_dome.c). */
   | { readonly kind: 'domeTree'; readonly view: DomeTreeView }
@@ -124,7 +128,7 @@ export type MenuResult<R extends MenuRequest> = R extends { kind: 'easychat' }
               ? number
               : R extends { kind: 'chooseHalfParty' }
                 ? number[] | null
-                : R extends { kind: 'factorySelect' }
+                : R extends { kind: 'factorySelect' | 'bringPick' }
                   ? number[]
                   : R extends { kind: 'factorySwap' }
                     ? { player: number; enemy: number } | null
@@ -319,6 +323,12 @@ export class MenuScene extends Phaser.Scene {
         case 'domeTree':
           await runDomeTree(ctx, this.request.view);
           break;
+        case 'mining':
+          await runMining(ctx, this.request.controller);
+          break;
+        case 'bringPick':
+          result = await runBringPick(ctx, this.request.view);
+          break;
         case 'factorySelect':
           result = await runFactorySelect(ctx, this.request.mons);
           break;
@@ -379,7 +389,7 @@ export class MenuScene extends Phaser.Scene {
       }
     } catch (e) {
       console.error('[menú]', e);
-      result = this.request.kind === 'easychat' ? null : this.request.kind === 'newgame' ? defaultProfile() : this.request.kind === 'title' ? { kind: 'new' } : this.request.kind === 'starter' ? 0 : this.request.kind === 'battleParty' ? -1 : this.request.kind === 'battleBag' ? null : this.request.kind === 'forgetMove' ? 4 : this.request.kind === 'chooseHalfParty' ? null : this.request.kind === 'factorySelect' ? [0, 1, 2] : this.request.kind === 'factorySwap' ? null : undefined;
+      result = this.request.kind === 'easychat' ? null : this.request.kind === 'newgame' ? defaultProfile() : this.request.kind === 'title' ? { kind: 'new' } : this.request.kind === 'starter' ? 0 : this.request.kind === 'battleParty' ? -1 : this.request.kind === 'battleBag' ? null : this.request.kind === 'forgetMove' ? 4 : this.request.kind === 'chooseHalfParty' ? null : this.request.kind === 'factorySelect' ? [0, 1, 2] : this.request.kind === 'bringPick' ? Array.from({ length: this.request.view.pick }, (_, i) => i) : this.request.kind === 'factorySwap' ? null : undefined;
     }
     if (this.request.kind === 'start') {
       const app = this.registry.get(REGISTRY_KEYS.app) as GameApplication;

@@ -41,6 +41,28 @@ export const STEADY_RANDOM: RandomSource = {
   nextUint32: () => 0x7fffffff,
 };
 
+/** Lo que espera de un rival este turno: su movimiento y, si cree que se va a retirar, por quién (su sitio en el equipo). */
+export interface Foresight {
+  readonly move: Move | null;
+  readonly leavingFor: number | null;
+}
+
+/** ASSUME_STATUS_HIGH_ODDS / _MEDIUM_ODDS / _LOW_ODDS: los movimientos que suelen llevar (ShouldRecordStatusMove). */
+const HIGH_ODDS: ReadonlySet<string> = new Set(['aurora_veil', 'weather_and_switch', 'first_turn_only', 'follow_me', 'instruct', 'jungle_healing', 'shed_tail']);
+const MEDIUM_ODDS: ReadonlySet<string> = new Set([
+  'after_you', 'doodle', 'encore', 'haze', 'parting_shot', 'protect', 'rest', 'roar', 'roost', 'sleep_talk', 'taunt', 'tailwind', 'trick', 'trick_room',
+  'light_screen', 'reflect', 'spikes', 'stealth_rock', 'sticky_web', 'toxic_spikes',
+]);
+const LOW_ODDS: ReadonlySet<string> = new Set(['entrainment', 'fixed_percent_damage', 'gastro_acid', 'imprison', 'teleport']);
+
+/** Con qué probabilidad supone un movimiento sin haberlo visto (AI_FLAG_ASSUME_STATUS_MOVES). */
+const assumedOdds = (move: Move): number => {
+  const kind = move.effect.kind;
+  const status = move.effect.params?.['nonVolatileStatus'];
+  if (status !== undefined) return status === 'sleep' ? 90 : 70;
+  return HIGH_ODDS.has(kind) ? 90 : MEDIUM_ODDS.has(kind) ? 70 : LOW_ODDS.has(kind) ? 40 : move.category === 'status' ? 25 : 0;
+};
+
 /** Con lo que la IA hace las cuentas (gAiLogicData): su propio ejecutor, con su propio azar, y la Velocidad del motor. */
 export interface AiTools {
   readonly catalog: BattleCatalog;
@@ -59,6 +81,8 @@ export class AiMind {
   readonly ally: BattlerRef | null;
   private readonly estimates = new Map<string, MoveEstimate>();
   private readonly known = new Map<string, readonly Move[]>();
+  /** Lo que cree que va a hacer cada rival este turno (AI_FLAG_PREDICT_MOVE y _PREDICT_SWITCH). */
+  private readonly foreseen = new Map<string, Foresight>();
 
   constructor(
     readonly tools: AiTools,
@@ -67,29 +91,73 @@ export class AiMind {
     readonly flags: ReadonlySet<TrainerAiFlag>,
     /** Lo que ya ha elegido el compañero este turno. */
     readonly partner: { readonly move: Move; readonly target: BattlerRef } | null = null,
+    /** Otra mente que ya ha separado lo que se sabe de lo que no: `draft` se toma tal cual. */
+    from: AiMind | null = null,
   ) {
     this.view = new BattleDraft(draft.toState());
     const { moves, catalog, random } = tools;
     moves.items.suppressed = this.view.fieldNum('magicRoom') > 0;
+    this.ally = this.has('attacks_partner') ? null : moves.allyOf(this.view, me);
+    // Pensando como un rival: de los suyos sabe lo que `from` ha visto; de los de `from`, todo.
+    if (from && from.me.side !== me.side) {
+      for (const ref of this.view.activeRefs(me.side)) this.known.set(refKey(ref), from.moves(ref));
+      return;
+    }
     const hidden = opponentOf(me.side);
     for (const ref of this.view.activeRefs(hidden)) {
       const mon = this.view.pokemon(ref);
       if (!mon) continue;
       const seen = String(this.view.field[`seenMoves:${mon.uid}`] ?? '').split(',').filter(Boolean);
-      this.known.set(refKey(ref), seen.flatMap((id) => (mon.moves.some((m) => m.moveId === id) ? [catalog.moves.get(id)] : [])).filter((m): m is Move => !!m));
+      if (from && from.view.active[hidden][ref.slot]?.pokemonUid === mon.uid) {
+        this.known.set(refKey(ref), from.moves(ref));
+        continue;
+      }
+      const knowsMoves = this.has('omniscient') || this.has('move_omniscience');
+      if (!knowsMoves) this.known.set(refKey(ref), mon.moves.flatMap((m) => catalog.moves.get(m.moveId) ?? []).filter((m) => seen.includes(String(m.id)) || this.assumes(mon, m)));
       const patch: { -readonly [K in keyof PokemonData]?: PokemonData[K] } = {};
       const real = String(mon.abilityId);
-      const shown = this.view.field[`seenAbility:${mon.uid}`] === real || typeof this.view.vol(ref, 'ability') === 'string' || ['shadow_tag', 'magnet_pull', 'arena_trap'].includes(real);
+      const shown = this.has('omniscient') || this.has('ability_omniscience') || this.view.field[`seenAbility:${mon.uid}`] === real || typeof this.view.vol(ref, 'ability') === 'string' || ['shadow_tag', 'magnet_pull', 'arena_trap'].includes(real);
       if (!shown) {
         const species = catalog.species.get(mon.speciesId);
         const options = [...(species?.abilities ?? []), ...(species?.hiddenAbility ? [species.hiddenAbility] : [])].filter((a) => a && String(a) !== 'none');
-        const guess = options.length > 1 ? options[random.nextInt(options.length)] : options[0];
+        const guess = options.length > 1 ? (this.has('weigh_ability_prediction') ? this.likeliest(options) : options[random.nextInt(options.length)]) : options[0];
         if (guess) patch.abilityId = guess;
       }
-      if (mon.heldItemId && this.view.field[`seenItem:${mon.uid}`] !== String(mon.heldItemId)) patch.heldItemId = null;
+      if (mon.heldItemId && !this.has('omniscient') && !this.has('item_omniscience') && this.view.field[`seenItem:${mon.uid}`] !== String(mon.heldItemId)) patch.heldItemId = null;
       if (Object.keys(patch).length > 0) this.view.updatePokemon(ref.side, mon.uid, patch);
     }
-    this.ally = moves.allyOf(this.view, me);
+  }
+
+  /** El lado de los rivales. */
+  get other(): BattlerRef['side'] {
+    return opponentOf(this.me.side);
+  }
+
+  /** AI_FLAG_WEIGH_ABILITY_PREDICTION: al azar, más las que mejor nota tienen (RandomWeighted con sus aiRating). */
+  private likeliest<T extends string>(options: readonly T[]): T | undefined {
+    const weights = options.map((a) => Math.max(0, this.tools.catalog.abilities?.get(a)?.aiRating ?? 0));
+    const total = weights.reduce((a, b) => a + b, 0);
+    if (total === 0) return options[this.tools.random.nextInt(options.length)];
+    let roll = this.tools.random.nextInt(total);
+    return options.find((_, i) => (roll -= weights[i]!) < 0);
+  }
+
+  /** ShouldRecordStatusMove: ¿supone que ese Pokémon tiene ese movimiento? La misma respuesta todo el combate. */
+  private assumes(mon: PokemonData, move: Move): boolean {
+    const species = this.tools.catalog.species.get(mon.speciesId);
+    if (this.has('assume_stab') && move.category !== 'status' && move.power > 0 && species?.types.includes(move.type)) return true;
+    if (!this.has('assume_status_moves')) return false;
+    const odds = assumedOdds(move);
+    return odds > 0 && [...`${mon.uid}:${move.id}`].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 7) % 100 < odds;
+  }
+
+  /** Guarda lo que cree que hará ese rival. */
+  foresee(ref: BattlerRef, what: Foresight): void {
+    this.foreseen.set(refKey(ref), what);
+  }
+
+  foresight(ref: BattlerRef): Foresight | null {
+    return this.foreseen.get(refKey(ref)) ?? null;
   }
 
   has(flag: TrainerAiFlag): boolean {
@@ -194,8 +262,10 @@ export class AiMind {
     return list;
   }
 
-  /** El último que ha usado (GetIncomingMove sin AI_FLAG_PREDICT_MOVE). */
+  /** GetIncomingMove: el que cree que va a usar o, si no adivina, el último que ha usado. */
   incoming(ref: BattlerRef): Move | null {
+    const guess = this.foresight(ref)?.move;
+    if (guess) return guess;
     const id = this.view.battler(ref)?.lastMoveId;
     return id ? this.tools.catalog.moves.get(id) ?? null : null;
   }

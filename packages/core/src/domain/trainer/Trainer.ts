@@ -34,7 +34,11 @@ export interface TrainerPokemonTemplate {
 export type TrainerAiFlag = 'check_bad_move' | 'try_to_faint' | 'check_viability' | 'force_setup_first_turn' | 'risky' | 'smart_switching' | 'random'
   // Los que no usa ningún entrenador de Esmeralda.
   | 'try_to_2hko' | 'prefer_baton_pass' | 'hp_aware' | 'powerful_status' | 'negate_unaware' | 'will_suicide' | 'prefer_status_moves' | 'stall'
-  | 'ace_pokemon' | 'double_ace_pokemon' | 'sequence_switching' | 'conservative' | 'prefer_highest_damage_move' | 'randomize_party_indices';
+  | 'ace_pokemon' | 'double_ace_pokemon' | 'sequence_switching' | 'conservative' | 'prefer_highest_damage_move' | 'randomize_party_indices'
+  // Lo que sabe o supone del otro equipo y lo que adivina.
+  | 'omniscient' | 'ability_omniscience' | 'item_omniscience' | 'move_omniscience' | 'weigh_ability_prediction' | 'assume_stab' | 'assume_status_moves'
+  | 'predict_switch' | 'predict_incoming_mon' | 'predict_move'
+  | 'smart_mon_choices' | 'randomize_switchin' | 'pp_stall_prevention' | 'smart_tera' | 'attacks_partner';
 
 /** Los de `wild.extraAiFlags` por su bit (AI_FLAG_*, los quince primeros). */
 export const AI_FLAG_BITS: readonly (TrainerAiFlag | null)[] = [

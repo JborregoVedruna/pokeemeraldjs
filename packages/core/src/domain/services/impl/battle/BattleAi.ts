@@ -1,3 +1,4 @@
+import { matchupPoints } from '../../../battle/BringPick';
 import type { BattleAction, BattlerRef } from '../../../battle/BattleTypes';
 import type { Move } from '../../../pokemon/Move';
 import type { PokemonData, PokemonUid } from '../../../pokemon/PokemonInstance';
@@ -5,12 +6,14 @@ import type { PokemonType } from '../../../pokemon/PokemonType';
 import { feature } from '../../../config/Features';
 import { AI_FLAG_BITS, type TrainerAiFlag } from '../../../trainer/Trainer';
 import { NEUTRAL_STAGES } from '../../../pokemon/Stats';
-import { AiMind, type AiTools } from './AiMind';
+import { AiMind, isExplosion, UNKNOWN_HITS, type AiTools } from './AiMind';
+import { attacksPartner } from './AiTempers';
 import { AiScoring, SCORE_DEFAULT } from './AiScoring';
 import { STRUGGLE, STRUGGLE_SLOT } from './BattleCatalog';
 import { BattleDraft, refKey } from './BattleDraft';
 import { forcedMoveSlot } from './BattleRestrictions';
 
+const BASIC: readonly TrainerAiFlag[] = ['check_bad_move', 'try_to_faint', 'check_viability'];
 /** AI_BAD_SCORE_THRESHOLD */
 const BAD_SCORE = 90;
 
@@ -37,6 +40,7 @@ export class BattleAi {
 
     const mind = this.mind(draft, actor);
     if (mind.foes.length === 0) return first;
+    this.predict(mind);
     const { action: choice, top } = this.chooseMove(mind, fights);
     // Un movimiento bloqueado (Otra Vez, recarga, carga…) no deja ni cambiar ni usar objetos.
     const forced = forcedMoveSlot(draft.toState(), actor) !== null;
@@ -83,12 +87,43 @@ export class BattleAi {
     return this.tools.catalog.moves.get(draft.pokemon(action.actor)?.moves[action.moveSlot]?.moveId ?? '') ?? STRUGGLE;
   }
 
-  private mind(draft: BattleDraft, actor: BattlerRef): AiMind {
+  /** Las banderas de quien lleva a ese combatiente, con las que van incluidas en otras (GetAiFlags). */
+  private flagsOf(draft: BattleDraft, actor: BattlerRef): Set<TrainerAiFlag> {
     const side = draft.side(actor.side);
     const trainer = side.owners && actor.slot === 1 ? side.trainerB : side.trainer;
+    const flags = new Set<TrainerAiFlag>(trainer?.aiFlags ?? (actor.side === 'player' && draft.fieldNum('aiPlays') > 0 ? BASIC : draft.kind === 'wild' && actor.side === 'opponent' ? this.wildFlags(draft) : []));
+    if (draft.kind === 'wild' && actor.side === 'opponent' && draft.fieldNum(`naturalEnemy:${actor.slot}`) > 0) flags.add('attacks_partner');
+    if (flags.has('smart_switching')) flags.add('smart_mon_choices');
+    if (flags.has('predict_incoming_mon')) flags.add('predict_switch');
+    return flags;
+  }
+
+  /**
+   * SetupAIPredictionData: se pone en el lugar de cada rival, con lo que sabe de él, y ve qué haría. Que se retira solo se lo
+   * plantea la mitad de los turnos (PREDICT_SWITCH_CHANCE).
+   */
+  private predict(mind: AiMind): void {
+    const guessMove = mind.has('predict_move');
+    const guessSwitch = mind.has('predict_switch') && mind.chance(50);
+    if (!guessMove && !guessSwitch) return;
+    const flags = new Set([...mind.flags].filter((f) => f !== 'predict_move' && f !== 'predict_switch' && f !== 'predict_incoming_mon'));
+    for (const foe of mind.foes) {
+      const slots = mind.mon(foe).moves;
+      const fights = slots.flatMap((s, moveSlot): Fight[] => (s.pp > 0 && mind.any(foe, (m) => m.id === s.moveId) ? [{ kind: 'fight', actor: foe, moveSlot, target: mind.me }] : []));
+      if (fights.length === 0) continue;
+      const other = new AiMind(this.tools, mind.view, foe, flags, null, mind);
+      const { action, top } = this.chooseMove(other, fights);
+      const owners = mind.view.side(foe.side).owners;
+      const benched = guessSwitch && !mind.trapped(foe) ? mind.view.parties[foe.side].flatMap((p, partyIndex): Switch[] => (p.currentHp > 0 && !p.isEgg && !mind.view.active[foe.side].some((b) => b?.pokemonUid === p.uid) && (!owners || owners[partyIndex] === foe.slot) ? [{ kind: 'switch', actor: foe, partyIndex }] : [])) : [];
+      const out = benched.length > 0 ? this.switchChoice(other, benched, action, top, null) : null;
+      mind.foresee(foe, { move: guessMove ? this.moveOf(mind.view, action) : null, leavingFor: out?.kind === 'switch' ? out.partyIndex : null });
+    }
+  }
+
+  private mind(draft: BattleDraft, actor: BattlerRef): AiMind {
     const ally = this.decisions(draft).get(refKey({ side: actor.side, slot: 1 - actor.slot }));
     const partner = ally?.kind === 'fight' ? { move: this.moveOf(draft, ally), target: ally.target } : null;
-    return new AiMind(this.tools, draft, actor, new Set<TrainerAiFlag>(trainer?.aiFlags ?? (actor.side === 'player' && draft.fieldNum('aiPlays') > 0 ? ['check_bad_move', 'try_to_faint', 'check_viability'] as const : draft.kind === 'wild' && actor.side === 'opponent' ? this.wildFlags(draft) : [])), partner);
+    return new AiMind(this.tools, draft, actor, this.flagsOf(draft, actor), partner);
   }
 
   /** ChooseMoveOrAction_Singles / _Doubles: el mejor de cada objetivo y, de esos, el objetivo donde más vale. */
@@ -104,13 +139,33 @@ export class BattleAi {
       const i = pick(scores.flatMap((s, n) => (s === top ? [n] : [])));
       candidates.push({ action: { ...fights[i]!, target }, score: top });
     };
-    for (const foe of mind.foes) consider(scoring.scores(moves, foe), foe);
+    for (const foe of mind.foes) {
+      const incoming = mind.has('predict_incoming_mon') ? this.incoming(mind, foe) : null;
+      const scores = (incoming ? new AiScoring(incoming) : scoring).scores(moves, foe);
+      consider(mind.has('pp_stall_prevention') && mind.me.side === 'opponent' ? scores.map((s, i) => Math.max(0, s + this.ppStall(mind, moves[i]!, foe))) : scores, foe);
+    }
+    // AI_FLAG_ATTACKS_PARTNER: el de al lado es un objetivo más.
+    const enemy = mind.has('attacks_partner') ? this.tools.moves.allyOf(mind.view, mind.me) : null;
+    if (enemy) {
+      const focused = mind.view.fieldNum(`naturalEnemy:${mind.me.slot}`) > 0 || feature(this.tools.catalog, 'ai.attacksPartnerFirst');
+      consider(scoring.scores(moves, enemy).map((s, i) => (moves[i]!.target === 'all_opponents' ? -1 : focused ? s + attacksPartner(mind, moves[i]!, enemy) : s)), enemy);
+    }
     if (mind.ally) {
       const scores = moves.map((m) => scoring.allyScore(m));
       if (Math.max(...scores) >= SCORE_DEFAULT) consider(scores, mind.ally);
     }
     const best = Math.max(...candidates.map((c) => c.score));
     return { action: pick(candidates.filter((c) => c.score === best)).action, top: best };
+  }
+
+  /** El combate con el que cree que va a salir en lugar de ese rival (BattleAI_DoAIProcessing_PredictedSwitchin). */
+  private incoming(mind: AiMind, foe: BattlerRef): AiMind | null {
+    const index = mind.foresight(foe)?.leavingFor;
+    const mon = index === null || index === undefined ? undefined : mind.view.parties[foe.side][index];
+    if (!mon) return null;
+    const next = new AiMind(this.tools, this.withMon(mind.view, foe, mon), mind.me, mind.flags, mind.partner, mind);
+    next.foresee(foe, { move: null, leavingFor: index! });
+    return next;
   }
 
   /** ¿Lo debilitaría ya ese movimiento? (para no gastar un movimiento Z). */
@@ -238,6 +293,8 @@ export class BattleAi {
    */
   private mostSuitable(mind: AiMind, indexes: readonly number[], optional: boolean): number | null {
     const { me, view } = mind;
+    // AI_FLAG_SMART_MON_CHOICES: solo en individuales.
+    if (mind.has('smart_mon_choices') && !view.isDouble) return this.smartest(mind, indexes, optional);
     const foe = mind.foes.find((f) => f.slot === me.slot) ?? mind.foes[0];
     if (indexes.length === 0) return null;
     const last = indexes[indexes.length - 1]!;
@@ -270,6 +327,126 @@ export class BattleAi {
     return baton ?? resists ?? strongest ?? (optional ? null : last);
   }
 
+  /**
+   * GetBestMonIntegrated: mira a cada suplente contra el rival y lo mete en los grupos en los que encaja (encierra, remata, lo
+   * amenaza, resiste, aguanta, releva…); gana el primer grupo con alguien, en un orden u otro según salga gratis (tras caer el
+   * anterior) o a mitad de combate. De cada grupo, el mejor o el último; con AI_FLAG_RANDOMIZE_SWITCHIN, cualquiera.
+   */
+  private smartest(mind: AiMind, indexes: readonly number[], optional: boolean): number | null {
+    const { me, view } = mind;
+    const foe = mind.foes[0];
+    if (indexes.length === 0) return null;
+    const random = mind.has('randomize_switchin');
+    const pick = (list: readonly number[]): number => (random ? list[this.tools.random.nextInt(list.length)]! : list[list.length - 1]!);
+    if (!foe) return optional ? null : pick(indexes);
+    const free = !optional;
+    const groups: Record<'trapper' | 'revenge' | 'slowRevenge' | 'threat' | 'slowThreat' | 'counter' | 'resist' | 'wall' | 'baton' | 'winner' | 'damage', number[]> = {
+      trapper: [], revenge: [], slowRevenge: [], threat: [], slowThreat: [], counter: [], resist: [], wall: [], baton: [], winner: [], damage: [],
+    };
+    const best = { counter: 2, resist: 2, wall: 3, damage: 0 };
+    const top: Partial<Record<keyof typeof best, number>> = {};
+    const join = (group: keyof typeof groups, index: number): void => void (groups[group].includes(index) || groups[group].push(index));
+    const winsWith = (taken: number, dealt: number, first: boolean): boolean => {
+      if (dealt === 0) return false;
+      if (taken === 0) return true;
+      const spare = free ? 0 : 1;
+      return taken > dealt + spare || (taken === dealt + spare && first);
+    };
+    for (const index of indexes) {
+      const mon = view.parties[me.side][index]!;
+      const stage = new AiMind(this.tools, this.withMon(view, me, mon), me, mind.flags, null, mind);
+      const taken = (moves: readonly Move[]): number => Math.min(UNKNOWN_HITS, ...moves.map((m) => stage.hits(foe, me, m)).filter((n) => n > 0)) % UNKNOWN_HITS;
+      const threats = stage.moves(foe).filter((m) => m.category !== 'status' && m.effect.kind !== 'focus_punch');
+      const hits = taken(threats);
+      const quickHits = taken(threats.filter((m) => stage.priority(foe, m) > 0));
+      const matchup = this.matchup(stage.types(foe), stage.types(me));
+      for (const move of stage.moves(me)) {
+        const dealt = stage.hits(me, foe, move);
+        const damage = stage.damage(me, foe, move);
+        const first = stage.faster(me, foe, move);
+        const wins = winsWith(hits, dealt, first) && winsWith(quickHits, dealt, first);
+        if (move.effect.kind === 'baton_pass' && ((first && hits !== 1) || hits > 2 || hits === 0)) join('baton', index);
+        if (wins) join('winner', index);
+        if (wins && matchup < 2) {
+          join('resist', index);
+          if (matchup < best.resist) [best.resist, top.resist] = [matchup, index];
+        }
+        const endured = hits === 0 ? UNKNOWN_HITS : hits;
+        if (endured > 3 && (wins || mind.has('stall'))) {
+          join('wall', index);
+          if (endured > best.wall) [best.wall, top.wall] = [endured, index];
+        }
+        if (move.category === 'status') continue;
+        if (wins && matchup < 2 && stage.estimate(me, foe, move).effectiveness >= 2) {
+          join('counter', index);
+          if (matchup < best.counter) [best.counter, top.counter] = [matchup, index];
+        }
+        const hp = stage.mon(foe).currentHp;
+        if (isExplosion(move) && damage < hp) continue;
+        if (damage > 0 && (endured > 2 || (free && endured > 1))) {
+          join('damage', index);
+          if (damage > best.damage) [best.damage, top.damage] = [damage, index];
+        }
+        if (!wins) continue;
+        if (damage >= hp) join(first ? 'revenge' : 'slowRevenge', index);
+        if (damage >= Math.ceil(hp / 2)) join(first ? 'threat' : 'slowThreat', index);
+        if (this.tools.moves.abilities.trapsFoe(stage.view, foe)) join('trapper', index);
+      }
+    }
+    const order = free
+      ? (['trapper', 'revenge', 'slowRevenge', 'threat', 'slowThreat', 'counter', 'resist', 'baton', 'winner', 'damage'] as const)
+      : (['trapper', 'counter', 'resist', 'wall', 'baton', 'winner'] as const);
+    for (const group of order) if (groups[group].length > 0) return random ? pick(groups[group]) : (top[group as keyof typeof best] ?? pick(groups[group]));
+    return optional ? null : pick(indexes);
+  }
+
+  /** PpStallReduction: huye de un movimiento si el jugador ya le ha sacado a alguien que ni lo nota; una tirada por cada vez. */
+  private ppStall(mind: AiMind, move: Move, foe: BattlerRef): number {
+    let times = 0;
+    for (const mon of mind.view.parties[foe.side]) {
+      const count = mind.view.fieldNum(`stallMons:${mon.uid}`);
+      if (count === 0 || mon.currentHp === 0) continue;
+      if (this.tools.moves.estimate(this.withMon(mind.view, foe, mon), mind.me, foe, move).effectiveness === 0) times += count;
+    }
+    for (let i = 0; i < times; i++) if (mind.chance(50)) return -20;
+    return 0;
+  }
+
+  /**
+   * DecideTerastal y ShouldTeraFromCalcs (AI_FLAG_SMART_TERA, uno contra uno): si le da la victoria, si lo salva de un golpe
+   * que lo tumbaba o si quita de en medio los fuertes; a más Pokémon que puedan, más se lo guarda. Sin la bandera, siempre.
+   */
+  wantsTera(draft: BattleDraft, actor: BattlerRef, action: Fight): boolean {
+    if (this.moveOf(draft, action).effect.kind === 'protect') return false;
+    const mind = this.mind(draft, actor);
+    const foe = mind.foes[0];
+    if (!mind.has('smart_tera') || !mind.oneOnOne || !foe) return true;
+    const mon = mind.mon(actor);
+    const stage = new BattleDraft(mind.view.toState());
+    stage.setField(`gimmick:${actor.side}:${mon.uid}`, 'tera');
+    const tera = new AiMind(this.tools, stage, actor, mind.flags, null, mind);
+    const candidates = draft.parties[actor.side].filter((p) => p.currentHp > 0 && !p.isEgg && p.teraType !== undefined).length;
+    const hp = mon.currentHp;
+    const enemy = mind.mon(foe).currentHp;
+    const quickest = (who: BattlerRef, moves: readonly Move[]): number | null => (moves.length === 0 ? null : Math.max(...moves.map((m) => mind.priority(who, m))));
+    const dealt = mind.moves(actor).filter((m) => m.category !== 'status').map((move) => ({ move, before: mind.damage(actor, foe, move, 'median'), after: tera.damage(actor, foe, move, 'median') }));
+    const taken = mind.moves(foe).filter((m) => m.category !== 'status').map((move) => ({ move, before: mind.estimate(foe, actor, move), after: tera.estimate(foe, actor, move) }));
+    const kills = dealt.filter((d) => d.after >= enemy).map((d) => d.move);
+    const punish = quickest(foe, taken.filter((t) => t.after.max >= hp).map((t) => t.move));
+    if (kills.length > 0 && !dealt.some((d) => d.before >= enemy)) {
+      const best = kills.reduce((a, b) => (mind.priority(actor, b) > mind.priority(actor, a) ? b : a));
+      if (punish === null || (mind.faster(actor, foe, best) && mind.priority(actor, best) >= punish)) return true;
+    }
+    if (mind.chance(10 * (candidates - 1))) return false;
+    const saved = taken.some((t) => t.before.max >= hp && t.after.max < hp) && !taken.some((t) => t.before.max >= hp && t.after.max >= hp);
+    if (saved && (punish === null || mind.chance(40))) return true;
+    if (punish !== null) return false;
+    const big = taken.filter((t) => t.before.median > hp / 2);
+    if (big.length > 0 && big.every((t) => t.after.median <= hp / 4)) return true;
+    if (candidates > 1) return false;
+    return dealt.some((d) => d.after > d.before) || (taken.some((t) => t.after.median < t.before.median) && !taken.some((t) => t.after.median > t.before.median));
+  }
+
   /** El combate como si ese hubiera salido ya (InitializeSwitchinCandidate). */
   private withMon(view: BattleDraft, ref: BattlerRef, mon: PokemonData): BattleDraft {
     const stage = new BattleDraft(view.toState());
@@ -288,6 +465,38 @@ export class BattleAi {
     const others = indexes.filter((i) => !this.isAce(mind, i));
     const index = draft.rules?.arena || mind.has('sequence_switching') ? indexes[0]! : this.mostSuitable(mind, others.length > 0 ? others : indexes, false);
     return party[index ?? indexes[0]!]?.uid ?? null;
+  }
+
+  /**
+   * BXPY_ScorePartyMons: los puntos de cada uno del equipo de ese combatiente (por su sitio) contra todos los del otro lado; los
+   * que no pueden luchar, 0. Los movimientos del rival los conoce: los ha visto en la hoja de equipo.
+   */
+  teamScores(draft: BattleDraft, ref: BattlerRef): number[] {
+    const flags = this.flagsOf(draft, ref).add('move_omniscience');
+    const owners = draft.side(ref.side).owners;
+    const other = ref.side === 'player' ? 'opponent' : 'player';
+    const foeOwners = draft.side(other).owners;
+    const foes = draft.parties[other].flatMap((mon, i) => (mon.currentHp > 0 && !mon.isEgg ? [{ mon, at: { side: other, slot: draft.isDouble ? foeOwners?.[i] ?? 0 : 0 } as BattlerRef }] : []));
+    return draft.parties[ref.side].map((mon, i) => {
+      if (mon.currentHp === 0 || mon.isEgg || (owners && owners[i] !== ref.slot)) return 0;
+      let score = 1;
+      for (const { mon: foe, at } of foes) {
+        const mind = new AiMind(this.tools, this.withMon(this.withMon(draft, ref, mon), at, foe), ref, flags);
+        const least = (list: readonly Move[]): number => Math.min(UNKNOWN_HITS, ...list.map((m) => mind.hits(at, ref, m)).filter((n) => n > 0));
+        const threats = mind.moves(at).filter((m) => m.effect.kind !== 'focus_punch');
+        const taken = least(threats);
+        const quick = least(threats.filter((m) => mind.priority(at, m) > 0));
+        const wins = mind.moves(ref).some((m) => {
+          const dealt = mind.hits(ref, at, m);
+          const first = mind.faster(ref, at, m);
+          return dealt > 0 && [taken, quick].every((n) => (first ? dealt <= n : dealt < n));
+        });
+        score += matchupPoints(this.tools.catalog, {
+          wins, resists: this.matchup(mind.types(at), mind.types(ref)) < 2, hitsHard: this.matchup(mind.types(ref), mind.types(at)) > 2, faster: mind.speed(ref) >= mind.speed(at),
+        });
+      }
+      return score;
+    });
   }
 
   // ------------------------------------------------------------ objetos (battle_ai_items.c)

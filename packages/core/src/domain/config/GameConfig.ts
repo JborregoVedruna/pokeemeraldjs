@@ -327,6 +327,10 @@ export interface ItemTarget {
 export interface GameConfig {
   /** Las funciones opcionales que enciende el juego (catálogo en Features.ts); lo que falta, como en el catálogo. */
   readonly features?: import('./Features').FeatureConfig;
+  /** El minijuego de minería (StartMining). */
+  readonly mining?: import('../minigames/Mining').MiningConfig;
+  /** Elegir equipo antes de combatir: la música de su pantalla y sus sonidos (MUS_BXPY_BACKGROUND, SE_BXPY_*). */
+  readonly bringPick?: { readonly music: string; readonly sounds: { readonly move: string; readonly error: string; readonly page: string; readonly remove: string } };
   /** El DexNav (`dexnav.*`). */
   readonly dexNav?: import('../dexnav/DexNav').DexNavConfig;
   /** Los salvajes que se ven en el mapa (`visibleWild.*`). */

@@ -13,7 +13,7 @@ export interface BattleCatalog {
   /** Nombres de las habilidades (textos {B_*_ABILITY}); opcional. */
   /** Las funciones opcionales del juego que tocan al combate. */
   readonly features?: import('../../../config/Features').FeatureConfig;
-  readonly abilities?: ReadonlyMap<string, { readonly name: string; readonly description?: string; readonly flags?: readonly AbilityFlag[] }>;
+  readonly abilities?: ReadonlyMap<string, { readonly name: string; readonly description?: string; readonly flags?: readonly AbilityFlag[]; readonly aiRating?: number }>;
 }
 
 /** Forcejeo: se usa cuando no quedan PP. Sin tipo (no aplica STAB ni tabla de tipos). */

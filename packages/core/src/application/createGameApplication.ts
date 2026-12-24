@@ -1,3 +1,4 @@
+import { BringPickUseCase } from './use-cases/BringPickUseCase';
 import type { MoveId } from '../domain/pokemon/Move';
 import type { PokemonType } from '../domain/pokemon/PokemonType';
 import type { BattlerRef } from '../domain/battle/BattleTypes';
@@ -157,6 +158,7 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     const map = session.effectiveMap();
     return services.overworld.rollEncounter(session.requirePlayer(), map, first.method, ports.random, { guaranteed: true, context: { time: session.encounterTime } });
   };
+  scripts.bringPick = new BringPickUseCase(session, ports.data, services.battle, ports.renderer, ports.audio, startTrainerBattle);
   startTrainerBattle.followerPartner = () => scripts.followers.battlePartner();
   startWildBattle.partner = async () => {
     const config = await scripts.gameConfig();

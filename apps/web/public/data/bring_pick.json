@@ -1,0 +1,71 @@
+{
+  "colors": {
+    "classic": {
+      "player": {
+        "fg": 16777215,
+        "shadow": 7566195
+      },
+      "chosen": {
+        "fg": 0,
+        "shadow": 14599456
+      },
+      "enemy": {
+        "fg": 16777215,
+        "shadow": 7566195
+      },
+      "help": {
+        "fg": 16777215,
+        "shadow": 0
+      },
+      "order": {
+        "fg": 0,
+        "shadow": 12763842
+      }
+    },
+    "champions": {
+      "player": {
+        "fg": 16777215,
+        "shadow": 4077221
+      },
+      "chosen": {
+        "fg": 0,
+        "shadow": 11847231
+      },
+      "enemy": {
+        "fg": 16777215,
+        "shadow": 6820912
+      },
+      "help": {
+        "fg": 16777215,
+        "shadow": 0
+      },
+      "order": {
+        "fg": 0,
+        "shadow": 12763842
+      }
+    }
+  },
+  "types": {
+    "none": 0,
+    "normal": 1,
+    "fighting": 2,
+    "flying": 3,
+    "poison": 4,
+    "ground": 5,
+    "rock": 6,
+    "bug": 7,
+    "ghost": 8,
+    "steel": 9,
+    "mystery": 10,
+    "fire": 11,
+    "water": 12,
+    "grass": 13,
+    "electric": 14,
+    "psychic": 15,
+    "ice": 16,
+    "dragon": 17,
+    "dark": 18,
+    "fairy": 19,
+    "stellar": 20
+  }
+}

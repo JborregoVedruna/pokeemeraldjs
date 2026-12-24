@@ -75,6 +75,7 @@ export const battleProgress = (config: GameConfig, player: PlayerState, kind: 'w
     ...(feature(config, 'battle.sleepClause') || featureOn(config, 'battle.sleepClauseFlag', player) ? { sleepClause: 1 } : {}),
     ...(featureOn(config, 'battle.aiPlaysFlag', player) ? { aiPlays: 1 } : {}),
     ...(kind === 'trainer' && featureOn(config, 'skyBattle.flag', player) ? { skyBattle: 1 } : {}),
+    ...(kind === 'trainer' && featureOn(config, 'bringPick.flag', player) ? { bringPick: 1 } : {}),
     ...(kind === 'wild' ? catchAfterWin(config, player) : {}),
   };
 };

@@ -12,4 +12,6 @@ export interface Ability extends Described {
   readonly description: string;
   /** Marcas de gAbilitiesInfo (solo las que valen TRUE): quién la puede copiar, cambiar, anular o ignorar. */
   readonly flags?: readonly AbilityFlag[];
+  /** Lo buena que es para la IA (gAbilitiesInfo[].aiRating); sin poner, 0. */
+  readonly aiRating?: number;
 }

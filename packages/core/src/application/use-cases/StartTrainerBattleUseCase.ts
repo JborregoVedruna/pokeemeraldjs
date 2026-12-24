@@ -23,6 +23,19 @@ import type { IRandomPort } from '../ports/driven/IRandomPort';
 import type { IRendererPort } from '../ports/driven/IRendererPort';
 import { pokedexIds } from '../pokemon/pokedexIds';
 
+/** Los equipos de los demás entrenadores de un combate. */
+export interface TrainerParties {
+  readonly partyA: readonly PokemonData[];
+  readonly partyB: readonly PokemonData[];
+  readonly partnerParty: readonly PokemonData[];
+}
+
+/** Equipos ya elegidos (bringxpicky): los entrenadores vienen preparados y el jugador lucha solo con `own`. */
+export interface PickedTeams extends TrainerParties {
+  readonly own: readonly PokemonData[];
+  readonly double: boolean;
+}
+
 /**
  * Empieza un combate contra un entrenador: crea su equipo a partir de las
  * plantillas de trainers.party (CreateNPCTrainerParty) y abre la escena.
@@ -46,40 +59,27 @@ export class StartTrainerBattleUseCase {
    * `trainer` ya lleva el texto de derrota del script (defeatText). Con `second`, combate doble contra los dos
    * entrenadores que vieron al jugador a la vez (BATTLE_TYPE_TWO_OPPONENTS): cada uno con su equipo.
    */
-  async execute(first: Trainer, other: Trainer | null = null, ally: Trainer | null = null): Promise<Result<BattleState>> {
+  async execute(first: Trainer, other: Trainer | null = null, ally: Trainer | null = null, picked: PickedTeams | null = null): Promise<Result<BattleState>> {
     const player = this.session.requirePlayer();
-    const [trainer, second, partner] = await this.prepare(first, other, ally);
+    const [trainer, second, partner] = picked ? [first, other, ally] : await this.prepare(first, other, ally);
     if (!player.firstAblePokemon()) {
       return err(domainError('battle.no_able_pokemon', 'No tienes Pokémon en condiciones de luchar'));
     }
     if (trainer.party.length === 0) return err(domainError('battle.empty_trainer', `${trainer.name} no tiene Pokémon`));
-    const moves = await this.data.getAllMoves();
     const config = await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG);
-    const partyOf = async (t: Trainer) => {
-      const out = [];
-      for (const template of t.party) {
-        const species = await this.data.getSpecies(template.speciesId);
-        const mon = this.factory.create({ species, level: template.level, moves, template, ability: feature(config, 'trainers.randomAbility'), originalTrainer: { name: t.name, id: 0 } }, this.random).toJSON();
-        out.push(t.ball && gen(config, 'trainerClassPokeBalls') >= 7 ? { ...mon, caughtBall: ItemId(t.ball) } : mon);
-      }
-      return out;
-    };
-    // "Multi Party: Half": con dos entrenadores en un lado, cada uno saca solo sus tres primeros (MULTI_PARTY_SIZE).
-    const half = (t: Trainer, list: Awaited<ReturnType<typeof partyOf>>) => (partner || second) && (t.multiHalfParty || feature(config, 'battle.halfTeams')) ? list.slice(0, 3) : list;
-    const partyA = half(trainer, await partyOf(trainer));
-    const partyB = second ? half(second, await partyOf(second)) : [];
+    const { partyA, partyB, partnerParty } = picked ?? (await this.parties(trainer, second, partner));
     const party = [...partyA, ...partyB];
-    if (partner) return this.startMulti(trainer, second, partner, partyA, partyB, await partyOf(partner));
+    if (partner) return this.startMulti(trainer, second, partner, partyA, partyB, partnerParty, picked?.own ?? null);
 
     // PreparePartyForSkyBattle: solo van los que pueden volar.
     const progress = battleProgress(config, player, 'trainer');
     const species = progress['skyBattle'] ? await this.data.getAllSpecies() : null;
-    const own = species ? player.data.party.filter((m) => canSkyBattle(config, m, species.get(m.speciesId))) : player.data.party;
+    const own = picked ? picked.own : species ? player.data.party.filter((m) => canSkyBattle(config, m, species.get(m.speciesId))) : player.data.party;
     if (!own.some((m) => m.currentHp > 0)) return err(domainError('battle.no_able_pokemon', 'Ninguno de tus Pokémon puede luchar en el aire'));
 
     // Entrenadores de combate doble (Double Battle: Yes en trainers.party, o trainerbattle_double), si el jugador
     // tiene dos Pokémon que puedan luchar.
-    const double = (second !== null || trainer.doubleBattle) && own.filter((m) => !m.isEgg && m.currentHp > 0).length >= 2 && party.length >= 2;
+    const double = (picked ? picked.double : second !== null || trainer.doubleBattle) && own.filter((m) => !m.isEgg && m.currentHp > 0).length >= 2 && party.length >= 2;
     const transition = this.engine.start({
       kind: 'trainer',
       format: double ? 'double' : 'single',
@@ -119,6 +119,36 @@ export class StartTrainerBattleUseCase {
     return ok(state);
   }
 
+  /**
+   * Los entrenadores ya preparados y sus equipos, sin empezar el combate: para enseñarlos antes (bringxpicky).
+   */
+  async teams(first: Trainer, other: Trainer | null, ally: Trainer | null): Promise<{ readonly trainer: Trainer; readonly second: Trainer | null; readonly partner: Trainer | null } & TrainerParties> {
+    const [trainer, second, partner] = await this.prepare(first, other, ally);
+    return { trainer, second, partner, ...(await this.parties(trainer, second, partner)) };
+  }
+
+  /** CreateNPCTrainerParty: el equipo de cada entrenador, a partir de sus plantillas. */
+  private async parties(trainer: Trainer, second: Trainer | null, partner: Trainer | null): Promise<TrainerParties> {
+    const moves = await this.data.getAllMoves();
+    const config = await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG);
+    const partyOf = async (t: Trainer): Promise<PokemonData[]> => {
+      const out: PokemonData[] = [];
+      for (const template of t.party) {
+        const species = await this.data.getSpecies(template.speciesId);
+        const mon = this.factory.create({ species, level: template.level, moves, template, ability: feature(config, 'trainers.randomAbility'), originalTrainer: { name: t.name, id: 0 } }, this.random).toJSON();
+        out.push(t.ball && gen(config, 'trainerClassPokeBalls') >= 7 ? { ...mon, caughtBall: ItemId(t.ball) } : mon);
+      }
+      return out;
+    };
+    // "Multi Party: Half": con dos entrenadores en un lado, cada uno saca solo sus tres primeros (MULTI_PARTY_SIZE).
+    const half = (t: Trainer, list: PokemonData[]): PokemonData[] => ((partner || second) && (t.multiHalfParty || feature(config, 'battle.halfTeams')) ? list.slice(0, 3) : list);
+    return {
+      partyA: half(trainer, await partyOf(trainer)),
+      partyB: second ? half(second, await partyOf(second)) : [],
+      partnerParty: partner ? await partyOf(partner) : [],
+    };
+  }
+
   /** Los equipos para esta dificultad (GetTrainerDifficultyLevel) y, de los que tienen un grupo, los que salen (DoTrainerPartyPool). */
   private async prepare(first: Trainer, second: Trainer | null, partner: Trainer | null): Promise<[Trainer, Trainer | null, Trainer | null]> {
     const config = await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG);
@@ -151,14 +181,15 @@ export class StartTrainerBattleUseCase {
   private async startMulti(
     trainer: Trainer, second: Trainer | null, partner: Trainer,
     partyA: readonly PokemonData[], partyB: readonly PokemonData[], partnerParty: readonly PokemonData[],
+    picked: readonly PokemonData[] | null = null,
   ): Promise<Result<BattleState>> {
     const player = this.session.requirePlayer();
     const config = await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG);
     const own = player.data.party;
-    const chosen = this.session.halfParty?.map((i) => own[i]).filter((p): p is PokemonData => !!p)
+    const chosen = picked ?? this.session.halfParty?.map((i) => own[i]).filter((p): p is PokemonData => !!p)
       ?? own.filter((p) => !p.isEgg && p.currentHp > 0).slice(0, 3);
-    const mine = chosen.slice(0, 3);
-    const theirs = partnerParty.slice(0, 3);
+    const mine = picked ? chosen : chosen.slice(0, 3);
+    const theirs = picked ? partnerParty : partnerParty.slice(0, 3);
     const transition = this.engine.start({
       kind: 'trainer',
       format: 'double',
@@ -185,7 +216,7 @@ export class StartTrainerBattleUseCase {
     await this.enter(trainer, second, partner, true);
     // CB2_PreInitIngamePlayerPartnerBattle: los dos equipos (con el acompañante, menos rato y solo con `followerNpc.partyPreview`).
     const follower = (await this.followerPartner?.()) === String(partner.id);
-    if (!follower || feature(config, 'followerNpc.partyPreview')) await this.renderer.showMultiParties?.(mine, theirs, follower ? 128 : 256);
+    if (!picked && (!follower || feature(config, 'followerNpc.partyPreview'))) await this.renderer.showMultiParties?.(mine, theirs, follower ? 128 : 256);
     await this.renderer.setMode('battle');
     await this.renderer.showBattle(state, context);
     this.session.player = markSeen(this.session.requirePlayer(), await pokedexIds(this.data, opponentsSentOut(transition.events, feature(config, 'battle.partnerMonsSeen')))).incrementStat('total_battles').incrementStat('trainer_battles');

@@ -6,7 +6,7 @@ import type { PokemonType } from '../../../pokemon/PokemonType';
 import type { MajorStatusKind } from '../../../pokemon/StatusCondition';
 import { isExplosion, stagesOf, trait, UNKNOWN_HITS, type AiMind } from './AiMind';
 import { feature } from '../../../config/Features';
-import { hpAware, powerfulStatus, preferBatonPass, tryTo2hko } from './AiTempers';
+import { hpAware, powerfulStatus, predictSwitch, preferBatonPass, tryTo2hko } from './AiTempers';
 import { AiViability, BEST, DECENT, GOOD, majorOf, targetsSelf, WEAK } from './AiViability';
 import { SEMI_INVULNERABLE_HIT } from './MoveEffects';
 import { statusFromEffect } from './StatusRules';
@@ -71,6 +71,7 @@ export class AiScoring {
       if (mind.has('prefer_baton_pass')) add(preferBatonPass(mind, move, foe));
       if (mind.has('hp_aware')) add(hpAware(mind, move, foe));
       if (mind.has('powerful_status')) add(powerfulStatus(mind, this.viability, move, foe));
+      if (mind.foresight(foe)?.leavingFor != null) add(predictSwitch(mind, move, foe));
       // AI_FLAG_DOUBLE_BATTLE: siempre en dobles, tenga las banderas que tenga.
       if (mind.view.isDouble) add(this.doubles(move, foe));
       return score;
@@ -363,7 +364,7 @@ export class AiScoring {
         if (mon.heldItemId || view.field[`consumed:${me.side}:${mon.uid}`] === undefined) score -= 10;
         break;
       case 'sucker_punch':
-        if (!faster || (mind.hasCategory(foe, 'status') && mind.chance(50))) score -= 10;
+        if (!faster || (mind.hasCategory(foe, 'status') && mind.chance(50)) || (mind.foresight(foe)?.move?.category === 'status' && mind.chance(50))) score -= 10;
         break;
       case 'synchronoise':
         if (mind.item(foe) !== 'ring_target' && !mind.types(foe).some((t) => mind.types(me).includes(t))) score -= 10;

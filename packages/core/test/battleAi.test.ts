@@ -137,3 +137,72 @@ describe('IA por puntuaciones', () => {
     expect(events.filter((x) => x.type === 'battle.move_used').length).toBe(2);
   });
 });
+
+describe('Lo que sabe y adivina la IA (AI_FLAG_OMNISCIENT, _PREDICT_*, _ASSUME_*…)', () => {
+  const levitator = (): PokemonData => withAbility(idle('gastly', 40), 'levitate');
+
+  it('AI_FLAG_OMNISCIENT y AI_FLAG_ABILITY_OMNISCIENCE: conoce la habilidad sin haberla visto', () => {
+    const foe = makePokemon('snorlax', 40, ['earthquake', 'tackle']);
+    const mine = withAbility(idle('snorlax', 60), 'levitate');
+    expect(only(choices([mine], [foe], BASIC))).toEqual(['earthquake']);
+    for (const flag of ['omniscient', 'ability_omniscience'] as const) expect(only(choices([mine], [foe], [...BASIC, flag]))).toEqual(['tackle']);
+  });
+
+  it('AI_FLAG_PREDICT_MOVE: Golpe Bajo, menos si espera que no ataque', () => {
+    // Golpe Bajo solo sirve contra quien ataca: el que adivina ve que el otro solo puede chapotear.
+    const foe = makePokemon('snorlax', 40, ['sucker_punch', 'tackle']);
+    const blind = choices([idle('snorlax', 60)], [foe], [...BASIC, 'omniscient'])['sucker_punch'] ?? 0;
+    const seer = choices([idle('snorlax', 60)], [foe], [...BASIC, 'omniscient', 'predict_move'])['sucker_punch'] ?? 0;
+    expect(seer).toBeLessThan(blind);
+  });
+
+  it('AI_FLAG_PP_STALL_PREVENTION: deja de insistir con lo que el jugador esquiva cambiando', () => {
+    const mine = [idle('pikachu', 40), levitator()];
+    const foe = makePokemon('snorlax', 40, ['earthquake', 'rock_slide']);
+    const tune = (s: BattleState): BattleState => ({ ...s, field: { ...s.field, [`stallMons:${mine[1]!.uid}`]: 3 } });
+    const plain = choices(mine, [foe], BASIC, tune);
+    const wary = choices(mine, [foe], [...BASIC, 'pp_stall_prevention'], tune);
+    expect(plain['earthquake'] ?? 0).toBe(40);
+    expect(wary['rock_slide'] ?? 0).toBeGreaterThan(20);
+  });
+
+  it('apunta a quien sacó el jugador para que el golpe no le hiciera nada', () => {
+    const mine = [idle('pikachu', 40), levitator()];
+    const e = engine(1);
+    const state = start(e, mine, [makePokemon('snorlax', 40, ['earthquake'])], BASIC);
+    const next = turn(e, state, [{ kind: 'switch', actor: { side: 'player', slot: 0 }, partyIndex: 1 }]).state;
+    expect(next.field?.[`stallMons:${mine[1]!.uid}`]).toBe(1);
+  });
+
+  it('AI_FLAG_ATTACKS_PARTNER: puede ir a por el de su lado', () => {
+    const mine = [idle('snorlax', 60), idle('snorlax', 60)];
+    const foes = [makePokemon('pikachu', 60, ['thunderbolt']), { ...makePokemon('squirtle', 10, ['splash']) }];
+    const hitsAlly = (flags: readonly TrainerAiFlag[]): number => {
+      let n = 0;
+      for (let seed = 1; seed <= 20; seed++) {
+        const e = engine(seed);
+        const { events } = turn(e, start(e, mine, foes, flags, 'double'), [wait(0), wait(1)]);
+        if (events.some((x) => x.type === 'battle.pokemon_fainted' && x.at.side === 'opponent')) n++;
+      }
+      return n;
+    };
+    expect(hitsAlly(BASIC)).toBe(0);
+    expect(hitsAlly([...BASIC, 'attacks_partner'])).toBe(20);
+  });
+
+  it('AI_FLAG_SMART_MON_CHOICES: tras caer uno, saca al que gana el uno contra uno', () => {
+    const mine = [makePokemon('charmander', 50, ['flamethrower'])];
+    const foes = [{ ...makePokemon('bulbasaur', 5, ['splash']), currentHp: 1 }, makePokemon('squirtle', 60, ['surf']), makePokemon('bulbasaur', 50, ['tackle'])];
+    const e = engine(2);
+    const { events } = turn(e, start(e, mine, foes, [...BASIC, 'smart_mon_choices', 'omniscient']));
+    const sent = events.find((x) => x.type === 'battle.pokemon_sent_out' && x.at.side === 'opponent');
+    expect(sent?.type === 'battle.pokemon_sent_out' ? String(sent.pokemon.speciesId) : null).toBe('squirtle');
+  });
+
+  it('AI_FLAG_PREDICT_SWITCH: contra uno que se retiraría, prepara el terreno', () => {
+    const mine = [makePokemon('charmander', 50, ['ember']), makePokemon('bulbasaur', 50, ['razor_leaf'])];
+    const foe = makePokemon('squirtle', 50, ['spikes', 'tackle']);
+    const flags = [...BASIC, 'omniscient', 'smart_switching', 'predict_switch', 'predict_incoming_mon', 'predict_move'] as const;
+    expect(Object.values(choices(mine, [foe], flags)).reduce((a, b) => a + b, 0)).toBe(40);
+  });
+});

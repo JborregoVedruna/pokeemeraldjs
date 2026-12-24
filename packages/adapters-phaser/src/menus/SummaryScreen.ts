@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { expForLevel, feature, featureOn, fieldMoveType, pokerusShown, rawText, teraTypeOf, text as tr, type PokemonData } from '@pokejs/core';
+import { expForLevel, feature, featureOn, fieldMoveType, pokerusShown, rawText, teraTypeOf, text as tr, type PokemonData, shownSpecies, statsShown, type TeamSheet } from '@pokejs/core';
 import { GLYPH_BASE, measureText } from '../gba/GbaFonts';
 import { animateFront, speciesAnimation } from '../battle/MonAnimation';
 import { GbaText, type TextColors } from '../gba/GbaText';
@@ -68,12 +68,14 @@ const NEW_MOVE_SLOT = 4;
  * sabe dónde está (equipo o caja); `rename` y `relearn` devuelven el Pokémon actualizado.
  */
 export interface SummaryExtras {
-  options(index: number): Promise<{ readonly rename: boolean; readonly relearn: boolean }>;
-  rename(index: number): Promise<PokemonData | null>;
+  /** La hoja de equipo de un rival (SUMMARY_MODE_BXPY): lo que no deja ver sale como «???», sin concurso ni entrenador original. */
+  readonly sheet?: TeamSheet;
+  options?(index: number): Promise<{ readonly rename: boolean; readonly relearn: boolean }>;
+  rename?(index: number): Promise<PokemonData | null>;
   /** `contest`: desde la página de concurso. */
-  relearn(index: number, contest: boolean): Promise<PokemonData | null>;
+  relearn?(index: number, contest: boolean): Promise<PokemonData | null>;
   /** Cambia de sitio dos movimientos. */
-  swapMoves(index: number, a: number, b: number): Promise<PokemonData | null>;
+  swapMoves?(index: number, a: number, b: number): Promise<PokemonData | null>;
   /** Se mira desde las cajas del PC (SUMMARY_MODE_BOX). */
   readonly inBox?: boolean;
 }
@@ -116,7 +118,9 @@ export const runSummary = async (ctx: MenuContext, initialParty: readonly Pokemo
   let page = forget ? 2 : 0;
   const minPage = forget ? 2 : 0;
   // C_HIDE_CONTEST_DATA: sin la página de concurso.
-  const maxPage = feature(catalog, 'contest.hideData') ? 2 : 3;
+  const sheet = extras?.sheet ?? null;
+  const unknown = tr('summary.unknown');
+  const maxPage = sheet || feature(catalog, 'contest.hideData') ? 2 : 3;
   const newMove = forget ? catalog.moves.get(forget.moveId as never) ?? null : null;
   /** ShouldShowIvEvPrompt: A en HABILIDADES enseña los IV y los EV. */
   const player = ctx.app.session.player;
@@ -213,7 +217,8 @@ export const runSummary = async (ctx: MenuContext, initialParty: readonly Pokemo
     timers = [];
     const mon = party[index];
     if (!mon) return;
-    const species = catalog.species.get(mon.speciesId);
+    const shown = sheet ? shownSpecies(sheet, String(mon.speciesId), catalog.species) : String(mon.speciesId);
+    const species = shown === null ? undefined : catalog.species.get(shown);
     const egg = !!mon.isEgg;
     const bg = egg && page === 0 ? 'page_info_egg' : (['page_info', 'page_skills', 'page_battle_moves', 'page_contest_moves'] as const)[page] ?? 'page_info';
     // Las páginas 2-4 dejan ver la columna izquierda de la página INFO (el retrato).
@@ -225,7 +230,7 @@ export const runSummary = async (ctx: MenuContext, initialParty: readonly Pokemo
     put(2, 1, tr(PAGE_TITLES[page] ?? ''), 1);
     // ShowUtilityPrompt: RENAME en la página INFO si se puede cambiar el mote.
     if (page === 0 || page >= 2 || (ivEv && !egg)) {
-      const prompt = tr(page === 0 ? (options.rename ? 'summary.rename' : 'gText_Cancel') : page === 1 ? `summary.${nextSkillsMode(skills, only)}` : forget || (selected !== null && extras) ? 'gText_Switch' : 'gText_Info');
+      const prompt = tr(page === 0 ? (options.rename ? 'summary.rename' : 'gText_Cancel') : page === 1 ? `summary.${nextSkillsMode(skills, only)}` : forget || (selected !== null && extras?.swapMoves) ? 'gText_Switch' : 'gText_Info');
       const t = put(0, 1, prompt, 0);
       t.setX(22 * 8 + 62 - t.width);
       if (scene.textures.exists('summary:a_button')) objects.push(scene.add.image(t.x - 16, 0, 'summary:a_button').setOrigin(0).setDepth(MENU_DEPTH + 3).setScrollFactor(0));
@@ -238,7 +243,7 @@ export const runSummary = async (ctx: MenuContext, initialParty: readonly Pokemo
       objects.push(t);
     }
     // Columna izquierda.
-    const look = lookSpecies(catalog, mon) ?? species;
+    const look = sheet && sheet.species !== 'full' ? species : lookSpecies(catalog, mon) ?? species;
     const front = look ? (mon.shiny && !egg ? look.sprites.frontShiny : look.sprites.front) : null;
     if (front && (await image(textureKey(front), front, { w: 64, h: 64 }))) {
       // CreateMonSprite: en espejo (mira hacia los datos), salvo las especies con noFlip; se anima al enseñarlo.
@@ -250,16 +255,18 @@ export const runSummary = async (ctx: MenuContext, initialParty: readonly Pokemo
     }
     // CreateMonMarkingsSprite: en (60, 26).
     objects.push(scene.add.image(60, 26, markingsTexture('summary'), mon.markings ?? 0).setDepth(MENU_DEPTH + 1.5).setScrollFactor(0));
-    put(8, 12 * 8 + 1, monName(catalog, mon), 1);
+    if (shown === null && scene.textures.exists('bring_pick:unknown_icon')) objects.push(scene.add.image(40, 64, 'bring_pick:unknown_icon', 0).setDepth(MENU_DEPTH + 2).setScrollFactor(0));
+    put(8, 12 * 8 + 1, shown === null ? unknown : monName(catalog, mon), 1);
     // Mirando un movimiento, la ventana EFFECT tapa la especie, el nivel y la Poké Ball (PSS_LABEL_WINDOW_PORTRAIT_SPECIES).
     const detail = page >= 2 && selected !== null && (selected !== NEW_MOVE_SLOT || !!forget);
     if (!egg && !detail) {
       const dex = species?.nationalDex;
       if (dex) put(8, 2 * 8 + 1, `{NO}${String(dex).padStart(3, '0')}`, mon.shiny ? (data()?.dexNumber.shiny ?? color(7)) : (data()?.dexNumber.normal ?? color(1)));
       put(8, 14 * 8 + 1, '/', 1);
-      put(8 + 6, 14 * 8 + 1, species?.name ?? '', 1);
-      put(8 + 24, 14 * 8 + 17, `{LV_2}${mon.level}`, 1);
-      if ((mon.gender === 'male' || mon.gender === 'female') && !/^nidoran/.test(String(mon.speciesId))) put(8 + 57, 14 * 8 + 17, mon.gender === 'male' ? '♂' : '♀', mon.gender === 'male' ? 3 : 4);
+      put(8 + 6, 14 * 8 + 1, shown === null ? unknown : species?.name ?? '', 1);
+      put(8 + 24, 14 * 8 + 17, `{LV_2}${sheet?.level === false ? unknown : mon.level}`, 1);
+      if (sheet?.gender === false) put(8 + 57, 14 * 8 + 17, tr('summary.unknown_short'), 1);
+      else if ((mon.gender === 'male' || mon.gender === 'female') && !/^nidoran/.test(String(mon.speciesId))) put(8 + 57, 14 * 8 + 17, mon.gender === 'male' ? '♂' : '♀', mon.gender === 'male' ? 3 : 4);
       const ball = `balls/${BALL_FILE(mon.caughtBall)}.png`;
       if (await image(`asset:${ball}`, ball, { w: 16, h: 16 })) objects.push(scene.add.image(16, 136, `asset:${ball}`, 0).setDepth(MENU_DEPTH + 2).setScrollFactor(0));
       // La ventana STATUS (sStatusSlidingWindow1), en todas las páginas; el Pokérus activo cuenta si no tiene otra cosa.
@@ -277,12 +284,12 @@ export const runSummary = async (ctx: MenuContext, initialParty: readonly Pokemo
     else await drawMoves(mon, page === 3, page >= 2 ? selected : null);
     if (cried !== index && !egg) {
       cried = index;
-      void ctx.audio?.playCry(String(mon.speciesId));
+      if (shown !== null) void ctx.audio?.playCry(shown);
     }
   };
 
   const drawInfo = async (mon: PokemonData): Promise<void> => {
-    const species = catalog.species.get(mon.speciesId);
+    const visible = sheet ? shownSpecies(sheet, String(mon.speciesId), catalog.species) : String(mon.speciesId);
     const player = ctx.app.queries.player();
     if (mon.isEgg) {
       // PrintEggState / PrintEggMemo.
@@ -295,34 +302,38 @@ export const runSummary = async (ctx: MenuContext, initialParty: readonly Pokemo
     }
     // OT/nombre (colores 5 u 6 según el sexo del entrenador original) e IDNo.
     const ot = mon.originalTrainer;
-    put(11 * 8, 4 * 8 + 1, tr('gText_OTSlash'), 1);
-    put(11 * 8 + measureText('normal', tr('gText_OTSlash')), 4 * 8 + 1, ot?.name ?? player?.name ?? '', player?.gender === 'female' && !ot ? 6 : 5);
-    putRight(22 * 8 + 56, 4 * 8 + 1, `{ID}{NO}${String((ot?.id ?? player?.trainerId ?? 0) % 65536).padStart(5, '0')}`, 1);
+    if (!sheet) {
+      put(11 * 8, 4 * 8 + 1, tr('gText_OTSlash'), 1);
+      put(11 * 8 + measureText('normal', tr('gText_OTSlash')), 4 * 8 + 1, ot?.name ?? player?.name ?? '', player?.gender === 'female' && !ot ? 6 : 5);
+      putRight(22 * 8 + 56, 4 * 8 + 1, `{ID}{NO}${String((ot?.id ?? player?.trainerId ?? 0) % 65536).padStart(5, '0')}`, 1);
+    }
     put(11 * 8, 6 * 8 + 1, tr('gText_TypeSlash'), 0);
-    const types = species?.types ?? [];
+    const types: readonly string[] = visible === null ? ['mystery'] : catalog.species.get(visible)?.types ?? [];
     for (const [i, type] of types.entries()) {
       const path = `ui/types/${type}.png`;
       if (await image(`asset:${path}`, path)) objects.push(scene.add.image(120 + i * 40, 48, `asset:${path}`).setOrigin(0).setDepth(MENU_DEPTH + 3).setScrollFactor(0));
     }
     if (feature(catalog, 'summary.teraType')) {
-      const path = `ui/types/tera_${teraTypeOf(mon, catalog)}.png`;
+      const path = `ui/types/${sheet?.tera === false ? 'mystery' : `tera_${teraTypeOf(mon, catalog)}`}.png`;
       if (await image(`asset:${path}`, path)) objects.push(scene.add.image(200, 48, `asset:${path}`).setOrigin(0).setDepth(MENU_DEPTH + 3).setScrollFactor(0));
     }
     if (!abilities.has(mon.abilityId)) abilities.set(mon.abilityId, await ctx.app.queries.ability(mon.abilityId));
     const ability = abilities.get(mon.abilityId);
-    put(11 * 8, 9 * 8 + 1, ability?.name ?? String(mon.abilityId), 1);
-    put(11 * 8, 9 * 8 + 17, ability?.description ?? '', 0).setWordWrapWidth(18 * 8);
+    put(11 * 8, 9 * 8 + 1, sheet?.ability === false ? unknown : ability?.name ?? String(mon.abilityId), 1);
+    put(11 * 8, 9 * 8 + 17, sheet?.ability === false ? unknown : ability?.description ?? '', 0).setWordWrapWidth(18 * 8);
     // Nota del entrenador (BufferMonTrainerMemo): la naturaleza y dónde se conoció, en rojo lo variable.
     const section = mon.met?.mapSection ? regionMap?.sections[regionMap.aliases[mon.met.mapSection] ?? mon.met.mapSection]?.name ?? null : null;
     const traded = !!ot && ot.id !== player?.trainerId;
-    const key = traded ? 'gText_XNatureObtainedInTrade' : mon.met ? (section ? 'gText_XNatureMetAtYZ' : 'gText_XNatureMetSomewhereAt') : 'gText_XNatureProbablyMetAt';
-    rich(11 * 8, 14 * 8 + 1, rawText(key) ?? '', { 2: tr(`nature.${mon.nature}`), 3: String(mon.met?.level ?? mon.level), 4: section ?? '', 5: '' }, color(0), color(2));
+    const key = sheet ? 'gText_XNature' : traded ? 'gText_XNatureObtainedInTrade' : mon.met ? (section ? 'gText_XNatureMetAtYZ' : 'gText_XNatureMetSomewhereAt') : 'gText_XNatureProbablyMetAt';
+    rich(11 * 8, 14 * 8 + 1, rawText(key) ?? '', { 2: sheet?.nature === false ? unknown : tr(`nature.${mon.nature}`), 3: String(mon.met?.level ?? mon.level), 4: section ?? '', 5: '' }, color(0), color(2));
   };
 
   const drawSkills = (mon: PokemonData): void => {
     if (mon.isEgg) return;
     const species = catalog.species.get(mon.speciesId);
-    const held = mon.heldItemId ? catalog.items.get(mon.heldItemId)?.name ?? String(mon.heldItemId) : tr('gText_None');
+    const carried = mon.heldItemId ? catalog.items.get(mon.heldItemId)?.name ?? String(mon.heldItemId) : tr('gText_None');
+    // BXPY_ReturnItemText: sin enseñar nada, "Unknown"; enseñando solo si lleva algo, "???".
+    const held = sheet?.item === 'hidden' ? tr('summary.unknown_item') : sheet?.item === 'held' && mon.heldItemId ? unknown : carried;
     const itemText = put(0, 4 * 8 + 1, held, 0);
     itemText.setX(10 * 8 + 6 + Math.floor((72 - itemText.width) / 2));
     const count = mon.ribbons?.length ?? 0;
@@ -339,9 +350,11 @@ export const runSummary = async (ctx: MenuContext, initialParty: readonly Pokemo
     }
     // Valores, con el color de la naturaleza (sube en rojo, baja en azul).
     const [up, down] = NATURE_STATS[mon.nature] ?? ['', ''];
-    const colored = feature(catalog, 'summary.natureColors');
+    const colored = feature(catalog, 'summary.natureColors') && sheet?.nature !== false;
     const statColor = (stat: string): TextColors => (colored && stat === up ? { fg: color(2).fg, shadow: color(0).shadow } : colored && stat === down ? { fg: color(3).shadow, shadow: color(0).shadow } : color(0));
     const value = (stat: (typeof STAT_ORDER)[number]): string => {
+      if (sheet && (skills === 'evs' ? !sheet.evs : skills === 'ivs' && !sheet.ivs)) return tr('summary.unknown_short');
+      if (sheet && skills === 'stats' && !statsShown(sheet)) return unknown;
       if (skills === 'evs') return String(mon.evs[stat]);
       if (skills === 'ivs') return feature(catalog, 'summary.ivValues') ? String(mon.ivs[stat]) : ivGrade(mon.ivs[stat]);
       return stat === 'hp' ? `${mon.currentHp}/${mon.stats.hp}` : String(mon.stats[stat]);
@@ -351,11 +364,11 @@ export const runSummary = async (ctx: MenuContext, initialParty: readonly Pokemo
     put(10 * 8 + 6, 14 * 8 + 17, tr('gText_NextLv'), 1);
     const rate = species?.growthRate;
     const next = rate && mon.level < 100 ? Math.max(0, expForLevel(rate, mon.level + 1) - mon.experience) : 0;
-    putRight(24 * 8 + 44, 14 * 8 + 1, String(mon.experience), 0);
-    putRight(24 * 8 + 44, 14 * 8 + 17, String(next), 0);
+    putRight(24 * 8 + 44, 14 * 8 + 1, sheet?.level === false ? unknown : String(mon.experience), 0);
+    putRight(24 * 8 + 44, 14 * 8 + 17, sheet?.level === false ? unknown : String(next), 0);
     // Barra de EXP (8 casillas de 8 marcas en 21,18).
     let ticks = 0;
-    if (rate && mon.level < 100) {
+    if (rate && mon.level < 100 && sheet?.level !== false) {
       const base = expForLevel(rate, mon.level);
       const span = expForLevel(rate, mon.level + 1) - base;
       ticks = Math.floor(((mon.experience - base) * 64) / Math.max(1, span));
@@ -396,6 +409,13 @@ export const runSummary = async (ctx: MenuContext, initialParty: readonly Pokemo
         put(15 * 8, y, tr('gText_OneDash'), 1);
         const t = put(0, y, tr('gText_TwoDashes'), data()?.pp[3] ?? color(0));
         t.setX(24 * 8 + Math.floor((44 - t.width) / 2));
+        continue;
+      }
+      if (sheet?.moves === false) {
+        put(15 * 8, y, unknown, 1);
+        const q = tr('summary.unknown_short');
+        putRight(24 * 8 + 44, y, `{PP}${q}/${q}`, data()?.pp[3] ?? color(0));
+        if (await image('asset:ui/types/mystery.png', 'ui/types/mystery.png')) objects.push(scene.add.image(85, 32 + i * 16, 'asset:ui/types/mystery.png').setOrigin(0).setDepth(MENU_DEPTH + 3).setScrollFactor(0));
         continue;
       }
       const move = catalog.moves.get(slot.moveId);
@@ -462,6 +482,12 @@ export const runSummary = async (ctx: MenuContext, initialParty: readonly Pokemo
     }
     put(8, 15 * 8 + 1, tr('gText_Power'), 1);
     put(8, 15 * 8 + 17, tr('gText_Accuracy2'), 1);
+    if (sheet?.moves === false) {
+      put(8 + 53, 15 * 8 + 1, tr('summary.unknown_short'), 0);
+      put(8 + 57, 15 * 8 + 17, tr('summary.unknown_short'), 0);
+      put(10 * 8 + 6, 15 * 8 + 1, unknown, 0);
+      return;
+    }
     put(8 + 53, 15 * 8 + 1, move.power < 2 ? tr('gText_ThreeDashes') : padded(move.power, 3), 0);
     put(8 + 53, 15 * 8 + 17, move.accuracy ? padded(move.accuracy, 3) : tr('gText_ThreeDashes'), 0);
     const category = CATEGORY_FRAME[move.category];
@@ -516,7 +542,7 @@ export const runSummary = async (ctx: MenuContext, initialParty: readonly Pokemo
   };
 
   const refreshOptions = async (): Promise<void> => {
-    options = extras && !forget ? await extras.options(index) : { rename: false, relearn: false };
+    options = extras?.options && !forget ? await extras.options(index) : { rename: false, relearn: false };
   };
   await refreshOptions();
   await draw();
@@ -532,7 +558,7 @@ export const runSummary = async (ctx: MenuContext, initialParty: readonly Pokemo
       if (button === 'a') {
         if (page === 0) {
           // CB2_PssChangePokemonNickname: se cierra la ficha, se escribe el mote y se vuelve a ella.
-          if (extras && options.rename) {
+          if (extras?.rename && options.rename) {
             ctx.sound('select');
             destroyAll(objects);
             objects = [];
@@ -564,12 +590,12 @@ export const runSummary = async (ctx: MenuContext, initialParty: readonly Pokemo
               else swapping = step(swapping, by, NEW_MOVE_SLOT - 1);
             } else if (swapping !== null) {
               if (b === 'a' && swapping !== selected) {
-                const updated = await extras?.swapMoves(index, selected, swapping);
+                const updated = await extras?.swapMoves?.(index, selected, swapping);
                 if (updated) party[index] = updated;
                 selected = swapping;
               }
               swapping = null;
-            } else if (b === 'b' || !extras || selected === NEW_MOVE_SLOT) break;
+            } else if (b === 'b' || !extras?.swapMoves || selected === NEW_MOVE_SLOT) break;
             else if (mon.moves.length > 1) swapping = selected;
             else {
               ctx.sound('error');
@@ -588,7 +614,7 @@ export const runSummary = async (ctx: MenuContext, initialParty: readonly Pokemo
         continue;
       }
       // HandleMoveRelearnerInput: START en las páginas de movimientos abre el Recordador y vuelve a la ficha.
-      if (button === 'start' && page >= 2 && extras && options.relearn) {
+      if (button === 'start' && page >= 2 && extras?.relearn && options.relearn) {
         ctx.sound('select');
         destroyAll(objects);
         objects = [];

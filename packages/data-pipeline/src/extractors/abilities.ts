@@ -26,6 +26,7 @@ export const abilitiesExtractor: Extractor = {
         description: stringLiterals(f.get('description') ?? '""').replace(/\n/g, ' '),
         ...(changed.has(key) ? { descriptionWith: changed.get(key)! } : {}),
         ...(flagsOf(f).length > 0 ? { flags: flagsOf(f) } : {}),
+        ...(Number(f.get('aiRating') ?? 0) !== 0 ? { aiRating: Number(f.get('aiRating')) } : {}),
       });
     }
     const warnings = [...state.requiredAbilities]

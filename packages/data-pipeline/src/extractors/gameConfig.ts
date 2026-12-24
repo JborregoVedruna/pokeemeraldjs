@@ -2,6 +2,8 @@ import { tutorMoves } from '../lib/tutors';
 import type { FeatureId, RockSmashConfig } from '@pokejs/core';
 import { battleInfoConfig } from './battleInfo';
 import { extractFeatures } from './features';
+import { bringPickConfig } from './bringPick';
+import { miningConfig } from './mining';
 import { dexNavConfig } from './dexnav';
 import { rareFishing, visibleWildConfig } from './visibleWild';
 import { followersConfig, speciesIdOf } from './followers';
@@ -463,8 +465,11 @@ export const gameConfigExtractor: Extractor = {
         towerData: Object.fromEntries([...source.read('include/constants/battle_tower.h').matchAll(/#define\s+TOWER_DATA_(\w+)\s+(\d+)/g)].map((m) => [camel(m[1] ?? ''), Number(m[2])])),
       };
     };
+    const mining = miningConfig(source);
     const config: GameConfig = {
       features: extractFeatures(source),
+      bringPick: bringPickConfig(source),
+      ...(mining ? { mining } : {}),
       dexNav: dexNavConfig(source),
       // ItemUseOutOfBattle_WailmerPail y _Berry: lo que se usa con algo que hay delante.
       itemTargets: [

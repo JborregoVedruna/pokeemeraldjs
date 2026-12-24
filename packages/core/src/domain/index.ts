@@ -7,6 +7,7 @@ export * from './player';
 export * from './battle';
 export * from './events';
 export * from './services';
+export * from './minigames/Mining';
 export * from './mechanics';
 export * from './scripting';
 export * from './audio';

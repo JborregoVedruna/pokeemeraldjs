@@ -94,6 +94,8 @@ export const bootstrap = async (root: HTMLElement, baseUrl: string): Promise<Gam
     showContestMonPic: (species) => renderer?.showContestMonPic?.(species) ?? Promise.resolve(),
     hideContestMonPic: () => renderer?.hideContestMonPic?.() ?? Promise.resolve(),
     chooseHalfParty: (max, rules) => renderer?.chooseHalfParty(max, rules) ?? Promise.resolve(null),
+    playMining: (c) => renderer?.playMining?.(c) ?? Promise.resolve(),
+    bringPick: (v) => renderer?.bringPick?.(v) ?? Promise.resolve(Array.from({ length: v.pick }, (_, i) => i)),
     factorySelect: (m) => renderer?.factorySelect?.(m) ?? Promise.resolve([0, 1, 2]),
     showDomeTree: (v) => renderer?.showDomeTree?.(v) ?? Promise.resolve(),
     playDomeConfetti: () => renderer?.playDomeConfetti?.() ?? Promise.resolve(),

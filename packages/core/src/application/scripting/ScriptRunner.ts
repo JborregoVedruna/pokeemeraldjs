@@ -1,3 +1,7 @@
+import { MiningGame } from '../../domain/minigames/Mining';
+import { fullyHealed } from '../../domain/mechanics/Healing';
+import { healsBefore } from '../../domain/battle/BringPick';
+import type { BringPickUseCase } from '../use-cases/BringPickUseCase';
 import { teraCharge } from '../../domain/battle/PlayerGimmicks';
 import { resetBattleFeatures, canSkyBattle } from '../../domain/mechanics/Caps';
 import type { Move } from '../../domain/pokemon/Move';
@@ -57,7 +61,7 @@ import type { DecorationData } from '../../domain/decoration/Decoration';
 import { MoveId, maxPp } from '../../domain/pokemon/Move';
 import { natureFromPersonality } from '../../domain/pokemon/Nature';
 import type { MovementStep } from '../../domain/scripting/Movement';
-import { PARTY_SLOT_CANCEL, PC_MON_CHOSEN, ScriptEngine, VIRTUAL_OBJECT_BASE, type AudioAction, type ObjectRef, type ScriptEffect, type ScriptRun } from '../../domain/scripting/ScriptEngine';
+import { PARTY_SLOT_CANCEL, PC_MON_CHOSEN, ScriptEngine, fitsInBag, VIRTUAL_OBJECT_BASE, type AudioAction, type ObjectRef, type ScriptEffect, type ScriptRun } from '../../domain/scripting/ScriptEngine';
 import type { MapScriptTableEntry, ScriptData } from '../../domain/scripting/ScriptData';
 import { isOutdoorMapType } from '../../domain/world/RegionMap';
 import { AmbientCries } from '../world/AmbientCries';
@@ -155,6 +159,8 @@ export class ScriptRunner {
   private engine: ScriptEngine | null = null;
   private data: ScriptData | null = null;
   private running = false;
+  /** Elegir equipo antes de combatir (lo pone createGameApplication). */
+  bringPick: BringPickUseCase | null = null;
 
   constructor(
     private readonly session: GameSession,
@@ -604,6 +610,21 @@ export class ScriptRunner {
         const mask = able.reduce((bits, yes, i) => bits | (yes ? 1 << i : 0), 0);
         this.session.player = (flag === ALWAYS ? player : player.setFlag(flag)).setVar(variable, mask);
         return engine.patch(run, { temps: { [resultVar ?? 'VAR_RESULT']: 1 } });
+      }
+      case 'mining.play': {
+        if (!config.mining || !this.presenter.playMining || silent) return run;
+        const game = new MiningGame(config.mining, { minItems: feature(config, 'mining.minItems'), maxItems: feature(config, 'mining.maxItems'), stones: feature(config, 'mining.stones') }, (n) => this.random.nextInt(n));
+        const items = await this.repository.getAllItems();
+        const constant = (i: number): string => game.items[i]?.object.item ?? '';
+        await this.presenter.playMining({
+          game, sounds: config.mining.sounds,
+          itemName: (i) => items.get(ItemId(constant(i).replace(/^ITEM_/, '').toLowerCase()))?.name ?? '',
+          take: async (i) => {
+            const item = items.get(ItemId(constant(i).replace(/^ITEM_/, '').toLowerCase()));
+            return !!item && fitsInBag(this.session.requirePlayer(), item.id, 1) && (await this.addItem(constant(i), 1)) !== null;
+          },
+        });
+        return run;
       }
       case 'item_ball.load': {
         // GetItemBallIdAndAmountFromTemplate: el objeto de la bola con la que se habla y cuántos son.
@@ -3851,6 +3872,31 @@ export class ScriptRunner {
         }
         return { run, pendingMoves: [], messageOpen: false, suspend: true };
       }
+      case 'bring_pick': {
+        if (opts.silent) return same;
+        await Promise.all(pendingMoves);
+        const { request } = effect;
+        const config = await this.gameConfig();
+        const trainer = await this.trainerById(request.trainer);
+        const second = request.trainerB ? await this.trainerById(request.trainerB) : null;
+        const partner = request.partner ? await this.battlePartner(request.partner) : null;
+        if (!this.bringPick || !trainer || !feature(config, 'bringPick.flag')) {
+          this.events.publish({ type: 'script.unsupported', op: 'bringxpicky', detail: trainer ? 'falta bringPick.flag' : `${request.trainer} no está en trainers.json` });
+          return same;
+        }
+        if (messageOpen) await this.presenter.closeMessage();
+        await this.ensureVisible();
+        if (healsBefore(config)) await this.healParty();
+        // `release` y `end`: con algo mal en el equipo, el script acaba aquí.
+        if (await this.bringPick.blocked(request)) return { run: { ...run, stack: [], done: true }, pendingMoves: [], messageOpen: false };
+        this.session.pendingTrainerBattle = { trainerId: request.trainer, after: { kind: 'continue' }, ...(second ? { secondTrainerId: request.trainerB! } : {}) };
+        this.session.suspendedScript = run;
+        const said = (t: Trainer, lines: readonly string[] | null | undefined): Trainer => ({ ...t, defeatText: lines ? lines.join('\n') : null });
+        if (await this.bringPick.start(request, said(trainer, request.defeat), second && said(second, request.defeatB), partner)) return { run, pendingMoves: [], messageOpen: false, suspend: true };
+        this.session.pendingTrainerBattle = null;
+        this.session.suspendedScript = null;
+        return { run, pendingMoves: [], messageOpen: false };
+      }
       case 'half_party': {
         if (effect.action === 'clear') {
           // LoadPlayerParty: también vuelve el equipo entero que guardó el Frente al reducirlo a los elegidos.
@@ -4708,15 +4754,7 @@ export class ScriptRunner {
     const charge = teraCharge(base, await this.gameConfig());
     const player = charge ? base.setFlag(charge) : base;
     const moves = await this.repository.getAllMoves();
-    const heal = (p: PokemonData): PokemonData => ({
-      ...p,
-      currentHp: p.stats.hp,
-      status: { kind: 'none' as const },
-      moves: p.moves.map((m) => {
-        const move = moves.get(m.moveId);
-        return move ? { ...m, pp: maxPp(move, m.ppUps) } : m;
-      }),
-    });
+    const heal = (p: PokemonData): PokemonData => fullyHealed(p, moves);
     const healed = player.data.party.map(heal);
     const result = player.withParty(healed.map((p) => PokemonInstance.create(p)));
     if (!result.ok) return;

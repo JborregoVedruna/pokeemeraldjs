@@ -1,3 +1,5 @@
+import type { MiningController } from '../../../domain/minigames/Mining';
+import type { BringPickView } from '../../../domain/battle/BringPick';
 import type { DowsingState } from '../../../domain/world/Dowsing';
 import type { BardPerformance } from '../../../domain/npc/BardSong';
 import type { ContestController, ContestPainting } from '../../contest/ContestService';
@@ -505,6 +507,10 @@ export interface IScriptPresenterPort {
    */
   /** `rules`: en el Frente, quién puede entrar (puestos), el mínimo y sin especies ni objetos repetidos. */
   chooseHalfParty(max: number, rules?: { readonly eligible?: readonly number[]; readonly min?: number; readonly distinct?: boolean }): Promise<number[] | null>;
+  /** El minijuego de minería, de la primera frase a la última. */
+  playMining?(controller: MiningController): Promise<void>;
+  /** Elegir equipo antes de combatir (bxpy_interface.c): los sitios de los elegidos en `view.player`, en orden. */
+  bringPick?(view: BringPickView): Promise<readonly number[]>;
   /**
    * El cuadro del torneo del Domo (CB2_TourneyTree): en `opponent`, solo la ficha del próximo rival; en `tree`/`previous`,
    * el cuadro con su cursor (fichas de participantes y de combates); en `static`, el cuadro sin cursor (A o B para salir).

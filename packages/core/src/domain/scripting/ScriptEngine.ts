@@ -1,3 +1,4 @@
+import type { BringPickRequest } from '../battle/BringPick';
 import { fieldMoveExists } from '../world/FieldInteraction';
 import { feature, featureNumber } from '../config/Features';
 import type { DemoBattleConfig } from '../config/GameConfig';
@@ -117,6 +118,8 @@ export type ScriptEffect =
       /** Arena Batalla (y la Carpa de Fallarbor): tres turnos y juicio. */
       readonly arena?: boolean;
     }
+  /** bringxpicky: elegir equipo y combatir. */
+  | { readonly kind: 'bring_pick'; readonly request: BringPickRequest }
   /** setmetatile (y specials que abren puertas): cambian casillas del mapa actual. */
   | { readonly kind: 'set_metatiles'; readonly tiles: readonly MetatileChange[]; readonly sound: string | null }
   /**
@@ -355,7 +358,7 @@ export interface ScriptStep {
 
 /** Acciones que necesitan el reloj o la escena y las resuelve el runner (con `resultVar` si vienen de un specialvar). */
 const RUNNER_ACTIONS: ReadonlySet<string> = new Set([
-  'sky_battle.try', 'item_ball.load', 'rock_smash.roll', 'rock_smash.item', 'dowsing.quiet', 'dowsing.update',
+  'sky_battle.try', 'mining.play', 'item_ball.load', 'rock_smash.roll', 'rock_smash.item', 'dowsing.quiet', 'dowsing.update',
   'clock.week_count', 'battle.white_out', 'music.fade_out', 'orb_effect.start', 'orb_effect.fade_out', 'camera.spawn', 'camera.remove',
   'follower.update', 'follower.remove', 'event_ticket.give', 'puzzle.step_limit', 'puzzle.step_limit_show', 'hide_and_seek.above_grass', 'hide_and_seek.clear_grass',
   'rayquaza_scene.play', 'thin_ice.restore', 'weekly_gift.days_left', 'weekly_gift.set_received',
@@ -430,7 +433,7 @@ const DIRECTION_OF: Readonly<Record<string, Direction>> = {
 };
 /** ITEM_POTION -> potion */
 /** CheckBagHasSpace, con los límites de la Mochila de la Pirámide si se está dentro. */
-const fitsInBag = (player: PlayerState, itemId: ItemId, quantity: number): boolean =>
+export const fitsInBag = (player: PlayerState, itemId: ItemId, quantity: number): boolean =>
   player.inventory.quantityOf(itemId) + quantity <= MAX_STACK && !pyramidBagFull(player, String(itemId), quantity);
 
 const itemIdOf = (arg: ScriptArg | undefined): ItemId => ItemId(String(arg ?? '').replace(/^ITEM_/, '').toLowerCase());
@@ -1732,6 +1735,20 @@ export class ScriptEngine {
           return finish({
             kind: 'trainer_battle', trainer: String(a0), intro: null, defeat: textOf(a1), after: { kind: 'result' }, facePlayer: false, double: true, partner,
             ...(two ? { trainerB: String(a2), defeatB: textOf(cmd.args[3]) } : {}),
+          });
+        }
+        // bringxpicky tipo, llevar, elegir, entrenador, texto [, segundo, texto, compañero].
+        case 'bringxpicky': {
+          const [, , pick, trainer, defeat, trainerB, defeatB, partner] = cmd.args;
+          const named = (arg: ScriptArg | undefined): string | null => (arg === undefined || /^(|0|NULL|TRAINER_NONE|PARTNER_NONE)$/.test(String(arg)) ? null : String(arg));
+          const textOf = (arg: ScriptArg | undefined): readonly string[] | null => (named(arg) ? text(String(arg)) : null);
+          const ally = named(partner) ? (this.partnerName(partner) ?? String(partner)) : null;
+          return finish({
+            kind: 'bring_pick',
+            request: {
+              double: a0 === 'BXPY_BATTLE_DOUBLE' || value(a0) === 1, bring: value(a1), pick: value(pick), trainer: String(trainer), defeat: textOf(defeat),
+              ...(named(trainerB) ? { trainerB: String(trainerB), defeatB: textOf(defeatB) } : {}), ...(ally ? { partner: ally } : {}),
+            },
           });
         }
         case 'goto_if_defeated':
