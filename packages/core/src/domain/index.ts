@@ -55,6 +55,7 @@ export * from './gamecorner/Roulette';
 export * from './storage/Wallpaper';
 export * from './breeding/Daycare';
 export * from './trainerhill/TrainerHill';
+export * from './trainertower/TrainerTower';
 export * from './tv/TvNews';
 export * from './frontier/Frontier';
 export * from './frontier/PyramidRandom';

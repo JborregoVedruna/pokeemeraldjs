@@ -61,7 +61,7 @@ const FIRERED_MAPS = [
   'ViridianForest', 'MtMoon_1F', 'PewterCity_Museum_1F', 'CeladonCity_PokemonCenter_1F', 'CeladonCity_PokemonCenter_2F', 'RocketHideout_B2F', 'VermilionCity', 'VermilionCity_Gym',
   'SSAnne_Exterior', 'SSAnne_1F_Corridor', 'Route16', 'Route17', 'Route18', 'Route25_SeaCottage', 'SilphCo_1F', 'SilphCo_2F', 'SilphCo_Elevator', 'SaffronCity_Gym',
   'SeafoamIslands_B3F', 'SeafoamIslands_B4F', 'VictoryRoad_1F', 'VictoryRoad_2F', 'VictoryRoad_3F', 'FourIsland_IcefallCave_1F', 'FourIsland_IcefallCave_B1F', 'OneIsland_Harbor',
-  'FuchsiaCity', 'FuchsiaCity_SafariZone_Entrance', 'SafariZone_Center', 'PokemonTower_6F', 'Route5', 'Route5_PokemonDayCare', 'TrainerTower_Lobby', 'TrainerTower_1F', 'SeafoamIslands_1F',
+  'FuchsiaCity', 'FuchsiaCity_SafariZone_Entrance', 'SafariZone_Center', 'PokemonTower_6F', 'Route5', 'Route5_PokemonDayCare', 'TrainerTower_Lobby', 'TrainerTower_1F', 'TrainerTower_2F', 'TrainerTower_3F', 'TrainerTower_4F', 'TrainerTower_5F', 'TrainerTower_6F', 'TrainerTower_7F', 'TrainerTower_8F', 'TrainerTower_Roof', 'FiveIsland_ResortGorgeous_House', 'FourIsland_LoreleisHouse', 'SaffronCity_PokemonTrainerFanClub', 'TwoIsland_CapeBrink_House', 'Route12_FishingHouse', 'SeafoamIslands_1F',
 ].map((name) => `${name}_Frlg`);
 
 /** Alcance inicial de la FASE 2. */

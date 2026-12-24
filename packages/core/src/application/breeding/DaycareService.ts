@@ -120,7 +120,27 @@ export class DaycareService {
     return player.with({ daycare });
   }
 
+  /** La guardería de uno solo (route5DayCareMon): lo mismo que la otra, con su propio hueco. */
+  private static readonly SINGLE: Readonly<Record<string, SpecialAction>> = {
+    'daycare.single_store': 'daycare.store_mon', 'daycare.single_levels': 'daycare.levels_gained', 'daycare.single_cost': 'daycare.cost', 'daycare.single_take': 'daycare.take_mon',
+  };
+
   async run(special: SpecialAction, temps: Readonly<Record<string, number>>, resultVar: string | null): Promise<DaycareOutcome> {
+    const single = this.session.requirePlayer().data.singleDaycare ?? EMPTY_DAYCARE;
+    if (special === 'daycare.single_has') return { temps: { [resultVar ?? 'VAR_RESULT']: single.slots.length > 0 ? 1 : 0 }, strVars: {}, messageOpen: false };
+    const same = DaycareService.SINGLE[special];
+    if (!same) return this.runOn(special, temps, resultVar);
+    if (same === 'daycare.store_mon' && single.slots.length > 0) return { temps: {}, strVars: {}, messageOpen: false };
+    // Se cambian los sitios mientras dura: el resto no sabe de cuál de las dos se trata.
+    const usual = this.daycareOf(this.session.requirePlayer());
+    this.session.player = this.setDaycare(this.session.requirePlayer(), single);
+    const out = await this.runOn(same, temps, resultVar);
+    const after = this.session.requirePlayer();
+    this.session.player = this.setDaycare(after, usual).with({ singleDaycare: this.daycareOf(after) });
+    return out;
+  }
+
+  private async runOn(special: SpecialAction, temps: Readonly<Record<string, number>>, resultVar: string | null): Promise<DaycareOutcome> {
     const catalog = await this.catalog();
     const { config, rules } = await this.breeding();
     const cap = levelCap(await this.gameConfig(), this.session.requirePlayer());
@@ -239,6 +259,12 @@ export class DaycareService {
    */
   async step(): Promise<DaycareStepOutcome> {
     let player = this.session.requirePlayer();
+    // IncrementDaycareSteps: el de la guardería de uno también gana experiencia.
+    const alone = player.data.singleDaycare;
+    if (alone && alone.slots.length > 0) {
+      player = player.with({ singleDaycare: { ...alone, slots: alone.slots.map((s) => ({ ...s, steps: s.steps + 1 })) } });
+      this.session.player = player;
+    }
     const hasEggs = player.data.party.some((p) => p.isEgg);
     const daycare = this.daycareOf(player);
     if (daycare.slots.length === 0 && !hasEggs) return { hatchIndex: null };

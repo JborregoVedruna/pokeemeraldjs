@@ -1,3 +1,4 @@
+import { coachedHit, coachedNoCrit } from './Coach';
 import { CHAMPIONS, gen } from '../../../config/BattleRules';
 import { abilityMoveType, ownMoveType, weatherBallType } from './MoveTypes';
 import { affectionHearts } from '../../../pokemon/Friendship';
@@ -340,6 +341,13 @@ export class MoveExecutor {
     const battleId = draft.id;
     const name = this.who(draft, ref);
     const status = mon.status;
+    // CancelerGhost: contra un fantasma sin identificar nadie ataca.
+    if (draft.fieldNum('ghost') === 1) {
+      if (ref.side === 'player') draft.message('STRINGID_MONTOOSCAREDTOMOVE', { atk: this.nameOf(draft, ref), atkSide: ref.side });
+      else draft.message('STRINGID_GHOSTGETOUTGETOUT', {});
+      draft.anim(ref, ref.side === 'player' ? 'mon_scared' : 'ghost_get_out');
+      return false;
+    }
     // Hiper Rayo y similares: el turno siguiente se recarga.
     if (draft.hasVolatile(ref, 'recharging')) {
       draft.removeVolatile(ref, 'recharging');
@@ -1167,7 +1175,7 @@ export class MoveExecutor {
     const target = draft.pokemon(targetRef)!;
     const sideConditions = draft.conditions[targetRef.side];
     const sides = this.calcSides(draft, userRef, targetRef, move);
-    const crit = this.abilities.critStages(draft, userRef, targetRef);
+    const crit = coachedNoCrit(draft) ? 'never' : this.abilities.critStages(draft, userRef, targetRef);
     return {
       attacker: { pokemon: sides.attacker, types: this.typesOf(user, draft, userRef), stages: sides.attackerStages, abilityId: this.abilityOf(draft, userRef) },
       defender: { pokemon: sides.defender, types: foresight ? targetTypes.filter((t) => t !== 'ghost' || (move.type !== 'normal' && move.type !== 'fighting')) : targetTypes, stages: sides.defenderStages, abilityId: this.abilityOf(draft, targetRef) },
@@ -3606,6 +3614,7 @@ export class MoveExecutor {
 
   private hits(draft: BattleDraft, userRef: BattlerRef, targetRef: BattlerRef, move: Move): boolean {
     if (!draft.pokemon(userRef) || !draft.pokemon(targetRef)) return false;
+    if (coachedHit(draft, userRef.side) && move.category !== 'status') return true;
     const chance = this.hitChance(draft, userRef, targetRef, move);
     return chance === ALWAYS_HITS || this.random.nextInt(100) < chance;
   }

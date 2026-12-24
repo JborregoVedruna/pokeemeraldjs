@@ -1,3 +1,4 @@
+import { TrainerTowerService } from './trainertower/TrainerTowerService';
 import { BringPickUseCase } from './use-cases/BringPickUseCase';
 import type { MoveId } from '../domain/pokemon/Move';
 import type { PokemonType } from '../domain/pokemon/PokemonType';
@@ -179,6 +180,9 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
   ports.events.subscribe('map.changed', (e) => void roamers.onMapChanged(String(e.to), e.via));
   // La Colina Entrenador: su reloj corre con el tiempo de juego.
   scripts.trainerHill = new TrainerHillService(session, ports.data, () => {
+    const base = session.player?.data.playTimeMs ?? 0;
+    return session.playClockStartedAt === null ? base : base + Math.max(0, ports.clock.now() - session.playClockStartedAt);
+  });  scripts.trainerTower = new TrainerTowerService(session, ports.data, () => {
     const base = session.player?.data.playTimeMs ?? 0;
     return session.playClockStartedAt === null ? base : base + Math.max(0, ports.clock.now() - session.playClockStartedAt);
   });

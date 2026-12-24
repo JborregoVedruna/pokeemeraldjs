@@ -91,7 +91,7 @@ export const gameConfigExtractor: Extractor = {
 
     // Iniciales: sStarterMon de starter_choose.c (GRASS/FIRE/WATER_STARTER con IS_FRLG = FALSE).
     const starterC = source.read('src/starter_choose.c');
-    const starterDefines = new Map([...starterC.matchAll(/#define\s+(\w+_STARTER)\s+\(IS_FRLG \? \w+\s*:\s*(SPECIES_\w+)\s*\)/g)].map((m) => [m[1] ?? '', m[2] ?? '']));
+    const starterDefines = new Map([...starterC.matchAll(/#define\s+(\w+_STARTER)\s+\(IS_FRLG \? (SPECIES_\w+)\s*:\s*(SPECIES_\w+)\s*\)/g)].map((m) => [m[1] ?? '', (source.version === 'firered' ? m[2] : m[3]) ?? '']));
     const starterBlock = /sStarterMon\[[^\]]*\]\s*=\s*\{([^}]*)\}/.exec(starterC)?.[1] ?? '';
     const starters = starterBlock.split(',').map((t) => t.trim()).filter(Boolean).map((t) => starterDefines.get(t) ?? t);
     if (starters.length === 0) warnings.push('No se encontraron los iniciales en starter_choose.c');
@@ -147,7 +147,7 @@ export const gameConfigExtractor: Extractor = {
       if (!move || (unlock === 'CANT_UNLOCK' && !optional)) continue;
       // .arg = IS_FRLG ? FLAG_TO_BADGE(A) : FLAG_TO_BADGE(B) -> B (Esmeralda); o FLAG_TO_BADGE(A).
       const flags = [...body.matchAll(/FLAG_TO_BADGE\((FLAG_\w+)\)/g)].map((f) => f[1] ?? '');
-      const badge = unlock === 'BADGE_UNLOCK' ? (flags.length > 1 ? flags[1] : flags[0]) ?? null : null;
+      const badge = unlock === 'BADGE_UNLOCK' ? (flags.length > 1 && source.version !== 'firered' ? flags[1] : flags[0]) ?? null : null;
       fieldMoves[m[1] ?? ''] = { move: move.replace(/^MOVE_/, '').toLowerCase(), unlockFlag: badge, ...(optional ? { feature: optional } : {}) };
     }
     if (!fieldMoves['FIELD_MOVE_SURF']) warnings.push('No se encontraron los movimientos de campo en field_move.c');
@@ -1019,10 +1019,11 @@ export const gameConfigExtractor: Extractor = {
       // REGIONAL_DEX_COUNT - 1 sin los singulares (Jirachi y Deoxys): GetPokedexRatingText.
       regionalDexSize: dex?.ratingMax ?? 0,
       // EnableNationalPokedex (pokedex.c) activa FLAG_SYS_NATIONAL_DEX.
-      pokedex: { regionalName: 'HOENN', regionalSize: dex?.regionalSize ?? 0, nationalSize: dex?.nationalSize ?? 0, nationalFlag: 'FLAG_SYS_NATIONAL_DEX' },
+      pokedex: { regionalName: source.version === 'firered' ? 'KANTO' : 'HOENN', regionalSize: dex?.regionalSize ?? 0, nationalSize: dex?.nationalSize ?? 0, nationalFlag: 'FLAG_SYS_NATIONAL_DEX' },
       // Club de fans de Lilycove (field_specials.c): VAR_FANCLUB_FAN_COUNTER guarda un bit por miembro (desde
       // FANCLUB_MEMBER1); de quién hablan los que no son fans (BufferFanClubTrainerName, sin registros de cable).
-      fanClub: {
+      ...(kanto ? { sideServices: kanto.sideServices, ghosts: kanto.ghosts, coach: kanto.coach, trainerTower: kanto.trainerTower } : {}),
+      fanClub: kanto ? kanto.fanClub : {
         counterVar: 'VAR_FANCLUB_FAN_COUNTER',
         timerVar: 'VAR_FANCLUB_LOSE_FAN_TIMER',
         firstMemberBit: 8,
@@ -1250,9 +1251,9 @@ export const gameConfigExtractor: Extractor = {
         flag: 'FLAG_SYS_SAFARI_MODE',
         ...(() => {
           // sSafariZones[SAFARI_EVENT_HOENN] (src/data/safaris.h).
-          const zone = /\[SAFARI_EVENT_HOENN\]\s*=\s*\{([\s\S]*?)\n    \}/.exec(source.read('src/data/safaris.h'))?.[1] ?? '';
+          const zone = (source.version === 'firered' ? /\[SAFARI_EVENT_KANTO\]\s*=\s*\{([\s\S]*?)\n    \}/ : /\[SAFARI_EVENT_HOENN\]\s*=\s*\{([\s\S]*?)\n    \}/).exec(source.read('src/data/safaris.h'))?.[1] ?? '';
           const n = (field: string): number => Number(new RegExp(`\\.${field}\\s*=\\s*(\\d+)`).exec(zone)?.[1]);
-          return { balls: n('startingBalls'), steps: n('startingSteps'), catchMultiplier: n('catchMultiplier') };
+          return { balls: n('startingBalls'), steps: n('startingSteps'), catchMultiplier: n('catchMultiplier'), ...(zone.includes('SAFARI_ACTIONS_FRLG') ? { baitAndRocks: true } : {}) };
         })(),
         ball: 'safari_ball',
         scripts: {
@@ -1576,6 +1577,7 @@ export const gameConfigExtractor: Extractor = {
         },
         demoBattles: {
           StartWallyTutorialBattle: wallyTutorial(source),
+          ...(kanto ? { StartOldManTutorialBattle: kanto.oldMan } : {}),
         },
       },
     };

@@ -192,6 +192,13 @@ export class BattleHud {
   /**
    * Dobles: con START los PS del jugador se ven en números (PrintHpOnHealthbox con yOffset 8) en vez de la barra.
    */
+  /** Por encima de lo oscurecido (el profesor señala este recuadro). */
+  raise(on: boolean): void {
+    this.restDepth ??= this.container.depth;
+    this.container.setDepth(on ? this.restDepth + 100 : this.restDepth);
+  }
+  private restDepth: number | null = null;
+
   /** B_HIDE_HEALTHBOX_IN_ANIMS: mientras dura la animación de un movimiento no se ve. */
   conceal(on: boolean): void {
     this.container.setAlpha(on ? 0 : 1);

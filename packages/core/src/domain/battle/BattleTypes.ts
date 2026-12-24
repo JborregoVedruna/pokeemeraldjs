@@ -82,6 +82,9 @@ export type BattleAction =
   /** `pokeblockIndex`: el hueco del estuche (el caso de uso rellena nombre, color y reacción y lo gasta). */
   | { readonly kind: 'safari_pokeblock'; readonly actor: BattlerRef; readonly pokeblockIndex?: number; readonly name: string; readonly color?: number; readonly reaction: number }
   | { readonly kind: 'safari_go_near'; readonly actor: BattlerRef }
+  /** Cebo y roca (SAFARI_ACTIONS_FRLG). */
+  | { readonly kind: 'safari_bait'; readonly actor: BattlerRef }
+  | { readonly kind: 'safari_rock'; readonly actor: BattlerRef }
   | { readonly kind: 'safari_watch'; readonly actor: BattlerRef };
 
 /** Fases de la máquina de estados del combate. */

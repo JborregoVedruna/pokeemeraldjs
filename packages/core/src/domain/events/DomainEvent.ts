@@ -20,6 +20,7 @@ import type { EncounterMethod, MapId } from '../world/WorldMap';
 export type BattleAnim =
   | 'z_move' | 'sleep' | 'freeze' | 'paralysis' | 'poison' | 'burn' | 'frostbite' | 'confusion' | 'infatuation' | 'nightmare' | 'curse' | 'leech_seed' | 'trapped' | 'ingrain' | 'aqua_ring' | 'wish'
   | 'simple_heal' | 'held_item' | 'held_berry' | 'item_steal' | 'item_knockoff' | 'snatch' | 'focus_punch' | 'shell_trap' | 'beak_blast' | 'salt_cure' | 'syrup_bomb' | 'protected' | 'hung_on' | 'affection' | 'smoke_ball'
+  | 'mon_scared' | 'ghost_get_out' | 'safari_watching' | 'safari_angry' | 'safari_eating'
   | 'rain' | 'sun' | 'sandstorm' | 'hail' | 'snow' | 'strong_winds';
 /** Animación de un cambio de forma en combate. */
 export type FormChangeAnim = 'mega' | 'primal' | 'ultra_burst' | 'dynamax' | 'tera';
@@ -88,6 +89,10 @@ export type BattleEvent =
    * Una animación general sobre un combatiente (B_ANIM_ZMOVE_ACTIVATE, un estado que le hace daño, el objeto que usa…). `from`:
    * el otro que participa (a quien le quitan el objeto, el de las Drenadoras); `move`: el movimiento que la causa (Atadura).
    */
+  /** El profesor habla durante el combate (PrintOakTextWithMainBgDarkened): el fondo se oscurece menos el recuadro de `light`. */
+  | { readonly type: 'battle.coach'; readonly battleId: BattleId; readonly lines: readonly { readonly key: string; readonly light?: BattlerRef }[] }
+  /** El fantasma enseña quién es (B_ANIM_SILPH_SCOPED). */
+  | { readonly type: 'battle.ghost_unveiled'; readonly battleId: BattleId; readonly at: BattlerRef; readonly pokemon: PokemonData }
   | { readonly type: 'battle.general_anim'; readonly battleId: BattleId; readonly at: BattlerRef; readonly anim: BattleAnim; readonly from?: BattlerRef; readonly move?: string; readonly item?: string }
   /** Recuadro de la habilidad (B_ABILITY_POP_UP): "<pokemon>'s" y el nombre de la habilidad. */
   | { readonly type: 'battle.ability_popup'; readonly battleId: BattleId; readonly at: BattlerRef; readonly pokemon: string; readonly ability: string }
@@ -104,7 +109,7 @@ export type BattleEvent =
   | { readonly type: 'battle.exp_gained'; readonly battleId: BattleId; readonly pokemonUid: PokemonUid; readonly amount: number; readonly expBefore: number; readonly expAfter: number; /** `team`: "el resto del equipo…", una sola vez; `none`: sin mensaje. */ readonly message?: 'team' | 'none' }
   | { readonly type: 'battle.level_up'; readonly battleId: BattleId; readonly pokemonUid: PokemonUid; readonly newLevel: number }
   | { readonly type: 'battle.move_learn_prompt'; readonly battleId: BattleId; readonly pokemonUid: PokemonUid; readonly moveId: MoveId }
-  | { readonly type: 'battle.pokeblock_thrown'; readonly battleId: BattleId; readonly color: number }
+  | { readonly type: 'battle.pokeblock_thrown'; readonly battleId: BattleId; /** Una roca en vez de comida. */ readonly rock?: true; readonly color: number }
   | { readonly type: 'battle.capture_attempted'; readonly battleId: BattleId; readonly ballId: ItemId; readonly shakes: number; readonly success: boolean; /** Captura crítica: la bola salta de lado a lado y se agita una vez. */ readonly critical?: boolean; /** El entrenador la aparta de un golpe (BALL_TRAINER_BLOCK). */ readonly blocked?: boolean }
   /** Un salvaje capturado: la ficha de la Pokédex, el mote y si entra en el equipo (BattleScript_SuccessBallThrow). */
   | { readonly type: 'battle.caught'; readonly battleId: BattleId; readonly pokemonUid: PokemonUid }

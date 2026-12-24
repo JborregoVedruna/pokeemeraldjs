@@ -448,7 +448,7 @@ export const battleInterfaceExtractor: Extractor = {
       environments,
       environmentSlides,
       trainerBacks,
-      playerBacks: { male: 'brendan', female: 'may' },
+      playerBacks: ctx.source.version === 'firered' ? { male: 'red', female: 'leaf' } : { male: 'brendan', female: 'may' },
       ballParticles,
       // GetTeraTypeRGB (gTypesInfo[].teraTypeRGBValue): el color con el que se tiñe un Pokémon teracristalizado.
       teraColors,

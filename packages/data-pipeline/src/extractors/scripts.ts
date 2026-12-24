@@ -1,3 +1,4 @@
+import { KANTO_CONSTANTS } from './kanto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BEHAVIOR_SCRIPTS, type MapScriptTableEntry, type MapScripts, type ScriptArg, type ScriptCommand, type ScriptData, type ScriptLabel, type FeatureId } from '@pokejs/core';
@@ -95,14 +96,14 @@ export const scriptsExtractor: Extractor = {
     // Las de la Colina Entrenador (asm/macros/trainer_hill.inc): setvar VAR_0x8004 + special CallTrainerHillFunction.
     // Y las del Frente Batalla y las Carpas (asm/macros/battle_frontier/*.inc, battle_tent.inc): setvar VAR_0x8004 +
     // special Call…Func(tion).
-    const facilityMacroFiles = ['asm/macros/trainer_hill.inc', 'asm/macros/battle_tent.inc',
+    const facilityMacroFiles = ['asm/macros/trainer_hill.inc', ...(source.version === 'firered' ? ['asm/macros/trainer_tower.inc'] : []), 'asm/macros/battle_tent.inc',
       ...readdirSync(join(source.root, 'asm/macros/battle_frontier')).filter((f) => f.endsWith('.inc')).map((f) => `asm/macros/battle_frontier/${f}`)];
     for (const file of facilityMacroFiles) {
       const text = source.read(file);
       for (const [name, macro] of parseMacros(text, [...text.matchAll(/\.macro\s+(\w+)/g)].map((m) => m[1] ?? '').filter((name) => !WHOLE_MACROS.test(name)))) macros.set(name, macro);
     }
 
-    for (const [name, macro] of safariMacros(source.read('src/data/safaris.h'), source.enumValues(source.read('include/constants/safaris.h'), 'SAFARI_EVENT_NONE'))) macros.set(name, macro);
+    for (const [name, macro] of safariMacros(source.version === 'firered' ? 'SAFARI_ACTIONS_FRLG' : 'SAFARI_ACTIONS_RSE', source.read('src/data/safaris.h'), source.enumValues(source.read('include/constants/safaris.h'), 'SAFARI_EVENT_NONE'))) macros.set(name, macro);
 
     // 1) Leer todas las etiquetas de los mapas exportados y de los scripts/textos comunes.
     const files = [
@@ -121,7 +122,7 @@ export const scriptsExtractor: Extractor = {
     }
     // .set NAME, VALOR de los scripts comunes (ITEMID = VAR_0x8000 en obtain_item.inc).
     for (const file of files) {
-      for (const m of source.read(file).matchAll(/^\s*\.set\s+(\w+)\s*,\s*(\w+)\s*$/gm)) if (!defines.has(m[1] ?? '')) defines.set(m[1] ?? '', m[2] ?? '');
+      for (const m of source.read(file).matchAll(/^\s*\.(?:set|equ)\s+(\w+)\s*,\s*(\w+)\s*$/gm)) if (!defines.has(m[1] ?? '')) defines.set(m[1] ?? '', m[2] ?? '');
     }
     // Lo que los scripts guardan tras un ajuste y no estorba apagado: entra siempre, y el motor decide si pasa.
     for (const name of ['OW_BERRY_MUTATIONS', 'OW_BERRY_MULCH_USAGE', 'OW_BERRY_WEEDS', 'OW_BERRY_PESTS']) defines.set(name, 'TRUE');
@@ -306,6 +307,10 @@ export const scriptsExtractor: Extractor = {
     }
     // Gráficos de los objetos (OBJ_EVENT_GFX_*, enum sin valores): para VAR_OBJ_GFX_ID_n (rival…).
     objectEventGfxIds(source.read('include/constants/event_objects.h')).forEach((name, i) => known.set(name, i));
+    // Las músicas que se comparan (Std_ReceivedItem).
+    if (source.version === 'firered') for (const m of source.read('include/constants/songs.h').matchAll(/#define\s+(MUS_LEVEL_UP|MUS_RG_OBTAIN_KEY_ITEM)\s+(\d+)/g)) constants[m[1] ?? ''] = Number(m[2]);
+    // Lo que dan los servicios de Kanto no lo nombra ningún guion.
+    if (source.version === 'firered') for (const name of KANTO_CONSTANTS) if (known.has(name)) constants[name] = known.get(name)!;
     for (const label of Object.values(labels)) {
       if (label.kind !== 'script') continue;
       for (const c of label.commands) {
@@ -484,10 +489,10 @@ const resolveArg = (token: string, defines: Defines, labels: Map<string, RawLabe
   if (token.startsWith('SPECIES_')) return baseForm(token);
   // #define VAR_TEMP_CHALLENGE_STATUS VAR_TEMP_0: el nombre de la variable de verdad (el motor guarda por nombre).
   if (/^VAR_/.test(token)) return varAlias(token, defines);
-  if (/^(VAR_|FLAG_|LOCALID_|SPECIES_|ITEM_|MAP_|MUS_|SE_|MSGBOX_|MOVE_|DECOR_|OBJ_EVENT_GFX_|FANFARE_|STR_VAR_|TRAINER_(?!HILL_)|SPECIAL_|MOVEMENT_TYPE_|FADE_|STEP_CB_|FLDEFF_)/.test(token)) return token;
+  if (/^(VAR_|FLAG_|LOCALID_|SPECIES_|ITEM_|MAP_|MUS_|SE_|MSGBOX_|MOVE_|DECOR_|OBJ_EVENT_GFX_|FANFARE_|STR_VAR_|TRAINER_(?!HILL_|TOWER_(?:FUNC|TEXT))|SPECIAL_|MOVEMENT_TYPE_|FADE_|STEP_CB_|FLDEFF_)/.test(token)) return token;
   // Alias de variable (.set ITEMID, VAR_0x8000): el nombre de la variable.
   const alias = defines.get(token);
-  if (alias && /^VAR_\w+$/.test(alias)) return alias;
+  if (alias && /^(?:VAR|FLAG)_\w+$/.test(alias)) return alias;
   if (defines.has(token) || /[()+\-*/]/.test(token)) {
     try {
       return evalExpr(token, defines);
@@ -531,8 +536,8 @@ const parseMacros = (text: string, names: readonly string[]): Map<string, Macro>
  * variable del estado, los special de entrar y salir y el warp de salida de esa zona (sSafariZones). Solo hay una
  * zona en Esmeralda, así que la salida es la suya.
  */
-const safariMacros = (zones: string, events: ReadonlyMap<string, number>): Map<string, Macro> => {
-  const zone = [...events.keys()].map((e) => new RegExp(`\\[${e}\\]\\s*=\\s*\\{([\\s\\S]*?)\\n    \\}`).exec(zones)?.[1]).find((b) => b?.includes('SAFARI_ACTIONS_RSE')) ?? '';
+const safariMacros = (actions: string, zones: string, events: ReadonlyMap<string, number>): Map<string, Macro> => {
+  const zone = [...events.keys()].map((e) => new RegExp(`\\[${e}\\]\\s*=\\s*\\{([\\s\\S]*?)\\n    \\}`).exec(zones)?.[1]).find((b) => b?.includes(actions)) ?? '';
   const map = /MAP_NUM\((MAP_\w+)\)/.exec(zone)?.[1];
   const warp = /\.warpId\s*=\s*(\d+)/.exec(zone)?.[1] ?? '0';
   if (!map) throw new Error('Zona Safari: sin warp de salida en src/data/safaris.h');

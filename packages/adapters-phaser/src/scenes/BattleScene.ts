@@ -1,3 +1,5 @@
+import { SAFARI_REACTIONS } from '../battle/anims/generalAnims';
+import type { CoachTexts } from '@pokejs/core';
 import { TypeIcons } from '../battle/TypeIcons';
 import { BALL_PARTICLES_KEY, fadeCaughtBall, recallMon, releaseMon, throwToCatch, throwToSendOut, type BallFxHost, type BallParticleStyle } from '../battle/BallFx';
 import { animMachine, pictureOf, playAnimation, type AnimBattler, type AnimLaunch, type PlayResult } from '../battle/anims/AnimPlayer';
@@ -332,6 +334,9 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     this.windows?.setMessage('');
     this.clearTrainer();
     this.clearPartyBalls();
+    this.coachedParty = false;
+    this.ghost = Number(state.field?.['ghost'] ?? 0);
+    if (this.ghost && !this.textures.exists('battle:ghost')) await this.loadImages([['battle:ghost', 'battle/ghost.png']], 64);
     await this.loadSprites(state);
     await this.enterScene(state, context);
     if (state.kind === 'trainer' && state.sides.opponent.trainer) this.showPartyBalls(state);
@@ -488,12 +493,12 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     const ref: BattlerRef = { side: 'player', slot: 0 };
     this.state = step.state;
     const mon = this.activeOf(step.state, ref);
-    if (!windows || !mon) return;
+    if (!windows || (!mon && step.kind === 'attack')) return;
     const press = async (delay: number, button: PadButton): Promise<void> => {
       await frames(this, delay);
       windows.handle(button);
     };
-    const menu = (): Promise<number> => windows.chooseAction(tr('gText_WhatWillWallyDo'), 0);
+    const menu = (): Promise<number> => windows.chooseAction(tr((step.kind === 'catch' && step.prompt) || 'gText_WhatWillWallyDo'), 0);
     if (step.kind === 'attack') {
       const action = menu();
       await press(64, 'a');
@@ -503,17 +508,18 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       await move;
       return;
     }
-    await this.playEvent({ type: 'battle.pokemon_withdrawn', at: ref } as DomainEvent);
+    if (!step.alone) await this.playEvent({ type: 'battle.pokemon_withdrawn', at: ref } as DomainEvent);
     // El entrenador entra por la izquierda: 96 píxeles, dos por fotograma.
     const ui = this.cache.json.get(BATTLE_UI_KEY) as BattleInterfaceData | undefined;
-    await this.createPlayerBacks(step.state, this.context ?? ({} as BattleViewContext), ui);
-    const back = this.playerBacks[0]?.sprite;
+    if (!step.alone) await this.createPlayerBacks(step.state, this.context ?? ({} as BattleViewContext), ui);
+    const back = step.alone ? undefined : this.playerBacks[0]?.sprite;
     if (back) {
       const { x } = back;
       back.setX(x - 96);
       await this.tween({ targets: back, x, duration: (48 * 1000) / 60 });
     }
-    await this.say(tr('STRINGID_YOUTHROWABALLNOWRIGHT'));
+    const before = step.beforeThrow === undefined ? 'STRINGID_YOUTHROWABALLNOWRIGHT' : step.beforeThrow;
+    if (before) await this.say(tr(before));
     const action = menu();
     await press(64, 'right');
     await press(64, 'a');
@@ -820,6 +826,10 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
         return event.silent ? undefined : this.say(WEATHER_TEXT[event.weather]);
       case 'battle.form_changed':
         return this.changeForm(event.at, event.pokemon, event.silent === true, event.anim, event.teraType);
+      case 'battle.coach':
+        return this.coach(event.lines);
+      case 'battle.ghost_unveiled':
+        return this.unveilGhost(event.at, event.pokemon);
       case 'battle.general_anim':
         return this.generalAnim(event);
       case 'battle.ally_switched':
@@ -879,7 +889,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       case 'battle.caught':
         return;
       case 'battle.pokeblock_thrown':
-        return this.throwPokeblock();
+        return this.throwPokeblock(event.rock === true);
       case 'item.used': {
         const item = this.catalog?.items.get(event.itemId);
         if (item?.effect.kind === 'poke_ball') return;
@@ -962,6 +972,9 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     await this.submit({ type: 'battle.submit_actions', actions: chosen });
   }
 
+  /** Ya ha dicho para qué es el equipo (FIRST_BATTLE_MSG_FLAG_PARTY_MENU). */
+  private coachedParty = false;
+
   /** HandleInputChooseAction: LUCHA / MOCHILA / POKéMON / HUIR para un combatiente, con su cursor. */
   private async chooseActionFor(ref: BattlerRef, chosen: readonly BattleAction[], canGoBack: boolean): Promise<ChosenAction> {
     const state = this.state;
@@ -993,8 +1006,19 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
         // BattleScript_ActionSelectionItemsCantBeUsed (`battle.noBagVariable`).
         else if (choice === 1 && Number(state.field?.['noBag'] ?? 0) > 0) await this.say(tr('STRINGID_ITEMSCANTBEUSEDNOW'));
         else if (choice === 1) action = await this.chooseItem(ref);
-        else if (choice === 2) action = await this.chooseSwitch(ref, chosen);
-        else if (choice === 3) {
+        else if (choice === 2) {
+          // Task_FirstBattleEnterParty_WaitFadeIn: la primera vez, qué se ve en el equipo.
+          const guide = this.coachTexts(state);
+          if (guide && !this.coachedParty) await this.coach(guide.party.map((key) => ({ key })));
+          this.coachedParty = true;
+          action = await this.chooseSwitch(ref, chosen);
+        } else if (choice === 3) {
+          // PrintOakText_OakNoRunningFromATrainer.
+          const guide = this.coachTexts(state);
+          if (guide) {
+            await this.coach([{ key: guide.noRunning }]);
+            continue;
+          }
           // Combates de instalación (Frente, Colina): BattleScript_AskIfWantsToForfeitMatch, "¿Quieres abandonar el combate?".
           if (state.kind === 'trainer' && Number(state.field?.['facility'] ?? 0) > 0) {
             if (await this.battleAsk([tr('STRINGID_QUESTIONFORFEITMATCH')])) return { kind: 'run', actor: ref };
@@ -1066,11 +1090,14 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     const windows = this.windows;
     if (!state || !windows) return null;
     const prompt = tr('gText_WhatWillPkmnDo2', { B_PLAYER_NAME: String(state.field?.['safariPlayer'] ?? '') });
+    const baits = Number(state.field?.['safariBaits'] ?? 0) > 0;
     for (;;) {
-      const choice = await windows.chooseAction(prompt, this.actionCursor.get(ref.slot) ?? 0, false, 'gText_SafariZoneMenu');
+      const choice = await windows.chooseAction(prompt, this.actionCursor.get(ref.slot) ?? 0, false, baits ? 'gText_SafariZoneMenuFrlg' : 'gText_SafariZoneMenu');
       if (choice < 0) continue;
       this.actionCursor.set(ref.slot, choice);
       if (choice === 0) return { kind: 'safari_ball', actor: ref };
+      if (baits && choice === 1) return { kind: 'safari_bait', actor: ref };
+      if (baits && choice === 2) return { kind: 'safari_rock', actor: ref };
       if (choice === 1) {
         // B_ACTION_SAFARI_POKEBLOCK: el estuche en modo combate; sin elegir, se vuelve al menú.
         const index = await choosePokeblock(this.game, 'battle');
@@ -1080,6 +1107,12 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       if (choice === 2) return { kind: 'safari_go_near', actor: ref };
       if (choice === 3) return { kind: 'run', actor: ref };
     }
+  }
+
+  /** Lo que dice el profesor en el primer combate, si es ese. */
+  private coachTexts(state: BattleState): CoachTexts | null {
+    const raw = state.field?.['coach'];
+    return raw === undefined ? null : (JSON.parse(String(raw)) as CoachTexts);
   }
 
   /** DoBounceEffect del recuadro y del Pokémon que está eligiendo (EndBounceEffect al terminar). */
@@ -1596,6 +1629,9 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     });
   }
 
+  /** Un fantasma sin identificar (1) o que está a punto de descubrirse (2): su dibujo es el del fantasma. */
+  private ghost = 0;
+
   private spriteKey(p: PokemonData, side: SideId): string {
     return `pkmn:${this.looksLike(p)}:${side === 'opponent' ? 'front' : 'back'}${p.shiny ? ':shiny' : ''}`;
   }
@@ -1638,9 +1674,42 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     const { at, from } = event;
     for (const [kind, id] of GENERAL_ANIMS[event.anim]) {
       // Lo que cada una mira de fuera: Drenadoras, quién se cura y a costa de quién; Atadura, el movimiento.
-      const arg = event.anim === 'leech_seed' && from ? idOf(from) | (idOf(at) << 8) : event.move ? (await animMachine(this))?.moveNumber(event.move) ?? 0 : 0;
+      const arg = event.anim === 'leech_seed' && from ? idOf(from) | (idOf(at) << 8) : event.move ? (await animMachine(this))?.moveNumber(event.move) ?? 0 : SAFARI_REACTIONS[event.anim] ?? 0;
       await this.playAnim({ kind, id, arg, item: event.item ?? null, ...(from ? { effect: idOf(from) } : {}) }, at, at);
     }
+  }
+
+  /**
+   * El profesor habla (PrintOakTextWithMainBgDarkened): se oscurece todo menos, si lo dice la frase, el recuadro de uno, y sale en
+   * su propio cuadro.
+   */
+  private async coach(lines: readonly { readonly key: string; readonly light?: BattlerRef }[]): Promise<void> {
+    const shade = this.add.rectangle(0, 0, 240, 160, 0).setOrigin(0).setDepth(DEPTH.ui - 1).setAlpha(0);
+    await this.tween({ targets: shade, alpha: 0.5, duration: 45 * (1000 / 60) });
+    this.windows?.voiceover(true);
+    for (const line of lines) {
+      const hud = line.light ? this.hud(line.light) : null;
+      hud?.raise(true);
+      await this.text.say(tr(line.key, { B_PLAYER_NAME: String(this.state?.field?.['playerName'] ?? ''), B_OPPONENT_MON1_NAME: this.nameOf({ side: 'opponent', slot: 0 }) }).split('\n\n'), 'press');
+      hud?.raise(false);
+    }
+    this.windows?.voiceover(false);
+    await this.tween({ targets: shade, alpha: 0, duration: 45 * (1000 / 60) });
+    shade.destroy();
+  }
+
+  /** B_ANIM_SILPH_SCOPED: el fantasma se deshace en mosaico y queda el Pokémon que era, con su nombre. */
+  private async unveilGhost(ref: BattlerRef, mon: PokemonData): Promise<void> {
+    if (getOptions().battleScene) await this.playAnim({ kind: 'general', id: 'silph_scoped' }, ref, ref, { form: { ref, mon } });
+    this.ghost = 0;
+    this.onField.set(keyOf(ref), mon);
+    const key = this.spriteKey(mon, ref.side);
+    const sprite = this.sprites.get(keyOf(ref));
+    if (sprite && this.textures.exists(key)) {
+      const spot = this.spotOf(ref, mon);
+      sprite.setTexture(key, 0).setPosition(spot.x, spot.y).setVisible(true);
+    }
+    void this.showHud(ref, mon);
   }
 
   /** La especie que le da órdenes a uno (Comandar), o undefined. */
@@ -1665,6 +1734,9 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     // B_HIDE_HEALTHBOX_IN_ANIMS: los recuadros de PS se quitan mientras dura (con los movimientos, menos Transformación).
     const conceal = launch.kind === 'move' ? launch.id !== 'transform' : launch.kind === 'general' && HIDES_HEALTHBOXES.has(launch.id);
     if (conceal) for (const hud of this.huds.values()) hud.conceal(true);
+    // La pantalla de la animación tapa al jugador de espaldas (Zona Safari, fantasma): mientras dura, por encima.
+    const backs = this.playerBacks.map((b) => b.sprite);
+    for (const b of backs) b.setDepth(6);
     const result = await playAnimation(this, {
       setup: {
         environment: this.environment, terrain, double: this.state?.format === 'double', battlers, seed: Math.floor(Math.random() * 0x7fffffff), hour: new Date().getHours(),
@@ -1674,6 +1746,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       launch: { ...launch, attacker: idOf(user), target: idOf(target) },
       audio: this.audio(), depth: 5, hide: [],
     });
+    for (const b of backs) if (b.active) b.setDepth(2);
     if (conceal) for (const hud of this.huds.values()) hud.conceal(false);
     if (!result) return null;
     for (const ref of [user, target]) this.sprites.get(keyOf(ref))?.setVisible(result.battler(idOf(ref)).visible);
@@ -1727,7 +1800,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       const classic = feature(this.catalog, 'graphics.gbaSprites');
       const shadow = classic ? (pic?.elevation ? ([0, 0, 0] as const) : null) : pic?.shadow;
       const old = this.shadows.get(slot);
-      if (!sprite?.active || !sprite.visible || !shadow || sprite.texture.key.startsWith('battle:substitute') || sprite.scaleX !== 1 || sprite.alpha < 1) {
+      if (!sprite?.active || !sprite.visible || !shadow || this.ghost || sprite.texture.key.startsWith('battle:substitute') || sprite.scaleX !== 1 || sprite.alpha < 1) {
         old?.setVisible(false);
         continue;
       }
@@ -1907,7 +1980,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     const mon = this.onField.get(key);
     const data = this.cache.json.get(MON_ANIMATIONS_KEY) as MonAnimationData | undefined;
     const own = mon ? data?.species[this.looksLike(mon)] : undefined;
-    if (!sprite || !mon || !data || !own) return Promise.resolve();
+    if (!sprite || !mon || !data || !own || (this.ghost && ref.side === 'opponent')) return Promise.resolve();
     this.monAnims.get(key)?.();
     const run = ref.side === 'opponent'
       ? animateMon(this, sprite, { id: own.front ?? null, delay: own.delay ?? 0, frames: own.frames ?? [] })
@@ -1929,8 +2002,9 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     const key = keyOf(ref);
     this.onField.set(key, mon);
     this.sprites.get(key)?.destroy();
-    const spot = this.spotOf(ref, mon);
-    const texture = this.spriteKey(mon, ref.side);
+    const hidden = this.ghost > 0 && ref.side === 'opponent';
+    const spot = hidden ? this.baseSpot(ref) : this.spotOf(ref, mon);
+    const texture = hidden ? 'battle:ghost' : this.spriteKey(mon, ref.side);
     // Los de detrás (huecos derechos del jugador, izquierdo del rival) quedan por debajo.
     const sprite = this.add.sprite(spot.x, spot.y, this.textures.exists(texture) ? texture : '__MISSING', 0).setDepth(ref.side === 'player' ? 2 + ref.slot : 1 - ref.slot);
     this.sprites.set(key, sprite);
@@ -1972,8 +2046,8 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   private showHud(ref: BattlerRef, mon: PokemonData, slide?: number): Promise<void> {
     const hud = this.hud(ref);
     hud?.set({
-      name: this.nameOfMon(mon),
-      gender: mon.gender,
+      name: this.ghost && ref.side === 'opponent' ? String(this.state?.field?.['ghostName'] ?? '') : this.nameOfMon(mon),
+      gender: this.ghost && ref.side === 'opponent' ? 'genderless' : mon.gender,
       level: mon.level,
       hp: mon.currentHp,
       maxHp: mon.stats.hp,
@@ -2030,9 +2104,10 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
    * jugador (-18, +12) y cae en arco (amplitud -32, 30 imágenes) a los pies del salvaje (0, +32); a las 50 imágenes,
    * SE_M_TAIL_WHIP dos veces (cada 19) mientras el salvaje da dos saltitos (AnimTask_SwayMon 1, 8, 1536, 2).
    */
-  private async throwPokeblock(): Promise<void> {
-    const key = 'battle_anims:pokeblock';
-    if (!this.textures.exists(key)) await this.loadImages([[key, 'battle_anims/pokeblock.png']]);
+  private async throwPokeblock(rock = false): Promise<void> {
+    // gBattleAnimGeneral_SafariRockThrow: el mismo vuelo con una roca, y al llegar, el golpe.
+    const key = rock ? 'battle:safari_rock' : 'battle_anims:pokeblock';
+    if (!this.textures.exists(key)) await this.loadImages([[key, rock ? 'battle/safari_rock.png' : 'battle_anims/pokeblock.png']]);
     const frame = 1000 / 60;
     await this.wait(22 * frame);
     this.audio()?.playSound('se_m_jump_kick');
@@ -2060,6 +2135,10 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
           },
         });
       });
+    }
+    if (rock) {
+      if (getOptions().battleScene) await this.playAnim({ kind: 'general', id: 'mon_hit' }, { side: 'player', slot: 0 }, OPPONENT);
+      return;
     }
     await this.wait(20 * frame);
     const target = this.sprites.get(keyOf(OPPONENT));

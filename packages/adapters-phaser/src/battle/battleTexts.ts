@@ -74,7 +74,8 @@ const stringIdVars = (params: Params, kind: BattleKindForText): Record<string, s
 
 export const battleMessage = (key: string, params: Params, kind: BattleKindForText = 'wild'): string => {
   if (key === 'trainer_defeat_text') return String(params['text'] ?? '');
-  if (key.startsWith('STRINGID_')) return tr(key, stringIdVars(params, kind));
+  // STRINGID_* y los que cada juego saca de battle_message.c por su nombre.
+  if (key.startsWith('STRINGID_') || key.includes('.sText_')) return tr(key, stringIdVars(params, kind));
   return tr(`battle.${key}`, nameVars(params, kind));
 };
 

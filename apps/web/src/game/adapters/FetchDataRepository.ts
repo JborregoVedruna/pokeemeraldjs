@@ -21,6 +21,7 @@ import {
   type MatchCallData,
   type EasyChatData,
   type TrainerHillData,
+  type TrainerTowerData,
   type FrontierData,
   type DecorationData,
   type BerryData,
@@ -119,6 +120,10 @@ export class FetchDataRepository implements IDataRepositoryPort {
     return this.json<BerryData>('berries.json');
   }
   /** La Colina Entrenador (trainer_hill.json). */
+  getTrainerTower(): Promise<TrainerTowerData> {
+    return this.json<TrainerTowerData>('trainer_tower.json');
+  }
+
   getTrainerHill(): Promise<TrainerHillData> {
     return this.json<TrainerHillData>('trainer_hill.json');
   }

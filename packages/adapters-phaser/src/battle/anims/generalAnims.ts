@@ -10,9 +10,14 @@ export const GENERAL_ANIMS: Readonly<Record<BattleAnim, readonly (readonly [Anim
   simple_heal: [['general', 'simple_heal']], held_item: [['general', 'held_item_effect']], held_berry: [['general', 'held_item_berry']], item_steal: [['general', 'item_steal']], item_knockoff: [['general', 'item_knockoff']],
   snatch: [['general', 'snatch_move']], focus_punch: [['general', 'focus_punch_setup']], shell_trap: [['general', 'shell_trap_setup']], beak_blast: [['general', 'beak_blast_setup']],
   salt_cure: [['general', 'salt_cure_damage']], syrup_bomb: [['general', 'syrup_bomb_speed_drop']], protected: [['general', 'protected_itself']], hung_on: [['general', 'hanged_on']], affection: [['general', 'affection_hanged_on']],
+  mon_scared: [['general', 'mon_scared']], ghost_get_out: [['general', 'ghost_get_out']],
+  safari_watching: [['general', 'safari_reaction']], safari_angry: [['general', 'safari_reaction']], safari_eating: [['general', 'safari_reaction']],
   smoke_ball: [['general', 'smokeball_escape']],
   rain: [['general', 'rain_continues']], sun: [['general', 'sun_continues']], sandstorm: [['general', 'sandstorm_continues']], hail: [['general', 'hail_continues']], snow: [['general', 'snow_continues']], strong_winds: [['general', 'strong_winds']],
 };
+
+/** gBattleCommunication[MULTISTRING_CHOOSER] de la reacción en la Zona Safari (B_MSG_MON_*). */
+export const SAFARI_REACTIONS: Readonly<Partial<Record<BattleAnim, number>>> = { safari_watching: 0, safari_angry: 1, safari_eating: 2 };
 
 /** Las generales que esconden los recuadros de PS (LaunchBattleAnimation). */
 export const HIDES_HEALTHBOXES: ReadonlySet<string> = new Set([

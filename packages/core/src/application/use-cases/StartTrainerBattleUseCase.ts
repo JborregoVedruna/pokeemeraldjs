@@ -72,7 +72,8 @@ export class StartTrainerBattleUseCase {
     if (partner) return this.startMulti(trainer, second, partner, partyA, partyB, partnerParty, picked?.own ?? null);
 
     // PreparePartyForSkyBattle: solo van los que pueden volar.
-    const progress = battleProgress(config, player, 'trainer');
+    const early = this.session.pendingTrainerBattle?.earlyRival;
+    const progress: ReturnType<typeof battleProgress> = { ...battleProgress(config, player, 'trainer'), ...(early?.heals ? { noWhiteout: 1 } : {}) };
     const species = progress['skyBattle'] ? await this.data.getAllSpecies() : null;
     const own = picked ? picked.own : species ? player.data.party.filter((m) => canSkyBattle(config, m, species.get(m.speciesId))) : player.data.party;
     if (!own.some((m) => m.currentHp > 0)) return err(domainError('battle.no_able_pokemon', 'Ninguno de tus Pokémon puede luchar en el aire'));
@@ -101,6 +102,7 @@ export class StartTrainerBattleUseCase {
       ...(this.session.pendingTrainerBattle?.facility ? { facility: true } : {}),
       ...(this.session.pendingTrainerBattle?.palace ? { palace: this.session.pendingTrainerBattle.palace } : {}),
       ...(this.session.pendingTrainerBattle?.arena ? { arena: true } : {}),
+      ...(early?.coached && config.coach ? { coach: config.coach } : {}),
     });
     const state = transition.state;
     this.session.battle = state;

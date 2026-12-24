@@ -1,3 +1,4 @@
+import { coachAfter } from './Coach';
 import type { ActiveBattler, BattleId, BattleOutcome, BattlePhase, BattlerRef, BattleSide, BattleState, SideConditions, SideId } from '../../../battle/BattleTypes';
 import type { WeatherState } from '../../../battle/Weather';
 import type { BattleAnim, DomainEvent } from '../../../events/DomainEvent';
@@ -144,6 +145,7 @@ export class BattleDraft {
   emit(event: DomainEvent): void {
     if (event.type !== 'battle.ability_popup' && event.type !== 'battle.move_used') this.releaseAnimation(event);
     this.events.push(event);
+    if (this.field['coach'] !== undefined) coachAfter(this, event);
   }
 
   private releaseAnimation(next: DomainEvent): void {

@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import type { GameConfig } from '@pokejs/core';
 import { INITIAL_SCOPE } from '../config';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
-import { PaletteRam, composeTilemap, loadPalette, spriteRgba, type RgbaImage } from '../lib/gbaGraphics';
+import { PaletteRam, composeTilemap, crop, loadPalette, spriteRgba, type RgbaImage } from '../lib/gbaGraphics';
 import { writeBinary } from '../lib/io';
 import { encodeRgba } from '../lib/png';
 
@@ -27,6 +27,21 @@ export const FIRERED_SPECIAL_ACTIONS: GameConfig['specials']['actions'] = {
   AnimateElevator: 'elevator.move',
   GetElevatorFloor: 'elevator.current_floor',
   InitElevatorFloorSelectMenuPos: 'elevator.menu_position',
+  // ---- combates
+  StartMarowakBattle: 'battle.ghost',
+  // ---- servicios
+  GetFrlgPokedexCount: 'pokedex.count', HasAllKantoMons: 'pokedex.regional_complete', SetSeenMon: 'pokedex.mark_seen', IsNationalPokedexEnabled: 'pokedex.is_national',
+  DoesPlayerPartyContainSpecies: 'party.has_species', PlayerPartyContainsSpeciesWithPlayerID: 'party.has_own_species', GetLeadMonFriendship: 'lead_mon.friendship',
+  ChooseMonForMoveTutor: 'party.choose_for_tutor', ChooseSendDaycareMon: 'party.choose_for_daycare',
+  IsThereMonInRoute5Daycare: 'daycare.single_has', PutMonInRoute5Daycare: 'daycare.single_store', GetNumLevelsGainedForRoute5DaycareMon: 'daycare.single_levels',
+  GetCostToWithdrawRoute5DaycareMon: 'daycare.single_cost', TakePokemonFromRoute5Daycare: 'daycare.single_take',
+  CapeBrinkGetMoveToTeachLeadPokemon: 'starter_move.offer', HasLearnedAllMovesFromCapeBrinkTutor: 'starter_move.learned',
+  DaisyMassageServices: 'mon.massage', SampleResortGorgeousMonAndReward: 'request.sample', UpdateLoreleiDollCollection: 'trophies.update',
+  GetRandomSlotMachineId: 'slots.random_machine', GetStarterPokemon: 'starter.species', StickerManGetBragFlags: 'trainer_card.brags',
+  Script_TryGainNewFanFromCounterFrlg: 'fan_club.gain_from_counter', Script_TryLoseFansFromPlayTime: 'fan_club.lose_from_play_time', Script_IsFanClubMemberFanOfPlayer: 'fan_club.is_fan',
+  Script_BufferFanClubTrainerName: 'fan_club.buffer_trainer_name', Script_GetNumFansOfPlayerInTrainerFanClub: 'fan_club.count', Script_UpdateTrainerFanClubGameClear: 'fan_club.game_clear',
+  // ---- Torre Entrenador
+  CallTrainerTowerFunc: 'trainer_tower.call', IsPlayerNotInTrainerTowerLobby: 'trainer_tower.outside_lobby',
   // ---- barcos
   GetSeagallopNumber: 'ferry.number',
   DoSeagallopFerryScene: 'ferry.sail',
@@ -34,7 +49,83 @@ export const FIRERED_SPECIAL_ACTIONS: GameConfig['specials']['actions'] = {
   DoSSAnneDepartureCutscene: 'cruise_ship.depart',
 };
 /** En expansion no hacen nada: los tiempos los lleva el propio cartel. */
-export const FIRERED_IGNORED = ['DisableMsgBoxWalkaway', 'SetWalkingIntoSignVars'] as const;
+export const FIRERED_IGNORED = [
+  'DisableMsgBoxWalkaway', 'SetWalkingIntoSignVars',
+  // Marcas para Pokémon Colosseum y XD.
+  'SetPostgameFlags',
+] as const;
+
+/** Los objetos que dan y los movimientos que enseñan los servicios (SideServices). */
+export const KANTO_CONSTANTS = [
+  'ITEM_LUXURY_BALL', 'ITEM_BIG_PEARL', 'ITEM_PEARL', 'ITEM_STARDUST', 'ITEM_STAR_PIECE', 'ITEM_NUGGET', 'ITEM_RARE_CANDY', 'MOVE_FRENZY_PLANT', 'MOVE_BLAST_BURN', 'MOVE_HYDRO_CANNON',
+] as const;
+
+const lower = (constant: string, prefix: string): string => constant.replace(new RegExp(`^${prefix}`), '').toLowerCase();
+
+type Services = Required<Pick<GameConfig, 'ghosts' | 'coach' | 'sideServices' | 'fanClub' | 'trainerTower'>> & { readonly oldMan: GameConfig['specials']['demoBattles'][string] };
+
+/** Servicios de los personajes de Kanto y las Islas Sete (field_specials.c, trainer_fan_club.c), sus combates especiales y la Torre Entrenador. */
+const services = (source: Source, folders: ReadonlyMap<string, string>, text: string): Services => {
+  const setup = source.read('src/battle_setup.c').replace(/\r/g, '');
+  const oldMan = /(SPECIES_\w+),\s*(\d+)/.exec(/void StartOldManTutorialBattle\(void\)\s*\{([\s\S]*?)\n\}/.exec(setup)?.[1] ?? '');
+  const tower = /static bool8 CheckSilphScopeInPokemonTower\([^)]*\)\s*\{([\s\S]*?)\n\}/.exec(setup)?.[1] ?? '';
+  const marowak = /void StartMarowakBattle\(void\)\s*\{([\s\S]*?)\n\}/.exec(setup)?.[1] ?? '';
+  const dolls = /void UpdateLoreleiDollCollection\(void\)\s*\{([\s\S]*?)\n\}/.exec(text)?.[1] ?? '';
+  const tutor = [...(/enum Move GetFirstPartnerMove\([^)]*\)\s*\{([\s\S]*?)\n\}/.exec(text)?.[1] ?? '').matchAll(/case (SPECIES_\w+):\s*return (MOVE_\w+);/g)];
+  const club = source.read('src/trainer_fan_club.c').replace(/\r/g, '');
+  const order = (fn: string): number[] => [...(new RegExp(`static u8 ${fn}\\([^)]*\\)\\s*\\{[\\s\\S]*?sFanClubMemberIds\\[\\]\\s*=\\s*\\{([^}]*)\\}`).exec(club)?.[1] ?? '').matchAll(/FANCLUB_MEMBER(\d)/g)].map((m) => Number(m[1]) - 1);
+  const towerH = source.read('include/constants/trainer_tower.h');
+  const camel = (s: string): string => s.toLowerCase().replace(/_([a-z])/g, (_, c: string) => c.toUpperCase());
+  const define = (name: string, otherwise: number): number => Number(new RegExp(`#define\\s+${name}\\s+(\\d+)`).exec(towerH)?.[1] ?? otherwise);
+  const floors = [...(/sFloorLayouts\[[^=]*=\s*\{([\s\S]*?)\n\};/.exec(source.read('src/trainer_tower.c'))?.[1] ?? '').matchAll(/\{([^{}]*)\}/g)].map((m) => [...(m[1] ?? '').matchAll(/LAYOUT_\w+/g)].map((l) => l[0]));
+  const coach = (name: string): string => `battle_controller_oak_old_man.${name}`;
+  const clubVar = 'VAR_MAP_SCENE_SAFFRON_CITY_POKEMON_TRAINER_FAN_CLUB';
+  return {
+    oldMan: {
+      name: 'The old man', gender: 'male', back: 'old_man', foe: { species: lower(oldMan?.[1] ?? '', 'SPECIES_'), level: Number(oldMan?.[2] ?? 5), gender: 'male' },
+      items: ['potion'], ball: 'poke_ball', attacks: 0, transition: 'slice', prompt: coach('gText_WhatWillOldManDo'), beforeThrow: null,
+    },
+    ghosts: {
+      maps: [...tower.matchAll(/MAP_NUM\((MAP_\w+)\)/g)].map((m) => folders.get(m[1] ?? '') ?? '').filter((m, i, all) => m !== '' && all.indexOf(m) === i),
+      item: lower(/CheckBagHasItem\((ITEM_\w+)/.exec(tower)?.[1] ?? '', 'ITEM_'), name: 'gText_Ghost',
+      fixed: { gender: marowak.includes('MON_FEMALE') ? 'female' : 'male', nature: lower(/NATURE_\w+/.exec(marowak)?.[0] ?? 'NATURE_SERIOUS', 'NATURE_'), ivs: Number(/SPECIES_\w+,\s*\d+,\s*(\d+),/.exec(marowak)?.[1] ?? 31) },
+    },
+    coach: {
+      start: [coach('sText_ForPetesSake'), coach('sText_TheTrainerThat'), coach('sText_TryBattling')], damage: coach('sText_InflictingDamageIsKey'), stats: coach('sText_LoweringStats'), hp: coach('sText_KeepAnEyeOnHP'),
+      party: ['gText_OakImportantToGetToKnowPokemonThroughly', 'gText_OakThisIsListOfPokemon'], noRunning: coach('sText_OakNoRunningFromATrainer'), win: coach('sText_WinEarnsPrizeMoney'), lose: coach('sText_HowDissapointing'), potion: 'potion',
+    },
+    sideServices: {
+      massageVar: 'VAR_MASSAGE_COOLDOWN_STEP_COUNTER',
+      // En Rojo Fuego se cansa de esperar a los 250 pasos (en expansion el contador no avanza).
+      request: {
+        speciesVar: 'VAR_RESORT_GORGEOUS_REQUESTED_MON', rewardVar: 'VAR_RESORT_GORGEOUS_REWARD', stepVar: 'VAR_RESORT_GOREGEOUS_STEP_COUNTER', reward: 'luxury_ball', steps: 250,
+        deluxeRewards: [...(/sResortGorgeousDeluxeRewards\[\]\s*=\s*\{([\s\S]*?)\};/.exec(text)?.[1] ?? '').matchAll(/ITEM_\w+/g)].map((m) => lower(m[0], 'ITEM_')),
+      },
+      trophies: [...dolls.matchAll(/>= (\d+)\)[\s{]*FlagClear\((FLAG_\w+)\)/g)].map((m) => ({ wins: Number(m[1]), flag: m[2] ?? '' })),
+      starterMoves: tutor.map((m) => ({ species: lower(m[1] ?? '', 'SPECIES_'), move: lower(m[2] ?? '', 'MOVE_'), flag: (m[2] ?? '').replace('MOVE_', 'FLAG_TUTOR_') })),
+      slotMachines: [...(/sSlotMachineIndices\[\]\s*=\s*\{([^}]*)\}/.exec(text)?.[1] ?? '').matchAll(/\d+/g)].map((m) => Number(m[0])),
+    },
+    fanClub: {
+      counterVar: 'VAR_FANCLUB_FAN_COUNTER', timerVar: 'VAR_FANCLUB_LOSE_FAN_TIMER', firstMemberBit: 8, members: 8, fromZero: true,
+      // BufferFanClubTrainerName: el rival, Lt. Surge o Koga, según quién lo diga.
+      trainerNames: ['rival', 'rival', 'rival', 'rival', 'trainer_fan_club.sText_LtSurge', 'rival', 'trainer_fan_club.sText_Koga', 'rival'],
+      gainOrder: order('PlayerGainRandomTrainerFan'), loseOrder: order('PlayerLoseRandomTrainerFan'),
+      gameClear: {
+        gotFirstFansBit: 7, initialFans: [0, 1, 2], stateVar: clubVar, state: 1,
+        clearFlags: [...(/static void UpdateTrainerFanClubGameClear\([^)]*\)\s*\{([\s\S]*?)\n\}/.exec(club)?.[1] ?? '').matchAll(/FlagClear\((FLAG_\w+)\)/g)].map((m) => m[1] ?? ''),
+      },
+      counter: { mask: 0x7f, increments: [...(/sCounterIncrements\[\]\s*=\s*\{([^}]*)\}/.exec(club)?.[1] ?? '').matchAll(/\d+/g)].map((m) => Number(m[0])), stateVar: clubVar, state: 2, maxFans: 3, threshold: 20 },
+    },
+    trainerTower: {
+      lobbyMap: folders.get('MAP_TRAINER_TOWER_LOBBY') ?? '', floorMaps: floors.map((_, i) => folders.get(`MAP_TRAINER_TOWER_${i + 1}F`) ?? ''), layouts: floors,
+      functions: Object.fromEntries([...towerH.matchAll(/#define\s+TRAINER_TOWER_FUNC_(\w+)\s+(\d+)/g)].map((m) => [camel(m[1] ?? ''), Number(m[2])])),
+      texts: { intro: define('TRAINER_TOWER_TEXT_INTRO', 2), playerLost: define('TRAINER_TOWER_TEXT_PLAYER_LOST', 3), playerWon: define('TRAINER_TOWER_TEXT_PLAYER_WON', 4), after: define('TRAINER_TOWER_TEXT_AFTER', 5) },
+      statusLost: define('TT_CHALLENGE_STATUS_LOST', 0), statusNormal: define('TT_CHALLENGE_STATUS_NORMAL', 2),
+      aiFlags: ['check_bad_move', 'check_viability', 'try_to_faint'], battleMusic: 'mus_rg_vs_trainer',
+      records: { title: 'gText_TimeBoard', cleared: '', time: 'trainer_tower.gText_XMinYZSec', modes: ['gText_Single', 'gText_Double', 'gText_Knockout', 'gText_Mixed'] },
+    },
+  };
+};
 
 /** MAP_* -> carpeta del mapa. */
 const mapFolders = (root: string): Map<string, string> => {
@@ -48,7 +139,7 @@ const mapFolders = (root: string): Map<string, string> => {
 };
 
 /** Lo de Kanto que va en la configuración del juego. */
-export const kantoConfig = (source: Source, metatile: (name: string) => number): Required<Pick<GameConfig, 'ferry' | 'departingShip'>> & { readonly field: Partial<GameConfig['field']>; readonly elevator: Partial<NonNullable<GameConfig['elevator']>> } => {
+export const kantoConfig = (source: Source, metatile: (name: string) => number): Services & Required<Pick<GameConfig, 'ferry' | 'departingShip'>> & { readonly field: Partial<GameConfig['field']>; readonly elevator: Partial<NonNullable<GameConfig['elevator']>> } => {
   const folders = mapFolders(source.root);
   const specials = source.read('src/field_specials.c').replace(/\r/g, '');
   const tasks = source.read('src/field_tasks.c').replace(/\r/g, '');
@@ -95,6 +186,7 @@ export const kantoConfig = (source: Source, metatile: (name: string) => number):
     return (m[1] ?? '').includes('&&') ? { both: names, number: Number(m[2]) } : { either: names, both: [], number: Number(m[2]) };
   });
   return {
+    ...services(source, folders, specials),
     field: {
       trashCans: { count: 15, columns: 5 },
       teleporter: {
@@ -169,6 +261,11 @@ export const kantoExtractor: Extractor = {
       save(image, composeTilemap({ tiles: join(dir, 'tiles.png'), map: join(dir, 'tilemap.bin'), palette, widthTiles: 30, heightTiles: 20 }));
     }
     if (source.version !== 'firered') return { name: 'kanto', outputs, count: outputs.length, warnings: [] };
+    const ghost = join(source.root, 'graphics/pokemon/ghost/front.png');
+    save('battle/ghost.png', spriteRgba(ghost, loadPalette(ghost)));
+    // sAnim_SafariRock: el fotograma que empieza en el tile 64.
+    const rocks = join(source.root, 'graphics/battle_anims/sprites/rocks.png');
+    save('battle/safari_rock.png', crop(spriteRgba(rocks, loadPalette(rocks)), 0, 128, 32, 32));
     const boat = (name: string): string => join(source.root, 'graphics/seagallop', name);
     const water = new PaletteRam().load(loadPalette(boat('water.png')), 4 * 16);
     for (const side of ['wb', 'eb']) save(`ferry/water_${side}.png`, composeTilemap({ tiles: boat('water.png'), map: boat(`${side}_tilemap.bin`), palette: water, widthTiles: 32, heightTiles: 32 }));

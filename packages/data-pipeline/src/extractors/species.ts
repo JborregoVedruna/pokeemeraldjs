@@ -1,5 +1,5 @@
 import { tutorMoves } from '../lib/tutors';
-import { hoennDexOrder, nationalDexCount } from '../lib/pokedex';
+import { regionalDexOrder, nationalDexCount } from '../lib/pokedex';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { AbilityId, MoveId, SpeciesId, type Evolution, type EvolutionCondition, type EvolutionMethod, type FormChange, type GrowthRate, type PokemonType, type Species, type SpeciesFormKind, type StatBlock } from '@pokejs/core';
@@ -91,7 +91,7 @@ export const speciesExtractor: Extractor = {
     }
 
     // Pokédex: orden regional (Hoenn), tamaño de la nacional y especies singulares.
-    const hoennOrder = hoennDexOrder(source);
+    const hoennOrder = regionalDexOrder(source);
     // Por número nacional: así cuentan también las especies cuya forma base tiene otro nombre (SPECIES_DEOXYS_NORMAL).
     const regionalOf = new Map(hoennOrder.map((name, i) => [`NATIONAL_DEX_${name}`, i + 1]));
     const isTrue = (fields: Map<string, string>, name: string): boolean => /^TRUE$/.test((fields.get(name) ?? '').trim());

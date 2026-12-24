@@ -1,3 +1,4 @@
+import type { CoachTexts } from '../../domain/services/BattleEngine';
 import { healsAfter } from '../../domain/battle/BringPick';
 import { fullyHealed } from '../../domain/mechanics/Healing';
 import { gen } from '../../domain/config/BattleRules';
@@ -299,6 +300,11 @@ export class ExecuteBattleTurnUseCase {
     const player = this.session.requirePlayer();
     const trainer = state.sides.opponent.trainer;
     const message = (key: string, params: Record<string, string | number>): DomainEvent => ({ type: 'battle.message', battleId: state.id, key, params });
+    // El primer combate, con el profesor al lado: también comenta cómo ha acabado; y lo que dice el rival al ganar.
+    const guide = state.field?.['coach'] !== undefined ? (JSON.parse(String(state.field['coach'])) as CoachTexts) : null;
+    const comment = (key: string | undefined): DomainEvent[] => (key ? [{ type: 'battle.coach', battleId: state.id, lines: [{ key }] }] : []);
+    const early = this.session.pendingTrainerBattle?.earlyRival;
+    const taunt = early && state.outcome?.kind === 'lose' && early.victory && trainer ? [message('trainer_defeat_text', { trainer: trainer.name, text: early.victory.join('\n') }), ...comment(guide?.lose)] : [];
     // Combates de instalación (BattleScript_FrontierTrainerBattleWon): sin dinero al ganar ni al perder.
     if (this.session.pendingTrainerBattle?.facility && state.kind === 'trainer') {
       if (state.outcome?.kind !== 'win' || !trainer) return [];
@@ -319,7 +325,7 @@ export class ExecuteBattleTurnUseCase {
       const out: DomainEvent[] = [];
       for (const t of trainers) if (t.defeatText) out.push(message('trainer_defeat_text', { trainer: t.name, text: t.defeatText }));
       out.push(message('money_won', { player: player.data.name, amount: reward, trainer: trainer.name }));
-      return out;
+      return [...out, ...comment(guide?.win)];
     }
     // B_FLAG_NO_WHITEOUT: ni textos ni dinero perdido; la historia sigue.
     if (state.outcome?.kind === 'lose' && !Number(state.field?.['noWhiteout'] ?? 0)) {
@@ -329,9 +335,9 @@ export class ExecuteBattleTurnUseCase {
       const lost = gen(this.rules, 'whiteoutMoney') < 4 ? Math.floor(player.data.money / 2) : Math.min(player.data.money, (WHITEOUT_MONEY[Math.min(badges, WHITEOUT_MONEY.length - 1)] ?? 0) * level);
       this.session.player = player.with({ money: player.data.money - lost });
       const paid = message(state.kind === 'trainer' ? 'STRINGID_PLAYERWHITEOUT2_TRAINER' : 'STRINGID_PLAYERWHITEOUT2_WILD', { buff1: lost });
-      return state.outcome.forfeited ? [paid] : [message('STRINGID_PLAYERWHITEOUT', {}), paid, message('STRINGID_PLAYERWHITEOUT3', {})];
+      return state.outcome.forfeited ? [paid] : [...taunt, message('STRINGID_PLAYERWHITEOUT', {}), paid, message('STRINGID_PLAYERWHITEOUT3', {})];
     }
-    return [];
+    return taunt;
   }
 
   /** Descuenta de la mochila el objeto usado en combate. */

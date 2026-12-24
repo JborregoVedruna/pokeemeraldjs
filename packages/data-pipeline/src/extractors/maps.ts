@@ -323,7 +323,9 @@ export const mapsExtractor: Extractor = {
       // setmaplayoutindex LAYOUT_*: los layouts por los que los scripts cambian el de este mapa (mismo tamaño).
       const variantGrids = new Map<string, { layout: RawLayout; below: number[]; above: number[] }>();
       const layoutVariants: Record<string, MapLayoutVariant> = {};
-      for (const m of mapScripts.matchAll(/setmaplayoutindex\s+(LAYOUT_\w+)/g)) {
+      // InitTrainerTowerFloor: los de cada clase de reto (LAYOUT_TRAINER_TOWER_1F_DOUBLES…).
+      const towerLayouts = /^LAYOUT_TRAINER_TOWER_\dF$/.test(raw.layout) ? ['', '_DOUBLES', '_KNOCKOUT'].map((kind) => `setmaplayoutindex ${raw.layout}${kind}`).join('\n') : '';
+      for (const m of `${mapScripts}\n${towerLayouts}`.matchAll(/setmaplayoutindex\s+(LAYOUT_\w+)/g)) {
         const layoutId = m[1] ?? '';
         if (layoutVariants[layoutId]) continue;
         const other = layouts.find((l) => l.id === layoutId);

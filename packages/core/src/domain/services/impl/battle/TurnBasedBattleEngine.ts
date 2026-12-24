@@ -1,3 +1,4 @@
+import { coached, coachOnce, coachStart } from './Coach';
 import { CHAMPIONS, gen } from '../../../config/BattleRules';
 import { feature } from '../../../config/Features';
 import { err, ok, domainError, type Result } from '../../../../shared/Result';
@@ -44,7 +45,7 @@ const NO_CONDITIONS: SideConditions = {
 
 /** Prioridad de cada tipo de acción antes de mirar la del movimiento. */
 // En la Zona Safari el jugador actúa primero y luego el salvaje (observa o huye).
-const ACTION_BRACKET: Readonly<Record<BattleAction['kind'], number>> = { safari_ball: 4, safari_pokeblock: 4, safari_go_near: 4, run: 3, switch: 2, item: 2, fight: 0, safari_watch: 0 };
+const ACTION_BRACKET: Readonly<Record<BattleAction['kind'], number>> = { safari_ball: 4, safari_pokeblock: 4, safari_bait: 4, safari_rock: 4, safari_go_near: 4, run: 3, switch: 2, item: 2, fight: 0, safari_watch: 0 };
 /** sGoNearCounterToCatchFactor / sGoNearCounterToEscapeFactor y sPkblToEscapeFactor (battle_util.c). */
 const GO_NEAR_CATCH = [4, 3, 2, 1];
 const GO_NEAR_ESCAPE = [4, 4, 4, 4];
@@ -205,11 +206,15 @@ export class TurnBasedBattleEngine implements BattleEngine {
       draft.setField('safariGoNear', 0);
       draft.setField('safariPkbl', 0);
       draft.setField('safariPkblThrows', 0);
+      if (setup.safari.baitAndRocks) draft.setField('safariBaits', 1);
     }
+    if (setup.ghost) draft.setField('ghost', setup.ghost === 'unknown' ? 1 : 2);
+    if (setup.ghost) draft.setField('ghostName', opponentLeads[0]?.nickname ?? '');
+    if (setup.coach) draft.setField('coach', JSON.stringify(setup.coach));
     // FORM_CHANGE_BEGIN_BATTLE / _BEGIN_WILD_ENCOUNTER, antes de que salgan (el combate empieza ya con esas formas).
     applyBeginBattleForms(draft, this.catalog, setup.kind === 'wild');
     draft.emit({ type: 'battle.started', battleId: state.id, state: draft.toState() });
-    draft.message(setup.kind === 'wild' ? (opponentLeads.length > 1 ? 'two_wild_appeared' : 'wild_appeared') : setup.opponentTrainerB ? 'two_trainers_challenge' : 'trainer_challenge', {
+    draft.message(setup.ghost ? (setup.ghost === 'unknown' ? 'battle_message.sText_GhostAppearedCantId' : 'battle_message.sText_TheGhostAppeared') : setup.kind === 'wild' ? (opponentLeads.length > 1 ? 'two_wild_appeared' : 'wild_appeared') : setup.opponentTrainerB ? 'two_trainers_challenge' : 'trainer_challenge', {
       pokemon: this.moves.nameOf(draft, OPPONENT),
       ...(opponentLeads.length > 1 ? { pokemon2: this.moves.nameOf(draft, { side: 'opponent', slot: 1 }) } : {}),
       trainer: setup.opponentTrainer?.name ?? '',
@@ -217,8 +222,16 @@ export class TurnBasedBattleEngine implements BattleEngine {
       ...(setup.opponentTrainerB ? { trainer2: setup.opponentTrainerB.name, trainerClass2: setup.opponentTrainerB.trainerClass } : {}),
     });
     opponentLeads.forEach((mon, slot) => draft.emit({ type: 'battle.pokemon_sent_out', battleId: state.id, at: { side: 'opponent', slot }, pokemon: draft.pokemonByUid('opponent', mon.uid) ?? mon }));
+    // BattleScript_SilphScopeUnveiled: con la Scope Silph se ve quién era el fantasma.
+    if (setup.ghost === 'unveiled') {
+      draft.message('STRINGID_SILPHSCOPEUNVEILED', {});
+      draft.updatePokemon('opponent', opponentLeads[0]!.uid, { nickname: null });
+      draft.emit({ type: 'battle.ghost_unveiled', battleId: state.id, at: OPPONENT, pokemon: draft.pokemon(OPPONENT)! });
+      draft.message('STRINGID_GHOSTWASMAROWAK', {});
+    }
     // En la Zona Safari el jugador no saca a ningún Pokémon.
     if (!setup.safari) playerLeads.forEach((mon, slot) => draft.emit({ type: 'battle.pokemon_sent_out', battleId: state.id, at: { side: 'player', slot }, pokemon: draft.pokemonByUid('player', mon.uid) ?? mon }));
+    coachStart(draft);
     draft.recordParticipation();
     if (setup.initialWeather.weather !== 'none') {
       draft.emit({ type: 'battle.weather_changed', battleId: state.id, weather: setup.initialWeather.weather });
@@ -829,7 +842,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     // Zona Safari: solo BALL, POKéCUBO, ACERCARSE y HUIR.
     const safari = Number(state.field?.['safari'] ?? 0) > 0;
     if (safari) {
-      return ['safari_ball', 'safari_pokeblock', 'safari_go_near', 'run'].includes(action.kind)
+      return [...(Number(state.field?.['safariBaits'] ?? 0) > 0 ? ['safari_bait', 'safari_rock'] : ['safari_pokeblock', 'safari_go_near']), 'safari_ball', 'run'].includes(action.kind)
         ? ok(undefined)
         : err(domainError('battle.illegal_action', `Acción no permitida en la Zona Safari: ${action.kind}`));
     }
@@ -989,8 +1002,23 @@ export class TurnBasedBattleEngine implements BattleEngine {
         return;
       }
       case 'safari_watch':
-        draft.message('STRINGID_PKMNWATCHINGCAREFULLY', { opponentMon: this.moves.nameOf(draft, action.actor) });
+        this.safariWatch(draft, action.actor);
         return;
+      case 'safari_bait':
+      case 'safari_rock': {
+        // HandleAction_ThrowBait / _ThrowRock: el cebo lo entretiene de 2 a 6 turnos, pero cuesta más capturarlo; la roca lo
+        // enfada (huye más) y es más fácil de capturar. Una cosa quita la otra.
+        const bait = action.kind === 'safari_bait';
+        const [mine, other] = bait ? ['safariBait', 'safariRock'] : ['safariRock', 'safariBait'];
+        draft.setField(mine, Math.min(6, draft.fieldNum(mine) + this.random.nextInt(5) + 2));
+        draft.setField(other, 0);
+        const factor = draft.fieldNum('safariCatch');
+        draft.setField('safariCatch', bait ? (factor >> 1 <= 2 ? 3 : factor >> 1) : Math.min(20, factor * 2));
+        const opponentMon = this.moves.nameOf(draft, draft.activeRefs('opponent')[0] ?? OPPONENT);
+        draft.message(bait ? 'STRINGID_THREWBAIT' : 'STRINGID_THREWROCK', { opponentMon, playerName: String(draft.field['safariPlayer'] ?? '') });
+        draft.emit({ type: 'battle.pokeblock_thrown', battleId: draft.id, color: 0, ...(bait ? {} : { rock: true as const }) });
+        return;
+      }
       case 'safari_go_near': {
         // HandleAction_GoNear: se acerca (más fácil de capturar, pero más fácil que huya), hasta 3 veces.
         const step = draft.fieldNum('safariGoNear');
@@ -1064,6 +1092,13 @@ export class TurnBasedBattleEngine implements BattleEngine {
           this.finish(draft, { kind: 'fled' });
           return;
         }
+        // IsGhostBattleWithoutScope: del fantasma se huye siempre.
+        if (draft.fieldNum('ghost') === 1) {
+          draft.emit({ type: 'battle.escape_attempted', battleId: draft.id, success: true });
+          draft.message('got_away_safely');
+          this.finish(draft, { kind: 'fled' });
+          return;
+        }
         const escaped = tryEscape(
           this.effectiveSpeed(draft, action.actor), this.effectiveSpeed(draft, draft.activeRefs('opponent')[0] ?? OPPONENT), draft.escapeAttempts, this.random,
           { isGhost: this.moves.typesOf(draft.pokemon(action.actor)!).includes('ghost') && gen(this.catalog, 'ghostsEscape') >= 6, hasRunAway: draft.pokemon(action.actor)?.abilityId === 'run_away' },
@@ -1080,6 +1115,28 @@ export class TurnBasedBattleEngine implements BattleEngine {
         this.useItem(draft, action);
         return;
     }
+  }
+
+  /** HandleAction_WatchesCarefully: con cebo y rocas, además come o sigue enfadado, y se le va pasando. */
+  private safariWatch(draft: BattleDraft, ref: BattlerRef): void {
+    const opponentMon = this.moves.nameOf(draft, ref);
+    if (draft.fieldNum('safariBaits') === 0) return draft.message('STRINGID_PKMNWATCHINGCAREFULLY', { opponentMon });
+    let mood: 'watching' | 'angry' | 'eating' = 'watching';
+    const rocks = draft.fieldNum('safariRock');
+    const baits = draft.fieldNum('safariBait');
+    if (rocks > 0) {
+      draft.setField('safariRock', rocks - 1);
+      if (rocks > 1) mood = 'angry';
+      else {
+        const wild = draft.pokemon(ref);
+        draft.setField('safariCatch', Math.floor(((this.catalog.species.get(wild?.speciesId as never)?.catchRate ?? 0) * 100) / 1275));
+      }
+    } else if (baits > 0) {
+      draft.setField('safariBait', baits - 1);
+      if (baits > 1) mood = 'eating';
+    }
+    draft.message(({ watching: 'STRINGID_PKMNWATCHINGCAREFULLY', angry: 'STRINGID_PKMNANGRY', eating: 'STRINGID_PKMNEATING' } as const)[mood], { opponentMon });
+    draft.anim(ref, `safari_${mood}`);
   }
 
   /**
@@ -1173,6 +1230,12 @@ export class TurnBasedBattleEngine implements BattleEngine {
         draft.message('STRINGID_DONTBEATHIEF', {});
         return;
       }
+      // BattleScript_GhostBallDodge.
+      if (draft.fieldNum('ghost') > 0) {
+        draft.emit({ type: 'battle.capture_attempted', battleId: draft.id, ballId: item.id, shakes: 0, success: false, blocked: true });
+        draft.message('STRINGID_ITDODGEDBALL', {});
+        return;
+      }
       // GetCatchingBattler: el primero que quede en pie.
       const wildRef = draft.activeRefs('opponent').find((r) => (draft.pokemon(r)?.currentHp ?? 0) > 0) ?? OPPONENT;
       const wild = draft.pokemon(wildRef);
@@ -1180,6 +1243,8 @@ export class TurnBasedBattleEngine implements BattleEngine {
       if (wild && species) this.throwAt(draft, item, wild, species, species.catchRate, wildRef, action.actor);
       return;
     }
+    // PrintOakText_KeepAnEyeOnHP: al ir a usar la poción.
+    if (coached(draft) && action.actor.side === 'player' && String(item.id) === (JSON.parse(String(draft.field['coach'])) as { potion: string }).potion) coachOnce(draft, 'hp', action.actor);
     // Objetos de la mochila del jugador o del entrenador rival (pociones, Restaurar Todo, objetos X…).
     const side = action.actor.side;
     const index = action.targetPartyIndex ?? draft.partyIndex(side, draft.battler(action.actor)?.pokemonUid ?? ('' as PokemonUid));

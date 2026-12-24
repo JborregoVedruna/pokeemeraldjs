@@ -98,6 +98,8 @@ export type ScriptEffect =
       readonly after: TrainerBattleAfter;
       /** El entrenador se gira hacia el jugador antes de hablar. */
       readonly facePlayer: boolean;
+      /** trainerbattle_earlyrival: si al perder se cura y se sigue, si el profesor guía el combate y lo que dice el rival al ganar. */
+      readonly earlyRival?: { readonly heals: boolean; readonly coached: boolean; readonly victory: readonly string[] | null };
       /** trainerbattle_double: combate doble (también si el entrenador es de combate doble). */
       readonly double?: boolean;
       /** multi_2_vs_2: el segundo rival y su texto de derrota. */
@@ -196,7 +198,7 @@ export type ScriptEffect =
   /** giverandomberry: una baya al azar entre dos (por orden de bayas), a la mochila (VAR_RESULT = cabe). */
   | { readonly kind: 'random_berry'; readonly from: string; readonly to: string }
   /** setwildbattle + dowildbattle: combate salvaje de guion (Voltorb de Nuevo Mauville…). */
-  | { readonly kind: 'scripted_wild'; readonly species: string; readonly level: number; readonly item: string | null; readonly legendary?: true; readonly music?: string; readonly fateful?: true }
+  | { readonly kind: 'scripted_wild'; /** StartMarowakBattle: el fantasma. */ readonly ghost?: true; readonly species: string; readonly level: number; readonly item: string | null; readonly legendary?: true; readonly music?: string; readonly fateful?: true }
   /** dowildbattle con el salvaje ya preparado por otro (el DexNav). */
   | { readonly kind: 'prepared_wild' }
   /** CreateInGameTradePokemon: cambia el Pokémon elegido por el del intercambio; DoInGameTradeScene: la escena. */
@@ -361,7 +363,7 @@ export interface ScriptStep {
 
 /** Acciones que necesitan el reloj o la escena y las resuelve el runner (con `resultVar` si vienen de un specialvar). */
 const RUNNER_ACTIONS: ReadonlySet<string> = new Set([
-  'sky_battle.try', 'mining.play', 'trash_cans.set', 'teleporter.housing', 'teleporter.cable', 'ferry.number', 'ferry.left_of_sailor', 'ferry.sail', 'cruise_ship.depart', 'player.mount_bike', 'player.start_surfing', 'player.stop_surfing', 'player.fall',
+  'sky_battle.try', 'mining.play', 'trash_cans.set', 'teleporter.housing', 'teleporter.cable', 'ferry.number', 'ferry.left_of_sailor', 'ferry.sail', 'cruise_ship.depart', 'trainer_tower.call', 'trainer_tower.outside_lobby', 'pokedex.mark_seen', 'pokedex.is_national', 'party.has_species', 'party.has_own_species', 'mon.massage', 'request.sample', 'trophies.update', 'starter_move.offer', 'starter_move.learned', 'slots.random_machine', 'starter.species', 'trainer_card.brags', 'pokedex.count', 'player.mount_bike', 'player.start_surfing', 'player.stop_surfing', 'player.fall',
   'item_ball.load', 'rock_smash.roll', 'rock_smash.item', 'dowsing.quiet', 'dowsing.update',
   'clock.week_count', 'battle.white_out', 'music.fade_out', 'orb_effect.start', 'orb_effect.fade_out', 'camera.spawn', 'camera.remove',
   'follower.update', 'follower.remove', 'event_ticket.give', 'puzzle.step_limit', 'puzzle.step_limit_show', 'hide_and_seek.above_grass', 'hide_and_seek.clear_grass',
@@ -1297,6 +1299,10 @@ export class ScriptEngine {
             setVar('VAR_0x8005', player.position.y);
             continue;
           }
+          if ((action as string | undefined) === 'battle.ghost' && scriptedWild) return finish({ kind: 'scripted_wild', ...scriptedWild, ghost: true });
+          // Los menús de elegir Pokémon que aquí abre un special (ChooseMonForMoveTutor, ChooseSendDaycareMon).
+          if ((action as string | undefined) === 'party.choose_for_tutor') return finish({ kind: 'choose_party_mon', mode: 'move_tutor', move: this.constantName('MOVE_', value('VAR_0x8005')) ?? null });
+          if ((action as string | undefined) === 'party.choose_for_daycare') return finish({ kind: 'choose_party_mon', mode: 'daycare', move: null });
           // BattleSetup_StartLegendaryBattle: el Pokémon de setwildbattle, con la música y la transición de su especie.
           if ((action as string | undefined) === 'battle.legendary' && scriptedWild) {
             const music = typeof a0 === 'string' ? this.config.specials.battleMusic?.[a0] : undefined;
@@ -1385,10 +1391,11 @@ export class ScriptEngine {
               }
               continue;
             }
-            if (name === 'fan_club.is_fan') temps['VAR_RESULT'] = (bits >> value('VAR_0x8004')) & 1;
+            if (name === 'fan_club.is_fan') temps['VAR_RESULT'] = (bits >> (value('VAR_0x8004') + (fanClub.fromZero ? fanClub.firstMemberBit : 0))) & 1;
             else if (name === 'fan_club.count') temps['VAR_RESULT'] = fans;
             else if (name === 'fan_club.buffer_trainer_name') {
-              strVars[0] = gameText(fanClub.trainerNames[value('VAR_0x8004') - fanClub.firstMemberBit] ?? fanClub.trainerNames[0] ?? '');
+              const who = fanClub.trainerNames[value('VAR_0x8004') - (fanClub.fromZero ? 0 : fanClub.firstMemberBit)] ?? fanClub.trainerNames[0] ?? '';
+              strVars[0] = who === 'rival' ? genderedValue(this.config.rivalName, player.data.gender) : gameText(who);
             }
             continue;
           }
@@ -1726,6 +1733,8 @@ export class ScriptEngine {
             facePlayer: checksFlag || op.startsWith('trainerbattle_rematch'),
             ...(double ? { double } : {}),
             ...(op.startsWith('trainerbattle_rematch') ? { rematch: true } : {}),
+            // RIVAL_BATTLE_HEAL_AFTER (1) y RIVAL_BATTLE_TUTORIAL (3), que se mira con &.
+            ...(op === 'trainerbattle_earlyrival' ? { earlyRival: { heals: (value(args[1]) & 1) !== 0, coached: (value(args[1]) & 3) !== 0, victory: label(args[3]) ? text(label(args[3])!) : null } } : {}),
           });
         }
         // multi_2_vs_2 / multi_2_vs_1 (battle_tower.inc): con el compañero contra uno o dos entrenadores; el
@@ -1921,6 +1930,12 @@ export class ScriptEngine {
           setVar('VAR_0x8000', value(decor));
           const std = this.data.stdScripts?.['STD_OBTAIN_DECORATION'];
           if (std) jump(std, true);
+          continue;
+        }
+        // loadword 0, texto: lo que dirá el `message NULL` de la rutina de después (msgreceiveditem).
+        case 'loadword': {
+          const entry = value(a0) === 0 ? this.data.labels[String(a1)] : undefined;
+          if (entry?.kind === 'text') run = { ...run, loadedText: entry.text };
           continue;
         }
         case 'callstd': {

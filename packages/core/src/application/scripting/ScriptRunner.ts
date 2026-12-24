@@ -1,3 +1,5 @@
+import { SideServices } from './SideServices';
+import { TrainerTowerService } from '../trainertower/TrainerTowerService';
 import { FieldScenes } from './FieldScenes';
 import { MiningGame } from '../../domain/minigames/Mining';
 import { fullyHealed } from '../../domain/mechanics/Healing';
@@ -132,7 +134,7 @@ const BATTLE_OUTCOME: Readonly<Record<string, number>> = { win: 1, lose: 2, draw
 const NICKNAME_LENGTH = 12;
 
 export interface StartScriptedBattle {
-  (encounter: WildEncounter, options: { readonly canEscape: boolean; readonly music?: string; readonly origin?: WildOrigin; readonly heldItem?: string | null; readonly legendary?: boolean; readonly fateful?: boolean; readonly mayPair?: boolean; readonly opponent?: PokemonData; readonly roamer?: boolean; readonly facility?: boolean }): Promise<boolean>;
+  (encounter: WildEncounter, options: { readonly canEscape: boolean; readonly music?: string; readonly origin?: WildOrigin; readonly heldItem?: string | null; readonly legendary?: boolean; readonly fateful?: boolean; readonly mayPair?: boolean; readonly opponent?: PokemonData; readonly roamer?: boolean; readonly facility?: boolean; readonly ghost?: boolean }): Promise<boolean>;
 }
 
 /** Abre un combate contra un entrenador (con su texto de derrota ya puesto). Devuelve si empezó. */
@@ -195,6 +197,12 @@ export class ScriptRunner {
       },
       rareFishing: (at) => this.rareFishing(at),
       trigger: (id) => this.meetWild(id),
+    });
+    this.side = new SideServices(session, random, {
+      config: () => this.gameConfig(),
+      species: () => this.allSpecies(),
+      moveName: async (id) => (await this.repository.getMove(id as MoveId).catch(() => null))?.name ?? id,
+      number: async (prefix, id) => (await this.engineReady()).constant(`${prefix}${id.toUpperCase()}`) ?? 0,
     });
     this.scenes = new FieldScenes(session, presenter, audio, random, {
       config: () => this.gameConfig(),
@@ -411,6 +419,10 @@ export class ScriptRunner {
   roamers: RoamerService | null = null;
   /** La Colina Entrenador (la pone createGameApplication). */
   trainerHill: TrainerHillService | null = null;
+  /** La Torre Entrenador, si el juego la tiene. */
+  trainerTower: TrainerTowerService | null = null;
+  /** Encargos, masajes, tutores… */
+  private readonly side: SideServices;
   /** Lo común del Frente Batalla. */
   readonly frontier: FrontierService;
   readonly tower: BattleTowerService;
@@ -653,6 +665,28 @@ export class ScriptRunner {
         const at = this.session.requirePlayer().position;
         if (target && !silent) await this.warp(target, null, at.x, at.y, false, false, 'fall');
         return run;
+      }
+      case 'trainer_tower.outside_lobby': {
+        // IsPlayerNotInTrainerTowerLobby.
+        const lobby = config.trainerTower?.lobbyMap === String(this.session.currentMap?.id ?? '');
+        return (await this.engineReady()).patch(run, { temps: { [resultVar ?? 'VAR_RESULT']: lobby ? 0 : 1 } });
+      }
+      case 'pokedex.mark_seen':
+      case 'pokedex.is_national':
+      case 'party.has_species':
+      case 'party.has_own_species':
+      case 'mon.massage':
+      case 'request.sample':
+      case 'trophies.update':
+      case 'starter_move.offer':
+      case 'starter_move.learned':
+      case 'slots.random_machine':
+      case 'starter.species':
+      case 'trainer_card.brags':
+      case 'pokedex.count':
+      {
+        const out = await this.side.run(action, (name) => run.temps[name] ?? this.session.requirePlayer().getVar(name), resultVar ?? 'VAR_RESULT');
+        return out ? (await this.engineReady()).patch(run, { ...(out.temps ? { temps: out.temps } : {}), ...(out.strVars ? { strVars: out.strVars } : {}) }) : run;
       }
       case 'trash_cans.set':
       case 'teleporter.housing':
@@ -1022,7 +1056,7 @@ export class ScriptRunner {
           if (fans < counter.maxFans) {
             let idx = 0;
             let gained = false;
-            for (let m = 0; m < club.members; m++) {
+            for (const m of club.gainOrder ?? Array.from({ length: club.members }, (_, i) => i)) {
               if ((bits & bit(m)) !== 0) continue;
               idx = m;
               if (this.random.nextInt(2) === 1) {
@@ -1563,6 +1597,11 @@ export class ScriptRunner {
       }
       case 'trainer_hill.records': {
         // ShowTrainerHillRecords: el tablón de tiempos de cada modo.
+        const tower = config.trainerTower;
+        if (tower && this.trainerTower && !silent && run.temps['VAR_0x8004'] === 1) {
+          await this.presenter.showTrainerHillRecords?.({ ...tower.records, times: await this.trainerTower.records() });
+          return run;
+        }
         const hill = config.trainerHill;
         if (silent || !hill || !this.trainerHill) return run;
         const times = await this.trainerHill.records();
@@ -1695,7 +1734,7 @@ export class ScriptRunner {
         otId: m.originalTrainer?.id ?? player.data.trainerId, shiny: m.shiny, isEgg: m.isEgg === true, gender: m.gender,
       })),
     };
-    player = player.with({ hallOfFame: [...(player.data.hallOfFame ?? []), team].slice(-clear.maxTeams) });
+    player = player.incrementStat('entered_hof').with({ hallOfFame: [...(player.data.hallOfFame ?? []), team].slice(-clear.maxTeams) });
     // SetContinueGameWarpToHealLocation: al continuar, en el sitio del lugar de curación (el cuarto del jugador; no
     // donde se reaparece al perder, que es la planta baja).
     const locations = await this.repository.getHealLocations().catch(() => []);
@@ -1850,6 +1889,7 @@ export class ScriptRunner {
    */
   async afterStep(previousBikeSpeed: number): Promise<void> {
     await this.countMapSteps();
+    this.sideSteps(await this.gameConfig());
     // SafariZoneTakeStep: en la Zona Safari cada paso cuenta; al llegar a 0, "¡Se acabó el tiempo!".
     const safari = (await this.gameConfig()).safari;
     const walker = this.session.requirePlayer();
@@ -2619,6 +2659,25 @@ export class ScriptRunner {
   private pendingSparkle: Promise<void> | null = null;
 
 
+  /** Los pasos entre masaje y masaje (hasta 500) y los que espera quien ha pedido ver un Pokémon (luego pide otro). */
+  private sideSteps(config: GameConfig): void {
+    const side = config.sideServices;
+    if (!side) return;
+    let player = this.session.requirePlayer();
+    if (side.massageVar && player.getVar(side.massageVar) < 500) player = player.setVar(side.massageVar, player.getVar(side.massageVar) + 1);
+    const request = side.request;
+    if (request && player.getVar(request.speciesVar) !== 0 && player.getVar(request.speciesVar) !== 0xffff) {
+      const steps = player.getVar(request.stepVar) + 1;
+      player = steps >= request.steps ? player.setVar(request.speciesVar, 0xffff).setVar(request.stepVar, 0) : player.setVar(request.stepVar, steps);
+    }
+    this.session.player = player;
+  }
+
+  /** El combate en curso es el del fantasma de un guion. */
+  private ghostBattle = false;
+  /** El entrenador que ya está hecho para el próximo combate (la Torre Entrenador). */
+  private readyTrainer: Trainer | null = null;
+
   async afterBattle(outcome: BattleOutcome | null): Promise<void> {
     this.session.lastBattleOutcome = outcome?.kind ?? null;
     // El mapa se ha vuelto a dibujar: el jugador que estaba oculto sigue oculto (su objeto conserva invisible).
@@ -2652,7 +2711,14 @@ export class ScriptRunner {
     await this.dexNav.afterBattle(outcome?.kind ?? null);
     // El primero puede ser otro (se debilitó, evolucionó): el nuevo saldrá cuando el jugador ande.
     await this.followers.update();
-    const goesOn = pending !== null && !pending.facility && outcome?.kind === 'lose' && featureOn(await this.gameConfig(), 'battle.noWhiteoutFlag', this.session.requirePlayer());
+    const early = pending?.earlyRival;
+    if (early?.heals && outcome?.kind === 'lose') await this.healParty();
+    if (this.ghostBattle) {
+      // CB2_EndMarowakBattle: VAR_RESULT, si no se le ha vencido.
+      this.ghostBattle = false;
+      if (this.session.suspendedScript) this.session.suspendedScript = (await this.engineReady()).setResult(this.session.suspendedScript, outcome?.kind === 'win' ? 0 : 1);
+    }
+    const goesOn = (early?.heals === true && outcome?.kind === 'lose') || pending !== null && !pending.facility && outcome?.kind === 'lose' && featureOn(await this.gameConfig(), 'battle.noWhiteoutFlag', this.session.requirePlayer());
     if (outcome?.kind === 'lose' && !pending?.facility && !goesOn) {
       this.session.suspendedScript = null;
       await this.whiteOut(outcome.forfeited);
@@ -2666,7 +2732,7 @@ export class ScriptRunner {
       const rematch = (await this.gameConfig()).rematch;
       this.vsSeeker.afterBattle(this.session.suspendedScript?.triggeredBy ?? null);
       if (pending.rematchOf && rematch) this.session.player = clearRematchWant(this.session.requirePlayer(), rematch, pending.rematchOf);
-      if (outcome?.kind === 'win' && !pending.frontier) {
+      if ((outcome?.kind === 'win' || (early && goesOn)) && !pending.frontier) {
         this.session.player = this.session.requirePlayer().setFlag(trainerFlag(pending.trainerId));
         if (pending.secondTrainerId) this.session.player = this.session.requirePlayer().setFlag(trainerFlag(pending.secondTrainerId));
       }
@@ -2676,7 +2742,7 @@ export class ScriptRunner {
         // Combates del Frente: al volver, VAR_RESULT = gBattleOutcome (como al acabar cualquier combate en el original).
         this.session.suspendedScript = pending.frontier
           ? engine.patch(run, { temps: { VAR_RESULT: BATTLE_OUTCOME[outcome?.kind ?? ''] ?? 0 } })
-          : engine.afterTrainerBattle(run, pending.after);
+          : engine.afterTrainerBattle(early ? engine.setResult(run, outcome?.kind === 'lose' ? 1 : 0) : run, pending.after);
       }
     }
     this.playMapMusic();
@@ -2797,6 +2863,7 @@ export class ScriptRunner {
       const built = await this.tower.trainer(config.frontier, id, this.towerPartySize(config.frontier));
       if (built) return built;
     }
+    if (this.readyTrainer && id === String(this.readyTrainer.id)) return this.readyTrainer;
     const hill = config.trainerHill;
     if (hill && this.trainerHill) {
       const built = await this.trainerHill.trainer(hill, id);
@@ -3273,6 +3340,31 @@ export class ScriptRunner {
       ...(mode === frontier.modes?.['doubles'] ? { double: true } : {}),
       ...(idB ? { trainerB: idB, defeatB: fmt(dataB ? await this.tower.speech(dataB.speech.lose) : ''), ...(pikeDouble ? {} : { partner: TOWER_PARTNER }), double: true } : {}),
     };
+  }
+
+  /** CallTrainerTowerFunc: la función de VAR_0x8004; el combate deja el guion esperando y luego VAR_RESULT dice cómo acabó. */
+  private async towerCall(config: NonNullable<GameConfig['trainerTower']>, run: ScriptRun, pendingMoves: Promise<void>[], messageOpen: boolean, opts: { silent: boolean }): Promise<{ run: ScriptRun; pendingMoves: Promise<void>[]; messageOpen: boolean; suspend?: boolean }> {
+    const tower = this.trainerTower!;
+    const value = (name: string): number => run.temps[name] ?? this.session.requirePlayer().getVar(name);
+    const engine = await this.engineReady();
+    const same = { run, pendingMoves, messageOpen };
+    if (value('VAR_0x8004') === config.functions['givePrize']) {
+      // GiveChallengePrize: 2, ya se dio; 1, no cabe; 0, dado.
+      const prize = await tower.prize();
+      if (!prize) return { ...same, run: engine.setResult(run, 2) };
+      if (this.session.requirePlayer().inventory.quantityOf(prize as ItemId) >= MAX_STACK) return { ...same, run: engine.setResult(run, 1) };
+      await this.addItem(prize, 1);
+      await tower.prizeGiven();
+      return { ...same, run: engine.patch(run, { temps: { VAR_RESULT: 0 }, strVars: { 1: this.itemNames.get(prize) ?? prize.toUpperCase() } }) };
+    }
+    const out = await tower.call(config, value);
+    if (out.music) this.audio.playMusic(out.music);
+    if (out.layout) await this.perform({ kind: 'map_layout', layout: out.layout }, run, pendingMoves, messageOpen, opts);
+    if (out.battle) {
+      this.readyTrainer = out.battle.trainer;
+      return this.perform({ kind: 'trainer_battle', trainer: String(out.battle.trainer.id), intro: null, defeat: out.battle.defeat, after: { kind: 'continue' }, facePlayer: false, facility: true, frontier: true, transition: 'hill', ...(out.battle.trainer.doubleBattle ? { double: true } : {}) }, run, pendingMoves, messageOpen, opts);
+    }
+    return { ...same, run: engine.patch(run, { ...(out.result !== undefined ? { temps: { VAR_RESULT: out.result } } : {}), ...(out.strVars ? { strVars: out.strVars } : {}) }) };
   }
 
   /** El combate de instalación del objeto (la Colina): su presentación y su frase al perder, sin repetirse. */
@@ -3822,11 +3914,12 @@ export class ScriptRunner {
         if (messageOpen) await this.presenter.closeMessage();
         const species = speciesIdOf(effect.species);
         this.session.suspendedScript = run;
+        this.ghostBattle = effect.ghost === true;
         const legendary = effect.legendary ? (await this.gameConfig()).audio.legendaryBattle : undefined;
         const music = effect.music ?? (legendary ? legendary.bySpecies[species] ?? legendary.default : undefined);
         const started = await this.startBattle(
           { method: 'land', slot: { speciesId: SpeciesId(species), minLevel: effect.level, maxLevel: effect.level, weight: 100 }, level: effect.level },
-          { canEscape: true, origin: 'static', heldItem: effect.item ? String(effect.item).replace(/^ITEM_/, '').toLowerCase() : null, ...(effect.legendary ? { legendary: true } : {}), ...(effect.fateful ? { fateful: true } : {}), ...(music ? { music } : {}) },
+          { canEscape: true, origin: 'static', heldItem: effect.item ? String(effect.item).replace(/^ITEM_/, '').toLowerCase() : null, ...(effect.ghost ? { ghost: true } : {}), ...(effect.legendary ? { legendary: true } : {}), ...(effect.fateful ? { fateful: true } : {}), ...(music ? { music } : {}) },
         );
         if (!started) {
           this.session.suspendedScript = null;
@@ -3976,6 +4069,7 @@ export class ScriptRunner {
         }
         this.session.pendingTrainerBattle = {
           trainerId, after: effect.after,
+          ...(effect.earlyRival ? { earlyRival: effect.earlyRival } : {}),
           ...(second ? { secondTrainerId: effect.trainerB } : {}),
           ...(effect.rematch ? { rematchOf: effect.trainer } : {}),
           ...(effect.facility ? { facility: true } : {}),
@@ -4278,6 +4372,8 @@ export class ScriptRunner {
         return { run: patched, pendingMoves: [], messageOpen: /open_bag|open_case|show_question|get_answer|set_custom/.test(effect.action) ? false : messageOpen };
       }
       case 'field_special': {
+        const towerConfig = (await this.gameConfig()).trainerTower;
+        if (effect.action === 'trainer_tower.call' && towerConfig && this.trainerTower) return this.towerCall(towerConfig, run, pendingMoves, messageOpen, opts);
         const hillConfig = (await this.gameConfig()).trainerHill;
         if (effect.action === 'trainer_hill.call' && hillConfig && this.trainerHill && run.temps['VAR_0x8004'] === hillConfig.functions.postBattleText) {
           // ShowTrainerHillPostBattleText (ShowFieldMessageFromBuffer): la frase de después en el cuadro, que queda

@@ -97,9 +97,30 @@ export class BattleWindows {
     return pages;
   }
 
+  /** El cuadro de quien habla desde fuera (BtlCtrl_DrawVoiceoverMessageFrame): el marco del jugador y el texto oscuro en 2,15. */
+  private voice: { readonly window: GbaWindow; readonly text: GbaText } | null = null;
+
+  voiceover(on: boolean): void {
+    this.clearMenu();
+    this.voice?.window.destroy();
+    this.voice?.text.destroy();
+    this.voice = null;
+    this.message.setVisible(!on);
+    this.box.setVisible(!on);
+    if (!on) return this.setMessage('');
+    this.voice = {
+      window: new GbaWindow(this.scene, { left: 1, top: 15, width: 28, height: 4 }, { depth: this.depth + 2 }),
+      text: new GbaText(this.scene, 16, 15 * 8 + 1, '', { colors: TEXT_COLORS.dark, wrapWidth: 26 * 8 }).setDepth(this.depth + 3),
+    };
+  }
+
   /** Cuadro de mensaje (BG0_Y = 0) con el texto dado. */
   setMessage(text: string): void {
     this.clearMenu();
+    if (this.voice) {
+      this.voice.text.setText(text);
+      return;
+    }
     this.box.setTexture('battle:textbox_msg');
     this.message.setVisible(true).setText(text);
   }
@@ -118,7 +139,7 @@ export class BattleWindows {
     };
     put(8 + 1, 15 * 8 + 1, prompt, this.colors('message'));
     // gText_BattleMenu: "Battle{CLEAR_TO 56}Bag\nPokémon{CLEAR_TO 56}Run".
-    const [l1 = '', l2 = ''] = (rawText(menu) ?? '').split('\n');
+    const [l1 = '', l2 = ''] = (rawText(menu) ?? '').replace(/{(?:PALETTE|COLOR)[^}]*}/g, '').split('\n');
     const split = (line: string): [string, string] => {
       const m = /^(.*?)\{CLEAR_TO 56\}(.*)$/.exec(line);
       return m ? [m[1] ?? '', m[2] ?? ''] : [line, ''];

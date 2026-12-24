@@ -11,6 +11,21 @@ import type { DomainEvent } from '../events/DomainEvent';
 import type { PokemonData } from '../pokemon/PokemonInstance';
 import type { Trainer } from '../trainer/Trainer';
 
+/** Lo que dice el profesor en el primer combate (battle_controller_oak_old_man.c). */
+export interface CoachTexts {
+  /** Al salir los dos: antes, con el recuadro del rival a la luz y después. */
+  readonly start: readonly [string, string, string];
+  readonly damage: string;
+  readonly stats: string;
+  readonly hp: string;
+  readonly party: readonly string[];
+  readonly noRunning: string;
+  readonly win: string;
+  readonly lose: string;
+  /** El objeto con el que habla de los PS. */
+  readonly potion: string;
+}
+
 export interface BattleSetup {
   /** gBattleEnvironment: Burmy cambia de manto según el lugar al acabar. */
   readonly environment?: string;
@@ -32,7 +47,11 @@ export interface BattleSetup {
   /** Campo que trae el clima del mapa (tormenta: eléctrico; niebla: de niebla). */
   readonly initialTerrain?: 'electric' | 'misty' | 'grassy' | 'psychic' | null;
   /** Combate de la Zona Safari: las Safari Balls que quedan, la Safari Ball y el nombre del jugador (para los textos). */
-  readonly safari?: { readonly balls: number; readonly ball: string; readonly playerName: string; readonly catchMultiplier?: number };
+  readonly safari?: { readonly balls: number; readonly ball: string; readonly playerName: string; readonly catchMultiplier?: number; /** Con cebo y rocas en vez de Pokécubos y acercarse. */ readonly baitAndRocks?: boolean };
+  /** BATTLE_TYPE_GHOST: un fantasma que no se sabe quién es (nadie puede atacar) o que se descubre al empezar. */
+  readonly ghost?: 'unknown' | 'unveiled';
+  /** BATTLE_TYPE_FIRST_BATTLE con el profesor al lado: lo que va diciendo. */
+  readonly coach?: CoachTexts;
   /** BATTLE_TYPE_ROAMER (Latios/Latias errantes): con AI_Roaming, el salvaje huye en su turno salvo que esté atrapado. */
   readonly roamer?: boolean;
   /** Combate de instalación (BATTLE_TYPE_TRAINER_HILL / FRONTIER): sin experiencia (BattleTypeAllowsExp). */

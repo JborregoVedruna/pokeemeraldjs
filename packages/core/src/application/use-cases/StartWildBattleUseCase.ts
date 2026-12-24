@@ -1,3 +1,4 @@
+import { text } from '../../shared/Texts';
 import { battleProgress } from '../../domain/mechanics/Caps';
 import { enterBattle } from './enterBattle';
 import { playerGimmicks } from '../../domain/battle/PlayerGimmicks';
@@ -78,8 +79,15 @@ export class StartWildBattleUseCase {
     return out;
   }
 
+  /** El fantasma que siempre es el mismo (GetMonPersonality y CreateMonWithIVsPersonality). */
+  private async fixedGhost(encounter: WildEncounter, fixed: NonNullable<GameConfig['ghosts']>['fixed']): Promise<PokemonData> {
+    const [species, moves] = await Promise.all([this.data.getSpecies(encounter.slot.speciesId), this.data.getAllMoves()]);
+    const ivs = Object.fromEntries(['hp', 'attack', 'defense', 'speed', 'spAttack', 'spDefense'].map((k) => [k, fixed.ivs]));
+    return this.factory.create({ species, level: encounter.level, moves, template: { speciesId: species.id, level: encounter.level, gender: fixed.gender, nature: fixed.nature as Nature, ivs } }, this.random).toJSON();
+  }
+
   /** `opponent`: el Pokémon ya hecho (el errante, con sus PS y su estado); `roamer`: BATTLE_TYPE_ROAMER. */
-  async execute(encounter: WildEncounter, options: { readonly canEscape?: boolean; readonly music?: string; readonly opponent?: PokemonData; readonly roamer?: boolean; /** De dónde sale: al azar, de un guion o errante (Sincronía y Gran Encanto). */ readonly origin?: WildOrigin; /** Objeto que le pone el guion (setwildbattle). */ readonly heldItem?: string | null; /** BATTLE_TYPE_LEGENDARY: sin objeto salvaje. */ readonly legendary?: boolean; /** Salvaje de un evento (seteventmon): MON_DATA_MODERN_FATEFUL_ENCOUNTER. */ readonly fateful?: boolean; /** Puede venir otro con él (`wild.doubleChance`…). */ readonly mayPair?: boolean; /** Salvaje de instalación (la Pirámide): sin experiencia (BATTLE_TYPE_FRONTIER). */ readonly facility?: boolean } = {}): Promise<Result<BattleState>> {
+  async execute(encounter: WildEncounter, options: { readonly canEscape?: boolean; readonly music?: string; readonly opponent?: PokemonData; readonly roamer?: boolean; /** De dónde sale: al azar, de un guion o errante (Sincronía y Gran Encanto). */ readonly origin?: WildOrigin; /** Objeto que le pone el guion (setwildbattle). */ readonly heldItem?: string | null; /** BATTLE_TYPE_LEGENDARY: sin objeto salvaje. */ readonly legendary?: boolean; /** Salvaje de un evento (seteventmon): MON_DATA_MODERN_FATEFUL_ENCOUNTER. */ readonly fateful?: boolean; /** Puede venir otro con él (`wild.doubleChance`…). */ readonly mayPair?: boolean; /** Salvaje de instalación (la Pirámide): sin experiencia (BATTLE_TYPE_FRONTIER). */ readonly facility?: boolean; /** El fantasma de un guion (StartMarowakBattle): con el objeto se descubre quién es. */ readonly ghost?: boolean } = {}): Promise<Result<BattleState>> {
     const player = this.session.requirePlayer();
     if (!player.firstAblePokemon()) {
       return err(domainError('battle.no_able_pokemon', 'No tienes Pokémon en condiciones de luchar'));
@@ -109,7 +117,13 @@ export class StartWildBattleUseCase {
       const marked = options.fateful ? { ...made, fatefulEncounter: true as const } : made;
       return { mon: held === made.heldItemId ? marked : { ...marked, heldItemId: held ? ItemId(held) : null }, own };
     };
-    const { mon: wild, own } = await create(encounter, options.opponent);
+    // CheckSilphScopeInPokemonTower: sin el objeto que los descubre, todos los de ese sitio son fantasmas.
+    const ghosts = config.ghosts;
+    const sees = !!ghosts && player.inventory.quantityOf(ItemId(ghosts.item)) > 0;
+    const ghost = !ghosts || (sees && !options.ghost) || (!options.ghost && !ghosts.maps.includes(String(player.mapId))) ? undefined : sees ? 'unveiled' as const : 'unknown' as const;
+    const made = await create(encounter, options.ghost && ghosts && ghost === 'unveiled' ? await this.fixedGhost(encounter, ghosts.fixed) : options.opponent);
+    const own = made.own;
+    const wild = ghost && ghosts ? { ...made.mon, nickname: text(ghosts.name) } : made.mon;
     // TryDoDoubleWildBattle: el que ha salido va a la derecha y el otro, a la izquierda.
     const partner = options.origin === 'static' || options.roamer || options.facility ? null : await this.partner?.() ?? null;
     const other = options.mayPair && this.secondWild && doubleWild(config, player, this.random, partner !== null) ? await this.secondWild(encounter) : null;
@@ -118,7 +132,7 @@ export class StartWildBattleUseCase {
     const theirs = partner ? await this.partnerParty(partner) : [];
     // Zona Safari (BATTLE_TYPE_SAFARI): con el modo safari activo, combate de Safari Balls.
     const safari = config.safari && player.hasFlag(config.safari.flag) && player.data.safari
-      ? { balls: player.data.safari.balls, ball: config.safari.ball, catchMultiplier: config.safari.catchMultiplier ?? 100, playerName: player.data.name }
+      ? { balls: player.data.safari.balls, ball: config.safari.ball, catchMultiplier: config.safari.catchMultiplier ?? 100, ...(config.safari.baitAndRocks ? { baitAndRocks: true } : {}), playerName: player.data.name }
       : undefined;
 
     const noRunning = featureOn(config, 'wild.noRunningFlag', player);
@@ -147,6 +161,7 @@ export class StartWildBattleUseCase {
       environment: this.session.battleEnvironment(null, String(encounter.slot.speciesId)),
       capture: await this.captureContext(encounter, own.baseSpecies ? String(own.baseSpecies) : String(own.id), config),
       ...(safari ? { safari } : {}),
+      ...(ghost ? { ghost } : {}),
       ...(options.roamer ? { roamer: true } : {}),
     });
     // El motor asigna el id; si no lo hace (stub), generamos uno determinista.

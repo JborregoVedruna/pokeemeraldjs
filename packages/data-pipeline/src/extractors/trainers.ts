@@ -1,8 +1,9 @@
+import type { TowerFloorData, TowerFloorKind, TrainerTowerData } from '@pokejs/core';
 import { readApprentice } from '../lib/apprentice';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { HealLocation, MoveId, Nature, PoolTag, SpeciesId, Trainer, TrainerPool, TrainerAiFlag, TrainerId, TrainerPokemonTemplate } from '@pokejs/core';
-import { hillTrainerId, readFacilityClasses, readTrainerHill } from '../lib/trainerHill';
+import { hillTrainerId, readFacilityClasses, readTowerChallenges, readTowerFloors, readTrainerHill } from '../lib/trainerHill';
 import { readFrontierRosters } from '../lib/frontier';
 import { objectEventGfxIds } from '../lib/objectEvents';
 import { INITIAL_SCOPE, SOURCE_PATHS } from '../config';
@@ -238,6 +239,7 @@ export const trainersExtractor: Extractor = {
     writeJson(partnersOut, partners);
     const hillOut = join(ctx.dataDir, 'trainer_hill.json');
     writeJson(hillOut, trainerHillData(ctx, classes, picOf));
+    if (ctx.source.version === 'firered') writeJson(join(ctx.dataDir, 'trainer_tower.json'), trainerTowerData(ctx, classes, picOf));
     const frontierOut = join(ctx.dataDir, 'frontier.json');
     writeJson(frontierOut, frontierData(ctx, classes, picOf));
 
@@ -411,6 +413,55 @@ const trainerHillData = (
     prizeListSets: sets,
     // HILL_MAX_TIME (trainer_hill.c): 60 minutos menos un fotograma.
     maxTime: Number(/#define\s+HILL_MAX_TIME\s+(\d+)/.exec(code)?.[1] ?? 215999),
+  };
+};
+
+/** trainer_tower.json: los pisos de la Torre Entrenador (trainer_tower_sets.c), sus entrenadores y lo que saca cada uno. */
+const trainerTowerData = (ctx: ExtractContext, classes: ReadonlyMap<string, { name: string; money: number }>, picOf: ReadonlyMap<string, string>): TrainerTowerData => {
+  const { source } = ctx;
+  const code = source.read('src/trainer_tower.c').replace(/\r/g, '');
+  const { facility, word, sprite } = facilityKit(ctx, picOf);
+  const lower = (c: string, prefix: string): string => c.replace(new RegExp(`^${prefix}`), '').toLowerCase();
+  const gfxIds = objectEventGfxIds(source.read('include/constants/event_objects.h'));
+  const table = (name: string): string => new RegExp(`${name}\\[[^=]*=\\s*\\{([\\s\\S]*?)\\n\\};`).exec(code)?.[1] ?? '';
+  type Look = { readonly gfx: number; readonly gfx2?: number; readonly female: boolean };
+  const looks = new Map<string, Look>([...table('sSingleBattleTrainerInfo').matchAll(/\{(OBJ_EVENT_GFX_\w+),\s*(FACILITY_CLASS_\w+),\s*(\w+)\}/g)].map((m) => [m[2] ?? '', { gfx: gfxIds.indexOf(m[1] ?? ''), female: m[3] === 'FEMALE' }]));
+  for (const m of table('sDoubleBattleTrainerInfo').matchAll(/\{(OBJ_EVENT_GFX_\w+),\s*(OBJ_EVENT_GFX_\w+),\s*(FACILITY_CLASS_\w+),\s*(\w+)/g)) {
+    looks.set(m[3] ?? '', { gfx: gfxIds.indexOf(m[1] ?? ''), gfx2: gfxIds.indexOf(m[2] ?? ''), female: m[4] === 'FEMALE' });
+  }
+  const songs = new Map([...table('sTrainerTowerEncounterMusic').matchAll(/\[(TRAINER_ENCOUNTER_MUSIC_\w+)\]\s*=\s*(MUS_\w+)/g)].map((m) => [m[1] ?? '', (m[2] ?? '').toLowerCase()]));
+  // sTrainerEncounterMusicLUT compara la clase de entrenador con números de clase de instalación: aquí, por la de instalación.
+  const music = new Map([...table('sTrainerEncounterMusicLUT').matchAll(/\{(FACILITY_CLASS_\w+),\s*(TRAINER_ENCOUNTER_MUSIC_\w+)\}/g)].map((m) => [m[1] ?? '', songs.get(m[2] ?? '') ?? '']));
+  const usual = songs.get('TRAINER_ENCOUNTER_MUSIC_MALE') ?? null;
+  const prizes = [...table('sPrizeList').matchAll(/ITEM_\w+/g)].map((m) => lower(m[0], 'ITEM_'));
+  const order = [...source.read('include/constants/trainer_tower.h').matchAll(/#define\s+(TTPRIZE_\w+)\s+(\d+)/g)].sort((a, b) => Number(a[2]) - Number(b[2])).map((m) => m[1] ?? '');
+  const floors = new Map(readTowerFloors(source).map((f): [string, TowerFloorData] => [f.name, {
+    kind: lower(f.challengeType, 'CHALLENGE_TYPE_') as TowerFloorKind,
+    prize: prizes[order.indexOf(f.prize)] ?? prizes[0] ?? '',
+    trainers: f.trainers.filter((t) => t.name).map((t) => {
+      const info = facility.get(t.facilityClass);
+      const look = looks.get(t.facilityClass) ?? { gfx: gfxIds.indexOf('OBJ_EVENT_GFX_YOUNGSTER_FRLG'), female: false };
+      const mons = t.mons.filter((m): m is NonNullable<typeof m> => m !== null);
+      for (const m of mons) {
+        ctx.state.requiredSpecies.add(m.species);
+        for (const mv of m.moves) if (mv !== 'MOVE_NONE') ctx.state.requiredMoves.add(mv);
+      }
+      return {
+        trainerClass: classes.get(info?.trainerClass ?? '')?.name ?? info?.trainerClass ?? '', name: t.name, gender: look.female ? 'female' as const : 'male' as const, sprite: info ? sprite(info.pic) : '',
+        encounterMusic: music.get(t.facilityClass) || usual, gfx: look.gfx, ...(look.gfx2 !== undefined ? { gfx2: look.gfx2 } : {}),
+        speech: { before: t.speechBefore.map(word), win: t.speechWin.map(word), lose: t.speechLose.map(word), after: t.speechAfter.map(word) },
+        mons: mons.map((m) => ({
+          speciesId: lower(m.species, 'SPECIES_'), ...(m.heldItem !== 'ITEM_NONE' ? { heldItemId: lower(m.heldItem, 'ITEM_') } : {}), moves: m.moves.filter((mv) => mv !== 'MOVE_NONE').map((mv) => lower(mv, 'MOVE_')),
+          evs: m.evs, ivs: m.ivs, abilityNum: m.abilityNum, personality: m.personality, nickname: m.nickname,
+        })),
+      };
+    }),
+  }]));
+  const picks = (name: string): number[][] => [...table(name).matchAll(/\{([\d,\s]+)\}/g)].map((m) => [...(m[1] ?? '').matchAll(/\d+/g)].map((d) => Number(d[0])));
+  return {
+    challenges: readTowerChallenges(source).map((list) => list.flatMap((name) => { const f = floors.get(name); return f ? [f] : []; })),
+    picks: { single: picks('sSingleBattleChallengeMonIdxs'), double: picks('sDoubleBattleChallengeMonIdxs'), knockout: picks('sKnockoutChallengeMonIdxs') },
+    maxTime: Number(/#define\s+TRAINER_TOWER_MAX_TIME\s+(\d+)/.exec(source.read('include/constants/trainer_tower.h'))?.[1] ?? 215999),
   };
 };
 

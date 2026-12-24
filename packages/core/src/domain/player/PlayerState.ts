@@ -150,6 +150,8 @@ export interface PlayerStateData {
   readonly frontier?: import('../frontier/Frontier').FrontierState;
   /** El reto de la Colina Entrenador y sus mejores tiempos (trainer_hill.c). */
   readonly trainerHill?: import('../trainerhill/TrainerHill').TrainerHillState;
+  /** Los retos de la Torre Entrenador (trainer_tower.c). */
+  readonly trainerTower?: import('../trainertower/TrainerTower').TrainerTowerState;
   /** Salón de la Fama (hall_of_fame.c): los equipos campeones, del más antiguo al más reciente. */
   readonly hallOfFame?: readonly HallOfFameTeam[];
   /** Salida de Excavar / Cuerda Huida: delante de la última entrada desde el exterior (escapeWarp). */
@@ -229,6 +231,8 @@ export interface PlayerStateData {
   readonly roomDecorations?: readonly PlacedDecoration[];
   /** Guardería de la Ruta 117 (daycare.c): los Pokémon que hay y el contador del ciclo de huevo. */
   readonly daycare?: DaycareData;
+  /** La guardería de uno solo (route5DayCareMon). */
+  readonly singleDaycare?: DaycareData;
 }
 
 /** Agregado raíz del progreso del jugador (inmutable). */

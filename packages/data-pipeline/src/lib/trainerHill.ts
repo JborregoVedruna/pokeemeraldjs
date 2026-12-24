@@ -187,6 +187,35 @@ export const readTrainerHill = (source: SourceContext): HillMode[] => {
   return modes;
 };
 
+/** Un piso de la Torre Entrenador (struct TrainerTowerFloor), con su nombre en trainer_tower_sets.c. */
+export interface TowerFloor {
+  readonly name: string;
+  readonly challengeType: string;
+  readonly prize: string;
+  readonly trainers: readonly HillTrainer[];
+}
+
+/** sTrainerTowerFloor_*: todos los pisos. */
+export const readTowerFloors = (source: SourceContext): TowerFloor[] => {
+  const raw = source.read('src/trainer_tower_sets.c').replace(/\r/g, '').replace(/\/\/[^\n]*/g, '');
+  const defines = new Map<string, number>([...raw.matchAll(/#define\s+(PERSONALITY_\w+)\s+(0x[0-9A-Fa-f]+|\d+)/g)].map((m) => [m[1] ?? '', Number(m[2])]));
+  defines.set('MAX_FRIENDSHIP', 255);
+  // Los huecos sin entrenador (DUMMY_TOWER_TEAM) y sin Pokémon.
+  const text = raw.replace(/^#define DUMMY[^\n]*$/gm, '').replace(/DUMMY_TOWER_(?:TEAM|MON)\(\w+\)/g, '{}').replace(/\b0xFFFF\b/g, 'EC_EMPTY_WORD');
+  return [...text.matchAll(/TrainerTowerFloor (s\w+)\s*=\s*\{/g)].map((m) => {
+    const open = (m.index ?? 0) + m[0].length - 1;
+    const o = obj(parseInit(text.slice(open, matchBracket(text, open) + 1)));
+    return { name: m[1] ?? '', challengeType: str(o['challengeType']), prize: str(o['prize']), trainers: arr(o['trainers']).map((t) => readTrainer(t, defines)) };
+  });
+};
+
+/** gTrainerTowerFloors: los pisos de cada reto. */
+export const readTowerChallenges = (source: SourceContext): string[][] => {
+  const text = source.read('src/trainer_tower_sets.c').replace(/\r/g, '');
+  const body = /gTrainerTowerFloors\[[^=]*=\s*\{([\s\S]*?)\n\};/.exec(text)?.[1] ?? '';
+  return [...body.matchAll(/\[CHALLENGE_TYPE_\w+\]\s*=\s*\{([^}]*)\}/g)].map((m) => [...(m[1] ?? '').matchAll(/&(s\w+)/g)].map((f) => f[1] ?? ''));
+};
+
 /** Lo de cada FACILITY_CLASS_*: su gráfico en el mapa, si es chica, su clase de entrenador y su retrato. */
 export interface FacilityClassInfo {
   readonly gfx: string;

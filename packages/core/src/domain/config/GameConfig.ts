@@ -1,3 +1,5 @@
+import type { Trainer } from '../trainer/Trainer';
+import type { CoachTexts } from '../services/BattleEngine';
 import type { BattleTransitionConfig } from '../battle/BattleTransition';
 import type { FormItemRules } from '../pokemon/Fusion';
 import type { GimmickKind } from '../battle/BattleTypes';
@@ -326,7 +328,11 @@ export interface DemoBattleConfig {
   readonly gender: 'male' | 'female';
   /** Su dibujo de espaldas (TRAINER_PIC_*). */
   readonly back: string;
-  readonly ally: { readonly species: string; readonly level: number; readonly moves?: readonly string[]; readonly gender?: 'male' | 'female' };
+  /** El suyo; sin él, solo lanza la bola (el anciano de Kanto). */
+  readonly ally?: { readonly species: string; readonly level: number; readonly moves?: readonly string[]; readonly gender?: 'male' | 'female' };
+  /** Lo que sale al elegir ("¿Qué hará WALLY?") y lo que dice antes de lanzarla. */
+  readonly prompt?: string;
+  readonly beforeThrow?: string | null;
   readonly foe: { readonly species: string; readonly level: number; readonly moves?: readonly string[]; readonly gender?: 'male' | 'female' };
   /** Su mochila: objetos y la bola que lanza. */
   readonly items: readonly string[];
@@ -473,6 +479,8 @@ export interface GameConfig {
     readonly ball: string;
     /** Multiplicador de captura de la zona, en tanto por ciento. */
     readonly catchMultiplier?: number;
+    /** SAFARI_ACTIONS_FRLG: cebo y rocas. */
+    readonly baitAndRocks?: boolean;
     readonly scripts: { readonly timesUp: string; readonly retire: string; readonly outOfBalls: string; readonly outOfBallsMidBattle: string };
   };
   /** Cmd_pickup: lo que recoge Recogida al ganar (tanto por ciento por tramos de diez niveles) y lo de Recogemiel. */
@@ -505,6 +513,32 @@ export interface GameConfig {
     /** Dónde empieza el menú de pisos. */
     readonly menuPositionOfMap?: Readonly<Record<string, { readonly scroll: number; readonly cursor: number }>>;
   };
+  /** Los sitios con fantasmas (CheckSilphScopeInPokemonTower), el objeto que los descubre y cómo se llaman hasta entonces. */
+  readonly ghosts?: { readonly maps: readonly string[]; readonly item: string; readonly name: string; /** El que sale siempre con esos IV y naturaleza (StartMarowakBattle). */ readonly fixed: { readonly gender: 'male' | 'female'; readonly nature: string; readonly ivs: number } };
+  /** Lo que dice el profesor en el primer combate y el bit de trainerbattle_earlyrival que lo pide (RIVAL_BATTLE_TUTORIAL). */
+  readonly coach?: CoachTexts;
+  /** Servicios de algunos personajes (SideServices): encargos, masajes, tutores del inicial, premios por ganar la Liga… */
+  readonly sideServices?: {
+    readonly massageVar?: string;
+    readonly request?: { readonly speciesVar: string; readonly rewardVar: string; readonly stepVar: string; readonly reward: string; readonly deluxeRewards: readonly string[]; /** Pasos hasta que se cansa de esperar. */ readonly steps: number };
+    readonly trophies?: readonly { readonly wins: number; readonly flag: string }[];
+    readonly starterMoves?: readonly { readonly species: string; readonly move: string; readonly flag: string }[];
+    readonly slotMachines?: readonly number[];
+  };
+  /** La Torre Entrenador (trainer_tower.c). */
+  readonly trainerTower?: {
+    readonly lobbyMap: string;
+    readonly floorMaps: readonly string[];
+    /** El plano de cada piso según su clase: individual, doble y seguidos. */
+    readonly layouts: readonly (readonly string[])[];
+    readonly functions: Readonly<Record<string, number>>;
+    readonly texts: { readonly intro: number; readonly playerLost: number; readonly playerWon: number; readonly after: number };
+    readonly statusLost: number;
+    readonly statusNormal: number;
+    readonly aiFlags: Trainer['aiFlags'];
+    readonly battleMusic: string;
+    readonly records: { readonly title: string; readonly cleared: string; readonly time: string; readonly modes: readonly string[] };
+  };
   /** Vistas previas de los sitios (sMapPreviewScreenData): cómo se ven y la flag de haber estado. */
   readonly mapPreviews?: readonly { readonly section: string; readonly style: 'fade_in' | 'cave' | 'basic'; readonly flag: string | null; readonly named: boolean; readonly image: string }[];
   /** Los barcos rápidos entre puertos (seagallop.c): dónde deja cada uno, hacia dónde se ve ir y su número. */
@@ -529,6 +563,10 @@ export interface GameConfig {
     readonly members: number;
     readonly trainerNames: readonly string[];
     readonly loseOrder: readonly number[];
+    /** El orden en que se van ganando (de no decirse, el suyo). */
+    readonly gainOrder?: readonly number[];
+    /** Los guiones dicen el miembro desde 0 (si no, su bit). */
+    readonly fromZero?: boolean;
     /** UpdateTrainerFanClubGameClear: el bit de "ya tiene fans", los primeros fans, los flags que se quitan y la variable de estado. */
     readonly gameClear?: { readonly gotFirstFansBit: number; readonly initialFans: readonly number[]; readonly clearFlags: readonly string[]; readonly stateVar: string; readonly state: number };
     /** TryGainNewFanFromCounter: el contador (bits bajos), lo que suma cada suceso (VAR_0x8004) y el estado del club en que se ganan fans. */

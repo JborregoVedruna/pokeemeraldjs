@@ -29,7 +29,7 @@ export class DemoBattleUseCase {
     private readonly audio: IAudioPort,
   ) {}
 
-  private async mon(own: DemoBattleConfig['ally']): Promise<PokemonData> {
+  private async mon(own: DemoBattleConfig['foe']): Promise<PokemonData> {
     const [species, moves] = await Promise.all([this.data.getSpecies(SpeciesId(own.species)), this.data.getAllMoves()]);
     return this.factory.create({
       species, level: own.level, moves,
@@ -40,7 +40,9 @@ export class DemoBattleUseCase {
   async execute(demo: DemoBattleConfig): Promise<void> {
     const own = this.session.requirePlayer();
     const config = await this.data.getGameConfig();
-    const [ally, foe] = [await this.mon(demo.ally), await this.mon(demo.foe)];
+    const foe = await this.mon(demo.foe);
+    // El que no tiene Pokémon no saca a nadie: el motor solo necesita uno para empezar.
+    const ally = demo.ally ? await this.mon(demo.ally) : { ...foe, uid: `${foe.uid}-demo` as PokemonData['uid'] };
     this.session.player = own.with({
       name: demo.name, gender: demo.gender, party: [ally],
       inventory: { items: demo.items.map((i) => ({ itemId: ItemId(i), quantity: 1 })), poke_balls: [{ itemId: ItemId(demo.ball), quantity: 1 }], tm_hm: [], berries: [], key_items: [] },
@@ -61,7 +63,7 @@ export class DemoBattleUseCase {
       await this.renderer.setMode('battle');
       const environment = this.session.battleEnvironment(null, demo.foe.species);
       await this.renderer.showBattle(state, { inventory: this.session.requirePlayer().data.inventory, playerGender: demo.gender, playerBack: demo.back, environment });
-      await this.renderer.playSequence(started.events);
+      await this.renderer.playSequence(demo.ally ? started.events : started.events.filter((e) => !(e.type === 'battle.pokemon_sent_out' && e.at.side === 'player')));
       for (let n = 0; n < demo.attacks; n++) {
         await this.renderer.battleDemo?.({ kind: 'attack', state });
         const next = this.attack(state);
@@ -69,7 +71,7 @@ export class DemoBattleUseCase {
         state = this.session.battle = next.state;
         await this.renderer.playSequence(next.events);
       }
-      await this.renderer.battleDemo?.({ kind: 'catch', state, ball: demo.ball, name: demo.name });
+      await this.renderer.battleDemo?.({ kind: 'catch', state, ball: demo.ball, name: demo.name, ...(demo.prompt ? { prompt: demo.prompt } : {}), ...(demo.beforeThrow !== undefined ? { beforeThrow: demo.beforeThrow } : {}), ...(demo.ally ? {} : { alone: true }) });
     } finally {
       this.session.player = own;
       this.session.battle = null;
