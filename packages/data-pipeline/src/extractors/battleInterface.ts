@@ -19,6 +19,7 @@ const WEATHER_INDICATORS = [
 
 type Indexed = { width: number; height: number; pixels: Uint8Array };
 
+/** Una imagen transparente de ese tamaño. */
 const blank = (width: number, height: number): RgbaImage => ({ width, height, rgba: new Uint8Array(width * height * 4) });
 
 /** Dibuja un mapa de casillas (entradas de 16 bits, `stride` casillas por fila) en una imagen. */
@@ -66,11 +67,13 @@ const tileStrip = (sheet: Indexed, from: number, count: number, color: (px: numb
   return img;
 };
 
+/** Lee un PNG por los números de sus colores. */
 const indexed = (file: string): Indexed => {
   const { header, pixels } = decodeIndexed(readFileSync(file));
   return { width: header.width, height: header.height, pixels };
 };
 
+/** La paleta de un PNG. */
 const pngPalette = (file: string): Rgb[] => {
   const plte = readChunks(readFileSync(file)).find((c) => c.type === 'PLTE')?.data ?? [];
   return Array.from({ length: Math.floor(plte.length / 3) }, (_, i) => [plte[i * 3] ?? 0, plte[i * 3 + 1] ?? 0, plte[i * 3 + 2] ?? 0]);

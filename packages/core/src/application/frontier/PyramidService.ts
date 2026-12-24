@@ -1,3 +1,4 @@
+import { isFrontierPlace } from '../../domain/frontier/FrontierPlaces';
 import type { RandomSource } from '../../domain/services/RandomSource';
 import type { Species } from '../../domain/pokemon/Species';
 import { pickPyramidMon, pyramidRandomLevel, type PyramidRandomMon } from '../../domain/frontier/PyramidRandom';
@@ -47,36 +48,44 @@ export class PyramidService {
 
   private roll = (n: number): number => this.random.nextInt(Math.max(1, n));
 
+  /** El Frente Batalla de la partida. */
   private state(): FrontierState {
     return this.session.requirePlayer().data.frontier ?? EMPTY_FRONTIER;
   }
 
+  /** Guarda el Frente en la partida. */
   private save(state: FrontierState): void {
     this.session.player = this.session.requirePlayer().with({ frontier: state });
   }
 
+  /** Los datos sueltos del Frente. */
   private extra(): Readonly<Record<string, unknown>> {
     return this.state().extra ?? {};
   }
 
+  /** Guarda datos sueltos del Frente en la partida. */
   private setExtra(values: Readonly<Record<string, unknown>>): void {
     const s = this.state();
     this.save({ ...s, extra: { ...(s.extra ?? {}), ...values } });
   }
 
+  /** Con qué modo de combate juega. */
   private mode(config: FrontierConfig): number {
     return this.session.requirePlayer().getVar(config.battleModeVar ?? 'VAR_FRONTIER_BATTLE_MODE');
   }
 
+  /** En qué instalación está (VAR_FRONTIER_FACILITY). */
   private facility(config: FrontierConfig): number {
     return this.session.requirePlayer().getVar(config.facilityVar ?? 'VAR_FRONTIER_FACILITY');
   }
 
+  /** Los pisos seguidos que lleva superados. */
   streak(config: FrontierConfig): number {
     const s = this.state();
     return s.streaks[streakKey(config, this.facility(config), this.mode(config), s.lvlMode)] ?? 0;
   }
 
+  /** Los números al azar de los que salen los pisos de este reto (pyramidRandoms). */
   randoms(): number[] {
     return [...((this.extra()['pyramidRandoms'] as number[] | undefined) ?? [0, 0, 0, 0])];
   }
@@ -91,6 +100,7 @@ export class PyramidService {
     return ((this.extra()[`pyramidBag:${this.state().lvlMode}`] as PyramidBag | undefined) ?? []);
   }
 
+  /** Guarda la mochila de la Pirámide de este nivel. */
   private setBag(bag: PyramidBag): void {
     this.setExtra({ [`pyramidBag:${this.state().lvlMode}`]: bag });
   }
@@ -203,10 +213,12 @@ export class PyramidService {
     }
   }
 
+  /** El premio que le toca; vacío si no hay. */
   private prize(): string {
     return String(this.extra()['pyramidPrize'] ?? '');
   }
 
+  /** Quita el premio, ya entregado. */
   clearPrize(): void {
     this.setExtra({ pyramidPrize: '' });
   }
@@ -214,10 +226,10 @@ export class PyramidService {
   /** CurrentBattlePyramidLocation. */
   location(config: FrontierConfig): number {
     const pc = config.pyramid;
-    const map = String(this.session.currentMap?.id ?? '');
+    const map = this.session.currentMap?.id;
     if (!pc) return 0;
-    if (map === 'BattleFrontier_BattlePyramidFloor') return pc.locations.floor;
-    if (map === 'BattleFrontier_BattlePyramidTop') return pc.locations.top;
+    if (isFrontierPlace(config, map, 'pyramidFloor')) return pc.locations.floor;
+    if (isFrontierPlace(config, map, 'pyramidTop')) return pc.locations.top;
     return pc.locations.none;
   }
 
@@ -416,6 +428,7 @@ export class PyramidService {
     this.setBag(this.bag().map(([i, q]) => (i === id ? [i, q - quantity] as const : [i, q] as const)).filter(([, q]) => q > 0));
   }
 
+  /** ¿Está guardada aparte su mochila de verdad? */
   get bagSaved(): boolean {
     return !!this.extra()['pyramidSavedBag'];
   }

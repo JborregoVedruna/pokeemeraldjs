@@ -95,6 +95,7 @@ export class DialogBox {
   /** Hay un texto fijo de `showInstant` (no espera botones: los deja pasar al menú). */
   private instant = false;
 
+  /** Atiende un botón. Devuelve si era para el diálogo. */
   handle(button: PadButton, source: InputSource = 'pad'): boolean {
     if (this.capture?.(button)) return true;
     if (this.nameEntry) {
@@ -184,6 +185,7 @@ export class DialogBox {
     return true;
   }
 
+  /** Espera ese número de fotogramas. */
   private after(frames: number): Promise<void> {
     return new Promise((resolve) => this.scene.time.delayedCall((frames * 1000) / 60, () => resolve()));
   }
@@ -192,6 +194,7 @@ export class DialogBox {
   private nameBox: Phaser.GameObjects.GameObject[] = [];
   /** Cómo es de ancho, en casillas: lo que ocupe el nombre hasta `max`, o siempre `max`. */
   nameBoxRules = { dynamic: true, max: 8 };
+  /** Pone el nombre de quien habla, o lo quita. */
   private showSpeaker(name: string | undefined): void {
     for (const o of this.nameBox) o.destroy();
     this.nameBox = [];
@@ -303,6 +306,7 @@ export class DialogBox {
     });
   }
 
+  /** Un menú de opciones en ese sitio; −1 si se cancela. */
   private async runMenu(items: readonly string[], rect: { left: number; top: number; width: number; height: number }, cancellable: boolean, initial = 0, onChange?: (index: number) => void, visible?: number): Promise<number> {
     this.dialogMenu?.cancel();
     const menu = new DialogMenu(this.scene, items, rect, DEPTH.ui + 10, cancellable, initial, () => this.playSelect(), onChange, visible);
@@ -314,6 +318,7 @@ export class DialogBox {
     }
   }
 
+  /** El sonido de elegir. */
   private playSelect(): void {
     const audio = this.scene.registry.get(REGISTRY_KEYS.audio) as { playSfx?: (id: string) => void } | undefined;
     audio?.playSfx?.('select');
@@ -356,6 +361,7 @@ export class DialogBox {
     });
   }
 
+  /** Quita lo que hay encima del texto (menú o lista). */
   private closeOverlay(): void {
     const overlay = this.overlay;
     if (!overlay) return;
@@ -364,18 +370,22 @@ export class DialogBox {
     overlay.resolve();
   }
 
+  /** Enseña el dinero; `null`, lo quita. */
   showMoney(amount: number | null): void {
     this.money.show(amount);
   }
 
+  /** Enseña las fichas del Casino; `null`, las quita. */
   showCoins(amount: number | null): void {
     this.coins.show(amount);
   }
 
+  /** Enseña el polvo de bayas; `null`, lo quita. */
   showBerryPowder(amount: number | null): void {
     this.powder.show(amount);
   }
 
+  /** Enseña los Puntos de Batalla; `null`, los quita. */
   showBattlePoints(amount: number | null): void {
     this.battlePoints.show(amount);
   }
@@ -432,6 +442,7 @@ export class DialogBox {
     return { ...naming, ...(icon?.path ? { iconPath: icon.path } : {}) };
   }
 
+  /** Cierra el diálogo. */
   close(): void {
     this.instant = false;
     this.showSpeaker(undefined);
@@ -446,6 +457,7 @@ export class DialogBox {
 
   // ------------------------------------------------------------------------
 
+  /** Abre el cuadro, vacío. */
   private open(): void {
     this.box.setVisible(true);
     this.text.setVisible(true).setText('');
@@ -468,6 +480,7 @@ export class DialogBox {
     this.arrow.setVisible(false);
   }
 
+  /** Escribe letra a letra a la velocidad elegida. `alreadyShown`: las que ya estaban. */
   private type(full: string, alreadyShown = 0): Promise<void> {
     this.typing?.timer.remove();
     const perLetter = framesPerChar();
@@ -490,6 +503,7 @@ export class DialogBox {
     });
   }
 
+  /** Escribe de golpe lo que falta. */
   private finishTyping(): void {
     const typing = this.typing;
     if (!typing) return;
@@ -501,6 +515,7 @@ export class DialogBox {
 
   /** Con el texto a la vista, deja pasar los botones a quien los espere (un menú propio de la pantalla). */
   private passThrough = false;
+  /** Deja que los botones sigan llegando al mapa. */
   setPassThrough(on: boolean): void {
     this.passThrough = on;
   }
@@ -510,6 +525,7 @@ export class DialogBox {
     return this.waitForA();
   }
 
+  /** Espera a A, con la flecha al final del texto. */
   private waitForA(): Promise<void> {
     // Al final de la última línea escrita.
     const lines = this.text.text.split('\n');

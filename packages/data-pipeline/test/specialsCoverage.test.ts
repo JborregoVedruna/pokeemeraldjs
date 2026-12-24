@@ -1,6 +1,10 @@
+import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { SPECIAL_ACTIONS, type GameConfig } from '@pokejs/core';
+import { layeredFile } from '../../pokeengine/files/layers.mjs';
+
+const EMERALD = fileURLToPath(new URL('../../pokeemerald/public', import.meta.url));
 
 /**
  * Cobertura de los `special` de los scripts exportados (CLAUDE.md, sección 4; docs/historico.md, FASE 15 tanda 5): cada `special` /
@@ -38,7 +42,7 @@ const PENDING: Readonly<Record<string, readonly string[]>> = {
   ],
 };
 
-const read = <T>(name: string): T => JSON.parse(readFileSync(new URL(`../../../apps/web/public/data/${name}`, import.meta.url), 'utf8')) as T;
+const read = <T>(name: string): T => JSON.parse(readFileSync(layeredFile(EMERALD, `data/${name}`)!, 'utf8')) as T;
 
 interface ScriptsJson {
   readonly labels: Readonly<Record<string, { readonly kind: string; readonly commands?: readonly { readonly op: string; readonly args: readonly unknown[] }[] }>>;

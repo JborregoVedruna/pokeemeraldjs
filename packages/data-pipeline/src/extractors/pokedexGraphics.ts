@@ -7,19 +7,21 @@ export type InterfaceSprite = readonly [name: string, start: number, width: numb
 export const INTERFACE: readonly InterfaceSprite[] = [
   ['menu_cursor', 4, 8, 16], ['scroll_bar', 3, 8, 8], ['scroll_arrow', 1, 16, 8], ['rotating_ball', 16, 32, 32],
   ['start_button', 48, 32, 16], ['search_text', 40, 32, 16], ['select_button', 32, 32, 16], ['menu_text', 56, 32, 16],
-  ['seen_text', 64, 64, 32], ['own_text', 96, 64, 32], ['hoenn_text', 160, 32, 16], ['national_text', 168, 32, 16],
-  ...Array.from({ length: 10 }, (_, d) => [`hoenn_digit_${d}`, 128 + d * 2, 8, 16] as [string, number, number, number]),
+  ['seen_text', 64, 64, 32], ['own_text', 96, 64, 32], ['regional_text', 160, 32, 16], ['national_text', 168, 32, 16],
+  ...Array.from({ length: 10 }, (_, d) => [`regional_digit_${d}`, 128 + d * 2, 8, 16] as [string, number, number, number]),
   ...Array.from({ length: 10 }, (_, d) => [`national_digit_${d}`, 176 + d * 2, 8, 16] as [string, number, number, number]),
 ];
 
 /** Una hoja de casillas de 8×8 con sus colores por número. */
 export type Tiles = { readonly width: number; readonly pixels: Uint8Array };
 
+/** Lee una hoja de casillas. */
 export const readTiles = (file: string): Tiles => {
   const { header, pixels } = decodeIndexed(readFileSync(file));
   return { width: header.width, pixels };
 };
 
+/** Una imagen de ese tamaño, transparente o de un color. */
 export const blank = (width: number, height: number, color?: Rgb): RgbaImage => {
   const rgba = new Uint8Array(width * height * 4);
   if (color) for (let i = 0; i < width * height; i++) rgba.set([color[0], color[1], color[2], 255], i * 4);

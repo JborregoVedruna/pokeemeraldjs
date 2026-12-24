@@ -37,6 +37,7 @@ export class FieldEffects {
     private readonly random: RandomSource,
   ) {}
 
+  /** Pone un clima, si no está ya ni manda uno primigenio. */
   private startWeather(draft: BattleDraft, ref: BattlerRef, weather: Weather): void {
     if (draft.weather.weather === weather || PRIMAL_WEATHER_BLOCK[draft.weather.weather] || this.exec.weatherFixed(draft)) return;
     const rock = ({ rain: 'damp_rock', sun: 'heat_rock', sandstorm: 'smooth_rock', hail: 'icy_rock' } as Record<string, string>)[weather];
@@ -46,6 +47,7 @@ export class FieldEffects {
     applyWeatherForms(draft, this.catalog);
   }
 
+  /** Pone un campo (Eléctrico, de Hierba…), si no está ya. */
   private startTerrain(draft: BattleDraft, ref: BattlerRef, terrain: string): void {
     if (this.exec.terrain(draft) === terrain) return;
     draft.setField('terrain', terrain);

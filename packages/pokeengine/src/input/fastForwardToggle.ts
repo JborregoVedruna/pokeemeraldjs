@@ -16,10 +16,12 @@ export class FastForwardToggle {
   /** `capsUpToggles`: true en macOS (ver arriba). */
   constructor(private readonly capsUpToggles: boolean) {}
 
+  /** ¿Está puesto el avance rápido? */
   get active(): boolean {
     return this.on;
   }
 
+  /** Lo pone o lo quita. Devuelve cómo queda. */
   toggle(): boolean {
     this.on = !this.on;
     for (const l of this.listeners) l(this.on);
@@ -31,6 +33,7 @@ export class FastForwardToggle {
     if (type === 'down' || this.capsUpToggles) this.toggle();
   }
 
+  /** Avisa cuando cambie. Devuelve cómo dejar de escuchar. */
   onChange(fn: (active: boolean) => void): () => void {
     this.listeners.add(fn);
     return () => this.listeners.delete(fn);

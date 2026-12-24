@@ -41,6 +41,7 @@ export class BerryBlenderService {
     private readonly random: IRandomPort,
   ) {}
 
+  /** Prepara la licuadora con ese número de rivales para que la use su pantalla; `null` si el juego no la tiene. */
   async controller(opponents: number): Promise<BerryBlenderController | null> {
     const config = (await this.repository.getGameConfig()).blender;
     if (!config) return null;

@@ -84,10 +84,12 @@ export class BattleWindows {
     this.message = new GbaText(scene, 16, 15 * 8 + 1, '', { colors: this.colors('message'), wrapWidth: 26 * 8 }).setDepth(depth + 1);
   }
 
+  /** Los colores de la letra del cuadro o de los menús. */
   private colors(kind: 'message' | 'menu'): TextColors {
     return this.data?.[kind] ?? (kind === 'message' ? TEXT_COLORS.white : TEXT_COLORS.dark);
   }
 
+  /** ¿Se está eligiendo algo? */
   get isChoosing(): boolean {
     return this.pending !== null;
   }
@@ -103,6 +105,7 @@ export class BattleWindows {
   /** El cuadro de quien habla desde fuera (BtlCtrl_DrawVoiceoverMessageFrame): el marco del jugador y el texto oscuro en 2,15. */
   private voice: { readonly window: GbaWindow; readonly text: GbaText } | null = null;
 
+  /** Cambia al cuadro de quien comenta el combate, o vuelve al normal. */
   voiceover(on: boolean): void {
     this.clearMenu();
     this.voice?.window.destroy();
@@ -216,6 +219,7 @@ export class BattleWindows {
     ];
   }
 
+  /** Cierra la descripción del movimiento. */
   private closeInfo(): void {
     for (const o of this.info ?? []) o.destroy();
     this.info = null;
@@ -383,6 +387,7 @@ export class BattleWindows {
     p?.resolve(value);
   }
 
+  /** Cierra el menú con lo elegido. */
   private finish(value: number): void {
     this.closeInfo();
     this.showInfoTab(false);
@@ -392,6 +397,7 @@ export class BattleWindows {
     p?.resolve(value);
   }
 
+  /** El sonido del cursor. */
   private sound(): void {
     const audio = this.scene.registry.get('pokejs.audio') as { playSfx?: (id: string) => void } | undefined;
     audio?.playSfx?.('select');
@@ -400,6 +406,7 @@ export class BattleWindows {
   /** Columna del cuadro de dos opciones abierto. */
   private yesNoLeft = 25;
 
+  /** Pone el cursor en la opción elegida. */
   private placeCursor(kind?: 'move'): void {
     this.cursorImg?.destroy();
     const p = kind ?? this.pending?.kind ?? (this.box.texture.key === 'battle:textbox_move' ? 'move' : 'action');
@@ -437,6 +444,7 @@ export class BattleWindows {
     put(21 * 8, 17 * 8 + 1, `${tr('gText_MoveInterfaceType')}${m.type}`, menu, 'narrow');
   }
 
+  /** Quita el menú dibujado. */
   private clearMenu(): void {
     for (const o of [...this.objects, ...this.detail]) o.destroy();
     this.objects = [];

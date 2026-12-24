@@ -40,7 +40,7 @@ export interface PokenavData {
 }
 
 /** Letreros de la izquierda: los de las pantallas y los de sus apartados. */
-export type MainHeader = 'main_menu' | 'condition' | 'ribbons' | 'match_call' | 'hoenn_map';
+export type MainHeader = 'main_menu' | 'condition' | 'ribbons' | 'match_call' | 'region_map';
 export type SubHeader = 'party' | 'search' | 'cool' | 'beauty' | 'cute' | 'smart' | 'tough';
 export type HelpBar = 'none' | 'map_zoomed_out' | 'map_zoomed_in' | 'map_zoomed_out_canfly' | 'map_zoomed_in_canfly' | 'condition_mon_list' | 'condition_mon_status' | 'condition_markings' | 'mc_trainer_list' | 'mc_call_menu' | 'mc_check_page' | 'ribbons_mon_list' | 'ribbons_list' | 'ribbons_check';
 
@@ -52,7 +52,7 @@ const MAIN_HEADERS: Record<MainHeader, readonly string[]> = {
   condition: ['left_condition_0', 'left_condition_1'],
   ribbons: ['left_ribbons_0', 'left_ribbons_1'],
   match_call: ['left_match_call_0', 'left_match_call_1'],
-  hoenn_map: ['left_hoenn_map_0', 'left_hoenn_map_1', 'left_hoenn_map_2'],
+  region_map: ['left_region_map_0', 'left_region_map_1', 'left_region_map_2'],
 };
 const SUB_HEADERS: readonly SubHeader[] = ['party', 'search', 'cool', 'beauty', 'cute', 'smart', 'tough'];
 export const SHELL_IMAGES = ['header', ...Object.values(MAIN_HEADERS).flat(), ...SUB_HEADERS.map((s) => `left_${s}`)];
@@ -101,6 +101,7 @@ export class PokenavShell {
     this.sub = hidden('left_party');
   }
 
+  /** Coloca la barra de arriba con su icono. */
   private placeBar(y: number): void {
     this.scrollY = y;
     this.bar.setY(-Math.floor(y));
@@ -117,6 +118,7 @@ export class PokenavShell {
     }).done;
   }
 
+  /** Cambia la ayuda de abajo. */
   setHelp(text: HelpBar): void {
     this.help.setText(text !== 'none' && hasText(`pokenav.help.${text}`) ? tr(`pokenav.help.${text}`) : '');
   }
@@ -125,6 +127,7 @@ export class PokenavShell {
   get spinner(): Phaser.GameObjects.Sprite {
     return this.icon;
   }
+  /** Devuelve el icono que gira a su sitio. */
   resetSpinner(): void {
     this.icon.setPosition(220, 12 - Math.floor(this.scrollY)).setDepth(DEPTH.header).setVisible(true);
   }
@@ -154,20 +157,25 @@ export class PokenavShell {
     const parts = MAIN_HEADERS[name];
     this.main[1].setTexture(`pokenav:${parts[zoomed ? 2 : 1] ?? parts[1]}`);
   }
+  /** Desliza la cabecera grande. */
   private moveMain(from: number, to: number, y: number, name: MainHeader): Promise<void> {
-    const gap = name === 'hoenn_map' ? 56 : 64;
+    const gap = name === 'region_map' ? 56 : 64;
     return slide(this.ctx.scene, from, to, 12, (x) => this.main.forEach((image, i) => image.setPosition(x + i * gap, y).setVisible(x >= -16 && x <= 256)));
   }
+  /** Se lleva la cabecera grande. */
   hideMain(name: MainHeader): Promise<void> {
     return this.moveMain(32, -96, this.main[0].y, name);
   }
+  /** Trae la cabecera pequeña, por la izquierda o por la derecha. */
   showSub(name: SubHeader, { right = false, top = 48 } = {}): Promise<void> {
     this.sub.setTexture(`pokenav:left_${name}`);
     return this.moveSub(right ? 256 : -96, right ? 192 : 16, top + 18);
   }
+  /** Desliza la cabecera pequeña. */
   private moveSub(from: number, to: number, y: number): Promise<void> {
     return slide(this.ctx.scene, from, to, 12, (x) => this.sub.setPosition(x + 16, y).setVisible(x >= -16 && x <= 256));
   }
+  /** Se lleva la cabecera pequeña. */
   hideSub(right = false): Promise<void> {
     return this.moveSub(right ? 192 : 16, right ? 256 : -96, this.sub.y);
   }
@@ -177,6 +185,7 @@ export class PokenavShell {
     this.sub.setVisible(false);
   }
 
+  /** Quita el PokéNav. */
   destroy(): void {
     this.layer.destroy();
   }

@@ -58,6 +58,7 @@ const ARRIVE_EFFECTS: Partial<Record<TileBehavior, WarpEffect>> = {
 /** Los que se ven a la vez que el mapa vuelve de negro. */
 const DURING_FADE: ReadonlySet<WarpEffect> = new Set<WarpEffect>(['escalator_up', 'escalator_down', 'stairs_up_right', 'stairs_up_left', 'stairs_down_right', 'stairs_down_left']);
 
+/** Mueve al jugador un paso y hace lo que pase al darlo. */
 export class MovePlayerUseCase {
   constructor(
     private readonly session: GameSession,
@@ -104,6 +105,7 @@ export class MovePlayerUseCase {
     };
   }
 
+  /** Da un paso: lo calcula, lo enseña y cambia de mapa si toca. Falla si no se está en el mapa. */
   async execute(input: MovePlayerInput): Promise<Result<MovePlayerOutput>> {
     if (this.session.mode !== 'overworld') {
       return err(domainError('overworld.not_active', 'El jugador no está en el mapa'));

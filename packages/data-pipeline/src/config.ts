@@ -18,16 +18,20 @@ export const SOURCE_ROOT = resolve(
 
 /**
  * Como qué juego se lee el decompilado (GAME_VERSION): con `--version=firered`, Rojo Fuego. Esa salida va aparte
- * (apps/web/public/firered, fuera de git): son unos pocos mapas de Kanto para probar sus funciones del motor.
+ * (packages/pokefirered/public, fuera de git): son unos pocos mapas de Kanto para probar sus funciones del motor.
  */
 export type SourceVersion = 'emerald' | 'firered';
 export const SOURCE_VERSION: SourceVersion = process.argv.includes('--version=firered') || process.env['POKEJS_SOURCE_VERSION'] === 'firered' ? 'firered' : 'emerald';
-const PUBLIC = resolve(REPO_ROOT, 'apps/web/public', ...(SOURCE_VERSION === 'firered' ? ['firered'] : []));
 
-/** Salida intermedia (ignorada por git) y destino final servido por Astro. */
-export const OUT_DIR = resolve(REPO_ROOT, 'packages/data-pipeline/out');
-export const WEB_PUBLIC_DATA = resolve(PUBLIC, 'data');
-export const WEB_PUBLIC_ASSETS = resolve(PUBLIC, 'assets');
+/** Donde escriben los extractores (ignorado por git); al acabar se reparte entre el motor y el juego (`lib/distribute.ts`). */
+export const OUT_DIR = resolve(REPO_ROOT, 'packages/data-pipeline/out', SOURCE_VERSION);
+export const OUT_DATA = resolve(OUT_DIR, 'data');
+export const OUT_ASSETS = resolve(OUT_DIR, 'assets');
+/** Los ficheros comunes, en el motor, y los del juego. */
+export const ENGINE_PUBLIC = resolve(REPO_ROOT, 'packages/pokeengine/public');
+export const GAME_PUBLIC = resolve(REPO_ROOT, `packages/poke${SOURCE_VERSION}/public`);
+/** Dibujos hechos a mano, que el extractor no genera ni toca. */
+export const isHandMade = (path: string): boolean => path.startsWith('assets/pokejs/');
 
 /** Rutas relativas a SOURCE_ROOT (verificadas contra el repositorio real). */
 export const SOURCE_PATHS = {

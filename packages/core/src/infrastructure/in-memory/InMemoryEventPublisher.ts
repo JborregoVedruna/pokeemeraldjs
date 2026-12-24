@@ -9,15 +9,18 @@ export class InMemoryEventPublisher implements IEventPublisherPort {
   /** onError permite al adaptador decidir cómo registrar fallos (el núcleo no conoce console). */
   constructor(private readonly onError: (event: DomainEvent, error: unknown) => void = () => {}) {}
 
+  /** Avisa de un suceso a los que escuchan esa clase y a los que escuchan todas. */
   publish(event: DomainEvent): void {
     for (const l of this.byType.get(event.type) ?? []) this.safeCall(l, event);
     for (const l of this.wildcard) this.safeCall(l, event);
   }
 
+  /** Avisa de varios sucesos, en orden. */
   publishAll(events: readonly DomainEvent[]): void {
     for (const e of events) this.publish(e);
   }
 
+  /** Escucha una clase de suceso. Devuelve cómo dejar de hacerlo. */
   subscribe<T extends DomainEventType>(type: T, listener: EventListener<DomainEventOf<T>>): Unsubscribe {
     const set = this.byType.get(type) ?? new Set<EventListener>();
     const wrapped = listener as EventListener;
@@ -26,11 +29,13 @@ export class InMemoryEventPublisher implements IEventPublisherPort {
     return () => set.delete(wrapped);
   }
 
+  /** Escucha todos los sucesos. Devuelve cómo dejar de hacerlo. */
   subscribeAll(listener: EventListener): Unsubscribe {
     this.wildcard.add(listener);
     return () => this.wildcard.delete(listener);
   }
 
+  /** Llama a quien escucha sin que un fallo suyo pare a los demás. */
   private safeCall(listener: EventListener, event: DomainEvent): void {
     try {
       listener(event);

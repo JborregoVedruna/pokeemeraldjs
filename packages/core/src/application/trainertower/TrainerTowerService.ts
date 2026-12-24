@@ -30,19 +30,23 @@ export class TrainerTowerService {
 
   constructor(private readonly session: GameSession, private readonly repository: IDataRepositoryPort, private readonly playTimeMs: () => number) {}
 
+  /** Los datos de la Torre Entrenador, leídos una sola vez; `null` si el juego no la tiene. */
   private load(): Promise<TrainerTowerData | null> {
     return (this.data ??= this.repository.getTrainerTower?.().catch(() => null) ?? Promise.resolve(null));
   }
 
+  /** El reto de la partida, o uno sin empezar. */
   private state(data: TrainerTowerData): TrainerTowerState {
     return this.session.requirePlayer().data.trainerTower ?? initialTrainerTower(data.challenges.length, data.maxTime);
   }
 
+  /** Guarda el reto, con esos cambios en el récord del modo que se juega. */
   private save(state: TrainerTowerState, change: Partial<TowerRecord>): void {
     const records = state.records.map((r, i) => (i === state.challenge ? { ...r, ...change } : r));
     this.session.player = this.session.requirePlayer().with({ trainerTower: { ...state, records } });
   }
 
+  /** El tiempo que lleva, sin pasar del máximo. */
   private timer(record: TowerRecord, maxTime: number): number {
     return trainerHillTimer(record as unknown as TrainerHillState, this.playTimeMs(), maxTime);
   }
@@ -52,6 +56,7 @@ export class TrainerTowerService {
     return config.floorMaps.indexOf(String(this.session.requireMap().id));
   }
 
+  /** El piso en el que está, o `null`. */
   private floor(data: TrainerTowerData, config: TowerConfig, state: TrainerTowerState): TowerFloorData | null {
     return data.challenges[state.challenge]?.[Math.max(0, this.floorIndex(config))] ?? null;
   }
@@ -78,6 +83,7 @@ export class TrainerTowerService {
     return state.records[state.challenge]?.receivedPrize ? null : data.challenges[state.challenge]?.[0]?.prize ?? null;
   }
 
+  /** Apunta que ya se ha dado el premio. */
   async prizeGiven(): Promise<void> {
     const data = await this.load();
     if (data) this.save(this.state(data), { receivedPrize: true });

@@ -6,6 +6,7 @@ import { feature, type FeatureConfig } from '../config/Features';
 import type { PokemonType } from './PokemonType';
 
 export type MoveId = Brand<string, 'MoveId'>;
+/** Marca un texto como identificador de movimiento. */
 export const MoveId = (value: string): MoveId => value as MoveId;
 
 export type MoveCategory = 'physical' | 'special' | 'status';
@@ -54,6 +55,7 @@ export interface MoveContestData {
   readonly comboMoves: readonly string[];
 }
 
+/** De una lista de estados, cambia «congelar o quemadura helada» por la quemadura helada (`battle.frostbite`). */
 const frostbitten = (value: string): string => value.split(',').map((x) => (x === 'freeze_or_frostbite' ? 'frostbite' : x)).join(',');
 
 const PHYSICAL_TYPES: ReadonlySet<string> = new Set(['normal', 'fighting', 'flying', 'poison', 'ground', 'rock', 'bug', 'ghost', 'steel', 'mystery']);
@@ -124,5 +126,6 @@ export interface MoveSlot {
   readonly ppUps: number;
 }
 
+/** Los PP máximos con esos Más PP: un quinto más por cada uno, hasta tres (CalculatePPWithBonus). */
 export const maxPp = (move: Pick<Move, 'pp'>, ppUps: number): number =>
   move.pp + Math.floor((move.pp * Math.min(3, ppUps)) / 5);

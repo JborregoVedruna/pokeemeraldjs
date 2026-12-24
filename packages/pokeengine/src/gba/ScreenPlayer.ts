@@ -27,6 +27,7 @@ export interface PlayScreenOptions {
 
 const machines = new Map<string, Promise<{ machine: ScreenMachine; texts: readonly string[] } | null>>();
 
+/** Prepara las pantallas compiladas del juego y sus textos; `null` si no se han extraído. */
 const loadScreens = async (ctx: MenuContext, engine: string): Promise<{ machine: ScreenMachine; texts: readonly string[] } | null> => {
   const { cache, load } = ctx.scene;
   const key = (part: string): string => `${engine}:${part}`;

@@ -160,6 +160,7 @@ export class SlotMachineGame {
     return tape[(((this.positions[reel] ?? 0) + row) % n + n) % n] ?? 0;
   }
 
+  /** Cuántos dibujos tiene cada rodillo. */
   get symbolsPerReel(): number {
     return this.rules.reels[0]?.length ?? 0;
   }
@@ -296,12 +297,14 @@ export class SlotMachineGame {
     return { lines, matches: [...matches], payout, replay: isReplay, bonus, powerBolts: this.powerBolts };
   }
 
+  /** ¿Hay algún premio sorteado para esta tirada? */
   private hasBias(): boolean {
     return this.sevens !== null || this.regular !== null || this.reelTimeBias;
   }
 
   // ---- Sorteo del sesgo --------------------------------------------------------------
 
+  /** Sortea el premio al que tenderá la tirada, sietes o normales (DrawMachineBias). */
   private drawBias(): void {
     if (this.reelTimeLeft !== 0 || this.sevens !== null) return;
     const { rules } = this;
@@ -330,6 +333,7 @@ export class SlotMachineGame {
     }
   }
 
+  /** Sortea cuántas tiradas de Reel Time tocan (GetReelTimeDraw). */
   private reelTimeDraw(): number {
     const table = this.luckyGame ? this.rules.reelTimeOdds.lucky : this.rules.reelTimeOdds.normal;
     const odds = (spins: number): number => table[spins]?.[this.powerBolts] ?? 0;
@@ -338,6 +342,7 @@ export class SlotMachineGame {
     return 0;
   }
 
+  /** La velocidad de los rodillos en el Reel Time: más lentos cuanto más se ha perdido (ReelTimeSpeed). */
   private reelTimeSpeed(): number {
     const { reelTimeSpeed: s, speeds } = this.rules;
     let i = 0;
@@ -356,18 +361,21 @@ export class SlotMachineGame {
     return this.symbolAt(reel, offset);
   }
 
+  /** El dibujo del premio sorteado (GetBiasSymbol). */
   private currentBiasSymbol(): number {
     const { roles } = this.rules;
     if (this.regular !== null) return this.regular;
     return roles.red7;
   }
 
+  /** Decide dónde se para ese rodillo para dar el premio sorteado (DecideStop_Bias_*). */
   private decideBias(reel: number): boolean {
     if (reel === 0) return this.biasReel1();
     if (reel === 1) return this.bet === 3 ? this.biasReel2Bet3() : this.biasReel2Bet1or2();
     return this.biasReel3();
   }
 
+  /** El primer rodillo con premio sorteado (DecideStop_Bias_Reel1). */
   private biasReel1(): boolean {
     let sym2 = this.currentBiasSymbol();
     let sym1 = sym2;
@@ -378,6 +386,7 @@ export class SlotMachineGame {
     return this.bet === 1 ? this.biasReel1Bet1(sym1, sym2) : this.biasReel1Bet2or3(sym1, sym2);
   }
 
+  /** ¿Hay uno de los dos dibujos en esa posición del primer rodillo? Si lo hay, se queda con ese. */
   private eitherAt(pos: number, sym1: number, sym2: number): boolean {
     const s = this.sym(0, pos);
     if (s === sym1 || s === sym2) {
@@ -387,15 +396,18 @@ export class SlotMachineGame {
     return false;
   }
 
+  /** ¿Se verían cerezas en el primer rodillo parándolo tras esos giros de más? (AreCherriesOnScreen). */
   private cherriesOnScreen(turns: number): boolean {
     const cherry = this.rules.roles.cherry;
     return this.sym(0, 1 - turns) === cherry || this.sym(0, 2 - turns) === cherry || this.sym(0, 3 - turns) === cherry;
   }
 
+  /** ¿El premio sorteado son cerezas o sietes? (IsBiasTowardsCherryOr7s). */
   private biasedTowardCherryOr7s(): boolean {
     return this.sevens !== null || this.regular === this.rules.roles.cherry;
   }
 
+  /** El primer rodillo apostando una ficha: solo vale la fila del centro (DecideStop_Bias_Reel1_Bet1). */
   private biasReel1Bet1(sym1: number, sym2: number): boolean {
     for (let i = 0; i <= this.rules.maxExtraTurns; i++) {
       if (this.eitherAt(2 - i, sym1, sym2)) {
@@ -407,6 +419,7 @@ export class SlotMachineGame {
     return false;
   }
 
+  /** El primer rodillo apostando dos o tres (DecideStop_Bias_Reel1_Bet2Or3). */
   private biasReel1Bet2or3(sym1: number, sym2: number): boolean {
     const cherry7 = this.biasedTowardCherryOr7s();
     if (cherry7 || !this.cherriesOnScreen(0)) {
@@ -440,6 +453,7 @@ export class SlotMachineGame {
     return false;
   }
 
+  /** El segundo rodillo apostando una o dos: el mismo dibujo en la misma fila (DecideStop_Bias_Reel2_Bet1Or2). */
   private biasReel2Bet1or2(): boolean {
     const row = this.winnerRows[0] ?? 0;
     for (let i = 0; i <= this.rules.maxExtraTurns; i++) {
@@ -452,6 +466,7 @@ export class SlotMachineGame {
     return false;
   }
 
+  /** El segundo rodillo apostando tres: cuentan también las diagonales (DecideStop_Bias_Reel2_Bet3). */
   private biasReel2Bet3(): boolean {
     const max = this.rules.maxExtraTurns;
     if (this.biasReel2Bet1or2()) {
@@ -479,6 +494,7 @@ export class SlotMachineGame {
     return false;
   }
 
+  /** El tercer rodillo: completa la línea (DecideStop_Bias_Reel3). */
   private biasReel3(): boolean {
     const { roles } = this.rules;
     let symbol = this.biasSymbol;
@@ -507,6 +523,7 @@ export class SlotMachineGame {
 
   // ---- Parada sin sesgo (DecideStop_NoBias_*): que no salga premio --------------------
 
+  /** Dónde se para ese rodillo sin premio sorteado: se busca que no salga ninguno. */
   private decideNoBias(reel: number): void {
     if (reel === 0) {
       let i = 0;
@@ -521,6 +538,7 @@ export class SlotMachineGame {
     else this.noBiasReel3Bet3();
   }
 
+  /** El siete del otro color, o `null` si no es un siete. */
   private switchSevenColor(symbol: number): number | null {
     const { red7, blue7 } = this.rules.roles;
     if (symbol === red7) return blue7;
@@ -528,10 +546,12 @@ export class SlotMachineGame {
     return null;
   }
 
+  /** ¿Se está amagando con tres sietes del mismo color? (IsBiasStraight7). */
   private straight7Teasing(): boolean {
     return (this.winnerRows[0] ?? 0) !== 0 && this.sevens === 'straight';
   }
 
+  /** El segundo rodillo sin premio, apostando una (DecideStop_NoBias_Reel2_Bet1). */
   private noBiasReel2Bet1(): void {
     if (!this.straight7Teasing()) return;
     const other = this.switchSevenColor(this.sym(0, 2 - (this.extraTurns[0] ?? 0)));
@@ -545,6 +565,7 @@ export class SlotMachineGame {
     }
   }
 
+  /** El segundo rodillo sin premio, apostando dos (DecideStop_NoBias_Reel2_Bet2). */
   private noBiasReel2Bet2(): void {
     if (!this.straight7Teasing()) return;
     const row = this.winnerRows[0] ?? 0;
@@ -559,6 +580,7 @@ export class SlotMachineGame {
     }
   }
 
+  /** El segundo rodillo sin premio, apostando tres (DecideStop_NoBias_Reel2_Bet3). */
   private noBiasReel2Bet3(): void {
     if (!this.straight7Teasing()) return;
     const row0 = this.winnerRows[0] ?? 0;
@@ -598,11 +620,13 @@ export class SlotMachineGame {
     }
   }
 
+  /** ¿Son dos sietes de distinto color? */
   private mismatched77(a: number, b: number): boolean {
     const { red7, blue7 } = this.rules.roles;
     return (a === red7 && b === blue7) || (a === blue7 && b === red7);
   }
 
+  /** ¿Son siete, siete y siete con el tercero de otro color? */
   private mismatched777(a: number, b: number, c: number): boolean {
     const { red7, blue7 } = this.rules.roles;
     return (a === red7 && b === blue7 && c === red7) || (a === blue7 && b === red7 && c === blue7);
@@ -616,6 +640,7 @@ export class SlotMachineGame {
     return !(a === b && a === c);
   }
 
+  /** El tercer rodillo sin premio, apostando una (DecideStop_NoBias_Reel3_Bet1). */
   private noBiasReel3Bet1(): void {
     const { red7, blue7 } = this.rules.roles;
     let i = 0;
@@ -643,6 +668,7 @@ export class SlotMachineGame {
     this.extraTurns[2] = i;
   }
 
+  /** El tercer rodillo sin premio, apostando dos (DecideStop_NoBias_Reel3_Bet2). */
   private noBiasReel3Bet2(): void {
     let extra = 0;
     const straight = this.sevens === 'straight';
@@ -677,6 +703,7 @@ export class SlotMachineGame {
     this.extraTurns[2] = extra;
   }
 
+  /** El tercer rodillo sin premio, apostando tres: tampoco en las diagonales (DecideStop_NoBias_Reel3_Bet3). */
   private noBiasReel3Bet3(): void {
     this.noBiasReel3Bet2();
     const straight = this.sevens === 'straight';

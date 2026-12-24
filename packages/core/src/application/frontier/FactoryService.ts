@@ -40,30 +40,36 @@ export class FactoryService {
     private readonly tower: BattleTowerService,
   ) {}
 
+  /** El Frente Batalla de la partida. */
   private state(): FrontierState {
     return this.session.requirePlayer().data.frontier ?? EMPTY_FRONTIER;
   }
 
+  /** Guarda el Frente en la partida. */
   private save(state: FrontierState): void {
     this.session.player = this.session.requirePlayer().with({ frontier: state });
   }
 
   private roll = (n: number): number => this.random.nextInt(Math.max(1, n));
 
+  /** En qué instalación está (VAR_FRONTIER_FACILITY). */
   private facility(config: FrontierConfig): number {
     return this.session.requirePlayer().getVar(config.facilityVar ?? 'VAR_FRONTIER_FACILITY');
   }
 
+  /** Con qué modo de combate juega. */
   private mode(config: FrontierConfig): number {
     return this.session.requirePlayer().getVar(config.battleModeVar ?? 'VAR_FRONTIER_BATTLE_MODE');
   }
 
+  /** ¿Se está en la Carpa y no en la Fábrica? (FRONTIER_LVL_TENT). */
   private tent(config: FrontierConfig): boolean {
     return !!config.tents && this.state().lvlMode === config.tents.lvlMode;
   }
 
+  /** De qué lista salen los Pokémon de alquiler. */
   private rosterName(config: FrontierConfig): string {
-    return this.tent(config) ? 'slateport' : 'frontier';
+    return this.tent(config) ? 'tent' : 'frontier';
   }
 
   /** rentalMons[0..5] (los seis de alquiler; tras elegir, 0..2 del jugador y 3..5 del último rival). */
@@ -71,6 +77,7 @@ export class FactoryService {
     return [...(((this.state().extra ?? {})['factoryRentals'] as RentalMon[] | undefined) ?? [])];
   }
 
+  /** Guarda datos sueltos del Frente en la partida. */
   private setExtra(values: Readonly<Record<string, unknown>>): void {
     const state = this.state();
     this.save({ ...state, extra: { ...(state.extra ?? {}), ...values } });
@@ -81,15 +88,18 @@ export class FactoryService {
     return [...(((this.state().extra ?? {})['factoryOpponent'] as string[] | undefined) ?? [])];
   }
 
+  /** La clave de la racha de ahora: instalación, modo y nivel. */
   private streakKeyNow(config: FrontierConfig): string {
     const state = this.state();
     return streakKey(config, this.facility(config), this.mode(config), state.lvlMode);
   }
 
+  /** Cuántos retos completos lleva la racha; con ellos mejoran los de alquiler. */
   private challengeNum(config: FrontierConfig): number {
     return Math.floor((this.state().streaks[this.streakKeyNow(config)] ?? 0) / (config.stagesPerChallenge ?? 7));
   }
 
+  /** La clave con la que se cuentan los cambios hechos en esta racha. */
   private rentsKey(config: FrontierConfig): string {
     return `rents:${this.streakKeyNow(config)}`;
   }
@@ -100,6 +110,7 @@ export class FactoryService {
     return this.state().lvlMode === 0 ? config.maxLevel50 ?? 50 : config.maxLevelOpen ?? 100;
   }
 
+  /** Los Pokémon que se pueden alquilar. */
   async roster(config: FrontierConfig): Promise<Readonly<Record<string, FrontierMonData>>> {
     return (await this.tower.frontierData())?.rosters[this.rosterName(config)]?.mons ?? {};
   }
@@ -257,7 +268,7 @@ export class FactoryService {
 
   /** GenerateOpponentMons de la Carpa de Slateport: un rival con más de 8 en su lista, y tres de ella. */
   private async generateTentOpponent(config: FrontierConfig): Promise<void> {
-    const roster = (await this.tower.frontierData())?.rosters['slateport'];
+    const roster = (await this.tower.frontierData())?.rosters['tent'];
     if (!roster) return;
     const state = this.state();
     let trainer = roster.trainers[0];

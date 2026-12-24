@@ -53,9 +53,12 @@ export const pokerusShown = (mon: PokemonData, config: { readonly features?: Fea
   return mon.pokerus.daysLeft > 0 ? 'active' : 'cured';
 };
 
+/** ¿Lo tiene o lo ha tenido? (CheckPartyHasHadPokerus). */
 const hadPokerus = (mon: PokemonData): boolean => mon.pokerus !== undefined;
+/** ¿Lo tiene todavía y lo puede contagiar? (CheckPartyPokerus). */
 const active = (mon: PokemonData): boolean => (mon.pokerus?.daysLeft ?? 0) > 0;
 
+/** Un índice al azar, cada uno con su peso. */
 const weighted = (weights: readonly number[], random: RandomSource): number => {
   const total = weights.reduce((a, b) => a + b, 0);
   let roll = random.nextInt(Math.max(1, total));

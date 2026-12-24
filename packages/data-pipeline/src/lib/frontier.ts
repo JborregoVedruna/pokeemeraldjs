@@ -37,10 +37,14 @@ export interface FrontierRoster {
   readonly mons: Readonly<Record<string, FrontierMon>>;
 }
 
+/** El valor como `struct`; vacío si no lo es. */
 const obj = (v: CInit | undefined): { [field: string]: CInit } => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+/** El valor como lista; vacía si no lo es. */
 const arr = (v: CInit | undefined): CInit[] => (Array.isArray(v) ? v : []);
+/** El valor como texto; vacío si no lo es. */
 const str = (v: CInit | undefined): string => (typeof v === 'string' ? v : '');
 
+/** El código sin comentarios. */
 const stripComments = (text: string): string => text.replace(/\r/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
 /** El cuerpo `{ … }` de `name[…] = { … };`. */
@@ -66,6 +70,7 @@ const keyed = (body: string): Map<string, CInit> => {
   return out;
 };
 
+/** Lee un Pokémon del Frente. */
 const readMon = (v: CInit): FrontierMon => {
   const o = obj(v);
   const ev = /TRAINER_PARTY_EVS\(([^)]*)\)/.exec(str(o['ev']))?.[1]?.split(',').map((x) => Number(x.trim())) ?? [];
@@ -99,6 +104,7 @@ const monLists = (text: string): Map<string, string[]> => {
   return out;
 };
 
+/** Lee una tabla de entrenadores del Frente. */
 const readTrainers = (text: string, name: string, lists: ReadonlyMap<string, readonly string[]>): FrontierTrainer[] => {
   const body = block(text, name);
   const entries = keyed(body);
@@ -132,7 +138,7 @@ const readTrainers = (text: string, name: string, lists: ReadonlyMap<string, rea
 };
 
 /** El Frente Batalla y las tres Carpas. */
-export const readFrontierRosters = (source: SourceContext): Record<'frontier' | 'slateport' | 'verdanturf' | 'fallarbor', FrontierRoster> => {
+export const readFrontierRosters = (source: SourceContext): Record<'frontier' | 'tent' | 'verdanturf' | 'fallarbor', FrontierRoster> => {
   const dir = 'src/data/battle_frontier';
   const trainersText = stripComments(source.read(`${dir}/battle_frontier_trainers.h`));
   const monsText = stripComments(source.read(`${dir}/battle_frontier_mons.h`));
@@ -143,7 +149,8 @@ export const readFrontierRosters = (source: SourceContext): Record<'frontier' | 
     Object.fromEntries([...keyed(block(text, name))].map(([k, v]) => [k, readMon(v)]));
   return {
     frontier: { trainers: readTrainers(trainersText, 'gBattleFrontierTrainers', lists), mons: mons(monsText, 'gBattleFrontierMons') },
-    slateport: { trainers: readTrainers(tentText, 'gSlateportBattleTentTrainers', lists), mons: mons(tentText, 'gSlateportBattleTentMons') },
+    // Los de las Carpas, con los que se alquila en la de Slateport.
+    tent: { trainers: readTrainers(tentText, 'gSlateportBattleTentTrainers', lists), mons: mons(tentText, 'gSlateportBattleTentMons') },
     verdanturf: { trainers: readTrainers(tentText, 'gVerdanturfBattleTentTrainers', lists), mons: mons(tentText, 'gVerdanturfBattleTentMons') },
     fallarbor: { trainers: readTrainers(tentText, 'gFallarborBattleTentTrainers', lists), mons: mons(tentText, 'gFallarborBattleTentMons') },
   };

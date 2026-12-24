@@ -12,10 +12,10 @@ export interface HgssColors {
   /** El de los rótulos del ÁREA: su fondo y la sombra de la letra. */
   readonly label: { readonly fill: number; readonly shadow: number };
 }
-/** Por tema (light, dark) y aspecto (hoenn, national, results, search). */
+/** Por tema (light, dark) y aspecto (regional, national, results, search). */
 export type HgssPalettes = Record<string, Record<string, HgssColors>>;
 
-const LOOKS = [['hoenn', 'palette_default'], ['national', 'palette_national'], ['results', 'palette_search_results']] as const;
+const LOOKS = [['regional', 'palette_default'], ['national', 'palette_national'], ['results', 'palette_search_results']] as const;
 /** Cada página, con su mapa y su hoja de casillas. */
 const PAGES = [['info', 'info_screen', 1], ['stats', 'stats_screen', 1], ['evolutions', 'evo_screen_PE', 2], ['forms', 'forms_screen', 2], ['size', 'size_screen', 3]] as const;
 
@@ -72,8 +72,9 @@ export const hgssPokedex = (root: string, save: (name: string, img: RgbaImage) =
       const sheet = tiles(`tileset_menu_search${end}`);
       for (const dex of ['hoenn', 'national'] as const) {
         const base = map(`tilemap_search_screen_${dex}`);
-        put(`${prefix}search_${dex}`, paint(sheet, base, searchPal, 160, [0, 0, 0]));
-        for (const state of [0, 1, 3]) put(`${prefix}search_${dex}_${state}`, paint(sheet, repaint(base, () => state), searchPal, 160, [0, 0, 0]));
+        const name = dex === 'hoenn' ? 'regional' : dex;
+        put(`${prefix}search_${name}`, paint(sheet, base, searchPal, 160, [0, 0, 0]));
+        for (const state of [0, 1, 3]) put(`${prefix}search_${name}_${state}`, paint(sheet, repaint(base, () => state), searchPal, 160, [0, 0, 0]));
       }
       put(`${prefix}search_box`, searchBox(sheet, searchPal));
       const iface = tiles(`tileset_interface${end}`);

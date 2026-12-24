@@ -3,7 +3,7 @@ import type { Direction, MapEvent, MapId, WorldMapData } from '@pokejs/core';
 import { describe, expect, it } from 'vitest';
 import { breathe, badTexts, data, startGame } from './harness';
 
-const mapNames = readdirSync(new URL('../public/data/maps/', import.meta.url)).map((f) => f.replace('.json', '')).sort();
+const mapNames = readdirSync(new URL('../../../packages/pokeemerald/public/data/maps/', import.meta.url)).map((f) => f.replace('.json', '')).sort();
 const mapData = async (name: string): Promise<WorldMapData> => (await data.getMap(name as MapId)).data;
 
 const SIDES: readonly (readonly [Direction, number, number])[] = [['up', 0, 1], ['down', 0, -1], ['left', 1, 0], ['right', -1, 0]];

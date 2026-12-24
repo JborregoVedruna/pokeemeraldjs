@@ -5,7 +5,7 @@ import { Layer, runFrames, sine } from '../frameScreen';
 import { everyFrame } from '../screenFx';
 import { DEPTH, slide, type HelpBar, type PokenavShell } from './shell';
 
-const OPTIONS = ['hoenn_map', 'condition', 'match_call', 'ribbons', 'switch_off', 'party', 'search', 'cool', 'beauty', 'cute', 'smart', 'tough', 'cancel'] as const;
+const OPTIONS = ['region_map', 'condition', 'match_call', 'ribbons', 'switch_off', 'party', 'search', 'cool', 'beauty', 'cute', 'smart', 'tough', 'cancel'] as const;
 type OptionImage = (typeof OPTIONS)[number];
 export const MENU_IMAGES = ['message', 'device', 'dots_blue', 'dots_purple', 'blue_light', ...OPTIONS.map((o) => `option_${o}`)];
 
@@ -47,7 +47,7 @@ const menuOf = (menu: MenuKind, state: MenuState): { readonly items: readonly It
   if (menu === 'search') return { items: [...STATS.map((s) => ({ image: s, page: `condition_search_${s}` })), { image: 'cancel', page: 'condition_search_cancel' }], top: 40, gap: 16 };
   return {
     items: [
-      { image: 'hoenn_map', page: 'map' },
+      { image: 'region_map', page: 'map' },
       { image: 'condition', page: 'condition' },
       ...(state.matchCall ? [{ image: 'match_call', page: 'match_call' } as const] : []),
       ...(state.matchCall && state.ribbons ? [{ image: 'ribbons', page: 'ribbons' } as const] : []),
@@ -71,12 +71,15 @@ class Option {
     this.pieces = make();
     this.glow = make().map((g) => g.setTintFill(0xffffff).setAlpha(0));
   }
+  /** La coloca a esa distancia del borde. */
   place(x: number): void {
     [this.pieces, this.glow].forEach((set) => set.forEach((p, i) => p.setPosition(x + i * 32, this.y).setVisible(true)));
   }
+  /** Lo que brilla, de 0 a 1. */
   shine(level: number): void {
     this.glow.forEach((g) => g.setAlpha(level));
   }
+  /** La mueve de un sitio a otro. */
   move(scene: Phaser.Scene, from: number, to: number, frames: number): Promise<void> {
     return slide(scene, from, to, frames, (x) => this.place(x));
   }
@@ -207,7 +210,7 @@ export const runMenu = async (shell: PokenavShell, state: MenuState, start: Menu
       }
       if (button === 'b' || item === 'switch_off') feature = { to: 'exit' };
       else if (state.tutorial === 'exit' && item !== 'match_call') se('se_failure');
-      else if (item === 'hoenn_map') feature = { to: 'map' };
+      else if (item === 'region_map') feature = { to: 'map' };
       else if (item === 'match_call') feature = { to: 'match_call' };
       else if (item === 'condition') {
         se('se_select');

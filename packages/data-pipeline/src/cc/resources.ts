@@ -64,6 +64,7 @@ export class ResourceLoader {
     });
   }
 
+  /** Los datos que incluye un INCBIN, convertidos si hace falta. */
   load(args: readonly string[]): Uint8Array {
     const [path = '', ext = '', opts = ''] = args;
     // `.4bpp.smol`: la compresión no cuenta.
@@ -71,6 +72,7 @@ export class ResourceLoader {
     return this.file(full, path, opts);
   }
 
+  /** Un fichero, hecho desde su dibujo o su paleta si es un formato de la consola. */
   private file(path: string, source: string, opts: string): Uint8Array {
     const kind = /\.(\w+)$/.exec(path)?.[1] ?? '';
     const base = path.slice(0, -kind.length - 1);
@@ -92,6 +94,7 @@ export class ResourceLoader {
     throw new Error(`No sé hacer ${path}`);
   }
 
+  /** Varios ficheros seguidos. */
   private concat(parts: readonly string[]): Uint8Array {
     const all = parts.map((p) => this.file(p, p, ''));
     const out = new Uint8Array(all.reduce((n, a) => n + a.length, 0));

@@ -49,6 +49,7 @@ export class ObjectEventGraphicsReader {
     this.movement = source.read('src/event_object_movement.c');
   }
 
+  /** La paleta con esa etiqueta, o `null`. */
   private palette(tag: string): readonly (readonly [number, number, number])[] | null {
     const symbol = new RegExp(`\\{\\s*(gObjectEventPal_\\w+)\\s*,\\s*${tag}\\s*\\}`).exec(this.movement)?.[1];
     const path = symbol ? new RegExp(`${symbol}\\[\\]\\s*=\\s*INCGFX_U16\\("([^"]+)"`).exec(this.graphics)?.[1] : undefined;
@@ -61,6 +62,7 @@ export class ObjectEventGraphicsReader {
     return [...line.matchAll(/"([^"]+?)\.(?:png|4bpp)"/g)].map((m) => `${m[1]}.png`);
   }
 
+  /** Los dibujos de un personaje del mapa, o `null` si no existe. */
   read(id: string): ObjectEventGraphics | null {
     const info = new RegExp(`\\[OBJ_EVENT_GFX_${id.toUpperCase()}\\]\\s*=\\s*&(gObjectEventGraphicsInfo_\\w+)`).exec(this.pointers)?.[1];
     if (!info) return null;

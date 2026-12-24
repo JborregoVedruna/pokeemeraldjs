@@ -29,18 +29,22 @@ export class FrontierService {
     private readonly repository: IDataRepositoryPort,
   ) {}
 
+  /** El Frente Batalla de la partida. */
   state(): FrontierState {
     return this.session.requirePlayer().data.frontier ?? EMPTY_FRONTIER;
   }
 
+  /** Guarda el Frente en la partida. */
   private save(state: FrontierState): void {
     this.session.player = this.session.requirePlayer().with({ frontier: state });
   }
 
+  /** En qué instalación está (VAR_FRONTIER_FACILITY). */
   private facility(config: FrontierConfig): number {
     return this.session.requirePlayer().getVar(config.facilityVar ?? 'VAR_FRONTIER_FACILITY');
   }
 
+  /** Con qué modo de combate juega. */
   private mode(config: FrontierConfig): number {
     return this.session.requirePlayer().getVar(config.battleModeVar ?? 'VAR_FRONTIER_BATTLE_MODE');
   }
@@ -78,6 +82,7 @@ export class FrontierService {
   }
 
   private banned: Promise<Set<string>> | null = null;
+  /** Las especies que no pueden entrar en el Frente (gFrontierBannedSpecies). */
   private bannedSet(): Promise<Set<string>> {
     this.banned ??= this.repository.getAllSpecies().then((all) => new Set([...all.values()].filter((s) => s.frontierBanned).map((s) => String(s.id)))).catch(() => new Set());
     return this.banned;

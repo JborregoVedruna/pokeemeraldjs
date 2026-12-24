@@ -57,6 +57,7 @@ export const TERRAIN_TYPE: Readonly<Record<string, PokemonType>> = { electric: '
 /** Tipo que potencia cada campo (×1,3 si el atacante pisa el suelo). */
 const TERRAIN_BOOST: Readonly<Record<string, PokemonType>> = { electric: 'electric', grassy: 'grass', psychic: 'psychic' };
 
+/** ¿Tiene el movimiento esa propiedad? */
 const has = (move: Move, trait: string): boolean => move.traits?.includes(trait) ?? false;
 
 /** Velocidad con sus etapas (Bola Giro y Bola Voltio). */
@@ -73,6 +74,7 @@ const speedOf = (draft: BattleDraft, ref: BattlerRef, rules: BattleCatalog): num
 export const weightOf = (ctx: PowerContext, draft: BattleDraft, ref: BattlerRef, mon: PokemonData): number =>
   Math.max(1, Math.floor(((ctx.catalog.species.get(mon.speciesId)?.weightHg ?? 1) - draft.num(ref, 'weightCut')) * (ctx.itemOf?.(mon)?.holdEffect === 'float_stone' ? 0.5 : 1) * (ctx.abilityOf?.(ref) === 'heavy_metal' ? 2 : ctx.abilityOf?.(ref) === 'light_metal' ? 0.5 : 1)));
 
+/** La suma de sus subidas de características (Poder Reserva). */
 const positiveStages = (draft: BattleDraft, ref: BattlerRef): number =>
   Object.values(draft.battler(ref)?.stages ?? {}).reduce((sum, s) => sum + Math.max(0, s), 0);
 

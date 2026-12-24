@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import speciesAll from '../../../apps/web/public/data/species.json';
-import movesAll from '../../../apps/web/public/data/moves.json';
-import itemsAll from '../../../apps/web/public/data/items.json';
-import abilitiesAll from '../../../apps/web/public/data/abilities.json';
-import stringsAll from '../../../apps/web/public/data/strings-en.json';
+import speciesAll from '../../../packages/pokeengine/public/data/species.json';
+import movesAll from '../../../packages/pokeengine/public/data/moves.json';
+import itemsAll from '../../../packages/pokeengine/public/data/items.json';
+import abilitiesAll from '../../../packages/pokeengine/public/data/abilities.json';
+import stringsAll from '../../../packages/pokeengine/public/data/strings-en.json';
 import battleTexts from '../../pokeengine/src/text/battle-en.json';
 import {
   DefaultDamageCalculator, DefaultPokemonFactory, SeededRandom, TurnBasedBattleEngine, obedienceLevel,
   type BattleAction, type BattleCatalog, type BattleState, type BattlerRef, type DomainEvent, type GameConfig, type Item, type Move, type PokemonData, type RandomSource, type Species,
 } from '../src';
-import gameConfig from '../../../apps/web/public/data/game_config.json';
+import gameConfig from '../../../packages/pokeemerald/public/data/game_config.json';
 import { MidRandom, TYPE_CHART } from './helpers';
 
 /** Todos los movimientos del juego: que ninguno rompa el combate ni diga un texto que no existe, y los que solo salen con Metrónomo. */

@@ -56,6 +56,7 @@ export interface RandomLike {
   /** Random() del original: 0..65535. */
   nextInt(maxExclusive: number): number;
 }
+/** Un número al azar de 16 bits (Random). */
 const random16 = (r: RandomLike): number => r.nextInt(65536);
 
 /**
@@ -233,6 +234,7 @@ export class BerryBlenderGame {
     }
   }
 
+  /** El primer rival: decide si pulsa al pasar la flecha por su sitio y con cuánto acierto (Blender_AiPlayer1Input). */
   private opponent1(): void {
     if (this.proximity(this.arrowPos, 1) !== 2) {
       this.opponentDidInput[1] = false;

@@ -1,0 +1,96 @@
+{
+  "bg": "hall_of_fame/bg.png",
+  "bg3": "hall_of_fame/bg3.png",
+  "diploma": {
+    "image": "hall_of_fame/diploma.png",
+    "nationalX": 256,
+    "regionalText": "gText_DexHoenn"
+  },
+  "bands": [
+    [
+      0,
+      16
+    ],
+    [
+      112,
+      48
+    ]
+  ],
+  "confetti": {
+    "sheet": "hall_of_fame/confetti.png",
+    "frames": 17
+  },
+  "topBar": 35674,
+  "fullTeam": [
+    [
+      120,
+      210,
+      120,
+      40
+    ],
+    [
+      326,
+      220,
+      56,
+      40
+    ],
+    [
+      -86,
+      220,
+      184,
+      40
+    ],
+    [
+      120,
+      -62,
+      120,
+      88
+    ],
+    [
+      -70,
+      -92,
+      200,
+      88
+    ],
+    [
+      310,
+      -92,
+      40,
+      88
+    ]
+  ],
+  "halfTeam": [
+    [
+      120,
+      234,
+      120,
+      64
+    ],
+    [
+      326,
+      244,
+      56,
+      64
+    ],
+    [
+      -86,
+      244,
+      184,
+      64
+    ]
+  ],
+  "info": {
+    "level": 36,
+    "id": 104
+  },
+  "player": {
+    "width": 14,
+    "left": 0,
+    "right": 112,
+    "lines": [
+      1,
+      17,
+      33
+    ]
+  }
+}

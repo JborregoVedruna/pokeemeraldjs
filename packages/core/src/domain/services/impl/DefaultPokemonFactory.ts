@@ -25,6 +25,7 @@ export const defaultMoveset = (species: Species, level: number): MoveId[] => {
   return learned.slice(-MAX_MOVES);
 };
 
+/** El sexo que le toca por su personalidad (GetGenderFromSpeciesAndPersonality). */
 export const genderFor = (genderRatio: number, personality: number): Gender => {
   if (genderRatio === GENDERLESS) return 'genderless';
   if (genderRatio === 254) return 'female';
@@ -32,6 +33,7 @@ export const genderFor = (genderRatio: number, personality: number): Gender => {
   return genderRatio > (personality & 0xff) ? 'female' : 'male';
 };
 
+/** ¿Es variocolor? Por el ID de su entrenador y su personalidad. */
 export const isShiny = (otId: number, personality: number): boolean =>
   (((otId >>> 16) ^ (otId & 0xffff) ^ (personality >>> 16) ^ (personality & 0xffff)) >>> 0) < SHINY_ODDS;
 
@@ -45,6 +47,7 @@ const rollShiny = (otId: number, personality: number, odds: CreatePokemonInput['
 
 /** Equivalente limpio a CreateMon de pokemon.c. */
 export class DefaultPokemonFactory implements PokemonFactory {
+  /** Crea un Pokémon de esa especie y nivel (CreateMon); lo que no diga `input` sale al azar. */
   create(input: CreatePokemonInput, random: RandomSource): PokemonInstance {
     const { species, level, template } = input;
     let personality = random.nextUint32();

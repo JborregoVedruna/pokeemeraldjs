@@ -92,31 +92,38 @@ export class ApprenticeService {
 
   private roll = (n: number): number => this.random.nextInt(Math.max(1, n));
 
+  /** El Frente Batalla de la partida. */
   private state(): FrontierState {
     return this.session.requirePlayer().data.frontier ?? EMPTY_FRONTIER;
   }
 
+  /** Guarda datos sueltos del Frente en la partida. */
   private setExtra(values: Readonly<Record<string, unknown>>): void {
     const s = this.state();
     this.session.player = this.session.requirePlayer().with({ frontier: { ...s, extra: { ...(s.extra ?? {}), ...values } } });
   }
 
+  /** El aprendiz al que se enseña ahora (PLAYER_APPRENTICE). */
   get current(): PlayerApprentice {
     return (this.state().extra?.['apprentice'] as PlayerApprentice | undefined) ?? EMPTY_APPRENTICE;
   }
 
+  /** Guarda el aprendiz de ahora. */
   private setCurrent(a: PlayerApprentice): void {
     this.setExtra({ apprentice: a });
   }
 
+  /** Los aprendices ya formados, que salen luego en la Torre. */
   get saved(): readonly (SavedApprentice | null)[] {
     return (this.state().extra?.['apprentices'] as (SavedApprentice | null)[] | undefined) ?? [];
   }
 
+  /** Guarda los aprendices ya formados. */
   private setSaved(list: readonly (SavedApprentice | null)[]): void {
     this.setExtra({ apprentices: list });
   }
 
+  /** La lista en otro orden, al azar (Shuffle de random.c). */
   private shuffle<T>(list: T[]): T[] {
     // Shuffle (random.c): de atrás hacia delante con Random() % (i + 1).
     const out = [...list];
@@ -133,6 +140,7 @@ export class ApprenticeService {
     return ((a.speciesIds[monId] ?? 0) >> (((a.party >> monId) & 1) << 2)) & 0xf;
   }
 
+  /** La especie de uno de los Pokémon entre los que elige el aprendiz. */
   private speciesOf(cfg: ApprenticeConfig, a: PlayerApprentice, monId: number): string {
     return cfg.apprentices[a.id]?.species[this.speciesIndex(a, monId)] ?? '';
   }
@@ -381,6 +389,7 @@ export class ApprenticeService {
     return true;
   }
 
+  /** El aprendiz con esos cambios en una de sus preguntas. */
   private withQuestion(a: PlayerApprentice, index: number, patch: Partial<ApprenticeQuestion>): PlayerApprentice {
     return { ...a, questions: a.questions.map((q, i) => (i === index ? { ...q, ...patch } : q)) };
   }
@@ -472,6 +481,7 @@ export class ApprenticeService {
     this.setSaved(list);
   }
 
+  /** Un hueco de aprendiz sin nadie. */
   private blankSaved(): SavedApprentice {
     return { id: 0, lvlMode: 0, numQuestions: 0, number: 0, playerName: '', playerId: 0, party: [], speechWon: [] };
   }

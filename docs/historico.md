@@ -1327,3 +1327,20 @@ detalle, y lo que queda (menú de información del combate, Comandar: FASE 27), 
   tampoco la usa ninguna decisión, solo la ficha de depuración).
 - **Minería**: `mining.ownMessageBox`. En expansion la opción está al revés de su nombre: TRUE pone el cuadro propio.
 - **Museo de Ciudad Plateada**: `exhibit.open` / `exhibit.close` y `GameDefinition.exhibits`, sin dibujos.
+
+## División en motor y juegos (2026-12-24)
+
+- **Paquetes**: `adapters-phaser` desaparece. Lo genérico es `pokeengine` (con el arranque, `runGame`, y los guardados, que estaban en la web);
+  lo de Esmeralda, `pokeemerald`; lo de Rojo Fuego, `pokefirered`. La web solo elige el juego y lo sirve. En las entradas de arriba,
+  `adapters-phaser` es hoy `pokeengine`, y `emerald/`, `pokeemerald`.
+- **Sin nombres propios en `core` ni en `pokeengine`**: la señora de Lilycove es `Lady`; el puente de Fortree, `swayingBridge`; las Carpas, por
+  la instalación a la que se parecen; la Pokédex y el mapa de Hoenn, los regionales; `birch`, `professor`; la escena de Rayquaza pasa a
+  `pokeemerald` (`GameDefinition.scenes`); los fondos de combate de los equipos, el Alto Mando y los legendarios (`GameConfig.battleScenes`),
+  los protagonistas (`playerGraphics`), las noticias de la tele (`pokeNews.places`) y los mapas del Frente (`frontier.places`) llegan por
+  datos. Las partidas guardadas con los nombres antiguos se convierten al cargarlas.
+- **Ficheros por capas**: 17 700 comunes en `pokeengine/public` y 1 400 de Esmeralda en el suyo. El catálogo de Pokémon solo lo puede tener el
+  motor; con el número regional aparte (`regional_dex.json`), Esmeralda y Rojo Fuego tienen el mismo, byte a byte.
+- **Extractor**: escribe en `data-pipeline/out` y `distribute.ts` reparte; los demás juegos solo guardan lo que cambia respecto al motor.
+  Extrayendo desde cero salió un fallo de orden: los muñecos y cojines del mapa dependían de los adornos de una pasada anterior.
+- **JSDoc** en las 1698 clases, métodos y funciones que no lo tenían.
+- **Pruebas que lo vigilan**: `architecture`, `names`, `jsdoc` (motor) y `distribute` (extractor).

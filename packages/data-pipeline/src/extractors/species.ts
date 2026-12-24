@@ -140,6 +140,7 @@ export const speciesExtractor: Extractor = {
     for (const special of breedingSpecialMoves(source)) state.requiredMoves.add(special.moveConstant);
 
     const species: Species[] = [];
+    const regional: Record<string, number> = {};
     // Las animaciones en combate (pokemon_animation.c), en su propio fichero: solo las usa la presentación.
     const monAnimations: Record<string, { front?: string; delay?: number; frames?: number[][]; back?: string; noFlip?: boolean; gba?: { front?: string; delay?: number; back?: string; noFlip?: boolean } }> = {};
     for (const { constant, fields, defines, base, body } of selected) {
@@ -237,6 +238,8 @@ export const speciesExtractor: Extractor = {
         return out;
       };
       const spritesWithOverworld = overworld ? { ...sprites, ...overworld } : sprites;
+      const regionalNumber = base ? regionalOf.get(get('natDexNum')) : undefined;
+      if (regionalNumber !== undefined) regional[id] = regionalNumber;
       species.push({
         id: SpeciesId(id),
         nationalDex: nationalDex.get(get('natDexNum')) ?? 0,
@@ -261,7 +264,6 @@ export const speciesExtractor: Extractor = {
         growthRate: constToId(resolve(get('growthRate', 'GROWTH_MEDIUM_FAST')), 'GROWTH_') as GrowthRate,
         heightDm: num('height'),
         weightHg: num('weight'),
-        ...(base && regionalOf.has(get('natDexNum')) ? { regionalDex: regionalOf.get(get('natDexNum')) ?? 0 } : {}),
         category: stringLiterals(get('categoryName', '""')),
         description: stringLiterals(get('description', '""')),
         ...(isTrue(fields, 'isMythical') ? { mythical: true } : {}),
@@ -314,6 +316,9 @@ export const speciesExtractor: Extractor = {
     exportEggGraphics(ctx, warnings);
     const out = join(ctx.dataDir, 'species.json');
     writeJson(out, species);
+    // El número en la Pokédex regional no es del catálogo: cada juego tiene la suya.
+    const regionalOut = join(ctx.dataDir, 'regional_dex.json');
+    writeJson(regionalOut, regional);
     const animSource = source.read('src/pokemon_animation.c');
     const backSets = Object.fromEntries([...animSource.matchAll(/\[\(BACK_ANIM_(\w+) - 1\) \* 3\]\s*=\s*([^\n]+)/g)].map((m) => [m[1] ?? '', [...(m[2] ?? '').matchAll(/ANIM_(\w+)/g)].map((a) => a[1] ?? '')]));
     const natures = Object.fromEntries([...source.read('src/pokemon.c').matchAll(/\[NATURE_(\w+)\]\s*=\s*\{([\s\S]*?)\n\s{4}\}/g)].flatMap((m) => {
@@ -322,7 +327,7 @@ export const speciesExtractor: Extractor = {
     }));
     const animOut = join(ctx.dataDir, 'mon_animations.json');
     writeJson(animOut, { species: monAnimations, backSets, natures });
-    return { name: 'species', outputs: [out, animOut], count: species.length, warnings };
+    return { name: 'species', outputs: [out, regionalOut, animOut], count: species.length, warnings };
   },
 };
 
@@ -333,6 +338,7 @@ const wildItems = (common: string, rare: string): Pick<Species, 'wildItems'> => 
   return c || r ? { wildItems: { ...(c ? { common: c } : {}), ...(r ? { rare: r } : {}) } } : {};
 };
 
+/** Los tipos de una especie, sin repetir. */
 const typesOf = (expr: string): PokemonType[] => {
   const args = macroArgs(expr, 'MON_TYPES') ?? braceList(expr);
   const types = args.map((t) => constToId(t, 'TYPE_') as PokemonType);
@@ -346,6 +352,7 @@ const genderRatio = (expr: string, evaluate: (e: string) => number): number => {
   return evaluate(expr);
 };
 
+/** Las evoluciones de una especie con sus condiciones. */
 const parseEvolutions = (
   expr: string,
   resolve: (e: string) => string,
@@ -634,6 +641,7 @@ const exportIcon = (ctx: ExtractContext, id: string, path: string, name: string)
   return `pokemon/${id}/${name}`;
 };
 
+/** Guarda los dibujos del huevo. */
 const exportEggGraphics = (ctx: ExtractContext, warnings: string[]): void => {
   const dir = join(ctx.source.root, 'graphics/pokemon/egg');
   const palPath = join(dir, 'normal.pal');

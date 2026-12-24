@@ -25,6 +25,7 @@ interface Blade {
 
 const FRAME_MS = 1000 / 60;
 const KINDS: readonly GrassKind[] = ['tall_grass', 'long_grass'];
+/** La clase de hierba de esa casilla, o `null`. */
 const grassOf = (behavior: TileBehavior): GrassKind | null => (isTallGrass(behavior) ? 'tall_grass' : behavior === 'long_grass' ? 'long_grass' : null);
 
 /**
@@ -50,6 +51,7 @@ export class GrassFx {
     }
   }
 
+  /** La clave de los dibujos de esa hierba. */
   private key(kind: GrassKind): string {
     return `field_effect:${kind}`;
   }
@@ -71,6 +73,7 @@ export class GrassFx {
     return this.blades.some((b) => b.actor === actor && b.tile.x === tile.x && b.tile.y === tile.y);
   }
 
+  /** Dibuja una mata en su fotograma y por delante o por detrás de quien la pisa. */
   private draw(blade: Blade): void {
     const front = blade.tile.y * TILE_SIZE + TILE_SIZE;
     blade.sprite.setFrame(blade.info.frames?.[blade.frame] ?? blade.frame);
@@ -98,6 +101,7 @@ export class GrassFx {
     }
   }
 
+  /** Quita todas las matas. */
   clear(): void {
     for (const blade of this.blades.splice(0)) blade.sprite.destroy();
   }

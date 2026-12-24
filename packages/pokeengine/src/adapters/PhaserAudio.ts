@@ -90,6 +90,7 @@ export class PhaserAudio implements IAudioPort {
     }
   }
 
+  /** Pone una música; si ya es la que suena, no hace nada. */
   playMusic(trackId: string, options?: { readonly loop?: boolean; readonly fadeMs?: number }): void {
     if (this.music?.id === trackId) return;
     // FadeOutAndPlayNewMapMusic: la nueva empieza cuando la anterior se ha apagado del todo.
@@ -114,6 +115,7 @@ export class PhaserAudio implements IAudioPort {
     });
   }
 
+  /** Espera a que acabe la música que suena. */
   waitMusicEnd(): Promise<void> {
     const current = this.music;
     return new Promise((resolve) => {
@@ -137,6 +139,7 @@ export class PhaserAudio implements IAudioPort {
     });
   }
 
+  /** Baja o sube poco a poco el volumen de la música, sin pararla. */
   async fadeMusic(direction: 'out' | 'in', durationMs: number): Promise<void> {
     const gain = this.musicFade?.gain;
     const context = this.synth?.context;
@@ -154,10 +157,12 @@ export class PhaserAudio implements IAudioPort {
   /** Hasta cuándo se está apagando la música anterior (FadeOutBGM): la siguiente espera. */
   private fadingUntil = 0;
 
+  /** Apaga poco a poco la música, salvo que sea esa. */
   fadeOutUnless(trackId: string | null, fadeMs: number): void {
     if (this.music && this.music.id !== trackId) this.stopMusic(fadeMs);
   }
 
+  /** Para la música, de golpe o en ese tiempo. */
   stopMusic(fadeMs = 0): void {
     this.musicRequest++;
     if (this.music?.player || fadeMs === 0) this.fadingUntil = fadeMs > 0 ? Date.now() + fadeMs : 0;
@@ -165,6 +170,7 @@ export class PhaserAudio implements IAudioPort {
     this.music = null;
   }
 
+  /** Hace sonar un efecto por su papel (cursor, choque…); cada juego dice cuál es. */
   playSfx(effect: SoundEffect): void {
     const id = SFX[effect];
     if (!id) return;
@@ -172,6 +178,7 @@ export class PhaserAudio implements IAudioPort {
     else this.playSound(id);
   }
 
+  /** Hace sonar un efecto por su nombre. `pan`: de −1 (izquierda) a 1 (derecha). */
   playSound(soundId: string, options?: { readonly pan?: number }): void {
     const synth = this.synth;
     const bus = this.sfxBus;
@@ -190,6 +197,7 @@ export class PhaserAudio implements IAudioPort {
     });
   }
 
+  /** Canta una sílaba con ese volumen y ese tono (el bardo). */
   sing(songId: string, volume: readonly number[], pitch: readonly number[]): void {
     const synth = this.synth;
     const bus = this.sfxBus;
@@ -210,6 +218,7 @@ export class PhaserAudio implements IAudioPort {
     await Promise.all(ids.map((id) => this.synth?.prepare(id)));
   }
 
+  /** Para un efecto o, sin decir cuál, todos. */
   stopSound(soundId?: string): void {
     if (soundId) this.soundRequests.delete(soundId);
     for (const [slot, player] of this.sfx) {
@@ -217,19 +226,23 @@ export class PhaserAudio implements IAudioPort {
     }
   }
 
+  /** ¿Suena algún efecto? (IsSEPlaying). */
   soundsPlaying(): boolean {
     for (const [slot, player] of this.sfx) if (slot !== 3 && !player.isFinished) return true;
     return false;
   }
 
+  /** Mueve de lado los efectos que suenan. */
   panSounds(pan: number): void {
     for (const [slot, player] of this.sfx) if (slot !== 3 && !player.isFinished) player.setPan(pan);
   }
 
+  /** Sonido en estéreo o en mono. */
   setStereo(on: boolean): void {
     if (this.synth) this.synth.stereo = on;
   }
 
+  /** Toca una fanfarria callando la música y espera a que acabe. */
   async playFanfare(trackId: string): Promise<void> {
     const synth = this.synth;
     const bus = this.musicBus;
@@ -243,6 +256,7 @@ export class PhaserAudio implements IAudioPort {
     if (this.fanfares === 0) this.music?.player?.resume();
   }
 
+  /** Hace sonar el grito de una especie. `options`: tono, volumen, lado y forma de sonar. */
   async playCry(speciesId: string, options?: CryOptions): Promise<void> {
     if (!this.synth || !this.sfxBus) return;
     // PlayCry_Normal: la música a 85/256 hasta que acaba (Task_DuckBGMForPokemonCry).
@@ -259,21 +273,25 @@ export class PhaserAudio implements IAudioPort {
     }
   }
 
+  /** Para los gritos. */
   stopCry(): void {
     this.synth?.stopCries();
   }
 
+  /** La onda de un grito, para dibujarla en la Pokédex; `null` si no se tiene. */
   async cryWave(speciesId: string): Promise<CryWave | null> {
     return (await this.synth?.cryWave(speciesId)) ?? null;
   }
 
   private musicLevel = 1;
 
+  /** El volumen al que se queda la música de fondo. */
   setMusicLevel(level: number): void {
     this.musicLevel = level;
     if (this.duck && this.ducking === 0) this.duck.gain.value = level;
   }
 
+  /** El volumen general de la música o de los efectos (de 0 a 1). */
   setVolume(channel: 'music' | 'sfx', volume: number): void {
     const bus = channel === 'music' ? this.musicBus : this.sfxBus;
     if (bus) bus.gain.value = Math.max(0, Math.min(1, volume));

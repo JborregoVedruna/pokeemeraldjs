@@ -52,7 +52,7 @@ const exposeToConsole = ({ app, phaser, pad }: RunningGame): void => {
  */
 export const bootstrap = async (root: HTMLElement, baseUrl: string): Promise<GameApplication> => {
   const params = new URLSearchParams(DEV_MODE ? location.search : '');
-  // Desarrollo: ?game=firered juega con lo extraído como Rojo Fuego (npm run data:extract:firered, en public/firered).
+  // Desarrollo: ?game=firered juega con lo extraído como Rojo Fuego (npm run data:extract:firered, en packages/pokefirered/public).
   const fireRed = params.get('game') === 'firered';
   const pad = new VirtualPad();
   bindTouchControls(document, pad);

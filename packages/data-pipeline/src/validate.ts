@@ -1,14 +1,15 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { TypeChart, WorldMap, type Ability, type Move, type Species, type TypeChartData, type WorldMapData } from '@pokejs/core';
-import { INITIAL_SCOPE, WEB_PUBLIC_ASSETS, WEB_PUBLIC_DATA } from './config';
+import { INITIAL_SCOPE, OUT_ASSETS, OUT_DATA } from './config';
 
 /**
  * Comprueba la integridad de lo generado: referencias cruzadas, assets
  * existentes y algunos valores conocidos del juego original.
  */
-const json = <T>(file: string): T => JSON.parse(readFileSync(join(WEB_PUBLIC_DATA, file), 'utf8')) as T;
+const json = <T>(file: string): T => JSON.parse(readFileSync(join(OUT_DATA, file), 'utf8')) as T;
 const errors: string[] = [];
+/** Apunta un error si no se cumple. */
 const check = (cond: boolean, message: string): void => {
   if (!cond) errors.push(message);
 };
@@ -31,7 +32,7 @@ for (const s of species) {
   for (const a of [...s.abilities, ...(s.hiddenAbility ? [s.hiddenAbility] : [])]) check(abilities.has(a), `${s.id}: habilidad ${a} no exportada`);
   for (const e of s.evolutions) check(speciesIds.has(e.into), `${s.id}: evoluciona a ${e.into}, que no existe`);
   for (const sprite of [s.sprites.front, s.sprites.frontShiny, s.sprites.back, s.sprites.backShiny, s.sprites.icon]) {
-    check(existsSync(join(WEB_PUBLIC_ASSETS, sprite)), `${s.id}: falta ${sprite}`);
+    check(existsSync(join(OUT_ASSETS, sprite)), `${s.id}: falta ${sprite}`);
   }
   const total = Object.values(s.baseStats).reduce((a, b) => a + b, 0);
   // Eternatus Eternamax (forma de combate) suma 1125 en el original.
@@ -41,7 +42,7 @@ for (const s of species) {
 for (const name of INITIAL_SCOPE.maps) {
   const data = json<WorldMapData>(`maps/${name}.json`);
   const map = new WorldMap(data); // valida dimensiones
-  check(existsSync(join(WEB_PUBLIC_ASSETS, data.tiledAsset)), `${name}: falta ${data.tiledAsset}`);
+  check(existsSync(join(OUT_ASSETS, data.tiledAsset)), `${name}: falta ${data.tiledAsset}`);
   for (const t of data.encounters) for (const slot of t.slots) check(speciesIds.has(slot.speciesId), `${name}: encuentro con ${slot.speciesId} no exportado`);
   check(map.data.tiles.some((t) => t.collision === 0), `${name}: no hay celdas transitables`);
 }

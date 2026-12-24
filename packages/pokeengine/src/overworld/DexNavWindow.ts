@@ -33,6 +33,7 @@ export class DexNavWindow {
     private readonly playerY: () => number,
   ) {}
 
+  /** Enseña la búsqueda; `null`, la quita. */
   async show(view: DexNavSearchView | null): Promise<void> {
     this.wanted = view;
     if (!view) return this.clear();
@@ -84,12 +85,14 @@ export class DexNavWindow {
     if (view.arrow) this.add(new GbaText(scene, 8 + COL.arrow, top, tr(ARROW[view.arrow]), { colors: COLORS }), 1);
   }
 
+  /** Pone un dibujo fijo en la pantalla. */
   private add<T extends Phaser.GameObjects.GameObject>(object: T, above = 0): T {
     (object as unknown as Phaser.GameObjects.Image).setDepth(DEPTH.ui - 20 + above).setScrollFactor(0);
     this.objects.push(object);
     return object;
   }
 
+  /** Pone la señal en la casilla donde está el Pokémon. */
   private moveMark(view: DexNavSearchView): void {
     const key = `${view.effect}:${view.at.x},${view.at.y}`;
     if (this.mark?.key === key) return;
@@ -109,15 +112,18 @@ export class DexNavWindow {
     this.mark = { sprite, timer, key };
   }
 
+  /** Quita la señal. */
   private clearMark(): void {
     this.mark?.timer.remove(false);
     this.mark?.sprite.destroy();
     this.mark = null;
   }
+  /** Quita la ventana. */
   private clearWindow(): void {
     for (const o of this.objects) o.destroy();
     this.objects = [];
   }
+  /** Quita la ventana y la señal. */
   clear(): void {
     this.wanted = null;
     this.clearMark();

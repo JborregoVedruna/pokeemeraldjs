@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import speciesAll from '../../../apps/web/public/data/species.json';
-import movesAll from '../../../apps/web/public/data/moves.json';
+import speciesAll from '../../../packages/pokeengine/public/data/species.json';
+import movesAll from '../../../packages/pokeengine/public/data/moves.json';
 import { DefaultDamageCalculator, DefaultPokemonFactory, SeededRandom, TurnBasedBattleEngine, type BattleCatalog, type BattleSetup, type BattleState, type DomainEvent, type Move, type PokemonData, type Species } from '../src';
 import { formChangeTarget } from '../src/domain/pokemon/FormChanges';
 import { MidRandom, TYPE_CHART } from './helpers';

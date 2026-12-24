@@ -1,3 +1,4 @@
+import type { GameConfig } from '../../domain/config/GameConfig';
 import type { MoveId } from '../../domain/pokemon/Move';
 import type { PokemonUid } from '../../domain/pokemon/PokemonInstance';
 import type { BattleSummary } from '../../domain/tv/Interviewers';
@@ -41,6 +42,7 @@ export interface MapObjectState {
   spawn?: { x: number; y: number };
 }
 
+/** ¿Es un evento que se ve en el mapa (personaje, entrenador, objeto…)? */
 const isObject = (e: MapEvent): e is MapObjectEvent => e.kind === 'npc' || e.kind === 'trainer' || e.kind === 'item_ball';
 
 /**
@@ -138,6 +140,7 @@ export class GameSession {
   matchCallSteps = 0;
   matchCallMinutes: number | null = null;
 
+  /** El jugador. Falla si no hay partida. */
   requirePlayer(): PlayerState {
     if (!this.player) throw new Error('No hay partida en curso');
     return this.player;
@@ -165,7 +168,7 @@ export class GameSession {
   pendingFormMove: { readonly uid: PokemonUid; readonly moveId: MoveId } | null = null;
 
   /** Fondo del combate que empieza ahora: por la casilla del jugador (la de delante si pesca), el mapa y el rival. */
-  battleEnvironment(trainerClass: string | null = null, legendary: string | null = null, fishing = false): BattleEnvironment {
+  battleEnvironment(config: Pick<GameConfig, 'battleScenes'>, trainerClass: string | null = null, legendary: string | null = null, fishing = false): BattleEnvironment {
     const map = this.currentMap;
     const player = this.player;
     const at = player && (fishing ? player.position.step(player.facing) : player.position);
@@ -178,14 +181,17 @@ export class GameSession {
       sandy: map?.data.sandyBattles === true || this.weather === 'sandstorm',
       ...(map?.data.mapType ? { mapType: map.data.mapType } : {}),
       ...(map?.data.battleScene ? { battleScene: map.data.battleScene } : {}),
+      ...(config.battleScenes ? { own: config.battleScenes } : {}),
     });
   }
 
+  /** El mapa de ahora. Falla si no hay ninguno. */
   requireMap(): WorldMap {
     if (!this.currentMap) throw new Error('No hay mapa cargado');
     return this.currentMap;
   }
 
+  /** El combate de ahora. Falla si no hay ninguno. */
   requireBattle(): BattleState {
     if (!this.battle) throw new Error('No hay combate en curso');
     return this.battle;

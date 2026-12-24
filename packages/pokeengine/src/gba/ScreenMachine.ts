@@ -54,6 +54,7 @@ export class ScreenMachine extends GbaMachine<Screens> {
     return ((this.u16[(this.meta.memory.palette + (15 * 16 + 1) * 2) >> 1] ?? 0) & 31) / 31;
   }
 
+  /** Lo que el código original pide a JavaScript en estas pantallas: escribir, sonar y cambiar de música. */
   protected override ownFunctions(): Record<string, HostFunction> {
     return {
       JsText: (text = 0, x = 0, y = 0, color = 0) => { this.texts = [...this.texts, { text, x, y, color }]; return 0; },

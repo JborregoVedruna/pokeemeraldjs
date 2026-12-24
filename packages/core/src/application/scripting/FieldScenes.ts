@@ -34,6 +34,7 @@ export class FieldScenes {
     private readonly host: FieldScenesHost,
   ) {}
 
+  /** Espera ese número de fotogramas de la consola (60 por segundo). */
   private frames(n: number): Promise<void> {
     return this.presenter.delay((n * 1000) / 60);
   }

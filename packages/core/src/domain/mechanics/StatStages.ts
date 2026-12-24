@@ -8,6 +8,7 @@ const ACCURACY_RATIOS: readonly (readonly [number, number])[] = [
   [133, 100], [166, 100], [2, 1], [233, 100], [133, 50], [3, 1],
 ];
 
+/** El multiplicador de un nivel de característica como fracción (de −6 a +6). */
 const ratio = (table: typeof STAT_RATIOS, stage: number): readonly [number, number] =>
   table[Math.max(-6, Math.min(6, stage)) + 6] ?? [1, 1];
 

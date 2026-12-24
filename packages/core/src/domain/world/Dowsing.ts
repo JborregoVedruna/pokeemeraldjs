@@ -4,6 +4,7 @@ import { directionToHiddenItem, type HiddenItemDistance } from './HiddenItems';
 /** Cómo se mueve la antena: cuanto más cerca, más deprisa (ORASD_WIGGLE_*). */
 export type DowsingState = 'none' | 'slow' | 'normal' | 'fast' | 'faster';
 
+/** Lo fuerte que suena el Buscaobjetos según lo cerca que está el objeto. */
 const byDistance = (distance: number, straight: boolean): DowsingState =>
   distance === 1 && straight ? 'faster' : distance <= 2 ? 'fast' : distance <= 4 ? 'normal' : distance <= 7 ? 'slow' : 'none';
 

@@ -62,6 +62,7 @@ export const sizeOf = (object: MiningObject): { readonly width: number; readonly
   };
 };
 
+/** Una partida de minería: la pared con sus capas, los objetos enterrados y lo que aguanta antes de caerse. */
 export class MiningGame {
   /** La capa de tierra de cada casilla. */
   readonly layers: number[];
@@ -101,13 +102,16 @@ export class MiningGame {
     }
   }
 
+  /** ¿Se ha venido abajo la pared? */
   get collapsed(): boolean {
     return this.position >= MAX_STRESS;
   }
+  /** ¿Se han sacado ya todos los objetos? */
   get complete(): boolean {
     return this.found.size === this.items.length;
   }
 
+  /** Entierra un objeto con su esquina en esas casillas. */
   private bury(object: MiningObject, x: number, y: number, state: number): void {
     object.tiles.forEach((on, i) => {
       if (on) this.map[x + (i % 4) + (y + Math.floor(i / 4)) * WALL.width] = state;
@@ -157,6 +161,7 @@ export class MiningGame {
     return layers;
   }
 
+  /** Quita una capa de una casilla; fuera de la pared no hace nada. */
   private dig(x: number, y: number): void {
     if (x < 0 || y < 0 || x >= WALL.width || y >= WALL.height) return;
     const i = x + y * WALL.width;

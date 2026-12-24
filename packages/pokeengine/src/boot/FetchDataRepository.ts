@@ -64,6 +64,7 @@ export class FetchDataRepository implements IDataRepositoryPort {
     })());
   }
 
+  /** Cambia las reglas de combate elegidas en OPCIONES. */
   async chooseRules(choice: RuleChoice): Promise<void> {
     (await this.rules()).choose(choice);
   }
@@ -74,32 +75,43 @@ export class FetchDataRepository implements IDataRepositoryPort {
     return new Map([...all].map(([id, value]) => [id, change(value, config?.features)]));
   }
 
+  /** Una especie. Falla si no existe. */
   async getSpecies(id: SpeciesId): Promise<Species> {
     return this.pick('species', await this.getAllSpecies(), id);
   }
+  /** Todas las especies: las del catálogo, con el número que tienen en la Pokédex regional del juego (`regional_dex.json`), si la hay. */
   async getAllSpecies(): Promise<ReadonlyMap<SpeciesId, Species>> {
-    this.species ??= this.changed<SpeciesId, Species>('species.json', speciesWith);
+    this.species ??= Promise.all([this.changed<SpeciesId, Species>('species.json', speciesWith), this.json<Readonly<Record<string, number>>>('regional_dex.json').catch(() => ({}) as Readonly<Record<string, number>>)]).then(
+      ([all, regional]) => new Map([...all].map(([id, s]) => [id, regional[id] === undefined ? s : { ...s, regionalDex: regional[id] }])),
+    );
     return this.species;
   }
+  /** Un movimiento. Falla si no existe. */
   async getMove(id: MoveId): Promise<Move> {
     return this.pick('move', await this.getAllMoves(), id);
   }
+  /** Todos los movimientos, con las reglas elegidas. */
   async getAllMoves(): Promise<ReadonlyMap<MoveId, Move>> {
     return (await this.rules()).moves;
   }
+  /** Una habilidad. Falla si no existe. */
   async getAbility(id: AbilityId): Promise<Ability> {
     return this.pick('ability', await this.getAllAbilities(), id);
   }
+  /** Todas las habilidades, con las reglas elegidas. */
   async getAllAbilities(): Promise<ReadonlyMap<AbilityId, Ability>> {
     return (await this.rules()).abilities;
   }
+  /** Un objeto. Falla si no existe. */
   async getItem(id: ItemId): Promise<Item> {
     return this.pick('item', await this.getAllItems(), id);
   }
+  /** Todos los objetos. */
   async getAllItems(): Promise<ReadonlyMap<ItemId, Item>> {
     this.items ??= this.changed<ItemId, Item>('items.json', itemWith);
     return this.items;
   }
+  /** Un entrenador. Falla si no existe. */
   async getTrainer(id: TrainerId): Promise<Trainer> {
     return this.pick('trainer', await this.indexed<TrainerId, Trainer>('trainers.json'), id);
   }
@@ -107,18 +119,23 @@ export class FetchDataRepository implements IDataRepositoryPort {
   async getBattlePartner(id: TrainerId): Promise<Trainer> {
     return this.pick('trainer', await this.indexed<TrainerId, Trainer>('battle_partners.json'), id);
   }
+  /** La tabla de tipos, con las reglas elegidas. */
   async getTypeChart(): Promise<TypeChart> {
     return (await this.rules()).typeChart;
   }
+  /** Las flags con las que empieza una partida. */
   async getNewGameFlags(): Promise<readonly string[]> {
     return (await this.json<{ flags: readonly string[] }>('new_game.json')).flags;
   }
+  /** Los sitios donde se despierta tras perder. */
   getHealLocations(): Promise<readonly HealLocation[]> {
     return this.json<readonly HealLocation[]>('heal_locations.json');
   }
+  /** El mapa de la región. */
   getRegionMap(): Promise<RegionMapData> {
     return this.json<RegionMapData>('region_map.json');
   }
+  /** Los datos propios del juego. */
   getGameConfig(): Promise<GameConfig> {
     // Las funciones son siempre el mismo objeto: al elegir otras reglas cambia por dentro.
     return (this.config ??= Promise.all([this.json<GameConfig>('game_config.json'), this.rules()]).then(([config, ruled]) => ({ ...config, features: ruled.features })));
@@ -127,13 +144,16 @@ export class FetchDataRepository implements IDataRepositoryPort {
   getStrings(): Promise<Readonly<Record<string, string>>> {
     return this.json<Record<string, string>>('strings-en.json');
   }
+  /** El teclado de nombres. */
   async getNamingScreen(): Promise<{ readonly layout: unknown; readonly texts: Readonly<Record<string, string>> }> {
     const [layout, texts] = await Promise.all([this.json<unknown>('naming_screen.json'), this.json<Record<string, string>>('naming_screen-en.json')]);
     return { layout, texts };
   }
+  /** Los concursos. */
   getContest(): Promise<ContestJson> {
     return this.json<ContestJson>('contest.json');
   }
+  /** Las bayas. */
   getBerries(): Promise<BerryData> {
     return this.json<BerryData>('berries.json');
   }
@@ -142,6 +162,7 @@ export class FetchDataRepository implements IDataRepositoryPort {
     return this.json<TrainerTowerData>('trainer_tower.json');
   }
 
+  /** La Colina Entrenador. */
   getTrainerHill(): Promise<TrainerHillData> {
     return this.json<TrainerHillData>('trainer_hill.json');
   }
@@ -149,34 +170,42 @@ export class FetchDataRepository implements IDataRepositoryPort {
   getFrontier(): Promise<FrontierData> {
     return this.json<FrontierData>('frontier.json');
   }
+  /** Las palabras del chat fácil. */
   getEasyChat(): Promise<EasyChatData> {
     return this.json<EasyChatData>('easy_chat.json');
   }
+  /** Los adornos. */
   getDecorations(): Promise<DecorationData> {
     return this.json<DecorationData>('decorations.json');
   }
 
+  /** La agenda del PokéNav. */
   getMatchCall(): Promise<MatchCallData> {
     return this.json<MatchCallData>('match_call.json');
   }
+  /** Los scripts, con los textos que cambian según las funciones encendidas. */
   getScripts(): Promise<ScriptData> {
     return (this.scripts ??= Promise.all([this.json<ScriptData>('scripts.json'), this.getGameConfig()]).then(([data, config]) => scriptsWith(data, config.features)));
   }
+  /** Un mapa. Falla si no existe. */
   async getMap(id: MapId): Promise<WorldMap> {
     return new WorldMap(await this.json<WorldMapData>(`maps/${id}.json`));
   }
 
+  /** Uno de la tabla. Falla si no está. */
   private pick<K, V>(kind: string, map: ReadonlyMap<K, V>, id: K): V {
     const value = map.get(id);
     if (value === undefined) throw new DataNotFoundError(kind, String(id));
     return value;
   }
 
+  /** Una lista de los datos, como tabla por su identificador. */
   private async indexed<K, V extends { readonly id: K }>(file: string): Promise<ReadonlyMap<K, V>> {
     const list = await this.json<readonly V[]>(file);
     return new Map(list.map((v) => [v.id, v]));
   }
 
+  /** Lee un fichero de datos una sola vez. */
   private json<T>(file: string): Promise<T> {
     const url = `${this.baseUrl}${file}`;
     let pending = this.cache.get(url);

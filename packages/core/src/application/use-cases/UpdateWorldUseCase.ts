@@ -125,12 +125,14 @@ export class UpdateWorldUseCase {
     return sight > 0 && Math.abs(dx) <= sight && Math.abs(dy) <= sight ? directionTowardsRunner(movement, dx, dy) : null;
   }
 
+  /** Gira a un personaje, si no miraba ya hacia allí. */
   private turn(localId: number, obj: MapObjectState, facing: Direction): void {
     if (obj.facing === facing) return;
     obj.facing = facing;
     void this.presenter.faceObject(localId, facing);
   }
 
+  /** Hace andar o saltar a un personaje una casilla. */
   private walk(localId: number, obj: MapObjectState, direction: Direction, speed: 'slow' | 'normal' | 'fast', jump = false): Promise<void> {
     const { dx, dy } = DIRECTION_DELTA[direction];
     const distance = jump ? 2 : 1;

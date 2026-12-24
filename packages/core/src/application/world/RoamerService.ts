@@ -21,6 +21,7 @@ export class RoamerService {
     private readonly factory: PokemonFactory,
   ) {}
 
+  /** Los errantes que tiene el juego. */
   private async config() {
     return (await this.data.getGameConfig()).roamers;
   }

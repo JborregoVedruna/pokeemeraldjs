@@ -10,6 +10,7 @@ const EMOTE_FRAMES = [[0, 30], [1, 25], [0, 30]] as const;
 type Load = (enqueue: () => void) => Promise<void>;
 type Actor = Phaser.GameObjects.Sprite;
 
+/** Espera ese número de fotogramas. */
 const wait = (scene: Phaser.Scene, frames: number): Promise<void> => new Promise((resolve) => scene.time.delayedCall(frames * FRAME_MS, () => resolve()));
 
 /** ¿Es uno de los ánimos del Pokémon que sigue al jugador? */

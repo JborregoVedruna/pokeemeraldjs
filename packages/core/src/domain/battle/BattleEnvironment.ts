@@ -1,10 +1,11 @@
+import type { GameConfig } from '../config/GameConfig';
 import { isSurfable, isTallGrass, type TileBehavior } from '../world/TileBehavior';
 
-/** Entornos de combate (BATTLE_ENVIRONMENT_*): deciden el fondo del combate. */
+/** Entornos de combate (BATTLE_ENVIRONMENT_*): deciden el fondo del combate. Los propios de un juego (`GameConfig.battleScenes`) son otros nombres. */
 export type BattleEnvironment =
   | 'grass' | 'long_grass' | 'sand' | 'underwater' | 'water' | 'pond' | 'mountain' | 'cave' | 'building' | 'plain'
-  | 'frontier' | 'gym' | 'leader' | 'magma' | 'aqua' | 'sidney' | 'phoebe' | 'glacia' | 'drake' | 'champion'
-  | 'groudon' | 'kyogre' | 'rayquaza';
+  | 'frontier' | 'gym' | 'leader' | 'champion'
+  | (string & {});
 
 export interface BattleEnvironmentInput {
   /** Comportamiento de la casilla del jugador (o la de delante si pesca). */
@@ -17,13 +18,11 @@ export interface BattleEnvironmentInput {
   readonly sandy?: boolean;
   /** Clase del entrenador rival (LEADER, CHAMPION…), si es un combate de entrenador. */
   readonly trainerClass?: string | null;
-  /** Especie del legendario (combates de legendario: Groudon, Kyogre, Rayquaza). */
+  /** La especie del salvaje, por si tiene su propio fondo. */
   readonly legendary?: string | null;
+  /** Los fondos propios del juego. */
+  readonly own?: GameConfig['battleScenes'];
 }
-
-const SCENES: Readonly<Record<string, BattleEnvironment>> = {
-  gym: 'gym', magma: 'magma', aqua: 'aqua', sidney: 'sidney', phoebe: 'phoebe', glacia: 'glacia', drake: 'drake', frontier: 'frontier', link: 'frontier',
-};
 
 /** BattleSetup_GetEnvironmentId (battle_setup.c): por la casilla y el tipo de mapa. */
 const baseEnvironment = ({ behavior, mapType, surfing, sandy }: BattleEnvironmentInput): BattleEnvironment => {
@@ -59,11 +58,9 @@ const baseEnvironment = ({ behavior, mapType, surfing, sandy }: BattleEnvironmen
 /** El entorno con las excepciones de GetBattleEnvironmentOverride (battle_bg.c): legendarios, líderes, escenas del mapa. */
 export const battleEnvironment = (input: BattleEnvironmentInput): BattleEnvironment => {
   const legendary = input.legendary?.toLowerCase();
-  if (legendary === 'groudon' || legendary === 'kyogre' || legendary === 'rayquaza') return legendary;
+  if (legendary && input.own?.legendaries.includes(legendary)) return legendary;
   if (input.trainerClass === 'LEADER') return 'leader';
   if (input.trainerClass === 'CHAMPION') return 'champion';
-  const scene = input.battleScene ? SCENES[input.battleScene] : undefined;
-  if (input.battleScene && scene) return scene;
-  if (input.battleScene && !scene) return 'building';
+  if (input.battleScene) return input.own?.scenes[input.battleScene] ?? 'building';
   return baseEnvironment(input);
 };

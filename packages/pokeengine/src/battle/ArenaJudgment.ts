@@ -78,6 +78,7 @@ export class ArenaJudgmentWindow {
     this.drawTitle();
   }
 
+  /** Quita la ventana del juicio. */
   destroy(): void {
     for (const o of this.objects.splice(0)) o.destroy();
     for (const t of this.title.splice(0)) t.destroy();

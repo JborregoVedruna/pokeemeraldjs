@@ -1,4 +1,6 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   forcedMoveSlot,
   InMemoryEventPublisher,
@@ -17,15 +19,21 @@ import {
   type PokemonData,
 } from '@pokejs/core';
 import { FetchDataRepository } from '../../../packages/pokeengine/src/boot/FetchDataRepository';
+import { layeredFile } from '../../../packages/pokeengine/files/layers.mjs';
 import { loadDomainServices } from '../../../packages/pokeengine/src/boot/domainServices';
 
-const DATA = new URL('../public/data/', import.meta.url);
+/** La carpeta `public` de un paquete. */
+const publicOf = (name: string): string => fileURLToPath(new URL(`../../../packages/${name}/public`, import.meta.url));
+/** Lo de cada juego, por su `public`; lo común lo pone el motor. */
+const GAMES = { emerald: publicOf('pokeemerald'), firered: publicOf('pokefirered') };
 const SAVES = new URL('../../../packages/pokeemerald/saves/', import.meta.url);
 
 /** `fetch` que lee los JSON del disco: el repositorio es el mismo que usa la web. */
 globalThis.fetch = (async (url: string) => {
   try {
-    const body = readFileSync(new URL(String(url), DATA), 'utf8');
+    const path = String(url);
+    const file = path.startsWith(KANTO) ? layeredFile(GAMES.firered, `data/${path.slice(KANTO.length)}`) : layeredFile(GAMES.emerald, `data/${path}`);
+    const body = readFileSync(file ?? '', 'utf8');
     return { ok: true, json: async () => JSON.parse(body) as unknown };
   } catch {
     return { ok: false, json: async () => null };
@@ -131,8 +139,8 @@ const MAX_TURNS = 400;
 const MAX_CALLS = 20_000;
 
 /** Lo extraído como Rojo Fuego (npm run data:extract:firered), si está: no se publica con Esmeralda. */
-export const KANTO = '../firered/data/';
-export const hasKanto = existsSync(new URL(`${KANTO}game_config.json`, DATA));
+export const KANTO = 'firered/data/';
+export const hasKanto = existsSync(join(GAMES.firered, 'data/game_config.json'));
 
 /** Las mismas partidas con funciones opcionales encendidas (`features`). */
 const repositories = new Map<string, FetchDataRepository>([['{}', data]]);

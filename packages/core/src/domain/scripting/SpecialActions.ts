@@ -78,7 +78,7 @@ export const SPECIAL_ACTIONS = [
   'secret_base.clear_and_leave', 'secret_base.move_out', 'secret_base.move_out_outside', 'secret_base.map_name',
   'secret_base.decoration_sprites', 'secret_base.pc_turn_off', 'secret_base.shield_or_tv',
   'rotating_gate.init', 'rotating_gate.show',
-  'lilycove_lady.id', 'lilycove_lady.gfx', 'lilycove_lady.favor_state', 'lilycove_lady.favor_request', 'lilycove_lady.favor_other_player', 'lilycove_lady.favor_item_name', 'lilycove_lady.favor_player_name', 'lilycove_lady.favor_did_like', 'lilycove_lady.favor_open_bag', 'lilycove_lady.favor_does_like', 'lilycove_lady.favor_threshold', 'lilycove_lady.favor_prize', 'lilycove_lady.favor_complete', 'lilycove_lady.quiz_state', 'lilycove_lady.quiz_author', 'lilycove_lady.quiz_author_is_lady', 'lilycove_lady.quiz_waiting', 'lilycove_lady.quiz_show_question', 'lilycove_lady.quiz_get_answer', 'lilycove_lady.quiz_is_correct', 'lilycove_lady.quiz_correct_answer', 'lilycove_lady.quiz_prize_name', 'lilycove_lady.quiz_prize_item', 'lilycove_lady.quiz_complete', 'lilycove_lady.quiz_give_prize', 'lilycove_lady.quiz_clear_answer', 'lilycove_lady.quiz_open_bag', 'lilycove_lady.quiz_pick_new', 'lilycove_lady.quiz_clear_question', 'lilycove_lady.quiz_set_custom', 'lilycove_lady.quiz_take_prize', 'lilycove_lady.quiz_record', 'lilycove_lady.quiz_set_waiting', 'lilycove_lady.contest_given', 'lilycove_lady.contest_show_go_on_air', 'lilycove_lady.contest_category', 'lilycove_lady.contest_buffer_names', 'lilycove_lady.contest_mon_species', 'lilycove_lady.contest_set_given', 'lilycove_lady.contest_open_case', 'lilycove_lady.contest_show_on_air', 'tv.contest_category_string',
+  'lady.id', 'lady.gfx', 'lady.favor_state', 'lady.favor_request', 'lady.favor_other_player', 'lady.favor_item_name', 'lady.favor_player_name', 'lady.favor_did_like', 'lady.favor_open_bag', 'lady.favor_does_like', 'lady.favor_threshold', 'lady.favor_prize', 'lady.favor_complete', 'lady.quiz_state', 'lady.quiz_author', 'lady.quiz_author_is_lady', 'lady.quiz_waiting', 'lady.quiz_show_question', 'lady.quiz_get_answer', 'lady.quiz_is_correct', 'lady.quiz_correct_answer', 'lady.quiz_prize_name', 'lady.quiz_prize_item', 'lady.quiz_complete', 'lady.quiz_give_prize', 'lady.quiz_clear_answer', 'lady.quiz_open_bag', 'lady.quiz_pick_new', 'lady.quiz_clear_question', 'lady.quiz_set_custom', 'lady.quiz_take_prize', 'lady.quiz_record', 'lady.quiz_set_waiting', 'lady.contest_given', 'lady.contest_show_go_on_air', 'lady.contest_category', 'lady.contest_buffer_names', 'lady.contest_mon_species', 'lady.contest_set_given', 'lady.contest_open_case', 'lady.contest_show_on_air', 'tv.contest_category_string',
   'safari.enter', 'safari.exit', 'contest.try_enter', 'contest.mon_condition', 'contest.rand', 'contest.buffer_names', 'contest.player_id', 'contest.winner_id', 'contest.buffer_winner_mon', 'contest.buffer_winner_trainer', 'contest.give_ribbon', 'contest.has_won_before', 'contest.should_ready_artist', 'contest.trainer_gfx', 'contest.show_mon_pic', 'contest.hide_mon_pic', 'contest.is_wireless', 'contest.multiplayer_id', 'contest.hall_warp', 'contest.save_museum_painting', 'contest.give_artist_ribbon', 'contest.count_museum_paintings', 'blender.start', 'blender.show_records', 'records.hide', 'pokeblock.first_free_slot', 'safari.feeder_in_front', 'safari.feeder_place', 'storage.has_free_space',
   'tv.interview_before', 'tv.interview_after', 'tv.hide_fan_club_interviewer', 'tv.fan_club_special_on_air', 'tv.trainer_fan_club_on_air',
   'fan_club.is_fan', 'fan_club.count', 'fan_club.lose_from_play_time', 'fan_club.buffer_trainer_name', 'fan_club.game_clear', 'fan_club.gain_from_counter',
@@ -106,7 +106,7 @@ export const SPECIAL_ACTIONS = [
   'frontier.util', 'frontier.banned_list', 'frontier.get_points', 'frontier.give_points', 'frontier.take_points', 'frontier.points_window',
   'frontier.close_points_window', 'frontier.choose_party', 'camera.offset_for_battle',
   'tower.call', 'tower.elevator_floors', 'tower.hide_reporter', 'frontier.facility_battle',
-  'palace.call', 'arena.call', 'factory.call', 'dome.call', 'dome.confetti', 'pike.call', 'pike.curtain', 'frontier.tutor_move_name', 'frontier.ranking_hall_show', 'frontier.ranking_hall_scroll', 'frontier.maniac_message', 'frontier.gambler_looking', 'frontier.gambler_go', 'frontier.nature_girl', 'frontier.iv_rater', 'apprentice.call', 'pyramid.call', 'pyramid.lobby_hint', 'pyramid.mons_have_items', 'pyramid.store_items', 'pyramid.choose_items', 'pyramid.toss_items', 'map.name_popup', 'tent.verdanturf', 'tent.fallarbor', 'tent.slateport',
+  'palace.call', 'arena.call', 'factory.call', 'dome.call', 'dome.confetti', 'pike.call', 'pike.curtain', 'frontier.tutor_move_name', 'frontier.ranking_hall_show', 'frontier.ranking_hall_scroll', 'frontier.maniac_message', 'frontier.gambler_looking', 'frontier.gambler_go', 'frontier.nature_girl', 'frontier.iv_rater', 'apprentice.call', 'pyramid.call', 'pyramid.lobby_hint', 'pyramid.mons_have_items', 'pyramid.store_items', 'pyramid.choose_items', 'pyramid.toss_items', 'map.name_popup', 'tent.palace', 'tent.arena', 'tent.factory',
   'lottery.computer_on', 'lottery.computer_off', 'elevator.show_floor', 'elevator.close_window', 'elevator.move',
   'lottery.number', 'lottery.buffer_number', 'lottery.pick', 'player.trainer_id_ones_digit',
   'move_deleter.count', 'move_deleter.choose', 'move_deleter.buffer', 'move_deleter.last_surf', 'move_deleter.forget',
@@ -121,8 +121,8 @@ export const SPECIAL_ACTIONS = [
   // ---- la cámara como objeto (SpawnCameraObject / RemoveCameraObject), la casilla del jugador en VAR_0x8004/5
   // (StorePlayerCoordsInVars) y el combate contra un legendario (BattleSetup_StartLegendaryBattle)
   'camera.spawn', 'camera.remove', 'player.store_coords', 'battle.legendary',
-  // ---- la escena de Rayquaza (Script_DoRayquazaScene: VAR_0x8004 0 = solo la pelea, otro = la escena entera)
-  'rayquaza_scene.play',
+  // ---- la escena de la historia a pantalla completa (specials.storyScene; VAR_0x8004, lo que se pide de ella)
+  'scene.play',
   // ---- el hielo fino ya pisado vuelve agrietado al cargar el mapa (SetSootopolisGymCrackedIceMetatiles)
   'thin_ice.restore',
   // ---- el regalo semanal (GetDaysUntilPacifidlogTMAvailable / SetPacifidlogTMReceivedDay) y la isla Espejismo
@@ -133,4 +133,5 @@ export const SPECIAL_ACTIONS = [
 
 export type SpecialAction = (typeof SPECIAL_ACTIONS)[number];
 
+/** ¿Es una de las acciones que sabe hacer el motor? */
 export const isSpecialAction = (value: string): value is SpecialAction => (SPECIAL_ACTIONS as readonly string[]).includes(value);

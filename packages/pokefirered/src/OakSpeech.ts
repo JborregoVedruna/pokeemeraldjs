@@ -39,6 +39,7 @@ const topBar = (scene: Phaser.Scene, help: string, title?: string): GbaText[] =>
   return [put(236 - measureText('small', help), help, 'small'), ...(title ? [put(4, title, 'normal')] : [])];
 };
 
+/** La guía de los botones, antes de la bienvenida (oak_speech.c). */
 const runGuide = async (ctx: MenuContext, data: Oak): Promise<void> => {
   const { scene } = ctx;
   const fade = new ScreenFade(scene, BLACK, 1);
@@ -78,6 +79,7 @@ const runGuide = async (ctx: MenuContext, data: Oak): Promise<void> => {
 const BODY = [[0, 30], [1, 30]] as const;
 const EARS = [[0, 360], [1, 12], [0, 12], [1, 12], [0, 180], [1, 12], [0, 12], [1, 12]] as const;
 const EYES = [[0, 300], [1, 8], [0, 8], [1, 8], [0, 180], [1, 8], [0, 8], [1, 8]] as const;
+/** El fotograma de una animación en ese momento. */
 const frameAt = (anim: readonly (readonly [number, number])[], tick: number): number => {
   let left = tick % anim.reduce((n, [, time]) => n + time, 0);
   for (const [frame, time] of anim) {
@@ -87,6 +89,7 @@ const frameAt = (anim: readonly (readonly [number, number])[], tick: number): nu
   return 0;
 };
 
+/** La página de la aventura que empieza (oak_speech.c). */
 const runAdventurer = async (ctx: MenuContext, data: Oak): Promise<void> => {
   const { scene } = ctx;
   const { add, all } = disposables();
@@ -135,6 +138,7 @@ const runAdventurer = async (ctx: MenuContext, data: Oak): Promise<void> => {
   }
 };
 
+/** La bienvenida del profesor Oak: personaje, nombre y nombre del rival (oak_speech.c). */
 const runSpeech = async (ctx: MenuContext, data: Oak): Promise<NewGameProfile> => {
   const { scene } = ctx;
   const { add, all } = disposables();

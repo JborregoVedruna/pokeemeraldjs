@@ -199,7 +199,7 @@ const MATCH_CALL: MatchCallData = {
     routeSpecies: ['ZIGZAGOON'], partySpecies: ['POOCHYENA'],
   }],
   topics: { B_TOPIC_WILD: [{ text: 'Wild1', vars: ['trainer', 'route_species', null] }] },
-  birch: { intro: 'Mom1', seenCaught: 'Mom1', ratings: ['Mom1'] },
+  professor: { intro: 'Mom1', seenCaught: 'Mom1', ratings: ['Mom1'] },
   texts: {
     Mom1: 'Hola, {PLAYER}.',
     Mom2: '¡Cinco medallas!',

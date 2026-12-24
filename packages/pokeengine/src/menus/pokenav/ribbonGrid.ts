@@ -18,9 +18,13 @@ export const ribbonGrid = (icons: readonly RibbonIcon[], owned: readonly string[
   return { normal: mine.filter((r) => !r.gift), gifts: mine.filter((r) => r.gift) };
 };
 
+/** El primer sitio con cinta. */
 export const firstRibbon = (grid: RibbonGrid): number => (grid.normal.length > 0 ? 0 : GIFT_START);
+/** La cinta de ese sitio, si la hay. */
 export const ribbonAt = (grid: RibbonGrid, position: number): RibbonIcon | undefined => (position < GIFT_START ? grid.normal[position] : grid.gifts[position - GIFT_START]);
+/** La columna y la fila de ese sitio. */
 export const ribbonCell = (position: number): { readonly column: number; readonly row: number } => ({ column: position % PER_ROW, row: Math.floor(position / PER_ROW) });
+/** Los sitios que tienen cinta. */
 export const ribbonPositions = (grid: RibbonGrid): number[] => [...grid.normal.keys(), ...[...grid.gifts.keys()].map((i) => i + GIFT_START)];
 
 /** TrySelectRibbonUp, …Down, …Left y …Right: la posición a la que se va; la misma si no se puede. */

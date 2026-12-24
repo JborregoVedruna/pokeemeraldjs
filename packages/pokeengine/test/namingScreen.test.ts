@@ -1,9 +1,13 @@
+import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { keyboardRowLayout } from '../src/overworld/namingLayout';
+import { layeredFile } from '../files/layers.mjs';
+
+const EMERALD = fileURLToPath(new URL('../../pokeemerald/public', import.meta.url));
 
 const data = (name: string): Record<string, unknown> =>
-  JSON.parse(readFileSync(new URL(`../../../apps/web/public/data/${name}`, import.meta.url), 'utf8')) as Record<string, unknown>;
+  JSON.parse(readFileSync(layeredFile(EMERALD, `data/${name}`)!, 'utf8')) as Record<string, unknown>;
 
 // Pantalla de nombre (naming_screen.c): las teclas deben caer centradas bajo el cursor (sPageColumnXPos + 38).
 describe('pantalla de nombre', () => {

@@ -66,16 +66,19 @@ export class DaycareService {
   private catalogCache: BreedingCatalog | null = null;
   private stringsCache: Readonly<Record<string, string>> | null = null;
 
+  /** Los datos del juego, leídos una sola vez. */
   private async gameConfig(): Promise<GameConfig> {
     this.config ??= await this.repository.getGameConfig().catch(() => EMPTY_GAME_CONFIG);
     return this.config;
   }
 
+  /** Lo que el juego dice de la guardería, y las reglas de crianza de la generación elegida. */
   private async breeding(): Promise<{ config: BreedingConfig | null; rules: BreedingRules }> {
     const config = (await this.gameConfig()).breeding ?? null;
     return { config, rules: config ? { eggCycleLength: config.eggCycleLength, hatchLevel: config.hatchLevel, incubatorAbilities: config.incubatorAbilities, scatterbugForm: config.scatterbugForm, specialMoveItems: config.specialMoveItems ?? DEFAULT_BREEDING_RULES.specialMoveItems } : DEFAULT_BREEDING_RULES };
   }
 
+  /** Especies, movimientos y objetos, que hacen falta para criar. */
   private async catalog(): Promise<BreedingCatalog> {
     if (!this.catalogCache) {
       const [species, moves, items] = await Promise.all([
@@ -88,19 +91,23 @@ export class DaycareService {
     return this.catalogCache;
   }
 
+  /** Los textos sueltos de los scripts, leídos una sola vez. */
   private async strings(): Promise<Readonly<Record<string, string>>> {
     this.stringsCache ??= (await this.repository.getStrings?.().catch(() => ({}))) ?? {};
     return this.stringsCache;
   }
 
+  /** Un texto por su clave, con sus símbolos; vacío si no hay clave. */
   private async text(key: string | undefined): Promise<string> {
     return key ? expandGlyphs((await this.strings())[key] ?? '') : '';
   }
 
+  /** La guardería de la partida; vacía si no se ha usado. */
   private daycareOf(player: PlayerState): DaycareData {
     return player.data.daycare ?? EMPTY_DAYCARE;
   }
 
+  /** ¿Hay un huevo esperando a que lo recojan? */
   private async eggPending(player: PlayerState): Promise<boolean> {
     const flag = (await this.breeding()).config?.pendingEggFlag;
     return !!flag && player.hasFlag(flag);
@@ -112,10 +119,12 @@ export class DaycareService {
     return mon.nickname ?? (await this.catalog()).species.get(mon.speciesId)?.name.toUpperCase() ?? String(mon.speciesId).toUpperCase();
   }
 
+  /** El número de la especie, como lo piden los scripts. */
   private async speciesNumber(mon: PokemonData): Promise<number> {
     return (await this.catalog()).species.get(mon.speciesId)?.nationalDex ?? 0;
   }
 
+  /** El jugador con la guardería cambiada. */
   private setDaycare(player: PlayerState, daycare: DaycareData): PlayerState {
     return player.with({ daycare });
   }
@@ -125,6 +134,7 @@ export class DaycareService {
     'daycare.single_store': 'daycare.store_mon', 'daycare.single_levels': 'daycare.levels_gained', 'daycare.single_cost': 'daycare.cost', 'daycare.single_take': 'daycare.take_mon',
   };
 
+  /** Hace un `special` de la guardería y guarda al jugador. Devuelve lo que el script tiene que saber. */
   async run(special: SpecialAction, temps: Readonly<Record<string, number>>, resultVar: string | null): Promise<DaycareOutcome> {
     const single = this.session.requirePlayer().data.singleDaycare ?? EMPTY_DAYCARE;
     if (special === 'daycare.single_has') return { temps: { [resultVar ?? 'VAR_RESULT']: single.slots.length > 0 ? 1 : 0 }, strVars: {}, messageOpen: false };
@@ -140,6 +150,7 @@ export class DaycareService {
     return out;
   }
 
+  /** El `special` de la guardería, según su nombre (dejar, recoger, coste, compatibilidad, huevo…). */
   private async runOn(special: SpecialAction, temps: Readonly<Record<string, number>>, resultVar: string | null): Promise<DaycareOutcome> {
     const catalog = await this.catalog();
     const { config, rules } = await this.breeding();

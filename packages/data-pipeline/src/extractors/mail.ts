@@ -8,6 +8,7 @@ import { encodeRgba, type Rgb } from '../lib/png';
 
 /** RGB(r, g, b) del GBA (5 bits) a 8 bits. */
 const rgb5 = (r: number, g: number, b: number): Rgb => [(r << 3) | (r >> 2), (g << 3) | (g >> 2), (b << 3) | (b >> 2)];
+/** Un color como un solo número. */
 const hex = ([r, g, b]: Rgb): number => (r << 16) | (g << 8) | b;
 
 /**

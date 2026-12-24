@@ -2,7 +2,7 @@ import { textPages } from '../../shared/Texts';
 import type { DecorationData } from '../../domain/decoration/Decoration';
 import { canPlaceDecoration, decorationIndexAt, decorationUses, ownedInCategory, type PlacementMap } from '../../domain/decoration/Decorating';
 import type { PlacedDecoration } from '../../domain/secretbase/SecretBase';
-import type { SecretBasesConfig } from '../../domain/config/GameConfig';
+import type { SecretBasesConfig, GenderedText } from '../../domain/config/GameConfig';
 import { TilePosition } from '../../domain/world/TilePosition';
 import type { GameSession } from '../session/GameSession';
 import type { IRendererPort } from '../ports/driven/IRendererPort';
@@ -11,6 +11,8 @@ import type { DecorationController } from '../ports/driven/IScriptPresenterPort'
 
 /** Lo que el PC de adornos necesita del servicio de bases (volver a pintar los adornos al cambiarlos). */
 export interface DecorationHost {
+  /** El gráfico del jugador decorando, según su sexo. */
+  readonly playerGraphics: GenderedText;
   redrawDecorations(): Promise<void>;
 }
 
@@ -30,6 +32,7 @@ export class DecorationService {
     private readonly host: DecorationHost,
   ) {}
 
+  /** Lo que necesita la pantalla del PC de adornos: listas, sitio que ocupan y qué hacer con cada uno. */
   controller(isPlayerRoom: boolean): DecorationController {
     return {
       isPlayerRoom,
@@ -78,22 +81,27 @@ export class DecorationService {
     };
   }
 
+  /** Los adornos que tiene. */
   private owned(): readonly string[] {
     return this.session.requirePlayer().data.decorations ?? [];
   }
 
+  /** Los colocados en la base secreta. */
   private base(): readonly PlacedDecoration[] {
     return this.session.requirePlayer().data.secretBase?.decorations ?? [];
   }
 
+  /** Los colocados en su habitación. */
   private room(): readonly PlacedDecoration[] {
     return this.session.requirePlayer().data.roomDecorations ?? [];
   }
 
+  /** Los colocados donde está decorando. */
   private placed(isPlayerRoom: boolean): readonly PlacedDecoration[] {
     return isPlayerRoom ? this.room() : this.base();
   }
 
+  /** Guarda los colocados donde está decorando. */
   private setPlaced(isPlayerRoom: boolean, placed: readonly PlacedDecoration[]): void {
     const player = this.session.requirePlayer();
     if (isPlayerRoom) this.session.player = player.with({ roomDecorations: placed });
@@ -112,8 +120,9 @@ export class DecorationService {
     return null;
   }
 
+  /** El gráfico del jugador mientras decora. */
   private playerGraphics(): string {
-    return this.session.requirePlayer().data.gender === 'female' ? 'may_decorating' : 'brendan_decorating';
+    return this.host.playerGraphics[this.session.requirePlayer().data.gender];
   }
 
   /** Lo que CanPlaceDecoration mira del mapa (con los adornos ya puestos). */
@@ -140,11 +149,13 @@ export class DecorationService {
     return slots - used;
   }
 
+  /** Dice un texto, con sus variables, y espera a que se lea. */
   private async say(key: string, vars: Record<string, string> = {}): Promise<void> {
     await this.presenter.showMessage(textPages(key, vars), { ask: 'none' });
     await this.presenter.closeMessage();
   }
 
+  /** Hace una pregunta de SÍ o NO. */
   private async ask(key: string): Promise<boolean> {
     const yes = await this.presenter.showMessage(textPages(key), { ask: 'yesno' });
     await this.presenter.closeMessage();

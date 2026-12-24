@@ -6,7 +6,7 @@ import { TOP_ITEMS, searchMove, type SearchItem, type TopItem } from './dexLogic
 import { Layer, runFrames, sine } from '../frameScreen';
 import { DEPTH, ROTATION_TOP, dexColors, optional, pic, type DexFade, type DexView } from './shared';
 
-export const SEARCH_IMAGES = [...['hoenn', 'national'].flatMap((d) => ['', '_0', '_1', '_3'].map((s) => `search_${d}${s}`)), 'search_box'];
+export const SEARCH_IMAGES = [...['regional', 'national'].flatMap((d) => ['', '_0', '_1', '_3'].map((s) => `search_${d}${s}`)), 'search_box'];
 
 const TOP_TEXTS: Record<TopItem, string> = { search: 'sText_SearchForPkmnBasedOnParameters', shift: 'sText_SwitchPokedexListings', cancel: 'sText_ReturnToPokedex' };
 const ITEM_TEXTS: Record<SearchItem, string> = { name: 'sText_ListByFirstLetter', color: 'sText_ListByBodyColor', type1: 'sText_ListByType', type2: 'sText_ListByType', order: 'sText_SelectPokedexListingMode', mode: 'sText_SelectPokedexMode', ok: 'sText_ExecuteSearchSwitch' };
@@ -41,7 +41,7 @@ export const runSearchPage = async (dex: DexView, current: { mode: PokedexMode; 
   const { scene } = ctx;
   const layer = new Layer(scene, 'pokedex', DEPTH.text);
   const se = (id: string): void => ctx.audio?.playSound(id);
-  const base = pic(dex.skin, `search_${national ? 'national' : 'hoenn'}`);
+  const base = pic(dex.skin, `search_${national ? 'national' : 'regional'}`);
   const style = { colors: dexColors(dex, 'search').text } as const;
   layer.image(base, 0, 0, DEPTH.back, 0);
 

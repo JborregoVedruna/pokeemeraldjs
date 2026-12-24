@@ -8,6 +8,7 @@ import type { EffortValues, IndividualValues, StatBlock } from './Stats';
 import { NO_STATUS, type MajorStatus } from './StatusCondition';
 
 export type PokemonUid = Brand<string, 'PokemonUid'>;
+/** Marca un texto como identificador de un Pokémon concreto. */
 export const PokemonUid = (value: string): PokemonUid => value as PokemonUid;
 
 export type Gender = 'male' | 'female' | 'genderless';
@@ -80,6 +81,7 @@ export const canBattle = (mon: PokemonData): boolean => !mon.isEgg && mon.curren
 export class PokemonInstance {
   private constructor(readonly data: PokemonData) {}
 
+  /** Un Pokémon con esos datos. Falla si no valen (movimientos, PS, IV o EV imposibles). */
   static create(data: PokemonData): PokemonInstance {
     if (data.moves.length === 0 || data.moves.length > MAX_MOVES) {
       throw new RangeError(`Un Pokémon debe tener entre 1 y ${MAX_MOVES} movimientos`);
@@ -90,47 +92,59 @@ export class PokemonInstance {
     return new PokemonInstance(data);
   }
 
+  /** Su identificador, distinto en cada ejemplar. */
   get uid(): PokemonUid {
     return this.data.uid;
   }
+  /** Su especie. */
   get speciesId(): SpeciesId {
     return this.data.speciesId;
   }
+  /** Su nivel. */
   get level(): number {
     return this.data.level;
   }
+  /** Los PS que le quedan. */
   get currentHp(): number {
     return this.data.currentHp;
   }
+  /** Sus PS máximos. */
   get maxHp(): number {
     return this.data.stats.hp;
   }
+  /** ¿Está debilitado? */
   get isFainted(): boolean {
     return this.data.currentHp === 0;
   }
 
+  /** Su mote o, si no tiene, el nombre de la especie. */
   displayName(speciesName: string): string {
     return this.data.nickname ?? speciesName;
   }
 
+  /** El mismo con esos PS de menos, sin bajar de 0. */
   takeDamage(amount: number): PokemonInstance {
     const hp = Math.max(0, this.data.currentHp - Math.max(0, Math.floor(amount)));
     return this.with({ currentHp: hp });
   }
 
+  /** El mismo con esos PS de más, sin pasar del máximo. */
   restoreHp(amount: number): PokemonInstance {
     const hp = Math.min(this.maxHp, this.data.currentHp + Math.max(0, Math.floor(amount)));
     return this.with({ currentHp: hp });
   }
 
+  /** El mismo con ese problema de estado. */
   setStatus(status: MajorStatus): PokemonInstance {
     return this.with({ status });
   }
 
+  /** El mismo sin problemas de estado. */
   cureStatus(): PokemonInstance {
     return this.with({ status: NO_STATUS });
   }
 
+  /** El mismo tras gastar PP de un movimiento, sin bajar de 0. */
   consumePp(slotIndex: number, amount = 1): PokemonInstance {
     const moves = this.data.moves.map((slot, i) =>
       i === slotIndex ? { ...slot, pp: Math.max(0, slot.pp - amount) } : slot,
@@ -138,10 +152,12 @@ export class PokemonInstance {
     return this.with({ moves });
   }
 
+  /** Otro igual con esos datos cambiados. */
   with(patch: Partial<PokemonData>): PokemonInstance {
     return PokemonInstance.create({ ...this.data, ...patch });
   }
 
+  /** Los datos, para guardarlos. */
   toJSON(): PokemonData {
     return this.data;
   }

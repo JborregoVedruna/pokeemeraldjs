@@ -76,6 +76,7 @@ export interface WildMood {
   jumpIn: number;
   noticedFor: number;
 }
+/** El ánimo de un salvaje que aún no ha visto al jugador. */
 export const calmMood = (): WildMood => ({ aware: false, stuck: 0, jumpIn: 0, noticedFor: 0 });
 
 /** IsPlayerInsideOWEActiveDistance. */

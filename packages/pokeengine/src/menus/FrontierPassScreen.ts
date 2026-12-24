@@ -41,8 +41,6 @@ const LANDMARKS = [
   ['gText_BattleFactory2', 'gText_BattleFactoryDesc', 25, 67, 0], ['gText_BattlePike2', 'gText_BattlePikeDesc', 57, 57, 1],
   ['gText_BattlePyramid2', 'gText_BattlePyramidDesc', 134, 41, 1],
 ] as const;
-/** MapNumToFrontierFacilityId: la instalación de cada grupo de mapas (por su prefijo). */
-const FACILITY_PREFIX = ['BattleFrontier_BattleTower', 'BattleFrontier_BattleDome', 'BattleFrontier_BattlePalace', 'BattleFrontier_BattleArena', 'BattleFrontier_BattleFactory', 'BattleFrontier_BattlePike', 'BattleFrontier_BattlePyramid'];
 
 export interface FrontierPassOptions {
   /** Los símbolos de cada instalación (0 ninguno, 1 plata, 2 oro). */
@@ -50,8 +48,10 @@ export interface FrontierPassOptions {
   readonly battlePoints: number;
 }
 
+/** Espera ese tiempo. */
 const wait = (scene: Phaser.Scene, ms: number) => new Promise<void>((resolve) => scene.time.delayedCall(ms, resolve));
 
+/** El Pase del Frente: mapa, ficha, símbolos y Puntos de Batalla. */
 export const runFrontierPass = async (ctx: MenuContext, opts: FrontierPassOptions): Promise<void> => {
   const { scene } = ctx;
   const config = await ctx.app.queries.gameConfig();
@@ -70,7 +70,7 @@ export const runFrontierPass = async (ctx: MenuContext, opts: FrontierPassOption
   // AllocateFrontierPassData: el cursor empieza en el mapa si se está en el Frente (o la Cueva Artesana); si no, en la ficha.
   const map = ctx.app.session?.currentMap;
   const section = String((map?.data as { regionMapSection?: string } | undefined)?.regionMapSection ?? '');
-  const inFrontier = section === 'MAPSEC_BATTLE_FRONTIER' || section === 'MAPSEC_ARTISAN_CAVE';
+  const inFrontier = !!config.frontier?.places?.passSections.includes(section);
   let cursor = { x: 176, y: inFrontier ? 48 : 104 };
 
   for (;;) {
@@ -241,12 +241,15 @@ const frontierMap = async (ctx: MenuContext, depth: number, inFrontier: boolean)
     const p = ctx.app.queries.player();
     const female = p?.gender === 'female';
     let at: { x: number; y: number } | null = null;
-    if ((map === 'BattleFrontier_OutsideWest' || map === 'BattleFrontier_OutsideEast') && p) {
-      const x = Math.floor(((map === 'BattleFrontier_OutsideEast' ? 55 : 0) + p.location.position.x) / 8);
+    const places = (await ctx.app.queries.gameConfig()).frontier?.places;
+    const right = places?.outside[map];
+    if (right !== undefined && p) {
+      const x = Math.floor((right + p.location.position.x) / 8);
       const y = Math.floor(p.location.position.y / 8);
       at = { x: x * 8 + 20, y: y * 8 + 36 };
     } else {
-      const id = FACILITY_PREFIX.findIndex((pre) => map.startsWith(pre));
+      // MapNumToFrontierFacilityId: la instalación, por cómo empieza el nombre del mapa.
+      const id = places?.facilities.findIndex((pre) => map.startsWith(pre)) ?? -1;
       if (id >= 0) at = { x: LANDMARKS[id]?.[2] ?? 0, y: LANDMARKS[id]?.[3] ?? 0 };
     }
     if (at) root.add(scene.add.image(at.x, at.y, textureKey(P(female ? 'heads_female' : 'heads_male')), female ? 1 : 0));

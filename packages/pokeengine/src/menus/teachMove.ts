@@ -2,6 +2,7 @@ import { chooseMoveToReplace, learnedMoveText, type MoveLearnDialog, type Pokemo
 import { runSummary } from './SummaryScreen';
 import { monName, type MenuContext } from './ui';
 
+/** El nombre de un movimiento. */
 const moveName = (ctx: MenuContext, id: string): string => ctx.catalog.moves.get(id as never)?.name ?? id;
 
 /** party_menu.c (MoveLearnFlow): "¿Borrar uno?", "¿Qué movimiento olvidar?" y la ficha en modo olvidar. null: no lo aprende.

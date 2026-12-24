@@ -55,6 +55,7 @@ export const markSeen = (player: PlayerState, ids: readonly string[]): PlayerSta
   return player.with({ pokedex: { ...player.data.pokedex, seen: [...player.data.pokedex.seen, ...(fresh as never[])] } });
 };
 
+/** Apunta la especie como capturada en la Pokédex (y como vista). */
 export const markCaught = (player: PlayerState, id: string): PlayerState => {
   const withSeen = markSeen(player, [id]);
   const caught = withSeen.data.pokedex.caught as readonly string[];

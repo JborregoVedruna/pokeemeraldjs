@@ -214,6 +214,7 @@ const argumentOf = (f: Map<string, string>): string | null => {
 /** Prefijos de constantes que se simplifican en los parámetros (MOVE_EFFECT_PARALYSIS -> "paralysis"). */
 const CONSTANT_PREFIXES = /^(MOVE_EFFECT_|BATTLE_WEATHER_|B_WEATHER_|STATUS1_|TYPE_|STAT_|MOVE_|ITEM_|FIELD_|TERRAIN_|STATUS_FIELD_|B_TERRAIN_|ABILITY_|PROTECT_|HOLD_EFFECT_|SPECIES_|GROUND_CHECK_)/;
 
+/** El valor de un parámetro de un movimiento: número, sí o no, o nombre. */
 const paramValue = (raw: string, resolve: (e: string) => string, evaluate: (e: string) => number): number | string | boolean => {
   const r = resolve(raw);
   if (r === 'TRUE' || r === 'FALSE') return r === 'TRUE';
@@ -244,6 +245,7 @@ const argumentParams = (
   return { argument: paramValue(t, resolve, evaluate) };
 };
 
+/** Los efectos secundarios de un movimiento (ADDITIONAL_EFFECTS). */
 const parseAdditionalEffects = (expr: string, resolve: (e: string) => string, evaluate: (e: string) => number): MoveEffect[] => {
   const groups = macroArgs(expr, 'ADDITIONAL_EFFECTS');
   if (!groups) return [];

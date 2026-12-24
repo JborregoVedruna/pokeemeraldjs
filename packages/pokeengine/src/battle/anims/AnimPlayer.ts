@@ -32,6 +32,7 @@ const PARTICLES = [
   'particles.surf',
 ] as const satisfies readonly FeatureId[];
 
+/** Prepara el motor de animaciones; `null` si no se han extraído. */
 const loadMachine = async (scene: Phaser.Scene): Promise<AnimMachine | null> => {
   const { cache, load } = scene;
   if (!cache.text.exists(KEYS.code)) load.text(KEYS.code, 'battle_anims/engine.js');
@@ -96,6 +97,7 @@ export const pictureOf = (scene: Phaser.Scene, texture: string, frame: string | 
   return picture;
 };
 
+/** El color de la paleta que más se parece. */
 const nearest = (colors: readonly number[], c: number): number => {
   let best = 1;
   let score = Infinity;

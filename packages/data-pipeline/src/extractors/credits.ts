@@ -111,11 +111,11 @@ export const creditsExtractor: Extractor = {
 
     // El jugador y el rival (7 dibujos de 64×64: 0, 64 … 384) y la bici con la paleta de cada uno.
     const riders: Record<string, { sheet: string; bike: string }> = {};
-    for (const who of ['brendan', 'may'] as const) {
+    for (const [gender, who] of [['male', 'brendan'], ['female', 'may']] as const) {
       const pal = pngPalette(s2(`${who}_credits.png`));
-      riders[who] = {
-        sheet: save(`${who}`, sheet(s2(`${who}_credits.png`), pal, 64, 64, [0, 64, 128, 192, 256, 320, 384])),
-        bike: save(`${who}_bicycle`, sheet(s2('bicycle.png'), pal, 64, 32, [0, 32, 64, 96])),
+      riders[gender] = {
+        sheet: save(`${gender}`, sheet(s2(`${who}_credits.png`), pal, 64, 64, [0, 64, 128, 192, 256, 320, 384])),
+        bike: save(`${gender}_bicycle`, sheet(s2('bicycle.png'), pal, 64, 32, [0, 32, 64, 96])),
       };
     }
 

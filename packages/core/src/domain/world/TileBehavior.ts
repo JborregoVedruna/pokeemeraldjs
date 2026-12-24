@@ -52,7 +52,7 @@ export const TILE_BEHAVIORS = [
   'thin_ice',
   'cracked_ice',
   /** Puentes de Fortree (bajan al pisarlos) y troncos flotantes de Pacifidlog (se hunden). */
-  'fortree_bridge',
+  'swaying_bridge',
   'log_top',
   'log_bottom',
   'log_left',
@@ -238,6 +238,7 @@ export const STAIR_WARP_DIRECTIONS: Partial<Record<TileBehavior, 'left' | 'right
 /** Los carteles que se leen con solo andar hacia ellos (GetFacingSignpostType). */
 export const SIGNPOSTS: ReadonlySet<TileBehavior> = new Set<TileBehavior>(['pokemon_center_sign', 'pokemart_sign', 'signpost']);
 
+/** ¿Es una escalera lateral de ese lado? */
 const isSide = (behavior: TileBehavior, side: 'left' | 'right'): boolean => behavior.startsWith(`side_stairs_${side}`);
 
 /**
@@ -350,4 +351,5 @@ export type Collision = (typeof Collision)[keyof typeof Collision];
 /** Nivel de elevación (0-15) de la celda; usado para puentes y escaleras. */
 export type Elevation = number;
 
+/** ¿Es un desnivel que se salta? */
 export const isLedge = (b: TileBehavior): boolean => b.startsWith('ledge_');

@@ -85,6 +85,7 @@ export const frame = (scene: Phaser.Scene, x: number, y: number, w: number, h: n
 /** Estilo de texto: el del original (fuente y colores) o uno de Phaser de antes (se traduce). */
 export type UiTextStyle = GbaTextStyle | (Phaser.Types.GameObjects.Text.TextStyle & { readonly gba?: undefined });
 
+/** Un color `#rrggbb` como número, o `null` si no lo es. */
 const colorNumber = (c: unknown): number | null => (typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c) ? Number.parseInt(c.slice(1), 16) : null);
 
 /** Traduce un estilo de Phaser (fontSize, color) a la fuente y los colores del original. */
@@ -154,12 +155,14 @@ export const gameText = (key: string, fallback = ''): string => (hasText(key) ? 
 export const monName = (catalog: BattleCatalog, p: PokemonData): string =>
   p.isEgg ? gameText('gText_EggNickname', 'EGG') : p.nickname ?? catalog.species.get(p.speciesId)?.name ?? String(p.speciesId).toUpperCase();
 
+/** El símbolo de su sexo; los huevos no lo enseñan. */
 export const genderMark = (p: PokemonData): string => (p.isEgg ? '' : p.gender === 'male' ? '♂' : p.gender === 'female' ? '♀' : '');
 
 export const STATUS_LABEL: Readonly<Record<string, string>> = new Proxy({} as Record<string, string>, {
   get: (_t, kind: string) => (kind === 'none' ? '' : tr(`battle.status_label.${kind}`)),
 });
 
+/** El tiempo de juego, en horas y minutos. */
 export const formatPlayTime = (ms: number): string => {
   const minutes = Math.floor(ms / 60_000);
   return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`;

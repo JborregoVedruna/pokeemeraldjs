@@ -26,4 +26,7 @@ pnpm-debug.log*
 .idea/
 
 # datos de Rojo Fuego para pruebas (npm run data:extract:firered)
-apps/web/public/firered/
+packages/pokefirered/public/
+
+# cobertura de los tests
+coverage/

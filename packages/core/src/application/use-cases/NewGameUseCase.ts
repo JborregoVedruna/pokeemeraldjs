@@ -50,6 +50,7 @@ export class NewGameUseCase {
     private readonly lifecycle: MapLifecycle = NO_MAP_SCRIPTS,
   ) {}
 
+  /** Empieza una partida nueva donde diga el juego. Falla si el mapa no existe. */
   async execute(input: NewGameInput): Promise<Result<PlayerState>> {
     const map = await this.data.getMap(input.mapId).catch(() => null);
     if (!map) return err(domainError('new_game.map_missing', `No existe el mapa ${input.mapId}`));

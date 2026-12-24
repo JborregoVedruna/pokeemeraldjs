@@ -11,6 +11,7 @@ const DIR = 'graphics/pokemon_storage';
 const WALLPAPERS = ['forest', 'city', 'desert', 'savanna', 'crag', 'volcano', 'snow', 'cave', 'beach', 'seafloor', 'river', 'sky', 'polkadot', 'pokecenter', 'machine', 'plain'] as const;
 
 type Sheet = { width: number; pixels: Uint8Array };
+/** Lee una hoja por los números de sus colores. */
 const sheetOf = (file: string): Sheet => {
   const { header, pixels } = decodeIndexed(readFileSync(file));
   return { width: header.width, pixels };
@@ -43,6 +44,7 @@ const drawMap = (img: RgbaImage, tiles: (tile: number) => { sheet: Sheet; index:
     }
 };
 
+/** Una imagen transparente de ese tamaño. */
 const blank = (w: number, h: number): RgbaImage => ({ width: w, height: h, rgba: new Uint8Array(w * h * 4) });
 
 /**

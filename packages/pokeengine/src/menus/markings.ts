@@ -8,6 +8,7 @@ const CANCEL = MARKS + 1;
 
 /** Las marcas de un Pokémon (32×8) con los colores de una pantalla: su textura; el fotograma es el valor de las marcas. */
 export type MarkingsLook = 'storage' | 'summary' | 'pokenav';
+/** La clave de los dibujos de las marcas con ese aspecto. */
 export const markingsTexture = (look: MarkingsLook): string => `markings:${look}`;
 /** Hay que llamarla dentro de `ctx.load`. */
 export const loadMarkings = (ctx: MenuContext, look: MarkingsLook): void => {

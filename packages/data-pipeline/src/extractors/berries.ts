@@ -19,8 +19,10 @@ const firstArg = (field: string | undefined): number => Number(/\(\s*(\d+)/.exec
 const argsOf = (field: string | undefined): number[] => (/\(([^)]*)\)/.exec(field ?? '')?.[1] ?? '').split(',').map((v) => Number(v.trim())).filter((v) => Number.isFinite(v));
 const GROWTH = ['gen3', 'gen4', 'gen5', 'gen6xy', 'gen6oras', 'gen7'] as const;
 const YIELD = ['gen3', 'gen4', 'gen6xy', 'gen6oras'] as const;
+/** El color de una baya (`BERRY_COLOR_RED` → `red`). */
 const colorOf = (token: string | undefined): string | undefined => token?.replace(/^BERRY_COLOR_/, '').toLowerCase();
 
+/** El número de una etapa del árbol. */
 const stageOf = (token: string): number =>
   ({ BERRY_STAGE_NO_BERRY: 0, BERRY_STAGE_PLANTED: 1, BERRY_STAGE_SPROUTED: 2, BERRY_STAGE_TALLER: 3, BERRY_STAGE_FLOWERING: 4, BERRY_STAGE_BERRIES: 5 })[token] ?? 0;
 

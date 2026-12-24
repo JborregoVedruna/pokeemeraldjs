@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import type { BattleTransitionView, IAudioPort } from '@pokejs/core';
 import { REGISTRY_KEYS } from '../constants';
 import { everyFrame } from '../menus/screenFx';
-import { TH, TRANSITIONS, TW, TransitionCanvas, layersOf, transitionIntro, type IndexedLayer, type MugshotPic } from './transitionEffects';
+import { TH, TW, TransitionCanvas, layersOf, transitionOf, transitionIntro, type IndexedLayer, type MugshotPic } from './transitionEffects';
 
 /** Hace una foto de la pantalla y pinta encima, fotograma a fotograma, la transición elegida (transitionEffects.ts). */
 
@@ -18,6 +18,7 @@ const DATA_KEY = 'battle:transitions';
 const TEXTURE = 'battle:transition_screen';
 const DEPTH = 1_000_000;
 
+/** Carga las capas y las paletas que falten. */
 const load = async (scene: Phaser.Scene, images: readonly string[], json: boolean): Promise<void> => {
   const missing = images.filter((path) => !scene.textures.exists(`transition:${path}`));
   for (const path of missing) scene.load.image(`transition:${path}`, path);
@@ -39,6 +40,7 @@ const pixelsOf = (source: CanvasImageSource, width: number, height: number): Uin
   return new Uint32Array(context.getImageData(0, 0, width, height).data.buffer);
 };
 
+/** La imagen de una textura con su tamaño, o `null`. */
 const textureImage = (scene: Phaser.Scene, path: string): { image: HTMLImageElement; width: number; height: number } | null => {
   const key = `transition:${path}`;
   if (!scene.textures.exists(key)) return null;
@@ -46,6 +48,7 @@ const textureImage = (scene: Phaser.Scene, path: string): { image: HTMLImageElem
   return { image, width: image.width, height: image.height };
 };
 
+/** Lo que se ve ahora mismo, píxel a píxel. */
 const snapshot = (game: Phaser.Game): Promise<Uint32Array> =>
   new Promise((resolve) => {
     game.renderer.snapshot((shot) => {
@@ -56,8 +59,9 @@ const snapshot = (game: Phaser.Game): Promise<Uint32Array> =>
     });
   });
 
+/** Lleva del mapa al combate con la animación pedida. */
 export const playBattleTransition = async (scene: Phaser.Scene, view: BattleTransitionView): Promise<void> => {
-  const effect = TRANSITIONS[view.id] ?? TRANSITIONS['blur']!;
+  const effect = transitionOf(view.id);
   const gender = view.playerGender;
   await load(scene, layersOf(view.id).map((l) => `battle_transitions/${l}.png`), !scene.cache.json.exists(DATA_KEY));
   const data = scene.cache.json.get(DATA_KEY) as TransitionsData | undefined;

@@ -60,11 +60,13 @@ export class SecretBaseService {
     private readonly host: SecretBaseHost,
   ) {}
 
+  /** Los datos del juego, leídos una sola vez. */
   private async gameConfig(): Promise<GameConfig> {
     this.config ??= await this.repository.getGameConfig().catch(() => EMPTY_GAME_CONFIG);
     return this.config;
   }
 
+  /** Los adornos del juego, o `null`. */
   private async decorationData(): Promise<DecorationData | null> {
     this.decorations ??= await this.repository.getDecorations().catch(() => null);
     return this.decorations;
@@ -77,6 +79,7 @@ export class SecretBaseService {
     return { x: at.x, y: at.y };
   }
 
+  /** La casilla dibujada ahí, contando los cambios hechos. */
   private metatileAt(x: number, y: number): number | undefined {
     const override = this.session.tileOverrides.get(`${x},${y}`);
     if (override) return override.metatile;
@@ -137,6 +140,7 @@ export class SecretBaseService {
     if (data) this.showDecorationSprites(map, own.decorations, data, cfg, false);
   }
 
+  /** ¿Tiene el mapa sitios reservados para los adornos con forma de personaje? */
   private hasDecorationObjects(map: WorldMap, cfg: SecretBasesConfig): boolean {
     return map.data.events.some((e) => (e.kind === 'npc' || e.kind === 'trainer') && 'hideFlag' in e && !!e.hideFlag && cfg.decorationFlags.includes(e.hideFlag));
   }
@@ -178,10 +182,11 @@ export class SecretBaseService {
 
   /** El PC de adornos de la base o de la habitación (ShowSecretBaseDecorationMenu / DoPlayerRoomDecorationMenu). */
   async openDecorationMenu(isPlayerRoom: boolean): Promise<void> {
-    const cfg = (await this.gameConfig()).secretBases;
+    const config = await this.gameConfig();
+    const cfg = config.secretBases;
     const data = await this.decorationData();
     if (!cfg || !data) return;
-    const service = new DecorationService(this.session, this.presenter, this.audio, data, cfg, { redrawDecorations: () => this.redrawDecorations(isPlayerRoom) });
+    const service = new DecorationService(this.session, this.presenter, this.audio, data, cfg, { playerGraphics: config.playerGraphics?.decorating ?? { male: '', female: '' }, redrawDecorations: () => this.redrawDecorations(isPlayerRoom) });
     await this.presenter.runDecorationMenu(service.controller(isPlayerRoom));
   }
 
@@ -270,6 +275,7 @@ export class SecretBaseService {
     this.session.player = player;
   }
 
+  /** Hace un `special` de las bases secretas o de los adornos. */
   async run(action: SpecialAction, _temps: Readonly<Record<string, number>>, resultVar: string | null): Promise<SecretBaseOutcome> {
     const config = await this.gameConfig();
     const cfg = config.secretBases;

@@ -1,6 +1,11 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
+import { fileURLToPath } from 'node:url';
+import { gameFiles } from '@pokejs/pokeengine/files';
+
+/** @param {string} name La carpeta `public` de un juego. */
+const publicOf = (name) => fileURLToPath(new URL(`../../packages/${name}/public`, import.meta.url));
 
 // En GitHub Pages la pipeline rellena estas variables a partir del repositorio
 // (p. ej. site = https://usuario.github.io, base = /pokejs). En local quedan vacías.
@@ -15,6 +20,8 @@ export default defineConfig({
   // Sin la barra de herramientas de desarrollo de Astro: se veía abajo, sobre la pantalla del juego
   // (sobre todo con la pantalla en negro).
   devToolbar: { enabled: false },
+  // Los datos y gráficos de cada juego, sobre los comunes del motor. Rojo Fuego, solo en desarrollo (?game=firered).
+  integrations: [gameFiles([{ path: '', dir: publicOf('pokeemerald') }, { path: 'firered/', dir: publicOf('pokefirered'), devOnly: true }])],
   vite: {
     plugins: [tailwindcss()],
   },

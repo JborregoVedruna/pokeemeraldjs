@@ -73,6 +73,7 @@ export class ContestService {
     private readonly random: IRandomPort,
   ) {}
 
+  /** Los datos de los concursos, leídos una sola vez; `null` si el juego no los tiene. */
   async data(): Promise<ContestJson | null> {
     this.json ??= (await this.repository.getContest?.().catch(() => null)) ?? null;
     return this.json;
@@ -258,6 +259,7 @@ export class ContestService {
     return true;
   }
 
+  /** Apunta en la Pokédex a los concursantes que se han visto. */
   async markSeen(): Promise<void> {
     const e = this.entry;
     if (!e) return;

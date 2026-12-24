@@ -13,6 +13,7 @@ export interface Milestone {
   readonly flag: string;
   readonly value: number;
 }
+/** El límite que toca: el del primer hito que el jugador no ha pasado, o `max` si los ha pasado todos. */
 const reached = (list: readonly Milestone[] | undefined, player: PlayerState, max: number): number => list?.find((m) => !player.hasFlag(m.flag))?.value ?? max;
 
 /** GetCurrentLevelCap */

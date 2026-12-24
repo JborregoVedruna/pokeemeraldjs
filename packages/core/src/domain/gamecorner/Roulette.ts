@@ -76,6 +76,7 @@ export interface RouletteThrow {
 
 const DEGREES = 360;
 
+/** Una partida de ruleta (roulette.c): apuesta, tiradas, casillas ya ocupadas y premios. */
 export class RouletteGame {
   coins: number;
   readonly minBet: number;
@@ -106,10 +107,12 @@ export class RouletteGame {
     this.pokeHits = rules.pokes.map(() => 0);
   }
 
+  /** Cuántas casillas tiene la rueda. */
   get slotCount(): number {
     return this.rules.wheel.length;
   }
 
+  /** Los grados que ocupa cada casilla. */
   get degreesPerSlot(): number {
     return DEGREES / this.slotCount;
   }
@@ -130,10 +133,12 @@ export class RouletteGame {
     return m[m.length - 1] ?? 0;
   }
 
+  /** La casilla de ese color y ese Pokémon. */
   slotOf(color: number, poke: number): number {
     return this.rules.wheel.findIndex((s) => s.color === color && s.poke === poke);
   }
 
+  /** ¿Gana esa casilla con lo que se ha apostado (un color, un Pokémon o uno solo)? */
   inSelection(slot: number, sel: RouletteSelection): boolean {
     const s = this.rules.wheel[slot];
     if (!s) return false;
@@ -142,6 +147,7 @@ export class RouletteGame {
     return s.poke === sel.poke && s.color === sel.color;
   }
 
+  /** ¿Quedan fichas para la apuesta mínima? */
   canPlay(): boolean {
     return this.coins >= this.minBet;
   }
@@ -183,6 +189,7 @@ export class RouletteGame {
     return this.ballNum >= this.rules.ballsPerRound;
   }
 
+  /** Vacía el tablero para empezar otras seis bolas. */
   clearBoard(): void {
     this.ballNum = 0;
     this.hitSlots.clear();
@@ -190,6 +197,10 @@ export class RouletteGame {
     this.pokeHits.fill(0);
   }
 
+  /**
+   * Lo que se le suma al azar al recorrido de la bola; cambia con la mesa, la bola y la hora
+   * (GetRandomForBallTravelDistance).
+   */
   private travelRandomness(ballNum: number, rand: number, hour: number): number {
     const t = this.rules.tables[this.table];
     const low = t?.randDistanceLow ?? 30;
@@ -210,6 +221,7 @@ export class RouletteGame {
     return high * 2;
   }
 
+  /** Dónde acaba la bola: si la casilla está ocupada, rebota a otra o la ayuda un Pokémon. */
   private land(slot: number, sel: RouletteSelection, ballAngle: number): { slot: number; landing: RouletteThrow['landing']; helper: 0 | 1 | null } {
     const n = this.slotCount;
     if (!this.hitSlots.has(slot)) return { slot, landing: 'direct', helper: null };
@@ -251,6 +263,7 @@ export class RouletteGame {
     return { slot: (stuckSlot + offset) % n, landing: 'helper', helper: this.useTaillow as 0 | 1 };
   }
 
+  /** Apunta la casilla como ocupada y cuenta su color y su Pokémon (RecordHit). */
   private recordHit(slot: number): void {
     const s = this.rules.wheel[slot];
     if (!s) return;

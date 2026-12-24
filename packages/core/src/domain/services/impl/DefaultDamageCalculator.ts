@@ -25,10 +25,12 @@ const NO_DAMAGE: Omit<DamageResult, 'effectiveness' | 'stab' | 'critical'> = { d
  * Cubre las habilidades más comunes; el resto se añadirá por demanda.
  */
 export class DefaultDamageCalculator implements DamageCalculator {
+  /** La probabilidad de golpe crítico en ese nivel, según la generación elegida. */
   criticalHitChance(stage: number, rules?: DamageContext['rules']): number {
     return 1 / (critOdds(gen(rules, 'critChance'))[Math.max(0, Math.min(4, stage))] ?? 1);
   }
 
+  /** El daño de un golpe (CalculateMoveDamage): fórmula, crítico, clima, STAB, tipos y tirada al azar. */
   calculate(ctx: DamageContext, random: RandomSource): DamageResult {
     const { move, attacker, defender } = ctx;
     const effectiveness = this.effectiveness(ctx);
@@ -236,6 +238,7 @@ export class DefaultDamageCalculator implements DamageCalculator {
     };
   }
 
+  /** La efectividad de su tipo contra el defensor, con las inmunidades por habilidad. */
   private effectiveness(ctx: DamageContext): number {
     if (ctx.defender.abilityId === 'levitate' && ctx.move.type === 'ground') return 0;
     // Intrépido / Ojo Mental: Normal y Lucha dan a los Fantasma.
@@ -249,6 +252,7 @@ export class DefaultDamageCalculator implements DamageCalculator {
     return ctx.typeChart.effectiveness(ctx.move.type, ctx.defender.types);
   }
 
+  /** Lo que el sol o la lluvia le cambian al daño de Fuego y Agua (GetWeatherDamageModifier). */
   private weatherModifier(ctx: DamageContext): number {
     const type = ctx.move.type;
     if (type !== 'fire' && type !== 'water') return uq(1);
@@ -259,6 +263,7 @@ export class DefaultDamageCalculator implements DamageCalculator {
     return uq(1);
   }
 
+  /** ¿Es golpe crítico? (CalcCritChanceStage y su tirada). */
   private rollCritical(ctx: DamageContext, random: RandomSource): boolean {
     const extra = ctx.extraCritStages ?? 0;
     // CalcCritChanceStageGen1: la mitad de la Velocidad base (sobre 256), ×8 los que son dados al crítico.

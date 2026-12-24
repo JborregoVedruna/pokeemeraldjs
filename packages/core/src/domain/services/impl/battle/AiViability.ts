@@ -15,6 +15,7 @@ export const BEST = 4;
 
 /** El estado que pone un movimiento de estado (GetMoveNonVolatileStatus), o null. */
 export const majorOf = (move: Move): MajorStatusKind | null => statusFromEffect(move.effect.params?.['nonVolatileStatus'] as string | undefined);
+/** ¿Se usa sobre uno mismo o los suyos? */
 export const targetsSelf = (move: Move): boolean => ['user', 'user_and_ally', 'users_field'].includes(move.target);
 
 const HEALS_HALF: ReadonlySet<string> = new Set(['restore_hp', 'roost', 'moonlight', 'morning_sun', 'synthesis']);
@@ -49,6 +50,7 @@ const GREAT_ABILITIES: ReadonlySet<string> = new Set([
 export class AiViability {
   constructor(private readonly mind: AiMind) {}
 
+  /** Lo que ayuda el movimiento a ganar, con puntos (AI_CheckViability y AI_CalcMoveEffectScore). */
   score(move: Move, foe: BattlerRef): number {
     const { mind } = this;
     const me = mind.me;
@@ -583,6 +585,7 @@ export class AiViability {
     }
   }
 
+  /** ¿Tiene un movimiento que haga retroceder? */
   private hasFlinch(): boolean {
     return this.mind.any(this.mind.me, (m) => m.effect.kind !== 'first_turn_only' && m.secondaryEffects.some((e) => e.kind === 'flinch'));
   }
@@ -606,6 +609,7 @@ export class AiViability {
     return WEAK + (deadly ? BEST : DECENT);
   }
 
+  /** Lo que vale confundir a ese rival (IncreaseConfusionScore). */
   private confusionScore(foe: BattlerRef): number {
     const { mind } = this;
     if (mind.has('try_to_faint') && mind.canFaint(mind.me, foe)) return 0;
@@ -643,28 +647,33 @@ export class AiViability {
     return Math.min(BEST, score);
   }
 
+  /** Lo que vale quitarle las subidas al rival (Niebla, Neblina Clara…). */
   private clearStats(foe: BattlerRef, both: boolean): number {
     const other = both ? this.mind.otherFoe(foe) : null;
     return Math.min(this.mind.positiveStages(foe) + (other ? this.mind.positiveStages(other) : 0), both ? 7 : 4);
   }
 
+  /** ¿Conviene copiarle las características? (ShouldCopyStats de Más Psique). */
   private shouldCopyStats(foe: BattlerRef): boolean {
     const { mind } = this;
     const more = (stat: BattleStat): boolean => mind.stage(foe, stat) > mind.stage(mind.me, stat);
     return (more('attack') && mind.hasCategory(mind.me, 'physical')) || (more('spAttack') && mind.hasCategory(mind.me, 'special')) || more('speed') || more('evasion');
   }
 
+  /** ¿Hay trampas de entrada en su lado? (AreAnyHazardsOnSide). */
   private hazardsOn(ref: BattlerRef): boolean {
     const c = this.mind.view.conditions[ref.side];
     return c.spikesLayers > 0 || c.toxicSpikesLayers > 0 || c.stealthRock || c.stickyWeb === true || c.steelsurge === true;
   }
 
+  /** ¿Conviene poner esa trampa? Hace falta que al rival le queden Pokémon por salir. */
   shouldSetHazards(move: Move, foe: BattlerRef): boolean {
     const { mind } = this;
     if (mind.bench(foe) === 0 || mind.sideHasEffect(foe, 'rapid_spin', 'defog', 'tidy_up')) return false;
     return move.category !== 'status' ? mind.ability(foe) !== 'shield_dust' : !mind.hasEffect(foe, 'magic_coat') && mind.ability(foe) !== 'magic_bounce';
   }
 
+  /** ¿Conviene poner Reflejo, Pantalla de Luz o Velo Aurora? (ShouldSetScreen). */
   shouldScreen(kind: string, foe: BattlerRef): boolean {
     const { mind } = this;
     if (mind.any(foe, (m) => m.secondaryEffects.some((e) => e.kind === 'break_screen') || m.effect.kind === 'defog')) return false;
@@ -682,6 +691,7 @@ export class AiViability {
     return mind.secondaryDamage(foe) + extra >= mind.mon(foe).currentHp || (mind.has('stall') && !mind.canFaint(foe, mind.me));
   }
 
+  /** ¿Conviene un ataque que recupera PS? (ShouldAbsorb). */
   private shouldAbsorb(move: Move, foe: BattlerRef, percent: number): boolean {
     const { mind } = this;
     const me = mind.me;
@@ -696,11 +706,13 @@ export class AiViability {
     return worst < mon.stats.hp + heal && worst >= mon.currentHp && mon.currentHp + heal > worst;
   }
 
+  /** ¿Está a salvo de retroceder? (IsFlinchGuaranteed al revés). */
   private flinchProof(foe: BattlerRef, move: Move): boolean {
     const { mind } = this;
     return ['inner_focus', 'shield_dust'].includes(mind.ability(foe)) || mind.item(foe) === 'covert_cloak' || (mind.view.num(foe, 'substitute') > 0 && !trait(move, 'ignoresSubstitute'));
   }
 
+  /** ¿Puede hacer retroceder y además va antes? (ShouldTryToFlinch). */
   shouldFlinch(move: Move, foe: BattlerRef): boolean {
     const { mind } = this;
     if (this.flinchProof(foe, move) || !mind.faster(mind.me, foe, move)) return false;
@@ -717,6 +729,7 @@ export class AiViability {
     return mind.canFaint(ally, foe) && !mind.faster(ally, foe) && !mind.canFaint(mind.me, foe) ? GOOD : DECENT;
   }
 
+  /** Lo que vale hacer un Sustituto (IncreaseSubstituteMoveScore). */
   private substituteScore(kind: string, foe: BattlerRef): number {
     const { mind } = this;
     const mon = mind.mon(mind.me);
@@ -750,6 +763,7 @@ export class AiViability {
     return score;
   }
 
+  /** ¿Conviene Deseo: aguantará, o le servirá al siguiente? */
   private shouldWish(foe: BattlerRef, move: Move): boolean {
     const { mind } = this;
     if (mind.bench(mind.me) === 0 && (mind.canFaint(foe, mind.me) || mind.secondaryDamage(mind.me) >= mind.mon(mind.me).currentHp)) return false;
@@ -757,6 +771,7 @@ export class AiViability {
     return mind.view.parties[mind.me.side].some((p) => p.currentHp > 0 && !p.isEgg && p.currentHp * 100 < p.stats.hp * 65);
   }
 
+  /** Lo que vale cambiarle el objeto por el propio (Truco, Trapicheo). */
   private trickScore(kind: string, foe: BattlerRef): number {
     const { mind } = this;
     const theirs = mind.item(foe);
@@ -782,6 +797,7 @@ export class AiViability {
     }
   }
 
+  /** ¿Gana repartiendo características? (Isoguardia, Isofuerza, Isoataque). */
   private splitHelps(kind: string, foe: BattlerRef): boolean {
     const { mind } = this;
     const mine = mind.mon(mind.me).stats;
@@ -800,6 +816,7 @@ export class AiViability {
     return mind.foes.every((f) => mind.speed(mind.me) < mind.speed(f));
   }
 
+  /** Lo que vale Viento Afín: a cuántos rivales se pasaría a adelantar (GetTailwindScore). */
   private tailwindScore(foe: BattlerRef): number {
     const { mind } = this;
     if (mind.view.fieldNum('trickRoom') > 1) return 0;

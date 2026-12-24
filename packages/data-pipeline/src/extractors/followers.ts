@@ -3,6 +3,7 @@ import type { ExtractContext } from '../lib/Extractor';
 import { constToId } from '../lib/names';
 import { toBehavior } from './maps';
 
+/** Una constante sin su prefijo y en minúsculas. */
 const lower = (s: string, prefix: string): string => s.replace(prefix, '').toLowerCase();
 const STATUS: Readonly<Record<string, string>> = { STATUS1_FREEZE: 'freeze', STATUS1_BURN: 'burn', STATUS1_PARALYSIS: 'paralysis', STATUS1_POISON: 'poison', STATUS1_SLEEP: 'sleep' };
 

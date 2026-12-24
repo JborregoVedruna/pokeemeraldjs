@@ -36,12 +36,14 @@ export class QuantityPicker {
     this.render();
   }
 
+  /** Espera a que se elija; 0 si se cancela. */
   result(): Promise<number> {
     return new Promise((resolve) => {
       this.resolve = resolve;
     });
   }
 
+  /** Atiende un botón: de uno en uno o de diez en diez. */
   handle(button: PadButton): void {
     const max = Math.max(1, this.request.max);
     if (button === 'up') this.value = this.value >= max ? 1 : this.value + 1;
@@ -54,17 +56,20 @@ export class QuantityPicker {
     this.render();
   }
 
+  /** Lo quita. */
   destroy(): void {
     for (const o of this.objects) o.destroy();
     this.objects.length = 0;
   }
 
+  /** Acaba con ese resultado. */
   private finish(value: number): void {
     const resolve = this.resolve;
     this.resolve = null;
     resolve?.(value);
   }
 
+  /** Escribe la cantidad y el precio. */
   private render(): void {
     const count = tr('gText_xVar1', { STR_VAR_1: String(this.value).padStart(DIGITS, '0') });
     this.count.setText(count);

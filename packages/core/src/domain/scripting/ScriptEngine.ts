@@ -271,8 +271,8 @@ export type ScriptEffect =
   | { readonly kind: 'field_special'; readonly action: SpecialAction; readonly resultVar?: string; /** El argumento del comando (dofacilitytrainerbattle). */ readonly arg?: number }
   /** showcontestpainting: el cuadro de un ganador (CONTEST_WINNER_*). */
   | { readonly kind: 'contest_painting'; readonly id: number }
-  /** La dama de Lilycove (lilycove_lady.c). */
-  | { readonly kind: 'lilycove_lady'; readonly action: string; readonly resultVar: string | null }
+  /** La dama de Lilycove (lady.c). */
+  | { readonly kind: 'lady'; readonly action: string; readonly resultVar: string | null }
   /** El Olvida-movimientos (party_menu.c): con el Pokémon de VAR_0x8004 y el hueco de VAR_0x8005. */
   | { readonly kind: 'move_deleter'; readonly action: SpecialAction }
   /** Puertas giratorias: preparar el puzle del mapa o dibujarlo. */
@@ -368,13 +368,14 @@ const RUNNER_ACTIONS: ReadonlySet<string> = new Set([
   'item_ball.load', 'rock_smash.roll', 'rock_smash.item', 'dowsing.quiet', 'dowsing.update',
   'clock.week_count', 'battle.white_out', 'music.fade_out', 'orb_effect.start', 'orb_effect.fade_out', 'camera.spawn', 'camera.remove',
   'follower.update', 'follower.remove', 'event_ticket.give', 'puzzle.step_limit', 'puzzle.step_limit_show', 'hide_and_seek.above_grass', 'hide_and_seek.clear_grass',
-  'rayquaza_scene.play', 'thin_ice.restore', 'weekly_gift.days_left', 'weekly_gift.set_received',
+  'scene.play', 'thin_ice.restore', 'weekly_gift.days_left', 'weekly_gift.set_received',
   'spray.last_type', 'spray.count', 'spray.first', 'spray.menu', 'spray.apply',
-  'fan_club.gain_from_counter', 'game.clear', 'game.credits', 'frontier.banned_list', 'hall_of_fame.pc', 'trainer_card.photo', 'cruise.porthole', 'diploma.show', 'roamer.init', 'abnormal_weather.create', 'abnormal_weather.map_name_type', 'trainer_hill.call', 'trainer_hill.records', 'trainer_hill.battle', 'save.game', 'frontier.util', 'frontier.get_points', 'frontier.give_points', 'frontier.take_points', 'frontier.points_window', 'frontier.close_points_window', 'frontier.choose_party', 'camera.offset_for_battle', 'tower.call', 'tower.elevator_floors', 'tower.hide_reporter', 'palace.call', 'arena.call', 'factory.call', 'dome.call', 'dome.confetti', 'pike.call', 'pike.curtain', 'frontier.tutor_move_name', 'frontier.ranking_hall_show', 'frontier.ranking_hall_scroll', 'frontier.maniac_message', 'frontier.gambler_looking', 'frontier.gambler_go', 'frontier.nature_girl', 'frontier.iv_rater', 'apprentice.call', 'pyramid.call', 'pyramid.lobby_hint', 'pyramid.mons_have_items', 'pyramid.store_items', 'pyramid.choose_items', 'pyramid.toss_items', 'map.name_popup', 'tent.verdanturf', 'tent.fallarbor', 'tent.slateport',
+  'fan_club.gain_from_counter', 'game.clear', 'game.credits', 'frontier.banned_list', 'hall_of_fame.pc', 'trainer_card.photo', 'cruise.porthole', 'diploma.show', 'roamer.init', 'abnormal_weather.create', 'abnormal_weather.map_name_type', 'trainer_hill.call', 'trainer_hill.records', 'trainer_hill.battle', 'save.game', 'frontier.util', 'frontier.get_points', 'frontier.give_points', 'frontier.take_points', 'frontier.points_window', 'frontier.close_points_window', 'frontier.choose_party', 'camera.offset_for_battle', 'tower.call', 'tower.elevator_floors', 'tower.hide_reporter', 'palace.call', 'arena.call', 'factory.call', 'dome.call', 'dome.confetti', 'pike.call', 'pike.curtain', 'frontier.tutor_move_name', 'frontier.ranking_hall_show', 'frontier.ranking_hall_scroll', 'frontier.maniac_message', 'frontier.gambler_looking', 'frontier.gambler_go', 'frontier.nature_girl', 'frontier.iv_rater', 'apprentice.call', 'pyramid.call', 'pyramid.lobby_hint', 'pyramid.mons_have_items', 'pyramid.store_items', 'pyramid.choose_items', 'pyramid.toss_items', 'map.name_popup', 'tent.palace', 'tent.arena', 'tent.factory',
 ]);
 
 /** Acciones de la televisión (las resuelve TvService). */
 const isTvAction = (action: SpecialAction | undefined): action is SpecialAction => !!action?.startsWith('tv.');
+/** ¿Es una acción de las bases secretas o de los adornos? */
 const isSecretBaseAction = (action: SpecialAction | undefined): action is SpecialAction => !!action?.startsWith('secret_base.') || action === 'decoration.menu';
 
 /** OBJ_EVENT_MON y OBJ_EVENT_MON_SHINY (include/constants/event_objects.h): gráfico de mapa de un Pokémon. */
@@ -443,6 +444,7 @@ const DIRECTION_OF: Readonly<Record<string, Direction>> = {
 export const fitsInBag = (player: PlayerState, itemId: ItemId, quantity: number): boolean =>
   player.inventory.quantityOf(itemId) + quantity <= MAX_STACK && !pyramidBagFull(player, String(itemId), quantity);
 
+/** El objeto de un argumento de script (`ITEM_POTION` → `potion`). */
 const itemIdOf = (arg: ScriptArg | undefined): ItemId => ItemId(String(arg ?? '').replace(/^ITEM_/, '').toLowerCase());
 /** Variables temporales: no se guardan en la partida. */
 const isTempVar = (name: string): boolean => /^VAR_(RESULT|0x8\w{3}|TEMP_\w+|FACING|ITEM_ID|SPECIAL_\w+|MON_BOX_ID|MON_BOX_POS)$/.test(name);
@@ -465,6 +467,10 @@ const MAX_INSTRUCTIONS = 10_000;
 /** Temporal donde `compare` deja su resultado (gComparisonResult). */
 const COMPARISON_RESULT = 'COMPARISON_RESULT';
 
+/**
+ * La máquina que ejecuta los scripts de los mapas (scrcmd.c), sin dibujar: avanza hasta que necesita algo de fuera (un
+ * mensaje, una pregunta, un combate) y devuelve el efecto con el estado para seguir.
+ */
 export class ScriptEngine {
   constructor(
     private readonly data: ScriptData,
@@ -504,10 +510,15 @@ export class ScriptEngine {
     return this.reverseConstants.get(prefix)?.get(value);
   }
 
+  /** ¿Existe un script con esa etiqueta? */
   has(label: string): boolean {
     return this.data.labels[label]?.kind === 'script';
   }
 
+  /**
+   * Prepara un script para ejecutarlo. `triggeredBy`: el personaje con quien se habla; `temps`: variables temporales con
+   * valor de entrada.
+   */
   start(label: string, triggeredBy: number | null = null, temps: Readonly<Record<string, number>> = {}): ScriptRun {
     return { stack: [{ label, pc: 0 }], temps, strVars: ['', '', ''], triggeredBy, done: !this.has(label) };
   }
@@ -517,6 +528,7 @@ export class ScriptEngine {
     return { ...run, temps: { ...run.temps, VAR_RESULT: value } };
   }
 
+  /** Deja en VAR_RESULT la respuesta a lo que pidió el script. */
   setResult(run: ScriptRun, value: number): ScriptRun {
     return this.answer(run, value);
   }
@@ -674,7 +686,7 @@ export class ScriptEngine {
       }
       // trainerbattle_lavaridge (los entrenadores escondidos en la arena del gimnasio de Lavacalda): un combate
       // individual con el local id delante y un script para después.
-      if (cmd?.op === 'trainerbattle_lavaridge') cmd = { op: 'trainerbattle_single', args: cmd.args.slice(1, 5) };
+      if (cmd?.op === 'trainerbattle_buried') cmd = { op: 'trainerbattle_single', args: cmd.args.slice(1, 5) };
       // callnative de una función que el juego asocia a una acción (DrawSprayMenu…): como un special.
       if (cmd?.op === 'callnative' && typeof cmd.args[0] === 'string' && (this.specialAction(cmd.args[0]) || this.config.specials.constantResults?.[cmd.args[0]] !== undefined)) cmd = { op: 'special', args: [cmd.args[0]] };
       if (!cmd) {
@@ -771,7 +783,7 @@ export class ScriptEngine {
           }
           const action1 = typeof a1 === 'string' ? this.specialAction(a1) : undefined;
           if (isTvAction(action1) && typeof a0 === 'string') return finish({ kind: 'tv', action: action1, resultVar: a0 });
-          if (String(action1 ?? '').startsWith('lilycove_lady.') && typeof a0 === 'string') return finish({ kind: 'lilycove_lady', action: String(action1), resultVar: a0 });
+          if (String(action1 ?? '').startsWith('lady.') && typeof a0 === 'string') return finish({ kind: 'lady', action: String(action1), resultVar: a0 });
           if (isDaycareAction(action1) && typeof a0 === 'string') return finish({ kind: 'daycare', action: action1, resultVar: a0 });
           if ((String(action1 ?? '').startsWith('contest.') || RUNNER_ACTIONS.has(String(action1 ?? ''))) && typeof a0 === 'string') {
             return finish({ kind: 'field_special', action: action1 as SpecialAction, resultVar: a0 });
@@ -1048,7 +1060,7 @@ export class ScriptEngine {
             kind: 'warp', mapConstant: String(a0), warpId: cmd.args.length === 2 ? value(a1) : null,
             x: cmd.args.length >= 3 ? value(a1) : null, y: cmd.args.length >= 3 ? value(a2) : null, white: true,
           });
-        case 'warpmossdeepgym':
+        case 'warp_in_place':
           return finish({ kind: 'warp', mapConstant: String(a0), warpId: null, x: value(a1), y: value(a2), teleport: true });
         case 'setwarp':
           // setwarp MAP, x, y (o MAP, warp): adónde lleva el próximo WarpIntoMap (p. ej. al acabar un combate).
@@ -1447,7 +1459,7 @@ export class ScriptEngine {
             }
             continue;
           }
-          if (String(action ?? '').startsWith('lilycove_lady.')) return finish({ kind: 'lilycove_lady', action: String(action), resultVar: null });
+          if (String(action ?? '').startsWith('lady.')) return finish({ kind: 'lady', action: String(action), resultVar: null });
           if (String(action ?? '').startsWith('move_deleter.')) return finish({ kind: 'move_deleter', action: action as unknown as SpecialAction });
           if (isTvAction(action)) return finish({ kind: 'tv', action, resultVar: null });
           if (isSecretBaseAction(action)) return finish({ kind: 'secret_base', action, resultVar: null });
@@ -2012,13 +2024,11 @@ export class ScriptEngine {
         case 'resetobjectsubpriority':
           continue;
         case 'getpokenewsactive': {
-          // IsPokeNewsActive + ShouldApplyPokeNewsEffect: la de Slateport solo hablando con el gurú de la energía, la de
-          // Lilycove en la azotea de los grandes almacenes.
+          // IsPokeNewsActive + ShouldApplyPokeNewsEffect: algunas solo valen en un sitio, o hablando con alguien.
           const kind = value(a0);
-          const news = this.config.tv.pokeNews;
+          const place = this.config.tv.pokeNews?.places.find((p) => p.kind === kind);
           let active = isPokeNewsActive(player.data.tv?.pokeNews ?? [], kind);
-          if (active && news && kind === news.slateport.kind) active = String(player.mapId) === news.slateport.mapId && env.localIdOf?.(news.slateport.localIdName) === run.triggeredBy;
-          else if (active && news && kind === news.lilycove.kind) active = String(player.mapId) === news.lilycove.mapId;
+          if (active && place) active = String(player.mapId) === place.mapId && (!place.localIdName || env.localIdOf?.(place.localIdName) === run.triggeredBy);
           temps['VAR_RESULT'] = active ? 1 : 0;
           continue;
         }

@@ -11,6 +11,7 @@ export const SELL_FACTOR = 4;
 /** Precio de venta (0 = no se puede vender). */
 export const sellPrice = (item: Item): number => (item.pocket === 'key_items' ? 0 : Math.floor(item.price / SELL_FACTOR));
 
+/** ¿Se puede vender? */
 export const canSell = (item: Item): boolean => sellPrice(item) > 0;
 
 /** Cuántas unidades se pueden comprar como máximo (dinero y espacio en la mochila). */

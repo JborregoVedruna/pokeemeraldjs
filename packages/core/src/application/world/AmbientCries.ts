@@ -28,6 +28,7 @@ export class AmbientCries {
     private readonly clock: IClockPort | undefined,
   ) {}
 
+  /** La hora, en milisegundos. */
   private now(): number {
     return this.clock?.now() ?? Date.now();
   }

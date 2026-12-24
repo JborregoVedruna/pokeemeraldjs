@@ -5,7 +5,7 @@ import type { NextPage, PageHost } from './infoPages';
 import { Layer, runFrames, sine } from '../frameScreen';
 import { DEPTH, dexColors, frontKey, look, pic } from './shared';
 
-export const CRY_IMAGES = [...['hoenn', 'national', 'results'].flatMap((l) => [`cry_on_${l}`, `cry_off_${l}`]), 'cry_background', 'cry_meter', 'cry_needle'];
+export const CRY_IMAGES = [...['regional', 'national', 'results'].flatMap((l) => [`cry_on_${l}`, `cry_off_${l}`]), 'cry_background', 'cry_meter', 'cry_needle'];
 
 /** gSoundInfo: el mezclador del original va a 13379 Hz, y la onda coge una muestra de cada dos. */
 const SAMPLE_STEP = 2 / 13379;
@@ -23,6 +23,7 @@ class Waveform {
     // La ventana de la onda está detrás del fondo, que tiene un hueco ahí.
     layer.keep(layer.scene.add.image(0, 96, 'pokedex:cry_wave').setOrigin(0).setDepth(DEPTH.back).setScrollFactor(0));
   }
+  /** Dibuja una columna de la onda. */
   private column(x: number, amplitude: number): void {
     const { context } = this.canvas;
     const background = this.canvas.manager.get('pokedex:cry_background').getSourceImage() as CanvasImageSource;
@@ -39,6 +40,7 @@ class Waveform {
     } while (step < 0 ? y > this.y : y < this.y);
     this.y = to;
   }
+  /** Corre la onda dos columnas y dibuja las nuevas. */
   advance(first: number, second: number): void {
     const { context } = this.canvas;
     context.globalCompositeOperation = 'copy';

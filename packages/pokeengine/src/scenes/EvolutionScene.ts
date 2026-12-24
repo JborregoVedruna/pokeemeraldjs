@@ -55,6 +55,7 @@ export class EvolutionScene extends Phaser.Scene {
     super({ key: SCENE_KEYS.evolution });
   }
 
+  /** Monta la escena y la empieza. */
   create({ view, done }: EvolutionSceneData): void {
     const base = this.registry.get(REGISTRY_KEYS.assetsBaseUrl) as string | undefined;
     if (base) this.load.setBaseURL(base.endsWith('/') ? base : `${base}/`);
@@ -119,6 +120,7 @@ export class EvolutionScene extends Phaser.Scene {
 
   // ------------------------------------------------------------ la escena
 
+  /** La evolución de principio a fin. Devuelve si no se ha parado con B. */
   private async run(view: EvolutionView): Promise<boolean> {
     const audio = (this.registry.get(REGISTRY_KEYS.audio) as IAudioPort | undefined) ?? null;
     await Promise.all([this.loadAll(view), this.fade((level) => this.cover?.setAlpha(level / 16))]);
@@ -215,6 +217,7 @@ export class EvolutionScene extends Phaser.Scene {
     return !stopped;
   }
 
+  /** ¿Está pulsado ese botón? */
   private held(button: PadButton): boolean {
     return (this.keys?.isDown(button) ?? false) || (this.pad?.isDown(button) ?? false);
   }
@@ -286,12 +289,14 @@ export class EvolutionScene extends Phaser.Scene {
     return Uint8Array.from({ length: 256 * 256 }, (_, i) => (data[i * 4 + 3] ? Math.round((data[i * 4] ?? 0) / 16) : 0));
   }
 
+  /** Su especie, con la forma que se ve, y su dibujo. */
   private look(mon: PokemonData): { readonly species: string; readonly path: string } {
     const catalog = this.registry.get(REGISTRY_KEYS.catalog) as BattleCatalog;
     const species = lookSpecies(catalog, mon);
     return { species: species?.id ?? mon.speciesId, path: (mon.shiny ? species?.sprites.frontShiny : species?.sprites.front) ?? `pokemon/${mon.speciesId}/front.png` };
   }
 
+  /** Pone al Pokémon en el centro. */
   private actor(mon: PokemonData): Actor {
     const { species, path } = this.look(mon);
     const sprite = this.add.sprite(120, 64, `evolution:${path}`, 0).setDepth(10);
@@ -308,6 +313,7 @@ export class EvolutionScene extends Phaser.Scene {
     }).done;
   }
 
+  /** Carga todo lo que necesita la escena. */
   private async loadAll(view: EvolutionView): Promise<void> {
     if (!this.cache.json.exists(BATTLE_UI_KEY)) this.load.json(BATTLE_UI_KEY, '../data/battle_interface.json');
     if (!this.cache.json.exists(DATA_KEY)) this.load.json(DATA_KEY, '../data/evolution_scene.json');

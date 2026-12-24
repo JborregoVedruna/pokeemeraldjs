@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BATTLE_RULES, CHAMPIONS, type GenerationData, type Move } from '@pokejs/core';
@@ -6,8 +7,11 @@ import { SOURCE_ROOT } from '../src/config';
 import { ruleDefine } from '../src/extractors/features';
 import { changesByGeneration, differences, rulesIn } from '../src/extractors/generations';
 import { SourceContext } from '../src/lib/SourceContext';
+import { layeredFile } from '../../pokeengine/files/layers.mjs';
 
-const read = <T>(file: string): T => JSON.parse(readFileSync(new URL(`../../../apps/web/public/data/${file}`, import.meta.url), 'utf8')) as T;
+const EMERALD = fileURLToPath(new URL('../../pokeemerald/public', import.meta.url));
+
+const read = <T>(file: string): T => JSON.parse(readFileSync(layeredFile(EMERALD, `data/${file}`)!, 'utf8')) as T;
 const there = existsSync(join(SOURCE_ROOT, 'include/config/battle.h'));
 
 describe('datos de otras generaciones', () => {

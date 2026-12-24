@@ -4,6 +4,7 @@ import type { Brand } from '../../shared/Brand';
 import type { MajorStatusKind } from '../pokemon/StatusCondition';
 
 export type ItemId = Brand<string, 'ItemId'>;
+/** Marca un texto como identificador de objeto. */
 export const ItemId = (value: string): ItemId => value as ItemId;
 
 /** POCKET_* de pokeemerald-expansion. */

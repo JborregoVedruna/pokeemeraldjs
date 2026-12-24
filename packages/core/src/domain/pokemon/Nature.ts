@@ -35,5 +35,6 @@ export const natureMultiplier = (nature: Nature, stat: NonHpStat): number => {
   return 1;
 };
 
+/** La naturaleza que le toca por su personalidad (GetNatureFromPersonality). */
 export const natureFromPersonality = (personality: number): Nature =>
   NATURES[(personality >>> 0) % NATURES.length] as Nature;

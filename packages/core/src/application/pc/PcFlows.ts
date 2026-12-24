@@ -36,10 +36,12 @@ interface PcDeps {
 abstract class PcFlow {
   constructor(protected readonly deps: PcDeps) {}
 
+  /** El jugador de la partida. */
   protected get player(): PlayerState {
     return this.deps.session.requirePlayer();
   }
 
+  /** Guarda al jugador; las formas que solo duran en el equipo se deshacen al entrar en una caja. */
   protected commit(next: PlayerState): void {
     const species = this.deps.species;
     const player = species ? Storage.settleForms(this.player, next, (id) => species.get(id as SpeciesId)) : next;
@@ -49,10 +51,12 @@ abstract class PcFlow {
     this.deps.events.publish({ type: 'player.updated', player: player.toJSON() });
   }
 
+  /** Dice un texto y espera a que se lea. */
   protected say(text: string): Promise<boolean> {
     return this.deps.presenter.showMessage([text], { ask: 'none' });
   }
 
+  /** Hace una pregunta de SÍ o NO. */
   protected ask(text: string): Promise<boolean> {
     return this.deps.presenter.showMessage([text], { ask: 'yesno' });
   }
@@ -62,16 +66,19 @@ abstract class PcFlow {
     return this.deps.presenter.showMessage([text], { ask: 'none', waitForButton: false });
   }
 
+  /** Un objeto por su identificador, o `null`. */
   protected item(id: string): Promise<Item | null> {
     return this.deps.repository.getItem(ItemId(id)).catch(() => null);
   }
 
+  /** La línea de un Pokémon en una lista: nombre, nivel y objeto. */
   protected async monRow(mon: PokemonData): Promise<ListRow> {
     const name = await this.nameOf(mon);
     const held = mon.heldItemId ? ' ◆' : '';
     return { label: `${name}${held}`, value: t('ui.level', { level: mon.level }), description: t('ui.hp_of', { hp: mon.currentHp, maxHp: mon.stats.hp }) };
   }
 
+  /** Su mote o el nombre de la especie. */
   protected async nameOf(mon: PokemonData): Promise<string> {
     if (mon.nickname) return mon.nickname;
     const species = await this.deps.repository.getSpecies(mon.speciesId).catch(() => null);
@@ -85,6 +92,7 @@ abstract class PcFlow {
 export class PokemonStorageFlow extends PcFlow {
   private static readonly MENU = ['pc.withdraw_pokemon', 'pc.deposit_pokemon', 'pc.move_pokemon', 'pc.move_items', 'pc.boxes', 'pc.see_ya'];
 
+  /** Abre el almacén: la pantalla de cajas o, si el anfitrión no la tiene, los menús. */
   async run(): Promise<void> {
     if (this.deps.presenter.runPokemonStorage) return this.runOriginal(this.deps.presenter.runPokemonStorage.bind(this.deps.presenter));
     let choice = 0;
@@ -287,6 +295,7 @@ export class PokemonStorageFlow extends PcFlow {
     };
   }
 
+  /** SACAR POKéMON, con menús. */
   private async withdrawMenu(): Promise<void> {
     for (;;) {
       const box = await this.chooseBox(t('pc.from_which_box'), true);
@@ -312,6 +321,7 @@ export class PokemonStorageFlow extends PcFlow {
     }
   }
 
+  /** DEJAR POKéMON, con menús. */
   private async depositMenu(): Promise<void> {
     for (;;) {
       const index = await this.chooseParty(t('pc.deposit_which'));
@@ -338,6 +348,7 @@ export class PokemonStorageFlow extends PcFlow {
     }
   }
 
+  /** MOVER POKéMON, con menús. */
   private async moveMenu(): Promise<void> {
     for (;;) {
       const from = await this.chooseBox(t('pc.from_which_box'), true);
@@ -432,6 +443,7 @@ export class PokemonStorageFlow extends PcFlow {
     }
   }
 
+  /** Libera a uno, preguntando antes. */
   private async releaseFlow(box: number, index: number, mon: PokemonData): Promise<void> {
     const name = await this.nameOf(mon);
     if (!(await this.ask(t('pc.release_poke')))) return;
@@ -442,6 +454,7 @@ export class PokemonStorageFlow extends PcFlow {
     await this.say(t('pc.bye_bye', { name }));
   }
 
+  /** Abre su ficha. */
   private async summary(mon: PokemonData): Promise<void> {
     const species = await this.deps.repository.getSpecies(mon.speciesId).catch(() => null);
     const moves = await Promise.all(mon.moves.map((m) => this.deps.repository.getMove(m.moveId as MoveId).then((mv) => mv.name).catch(() => String(m.moveId))));
@@ -457,6 +470,7 @@ export class PokemonStorageFlow extends PcFlow {
     );
   }
 
+  /** Pide una caja; −1 si se cancela. `onlyWithPokemon`: solo las que tienen a alguien. */
   private async chooseBox(text: string, onlyWithPokemon: boolean): Promise<number> {
     await this.prompt(text);
     const rows: ListRow[] = Array.from({ length: Storage.TOTAL_BOXES }, (_, i) => {
@@ -477,12 +491,14 @@ export class PokemonStorageFlow extends PcFlow {
     return slots[pick]?.i ?? -1;
   }
 
+  /** Pide uno del equipo; −1 si se cancela. */
   private async chooseParty(text: string): Promise<number> {
     await this.prompt(text);
     const rows = await Promise.all(this.player.data.party.map((m) => this.monRow(m)));
     return this.deps.presenter.chooseFromList({ title: t('pc.party'), rows, cancellable: true });
   }
 
+  /** Pide un objeto de la mochila para equiparlo, o `null`. */
   private async chooseBagItem(text: string): Promise<Item | null> {
     await this.prompt(text);
     const items: Item[] = [];
@@ -510,6 +526,7 @@ export class PokemonStorageFlow extends PcFlow {
 
 /** PC del jugador (PlayerPC / BedroomPC): almacén de objetos, buzón y decoración. */
 export class PlayerPcFlow extends PcFlow {
+  /** El PC del jugador. `bedroom`: el de su habitación, que además tiene los adornos. */
   async run(bedroom: boolean): Promise<void> {
     const options = ['pc.item_storage', 'player_pc.sText_Mailbox', ...(bedroom ? ['pc.decoration'] : []), 'pc.turn_off'];
     for (;;) {
@@ -564,6 +581,7 @@ export class PlayerPcFlow extends PcFlow {
     }
   }
 
+  /** El menú de los objetos del PC. */
   private async itemStorage(): Promise<void> {
     const options = texts(['player_pc.sText_WithdrawItem', 'player_pc.sText_DepositItem', 'player_pc.sText_TossItem', 'gText_Cancel']);
     for (;;) {
@@ -576,6 +594,7 @@ export class PlayerPcFlow extends PcFlow {
     }
   }
 
+  /** Saca o tira objetos del PC hasta que se cancela. */
   private async fromPc(mode: 'withdraw' | 'toss'): Promise<void> {
     for (;;) {
       const stacks = Storage.pcItems(this.player);
@@ -611,6 +630,7 @@ export class PlayerPcFlow extends PcFlow {
     }
   }
 
+  /** Guarda objetos en el PC hasta que se cancela. */
   private async deposit(): Promise<void> {
     for (;;) {
       const inventory = this.player.inventory;

@@ -41,11 +41,13 @@ export class TvService {
 
   private config: GameConfig | null = null;
 
+  /** Los datos del juego, leídos una sola vez. */
   private async gameConfig(): Promise<GameConfig> {
     this.config ??= await this.repository.getGameConfig().catch(() => EMPTY_GAME_CONFIG);
     return this.config;
   }
 
+  /** Los programas que tiene guardados la partida. */
   private shows(player: PlayerState): readonly TvShow[] {
     return player.data.tv?.shows ?? [];
   }
@@ -69,6 +71,7 @@ export class TvService {
     return changes;
   }
 
+  /** Enciende o apaga todas las teles del mapa. */
   private async setScreens(metatile: number, draw: boolean): Promise<void> {
     if (metatile < 0) return;
     const changes = this.screens(metatile);
@@ -106,6 +109,7 @@ export class TvService {
     return show.kind !== 'mass_outbreak' || outbreakShowReady(show, (player.data.tv?.outbreak?.daysLeft ?? 0) > 0);
   }
 
+  /** Las noticias que tiene guardadas la partida. */
   private news(player: PlayerState): readonly PokeNews[] {
     return player.data.tv?.pokeNews ?? [];
   }
@@ -156,9 +160,8 @@ export class TvService {
     const player = this.session.requirePlayer();
     const news = this.config?.tv.pokeNews;
     if (!isPokeNewsActive(this.news(player), kind)) return false;
-    if (news && kind === news.slateport.kind) return String(player.mapId) === news.slateport.mapId && lastTalkedName === news.slateport.localIdName;
-    if (news && kind === news.lilycove.kind) return String(player.mapId) === news.lilycove.mapId;
-    return true;
+    const place = news?.places.find((p) => p.kind === kind);
+    return !place || (String(player.mapId) === place.mapId && (!place.localIdName || lastTalkedName === place.localIdName));
   }
 
   /** DoMassOutbreakEncounterTest: el brote en curso (para el encuentro), o null. */
@@ -220,6 +223,7 @@ export class TvService {
     return { temps: { VAR_RESULT: 1 }, strVars: {}, messageOpen: true };
   }
 
+  /** Lo que dice un programa, por páginas. */
   private async pages(show: TvShow, player: PlayerState): Promise<string[]> {
     const scripts = await this.repository.getScripts().catch(() => null);
     if (!scripts) return [];
@@ -332,6 +336,7 @@ export class TvService {
     this.session.player = player.with({ tv: { ...player.data.tv, shows: addTvShow(this.shows(player), { kind, active: true, data }) } });
   }
 
+  /** Hace un `special` de la televisión. `hour`: la hora, para los programas que dependen de ella. */
   async run(special: SpecialAction, temps: Readonly<Record<string, number>>, resultVar: string | null, hour = 12): Promise<TvOutcome> {
     const config = await this.gameConfig();
     const tv = config.tv;

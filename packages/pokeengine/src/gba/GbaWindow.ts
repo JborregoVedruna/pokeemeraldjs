@@ -24,11 +24,14 @@ export interface GbaWindowOptions {
 
 /** Tipo de marco de las ventanas (OPCIONES > MARCO, 1..20). */
 let frameType = 1;
+/** Elige el marco de las ventanas, del 1 al 20. */
 export const setFrameType = (n: number): void => {
   frameType = Math.max(1, Math.min(20, Math.round(n)));
 };
+/** El marco elegido. */
 export const getFrameType = (): number => frameType;
 
+/** El fotograma de una casilla de esa hoja; lo crea si no existe. */
 const tileFrame = (scene: Phaser.Scene, key: string, tile: number, columns: number): string => {
   const name = `t${tile}`;
   const texture = scene.textures.get(key);
@@ -65,6 +68,7 @@ export class GbaWindow extends Phaser.GameObjects.Container {
     return { x: this.rect.left * TILE, y: this.rect.top * TILE, width: this.rect.width * TILE, height: this.rect.height * TILE };
   }
 
+  /** Pone una casilla del marco, quizá estirada o dada la vuelta. */
   private tile(key: string, columns: number, tile: number, tx: number, ty: number, w = 1, h = 1, flipY = false, flipX = false): void {
     if (!this.scene.textures.exists(key)) return;
     const frame = tileFrame(this.scene, key, tile, columns);
@@ -72,6 +76,7 @@ export class GbaWindow extends Phaser.GameObjects.Container {
       for (let x = 0; x < w; x++) this.add(this.scene.add.image((tx + x) * TILE, (ty + y) * TILE, key, frame).setOrigin(0).setFlip(flipX, flipY));
   }
 
+  /** Dibuja el marco elegido en OPCIONES. */
   private drawStd(left: number, top: number, width: number, height: number): void {
     const key = `gba:frame:${frameType}`;
     const t = (tile: number, x: number, y: number, w = 1, h = 1) => this.tile(key, 3, tile, x, y, w, h);
@@ -120,4 +125,5 @@ export class GbaWindow extends Phaser.GameObjects.Container {
   }
 }
 
+/** Una ventana con su marco y su fondo. Sin opciones: blanca, con el marco elegido en OPCIONES. */
 export const gbaWindow = (scene: Phaser.Scene, rect: WindowRect, options: GbaWindowOptions = {}): GbaWindow => new GbaWindow(scene, rect, options);

@@ -4,6 +4,7 @@
  */
 
 const sin = (index: number, amplitude: number): number => Math.floor(Math.round(Math.sin(((index & 0xff) * Math.PI) / 128) * 256) * amplitude / 256);
+/** El coseno del original. */
 const cos = (index: number, amplitude: number): number => sin(index + 64, amplitude);
 
 /** Un destello en un fotograma. `size` va de 0,27 a 1 (sEvoSparkleMatrices). */
@@ -14,6 +15,7 @@ export interface SparklePose {
   readonly hidden?: boolean;
 }
 
+/** El tamaño de una matriz de las que crecen, en partes de uno. */
 const size = (matrix: number): number => 256 / (0x3c0 - 0x40 * (Math.min(31, Math.max(20, matrix)) - 20));
 
 /** SpriteCB_Sparkle_SpiralUpward: suben en espiral desde los pies. */
@@ -116,4 +118,5 @@ export const backgroundOffsets = (frame: number): readonly [readonly [number, nu
 
 /** BeginNormalPaletteFade: el nivel de la mezcla (0-16) en el fotograma `t`; cambia de 2 en 2 cada `delay` + 2 fotogramas. */
 export const fadeLevel = (t: number, delay = 0): number => Math.min(16, Math.floor(t / (delay + 2)) * 2);
+/** Los fotogramas que dura un fundido con esa espera. */
 export const fadeFrames = (delay = 0): number => (delay + 2) * 9;

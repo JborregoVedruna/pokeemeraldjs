@@ -22,6 +22,7 @@ export class BattleForms {
     private readonly catalog: BattleCatalog,
   ) {}
 
+  /** Lo que hace falta saber para decidir un cambio de forma (clima, objeto, PS…). */
   private ctx(draft: BattleDraft, ref: BattlerRef, extra: Partial<FormChangeContext> = {}): FormChangeContext {
     const mon = draft.pokemon(ref);
     return {

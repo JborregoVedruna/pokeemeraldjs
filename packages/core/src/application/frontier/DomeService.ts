@@ -36,23 +36,28 @@ export class DomeService {
 
   private roll = (n: number): number => this.random.nextInt(Math.max(1, n));
 
+  /** El Frente Batalla de la partida. */
   private state(): FrontierState {
     return this.session.requirePlayer().data.frontier ?? EMPTY_FRONTIER;
   }
 
+  /** Guarda el Frente en la partida. */
   private save(state: FrontierState): void {
     this.session.player = this.session.requirePlayer().with({ frontier: state });
   }
 
+  /** Guarda datos sueltos del Frente en la partida. */
   private setExtra(values: Readonly<Record<string, unknown>>): void {
     const s = this.state();
     this.save({ ...s, extra: { ...(s.extra ?? {}), ...values } });
   }
 
+  /** En qué instalación está (VAR_FRONTIER_FACILITY). */
   private facility(config: FrontierConfig): number {
     return this.session.requirePlayer().getVar(config.facilityVar ?? 'VAR_FRONTIER_FACILITY');
   }
 
+  /** Con qué modo de combate juega. */
   private mode(config: FrontierConfig): number {
     return this.session.requirePlayer().getVar(config.battleModeVar ?? 'VAR_FRONTIER_BATTLE_MODE');
   }
@@ -62,6 +67,7 @@ export class DomeService {
     return ((this.state().extra ?? {})['domeTournament'] as DomeTournament | undefined) ?? null;
   }
 
+  /** Guarda el torneo en marcha. */
   private setTournament(t: DomeTournament): void {
     this.setExtra({ domeTournament: t });
   }
@@ -85,6 +91,7 @@ export class DomeService {
     return { species: mons.map((m) => m.speciesId), moves: mons.map((m) => [...m.moves]) };
   }
 
+  /** Las especies y los movimientos de cada participante, para juzgarlos. `brainMons`: los del As del Frente. */
   private async monsTable(brainMons?: readonly { readonly speciesId: string; readonly moves: readonly string[] }[]): Promise<Map<number, { species: string[]; moves: string[][] }>> {
     const t = this.tournament();
     const map = new Map<number, { species: string[]; moves: string[][] }>();

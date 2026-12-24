@@ -58,6 +58,7 @@ export interface DexNavFind {
 export const speciesOf = (table: EncounterTable | undefined): string[] =>
   !table || (table.method !== 'hidden' && table.rate === 0) ? [] : [...new Set(table.slots.map((s) => String(s.speciesId)))];
 
+/** Lo que da el nivel de búsqueda alcanzado: el último escalón que no lo supera. */
 const levelFor = (config: DexNavConfig, searchLevel: number): DexNavLevel | undefined => [...config.levels].reverse().find((l) => searchLevel >= l.from);
 
 /** GetEncounterLevelFromMapData y DexNavTryGenerateMonLevel: el nivel, con lo que suma la cadena; null si ahí no sale. */

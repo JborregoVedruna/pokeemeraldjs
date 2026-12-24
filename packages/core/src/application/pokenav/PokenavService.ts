@@ -65,10 +65,12 @@ export class PokenavService {
     return !!flag && (this.session.player?.hasFlag(flag) ?? false);
   }
 
+  /** Los datos del juego. */
   private config(): Promise<GameConfig> {
     return this.repository.getGameConfig().catch(() => EMPTY_GAME_CONFIG);
   }
 
+  /** El mapa de la región, con el sitio donde está el jugador. */
   async regionMap(): Promise<RegionMapView> {
     const where = this.session.outdoorLocation();
     const data = regionMapFor(await this.repository.getRegionMap(), where?.regionMapSection ?? null);
@@ -79,6 +81,7 @@ export class PokenavService {
     };
   }
 
+  /** Lo que necesita el PokéNav para abrirse; `null` si aún no se tiene. */
   async view(): Promise<PokenavView | null> {
     if (!(await this.available())) return null;
     const [map, data] = await Promise.all([this.regionMap(), this.repository.getMatchCall()]);

@@ -68,12 +68,18 @@ export interface BreedingCatalog {
   readonly items: ReadonlyMap<string, Item>;
 }
 
+/** ¿Es Ditto, que cría con casi cualquiera? */
 const isDitto = (id: string): boolean => id === 'ditto';
+/** El efecto del objeto que lleva equipado, o nada. */
 const holdEffectOf = (catalog: BreedingCatalog, mon: PokemonData): string | undefined =>
   mon.heldItemId ? catalog.items.get(mon.heldItemId)?.holdEffect : undefined;
 
 // ------------------------------------------------------------------ estado y pasos
 
+/**
+ * Lo que pasa en la guardería, como número para los scripts (GetDaycareState): vacía, con uno, con dos o con un huevo
+ * esperando.
+ */
 export const daycareState = (daycare: DaycareData, eggPending: boolean): number => {
   if (eggPending) return DAYCARE_STATE.eggWaiting;
   if (daycare.slots.length === 0) return DAYCARE_STATE.noMons;
@@ -126,6 +132,7 @@ const transferEggMoves = (slots: DaycareSlot[], catalog: BreedingCatalog): Dayca
   return [{ ...a, mon: first }, { ...b, mon: second }];
 };
 
+/** El hueco de un movimiento recién aprendido, con todos sus PP. */
 const newSlot = (moveId: MoveId, catalog: BreedingCatalog): MoveSlot => {
   const move = catalog.moves.get(moveId);
   return { moveId, pp: move ? maxPp(move, 0) : 0, ppUps: 0 };
@@ -217,6 +224,7 @@ export const compatibilityTextIndex = (score: number): number =>
 
 /** Especie de la que evoluciona cada una (para GetEggSpecies). */
 const preEvolutions = new WeakMap<ReadonlyMap<string, Species>, Map<string, string>>();
+/** De cada especie, aquella de la que evoluciona. Se calcula una vez por catálogo. */
 const preEvolutionOf = (catalog: BreedingCatalog): Map<string, string> => {
   let map = preEvolutions.get(catalog.species);
   if (!map) {
@@ -242,6 +250,7 @@ export const eggSpeciesOf = (speciesId: string, catalog: BreedingCatalog): strin
 };
 
 const REGIONAL_KINDS = new Set(['alola', 'galar', 'hisui', 'paldea']);
+/** La especie base de una forma, o ella misma. */
 const baseOf = (id: string, catalog: BreedingCatalog): string => (catalog.species.get(id)?.baseSpecies as string | undefined) ?? id;
 
 /**

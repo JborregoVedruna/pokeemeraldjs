@@ -1,14 +1,17 @@
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, rmSync } from 'node:fs';
 import { EXTRACTORS } from './extractors';
-import { SOURCE_ROOT, SOURCE_VERSION, WEB_PUBLIC_ASSETS, WEB_PUBLIC_DATA } from './config';
+import { ENGINE_PUBLIC, GAME_PUBLIC, OUT_ASSETS, OUT_DATA, OUT_DIR, SOURCE_ROOT, SOURCE_VERSION, isHandMade } from './config';
+import { distribute } from './lib/distribute';
 import { createState } from './lib/Extractor';
 import { SourceContext } from './lib/SourceContext';
 import { verifySource } from './lib/verifySource';
 
+/** Escribe una línea en la consola. */
 const log = (message: string): void => {
   process.stdout.write(`${message}\n`);
 };
 
+/** Extrae los datos, todos o solo los de `--only=`. Devuelve el código de salida. */
 const main = async (): Promise<number> => {
   log(`pokeemerald-expansion: ${SOURCE_ROOT}`);
   const checks = verifySource(SOURCE_ROOT);
@@ -24,11 +27,13 @@ const main = async (): Promise<number> => {
   }
 
   const only = process.argv.find((a) => a.startsWith('--only='))?.slice(7).split(',');
-  mkdirSync(WEB_PUBLIC_DATA, { recursive: true });
-  mkdirSync(WEB_PUBLIC_ASSETS, { recursive: true });
-  const ctx = { source: new SourceContext(SOURCE_ROOT, SOURCE_VERSION), dataDir: WEB_PUBLIC_DATA, assetsDir: WEB_PUBLIC_ASSETS, state: createState(), log };
+  // Entero, desde cero: así se ve lo que ya no sale.
+  if (!only && process.env['PIPELINE_RESUME'] !== '1') rmSync(OUT_DIR, { recursive: true, force: true });
+  mkdirSync(OUT_DATA, { recursive: true });
+  mkdirSync(OUT_ASSETS, { recursive: true });
+  const ctx = { source: new SourceContext(SOURCE_ROOT, SOURCE_VERSION), dataDir: OUT_DATA, assetsDir: OUT_ASSETS, state: createState(), log };
 
-  if (SOURCE_VERSION !== 'emerald') log(`  como ${SOURCE_VERSION} -> ${WEB_PUBLIC_DATA}`);
+  if (SOURCE_VERSION !== 'emerald') log(`  como ${SOURCE_VERSION} -> ${OUT_DATA}`);
   let warningCount = 0;
   for (const extractor of EXTRACTORS) {
     if (only && !only.includes(extractor.name)) continue;
@@ -40,7 +45,10 @@ const main = async (): Promise<number> => {
     for (const w of report.warnings) log(`  aviso: ${w}`);
     warningCount += report.warnings.length;
   }
-  log(`\nListo (${warningCount} avisos).`);
+  const shared = distribute({ from: OUT_DIR, engine: ENGINE_PUBLIC, game: GAME_PUBLIC, reference: SOURCE_VERSION === 'emerald', complete: !only, own: isHandMade });
+  for (const w of shared.warnings) log(`  aviso: ${w}`);
+  log(`\nRepartido entre el motor y ${GAME_PUBLIC}: ${shared.written} ficheros cambiados y ${shared.removed} borrados.`);
+  log(`Listo (${warningCount} avisos).`);
   return 0;
 };
 

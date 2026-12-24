@@ -93,6 +93,7 @@ const FULL_MOISTURE = 100;
 /** Horas que se miran como mucho de una vez: más allá la tierra está seca y ya ha pasado de todo. */
 const MAX_HOURS = 24 * 30;
 
+/** Cuántas etapas tiene el árbol hasta dar fruto: 6 con las reglas nuevas, 4 con las de Esmeralda. */
 const stagesOf = (rules: BerryRules): number => (rules.sixStages ? 6 : 4);
 
 /** Una baya con las horas, la cosecha y el color que tocan según las reglas del juego. */
@@ -119,6 +120,7 @@ const nextStageMinutes = (berry: BerryInfo, mulch: string | undefined, stage: nu
 const berriesMinutes = (berry: BerryInfo, mulch: string | undefined, rules: BerryRules): number =>
   stageMinutes(berry, rules) * (rules.mulch && mulch === 'stable_mulch' ? 6 : 4);
 
+/** En cuántas etapas se ha regado el árbol (un bit por etapa). */
 export const wateredStages = (tree: BerryTreeState): number =>
   [0, 1, 2, 3].filter((bit) => (tree.watered & (1 << bit)) !== 0).length;
 
@@ -176,6 +178,7 @@ export const addBonus = (berry: BerryInfo, tree: BerryTreeState, tenths: number)
 
 /** Lo que gana un árbol al quitarle las malas hierbas (GetWeedingBonusByBerryType) o echar a la plaga (GetPestsBonusByBerryType). */
 export const weedBonus = (berry: BerryInfo): number => (berry.weedsBonus ? berry.weedsBonus * 5 : 1);
+/** Las bayas de más por quitarle los bichos al árbol. */
 export const pestBonus = (berry: BerryInfo): number => (berry.pestsBonus ? berry.pestsBonus * 5 : 2);
 
 /** CanWaterBerryPlot */

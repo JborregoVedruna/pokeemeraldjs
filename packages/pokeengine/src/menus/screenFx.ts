@@ -19,6 +19,7 @@ export type Disposable = { destroy(): void };
 /** [r, g, b] de 8 bits a color de Phaser. */
 export const rgb = ([r, g, b]: readonly [number, number, number]): number => (r << 16) | (g << 8) | b;
 
+/** Espera ese número de fotogramas. */
 export const wait = (scene: Phaser.Scene, frames: number): Promise<void> =>
   new Promise((resolve) => scene.time.delayedCall(frames * FRAME_MS, () => resolve()));
 
@@ -59,6 +60,7 @@ export const everyFrame = (scene: Phaser.Scene, step: (frame: number) => boolean
   return { stop, done };
 };
 
+/** Un cambio gradual, como promesa. */
 export const tween = (scene: Phaser.Scene, config: Phaser.Types.Tweens.TweenBuilderConfig): Promise<void> =>
   new Promise((resolve) => scene.tweens.add({ ...config, onComplete: () => resolve() }));
 
@@ -68,13 +70,16 @@ export class ScreenFade {
   constructor(private readonly scene: Phaser.Scene, color: number, alpha: number) {
     this.rect = scene.add.rectangle(0, 0, 240, 160, color, 1).setOrigin(0).setScrollFactor(0).setDepth(FADE_DEPTH).setAlpha(alpha);
   }
+  /** Funde a ese color y esa opacidad. Sin decirlo, en 16 fotogramas. */
   to(color: number, alpha: number, frames = 16): Promise<void> {
     this.rect.setFillStyle(color, 1);
     return tween(this.scene, { targets: this.rect, alpha, duration: frames * FRAME_MS });
   }
+  /** Lo pone de golpe. */
   set(color: number, alpha: number): void {
     this.rect.setFillStyle(color, 1).setAlpha(alpha);
   }
+  /** Lo quita. */
   destroy(): void {
     this.rect.destroy();
   }

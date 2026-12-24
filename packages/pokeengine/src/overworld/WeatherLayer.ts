@@ -10,6 +10,7 @@ interface WeatherData {
 }
 
 const DATA_KEY = 'weather:data';
+/** La clave de un dibujo del clima. */
 const TEX = (name: string): string => `weather:${name}`;
 const FRAME_MS = 1000 / 60;
 /** Lo que se adelanta el clima al entrar en un mapa: de sobra para que salgan todas las gotas y los copos. */
@@ -17,6 +18,7 @@ const SETTLE_FRAMES = 590;
 
 /** gSineTable (256 entradas, amplitud 256). */
 const SINE = Array.from({ length: 320 }, (_, i) => Math.round(Math.sin((i * Math.PI) / 128) * 256));
+/** El seno del original, de una tabla de 256. */
 const sin = (i: number): number => SINE[i & 0xff] ?? 0;
 
 /** ISO_RANDOMIZE2 (random.h). */
@@ -114,6 +116,7 @@ class BlendedTiles {
     this.mul = scene.add.tileSprite(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, texture, frame).setOrigin(0).setScrollFactor(0).setDepth(depth).setBlendMode(Phaser.BlendModes.MULTIPLY);
     this.add = scene.add.tileSprite(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, texture, frame).setOrigin(0).setScrollFactor(0).setDepth(depth + 0.01).setBlendMode(Phaser.BlendModes.ADD);
   }
+  /** Lo desplaza y lo mezcla con esos pesos, de 0 a 16. */
   set(x: number, y: number, eva: number, evb: number): void {
     for (const t of [this.mul, this.add]) {
       t.tilePositionX = -x;
@@ -123,14 +126,17 @@ class BlendedTiles {
     this.mul.setTintFill((keep << 16) | (keep << 8) | keep).setVisible(evb < 16);
     this.add.setAlpha(Math.min(16, eva) / 16).setVisible(eva > 0);
   }
+  /** Cambia el fotograma. */
   setFrame(frame: number): void {
     this.mul.setFrame(frame);
     this.add.setFrame(frame);
   }
+  /** Lo enseña o lo esconde. */
   setVisible(visible: boolean): void {
     this.mul.setVisible(visible);
     this.add.setVisible(visible);
   }
+  /** Lo quita. */
   destroy(): void {
     this.mul.destroy();
     this.add.destroy();
@@ -317,6 +323,7 @@ export class WeatherLayer {
     this.hold = index !== 0 ? { index, frames: 16 } : null;
   }
 
+  /** Empieza un clima. `keepRain`: sigue con las gotas que ya caían. */
   private startEffect(kind: Kind, keepRain: boolean): void {
     const data = this.data;
     if (!data) return;
@@ -391,10 +398,12 @@ export class WeatherLayer {
     }
   }
 
+  /** Pone un dibujo mezclado con lo de debajo. */
   private blendImage(texture: string, depth: number, blend: Phaser.BlendModes): Phaser.GameObjects.Image {
     return this.scene.add.image(-100, -100, texture).setScrollFactor(0).setDepth(depth).setBlendMode(blend);
   }
 
+  /** Empieza a cambiar la mezcla hasta esos pesos. */
   private setBlend(eva: number, evb: number, targetEva: number, targetEvb: number, delay: number): void {
     this.eva = eva;
     this.evb = evb;
@@ -413,12 +422,14 @@ export class WeatherLayer {
     this.evb += Math.sign(this.targetEvb - this.evb);
   }
 
+  /** Quita las gotas. */
   private clearRain(): void {
     for (const d of this.drops) d.sprite.destroy();
     this.drops = [];
     this.visibleRain = 0;
   }
 
+  /** Quita los copos, la niebla, las nubes y lo demás. */
   private clearOthers(): void {
     for (const f of this.flakes) f.sprite.destroy();
     this.flakes = [];
@@ -440,6 +451,7 @@ export class WeatherLayer {
 
   // ------------------------------------------------------------------ lluvia
 
+  /** Crea las gotas de lluvia. */
   private createRain(): void {
     for (let i = 0; i < MAX_RAIN; i++) {
       const sprite = this.scene.add.image(0, 0, TEX('rain'), 0).setScrollFactor(0).setDepth(this.depth + 1).setVisible(false);
@@ -514,6 +526,7 @@ export class WeatherLayer {
     this.startFall(d);
   }
 
+  /** Un fotograma de lluvia. */
   private stepRain(offset: { x: number; y: number }): void {
     // UpdateVisibleRainSprites: una gota más (o menos) cada `rainVisibleDelay` + 1 fotogramas.
     if (this.visibleRain !== this.targetRain && ++this.rainVisibleCounter > this.rainVisibleDelay) {
@@ -619,6 +632,7 @@ export class WeatherLayer {
 
   // ------------------------------------------------------------------ nieve
 
+  /** Un fotograma de nieve. */
   private stepSnow(offset: { x: number; y: number }): void {
     // UpdateVisibleSnowflakeSprites: un copo más cada 37 fotogramas hasta 16.
     if (this.flakes.length < 16 && ++this.snowCounter > 36) {
@@ -648,6 +662,7 @@ export class WeatherLayer {
 
   // ------------------------------------------------------------------ mosaicos
 
+  /** Un fotograma de lo que cubre toda la pantalla: niebla, ceniza, arena… */
   private stepTiles(offset: { x: number; y: number }): void {
     const tiles = this.tiles;
     if (!tiles) return;
@@ -733,6 +748,7 @@ export class WeatherLayer {
 
   // ------------------------------------------------------------------ burbujas y nubes
 
+  /** Un fotograma de las burbujas de bajo el agua. */
   private stepBubbles(offset: { x: number; y: number }): void {
     if (++this.bubbleDelayCounter > (BUBBLE_DELAYS[this.bubbleDelayIndex] ?? 0)) {
       this.bubbleDelayCounter = 0;
@@ -762,6 +778,7 @@ export class WeatherLayer {
     });
   }
 
+  /** Un fotograma de las sombras de las nubes. */
   private stepClouds(offset: { x: number; y: number }): void {
     const keep = Math.round((Math.min(16, this.evb) / 16) * 255);
     for (const c of this.clouds) {
@@ -859,6 +876,7 @@ export class WeatherLayer {
     this.drawColor();
   }
 
+  /** Un fotograma del clima. */
   private tick(): void {
     this.frame++;
     const offset = this.offset();
@@ -888,6 +906,7 @@ export class WeatherLayer {
     for (const f of this.flakes) f.sprite.setVisible(visible);
   }
 
+  /** Quita el clima. */
   destroy(): void {
     this.clearRain();
     this.clearOthers();

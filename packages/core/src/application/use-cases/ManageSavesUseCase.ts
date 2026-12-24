@@ -10,6 +10,7 @@ export class ManageSavesUseCase {
     private readonly events: IEventPublisherPort,
   ) {}
 
+  /** Las partidas guardadas, la más reciente primero. */
   async list(): Promise<readonly SaveSlotSummary[]> {
     const saves = await this.storage.list();
     return [...saves].sort((a, b) => b.savedAt.localeCompare(a.savedAt));
@@ -40,6 +41,7 @@ export class ManageSavesUseCase {
     return ok(undefined);
   }
 
+  /** Borra la partida de esa ranura. */
   async delete(slot: string): Promise<Result<void>> {
     await this.storage.delete(slot);
     this.events.publish({ type: 'save.deleted', slot });

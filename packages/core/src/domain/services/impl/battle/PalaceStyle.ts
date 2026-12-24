@@ -47,6 +47,10 @@ export const palaceCandidates = (
   return !!move && palaceMoveGroup(move) === group && ppOf(f) > 0;
 });
 
+/**
+ * Lo que hace en el Palacio Batalla si no tiene un movimiento del estilo que le ha salido: otro cualquiera, o quedarse
+ * quieto.
+ */
 export const palaceFallback = (
   fights: readonly Fight[],
   moveOf: (f: Fight) => Move | undefined,

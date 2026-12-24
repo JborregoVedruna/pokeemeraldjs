@@ -53,6 +53,7 @@ class BallRock {
   private wait = 0;
   private ended = false;
 
+  /** El fotograma que toca. */
   frame(): number {
     return this.anim === 'moving' ? MOVING[this.step]?.[0] ?? 0 : 0;
   }
@@ -76,6 +77,7 @@ class BallRock {
     return this.frame() !== before;
   }
 
+  /** Empieza la animación quieta o la de balancearse. */
   private start(anim: 'still' | 'moving'): void {
     this.anim = anim;
     this.step = 0;
@@ -84,6 +86,7 @@ class BallRock {
   }
 }
 
+/** Abre la pantalla con esos Pokémon de alquiler. */
 const open = async (ctx: MenuContext, mons: readonly PokemonData[]): Promise<Screen> => {
   const { scene } = ctx;
   const fronts = mons.map((m) => ctx.catalog.species.get(m.speciesId)?.sprites.front ?? null);
@@ -113,6 +116,7 @@ const open = async (ctx: MenuContext, mons: readonly PokemonData[]): Promise<Scr
   return screen;
 };
 
+/** Funde a negro y cierra la pantalla. */
 const close = async (s: Screen): Promise<void> => {
   s.timer.remove();
   await s.fade.to(BLACK, 1, 16);
@@ -120,6 +124,7 @@ const close = async (s: Screen): Promise<void> => {
   s.fade.destroy();
 };
 
+/** Escribe un texto en ese sitio. */
 const textAt = (ctx: MenuContext, c: Phaser.GameObjects.Container, x: number, y: number, s: string, colors: TextColors): GbaText => {
   const t = new GbaText(ctx.scene, x, y, s, { colors });
   c.add(t);
@@ -192,6 +197,7 @@ const summary = async (s: Screen, open: () => Promise<number>): Promise<number> 
   }
 };
 
+/** Vuelve a dibujar lo que cambia y recuerda cómo se hace. */
 const redraw = (s: Screen, draw: () => void): void => {
   s.last = draw;
   s.dyn.removeAll(true);

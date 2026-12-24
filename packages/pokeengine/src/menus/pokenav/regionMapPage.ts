@@ -6,6 +6,7 @@ import { frame, textureKey } from '../ui';
 import { CURSOR, positionInSection, sectionAt, sectionKind } from './mapLogic';
 import { DEPTH, type PokenavData, type PokenavShell } from './shell';
 
+/** Los dibujos que necesita el mapa: el de la región, la leyenda y las ciudades. */
 export const MAP_IMAGES = (data: PokenavData): string[] => ['map', 'city_legend', ...data.cities.map((c) => c.image)];
 
 /** El punto fijo de la ampliación: la casilla del cursor grande. */
@@ -31,9 +32,11 @@ class Legend {
       return { image, home: i * 4, tile: i * 4 };
     });
   }
+  /** Enseña o esconde la leyenda. */
   show(on: boolean): void {
     this.parts.forEach((p) => p.image.setVisible(on));
   }
+  /** Un fotograma de sus iconos. */
   tick(): void {
     if (this.delay > 0) {
       this.delay--;
@@ -142,7 +145,7 @@ export const runRegionMap = async (shell: PokenavShell, startZoomed: boolean): P
   help();
   let fly: string | null = null;
   let ready = false;
-  void Promise.all([shell.showMain('hoenn_map', { right: true, zoomed }), shell.fade('in')]).then(() => (ready = true));
+  void Promise.all([shell.showMain('region_map', { right: true, zoomed }), shell.fade('in')]).then(() => (ready = true));
 
   let step: { dx: number; dy: number; frames: number } | null = null;
   let zoom: { frame: number; readonly from: { x: number; y: number }; readonly to: { x: number; y: number } } | null = null;
@@ -165,7 +168,7 @@ export const runRegionMap = async (shell: PokenavShell, startZoomed: boolean): P
           cursorFrames = 0;
           placeCursor();
           help();
-          shell.setZoomed('hoenn_map', zoomed);
+          shell.setZoomed('region_map', zoomed);
         }
         return undefined;
       }

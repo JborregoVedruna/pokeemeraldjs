@@ -43,6 +43,7 @@ export interface EasyChatRules {
   readonly trendyGroup: string;
 }
 
+/** El texto de una palabra del chat fácil (CopyEasyChatWord); la vacía no tiene. */
 export const wordText = (data: EasyChatData, word: EasyChatWord): string => {
   if (word === EC_EMPTY_WORD) return '';
   const group = data.groups.find((g) => g.id === word >> data.maskBits);
@@ -77,5 +78,6 @@ export const availableGroups = (
     .filter((g) => g.words.length > 0);
 };
 
+/** ¿Son la misma frase, palabra por palabra? */
 export const samePhrase = (a: readonly EasyChatWord[], b: readonly EasyChatWord[]): boolean =>
   a.length === b.length && a.every((w, i) => w === b[i]);

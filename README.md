@@ -15,7 +15,7 @@ Lista de extras que deben conservarse siempre:
 - **Exportar e importar save en el menú de opciones:** Habrá dos opciones para importar o exportar partidas guardadas: una para **exportar save** (que descargará el JSON completo) y otra para **importar save** (que importará el JSON completo).
 - **Intro de créditos propia:** PRET x RHH x JUAKYLC, POKEEMERALD EXPANSION JS y un Metagross variocolor, antes de la película de Esmeralda.
 - **Botón FF en el mando táctil:** en móvil, un botón FF arriba en el centro activa/desactiva el avance rápido (igual que Bloq Mayús).
-- Sus tests están en `packages/adapters-phaser/test/optionsExtras.test.ts` y deben pasar siempre.
+- Sus tests están en `packages/pokeengine/test/optionsExtras.test.ts` y deben pasar siempre.
 
 ## Excepciones: lo que no se migra
 
@@ -27,7 +27,7 @@ Cosas del original que no se van a migrar a propósito (no son tareas pendientes
 ## Arquitectura y por qué
 
 Esta sección explica cómo está organizado el proyecto y la razón de cada decisión. La separación en
-cuatro paquetes y la arquitectura hexagonal del núcleo venían marcadas en el encargo inicial
+paquetes y la arquitectura hexagonal del núcleo venían marcadas en el encargo inicial
 (`CLAUDE.md`); el resto de decisiones (herramientas, formatos, cómo se reparte el trabajo entre capas)
 se tomaron durante el desarrollo. En ambos casos se explica aquí qué problema resuelven y qué cuestan.
 
@@ -50,7 +50,7 @@ arquitectura está pensada para que cada una de esas cuatro cosas sea un proyect
 
 ### Por qué un monorepo
 
-Los cuatro proyectos se desarrollan a la vez y están muy acoplados en el tiempo: casi cualquier
+Los proyectos se desarrollan a la vez y están muy acoplados en el tiempo: casi cualquier
 funcionalidad nueva (por ejemplo, el clima) toca el pipeline (extraer el dato), el núcleo (la regla),
 Phaser (el dibujo) y a veces la web. Con un repositorio por proyecto, cada cambio serían varios commits
 coordinados, versiones publicadas entre medias y riesgo de que no casen.
@@ -67,7 +67,7 @@ Y aun así cada paquete tiene su propio `package.json` con sus dependencias, as�
 proyectos son explícitos: `core` no puede importar Phaser porque ni siquiera lo tiene instalado.
 
 **Por qué npm workspaces** (y no pnpm, Yarn, Turborepo o Nx): es lo que ya trae Node, no añade
-herramientas que instalar ni aprender, y para cuatro paquetes no hace falta caché de builds ni
+herramientas que instalar ni aprender, y para seis paquetes no hace falta caché de builds ni
 orquestación. Si el proyecto creciera mucho, se podría añadir Turborepo encima sin reorganizar nada.
 
 **Por qué los paquetes exportan el código fuente** (`"exports": "./src/index.ts"`) en vez de una
@@ -75,22 +75,31 @@ versión compilada: nadie consume estos paquetes fuera del monorepo, así que co
 solo añadiría un paso más y la posibilidad de usar una versión vieja. Vite (vía Astro), Vitest y `tsx`
 leen TypeScript directamente.
 
-### Los cuatro proyectos
+### Los proyectos
 
 | Paquete | Qué hace | Depende de | Se ejecuta en |
 |---|---|---|---|
 | `packages/core` | Reglas del juego y casos de uso. TypeScript puro | nada | navegador, Node y tests |
+| `packages/pokeengine` | **El motor**: dibuja, anima, suena, lee el teclado, guarda y arranca, con Phaser 3. Trae el catálogo de Pokémon y los gráficos y sonidos comunes. No sabe de ningún juego | core, phaser | navegador |
+| `packages/pokeemerald` | **Esmeralda**, hecho con el motor: lo suyo, sus mapas, su historia y sus partidas de prueba | pokeengine | navegador |
+| `packages/pokefirered` | Lo de Rojo Fuego que ya está hecho (portada, presentación y créditos) | pokeengine | navegador |
 | `packages/data-pipeline` | Convierte `pokeemerald-expansion` en JSON, PNG y audio | core (solo tipos) | Node, en tu máquina |
-| `packages/adapters-phaser` | Dibuja, anima, suena y lee el teclado con Phaser 3 | core, phaser | navegador |
-| `apps/web` | Página Astro + Tailwind: monta todo, UI externa y guardado | core, adapters-phaser | navegador |
+| `apps/web` | Página Astro + Tailwind: sirve el juego y pone el mando táctil | pokeengine y los juegos | navegador |
 
-Las flechas de dependencia apuntan siempre hacia `core`, nunca al revés:
+Las flechas de dependencia van siempre hacia abajo, nunca al revés:
 
 ```
-   data-pipeline ──▶ core ◀── adapters-phaser
-                      ▲              ▲
-                      └──── apps/web ┘
+              apps/web
+             /        \
+   pokeemerald        pokefirered
+             \        /
+             pokeengine
+                 |
+   data-pipeline ─▶ core
 ```
+
+Lo comprueba `packages/pokeengine/test/architecture.test.ts`; `names.test.ts` comprueba además que ni `core` ni `pokeengine` llevan
+nombres propios, mapas, flags ni variables de un juego.
 
 #### `packages/core`: el juego en sí
 
@@ -115,8 +124,9 @@ Por qué es lo más importante del diseño:
 #### `packages/data-pipeline`: traer los datos del original
 
 Lee directamente el código de `pokeemerald-expansion` (cabeceras `.h`, tablas `.c`, scripts `.inc`,
-mapas `map.json`/`map.bin`, gráficos con paletas, MIDI y muestras de sonido) y genera en
-`apps/web/public` ficheros listos para usar: JSON de datos, tilemaps de Tiled, PNG y el banco de audio.
+mapas `map.json`/`map.bin`, gráficos con paletas, MIDI y muestras de sonido) y genera
+ficheros listos para usar: JSON de datos, tilemaps de Tiled, PNG y el banco de audio. Escribe en `packages/data-pipeline/out` y al
+acabar lo reparte (`lib/distribute.ts`): lo común, a `packages/pokeengine/public`, y lo del juego, al `public` de su paquete.
 
 Por qué es un proyecto aparte y se ejecuta antes, no en el navegador:
 
@@ -135,7 +145,7 @@ Por qué es un proyecto aparte y se ejecuta antes, no en el navegador:
 Solo depende de `core` para los tipos: así, si cambia la forma de un dato en el núcleo, el pipeline deja
 de compilar en vez de generar un JSON que luego falle en el navegador.
 
-#### `packages/adapters-phaser`: dibujar y sonar
+#### `packages/pokeengine`: dibujar y sonar
 
 Es la parte "de videojuego": escenas de Phaser (`BootScene`, `OverworldScene`, `BattleScene`,
 `MenuScene`), caja de diálogo, introducción de nombres, capa de clima, oscuridad, HUD de combate, entrada
@@ -156,12 +166,10 @@ bucle de juego). Separarlo deja claro qué es "el juego dentro del canvas" y qu�
 
 Aplicación Astro + Tailwind. Es la que se despliega en GitHub Pages. Hace tres cosas:
 
-1. **Montar el juego** (`game/bootstrap.ts`): es la *composition root*. Crea los adaptadores concretos
-   (repositorio que lee los JSON por `fetch`, guardado en IndexedDB, azar del navegador, Phaser) y se
-   los pasa a `createGameApplication` del núcleo.
+1. **Elegir el juego y arrancarlo** (`game/bootstrap.ts`): le pasa la definición de Esmeralda a `runGame`, del motor.
 2. **Mando táctil**: una capa semitransparente sobre el juego, solo en pantallas táctiles. Todo lo demás
-   (título, menú START, equipo, mochila, Pokédex, guardar…) está dentro del canvas (`adapters-phaser/src/menus`).
-3. **Persistencia**: guardado en IndexedDB con respaldo en LocalStorage, con varias ranuras.
+   (título, menú START, equipo, mochila, Pokédex, guardar…) está dentro del canvas (`pokeengine/src/menus`).
+3. **Servir los ficheros**: `gameFiles` (`@pokejs/pokeengine/files`) junta los comunes del motor con los del juego.
 
 Por qué Astro: la página es casi toda estática (HTML y CSS) con una sola parte interactiva, el juego.
 Astro genera HTML estático sin un framework de componentes cargado en el cliente, así que el único
@@ -169,9 +177,6 @@ JavaScript pesado es el del juego. Además genera un sitio estático que GitHub 
 
 Por qué Tailwind: la página es una pantalla completa con el mando táctil encima; Tailwind lo resuelve sin
 hojas de estilo aparte.
-
-Por qué la UI de equipo, mochila y guardado está en HTML y no dentro de Phaser: el HTML ya resuelve
-texto, scroll, accesibilidad y diseño responsivo; hacerlo en el canvas sería reinventarlo.
 
 ### Arquitectura hexagonal dentro de `core`
 
@@ -262,21 +267,21 @@ Por qué esta arquitectura para un juego, que no es lo habitual:
   puerto, su implementación en Phaser y en los presentadores falsos de los tests. Es el precio de poder
   probar y sustituir cada parte.
 - **Hay que pensar dónde va cada cosa.** La regla general: si es una regla del juego, va en `core/domain`;
-  si coordina reglas con el exterior, en `core/application`; si se ve o se oye, en `adapters-phaser`; si es
-  la página o el navegador, en `apps/web`; si lee el juego original, en `data-pipeline`.
+  si coordina reglas con el exterior, en `core/application`; si se ve o se oye, en `pokeengine`; si es
+  de un juego concreto, en su paquete; si es la página, en `apps/web`; si lee el juego original, en `data-pipeline`.
 - **Los datos generados hay que regenerarlos.** Si se amplía el alcance (más mapas, más especies), hay
   que ejecutar `npm run data:extract` con la copia de `pokeemerald-expansion` y subir los ficheros nuevos.
 
 ## Preguntas frecuentes
 
-### ¿Qué diferencia hay entre `data-pipeline` y `adapters-phaser`?
+### ¿Qué diferencia hay entre `data-pipeline` y `pokeengine`?
 
 Nunca se ejecutan a la vez y hacen cosas distintas:
 
 - **`data-pipeline`** es una herramienta que se ejecuta en tu máquina con Node (`npm run data:extract`) cuando
-  quieres regenerar los datos. Lee `pokeemerald-expansion` y escribe JSON, PNG y audio en `apps/web/public`.
+  quieres regenerar los datos. Lee `pokeemerald-expansion` y escribe JSON, PNG y audio.
   No forma parte del juego: no se despliega ni llega al navegador.
-- **`adapters-phaser`** sí es parte del juego y se ejecuta en el navegador de quien juega. Dibuja, anima, suena
+- **`pokeengine`** sí es parte del juego y se ejecuta en el navegador de quien juega. Dibuja, anima, suena
   y lee el teclado usando los ficheros que ya generó el pipeline y lo que le dice `core`. No sabe nada del
   juego original ni de C.
 
@@ -309,115 +314,130 @@ Además hay dos límites a tener en cuenta:
   combate, el efecto de una habilidad, un `special` usado por un script), eso hay que reimplementarlo a mano
   en `core`.
 
-### Con `core` y `adapters-phaser`, ¿puedo montar el juego en otra web distinta?
+### ¿Puedo montar el juego en otra web distinta?
 
-**Sí, eso es justo lo que permite la arquitectura**, pero hoy hay que aportar tres piezas que ahora mismo
-viven en `apps/web`:
+**Sí.** Hacen falta dos cosas:
 
-1. **Adaptadores del navegador** (`apps/web/src/game/adapters`): leer los JSON por `fetch`
-   (`FetchDataRepository`), guardar partida (`IndexedDbSaveStorage` / `LocalStorageSaveStorage`) y azar
-   (`BrowserRandom`). Son ficheros pequeños que se pueden copiar o reescribir.
-2. **El montaje** (`apps/web/src/game/bootstrap.ts`): crea esos adaptadores, llama a `createGameApplication`
-   y a `createPhaserGame`, y elige partida nueva o cargada. Unas 150 líneas.
-3. **Los datos generados** (`apps/web/public/data` y `assets`), servidos desde tu web.
+1. Servir los ficheros: los de `packages/pokeengine/public` y, encima, los del `public` del juego. Con Astro lo hace `gameFiles`; con otro
+   servidor basta con copiar las dos carpetas, una sobre otra (sin tocar el catálogo).
+2. Llamar a `runGame`:
 
-Los menús del juego van dentro del canvas (pásale `app` a `createPhaserGame`); `apps/web` solo añade el mando
-táctil. Tu web puede añadir lo que quiera enviando comandos al bus y escuchando eventos de dominio.
+```ts
+import { runGame } from '@pokejs/pokeengine';
+import { loadEmeraldGame } from '@pokejs/pokeemerald';
 
-Además, `core` por sí solo no depende de nada, así que se podría usar con otro motor gráfico en lugar de
-Phaser implementando sus puertos (`IRendererPort`, `IScriptPresenterPort`, `IAudioPort`).
+await runGame({ parent: document.getElementById('game')!, baseUrl: '/', game: loadEmeraldGame });
+```
 
-> Mejora posible: mover los adaptadores del navegador y el montaje a un paquete reutilizable (por ejemplo
-> `packages/adapters-browser`), para que una web nueva solo tenga que importar y llamar a una función. Forma
-> parte de la reorganización del repositorio que quedó aplazada.
+`runGame` crea la pantalla, el sonido, el guardado (IndexedDB o, si no hay, LocalStorage) y el azar, y lo une todo con `core`. Nada de los
+paquetes depende de Astro. `core` tampoco depende de Phaser: se podría usar con otro motor gráfico implementando sus puertos
+(`IRendererPort`, `IScriptPresenterPort`, `IAudioPort`).
 
 ### ¿Sirve este repositorio como motor para crear mi propio juego de Pokémon?
 
-**Hoy no del todo. La base está preparada, pero no es todavía un motor completo.**
+**Sí, con `core` y `pokeengine`**; ver «Crear un juego con el motor». Lo que hay que saber:
 
-Lo que ya se puede reutilizar:
+- **Los Pokémon son los de verdad.** Las especies con sus estadísticas, los tipos, los movimientos, las habilidades y sus cambios por
+  generación son del motor (`CATALOG` en `pokeengine/files/layers.mjs`). Un juego elige cuáles usa y dónde salen, pero no puede cambiarlos ni
+  inventar otros: si trae su propio catálogo, no arranca ni compila.
+- **La historia va por scripts**, en el lenguaje de pokeemerald. No hay editor propio: lo práctico es editar mapas, entrenadores, textos y
+  scripts en un fork de `pokeemerald-expansion` (con Porymap) y pasarlo por el extractor.
+- **El intérprete cubre las órdenes que usan los dos juegos extraídos**; un juego con otros `special` tiene que añadirlos.
+- **Falta el multijugador** (FASE MULTIJUGADOR de `CLAUDE.md`).
 
-- **Datos**: especies, movimientos, habilidades, tabla de tipos, objetos, entrenadores, mapas, textos, sprites,
-  tilesets y música salen del original, y ampliar la cantidad es cuestión de configurar el alcance.
-- **Reglas implementadas** en `core`, independientes de la historia: cálculo de daño, combates individuales
-  (estados, clima, cambios, objetos, captura, huida, experiencia), mecánicas de stats y experiencia,
-  movimiento por casillas con colisiones, desniveles, warps, conexiones y encuentros, entrenadores que te ven,
-  NPC que se mueven, guardado y carga.
-- **Historia por datos**: el intérprete de scripts ejecuta el lenguaje de scripts de pokeemerald, así que
-  muchas escenas nuevas se pueden escribir como scripts sin tocar TypeScript.
+## Crear un juego con el motor
 
-La forma realista de hacer tu propio juego hoy sería trabajar sobre **tu propio fork de
-`pokeemerald-expansion`**: editar mapas con Porymap, y entrenadores, textos y scripts en sus ficheros, y
-pasarlo por el pipeline. Es decir, pokeemerald es el "editor" y pokejs el "reproductor" en el navegador.
+`packages/pokeemerald` es el ejemplo completo. Un juego nuevo (`packages/pokecustom`) tiene esto:
 
-Lo que falta para que sea un motor general:
+```
+packages/pokecustom/
+  package.json       depende solo de @pokejs/pokeengine
+  src/index.ts       su GameDefinition
+  public/data/       sus mapas, scripts, entrenadores, textos y game_config.json
+  public/assets/     sus tilesets y los dibujos que cambie
+```
 
-- **El multijugador** (Club de Cable, Salón Unión, mezcla de registros, Regalo Misterioso…): la FASE MULTIJUGADOR de
-  `CLAUDE.md`. Todo lo demás de Esmeralda, historia y sistemas, está hecho (fases 1 a 27).
-- **Partes específicas de Esmeralda en el código.** El arranque, la presentación del profesor, la pantalla de
-  inicial y el camión ya se pasan al motor desde `emerald/` (ver "Crear un juego con el motor"). Quedan `special` de
-  los scripts con lógica propia (el tutorial de Wally, las puertas del gimnasio de Petalburg…) y el vocabulario del
-  intérprete, que es el lenguaje de scripts de pokeemerald; un juego con otros `special` tendría que añadirlos.
-- **El intérprete de scripts no cubre todo el lenguaje**: solo los comandos que usan los mapas exportados
-  hasta ahora. Cada zona nueva puede necesitar comandos nuevos.
-- **No hay herramientas de autor propias** ni documentación para crear contenido sin pokeemerald.
+1. **El paquete** depende de `@pokejs/pokeengine`, que ya reexporta `core` y Phaser. El motor nunca importa del juego.
+2. **Su definición** (`GameDefinition`, tabla de abajo). Lo único que hace falta para empezar partida es `start`.
+3. **Sus datos.** Los obligatorios son `data/game_config.json`, `data/scripts.json`, `data/trainers.json`, `data/new_game.json`,
+   `data/heal_locations.json`, `data/region_map.json` y `data/maps/*.json`, con los tilesets que usen. Todo lo demás lo pone el motor.
+4. **Cambiar algo común** (el jugador, un menú, una canción…): poner en `public/` un fichero con la misma ruta que el del motor. Vale el del
+   juego, salvo en el catálogo de Pokémon.
+5. **Servirlo**: añadirlo a `gameFiles([...])` en `apps/web/astro.config.mjs` y llamar a `runGame` con su definición.
 
-El primer objetivo es migrar Esmeralda. Al terminar, `adapters-phaser` se dividirá en **`pokeengine`** (lo que
-tiene cualquier juego de Pokémon: overworld, combates, Pokédex, PC, tiendas, papeles comunes como rival, profesor o
-líderes…) y **`pokeemerald`** (mapas, historia y personajes de Esmeralda, que dependerá de `core` y `pokeengine`), de
-forma que un juego propio pueda construirse solo con `core` + `pokeengine`. Mientras tanto, el código nuevo ya se
-escribe con esa separación en mente (ver la sección 5 de `CLAUDE.md`).
+Lo que un juego le pasa al motor (`pokeengine/src/game/GameDefinition.ts`); todo es opcional:
 
-## Crear un juego con el motor: la carpeta `emerald/`
-
-`core` + `adapters-phaser` forman el **motor**; **`packages/adapters-phaser/src/emerald/`** es el proyecto de ejemplo
-que lo usa para hacer Pokémon Esmeralda. Al terminar la migración será su propio paquete (`pokeemerald`); mientras
-tanto vive aquí, pero ya se comporta como un proyecto aparte:
-
-- **Solo usa la API pública del motor** (`../index`), `@pokejs/core` y Phaser, y el motor **nunca importa** de
-  `emerald/`. Lo comprueba `packages/adapters-phaser/test/architecture.test.ts` (que también vigila que `core` no use
-  Phaser ni el DOM).
-- Tiene su propio punto de entrada: `@pokejs/adapters-phaser/emerald` (`loadEmeraldGame`, `emeraldGame`).
-- `apps/web/src/game/bootstrap.ts` monta el juego: `createPhaserGame({ …, game: await loadEmeraldGame(dataUrl) })`.
-
-Lo que un juego le pasa al motor es una **`GameDefinition`** (`adapters-phaser/src/game/GameDefinition.ts`); todo es
-opcional:
-
-| Campo | Qué hace el motor | Lo que pone Esmeralda (`emerald/`) |
+| Campo | Qué hace el motor | Lo que pone Esmeralda |
 |---|---|---|
-| `title.intro` / `title.screen` / `title.mainMenuBackground` | bucle de arranque: intro → título → menú principal (CONTINUAR, NUEVA PARTIDA, OPCIONES); si el título acaba sin pulsar, vuelve a la intro | copyright, película de introducción (`IntroMovie.ts`) y título con Rayquaza (`EmeraldTitle.ts`) |
-| `professor` (`ProfessorIntroData`) | `runProfessorIntro`: el profesor en su plataforma, el Pokémon de muestra, la pregunta de personaje (cualquier número de opciones, el sprite cambia con el cursor), el nombre (vacío = uno de los propuestos al azar) y la confirmación | Birch, Lotad, BRENDAN/MAY con sus sprites y nombres propuestos, y los textos del original (`EmeraldNewGame.ts`) |
+| `title.intro` / `title.screen` / `title.mainMenuBackground` | bucle de arranque: intro → título → menú principal (CONTINUAR, NUEVA PARTIDA, OPCIONES); si el título acaba sin pulsar, vuelve a la intro | copyright, película (`IntroMovie.ts`) y título con Rayquaza (`EmeraldTitle.ts`) |
+| `professor` (`ProfessorIntroData`) | `runProfessorIntro`: el profesor, el Pokémon de muestra, la pregunta de personaje (cualquier número de opciones), el nombre y la confirmación | Birch, Lotad, BRENDAN y MAY con sus dibujos y nombres, y los textos (`EmeraldNewGame.ts`) |
+| `newGame` | la presentación entera, si no es como la de `professor` | no lo usa (Rojo Fuego sí: la de Oak) |
+| `start` (`NewGameStart`) | dónde empieza la partida, con cuánto dinero y qué flags | dentro del camión, con 3000 |
 | `starterScreen` (`StarterScreenData`) | pantalla de elegir inicial (`ChooseStarter`) | la mochila de Birch |
-| `exhibits` | los dibujos de una exposición, por su especie (`{ kabutops, aerodactyl }`, imágenes de 64×64): `showFramedPicture` los enseña en una ventana mientras se lee su cartel; sin ellos, solo el texto | no tiene (es para el museo de Rojo Fuego, cuyos dibujos no están en expansion) |
+| `scenes` | escenas de la historia a pantalla completa, por su nombre; las pide la acción `scene.play` y el nombre va en `GameConfig.specials.storyScene` | la de Rayquaza (`RayquazaScene.ts`) |
+| `credits` | los créditos, si no son los del motor | no lo usa (Rojo Fuego sí) |
+| `exhibits` | los dibujos de una exposición, por su especie (`{ kabutops, aerodactyl }`, de 64×64); sin ellos, solo el texto | no lo usa (es para el museo de Rojo Fuego, cuyos dibujos no están en expansion) |
 | `afterNewGame` | se llama ya en el mapa tras crear la partida | el camión de la mudanza (`EmeraldTruck.ts`) con `runOverworldCutscene` |
 
-`runOverworldCutscene(game, play)` es la API de escenas en el mapa: bloquea al jugador y da a `play` la cámara,
-`setMetatiles`, los objetos del mapa por local id, sonidos y un bucle por fotogramas; al acabar devuelve la cámara al
-jugador. Las utilidades de pantallas a pantalla completa (fundidos, esperas por fotogramas, imágenes) están en
-`menus/screenFx.ts` y se exportan para los juegos. Los datos de presentación de Esmeralda (`data/intro.json`) los
-genera el pipeline y solo los lee `emerald/` (`EmeraldIntroData`); `core` no los conoce.
+`runOverworldCutscene(game, play)` es la API de escenas en el mapa: bloquea al jugador y da a `play` la cámara, `setMetatiles`, los
+personajes del mapa, los sonidos y un bucle por fotogramas; al acabar devuelve la cámara al jugador. Los fundidos y esperas de las pantallas
+completas están en `menus/screenFx.ts`.
 
-En `core`, lo de un lugar concreto no lleva su nombre: son funcionalidades genéricas que reciben lo del juego en
-`GameConfig`. Por ejemplo:
-- **Personaje que cambia de papel** (`RotatingNpc`, `RotatingNpcService`): bardo, hipster, comerciante,
-  cuentacuentos o Giddy según el ID del jugador. Es el anciano de Mauville (`GameConfig.rotatingNpc`).
-- **Frase de moda** (`TrendyPhrase`): la de Dewford (`GameConfig.easyChat.trendyPhrase`).
+**`GameConfig`** (`data/game_config.json`) lleva el resto de lo propio: iniciales, rival, medallas, músicas, transiciones y fondos de
+combate, funciones opcionales encendidas… Un `special` de los scripts se asocia ahí a una acción genérica (`GameConfig.specials.actions`,
+con el catálogo en `core/src/domain/scripting/SpecialActions.ts`). La tabla de Esmeralda está en
+`data-pipeline/src/extractors/emeraldSpecials.ts`, y `specialsCoverage.test.ts` comprueba que no falte ninguno. **Regla:** un `special`
+nuevo se hace con una acción genérica en `core` y su nombre en esa tabla.
 
-Cada una trae una tabla `specials` que asocia los `special` de los scripts del juego a acciones genéricas
-(`current_role`, `bard_play_song`, `phrase_variant`…). Las partidas guardadas antiguas (`oldMan`, `dewfordTrends`)
-se migran al cargar (`migrateLegacyFields`). El título del mapa de pared también llega como dato
-(`RegionMapData.title`).
+En `core`, lo de un lugar concreto no lleva su nombre: el personaje que cambia de papel (`RotatingNpc`), la frase de moda (`TrendyPhrase`), la
+señora de los favores (`Lady`)… Las partidas guardadas con los nombres antiguos se convierten al cargar (`migrateLegacyFields`).
 
-**Los `special` de los scripts** (FASE 15, tanda 5): `core` no conoce ningún nombre de función del original. Tiene un
-catálogo de acciones genéricas (`SpecialAction` en `domain/scripting/SpecialActions.ts`: `party.count`,
-`daycare.state`, `tv.show`, `bike.current`, `pokedex.regional_complete`…) y el juego dice en
-`GameConfig.specials.actions` qué acción hace cada `special` de sus scripts. La tabla de Esmeralda está en el
-pipeline (`data-pipeline/src/extractors/emeraldSpecials.ts`) y sale en `game_config.json`. Lo que solo necesita datos
-sigue en las demás tablas de `GameConfig.specials` (textos por género, menús, casillas, escenas narradas…).
-`data-pipeline/test/specialsCoverage.test.ts` comprueba que todo `special` de los scripts exportados tiene acción,
-tabla, está ignorado o está en la lista de pendientes de su fase (revanchas, entrevistas, Salón de la Fama, Frente
-Batalla, multijugador), y que la tabla solo usa acciones que existen. **Regla:** un `special` nuevo se hace con una
-acción genérica en `core` y su nombre en `emeraldSpecials.ts`.
+### Valores visuales por defecto
+
+Lo que se ve si el juego no dice otra cosa. Se cambia pasando la opción o el campo indicado, o poniendo un fichero con la misma ruta en
+el `public/` del juego.
+
+**Lo que el motor trae puesto y es del estilo de Esmeralda:**
+
+| Qué | Por defecto | Cómo se cambia |
+|---|---|---|
+| Gráficos del jugador en el mapa | los de `assets/characters` (los de Brendan y May) | los mismos ficheros en el juego (`characters/index.json` dice cuáles son) |
+| Dibujo del jugador en combate y ficha | `playerPics` vacío: sin dibujo | `GameConfig.playerPics` |
+| Jugador en el teleférico y al decorar | ninguno | `GameConfig.playerGraphics.standing` / `.decorating` |
+| Personajes, clases de entrenador y sus dibujos | `assets/characters` y `assets/trainers` | los mismos ficheros |
+| Personaje sin gráfico | un monigote dibujado con código (`npcTexture`, `CharacterSprites.ts`) | darle su gráfico |
+| Marcos, fuentes, colores de ventana y bocadillos | `data/ui.json` y `assets/ui` | los mismos ficheros |
+| Fondo del menú principal | azul, `[33, 132, 255]` | `title.mainMenuBackground` |
+| Fondo de combate de una escena que no se conoce | `building` | `GameConfig.battleScenes` |
+| Transición que no existe | desenfoque (`blur`) | `GameConfig.battleTransitions`; `team_<nombre>` teje `battle_transitions/team_<nombre>.png` |
+| Color del retrato de un rival importante | `purple` | `mugshot.color` del entrenador |
+| Fondo de la entrada de los menús, de la Pokédex, de la mochila… | `assets/{bag,pokedex,party_menu,summary,storage,…}` | los mismos ficheros |
+| Bola con la que sale un Pokémon | `poke_ball` | la bola con la que se capturó |
+
+**Métodos con opciones visuales** (lo que hacen si no se les pasa):
+
+| Método | Por defecto |
+|---|---|
+| `runTitle` / `defaultProfile` | personaje masculino y el nombre de `title.default_name` |
+| `runProfessorIntro` | nombre de 7 letras (`nameLength`); la bola sale de (112, 58) y el Pokémon en (100, 75) |
+| `runStarterChoose` | si faltan posiciones: cursor en (120, 56), bola en (120, 88) |
+| `new GbaText(…)` | fuente `normal`, letra oscura, alineada a la izquierda |
+| `gbaWindow` / `GbaWindow` | fondo blanco y el marco elegido en OPCIONES (`std`); `drawDialog`, `message_box.png` |
+| `runGbaMenu` | fuente `normal`, filas de 16, texto a 8 píxeles, ancho y alto según las opciones, letra oscura |
+| `runYesNo` | en la casilla (21, 9) |
+| `CursorList` | filas de 14, todas a la vista |
+| `ScreenFade.to` | 16 fotogramas |
+| `ScreenPlayer` (`playScreen`) | fuente `normal`, letra blanca |
+| `Layer.text` / `Layer.image` | por encima de los dibujos; imágenes por su centro |
+| `MoneyBox` | dinero, arriba a la izquierda (1, 1); las fichas, en (2, 7) |
+| `QuantityPicker`, `ListMenu`, `WeatherLayer` | su profundidad normal en el mapa (`DEPTH`) |
+| `PartyView` | disposición `single` (individual); el mensaje, de 21×2 casillas |
+| `runTrainerCard` | funde desde negro |
+| `BattleWindows.chooseAction` | el menú LUCHAR / MOCHILA / POKéMON / HUIR (`gText_BattleMenu`) |
+| `BattleHud.bounce` | rebota 7 píxeles |
+| `BallFx` | partículas de la hoja 1 y destello blanco, si la bola no tiene los suyos |
+| `ui.*` (`frame`, `text`, `lightText`, `background`, `hpBar`, `cursor`) | colores de `COLORS` y profundidad de los menús (`MENU_DEPTH`) |
+| `showExhibit` | sin dibujo en `exhibits`, solo el texto |
 
 ## Comandos
 
@@ -425,7 +445,8 @@ acción genérica en `core` y su nombre en `emeraldSpecials.ts`.
 npm install              # una vez (regenera package-lock.json para el monorepo)
 npm run dev              # Astro en apps/web
 npm run typecheck        # tsc --noEmit en cada paquete + astro check
-npm test                 # Vitest: tests de todos los paquetes (core y data-pipeline)
+npm test                 # Vitest: tests de todos los paquetes
+npm run test:coverage    # lo mismo, con la cobertura de cada paquete
 npm run data:extract     # pipeline (FASE 2); --verify comprueba rutas del repo original
 npm run data:extract:firered  # lo mismo, leído como Rojo Fuego (ver "Probar Rojo Fuego")
 ```
@@ -464,7 +485,7 @@ npm run data:extract:firered  # lo mismo, leído como Rojo Fuego (ver "Probar Ro
   - **EXPORTAR PARTIDA**: se elige la ranura y se descarga un `.json` (`pokejs-ranura-N-nombre.json`).
   - **IMPORTAR PARTIDA**: se elige la ranura (pide confirmación si tiene partida) y se escoge un `.json`; se
     comprueba que sea una partida válida (comando `game.import_save`).
-  - Tests de estos extras: `packages/adapters-phaser/test/optionsExtras.test.ts`.
+  - Tests de estos extras: `packages/pokeengine/test/optionsExtras.test.ts`.
 
 ## Funciones opcionales
 
@@ -863,7 +884,7 @@ Las que cambian datos (`updatedMoveData`, `updatedMoveTypes`, `updatedMoveFlags`
 ### Probar Rojo Fuego
 
 `npm run data:extract:firered` lee el mismo decompilado como Rojo Fuego y saca unos pocos mapas de Kanto en
-`apps/web/public/firered` (no se publican). Con `npm run dev`:
+`packages/pokefirered/public` (no se publican). Con `npm run dev`:
 
 - `?game=firered`: desde la portada, con la presentación de Oak;
 - `?game=firered&save=05-gym-roxanne&at=VermilionCity_Frlg,24,10,down`: con una partida de prueba, en un mapa y una casilla

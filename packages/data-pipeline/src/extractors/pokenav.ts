@@ -46,12 +46,15 @@ const CONTACT_KIND: Readonly<Record<string, MatchCallContactKind>> = {
   MC_TYPE_LEADER: 'leader',
   MC_TYPE_TRAINER: 'leader',
   MC_TYPE_RIVAL: 'rival',
-  MC_TYPE_WALLY: 'wally',
-  MC_TYPE_BIRCH: 'birch',
+  MC_TYPE_WALLY: 'npc',
+  MC_TYPE_BIRCH: 'professor',
 };
 
+/** Una flag, o `null` si no pide ninguna. */
 const flagOrNull = (token: string): string | null => (token === 'ALWAYS_AVAILABLE' || token === 'NO_FLAG_TO_SET' || token === '0xFFFF' ? null : token);
+/** Un sitio del mapa, o `null` si no tiene. */
 const mapSecOrNull = (token: string | undefined): string | null => (!token || token === '0' || token === 'MAPSEC_NONE' ? null : token);
+/** El nombre de una especie por su constante. */
 const speciesName = (constant: string): string => constant.replace(/^SPECIES_/, '').replace(/_/g, ' ');
 
 /**
@@ -255,7 +258,7 @@ export const pokenavExtractor: Extractor = {
       headers.set(id, {
         id: id.replace(/^s/, '').replace(/MatchCallHeader$/, '').toLowerCase(),
         kind,
-        name: stringOf(field('name')) ?? (rematchTrainer ? (trainerInfo.get(rematchTrainer)?.name ?? null) : null) ?? (kind === 'wally' ? 'WALLY' : '???'),
+        name: stringOf(field('name')) ?? (rematchTrainer ? (trainerInfo.get(rematchTrainer)?.name ?? null) : null) ?? (field('type') === 'MC_TYPE_WALLY' ? 'WALLY' : '???'),
         desc: stringOf(field('desc')) ?? '',
         mapSec: mapSecOrNull(field('mapSec')),
         flag: flagOrNull(field('flag') ?? 'ALWAYS_AVAILABLE'),
@@ -333,7 +336,7 @@ export const pokenavExtractor: Extractor = {
     // Valoración de la POKéDEX del PROF. BIRCH (birch_pc.c).
     const birchC = source.read('src/birch_pc.c');
     const ratings = [...(/sBirchDexRatingTexts\[[^\]]*\]\s*=\s*\{([\s\S]*?)\};/.exec(birchC)?.[1] ?? '').matchAll(/(gBirchDexRatingText_\w+)/g)].map((m) => text(m[1] ?? ''));
-    const birch = {
+    const professor = {
       intro: text('gBirchDexRatingText_AreYouCurious'),
       seenCaught: text('gBirchDexRatingText_SoYouveSeenAndCaught'),
       ratings,
@@ -343,7 +346,7 @@ export const pokenavExtractor: Extractor = {
       special,
       trainers,
       topics,
-      birch,
+      professor,
       texts: Object.fromEntries([...usedTexts].map((l) => [l, texts.get(l) ?? ''])),
     };
     writeJson(join(ctx.dataDir, 'match_call.json'), matchCall);

@@ -32,7 +32,9 @@ export interface PlayerFxHost {
 
 /** spinDirections: hacia dónde se gira desde cada lado. */
 const SPIN: Readonly<Record<Direction, Direction>> = { down: 'left', left: 'up', up: 'right', right: 'down' };
+/** El seno del original: ángulo de 0 a 255, con esa amplitud. */
 const sin = (a: number, amplitude: number): number => Math.trunc(Math.sin((a * Math.PI) / 128) * amplitude);
+/** El coseno del original: ángulo de 0 a 255, con esa amplitud. */
 const cos = (a: number, amplitude: number): number => Math.trunc(Math.cos((a * Math.PI) / 128) * amplitude);
 
 /** Lo que hay que subir al jugador para que quede justo por encima de la pantalla. */
@@ -115,6 +117,7 @@ export const showMonBand = async (scene: Phaser.Scene, options: { readonly mon: 
 
 /** El efecto en marcha tras el fundido (la Cuerda Huida sigue girando mientras se oscurece). */
 let turning: { stop(): void } | null = null;
+/** Para el giro que haya a medias. */
 const stopTurning = (): void => {
   turning?.stop();
   turning = null;
@@ -211,6 +214,7 @@ const stairsBack = async (host: PlayerFxHost, effect: WarpEffect): Promise<void>
 /** RideUpEscalatorOut y RideDownEscalatorOut: dónde está tras subir `n` medios píxeles. */
 const onEscalator = (n: number, up: boolean): readonly [number, number] => (up ? [cos(0x84, n), sin(0x94, n)] : [cos(0x7c, n), sin(0x76, n)]);
 
+/** El jugador se va por la escalera mecánica. */
 const escalatorAway = (host: PlayerFxHost, up: boolean): Promise<void> =>
   new Promise((resolve) => {
     const { x, y } = host.player;
@@ -240,6 +244,7 @@ const escalatorBack = async (host: PlayerFxHost, up: boolean): Promise<void> => 
   player.setPosition(x, y);
 };
 
+/** Gira un cuarto de vuelta. */
 const turn = (host: PlayerFxHost): void => host.face(SPIN[host.facing()]);
 
 /** EscapeRopeWarpOutEffect_Spin: gira cada vez más deprisa; a los 64 fotogramas empieza el fundido. */
@@ -419,6 +424,7 @@ const popOut = async (host: PlayerFxHost): Promise<void> => {
   await host.jump('right');
 };
 
+/** La clave del pájaro en el que vuela. */
 const birdKey = (host: PlayerFxHost): string => `field:bird_${host.gender}`;
 
 /** El pájaro de Vuelo: en coordenadas de pantalla. */
@@ -437,6 +443,7 @@ const swoop = (host: PlayerFxHost, bird: Phaser.GameObjects.Image, carried: (n: 
   }).done;
 };
 
+/** Le pone el dibujo de ir montado. */
 const ride = ({ player, look, scene }: PlayerFxHost): void => {
   if (scene.textures.exists(look.riding)) player.setTexture(look.riding, characterFrame('left'));
 };

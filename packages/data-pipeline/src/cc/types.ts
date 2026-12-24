@@ -23,6 +23,7 @@ export const F32: FloatType = { k: 'float', size: 4 };
 export const F64: FloatType = { k: 'float', size: 8 };
 export const VOID: VoidType = { k: 'void' };
 
+/** Los bytes que ocupa un tipo. */
 export const sizeOf = (t: CType): number => {
   switch (t.k) {
     case 'int': case 'float': return t.size;
@@ -34,6 +35,7 @@ export const sizeOf = (t: CType): number => {
     default: return 1;
   }
 };
+/** A cuántos bytes se alinea un tipo. */
 export const alignOf = (t: CType): number => (t.k === 'array' ? alignOf(t.of) : t.k === 'struct' ? t.align : t.k === 'int' || t.k === 'float' ? t.size : t.k === 'ptr' ? 4 : 1);
 
 /** Un nombre del programa. */
@@ -48,10 +50,12 @@ export interface GlobalVar { readonly kind: 'var'; readonly name: string; type: 
 export interface GlobalFunc { readonly kind: 'func'; readonly name: string; readonly js: string; type: FuncType; body: Tok[] | null; scope: Scope | null; id: number; queued: boolean }
 export interface LocalVar { readonly kind: 'local'; readonly js: string; readonly type: CType; taken: boolean; off: number }
 
+/** Los nombres y los tipos que se ven en un sitio del código. */
 export class Scope {
   readonly ids = new Map<string, Sym>();
   readonly tags = new Map<string, CType>();
   constructor(readonly parent: Scope | null) {}
+  /** Lo que significa un nombre, buscando hacia fuera. */
   find(name: string): Sym | undefined {
     for (let s: Scope | null = this; s; s = s.parent) {
       const x = s.ids.get(name);
@@ -59,6 +63,7 @@ export class Scope {
     }
     return undefined;
   }
+  /** El `struct`, `union` o `enum` con ese nombre, buscando hacia fuera. */
   tag(name: string): CType | undefined {
     for (let s: Scope | null = this; s; s = s.parent) {
       const x = s.tags.get(name);

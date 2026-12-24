@@ -23,6 +23,7 @@ const STAND = { down: 0, up: 1, left: 2 } as const;
 const STEP1 = { down: 3, up: 5, left: 7 } as const;
 const STEP2 = { down: 4, up: 6, left: 8 } as const;
 
+/** El dibujo mirando al otro lado. */
 const flipH = (f: RgbaFrame): RgbaFrame => {
   const rgba = new Uint8Array(f.rgba.length);
   for (let y = 0; y < f.height; y++) {

@@ -13,6 +13,7 @@ import { MENU_DEPTH, destroyAll, lookSpecies, monName, textureKey, type MenuCont
 
 const DATA_KEY = 'storage:data';
 const IMAGES = ['scrolling_bg', 'scrolling_bg_items', 'display_menu', 'party_menu', 'close_box_button', 'arrow', 'hand_cursor_shadow'] as const;
+/** La clave de un dibujo del almacén. */
 const IMG = (name: string): string => `storage:${name}`;
 /** IN_BOX_COLUMNS e IN_BOX_ROWS. */
 const COLUMNS = 6;

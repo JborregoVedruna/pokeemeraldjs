@@ -28,6 +28,7 @@ const innerBlocks = (body: string): string[] => {
   return out;
 };
 
+/** Los números de un texto. */
 const numbers = (text: string): number[] => [...text.matchAll(/-?\d+/g)].map((m) => Number(m[0]));
 
 /** Texto de `static const u8 label[] = _("...")` (los `\n` pasan a saltos de línea). */

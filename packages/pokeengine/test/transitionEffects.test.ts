@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TH, TRANSITIONS, TW, TransitionCanvas, transitionIntro, type IndexedLayer } from '../src/battle/transitionEffects';
+import { TH, TRANSITIONS, TW, transitionOf, TransitionCanvas, transitionIntro, type IndexedLayer } from '../src/battle/transitionEffects';
 
 const layer = (width: number, height: number): IndexedLayer => ({ width, height, pixels: Uint8Array.from({ length: width * height }, (_, i) => i % 5) });
 const SIZES: Record<string, [number, number]> = { big_pokeball: [240, 160], pokeball: [32, 32], pokeball_trail: [8, 16], shrinking_box: [8, 120], frontier_squares: [32, 128], frontier_logo_circles: [64, 192], rayquaza: [256, 512] };
@@ -20,11 +20,11 @@ describe('transiciones de entrada al combate', () => {
     expect(c.out[1000]).toBe(0xff336699);
   });
 
-  it.each(Object.keys(TRANSITIONS))('%s cambia la pantalla y se acaba', (id) => {
+  it.each([...Object.keys(TRANSITIONS), 'team_aqua', 'team_magma', 'no_existe'])('%s cambia la pantalla y se acaba', (id) => {
     const sounds: string[] = [];
     const c = canvas(sounds);
     let frames = 0;
-    for (const step of TRANSITIONS[id]!(c)) {
+    for (const step of transitionOf(id)(c)) {
       void step;
       if (++frames > 700) break;
     }

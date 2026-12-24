@@ -33,6 +33,7 @@ export class SourceContext {
     return Object.assign(Object.create(SourceContext.prototype) as SourceContext, this, { defines: new Map([...this.defines, ...Object.entries(extra)]) });
   }
 
+  /** Lee un fichero de texto del decompilado. */
   read(relative: string): string {
     return readText(this.root, relative);
   }
@@ -49,6 +50,7 @@ export class SourceContext {
     return { text: resolveConditionals(this.read(relative), defines), defines };
   }
 
+  /** El valor de una expresión con las constantes del original. */
   number(expr: string, defines: Defines = this.defines): number {
     return evalExpr(this.resolve(expr, defines), defines);
   }

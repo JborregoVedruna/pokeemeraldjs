@@ -55,9 +55,11 @@ export class PokenavList {
     });
   }
 
+  /** La línea elegida. */
   get index(): number {
     return this.top + this.offset;
   }
+  /** ¿Se está desplazando? */
   get moving(): boolean {
     return this.busy;
   }
@@ -66,9 +68,11 @@ export class PokenavList {
     this.arrows = which;
   }
 
+  /** La altura de una línea. */
   private rowY(index: number): number {
     return this.options.top * 8 + index * ROW;
   }
+  /** Coloca la lista con esa línea arriba. */
   private place(scroll = this.top): void {
     this.strip.setY(-scroll * ROW);
   }
@@ -77,6 +81,7 @@ export class PokenavList {
     for (const [i] of this.rows) if (i < from || i >= to) this.erase(i);
     for (let i = Math.max(0, from); i < Math.min(to, this.options.count); i++) this.draw(i);
   }
+  /** Dibuja una línea. */
   draw(index: number): void {
     this.erase(index);
     const objects = this.options.row(index);
@@ -84,6 +89,7 @@ export class PokenavList {
     this.strip.add(objects);
     this.rows.set(index, objects);
   }
+  /** Quita una línea. */
   erase(index: number): void {
     for (const o of this.rows.get(index) ?? []) o.destroy();
     this.rows.delete(index);
@@ -160,6 +166,7 @@ export class PokenavList {
     this.arrows = 'all';
   }
 
+  /** Para las flechas. */
   destroy(): void {
     this.bounce.stop();
   }

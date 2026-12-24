@@ -40,6 +40,7 @@ export class EasyChatFlow {
   private data: EasyChatData | null = null;
   private config: GameConfig | null = null;
 
+  /** Las palabras del chat fácil y los datos del juego. */
   private async load(): Promise<{ data: EasyChatData; config: GameConfig }> {
     this.data ??= await this.repository.getEasyChat().catch(() => ({ maskBits: 9, groups: [], screens: {}, mysteryGiftPhrase: [] }));
     this.config ??= await this.repository.getGameConfig().catch(() => EMPTY_GAME_CONFIG);
@@ -60,6 +61,7 @@ export class EasyChatFlow {
     return trends;
   }
 
+  /** Abre el chat fácil para esa clase de frase y guarda lo escrito. `index`: cuál, si hay varias. */
   async run(special: SpecialAction, type: number, index = 0): Promise<EasyChatOutcome> {
     const { data, config } = await this.load();
     const none: EasyChatOutcome = { temps: {}, strVars: {}, messageOpen: false };

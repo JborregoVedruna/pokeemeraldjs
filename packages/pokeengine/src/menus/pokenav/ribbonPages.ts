@@ -11,6 +11,7 @@ import { DEPTH, slide, type PokenavShell } from './shell';
 const PALETTES = [1, 2, 3, 4, 5];
 const PICTURE = { on: 40, off: -32, y: 104 } as const;
 
+/** Cuál se ve y cuántos hay (`  1/ 12`). */
 const countText = (index: number, total: number): string => `${String(index + 1).padStart(3, ' ')}/${String(total).padStart(3, ' ')}`;
 
 /** Las cintas de un Pokémon (pokenav_ribbons_summary.c): se pasa de uno a otro y, con A, se mira cada cinta. Devuelve por dónde iba. */

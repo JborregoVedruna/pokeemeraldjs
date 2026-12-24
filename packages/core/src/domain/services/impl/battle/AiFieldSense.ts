@@ -19,6 +19,7 @@ const TERRAIN_ABILITIES: Readonly<Record<string, readonly string[]>> = {
   electric: ['hadron_engine', 'quark_drive', 'surge_surfer'], grassy: ['grass_pelt'], misty: [], psychic: [],
 };
 
+/** Cuánto le conviene ese campo a un combatiente (battle_ai_field_statuses.c): positivo, le viene bien. */
 const terrainBenefit = (mind: AiMind, ref: BattlerRef, what: string): number => {
   const ability = mind.ability(ref);
   const grounded = mind.grounded(ref);
@@ -36,6 +37,7 @@ const terrainBenefit = (mind: AiMind, ref: BattlerRef, what: string): number => 
   return mind.foes.some(boosts) ? -1 : 0;
 };
 
+/** Cuánto le conviene ese clima a un combatiente (battle_ai_field_statuses.c): positivo, le viene bien. */
 const weatherBenefit = (mind: AiMind, ref: BattlerRef, what: string): number => {
   const ability = mind.ability(ref);
   const umbrella = mind.item(ref) === 'utility_umbrella';

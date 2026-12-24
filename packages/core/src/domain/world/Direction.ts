@@ -8,5 +8,6 @@ export const DIRECTION_DELTA: Readonly<Record<Direction, { readonly dx: number; 
   right: { dx: 1, dy: 0 },
 };
 
+/** La dirección contraria. */
 export const oppositeDirection = (d: Direction): Direction =>
   d === 'up' ? 'down' : d === 'down' ? 'up' : d === 'left' ? 'right' : 'left';

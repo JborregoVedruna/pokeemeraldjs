@@ -36,6 +36,10 @@ export class BringPickUseCase {
     return errors.length > 0;
   }
 
+  /**
+   * Elige equipo contra ese rival y empieza el combate. `other`: segundo rival; `ally`: compañero. Devuelve si se ha
+   * empezado.
+   */
   async start(request: BringPickRequest, first: Trainer, other: Trainer | null, ally: Trainer | null): Promise<boolean> {
     const config = await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG);
     const own = this.session.requirePlayer().data.party.filter(canBring);

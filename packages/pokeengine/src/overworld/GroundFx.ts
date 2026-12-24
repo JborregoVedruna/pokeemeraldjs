@@ -82,6 +82,7 @@ export class GroundFx {
 
   constructor(private readonly scene: Phaser.Scene, private readonly host: GroundFxHost, private readonly grass: GrassFx) {}
 
+  /** Pone a cargar las hojas de los efectos. */
   queue(): void {
     const sheets = this.host.sheets();
     for (const name of SHEETS) {
@@ -115,6 +116,7 @@ export class GroundFx {
     if (actor.active) this.run(actor, { moment: 'finish', from: tile, to: tile, facing: 'down', came: 'down', jumping: landing });
   }
 
+  /** Lo que hace el suelo cuando alguien da un paso. */
   private run(actor: Actor, step: Step): void {
     let state = this.states.get(actor);
     if (!state) this.states.set(actor, (state = groundState()));
@@ -145,6 +147,7 @@ export class GroundFx {
     return null;
   }
 
+  /** Empieza un efecto del suelo. */
   private start(effect: GroundEffect, actor: Actor, step: Step, bridge: number | null, tracks: Tracks | undefined): void {
     const { from, to, facing } = step;
     switch (effect) {
@@ -200,25 +203,30 @@ export class GroundFx {
     }
   }
 
+  /** Los fotogramas de un efecto, con lo que dura cada uno. */
   private anim(name: Sheet): Frames {
     const info = this.host.sheets()?.[name];
     return (info?.durations ?? []).map((d, i) => [info?.frames?.[i] ?? i, d] as const);
   }
 
+  /** Pone el dibujo de un efecto; `null` si no está. */
   private sprite(name: Sheet, x: number, y: number): Phaser.GameObjects.Sprite | null {
     return this.scene.textures.exists(`field_effect:${name}`) ? this.scene.add.sprite(x, y, `field_effect:${name}`, 0) : null;
   }
 
+  /** Deja una huella. */
   private track(name: Sheet, at: TilePositionData, frame: number, flipX: boolean, flipY: boolean): void {
     const sprite = this.sprite(name, at.x * TILE_SIZE + TILE_SIZE / 2, at.y * TILE_SIZE + TILE_SIZE / 2);
     if (sprite) this.loose.push({ sprite: sprite.setFrame(frame).setFlip(flipX, flipY).setDepth(GROUND_DEPTH.tracks), kind: 'track', frames: [], elapsed: 0 });
   }
 
+  /** Deja un efecto suelto en el suelo. */
   private leave(name: Sheet, x: number, y: number, depth: number, kind: 'anim' | 'bubbles'): void {
     const sprite = this.sprite(name, x, y);
     if (sprite) this.loose.push({ sprite: sprite.setDepth(depth), kind, frames: this.anim(name), elapsed: 0 });
   }
 
+  /** Pega un efecto a quien lo provoca (la hierba, la ola…). */
   private attach(actor: Actor, name: Sheet, options: Pick<Attached, 'frames' | 'up' | 'while' | 'loop' | 'onMove'>): void {
     const sprite = this.sprite(name, actor.x, actor.y);
     if (!sprite) return;
@@ -227,6 +235,7 @@ export class GroundFx {
     this.place(one);
   }
 
+  /** Lo alto que va en un salto. */
   private hop(actor: Actor): number {
     return (actor.getData('hop') as number | undefined) ?? 0;
   }
@@ -236,16 +245,19 @@ export class GroundFx {
     return actor.y + this.hop(actor);
   }
 
+  /** Coloca un efecto pegado, por delante de su dueño. */
   private place(a: Attached): void {
     const depth = a.actor.depth + (a.actor.depth >= DEPTH.overhead ? 0.00001 : 0.3);
     a.sprite.setFrame(a.frames[a.frame]?.[0] ?? 0).setPosition(a.actor.x, this.groundY(a.actor) - a.up).setDepth(depth).setVisible(a.actor.visible);
   }
 
+  /** El chapoteo, si quien pisa el charco se ve en pantalla. */
   private puddleSound(actor: Actor): void {
     const view = this.scene.cameras.main.worldView;
     if (actor.visible && Math.abs(actor.x - view.centerX) <= SCREEN_WIDTH / 2 + TILE_SIZE && Math.abs(actor.y - view.centerY) <= SCREEN_HEIGHT / 2 + TILE_SIZE) this.host.playSound('se_puddle');
   }
 
+  /** Avanza todos los efectos. */
   update(delta: number): void {
     const frames = delta / FRAME_MS;
     this.clock += frames;
@@ -259,6 +271,7 @@ export class GroundFx {
     });
   }
 
+  /** Avanza uno pegado. Devuelve si sigue. */
   private updateAttached(a: Attached, frames: number): boolean {
     if (!a.actor.active || (a.while && !this.states.get(a.actor)?.[a.while])) return false;
     const last = a.frames.length - 1;
@@ -281,6 +294,7 @@ export class GroundFx {
     return true;
   }
 
+  /** Avanza uno suelto. Devuelve si sigue. */
   private updateLoose(l: Loose, frames: number): boolean {
     const before = l.elapsed;
     l.elapsed += frames;
@@ -334,12 +348,14 @@ export class GroundFx {
     return key;
   }
 
+  /** Quita los efectos de alguien que ya no está. */
   private drop(actor: Actor): void {
     for (const list of [this.attached, this.reflections]) for (const one of list) if (one.actor === actor) one.sprite.destroy();
     this.attached = this.attached.filter((a) => a.actor !== actor);
     this.reflections = this.reflections.filter((r) => r.actor !== actor);
   }
 
+  /** Los quita todos. */
   clear(): void {
     for (const { sprite } of [...this.attached, ...this.loose, ...this.reflections]) sprite.destroy();
     this.attached = [];

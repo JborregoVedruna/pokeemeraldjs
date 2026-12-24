@@ -9,10 +9,10 @@ import { STAT_BAR_COLORS, statBars } from './hgssLogic';
 import { DEPTH, ROTATION_BOTTOM, ROTATION_TOP, dexColors, entryAt, frontKey, loadFronts, look, pic, type DexView } from './shared';
 
 export const LIST_IMAGES = [
-  ...['hoenn', 'national', 'results'].flatMap((l) => [`list_back_${l}`, `list_front_${l}`, `start_menu_${l}`]),
+  ...['regional', 'national', 'results'].flatMap((l) => [`list_back_${l}`, `list_front_${l}`, `start_menu_${l}`]),
   'caught_ball', 'scroll_bar', 'scroll_arrow', 'rotating_ball', 'menu_cursor', 'start_button', 'search_text', 'select_button', 'menu_text',
-  'seen_text', 'own_text', 'hoenn_text', 'national_text', 'unknown_mon',
-  ...Array.from({ length: 10 }, (_, d) => [`hoenn_digit_${d}`, `national_digit_${d}`]).flat(),
+  'seen_text', 'own_text', 'regional_text', 'national_text', 'unknown_mon',
+  ...Array.from({ length: 10 }, (_, d) => [`regional_digit_${d}`, `national_digit_${d}`]).flat(),
 ];
 
 /** Cómo se sale de la lista: a la ficha (con el sprite ya en su sitio), a la búsqueda, atrás (B) o cerrando la Pokédex. */
@@ -287,20 +287,20 @@ export const runListPage = async (dex: DexView, listing: PokedexListing, fade: D
 const drawCounts = (dex: DexView, layer: Layer): void => {
   if (dex.skin) return drawHgssCounts(dex, layer);
   const { regional, national } = dex.summary;
-  const number = (kind: 'hoenn' | 'national', value: number, right: number, step: number, y: number): void => {
+  const number = (kind: 'regional' | 'national', value: number, right: number, step: number, y: number): void => {
     [...String(value)].reverse().forEach((d, i) => layer.image(`${kind}_digit_${d}`, right - i * step, y, DEPTH.icons));
   };
   layer.image('seen_text', 32, 40, DEPTH.icons);
   if (!dex.national) {
     layer.image('own_text', 32, 72, DEPTH.icons);
-    number('hoenn', regional.seen, 40, 8, 48);
-    number('hoenn', regional.caught, 40, 8, 80);
+    number('regional', regional.seen, 40, 8, 48);
+    number('regional', regional.caught, 40, 8, 80);
     return;
   }
   layer.image('own_text', 32, 76, DEPTH.icons);
   const right = national.seen > 999 ? 57 : 56;
   ([['seen', 45], ['caught', 81]] as const).forEach(([key, y]) => {
-    layer.image('hoenn_text', 17, y, DEPTH.icons);
+    layer.image('regional_text', 17, y, DEPTH.icons);
     layer.image('national_text', 17, y + 10, DEPTH.icons);
     number('national', regional[key], right, 7, y);
     number('national', national[key], right, 7, y + 10);
@@ -322,6 +322,6 @@ const drawHgssCounts = (dex: DexView, layer: Layer): void => {
     number(count.seen, y);
     number(count.caught, y + 10);
   };
-  block('hoenn_text', regional, 32, 49);
+  block('regional_text', regional, 32, 49);
   if (dex.national) block('national_text', national, 65, 81);
 };

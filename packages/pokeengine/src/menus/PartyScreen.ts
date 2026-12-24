@@ -19,6 +19,7 @@ interface PartyMenuData {
 }
 
 const DATA_KEY = 'party_menu:data';
+/** La clave de un dibujo del menú del equipo. */
 const IMG = (name: string): string => `party_menu:${name}`;
 const IMAGES = [
   'bg', 'cancel_selected', 'slot_wide_empty', 'hold_icons', 'status_icons', 'confirm', 'confirm_selected', 'cancel_multi', 'cancel_multi_selected',
@@ -150,14 +151,17 @@ export class PartyView {
     return slot === 0 || (this.layout === 'double' && slot === 1) || (this.layout === 'showcase' && slot === 3);
   }
 
+  /** Dónde va el recuadro de cada uno, según la disposición. */
   private get windows(): readonly WindowRect[] {
     return this.layout === 'double' ? SLOT_WINDOWS_DOUBLE : this.layout === 'showcase' ? SLOT_WINDOWS_SHOWCASE : SLOT_WINDOWS;
   }
 
+  /** Dónde va el icono de cada uno, según la disposición. */
   private get coords(): readonly (readonly number[])[] {
     return this.layout === 'double' ? SPRITES_DOUBLE : this.layout === 'showcase' ? SPRITES_SHOWCASE : SPRITES;
   }
 
+  /** Los colores del menú; `null` si no se han cargado. */
   private get data(): PartyMenuData | null {
     return (this.ctx.scene.cache.json.get(DATA_KEY) as PartyMenuData | undefined) ?? null;
   }
@@ -275,6 +279,7 @@ export class PartyView {
     this.select(this.selected);
   }
 
+  /** El dibujo del recuadro: grande o ancho, y según esté elegido, debilitado… */
   private boxKey(slot: number, state: BoxState): string {
     const p = this.party[slot];
     const wide = this.isMain(slot) ? 'slot_main' : 'slot_wide';
@@ -319,6 +324,7 @@ export class PartyView {
     }).done;
   }
 
+  /** Un fotograma: los iconos que se mueven, el elegido más deprisa. */
   private tick(): void {
     this.frameCounter++;
     for (const icon of this.icons) {
@@ -418,6 +424,7 @@ export class PartyView {
     );
   }
 
+  /** Quita todo lo dibujado. */
   clear(): void {
     this.timer?.remove();
     this.timer = null;

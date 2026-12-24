@@ -9,7 +9,7 @@ describe('funciones opcionales de expansion', () => {
   });
 
   it('Esmeralda las tiene todas como el catálogo: apagadas', () => {
-    const config = JSON.parse(readFileSync(new URL('../../../apps/web/public/data/game_config.json', import.meta.url), 'utf8')) as GameConfig;
+    const config = JSON.parse(readFileSync(new URL('../../../packages/pokeemerald/public/data/game_config.json', import.meta.url), 'utf8')) as GameConfig;
     expect(config.features).toEqual({});
   });
 

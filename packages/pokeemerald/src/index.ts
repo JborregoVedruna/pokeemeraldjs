@@ -3,6 +3,7 @@ import type { EmeraldIntroData } from './EmeraldIntroData';
 import { emeraldProfessor } from './EmeraldNewGame';
 import { emeraldTitle } from './EmeraldTitle';
 import { playTruckSequence } from './EmeraldTruck';
+import { runRayquazaScene } from './RayquazaScene';
 
 /**
  * Pokémon Esmeralda hecho con el motor: todo lo propio de Esmeralda que se le pasa. Es también el proyecto de ejemplo de cómo crear
@@ -21,6 +22,8 @@ export const emeraldGame = (intro: EmeraldIntroData): GameDefinition => ({
   ...(intro.starter ? { starterScreen: intro.starter } : {}),
   // NewGameInitData y WarpToTruck: 3000 de dinero, la mochila vacía y en el camión de la mudanza. Desde ahí la historia la llevan los scripts.
   start: { mapId: 'InsideOfTruck', position: { x: 2, y: 2 }, facing: 'down', money: 3000, flags: EMPTY_DECORATIONS },
+  // Script_DoRayquazaScene: con VAR_0x8004 a 0, solo la pelea de Groudon y Kyogre.
+  scenes: { rayquaza: (ctx, variant) => runRayquazaScene(ctx, variant !== 0) },
   afterNewGame: (game) => playTruckSequence(game, intro.truck),
 });
 

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { checkRotatingGates, rotateOrientation, type GameConfig } from '../src';
 
-const config = JSON.parse(readFileSync(new URL('../../../apps/web/public/data/game_config.json', import.meta.url), 'utf8')) as GameConfig;
+const config = JSON.parse(readFileSync(new URL('../../../packages/pokeemerald/public/data/game_config.json', import.meta.url), 'utf8')) as GameConfig;
 const cfg = config.rotatingGates!;
 const gates = cfg.puzzles['FortreeCity_Gym']!;
 // La T1 de (9, 12) mira al norte (orientación 0): brazos cortos al norte, al este y al sur.

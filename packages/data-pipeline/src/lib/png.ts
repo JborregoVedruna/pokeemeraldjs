@@ -14,6 +14,7 @@ const CRC_TABLE = (() => {
   return table;
 })();
 
+/** La suma de comprobación de un trozo de PNG. */
 const crc32 = (data: Uint8Array): number => {
   let c = 0xffffffff;
   for (const byte of data) c = (CRC_TABLE[(c ^ byte) & 0xff] ?? 0) ^ (c >>> 8);
@@ -25,6 +26,7 @@ export interface PngChunk {
   readonly data: Buffer;
 }
 
+/** Los trozos de un PNG. Falla si no lo es. */
 export const readChunks = (file: Buffer): PngChunk[] => {
   if (!file.subarray(0, 8).equals(SIGNATURE)) throw new Error('No es un PNG');
   const chunks: PngChunk[] = [];
@@ -39,6 +41,7 @@ export const readChunks = (file: Buffer): PngChunk[] => {
   return chunks;
 };
 
+/** Junta los trozos en un PNG. */
 export const writeChunks = (chunks: readonly PngChunk[]): Buffer => {
   const parts: Buffer[] = [SIGNATURE];
   for (const { type, data } of chunks) {
@@ -60,6 +63,7 @@ export interface PngHeader {
   readonly interlace: number;
 }
 
+/** El tamaño y la clase de color de un PNG. */
 export const readHeader = (chunks: readonly PngChunk[]): PngHeader => {
   const ihdr = chunks.find((c) => c.type === 'IHDR');
   if (!ihdr) throw new Error('PNG sin IHDR');

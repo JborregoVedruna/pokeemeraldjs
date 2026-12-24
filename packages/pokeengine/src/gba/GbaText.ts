@@ -75,10 +75,12 @@ export class GbaText extends Phaser.GameObjects.Container {
     this.setText(value);
   }
 
+  /** El texto escrito. */
   get text(): string {
     return this.value;
   }
 
+  /** Cambia el texto; una lista son varias líneas. */
   setText(value: string | readonly string[]): this {
     this.value = Array.isArray(value) ? value.join('\n') : String(value);
     const shown = this.wrapWidth > 0 ? wrapText(this.font, this.value, this.wrapWidth) : this.value;
@@ -100,6 +102,7 @@ export class GbaText extends Phaser.GameObjects.Container {
     return this;
   }
 
+  /** Cambia los colores de la letra y de la sombra. */
   setColors(colors: TextColors): this {
     this.colors = colors;
     this.applyColors();
@@ -112,6 +115,7 @@ export class GbaText extends Phaser.GameObjects.Container {
     return this.setColors({ fg, shadow: this.colors.shadow });
   }
 
+  /** Cambia la fuente. */
   setFont(font: GbaFontId): this {
     this.font = font;
     this.shadowLayer.setFont(fontKey(font, 'shadow'));
@@ -119,11 +123,13 @@ export class GbaText extends Phaser.GameObjects.Container {
     return this.setText(this.value);
   }
 
+  /** Parte las líneas en ese ancho; `null`, sin partir. */
   setWordWrapWidth(width: number | null): this {
     this.wrapWidth = width ?? 0;
     return this.setText(this.value);
   }
 
+  /** Desde qué punto se coloca: 0, la esquina; 0,5, el centro. */
   setOrigin(x = 0, y = x): this {
     this.ox = x;
     this.oy = y;
@@ -131,6 +137,7 @@ export class GbaText extends Phaser.GameObjects.Container {
     return this;
   }
 
+  /** Coloca las letras según el origen y la alineación. */
   private layout(): void {
     const dx = -Math.round(this.textWidth * this.ox);
     const dy = -Math.round(this.textHeight * this.oy);
@@ -160,6 +167,7 @@ export class GbaText extends Phaser.GameObjects.Container {
     });
   }
 
+  /** Pinta la letra y la sombra con sus colores. */
   private applyColors(): void {
     this.fgLayer.setTint(this.colors.fg);
     this.shadowLayer.setVisible(this.colors.shadow >= 0);

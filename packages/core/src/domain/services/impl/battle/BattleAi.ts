@@ -31,6 +31,7 @@ export class BattleAi {
 
   constructor(private readonly tools: AiTools) {}
 
+  /** La acción que elige la IA para ese combatiente entre las legales: atacar, cambiar o usar un objeto. */
   chooseAction(draft: BattleDraft, actor: BattlerRef, legal: readonly BattleAction[]): BattleAction {
     const fights = legal.filter((a): a is Fight => a.kind === 'fight');
     const first = fights[0] ?? legal[0];
@@ -76,12 +77,14 @@ export class BattleAi {
     ];
   }
 
+  /** Lo ya decidido este turno por los demás de su lado, para no estorbarse en dobles. */
   private decisions(draft: BattleDraft): Map<string, BattleAction> {
     let map = this.decided.get(draft);
     if (!map) this.decided.set(draft, (map = new Map()));
     return map;
   }
 
+  /** El movimiento de una acción de luchar, ya convertido por el Dinamax o el Movimiento Z si toca. */
   private moveOf(draft: BattleDraft, action: Fight): Move {
     if (action.moveSlot === STRUGGLE_SLOT) return STRUGGLE;
     return this.tools.catalog.moves.get(draft.pokemon(action.actor)?.moves[action.moveSlot]?.moveId ?? '') ?? STRUGGLE;
@@ -125,6 +128,7 @@ export class BattleAi {
     }
   }
 
+  /** Lo que sabe quien decide: la situación, su compañero y sus banderas. */
   private mind(draft: BattleDraft, actor: BattlerRef): AiMind {
     const ally = this.decisions(draft).get(refKey({ side: actor.side, slot: 1 - actor.slot }));
     const partner = ally?.kind === 'fight' ? { move: this.moveOf(draft, ally), target: ally.target } : null;

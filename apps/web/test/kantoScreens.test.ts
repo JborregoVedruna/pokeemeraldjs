@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url';
+import { layeredFile } from '../../../packages/pokeengine/files/layers.mjs';
 import { readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
@@ -6,7 +8,8 @@ import { PRESSED, RESET, ScreenMachine, TIMEOUT, type ScreenSounds } from '../..
 import { newScreen } from '../../../packages/pokeengine/src/gba/GbaPpu';
 import { KANTO, hasKanto, readSave, startGame } from './harness';
 
-const file = (path: string): Buffer => readFileSync(new URL(`../public/firered/${path}`, import.meta.url));
+const FIRERED = fileURLToPath(new URL('../../../packages/pokefirered/public', import.meta.url));
+const file = (path: string): Buffer => readFileSync(layeredFile(FIRERED, path)!);
 const quiet = (log: string[] = []): ScreenSounds => ({
   play: (s) => void log.push(s), pan: () => undefined, playing: () => false, stop: () => undefined, cry: (s) => void log.push(`cry ${s}`), crying: () => false,
   music: (s) => void log.push(s), fadeMusic: () => undefined, musicStopped: () => true,

@@ -29,6 +29,7 @@ export class DowsingFx {
     private readonly beep: () => void,
   ) {}
 
+  /** Enseña la señal con esa fuerza; `null`, la quita. */
   async show(view: { readonly state: DowsingState; readonly sounds: boolean } | null): Promise<void> {
     if (!view) {
       this.view = null;
@@ -47,6 +48,7 @@ export class DowsingFx {
     this.tick();
   }
 
+  /** Un fotograma: sigue al jugador, parpadea y suena. */
   private tick(): void {
     const { sprite, view } = this;
     const player = this.player();

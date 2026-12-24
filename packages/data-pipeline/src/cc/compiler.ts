@@ -28,9 +28,13 @@ export interface CompilerOptions {
   readonly roBase: number;
 }
 
+/** ¿Es un entero? */
 const isInt = (t: CType): boolean => t.k === 'int';
+/** ¿Es un puntero? */
 const isPtr = (t: CType): boolean => t.k === 'ptr';
+/** El tipo con el que se calcula: lo más pequeño que un `int` pasa a `int`. */
 const promote = (t: CType): CType => (t.k === 'int' ? (t.size < 4 ? S32 : t) : t.k === 'float' ? t : U32);
+/** El tipo común de una operación entre dos (usual arithmetic conversions). */
 const common = (a: CType, b: CType): CType => {
   if (a.k === 'float' || b.k === 'float') return (a.k === 'float' && a.size === 8) || (b.k === 'float' && b.size === 8) ? F64 : F32;
   const x = promote(a);
@@ -48,6 +52,7 @@ const fits = (from: CType, to: CType): boolean => {
   if (from.signed === to.signed) return from.size <= to.size;
   return !from.signed && from.size < to.size;
 };
+/** El número recortado a lo que cabe en ese tipo. */
 const wrap = (v: number, t: CType): number => {
   if (t.k === 'ptr') return v >>> 0;
   if (t.k === 'float') return t.size === 4 ? Math.fround(v) : v;
@@ -59,6 +64,7 @@ const wrap = (v: number, t: CType): number => {
   if (t.size === 2) return t.signed ? (n << 16) >> 16 : n & 0xffff;
   return t.signed ? (n << 24) >> 24 : n & 0xff;
 };
+/** El código que recorta un valor a lo que cabe en ese tipo. */
 const wrapCode = (c: string, t: CType): string => {
   if (t.k === 'ptr') return `(${c}|0)`;
   if (t.k === 'float') return t.size === 4 ? `Math.fround(${c})` : c;
@@ -69,9 +75,12 @@ const wrapCode = (c: string, t: CType): string => {
   if (t.size === 2) return t.signed ? `(${c}<<16>>16)` : `(${c}&65535)`;
   return t.signed ? `(${c}<<24>>24)` : `(${c}&255)`;
 };
+/** La vista de memoria con la que se lee ese tipo. */
 const view = (t: CType): string => (t.k === 'float' ? (t.size === 4 ? 'F32' : 'F64') : t.k === 'int' ? `${t.signed ? 'S' : 'U'}${t.size * 8}` : 'S32');
 const SHIFT: Readonly<Record<string, string>> = { S8: '', U8: '', S16: '>>1', U16: '>>1', S32: '>>2', U32: '>>2', F32: '>>2', F64: '>>3' };
+/** El código de una dirección. */
 const addrCode = (a: Addr): string => (a.b === '' ? String(a.o) : a.o === 0 ? a.b : `(${a.b}+${a.o})`);
+/** El código que lee o escribe ahí un valor de ese tipo. */
 const access = (a: Addr, t: CType): string => {
   const w = view(t);
   if (w === 'S64' || w === 'U64') return `L64[${addrCode(a)}]`;
@@ -120,7 +129,9 @@ export class Compiler implements ParserHost {
     this.ro = opts.roBase;
   }
 
+  /** Dónde acaba la memoria que se puede escribir. */
   get rwEnd(): number { return this.rw; }
+  /** Dónde acaba la memoria de solo lectura. */
   get roEnd(): number { return this.ro; }
 
   // ---------------------------------------------------------------- unidades
@@ -154,6 +165,7 @@ export class Compiler implements ParserHost {
     flush();
   }
 
+  /** Apunta una variable, o devuelve la que ya hay si no es `static`. */
   linkVar(name: string, type: CType, isStatic: boolean, scope: Scope): GlobalVar {
     if (!isStatic || this.opts.blank.has(name)) {
       let v = this.vars.get(name);
@@ -174,8 +186,10 @@ export class Compiler implements ParserHost {
     return v;
   }
 
+  /** La variable o la función global con ese nombre. */
   lookup(name: string): GlobalVar | GlobalFunc | undefined { return this.vars.get(name) ?? this.funcs.get(name); }
 
+  /** Apunta una función, o devuelve la que ya hay si no es `static`. */
   linkFunc(name: string, type: CType, isStatic: boolean, scope: Scope): GlobalFunc {
     const ft = type as FuncType;
     const old = isStatic ? scope.ids.get(name) : this.funcs.get(name);
@@ -200,6 +214,7 @@ export class Compiler implements ParserHost {
     return at;
   }
 
+  /** Reserva memoria y devuelve su dirección. */
   private reserve(size: number, align: number, ro: boolean): number {
     const at = Math.ceil((ro ? this.ro : this.rw) / align) * align;
     if (ro) this.ro = at + size;
@@ -211,6 +226,7 @@ export class Compiler implements ParserHost {
 
   // ---------------------------------------------------------------- nombres
 
+  /** La dirección de una variable; la coloca la primera vez que se usa. */
   private varAddr(v: GlobalVar): number {
     if (v.addr >= 0) return v.addr;
     const known = this.symbolAddr.get(v.name);
@@ -235,6 +251,7 @@ export class Compiler implements ParserHost {
     return v.addr;
   }
 
+  /** El número de una función en la tabla de punteros. */
   private funcId(f: GlobalFunc): number {
     if (f.id === 0) {
       f.id = this.table.length;
@@ -259,14 +276,17 @@ export class Compiler implements ParserHost {
 
   // ---------------------------------------------------------------- constantes y datos
 
+  /** El valor de una expresión constante. Falla si no lo es. */
   constant(e: Expr): number {
     const v = this.val(e);
     if (v.v === undefined) throw new Error(`No es constante: ${v.c}`);
     return v.v;
   }
 
+  /** El tipo de una expresión. */
   typeOf(e: Expr): CType { return this.val(e, true).t; }
 
+  /** Los datos de un fichero incluido (INCBIN), leídos una sola vez. */
   private resource(args: readonly string[]): Uint8Array {
     const key = args.join('|');
     let r = this.resourceCache.get(key);
@@ -277,6 +297,7 @@ export class Compiler implements ParserHost {
     return r;
   }
 
+  /** Cuántos elementos tiene un array sin tamaño, por lo que se le pone. */
   initLength(t: CType, init: Init): number {
     if (t.k !== 'array') return 0;
     if (init.k === 'str') return this.bytesOf(init.v).length;
@@ -292,6 +313,7 @@ export class Compiler implements ParserHost {
     return n;
   }
 
+  /** Los bytes de una cadena de C. */
   private bytesOf(s: string): number[] {
     const out: number[] = [];
     for (let i = 0; i < s.length; i++) {
@@ -305,6 +327,7 @@ export class Compiler implements ParserHost {
     return out;
   }
 
+  /** La dirección de una cadena; las iguales comparten sitio. */
   private stringAddr(s: string): number {
     let a = this.strings.get(s);
     if (a === undefined) {
@@ -409,11 +432,13 @@ export class Compiler implements ParserHost {
     }
     return out;
   }
+  /** El campo que sigue a otro en un `struct`. */
   private fieldAfter(t: StructType, name: string): number {
     const fs = this.fields(t);
     return fs.findIndex((m) => m.name === name || (m.name === '' && m.type.k === 'struct' && m.type.members.some((x) => x.name === name))) + 1;
   }
 
+  /** Escribe en memoria el valor inicial de una variable. */
   private writeInit(type: CType, init: Init, at: number, name: string): void {
     try {
       this.eachInit(type, init, at, (off, t, e, bit) => this.writeConst(off, t, e, bit));
@@ -422,6 +447,7 @@ export class Compiler implements ParserHost {
     }
   }
 
+  /** Escribe en memoria una constante, quizá solo unos bits. */
   private writeConst(off: number, t: CType, e: Expr, bit?: { shift: number; width: number }): void {
     const img = new DataView(this.image.buffer);
     if (t.k === 'array') {
@@ -475,6 +501,7 @@ export class Compiler implements ParserHost {
 
   // ---------------------------------------------------------------- expresiones
 
+  /** El campo de un `struct`. Falla si no existe. */
   private member(t: CType, name: string): Member {
     if (t.k !== 'struct') throw new Error(`.${name} de algo que no es un struct (${t.k})`);
     const m = t.members.find((x) => x.name === name);
@@ -482,14 +509,19 @@ export class Compiler implements ParserHost {
     return m;
   }
 
+  /** El código de un valor como número. */
   private num(v: Val): string { return v.v !== undefined ? this.literal(v.v) : v.b ? `(${v.c}?1:0)` : v.c; }
+  /** Un número escrito en código. */
   private literal(v: number): string { return v < 0 || Object.is(v, -0) ? `(${v})` : String(v); }
+  /** El código de un valor como condición. */
   private cond(v: Val): string { return v.v !== undefined ? (v.v ? 'true' : 'false') : v.c; }
+  /** Un valor constante de ese tipo. */
   private of(v: number, t: CType): Val {
     const w = wrap(v, t);
     return { c: String(w), t, v: w };
   }
 
+  /** Un valor convertido a otro tipo. */
   private conv(x: Val, to: CType): Val {
     if (to.k === 'void' || to.k === 'struct' || to.k === 'array' || to.k === 'func') return { c: x.c, t: to };
     const from = x.t;
@@ -510,11 +542,13 @@ export class Compiler implements ParserHost {
     return x;
   }
 
+  /** El nombre de una variable temporal nueva. */
   private temp(): string {
     if (!this.fn) return 't0';
     return `$${this.fn.temps++}`;
   }
 
+  /** Dónde se guarda lo que nombra una expresión. */
   private place(e: Expr): Place {
     if (e.k === 'id') {
       const s = e.s;
@@ -585,6 +619,7 @@ export class Compiler implements ParserHost {
     return { a: v.v !== undefined ? { b: '', o: v.v } : { b: v.c, o: 0 }, t };
   }
 
+  /** Lee lo que hay en un sitio. */
   private load(p: Place): Val {
     if (p.k === 'js') return { c: p.name, t: p.t };
     if (p.t.k === 'array' || p.t.k === 'struct') return p.a.b === '' ? { c: String(p.a.o), t: p.t, v: p.a.o } : { c: addrCode(p.a), t: p.t };
@@ -621,6 +656,7 @@ export class Compiler implements ParserHost {
     return { pre: `${t}=${p.a.b},`, p: { ...p, a: { b: t, o: p.a.o } } };
   }
 
+  /** Compila una asignación. `used`: si hace falta su valor. */
   private assign(e: Expr & { k: 'asg' }, used: boolean): Val {
     const place = this.place(e.a);
     const target: CType = place.t;
@@ -641,6 +677,7 @@ export class Compiler implements ParserHost {
     return { c: `(${pre}${t}=${this.num(next)},${this.store(p, t)},${t})`, t: target };
   }
 
+  /** Compila `++` o `--`. `used`: si hace falta su valor. */
   private increment(e: Expr & { k: 'inc' }, used: boolean): Val {
     const { pre, p } = this.once(this.place(e.e));
     const cur = this.load(p);
@@ -684,6 +721,7 @@ export class Compiler implements ParserHost {
     return this.compute(op, this.conv(a, t), this.conv(b, t), t);
   }
 
+  /** Compila una operación entre dos valores. */
   private compute(op: string, a: Val, b: Val, t: CType): Val {
     const cmp = ['==', '!=', '<', '>', '<=', '>='].includes(op);
     if (a.v !== undefined && b.v !== undefined) {
@@ -803,6 +841,7 @@ export class Compiler implements ParserHost {
     }
   }
 
+  /** Compila una operación de un solo valor. `dry`: solo para saber el tipo. */
   private unary(e: Expr & { k: 'un' }, dry: boolean): Val {
     if (e.op === '*') {
       if (dry) {
@@ -827,6 +866,7 @@ export class Compiler implements ParserHost {
     return { c: t.k === 'int' && t.signed ? (e.op === '-' ? `(-${this.num(v)}|0)` : `(~${this.num(v)})`) : `(${e.op}${this.num(v)}>>>0)`, t };
   }
 
+  /** Compila una expresión con dos lados. `dry`: solo para saber el tipo. */
   private binaryExpr(e: Expr & { k: 'bin' }, dry: boolean): Val {
     if (e.op === ',') {
       const a = this.val(e.a, dry, false);
@@ -855,6 +895,7 @@ export class Compiler implements ParserHost {
     return this.binary(e.op, this.val(e.a, dry), this.val(e.b, dry));
   }
 
+  /** Compila una llamada. `dry`: solo para saber el tipo. */
   private call(e: Expr & { k: 'call' }, dry: boolean): Val {
     let f: string;
     let type: FuncType;
@@ -884,17 +925,20 @@ export class Compiler implements ParserHost {
 
   // ---------------------------------------------------------------- funciones
 
+  /** Reserva sitio en la pila de la función. */
   private stack(size: number, align: number): number {
     const fn = this.fn as NonNullable<typeof this.fn>;
     const at = Math.ceil(fn.frame / Math.max(4, align)) * Math.max(4, align);
     fn.frame = at + size;
     return at;
   }
+  /** El sitio en la pila de una variable local que lo necesita. */
   private localOff(v: LocalVar): number {
     if (v.off < 0) v.off = this.stack(sizeOf(v.type), alignOf(v.type));
     return v.off;
   }
 
+  /** El código que da su valor inicial a una variable local. */
   private localInit(t: CType, init: Init, off: number): string[] {
     const code: string[] = [];
     const base: Addr = { b: 'fp', o: 0 };
@@ -915,6 +959,7 @@ export class Compiler implements ParserHost {
     return code;
   }
 
+  /** Compila el cuerpo de una función a JavaScript. */
   private genFunction(f: GlobalFunc): void {
     const saved = this.fn;
     try {
@@ -946,6 +991,7 @@ export class Compiler implements ParserHost {
   }
   private localNames: string[] = [];
 
+  /** Compila una sentencia. */
   private stmt(s: Stmt, out: string[]): void {
     const nested = (x: Stmt): string => {
       const list: string[] = [];
@@ -1052,6 +1098,7 @@ export class Compiler implements ParserHost {
     if (!f) throw new Error(`No existe la función ${name}`);
     return this.use(f);
   }
+  /** La función con ese nombre. */
   func(name: string): GlobalFunc | undefined { return this.funcs.get(name); }
 
   /** Dirección de una variable por su nombre. */
@@ -1066,6 +1113,7 @@ export class Compiler implements ParserHost {
     if (a === 0) throw new Error(`${name} no tiene definición`);
     return a;
   }
+  /** La variable con ese nombre. */
   variable(name: string): GlobalVar | undefined { return this.vars.get(name); }
 
   /** El JS de todas las funciones generadas y la tabla de punteros a función. */

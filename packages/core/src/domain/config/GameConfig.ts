@@ -185,7 +185,7 @@ export interface FieldConfig {
     readonly delayFrames: number;
   };
   /** Puentes de Fortree (FortreeBridgePerStepCallback): metatile levantado -> bajado y el sonido al pisarlos. */
-  readonly fortreeBridge?: { readonly pairs: readonly (readonly [raised: number, lowered: number])[]; readonly sound: string };
+  readonly swayingBridge?: { readonly pairs: readonly (readonly [raised: number, lowered: number])[]; readonly sound: string };
   /** Teletransporte que conserva los objetos (DoMossdeepGymWarp): sonido al irse y al llegar. */
   readonly teleportWarp?: { readonly enterSound: string; readonly exitSound: string };
   /** Repelentes que se ofrecen al acabarse uno (sprays.c: los NUM_SPRAY_STRENGTH seguidos desde ITEM_REPEL). */
@@ -333,6 +333,8 @@ export interface DemoBattleConfig {
   /** Lo que sale al elegir ("¿Qué hará WALLY?") y lo que dice antes de lanzarla. */
   readonly prompt?: string;
   readonly beforeThrow?: string | null;
+  /** El texto al capturarlo (con {B_DEF_NAME}). */
+  readonly caught?: string;
   readonly foe: { readonly species: string; readonly level: number; readonly moves?: readonly string[]; readonly gender?: 'male' | 'female' };
   /** Su mochila: objetos y la bola que lanza. */
   readonly items: readonly string[];
@@ -485,8 +487,8 @@ export interface GameConfig {
   };
   /** Cmd_pickup: lo que recoge Recogida al ganar (tanto por ciento por tramos de diez niveles) y lo de Recogemiel. */
   readonly pickup?: { readonly items: readonly { readonly item: string; readonly percent: readonly number[] }[]; readonly honey: string };
-  /** La dama de Lilycove (lilycove_lady.c): gráfico por tipo, umbral de regalos, favores y preguntas. */
-  readonly lilycoveLady?: {
+  /** La dama de Lilycove (lady.c): gráfico por tipo, umbral de regalos, favores y preguntas. */
+  readonly lady?: {
     readonly gfx: readonly number[];
     readonly threshold: number;
     readonly favors: readonly { readonly request: string; readonly items: readonly string[]; readonly prize: string }[];
@@ -631,6 +633,8 @@ export interface GameConfig {
     readonly modes?: Readonly<Record<string, number>>;
     readonly challengeStatus?: Readonly<Record<string, number>>;
     readonly brainStatus?: Readonly<Record<string, number>>;
+    /** Sus mapas. */
+    readonly places?: import('../frontier/FrontierPlaces').FrontierPlaces;
     readonly facilityVar?: string;
     readonly battleModeVar?: string;
     readonly challengeStatusVar?: string;
@@ -921,13 +925,15 @@ export interface GameConfig {
     readonly outbreaks?: readonly import('../tv/TvNews').MassOutbreakData[];
     /**
      * Las noticias (PokeNews): cuántos tipos hay (POKENEWS_*), los días de aviso (POKENEWS_COUNTDOWN) y dónde se aplica
-     * cada una (ShouldApplyPokeNewsEffect: el gurú de la energía de Slateport, la azotea de los grandes almacenes).
+     * cada una (ShouldApplyPokeNewsEffect).
      */
     readonly pokeNews?: {
       readonly kinds: number;
       readonly countdown: number;
-      readonly slateport: { readonly kind: number; readonly mapId: string; readonly localIdName: string };
-      readonly lilycove: { readonly kind: number; readonly mapId: string };
+      /** Las que solo valen en un sitio; con `localIdName`, además, solo hablando con ese personaje. */
+      readonly places: readonly { readonly kind: number; readonly mapId: string; readonly localIdName?: string }[];
+      /** La de las rebajas en la tienda. */
+      readonly sale: number;
       readonly gameCorner: number;
       readonly gameClearFlag: string;
     };
@@ -1033,6 +1039,13 @@ export interface GameConfig {
   readonly battleEnvironments?: Readonly<Record<string, Readonly<Record<'secretPower' | 'naturePower' | 'camouflage', Readonly<Record<string, string>>> & { /** De qué movimiento es la animación de Poder Secreto. */ readonly secretPowerAnimation?: Readonly<Record<string, string>> }>>>;
   /** Las fotos de frente del jugador (assets/) en la ficha, el Salón de la Fama, la Pokédex… */
   readonly playerPics: GenderedText;
+  /** El gráfico de mapa del jugador de pie (lo enseña el teleférico) y decorando su habitación. */
+  readonly playerGraphics?: { readonly standing: GenderedText; readonly decorating: GenderedText };
+  /**
+   * Los fondos de combate propios: el de cada escena de un mapa (MAP_BATTLE_SCENE_*, en minúsculas) y las especies salvajes que
+   * tienen el suyo. Una escena que no esté aquí sale con el de un edificio.
+   */
+  readonly battleScenes?: { readonly scenes: Readonly<Record<string, string>>; readonly legendaries: readonly string[] };
   /** Teleférico: a dónde llega subiendo (VAR_0x8004 = 0) y bajando. */
   readonly cableCar?: { readonly up: { readonly map: string; readonly x: number; readonly y: number }; readonly down: { readonly map: string; readonly x: number; readonly y: number } };
   /**
@@ -1183,6 +1196,8 @@ export interface GameConfig {
     readonly fallingSprites?: Readonly<Record<string, { readonly graphic: string; readonly x: number; readonly fromY: number; readonly toY: number; readonly pixelsPerFrame: number; readonly disintegratePixels: number; readonly disintegratePerFrame: number }>>;
     /** Combates que solo se miran (BATTLE_TYPE_CATCH_TUTORIAL): otro personaje captura a un salvaje. */
     readonly demoBattles: Readonly<Record<string, DemoBattleConfig>>;
+    /** La escena de la historia que pone `scene.play`: su nombre en `GameDefinition.scenes`. */
+    readonly storyScene?: string;
   };
 }
 
@@ -1240,6 +1255,7 @@ export const EMPTY_GAME_CONFIG: GameConfig = {
   specials: { actions: {}, ignored: [], genderedStrings: {}, menus: {}, metatileTables: {}, metatileRemaps: {}, frontMetatile: {}, conditionals: {}, mapLocalIds: {}, respawnResets: {}, demoBattles: {} },
 };
 
+/** De un texto que cambia con el sexo del jugador, el que le toca. */
 export const genderedValue = (text: GenderedText, gender: 'male' | 'female'): string => text[gender];
 
 /** El nombre del rival (ExpandPlaceholder_RivalName): el que se le puso al empezar, si el juego lo pregunta, o el suyo. */

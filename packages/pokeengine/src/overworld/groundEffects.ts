@@ -17,6 +17,7 @@ export interface GroundState {
   flowingWater: boolean;
   hotSprings: boolean;
 }
+/** El estado del suelo de quien no pisa nada especial. */
 export const groundState = (): GroundState => ({ reflection: false, shortGrass: false, sandPile: false, flowingWater: false, hotSprings: false });
 
 export interface GroundStep {
@@ -30,6 +31,7 @@ export interface GroundStep {
   readonly jumping?: boolean;
 }
 
+/** ¿Es un tronco de los que se hunden? */
 const isLog = (b: TileBehavior): boolean => b === 'log_top' || b === 'log_bottom' || b === 'log_left' || b === 'log_right';
 /** Lo que sale también para quien no pisa el suelo (TRACKS_NONE, FilterOutFloorGroundEffects). */
 const FLOATING: ReadonlySet<GroundEffect> = new Set<GroundEffect>(['long_grass', 'hot_springs', 'seaweed']);

@@ -46,11 +46,13 @@ export class ColorMapLayer {
     (this.extern as unknown as { render: (r: Phaser.Renderer.WebGL.WebGLRenderer) => void }).render = (r) => this.render(r);
   }
 
+  /** Elige el tinte; 0, ninguno. */
   setIndex(index: number): void {
     this.index = index;
     this.extern.setVisible(index !== 0);
   }
 
+  /** Crea una textura de WebGL. */
   private texture(gl: WebGLRenderingContext, source: TexImageSource | null): WebGLTexture {
     const t = gl.createTexture() as WebGLTexture;
     gl.bindTexture(gl.TEXTURE_2D, t);
@@ -60,6 +62,7 @@ export class ColorMapLayer {
     return t;
   }
 
+  /** Prepara el programa y las tablas la primera vez. Devuelve si se puede dibujar. */
   private setup(gl: WebGLRenderingContext): boolean {
     if (this.program) return true;
     const { textures } = this.scene;
@@ -87,6 +90,7 @@ export class ColorMapLayer {
     return true;
   }
 
+  /** Vuelve a pintar la pantalla con los colores cambiados. */
   private render(renderer: Phaser.Renderer.WebGL.WebGLRenderer): void {
     const gl = renderer.gl as WebGLRenderingContext | undefined;
     if (!gl || this.index === 0 || !this.setup(gl) || !this.tables) return;
@@ -115,6 +119,7 @@ export class ColorMapLayer {
     gl.activeTexture(gl.TEXTURE0);
   }
 
+  /** Quita la capa y libera lo suyo. */
   destroy(): void {
     this.extern.destroy();
     const { gl } = this;

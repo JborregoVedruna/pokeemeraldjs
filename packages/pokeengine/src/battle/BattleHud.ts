@@ -194,6 +194,7 @@ export class BattleHud {
     if (on) this.stopBounce = startBounce(this.scene, (dy) => this.container.setY(this.homeY + dy), 128, delta, 1);
   }
 
+  /** Quita el recuadro. */
   destroy(): void {
     this.stopBounce?.();
     this.container.destroy();
@@ -214,6 +215,7 @@ export class BattleHud {
     this.container.setAlpha(on ? 0 : 1);
   }
 
+  /** En dobles, enseña los PS con números o con la barra. */
   showHpNumbers(on: boolean): void {
     if (!this.doublesHpText) return;
     this.numbersShown = on;
@@ -224,6 +226,7 @@ export class BattleHud {
     this.drawHp(this.hp);
   }
 
+  /** Pone todos los datos del Pokémon. */
   set(data: HudData): void {
     const symbol = data.gender === 'male' ? '♂' : data.gender === 'female' ? '♀' : '';
     this.name.setText(data.name);
@@ -258,6 +261,7 @@ export class BattleHud {
     return this.container.y - this.homeY;
   }
 
+  /** Pone el icono de su problema de estado. */
   setStatus(status: MajorStatusKind): void {
     this.status?.destroy();
     this.status = null;
@@ -297,6 +301,7 @@ export class BattleHud {
     this.setLevel(this.shownLevel);
   }
 
+  /** Pone el nivel, colocado según sus cifras. */
   setLevel(level: number): void {
     this.shownLevel = level;
     // UpdateIndicatorLevelData: se aparta según las cifras del nivel, que entonces va sin "Nv".
@@ -306,6 +311,7 @@ export class BattleHud {
     this.level.setX((this.isPlayer ? 96 : 88) - this.level.width);
   }
 
+  /** Esconde el recuadro. */
   hide(): void {
     this.container.setVisible(false);
   }
@@ -367,6 +373,7 @@ export class BattleHud {
     if (px > 0) this.expFill?.setSize(px, 8);
   }
 
+  /** Dibuja la barra con esos PS. */
   private drawHp(hp: number): void {
     const px = filled(hp, this.maxHp, HP_WIDTH);
     this.hpFill.setVisible(px > 0 && !this.numbersShown);
@@ -404,10 +411,12 @@ export class SafariHud {
     this.container = scene.add.container(158 - 32, 88 - 16, [scene.add.image(0, 0, 'battle:healthbox_safari').setOrigin(0), title, this.left]).setDepth(depth);
   }
 
+  /** Pone las bolas que quedan. */
   setBalls(balls: number): void {
     this.left.setText(`${tr('gText_SafariBallLeft').replace(/\$$/, '')}${balls}`);
   }
 
+  /** Quita el recuadro. */
   destroy(): void {
     this.container.destroy();
   }

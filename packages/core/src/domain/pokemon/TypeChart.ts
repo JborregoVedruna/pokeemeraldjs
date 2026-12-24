@@ -12,6 +12,7 @@ export interface TypeChartData {
 export class TypeChart {
   constructor(protected data: TypeChartData) {}
 
+  /** Lo que multiplica el daño un tipo contra otro (0, ½, 1 o 2). */
   multiplier(attacking: PokemonType, defending: PokemonType): TypeMultiplier {
     return this.data[attacking]?.[defending] ?? 1;
   }
@@ -29,6 +30,7 @@ export class TypeChart {
     return unique.reduce<number>((acc, t) => acc * this.multiplier(attacking, t), 1);
   }
 
+  /** La tabla, como sale de los datos. */
   toJSON(): TypeChartData {
     return this.data;
   }

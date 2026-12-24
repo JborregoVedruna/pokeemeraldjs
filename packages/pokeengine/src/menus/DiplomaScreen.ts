@@ -20,7 +20,7 @@ export const runDiploma = async (ctx: MenuContext, view: { readonly playerName: 
   await ctx.load(() => {
     if (!scene.cache.json.exists(DATA_KEY)) scene.load.json(DATA_KEY, ctx.asset('../data/hall_of_fame.json'));
   });
-  const data = scene.cache.json.get(DATA_KEY) as { readonly diploma?: { readonly image: string; readonly nationalX: number } } | undefined;
+  const data = scene.cache.json.get(DATA_KEY) as { readonly diploma?: { readonly image: string; readonly nationalX: number; readonly regionalText: string } } | undefined;
   const diploma = data?.diploma;
   if (!diploma) return;
   await ctx.load(() => {
@@ -30,11 +30,11 @@ export const runDiploma = async (ctx: MenuContext, view: { readonly playerName: 
   const bg = scene.add.image(0, 0, textureKey(diploma.image)).setOrigin(0).setCrop(view.national ? diploma.nationalX : 0, 0, 240, 160);
   bg.setX(view.national ? -diploma.nationalX : 0);
   root.add(bg);
-  // DisplayDiplomaText: gText_PokedexDiploma con el nombre y NACIONAL / HOENN, desde (0, 1) de la ventana (40, 16).
+  // DisplayDiplomaText: gText_PokedexDiploma con el nombre y NACIONAL o la región, desde (0, 1) de la ventana (40, 16).
   // rawText: con sus códigos de color y posición (text() los quita).
   const text = (rawText('gText_PokedexDiploma') ?? '')
     .replace(/\{PLAYER\}/g, view.playerName)
-    .replace(/\{STR_VAR_1\}/g, tr(view.national ? 'gText_DexNational' : 'gText_DexHoenn'))
+    .replace(/\{STR_VAR_1\}/g, tr(view.national ? 'gText_DexNational' : diploma.regionalText))
     .replace(/\\n/g, '\n');
   const ox = 40;
   let y = 17;

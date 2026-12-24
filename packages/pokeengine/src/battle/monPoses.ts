@@ -21,29 +21,35 @@ type Steps = Generator<MonPose, void>;
 const sine = Array.from({ length: 256 }, (_, i) => Math.round(Math.sin((i * Math.PI) / 128) * 256));
 /** Sin / Cos de trig.c: el índice da la vuelta en 256. */
 const sin = (i: number, amp: number): number => (amp * sine[Math.trunc(i) & 0xff]!) >> 8;
+/** El coseno del original. */
 const cos = (i: number, amp: number): number => sin(i + 64, amp);
 const int = Math.trunc;
 
 // ---- familias
 
+/** Se estira dos veces. */
 function* stretchTwice(): Steps {
   for (let n = 0; n <= 40; n++) {
     const a = int((n * 512) / 40) % 256;
     yield { sx: sin(a, 32) + 256, sy: cos(a, 32) + 256 };
   }
 }
+/** Tiembla de lado, cada vez más y luego menos. */
 function* vibrate(amp: number): Steps {
   for (let n = 0; n <= 40; n++) yield { x: sin(int((n * 128) / 40), amp) * (n & 1 ? -1 : 1) };
 }
+/** Se desliza de lado o de arriba abajo. */
 function* slide(frames: number, vertical = false): Steps {
   for (let n = 0; n <= frames; n++) {
     const d = sin(int((n * 384) / frames) % 256, 6);
     yield vertical ? { y: -d } : { x: d };
   }
 }
+/** Da tres saltos. */
 function* jumps(size: number): Steps {
   for (let c = 0; c <= 384; c += 12) yield { y: c < 256 ? -sin(c % 128, size * 2) : -sin(c - 256, size * 3) };
 }
+/** Salta en el sitio y luego hacia los lados. */
 function* verticalThenSideJumps(): Steps {
   for (let c = 0; c <= 768; c += 12) {
     const k = int(c / 128);
@@ -52,6 +58,7 @@ function* verticalThenSideJumps(): Steps {
     yield { x, y: k === 2 ? 0 : -sin(r, 8) };
   }
 }
+/** Crece temblando. */
 function* growVibrate(): Steps {
   for (let n = 0; n <= 40; n++) {
     const s = sin(int((n * 256) / 40) % 256, n % 2 ? 8 : 32) + 256;
@@ -70,15 +77,19 @@ function* path(legs: readonly (readonly [number, number, number])[], hold = 1): 
     }
 }
 const ZIGZAG = [[-1, -1, 6], [2, 0, 6], [-2, 2, 6], [2, 0, 6], [-2, -2, 6], [2, 0, 6], [-2, 2, 6], [2, 0, 6], [-1, -1, 6]] as const;
+/** Se mueve en triángulo. */
 function* triangleDown(size: number, times: number): Steps {
   for (let t = 0; t < times; t++) yield* path(([[1, 1], [-2, 0], [1, -1]] as const).map(([dx, dy]) => [dx * size, dy * size, 12 / size] as const));
 }
+/** Se sacude de lado o de arriba abajo. */
 function* shake(speed: number, amp: number, vertical = false): Steps {
   for (let c = 0; c <= 2304; c += speed) yield vertical ? { y: sin(c, amp) } : { x: sin(c, amp) };
 }
+/** Se sacude hacia delante y hacia atrás. */
 function* shakeBack(speed: number, amp: number): Steps {
   for (let c = 0; c <= 2304; c += speed) yield { y: sin(c + 192, amp) + amp };
 }
+/** Tiembla en círculo. */
 function* circularVibrate(): Steps {
   for (let c = 0; c <= 512; c += 9) {
     const amp = sin(c >> 2, 8) * (c & 1 ? -1 : 1);
@@ -92,18 +103,23 @@ function* repeat(runs: number, make: () => Steps, pause = 10): Steps {
     yield* make();
   }
 }
+/** Se balancea girando un poco a cada lado. */
 function* twist(until: number): Steps {
   for (let c = 0; c <= until; c += 16) yield { turn: sin(c, 4096) };
 }
+/** Da vueltas sobre sí mismo. */
 function* spin(frames: number, perTurn: number): Steps {
   for (let n = 0; n <= frames; n++) yield { turn: int(65536 / perTurn) * n };
 }
+/** Se mueve en círculo. */
 function* circle(until: number, radius: number, speed: number): Steps {
   for (let c = 0; c <= until; c += speed) yield { x: -cos(c + 192, radius * 2), y: sin(c + 192, radius) + radius };
 }
+/** Se tiñe de un color y vuelve. */
 function* glow(color: number, strength: number, speed: number): Steps {
   for (let c = 0; c <= 128; c += speed) yield { blend: sin(c, strength), color };
 }
+/** Se estira a lo ancho. */
 function* horizontalStretch(): Steps {
   for (let n = 0, w = 0; n <= 40; n++) {
     const a = int((n * 128) / 40);
@@ -112,6 +128,7 @@ function* horizontalStretch(): Steps {
     yield { sx: 256 - sin(a, 40) - sin(b, 16), sy: sin(a, 16) + 256 };
   }
 }
+/** Se estira a lo alto. */
 function* verticalStretch(): Steps {
   for (let n = 0, w = 0; n <= 40; n++) {
     const a = int((n * 128) / 40);
@@ -131,6 +148,7 @@ function* shakeTwice(speed: number, amp: number, low = false): Steps {
       if (n < frames) c = (c + speed) & 0xff;
     }
 }
+/** Se inclina y avanza. */
 function* tipMoveForward(): Steps {
   for (let n = 0; n <= 35; n++)
     yield n < 10 ? { turn: int(n / 2) * 512 } : n <= 29 ? { turn: 4 * 512, x: -sin(int(((n - 10) * 128) / 20), 5) } : { turn: int((35 - n) / 2) * 1024 };
@@ -143,6 +161,7 @@ function* wobble(kind: 'pivot' | 'vertical' | 'rising' | 'horizontal', amp: numb
     yield kind === 'horizontal' ? { x: sin(a, amp), turn } : { y: kind === 'rising' ? -sin(a >> 1, amp * 2) : sin(a, amp), turn };
   }
 }
+/** Se aplasta y bota. */
 function* squishBounce(t: number): Steps {
   for (let n = 0, up = 0, c = 0; n <= t * 3; n++) {
     const sy = sin(c, 32) + 256;
@@ -151,6 +170,7 @@ function* squishBounce(t: number): Steps {
     c = (c + int(128 / t)) & 0xff;
   }
 }
+/** Encoge y crece. */
 function* shrinkGrow(times: number, speed: number): Steps {
   for (let n = 0, c = 0; n <= int(128 / speed) * times; n++) {
     const sy = sin(c, 32) + 256;
@@ -158,6 +178,7 @@ function* shrinkGrow(times: number, speed: number): Steps {
     c = (c + speed) & 0xff;
   }
 }
+/** Bota girando. */
 function* bounceRotate(turn: number, slow: boolean): Steps {
   const k = slow ? 2 : 1;
   for (const [from, to, frames] of [[0, 8, 8], [8, -8, 12], [-8, 8, 12], [8, -8, 12], [-8, 8, 12], [8, -8, 12], [-8, 0, 12]] as const) {
@@ -168,6 +189,7 @@ function* bounceRotate(turn: number, slow: boolean): Steps {
     }
   }
 }
+/** Coge carrera y embiste. */
 function* backAndLunge(): Steps {
   let x = 0;
   while (++x <= 7) yield { x };
@@ -201,26 +223,31 @@ function* backAndLunge(): Steps {
   while (turn > 0) yield { x, turn: (turn = Math.max(0, turn - 2)) * 256 };
   while ((x += 2) <= 0) yield { x };
 }
+/** Da una voltereta hacia atrás. */
 function* backFlip(): Steps {
   for (let n = 1; n <= 8; n++) yield { x: n, y: -n };
   for (let c = 0; c <= 64; c += 8) yield { x: cos(c, 16) - 8, y: sin(c, 16) - 8 };
   for (let n = 0; n < 10; n++) yield { x: -8, y: 8 };
   for (let c = 160; c > 32; c -= 4) yield { x: cos(c, 5) - 4, y: -sin(c, 5) + 4, turn: (c - 36) * 512 };
 }
+/** Parpadea. */
 function* flicker(): Steps {
   for (let n = 0; n < 20; n++) for (let k = 0; k < 3; k++) yield { hidden: n % 2 === 0 };
 }
+/** Desaparece a ratos cada vez más largos. */
 function* flickerIncreasing(): Steps {
   for (let n = 0; n <= 10; n++) {
     for (let k = 0; k < n; k++) yield { hidden: true };
     yield {};
   }
 }
+/** Da una voltereta grande hacia atrás. */
 function* backFlipBig(): Steps {
   for (let n = 1; n <= 16; n++) yield { x: -n, y: n };
   for (let c = 156; c >= 32; c -= 4) yield { x: cos(c, 22), y: -sin(c, 22), turn: (c - 32) * 512 };
   for (let n = 14; n >= 0; n--) yield { x: n, y: -n };
 }
+/** Da una voltereta hacia delante. */
 function* frontFlip(): Steps {
   for (let n = 1; n <= 16; n++) yield { x: n, y: -n };
   let x = 16;
@@ -231,6 +258,7 @@ function* frontFlip(): Steps {
   }
   for (let n = 15; n >= 0; n--) yield { x: -n, y: n };
 }
+/** Rebota dando tumbos. */
 function* tumbling(speed: number): Steps {
   let x = 0;
   let y = 0;
@@ -253,10 +281,12 @@ function* tumbling(speed: number): Steps {
     yield { x, y, turn: c << 8 };
   }
 }
+/** Se mueve haciendo un ocho. */
 function* figure8(): Steps {
   for (let c = 4; c <= 255; c += 4) yield { x: -sin(c, 16), y: -sin(c * 2, 8), sx: c > 64 && c <= 192 ? -256 : 256 };
 }
 const YELLOW = 0xffff00;
+/** Destella, con esas duraciones; quizá temblando. */
 function* flashes(data: readonly number[], shaking = false): Steps {
   // Duraciones alternas: sin color, amarillo, sin color…
   let n = 0;
@@ -268,6 +298,7 @@ function* flashes(data: readonly number[], shaking = false): Steps {
       yield { blend: i % 2 ? 16 : 0, color: YELLOW, ...(shaking ? { x: side } : {}) };
     }
 }
+/** Se mece girando. */
 function* swing(frames: number, runs: number, convex = false): Steps {
   for (let r = 0; r < runs; r++)
     for (let n = 0; n <= frames; n++) {
@@ -275,6 +306,7 @@ function* swing(frames: number, runs: number, convex = false): Steps {
       yield { x: -sin(a, 10), turn: convex ? -sin(a, 3276) : sin(a, 3276) };
     }
 }
+/** Se levanta girando y cae de golpe. */
 function* rotateUpSlamDown(): Steps {
   // centerToCornerVecX de un sprite afín doble de 64×64: -64.
   const r = 89;
@@ -284,10 +316,12 @@ function* rotateUpSlamDown(): Steps {
   for (let c = 122; c < 128; c += 2) yield at(c);
   yield* shake(60, 3, true);
 }
+/** Se aplasta mucho. */
 function* deepSquish(): Steps {
   for (let c = 0; c <= 128; c += 4) yield { sx: 256 - sin(c, 32), sy: 256 + sin(c, 256), y: sin(c, 16) };
   for (let c = 4; c <= 128; c += 4) yield { sx: 256 + sin(c, 128), sy: 256 - sin(c, 32), y: -sin(c, 8) };
 }
+/** Salta de un lado a otro. */
 function* horizontalJumps(): Steps {
   for (let c = 0; c <= 512; c += 12) {
     const r = c % 128;
@@ -295,6 +329,7 @@ function* horizontalJumps(): Steps {
     yield { x, y: -sin(r, 8) };
   }
 }
+/** Salta de lado estirándose. */
 function* jumpsStretch(side: number): Steps {
   for (let c = 0; c <= 128; c += 12) yield { x: int((8 * side * (c % 128)) / 128), y: -sin(c % 128, 8) };
   let x = 8 * side;
@@ -308,17 +343,21 @@ function* jumpsStretch(side: number): Steps {
   }
   for (let c = 0; c <= 128; c += 12) yield { x: int((side * (c % 128) * 8) / 128) - 8 * side, y: -sin(c % 128, 8) };
 }
+/** Gira a un lado y al otro. */
 function* rotateSides(speed: number, runs: number, up = false): Steps {
   for (let r = 0; r < runs; r++) for (let c = 0; c <= 254; c += speed) yield { x: -sin(c, 16), y: up ? -sin(c % 128, 16) : 0, turn: sin(c, 32) << 8 };
 }
+/** Se inclina y avanza a saltitos. */
 function* tipHopForward(): Steps {
   for (let c = 4; c <= 32; c += 4) yield { turn: c << 8 };
   for (let c = 0; c <= 512; c += 12) yield { x: -int((c * 16) / 512), y: -sin(c % 128, 4), turn: 32 << 8 };
   for (let c = 30; c >= 0; c -= 2) yield { x: -sin(c * 2, 16), turn: c << 8 };
 }
+/** Se sacude sobre una esquina. */
 function* pivotShake(): Steps {
   for (let c = 16; c <= 256; c += 16) yield { x: -sin(c % 128, 8), y: -sin(c % 128, 8), turn: sin(c % 128, 16) << 8 };
 }
+/** Se inclina y se sacude. */
 function* tipAndShake(): Steps {
   const at = (c: number): MonPose => ({ x: sin(c, 8), y: -sin(c, 8), turn: -c << 8 });
   for (let c = 2; c <= 26; c += 2) yield at(c);
@@ -335,12 +374,14 @@ function* tipAndShake(): Steps {
   }
   for (c = 32; c > 0; c -= 2) yield at(c);
 }
+/** Tiembla de esquina a esquina. */
 function* vibrateCorners(): Steps {
   for (let n = 0; n <= 40; n++) {
     const d = sin(int((n * 128) / 40), 16) * (n & 1 ? -1 : 1);
     yield n % 4 < 2 ? { x: d, y: -d } : { x: -d, y: -d };
   }
 }
+/** Crece a tirones. */
 function* growInStages(): Steps {
   let stage = 0;
   let c = 0;
@@ -362,6 +403,7 @@ function* growInStages(): Steps {
   }
   for (c = 2; c <= 64; c += 2) yield same(cos(c, 64));
 }
+/** Va y viene como un muelle. */
 function* spring(until: number, speed: number, amp: number, repeated: boolean, vertical = false): Steps {
   for (let c = 0; c <= until;) {
     const d = sin(c, amp);
@@ -370,6 +412,7 @@ function* spring(until: number, speed: number, amp: number, repeated: boolean, v
     yield vertical ? { y: d, sy: s } : { x: d, sx: s };
   }
 }
+/** Sube como un muelle. */
 function* springRising(): Steps {
   for (let c = 8; c <= 64; c += 8) yield { sy: 256 + sin(c, 128) };
   let y = 0;
@@ -380,6 +423,7 @@ function* springRising(): Steps {
     }
   for (let c = 8; c < 64; c += 8) yield { y: -cos(c, 12), sy: 256 + cos(c, 128) };
 }
+/** Se desliza mientras cambia de tamaño. */
 function* scaleSlide(kind: 'shrink' | 'lunge' | 'circle'): Steps {
   for (let c = 0; c <= 512;) {
     const x = kind === 'shrink' ? sin(c, 8) : kind === 'lunge' ? -sin((c % 256) >> 1, 16) : -sin(c, 8);
@@ -397,6 +441,7 @@ function* hops(speed: number, right: boolean, wrap = 128): Steps {
     yield { x: out, y: right ? sin(c % wrap, 4) : -sin(c % wrap, 4) };
   }
 }
+/** Dibuja una flor de cuatro pétalos. */
 function* fourPetal(): Steps {
   let k = 0;
   let c = 64;
@@ -425,6 +470,7 @@ function* bothEnds(kind: 'v' | 'h' | 'both', runs: number, frames: number, amp: 
       yield kind === 'v' ? { sx: 256 + sin(a, 16), sy: tall } : kind === 'h' ? { sx: wide } : { sx: wide, sy: tall };
     }
 }
+/** Crece y vuelve. */
 function* grow(speed: number, runs: number): Steps {
   for (let r = 0; r < runs; r++)
     for (let c = speed; c <= 256; c += speed) {
@@ -432,6 +478,7 @@ function* grow(speed: number, runs: number): Steps {
       yield { sx: s, sy: s };
     }
 }
+/** Se mueve en un arco hacia abajo. */
 function* concaveArc(wide: number, tall: number, speed: number, runs: number): Steps {
   for (let c = 0, r = runs; ;) {
     if (c > 255) {
@@ -442,6 +489,7 @@ function* concaveArc(wide: number, tall: number, speed: number, runs: number): S
     c += speed;
   }
 }
+/** Se mueve en un arco hacia arriba. */
 function* convexArc(speed: number, runs: number): Steps {
   for (let r = 1; r <= runs; r++)
     for (let c = 0; c <= 256; c += speed) {
@@ -449,6 +497,7 @@ function* convexArc(speed: number, runs: number): Steps {
       yield { x: r % 2 ? -x : x, y: c > 159 ? -sin(c, 8) : c > 95 ? sin(96, 6) - sin((c - 96) * 2, 4) : sin(c, 6) };
     }
 }
+/** Se agacha y se levanta. */
 function* dip(frames: number, runs: number): Steps {
   for (let r = 0; r < runs; r++)
     for (let n = r ? 1 : 0; n <= frames; n++) {
@@ -457,12 +506,14 @@ function* dip(frames: number, runs: number): Steps {
       yield { x: cos(a, 32) - 32, y: sin(a, 32), turn: -a << 8 };
     }
 }
+/** Encoge temblando. */
 function* shrinkVibrate(cycle: number, frames: number): Steps {
   for (let n = 0; n <= frames; n++) {
     const d = sin(int(((n % cycle) * 256) / cycle), n % 2 ? 8 : 32);
     yield { sx: d + 256, sy: d + 256, y: int(d / 8) };
   }
 }
+/** Da un tirón a un lado y tiembla. */
 function* joltRight(size: number, back: number, count: number, amp: number): Steps {
   let x = 0;
   while (x > -size) yield { x: (x = Math.max(-size, x - back)) };
@@ -475,6 +526,7 @@ function* joltRight(size: number, back: number, count: number, amp: number): Ste
   for (let n = 0, d = amp; n < count; n++, d = -d) yield { x: (x += d) };
   while (x > 0) yield { x: (x = Math.max(0, x - 2)) };
 }
+/** Se sacude mientras se tiñe de un color. */
 function* shakeGlow(color: number, frames: number, runs: number): Steps {
   const from = (128 - frames * runs) / 2;
   let run = 0;

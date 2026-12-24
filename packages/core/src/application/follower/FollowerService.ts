@@ -85,6 +85,7 @@ export class FollowerService {
       && (!asks('followers.allowedMetLocation') || (config.followers?.mapSections.indexOf(m.met?.mapSection ?? '') ?? -1) === location));
   }
   private species: ReadonlyMap<string, Species> | null = null;
+  /** El número de Pokédex de una especie; −1 si no existe. */
   private numberOf(id: string): number {
     return this.species?.get(id)?.nationalDex ?? -1;
   }
@@ -120,10 +121,12 @@ export class FollowerService {
     return { kind: 'pokemon', graphicsId: `mon:${this.copied ?? look.id}${mon.gender === 'female' ? ':f' : ''}${mon.shiny ? ':shiny' : ''}` };
   }
 
+  /** Los ajustes del que sigue y su número de objeto en el mapa, o `null` si están apagados. */
   private async ids(): Promise<{ readonly followers: FollowersConfig; readonly id: number } | null> {
     const followers = (await this.gameConfig()).followers;
     return followers && this.shown ? { followers, id: this.shown.kind === 'npc' ? followers.npcLocalId : followers.localId } : null;
   }
+  /** El objeto del mapa con ese número. */
   private state(id: number) {
     return this.session.objects.get(id);
   }
@@ -203,6 +206,7 @@ export class FollowerService {
 
   /** El acompañante sale por la puerta por la que acaba de salir el jugador (Task_FollowerNPCOutOfDoor). */
   private doorway: TilePositionData | null = null;
+  /** Avisa de que el jugador ha entrado por esa puerta: el personaje que lo sigue saldrá detrás. */
   cameThroughDoor(at: TilePositionData): void {
     if (this.shown?.kind === 'npc') this.doorway = at;
   }
@@ -285,6 +289,7 @@ export class FollowerService {
     void this.tryCopyWild();
   }
 
+  /** El jugador se gira hacia esa casilla. */
   private async playerLooksAt(at: TilePositionData): Promise<void> {
     const player = this.session.requirePlayer();
     const facing = directionTo(player.position.toJSON(), at);

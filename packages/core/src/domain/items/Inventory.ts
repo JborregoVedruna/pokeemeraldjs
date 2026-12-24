@@ -25,18 +25,22 @@ export const moveSlot = <T>(list: readonly T[], from: number, to: number): reado
 export class Inventory {
   private constructor(private readonly pockets: InventoryData) {}
 
+  /** Una mochila vacía. */
   static empty(): Inventory {
     return new Inventory(EMPTY);
   }
 
+  /** La mochila guardada en una partida; los bolsillos que falten salen vacíos. */
   static fromJSON(data: InventoryData): Inventory {
     return new Inventory({ ...EMPTY, ...data });
   }
 
+  /** Lo que hay en un bolsillo, en su orden. */
   pocket(pocket: Pocket): readonly ItemStack[] {
     return this.pockets[pocket];
   }
 
+  /** Cuántos hay de un objeto, en cualquier bolsillo. */
   quantityOf(itemId: ItemId): number {
     for (const stacks of Object.values(this.pockets)) {
       const found = stacks.find((s) => s.itemId === itemId);
@@ -45,6 +49,7 @@ export class Inventory {
     return 0;
   }
 
+  /** Otra mochila con esos objetos de más (AddBagItem). Falla si no caben o la cantidad no vale. */
   add(pocket: Pocket, itemId: ItemId, quantity = 1): Result<Inventory> {
     if (!Number.isInteger(quantity) || quantity <= 0) {
       return err(domainError('inventory.invalid_quantity', `Cantidad inválida: ${quantity}`));
@@ -60,6 +65,7 @@ export class Inventory {
     return ok(new Inventory({ ...this.pockets, [pocket]: next }));
   }
 
+  /** Otra mochila con esos objetos de menos (RemoveBagItem). Falla si no hay bastantes. */
   remove(pocket: Pocket, itemId: ItemId, quantity = 1): Result<Inventory> {
     const stacks = this.pockets[pocket];
     const current = stacks.find((s) => s.itemId === itemId)?.quantity ?? 0;
@@ -82,6 +88,7 @@ export class Inventory {
     return new Inventory({ ...this.pockets, [pocket]: stacks });
   }
 
+  /** Los bolsillos, para guardarlos en la partida. */
   toJSON(): InventoryData {
     return this.pockets;
   }

@@ -24,9 +24,12 @@ export interface BallFxHost {
   sound(id: string): void;
 }
 
+/** La clave de la hoja de partículas con ese número. */
 export const BALL_PARTICLES_KEY = (sheet: number): string => `battle:ball_particles:${sheet}`;
 
+/** El seno del original: ángulo de 0 a 255, con esa amplitud. */
 const sin = (angle: number, amplitude: number): number => Math.trunc(Math.sin((angle * Math.PI) / 128) * amplitude);
+/** El coseno del original: ángulo de 0 a 255, con esa amplitud. */
 const cos = (angle: number, amplitude: number): number => Math.trunc(Math.cos((angle * Math.PI) / 128) * amplitude);
 
 /** sAnims_BallParticles: [dibujo, fotogramas, espejo], y si se repite. */
@@ -39,6 +42,7 @@ const PARTICLE_ANIMS: readonly { readonly frames: readonly (readonly [number, nu
   { frames: [[7, 4]], loop: false },
 ];
 
+/** El fotograma de una partícula en ese momento y si va dada la vuelta. */
 const frameOf = (anim: number, n: number): readonly [number, number, boolean?] => {
   const { frames, loop } = PARTICLE_ANIMS[anim] ?? PARTICLE_ANIMS[0]!;
   const total = frames.reduce((a, f) => a + f[1], 0);
@@ -61,6 +65,7 @@ const fan = (from: number, angle: number, spin: number, dx: number, dy: number):
   from,
   at: (n) => (n >= 50 ? null : { x: sin((angle + spin * n) & 0xff, dx * n), y: cos((angle + spin * n) & 0xff, dy * n) }),
 });
+/** Partículas repartidas en círculo que se abren girando. */
 const ring = (count: number, step: number, spin: number, dx: number, dy: number, from = 0): Particle[] =>
   Array.from({ length: count }, (_, i) => fan(from, i * step, spin, dx, dy));
 
@@ -83,6 +88,7 @@ export const particlesFor = (motion: string): Particle[] => {
   }
 };
 
+/** El aspecto de las partículas de esa bola. */
 const styleOf = (host: BallFxHost): BallParticleStyle | undefined => host.styles[host.ballId.replace(/_ball$/, '')] ?? host.styles['poke'];
 
 /** AnimateBallOpenParticles: las partículas al abrirse la bola (con SE_BALL_OPEN). */
@@ -119,17 +125,20 @@ export class MonTint {
     this.cover = mon.scene.add.sprite(mon.x, mon.y, mon.texture.key, mon.frame.name).setTintFill(color).setDepth(mon.depth + 0.1).setAlpha(0).setOrigin(mon.originX, mon.originY);
   }
 
+  /** Lo teñido que está el Pokémon, de 0 a 16. */
   set(level: number): void {
     const { mon, cover } = this;
     if (!mon.active) return;
     cover.setPosition(mon.x, mon.y).setScale(mon.scaleX, mon.scaleY).setVisible(mon.visible).setAlpha(Math.max(0, Math.min(16, level)) / 16);
   }
 
+  /** Quita el tinte. */
   destroy(): void {
     this.cover.destroy();
   }
 }
 
+/** El color con el que esa bola tiñe al Pokémon. */
 const colorOf = (host: BallFxHost): number => styleOf(host)?.color ?? 0xffffff;
 
 /**

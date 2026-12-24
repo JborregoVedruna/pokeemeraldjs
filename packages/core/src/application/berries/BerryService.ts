@@ -35,6 +35,7 @@ export class BerryService {
     private readonly clock: IClockPort | null,
   ) {}
 
+  /** Los datos de las bayas, leídos una sola vez; `null` si el juego no los tiene. */
   private load(): Promise<BerryData | null> {
     this.data ??= this.repository.getBerries().catch(() => null);
     return this.data;
@@ -46,6 +47,7 @@ export class BerryService {
     return config ? berryRules(config) : CLASSIC_BERRY_RULES;
   }
 
+  /** La ficha de una baya por su objeto, o `null`. */
   private async berry(item: string): Promise<BerryInfo | null> {
     const found = (await this.load())?.berries.find((b) => b.item === item);
     return found ? berryFor(found, await this.rules()) : null;
@@ -189,6 +191,7 @@ export class BerryService {
     }
   }
 
+  /** Los abonos que lleva en la mochila. */
   private mulches(): readonly { readonly itemId: ItemId; readonly quantity: number }[] {
     return this.session.requirePlayer().inventory.pocket('items').filter((s) => isMulch(String(s.itemId)));
   }
@@ -204,6 +207,7 @@ export class BerryService {
     return stack ? `ITEM_${String(stack.itemId).toUpperCase()}` : null;
   }
 
+  /** Guarda al jugador y avisa de que ha cambiado su mochila. */
   private commitPlayer(player: PlayerState, itemId: ItemId): void {
     this.session.player = player;
     this.events.publish({ type: 'inventory.changed', itemId, quantity: player.inventory.quantityOf(itemId), inventory: player.inventory.toJSON() });

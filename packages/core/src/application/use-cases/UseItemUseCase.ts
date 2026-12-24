@@ -49,6 +49,7 @@ export class UseItemUseCase {
     private readonly clock: IClockPort | null = null,
   ) {}
 
+  /** Usa un objeto fuera de combate. Falla si ahí no se puede o no tendría efecto. */
   async execute(input: UseItemInput): Promise<Result<void>> {
     if (this.session.mode === 'battle') {
       return err(domainError('item.use_battle_action', 'En combate usa una acción de tipo item'));

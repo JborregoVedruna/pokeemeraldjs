@@ -59,12 +59,14 @@ export class ListMenu {
 
   private readonly width: number;
 
+  /** Espera a que se elija; −1 si se cancela. */
   result(): Promise<number> {
     return new Promise((resolve) => {
       this.resolve = resolve;
     });
   }
 
+  /** Atiende un botón. */
   handle(button: PadButton): void {
     if (button === 'up') this.select(this.index - 1);
     else if (button === 'down') this.select(this.index + 1);
@@ -77,16 +79,19 @@ export class ListMenu {
     }
   }
 
+  /** Quita la lista. */
   destroy(): void {
     for (const o of [...this.rowTexts, ...this.objects]) o.destroy();
     this.objects.length = 0;
     this.rowTexts = [];
   }
 
+  /** El sonido del cursor. */
   private sound(): void {
     (this.scene.registry.get(REGISTRY_KEYS.audio) as IAudioPort | undefined)?.playSfx('select');
   }
 
+  /** Pasa a esa línea y avisa. */
   private select(i: number): void {
     const next = Math.max(0, Math.min(this.rows.length - 1, i));
     if (next === this.index) return;
@@ -97,6 +102,7 @@ export class ListMenu {
     this.render();
   }
 
+  /** Elige la línea, si se puede. */
   private confirm(): void {
     const row = this.rows[this.index];
     if (!row || row.disabled || this.request.readOnly) return;
@@ -104,12 +110,14 @@ export class ListMenu {
     this.finish(row.exit ? -1 : this.index);
   }
 
+  /** Acaba con ese resultado. */
   private finish(value: number): void {
     const resolve = this.resolve;
     this.resolve = null;
     resolve?.(value);
   }
 
+  /** Escribe las líneas que se ven. */
   private render(): void {
     for (const o of this.rowTexts) o.destroy();
     this.rowTexts = [];

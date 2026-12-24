@@ -41,12 +41,14 @@ export class GbaPpu {
     this.u32 = new Uint32Array(memory);
   }
 
+  /** Los 32768 colores de la consola, ya como los de la pantalla. */
   private static colors(): Uint32Array {
     const out = new Uint32Array(32768);
     for (let c = 0; c < 32768; c++) out[c] = (0xff000000 | (((c >> 10) & 31) << 19) | (((c >> 5) & 31) << 11) | ((c & 31) << 3)) >>> 0;
     return out;
   }
 
+  /** El valor de un registro de vídeo. */
   private reg(off: number): number { return this.u16[(this.at.io + off) >> 1] ?? 0; }
 
   /** Dibuja la pantalla en `out` (RGBA de 32 bits por píxel). */
@@ -61,6 +63,7 @@ export class GbaPpu {
     }
   }
 
+  /** Dibuja una línea: fondos, sprites, ventanas y mezclas. */
   private line(y: number, out: Uint32Array): void {
     const base = y * SCREEN_W;
     const dispcnt = this.reg(REG.DISPCNT);
@@ -162,18 +165,21 @@ export class GbaPpu {
     }
   }
 
+  /** Mezcla dos colores con esos pesos, de 0 a 16. */
   private static mix(a: number, b: number, eva: number, evb: number): number {
     const r = Math.min(31, ((a & 31) * eva + (b & 31) * evb) >> 4);
     const g = Math.min(31, (((a >> 5) & 31) * eva + ((b >> 5) & 31) * evb) >> 4);
     const l = Math.min(31, (((a >> 10) & 31) * eva + ((b >> 10) & 31) * evb) >> 4);
     return r | (g << 5) | (l << 10);
   }
+  /** Aclara un color hacia el blanco, de 0 a 16. */
   private static lighten(a: number, y: number): number {
     const r = a & 31;
     const g = (a >> 5) & 31;
     const b = (a >> 10) & 31;
     return (r + (((31 - r) * y) >> 4)) | ((g + (((31 - g) * y) >> 4)) << 5) | ((b + (((31 - b) * y) >> 4)) << 10);
   }
+  /** Oscurece un color hacia el negro, de 0 a 16. */
   private static darken(a: number, y: number): number {
     const r = a & 31;
     const g = (a >> 5) & 31;
@@ -181,12 +187,14 @@ export class GbaPpu {
     return (r - ((r * y) >> 4)) | ((g - ((g * y) >> 4)) << 5) | ((b - ((b * y) >> 4)) << 10);
   }
 
+  /** ¿Pasa la ventana por esa línea? */
   private inWindow(reg: number, y: number): boolean {
     const v = this.reg(reg);
     const top = v >> 8;
     const bottom = v & 0xff;
     return top <= bottom ? y >= top && y < bottom : y >= top || y < bottom;
   }
+  /** El principio y el final de una ventana. */
   private span(reg: number): [number, number] {
     const v = this.reg(reg);
     return [v >> 8, v & 0xff];

@@ -27,6 +27,7 @@ export const activeGimmickOf = (draft: BattleDraft, side: BattlerRef['side'], ui
   return typeof v === 'string' ? (v as GimmickKind) : null;
 };
 
+/** La mecánica especial que tiene activa (Mega, Dinamax, Teracristal…), o `null` (GetActiveGimmick). */
 export const activeGimmick = (draft: BattleDraft, ref: BattlerRef): GimmickKind | null => {
   const uid = draft.battler(ref)?.pokemonUid;
   return uid ? activeGimmickOf(draft, ref.side, uid) : null;
@@ -39,8 +40,10 @@ export const hasUsedGimmick = (draft: BattleDraft, ref: BattlerRef, kind: Gimmic
 const hasKeyItem = (draft: BattleDraft, ref: BattlerRef, kind: GimmickKind): boolean =>
   ref.side !== 'player' || (!!draft.side('player').trainerB && ref.slot === 1) || draft.fieldNum(`gimmickItem:${kind}`) > 0;
 
+/** ¿Está transformado en otro? */
 const isTransformed = (draft: BattleDraft, ref: BattlerRef): boolean => draft.vol(ref, 'transformedInto') !== undefined || draft.num(ref, 'transformed') > 0;
 
+/** ¿Tiene su especie un cambio de forma por ese método? */
 const formBy = (mon: PokemonData, method: string, catalog: BattleCatalog): boolean => {
   const species = catalog.species.get(mon.speciesId);
   if (!species || !hasFormChangeMethod(species, method)) return false;
@@ -128,6 +131,7 @@ const allowedFor = (draft: BattleDraft, ref: BattlerRef, prepared: boolean): boo
 const DYNAMAX_TURNS = 3;
 /** GetDynamaxLevelHPMultiplier en punto fijo 4.12 (UQ_4_12: truncado). */
 const dynamaxMultiplier = (level: number, inverse = false): number => Math.floor((inverse ? 1 / (1.5 + 0.05 * level) : 1.5 + 0.05 * level) * 4096);
+/** Multiplica con los decimales de 12 bits del original (UQ_4_12), redondeando. */
 const fixed = (value: number, multiplier: number, extra = 0): number => (value * multiplier + extra + 2048) >> 12;
 /** Shedinja no gana PS (HasShedinjaHPHandling). */
 const hasFixedHp = (mon: PokemonData): boolean => String(mon.speciesId) === 'shedinja';
@@ -192,6 +196,7 @@ export const maxMovePower = (base: Move, move: Move): number => {
 export const usableGimmickIn = (draft: BattleDraft, ref: BattlerRef, catalog: BattleCatalog): GimmickKind | null =>
   GIMMICK_KINDS.find((k) => canActivate(draft, ref, k, catalog)) ?? null;
 
+/** La mecánica especial que podría usar ahora, o `null`. */
 export const usableGimmick = (state: BattleState, ref: BattlerRef, catalog: BattleCatalog): GimmickKind | null => usableGimmickIn(new BattleDraft(state), ref, catalog);
 
 /** Activa las mecánicas elegidas (ActivateGimmick) y hace la regresión primigenia. */
@@ -201,6 +206,7 @@ export class Gimmicks {
     private readonly catalog: BattleCatalog,
   ) {}
 
+  /** Apunta que ese Pokémon ya la tiene activa. */
   private mark(draft: BattleDraft, ref: BattlerRef, kind: GimmickKind): void {
     draft.setField(`gimmick:${ref.side}:${draft.battler(ref)!.pokemonUid}`, kind);
     draft.setField(`gimmickUsed:${ref.side}:${ownerOf(draft, ref, kind)}:${kind}`, 1);

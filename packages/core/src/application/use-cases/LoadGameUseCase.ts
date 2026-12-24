@@ -8,6 +8,7 @@ import type { IClockPort } from '../ports/driven/IClockPort';
 import { NO_MAP_SCRIPTS, type MapLifecycle } from '../scripting/MapLifecycle';
 import { SAVE_FORMAT_VERSION, type ISaveStoragePort } from '../ports/driven/ISaveStoragePort';
 
+/** Carga una partida guardada. */
 export class LoadGameUseCase {
   constructor(
     private readonly session: GameSession,
@@ -19,6 +20,7 @@ export class LoadGameUseCase {
     private readonly lifecycle: MapLifecycle = NO_MAP_SCRIPTS,
   ) {}
 
+  /** Carga la partida de esa ranura y pone al jugador en su mapa. Falla si está vacía o no vale. */
   async execute(slot: string): Promise<Result<PlayerState>> {
     const save = await this.storage.load(slot);
     if (!save) return err(domainError('load.empty_slot', `No hay partida en la ranura ${slot}`));

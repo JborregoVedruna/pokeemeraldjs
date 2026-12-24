@@ -77,6 +77,7 @@ export abstract class GbaMachine<Game extends Basics, Meta extends MachineMeta =
 
   /** Las funciones que pone cada máquina, además de las comunes. */
   protected ownFunctions(): Record<string, HostFunction> { return {}; }
+  /** El nombre del grito de la especie con ese número. */
   protected cryName(species: number): string { return this.speciesName.get(species) ?? ''; }
   /** El nombre de una canción o un efecto por su número. */
   protected song(id: number): string | undefined { return this.meta.songs[String(id)]; }

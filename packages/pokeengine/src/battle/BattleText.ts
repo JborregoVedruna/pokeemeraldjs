@@ -20,6 +20,7 @@ export class BattleText {
     return pages.filter((p) => p.length > 0).flatMap((page) => this.windows()?.pagesOf(page) ?? [page]);
   }
 
+  /** Dice varias páginas. `end`: si la última espera a A o sigue sola. */
   async say(pages: readonly string[], end: PageEnd = 'auto'): Promise<void> {
     for (const page of this.split(pages)) await this.page(page, end);
   }
@@ -32,6 +33,7 @@ export class BattleText {
     return (await this.windows()?.askYesNo()) ?? false;
   }
 
+  /** Escribe una página y espera a que se lea. */
   page(message: string, end: PageEnd = 'auto'): Promise<void> {
     const windows = this.windows();
     if (!windows) return Promise.resolve();

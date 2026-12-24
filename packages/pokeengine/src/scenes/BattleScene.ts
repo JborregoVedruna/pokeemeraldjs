@@ -50,7 +50,9 @@ const TWO_TRAINER_X = [200, 152] as const;
 const TARGET_ORDER: readonly string[] = ['player:0', 'player:1', 'opponent:1', 'opponent:0'];
 const BALL_TEXTURE = 'pokejs.battle.ball';
 
+/** Un combatiente como texto, para usarlo de clave. */
 const keyOf = (ref: BattlerRef): string => `${ref.side}:${ref.slot}`;
+/** El combatiente de esa clave. */
 const refOf = (key: string): BattlerRef => {
   const [side, slot] = key.split(':');
   return { side: side === 'opponent' ? 'opponent' : 'player', slot: Number(slot) || 0 };
@@ -123,6 +125,7 @@ const hpBarLevel = (mon: PokemonData): 'full' | 'green' | 'yellow' | 'red' | 'em
   return px > 24 ? 'green' : px > 9 ? 'yellow' : px > 0 ? 'red' : 'empty';
 };
 
+/** La escena del combate: dibuja el estado, enseña cada suceso y pide al jugador lo que quiere hacer. */
 export class BattleScene extends Phaser.Scene implements EventPlayable {
   private bus: IGameCommandBus | null = null;
   private catalog: BattleCatalog | null = null;
@@ -184,6 +187,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     super({ key: SCENE_KEYS.battle });
   }
 
+  /** Monta la escena vacía. */
   create(): void {
     this.bus = (this.registry.get(REGISTRY_KEYS.commandBus) as IGameCommandBus | undefined) ?? null;
     this.catalog = (this.registry.get(REGISTRY_KEYS.catalog) as BattleCatalog | undefined) ?? null;
@@ -307,6 +311,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
 
   // ------------------------------------------------------------ API renderer
 
+  /** Dibuja el combate desde el principio, con su entrada. */
   async showBattle(state: BattleState, context: BattleViewContext): Promise<void> {
     await this.ready;
     this.state = state;
@@ -421,12 +426,14 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     await Promise.all(wild.map((w) => this.shine(w.ref, w.mon)));
   }
 
+  /** Carga los dibujos de la entrada de ese entorno; `null` los que no tenga. */
   private async loadIntroImages(env: string): Promise<[string | null, string | null]> {
     const keys = [`battle:env_slide_${env}`, `battle:env_entry_${env}`] as const;
     await this.loadImages(keys.filter((k) => !this.textures.exists(k)).map((k) => [k, `battle/${k.slice('battle:'.length)}.png`]));
     return [this.textures.exists(keys[0]) ? keys[0] : null, this.textures.exists(keys[1]) ? keys[1] : null];
   }
 
+  /** Carga los dibujos que falten. */
   private async loadImages(images: readonly (readonly [string, string])[], frameWidth?: number): Promise<void> {
     if (images.length === 0) return;
     for (const [key, path] of images) {
@@ -498,7 +505,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       await frames(this, delay);
       windows.handle(button);
     };
-    const menu = (): Promise<number> => windows.chooseAction(tr((step.kind === 'catch' && step.prompt) || 'gText_WhatWillWallyDo'), 0);
+    const menu = (): Promise<number> => windows.chooseAction(step.prompt ? tr(step.prompt) : '', 0);
     if (step.kind === 'attack') {
       const action = menu();
       await press(64, 'a');
@@ -535,7 +542,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     });
     this.hud(foe)?.hide();
     this.audio()?.playMusic('mus_caught', { loop: false });
-    await this.say(tr('STRINGID_GOTCHAPKMNCAUGHTWALLY', { B_DEF_NAME: name }));
+    await this.say(tr(step.caught ?? 'STRINGID_GOTCHAPKMNCAUGHTPLAYER', { B_DEF_NAME: name }));
     await frames(this, 127);
   }
 
@@ -567,6 +574,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     };
   }
 
+  /** La clave del dibujo de un entrenador. */
   private trainerKey(path: string): string {
     return `trainer:${path}`;
   }
@@ -702,6 +710,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     });
   }
 
+  /** Quita las bolas de los equipos. */
   private clearPartyBalls(): void {
     for (const s of this.partySummaries.values()) {
       s.bar.destroy();
@@ -710,6 +719,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     this.partySummaries.clear();
   }
 
+  /** Quita a los entrenadores. */
   private clearTrainer(): void {
     for (const t of this.trainerSprites) t.destroy();
     this.trainerSprites = [];
@@ -724,6 +734,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     await Promise.all(this.trainerSprites.map((image) => this.tween({ targets: image, x: image.x - 96, duration: (48 * 1000) / 60 })));
   }
 
+  /** Pone al día el combate y pide lo que toque: acción, relevo… */
   updateBattle(state: BattleState, context: BattleViewContext): void {
     this.state = state;
     this.context = context;
@@ -767,10 +778,12 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     await this.submit({ type: 'battle.shift', partyIndex: index });
   }
 
+  /** El sonido del juego, si lo hay. */
   private audio(): IAudioPort | null {
     return (this.registry.get(REGISTRY_KEYS.audio) as IAudioPort | undefined) ?? null;
   }
 
+  /** Enseña un suceso del combate y espera a que acabe. */
   async playEvent(event: DomainEvent): Promise<void> {
     switch (event.type) {
       case 'battle.pokemon_sent_out':
@@ -1285,6 +1298,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     this.tweens.add({ targets: image, y: -8, duration: ((image.y + 8) * 1000) / 60, onComplete: () => image.destroy() });
   }
 
+  /** La ventana de la última bola, si se puede capturar. */
   private showLastBall(state: BattleState): LastBall | null {
     const foes = state.sides.opponent.active.flatMap((b) => (b && (state.sides.opponent.party.find((p) => p.uid === b.pokemonUid)?.currentHp ?? 0) > 0 ? [b] : []));
     if (state.kind !== 'wild' || Number(state.field?.['noBag'] ?? 0) > 0 || foes.length !== 1 || foes[0]!.vol?.['semi'] || this.boxesFull()) return null;
@@ -1302,6 +1316,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     });
   }
 
+  /** Carga el icono de un objeto; `null` si no tiene. */
   private async itemIcon(id: string): Promise<string | null> {
     const path = this.catalog?.items.get(id as never)?.icon;
     if (!path) return null;
@@ -1525,10 +1540,12 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     return mon.moves.some((m) => m.moveId === last) ? last : null;
   }
 
+  /** El efecto del objeto que lleva. */
   private heldEffect(mon: PokemonData | null): string | null {
     return mon?.heldItemId ? (this.catalog?.items.get(mon.heldItemId)?.holdEffect ?? null) : null;
   }
 
+  /** Pide a quién sacar en vez de atacar; `null` si se cancela o no puede irse. */
   private async chooseSwitch(ref: BattlerRef, chosen: readonly BattleAction[]): Promise<BattleAction | null> {
     // Atrapado (Atadura, Mal de Ojo, Arraigo…): gText_PkmnCantSwitchOut.
     const state = this.state;
@@ -1542,6 +1559,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     return index === null ? null : { kind: 'switch', actor: ref, partyIndex: index };
   }
 
+  /** Pide quién sustituye al debilitado. */
   private async chooseReplacement(): Promise<void> {
     const token = ++this.menuToken;
     const index = await this.choosePartyMember(true);
@@ -1578,6 +1596,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     return index < 0 || index >= party.length ? null : index;
   }
 
+  /** Manda al juego lo elegido. */
   private async submit(command: Parameters<IGameCommandBus['dispatch']>[0]): Promise<void> {
     const bus = this.bus;
     if (!bus) return;
@@ -1610,6 +1629,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     return p.shiny ? sprites.backShiny : sprites.back;
   }
 
+  /** Carga los dibujos de los que combaten. */
   private async loadSprites(state: BattleState): Promise<void> {
     const wanted = new Map<string, string>();
     for (const side of ['opponent', 'player'] as const) {
@@ -1641,6 +1661,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   /** Un fantasma sin identificar (1) o que está a punto de descubrirse (2): su dibujo es el del fantasma. */
   private ghost = 0;
 
+  /** La clave de su dibujo, de frente o de espaldas. */
   private spriteKey(p: PokemonData, side: SideId): string {
     return `pkmn:${this.looksLike(p)}:${side === 'opponent' ? 'front' : 'back'}${p.shiny ? ':shiny' : ''}`;
   }
@@ -1678,6 +1699,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     for (const id of FORM_ANIMS[anim]) await this.playAnim({ kind: 'general', id, item }, ref, ref, { form: { ref, mon } });
   }
 
+  /** Una animación que no es de un movimiento (subir características, restos, clima…). */
   private async generalAnim(event: { readonly at: BattlerRef; readonly anim: BattleAnim; readonly from?: BattlerRef; readonly move?: string; readonly item?: string }): Promise<void> {
     if (!getOptions().battleScene) return;
     const { at, from } = event;
@@ -2053,6 +2075,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     return (this.state?.format === 'double' ? DOUBLES_SPOT : SINGLES_SPOT)[keyOf(ref)] ?? TRAINER_SPOT;
   }
 
+  /** Lo que necesitan los efectos de esa bola. */
   private async ballFx(ballId: string): Promise<BallFxHost> {
     const ui = this.cache.json.get(BATTLE_UI_KEY) as { ballParticles?: Readonly<Record<string, BallParticleStyle>> } | undefined;
     return { scene: this, ballId, ballTexture: (await this.ballSprite(ballId)) ?? BALL_TEXTURE, styles: ui?.ballParticles ?? {}, sound: (id) => this.audio()?.playSound(id) };
@@ -2103,6 +2126,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     }
   }
 
+  /** Retira a un combatiente a su bola. */
   private async recall(ref: BattlerRef): Promise<void> {
     this.settle();
     const key = keyOf(ref);
@@ -2198,6 +2222,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     }, e.user, e.target);
   }
 
+  /** Parpadea al recibir un golpe. */
   private async blink(ref: BattlerRef): Promise<void> {
     this.settle();
     const sprite = this.sprites.get(keyOf(ref));
@@ -2210,6 +2235,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     }
   }
 
+  /** Se debilita: grita, cae y se va su recuadro. */
   private async faint(ref: BattlerRef): Promise<void> {
     this.settle();
     const key = keyOf(ref);
@@ -2230,6 +2256,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     }
   }
 
+  /** Llena la barra de experiencia. `message`: si lo dice de todo el equipo o de nadie. */
   private async gainExp(uid: string, amount: number, before: number, after: number, message?: 'team' | 'none'): Promise<void> {
     const mon = this.playerMon(uid);
     if (message === 'team') for (const page of textPages('STRINGID_TEAMGAINEDEXP')) await this.say(page);
@@ -2289,6 +2316,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
 
   // ---- recién capturado (ficha de la Pokédex, nombre y caja)
 
+  /** La ficha de la Pokédex del recién capturado. */
   async battleDexPage(speciesId: string, number: string, shiny: boolean): Promise<void> {
     await openMenu(this.game, { kind: 'caughtDexPage', speciesId, number, shiny });
     await this.showCaughtAlone();
@@ -2308,10 +2336,12 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     this.tweens.add({ targets: mon, y: 80, duration: (8 * 1000) / 60 });
   }
 
+  /** Pide el mote del recién capturado. */
   battleAskName(options: { readonly maxLength: number; readonly speciesId: string; readonly speciesName: string; readonly gender: 'male' | 'female' | 'genderless' }): Promise<string> {
     return openMenu(this.game, { kind: 'monName', ...options });
   }
 
+  /** Pide a quién mandar a la caja para hacerle sitio. */
   battleChooseForBox(party: readonly PokemonData[], locked: readonly number[]): Promise<number> {
     return openMenu(this.game, { kind: 'battleParty', request: { party, activeUid: null, mustChoose: false, forBox: { locked } } });
   }
@@ -2337,10 +2367,12 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
 
   // ------------------------------------------------------------ utilidades
 
+  /** El sonido de elegir. */
   private selectSound(): void {
     this.audio()?.playSfx('select');
   }
 
+  /** El recuadro de ese combatiente. */
   private hud(ref: BattlerRef): BattleHud | undefined {
     return this.huds.get(keyOf(ref));
   }
@@ -2356,10 +2388,12 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     return ref.side === 'player' ? { x: base.x, y: base.y + pic.backY } : { x: base.x, y: base.y + pic.frontY - pic.elevation };
   }
 
+  /** Los sitios ocupados de los dos lados. */
   private activeRefs(state: BattleState): BattlerRef[] {
     return (['player', 'opponent'] as const).flatMap((side) => state.sides[side].active.map((b, slot) => (b ? [{ side, slot }] : [])).flat());
   }
 
+  /** El Pokémon de ese sitio en ese estado. */
   private activeOf(state: BattleState, ref: BattlerRef): PokemonData | null {
     const uid = state.sides[ref.side].active[ref.slot]?.pokemonUid;
     return uid ? state.sides[ref.side].party.find((p) => p.uid === uid) ?? null : null;
@@ -2371,21 +2405,25 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     return null;
   }
 
+  /** Un Pokémon del jugador por su identificador. */
   private playerMon(uid: string): PokemonData | undefined {
     const key = this.fieldKeyOf('player', uid);
     return this.state?.sides.player.party.find((p) => p.uid === uid) ?? (key ? this.onField.get(key) : undefined);
   }
 
+  /** Pone esos PS, sin animar. */
   private updateHp(ref: BattlerRef, hp: number): void {
     const key = keyOf(ref);
     const mon = this.onField.get(key);
     if (mon) this.onField.set(key, { ...mon, currentHp: hp });
   }
 
+  /** El nombre de un Pokémon. */
   private nameOfMon(mon: PokemonData): string {
     return mon.nickname ?? this.catalog?.species.get(mon.speciesId)?.name ?? mon.speciesId;
   }
 
+  /** El nombre de quien ocupa ese sitio. */
   private nameOf(ref: BattlerRef): string {
     const mon = this.onField.get(keyOf(ref));
     return mon ? this.nameOfMon(mon) : '';
@@ -2396,6 +2434,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     return prefixedName(this.nameOf(ref), ref.side, this.state?.kind === 'wild' ? 'wild' : 'trainer', false);
   }
 
+  /** Lo llena que está su barra de experiencia, de 0 a 1. */
   private expRatio(mon: PokemonData): number {
     const species = this.catalog?.species.get(mon.speciesId);
     if (!species) return 0;
@@ -2416,10 +2455,12 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     g.destroy();
   }
 
+  /** Un cambio gradual, como promesa. */
   private tween(config: Phaser.Types.Tweens.TweenBuilderConfig): Promise<void> {
     return new Promise((resolve) => this.tweens.add({ ...config, onComplete: () => resolve() }));
   }
 
+  /** Espera ese tiempo. */
   private wait(ms: number): Promise<void> {
     return new Promise((resolve) => this.time.delayedCall(ms, () => resolve()));
   }

@@ -36,6 +36,7 @@ export interface TransitionInput {
 export type TransitionFrames = Generator<void, void>;
 
 const sine = Array.from({ length: 256 }, (_, i) => Math.round(Math.sin((i * Math.PI) / 128) * 256));
+/** El seno del original: ángulo de 0 a 255, con esa amplitud. */
 const sin = (i: number, amp: number): number => (amp * sine[i & 0xff]!) >> 8;
 
 const BLACK = 0xff000000;
@@ -56,6 +57,10 @@ const mix = (a: number, b: number, k: number): number => {
 /** BeginNormalPaletteFade(delay, 0, 16): lo fundido que está tras `n` fotogramas. */
 const fadeLevel = (n: number, delay: number): number => Math.min(16, Math.floor(n / (2 * (Math.max(0, delay) + 1))) * (2 + Math.max(0, -delay)));
 
+/**
+ * El lienzo de una transición: la pantalla de partida, la que se va dibujando y las operaciones de la consola (ventanas,
+ * mezclas, desplazamientos por línea).
+ */
 export class TransitionCanvas {
   readonly out = new Uint32Array(TW * TH);
   constructor(readonly input: TransitionInput) {
@@ -72,10 +77,12 @@ export class TransitionCanvas {
     }
   }
 
+  /** Llena la pantalla de un color. */
   fill(color: number): void {
     this.out.fill(color);
   }
 
+  /** Tiñe toda la pantalla de un color, de 0 a 16. */
   shade(color: number, level: number): void {
     if (level <= 0) return;
     for (let i = 0; i < this.out.length; i++) this.out[i] = mix(this.out[i]!, color, level);
@@ -89,6 +96,7 @@ export class TransitionCanvas {
     }
   }
 
+  /** Tapa lo de dentro o lo de fuera de un círculo en el centro. */
   circle(radius: number, inside: boolean): void {
     this.mask((y) => {
       const dy = y - TH / 2;
@@ -180,6 +188,7 @@ export function* transitionIntro(c: TransitionCanvas): TransitionFrames {
     }
 }
 
+/** Desenfoca la pantalla hasta el negro (B_TRANSITION_BLUR). */
 function* blur(c: TransitionCanvas): TransitionFrames {
   let faded = -1;
   for (let k = 1; k <= 15; k++)
@@ -205,8 +214,11 @@ function* waves(c: TransitionCanvas, vertical: boolean, offset: (n: number, y: n
     if (level >= 16) return;
   }
 }
+/** Ondas de lado que crecen (B_TRANSITION_SWIRL). */
 const swirl: Effect = (c) => waves(c, false, (n, y) => sin(4 * (n + 1) + 2 * y, 8 * (n + 1)), 0, 4);
+/** Líneas que suben y bajan (B_TRANSITION_SHUFFLE). */
 const shuffle: Effect = (c) => waves(c, true, (n, y) => sin(((n + y) * 4224) >> 8, (n * 384) >> 8), 0, 4);
+/** Ondas de agua (B_TRANSITION_RIPPLE). */
 const ripple: Effect = (c) => waves(c, true, (n, y) => sin((n * 0x400 + y * 0x180) >> 8, Math.min(0x2000, n * 0x180) >> 8), 81, -2);
 
 /** El círculo que se cierra (PatternWeave_CircularMask). */
@@ -245,6 +257,7 @@ const weave = (layer: string, palette: string, hold: number): Effect => function
   yield* closing(c, still);
 };
 
+/** Poké Balls que cruzan dejando un rastro negro (B_TRANSITION_POKEBALLS_TRAIL). */
 function* pokeballsTrail(c: TransitionCanvas): TransitionFrames {
   const ball = c.input.layer('pokeball');
   const colors = c.input.palette('pokeball')[0]!;
@@ -332,6 +345,7 @@ function* clockwise(c: TransitionCanvas): TransitionFrames {
   }
 }
 
+/** Un borde ondulado que barre la pantalla (B_TRANSITION_WAVE). */
 function* wave(c: TransitionCanvas): TransitionFrames {
   for (let n = 1; ; n++) {
     let done = true;
@@ -347,6 +361,7 @@ function* wave(c: TransitionCanvas): TransitionFrames {
   }
 }
 
+/** Corta la pantalla en líneas que se van a los lados (B_TRANSITION_SLICE). */
 function* slice(c: TransitionCanvas): TransitionFrames {
   let x = 0;
   let speed = 256;
@@ -361,6 +376,7 @@ function* slice(c: TransitionCanvas): TransitionFrames {
   }
 }
 
+/** Barras que se cierran hacia el blanco (B_TRANSITION_WHITE_BARS_FADE). */
 function* whiteBars(c: TransitionCanvas): TransitionFrames {
   const bars = [0, 20, 15, 40, 10, 25, 35, 5].map((delay) => ({ delay, x: TW, fade: 0 }));
   for (let n = 0; ; n++) {
@@ -382,6 +398,7 @@ function* whiteBars(c: TransitionCanvas): TransitionFrames {
   }
 }
 
+/** Cuadros que encogen (B_TRANSITION_GRID_SQUARES). */
 function* gridSquares(c: TransitionCanvas): TransitionFrames {
   const box = c.input.layer('shrinking_box');
   const colors = c.input.palette('pokeball')[0]!;
@@ -393,6 +410,7 @@ function* gridSquares(c: TransitionCanvas): TransitionFrames {
     }
 }
 
+/** Cortes en diagonal (B_TRANSITION_ANGLED_WIPES). */
 function* angledWipes(c: TransitionCanvas): TransitionFrames {
   const from = new Int16Array(TH);
   const to = new Int16Array(TH).fill(TW);
@@ -419,6 +437,7 @@ function* angledWipes(c: TransitionCanvas): TransitionFrames {
   }
 }
 
+/** Los retratos del jugador y del rival, frente a frente (B_TRANSITION_MUGSHOT). */
 function* mugshot(c: TransitionCanvas): TransitionFrames {
   const m = c.input.mugshots;
   if (!m) return yield* blur(c);
@@ -514,6 +533,7 @@ const weatherDuo = (id: string): Effect => function* (c) {
   }
 };
 
+/** La del combate contra Rayquaza (B_TRANSITION_RAYQUAZA). */
 function* rayquaza(c: TransitionCanvas): TransitionFrames {
   yield* sceneToBlack(c);
   const image = c.input.layer('rayquaza');
@@ -556,6 +576,7 @@ function* rayquaza(c: TransitionCanvas): TransitionFrames {
   }
 }
 
+/** El logotipo del Frente ondulando (B_TRANSITION_FRONTIER_LOGO_WAVE). */
 function* logoWave(c: TransitionCanvas): TransitionFrames {
   const image = c.input.layer('frontier_logo');
   const colors = c.input.palette('frontier_logo')[0]!;
@@ -584,13 +605,16 @@ function* logoWave(c: TransitionCanvas): TransitionFrames {
 
 // ---- los cuadros del Frente (7×5 de 32×32, con un margen de 8)
 const SQUARES = 35;
+/** Dónde va cada cuadro. */
 const squareAt = (i: number): [number, number] => [(i % 7) * 32 + 8, Math.floor(i / 7) * 32];
 const SPIRAL = [28, 29, 30, 31, 32, 33, 34, 27, 20, 13, 6, 5, 4, 3, 2, 1, 0, 7, 14, 21, 22, 23, 24, 25, 26, 19, 12, 11, 10, 9, 8, 15, 16, 17, 18];
 const SCATTER = [0, 16, 41, 22, 44, 2, 43, 21, 46, 27, 9, 48, 38, 5, 57, 59, 12, 63, 35, 28, 10, 53, 7, 49, 39, 23, 55, 1, 62, 17, 61, 30, 6, 34, 15, 51, 32, 58, 13, 45, 37, 52, 11, 24, 60, 19, 56, 33, 29, 50, 40, 54, 14, 3, 47, 20, 18, 25, 4, 36, 26, 42, 31, 8];
+/** Tapa los bordes que los cuadros no llenan. */
 const margins = (c: TransitionCanvas): void => c.mask(() => [8, TW - 8], false);
 /** BlendPalette hacia negro. */
 const darken = (colors: TransitionPalette, k: number): number[] => colors.map((v) => [16, 8, 0].reduce((o, s) => o | (((((v >> s) & 0xff) * (16 - k)) >> 4) << s), 0));
 
+/** Cuadros que tapan la pantalla uno a uno (B_TRANSITION_FRONTIER_SQUARES). */
 function* squares(c: TransitionCanvas): TransitionFrames {
   const sheet = c.input.layer('frontier_squares');
   const colors = c.input.palette('frontier_squares')[0]!;
@@ -611,6 +635,7 @@ function* squares(c: TransitionCanvas): TransitionFrames {
     }
 }
 
+/** Cuadros en espiral (B_TRANSITION_FRONTIER_SQUARES_SPIRAL). */
 function* squaresSpiral(c: TransitionCanvas): TransitionFrames {
   const sheet = c.input.layer('frontier_squares');
   const colors = c.input.palette('frontier_squares')[0]!;
@@ -629,6 +654,7 @@ function* squaresSpiral(c: TransitionCanvas): TransitionFrames {
     }
 }
 
+/** Cuadros que pasan rodando (B_TRANSITION_FRONTIER_SQUARES_SCROLL). */
 function* squaresScroll(c: TransitionCanvas): TransitionFrames {
   const sheet = c.input.layer('frontier_squares');
   const colors = c.input.palette('frontier_squares')[0]!;
@@ -657,6 +683,7 @@ interface Circle {
   step(k: number): boolean;
 }
 const TARGETS = [[120, 45], [89, 97], [151, 97]] as const;
+/** Un círculo que entra en línea recta. */
 const sliding = (i: number, x: number, y: number, vx: number, vy: number, from = 0, slowY = 0): Circle => {
   const [tx, ty] = TARGETS[i]!;
   return {
@@ -669,6 +696,7 @@ const sliding = (i: number, x: number, y: number, vx: number, vy: number, from =
     },
   };
 };
+/** Un círculo que entra en espiral. */
 const spiraling = (x0: number, y0: number, start: number, turn: number, radius: number, end: number, delta: number, from = 0): Circle => {
   let angle = start;
   let r = radius;
@@ -686,6 +714,7 @@ const spiraling = (x0: number, y0: number, start: number, turn: number, radius: 
     },
   };
 };
+/** Una transición con los círculos del logotipo del Frente. */
 const circles = (make: () => readonly Circle[]): Effect => function* (c) {
   const sheet = c.input.layer('frontier_logo_circles');
   const center = c.input.layer('frontier_logo_center');
@@ -713,7 +742,9 @@ const circles = (make: () => readonly Circle[]): Effect => function* (c) {
     yield;
   }
 };
+/** Los círculos en espiral hacia el centro, con ese retraso entre uno y otro. */
 const symmetric = (gap: number) => (): Circle[] => [spiraling(120, 80, 284, 8, 131, 35, -3), spiraling(120, 80, 44, 8, 131, 35, -3, gap), spiraling(121, 80, 164, 8, 131, 35, -3, gap * 2)];
+/** Los círculos en espiral, cada uno a su sitio, con ese retraso. */
 const asymmetric = (gap: number) => (): Circle[] => [spiraling(120, 45, 12, 4, 128, 0, -4), spiraling(89, 97, 252, 4, 128, 0, -4, gap), spiraling(151, 97, 132, 4, 128, 0, -4, gap * 2)];
 
 /** sTasks_Main, por el nombre de cada B_TRANSITION_*. */
@@ -725,8 +756,6 @@ export const TRANSITIONS: Readonly<Record<string, Effect>> = {
   white_bars_fade: whiteBars,
   grid_squares: gridSquares,
   angled_wipes: angledWipes,
-  aqua: weave('team_aqua', 'evil_team', 60),
-  magma: weave('team_magma', 'evil_team', 60),
   regice: weave('regice', 'regice', 0),
   registeel: weave('registeel', 'registeel', 0),
   regirock: weave('regirock', 'regirock', 0),
@@ -747,10 +776,16 @@ export const TRANSITIONS: Readonly<Record<string, Effect>> = {
   frontier_circles_asymmetric_spiral_in_seq: circles(asymmetric(16)),
 };
 
+/** El emblema de un equipo malvado: `team_<nombre>` teje la capa que se llama así. */
+const EMBLEM = /^team_\w+$/;
+
+/** La transición con ese nombre; una que no exista, el desenfoque. */
+export const transitionOf = (id: string): Effect => TRANSITIONS[id] ?? (EMBLEM.test(id) ? weave(id, 'evil_team', 60) : blur);
+
 /** Las capas y paletas que usa cada una (battle_transitions). */
 export const layersOf = (id: string): readonly string[] =>
   id === 'big_pokeball' ? ['big_pokeball'] : id === 'pokeballs_trail' ? ['pokeball', 'pokeball_trail'] : id === 'grid_squares' ? ['shrinking_box']
-    : id === 'aqua' || id === 'magma' ? [`team_${id}`] : id === 'mugshot' ? ['mugshot_banner']
+    : EMBLEM.test(id) ? [id] : id === 'mugshot' ? ['mugshot_banner']
       : ['regice', 'registeel', 'regirock', 'kyogre', 'groudon', 'rayquaza'].includes(id) ? [id]
         : id.startsWith('frontier_logo') ? ['frontier_logo'] : id.startsWith('frontier_squares') ? ['frontier_squares']
           : id.startsWith('frontier_circles') ? ['frontier_logo_circles', 'frontier_logo_center'] : [];

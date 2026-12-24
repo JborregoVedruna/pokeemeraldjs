@@ -6,6 +6,7 @@ import { FONT, MENU_DEPTH, destroyAll, text, textureKey, type MenuContext } from
 const FRAME_MS = 1000 / 60;
 type Disposable = { destroy(): void };
 
+/** Un cambio gradual, como promesa. */
 const tween = (scene: Phaser.Scene, config: Phaser.Types.Tweens.TweenBuilderConfig): Promise<void> =>
   new Promise((resolve) => scene.tweens.add({ ...config, onComplete: () => resolve() }));
 
@@ -20,6 +21,7 @@ const WOBBLE: readonly (readonly [number, number])[] = [
   [BALL_STILL, 32], [BALL_RIGHT, 8], [BALL_STILL, 8], [BALL_LEFT, 8], [BALL_STILL, 8], [BALL_RIGHT, 8], [BALL_STILL, 8], [BALL_LEFT, 8], [BALL_STILL, 8],
 ];
 const WOBBLE_LENGTH = WOBBLE.reduce((n, [, d]) => n + d, 0);
+/** El fotograma de la bola que se balancea en ese momento. */
 const wobbleFrame = (t: number): number => {
   let left = t % WOBBLE_LENGTH;
   for (const [frame, duration] of WOBBLE) {

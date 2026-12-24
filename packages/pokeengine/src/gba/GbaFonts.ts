@@ -133,9 +133,13 @@ export const installGbaUi = (game: Phaser.Game): void => {
   }
 };
 
+/** ¿Están ya las fuentes y los marcos? */
 export const gbaUiReady = (): boolean => ui !== null;
+/** Las fuentes, los marcos y los colores de las ventanas; `null` si no se han cargado. */
 export const gbaUi = (): GbaUiData | null => ui;
+/** La clave de una fuente: la letra o su sombra. */
 export const fontKey = (id: GbaFontId, layer: 'fg' | 'shadow'): string => `gba:font:${id}:${layer}`;
+/** El alto de una línea con esa fuente (16 si aún no se ha cargado). */
 export const fontHeight = (id: GbaFontId): number => ui?.fonts[id]?.height ?? 16;
 
 /** Un píxel de hueco (para {CLEAR n} y {CLEAR_TO n}). */

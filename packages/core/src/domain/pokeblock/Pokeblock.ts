@@ -23,6 +23,7 @@ const FLAVOR_COMPATIBILITY: readonly number[] = [
   -1, 0, 0, 1, 0, 0, 0, 0, 1, -1, 0, 0, -1, 1, 0, 0, -1, 0, 1, 0, 0, 0, 0, 0, 0,
 ];
 
+/** Los cinco sabores de un Pokécubo, en el orden del original. */
 const flavors = (block: Pokeblock): readonly number[] => [block.spicy, block.dry, block.sweet, block.bitter, block.sour];
 
 /** PokeblockGetGain: lo que le gusta el Pokécubo a una naturaleza (>0 le gusta, <0 no). */

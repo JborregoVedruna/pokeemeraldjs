@@ -340,6 +340,7 @@ export interface DomeMoveInfo {
   readonly weatherAccuracy?: boolean;
 }
 
+/** ¿Está en la lista? */
 const has = (list: readonly string[], v: string): boolean => list.includes(v);
 const COMBO = ['weather', 'terrain', 'synthesis', 'morning_sun', 'moonlight', 'shore_up', 'solar_beam', 'growth', 'aurora_veil', 'weather_ball', 'grassy_glide', 'terrain_boost', 'terrain_pulse', 'stockpile', 'spit_up', 'swallow', 'spikes', 'toxic_spikes', 'stealth_rock', 'sticky_web', 'yawn', 'dream_eater', 'nightmare', 'rest', 'sleep_talk', 'snore', 'focus_energy', 'lock_on', 'flail', 'baton_pass', 'ingrain', 'aqua_ring', 'leech_seed', 'roar'];
 const HEAL = ['restore_hp', 'rest', 'soft_boiled', 'morning_sun', 'synthesis', 'moonlight', 'swallow', 'wish', 'heal_pulse', 'shore_up', 'roost', 'jungle_healing', 'life_dew', 'strength_sap', 'purify', 'floral_healing', 'heal_order', 'milk_drink', 'slack_off', 'ingrain', 'refresh', 'aqua_ring'];

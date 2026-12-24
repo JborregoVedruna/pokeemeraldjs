@@ -20,6 +20,7 @@ export class GimmickTrigger {
     this.timer = scene.time.addEvent({ delay: 1000 / 60, loop: true, callback: () => this.step() });
   }
 
+  /** Lo enciende o lo apaga. */
   setOn(on: boolean): void {
     this.image.setTexture(`battle:gimmick_${this.kind}_${on ? 'on' : 'off'}`);
   }
@@ -29,11 +30,13 @@ export class GimmickTrigger {
     this.hiding = !shown;
   }
 
+  /** Lo quita. */
   destroy(): void {
     this.timer.remove(false);
     this.image.destroy();
   }
 
+  /** Un fotograma de su entrada o de su salida. */
   private step(): void {
     const target = this.center.x - (this.hiding ? 15 : 30);
     if (this.image.x !== target) this.image.x += Math.sign(target - this.image.x);

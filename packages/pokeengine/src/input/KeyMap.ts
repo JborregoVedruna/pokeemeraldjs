@@ -31,6 +31,7 @@ const STORAGE = 'pokejs.keys.v3';
 let bindings: Record<KeyAction, readonly string[]> = { ...DEFAULT_KEYS };
 const changeListeners = new Set<() => void>();
 
+/** Lee las teclas guardadas; sin ellas, las de siempre. */
 const load = (): void => {
   try {
     const raw = globalThis.localStorage?.getItem(STORAGE);
@@ -41,6 +42,7 @@ const load = (): void => {
 };
 load();
 
+/** Las teclas de cada acción. */
 export const getKeyBindings = (): Readonly<Record<KeyAction, readonly string[]>> => bindings;
 
 /** Cambia las teclas (se guardan en el navegador, fuera de la partida). */
@@ -54,6 +56,7 @@ export const setKeyBindings = (next: Readonly<Record<KeyAction, readonly string[
   for (const l of changeListeners) l();
 };
 
+/** Avisa cuando cambien las teclas. Devuelve cómo dejar de escuchar. */
 export const onKeyBindingsChange = (fn: () => void): (() => void) => {
   changeListeners.add(fn);
   return () => changeListeners.delete(fn);
@@ -81,8 +84,10 @@ const capsToggles = (e: KeyboardEvent, typing: boolean): boolean => e.code === '
 /** Mientras se está asignando una tecla en OPCIONES, la pulsación no llega al juego. */
 let capture: ((code: string) => void) | null = null;
 
+/** ¿Hace algo esa tecla? */
 const isBound = (code: string): boolean => KEY_ACTIONS.some((a) => bindings[a].includes(code));
 
+/** Empieza a escuchar el teclado, una sola vez. */
 const install = (): void => {
   if (installed || typeof window === 'undefined') return;
   installed = true;
@@ -129,6 +134,7 @@ export const captureNextKey = (): Promise<string> => {
   });
 };
 
+/** ¿Está pulsada la tecla de esa acción? */
 export const isActionHeld = (action: KeyAction): boolean => {
   install();
   return bindings[action].some((c) => held.has(c));
@@ -137,10 +143,13 @@ export const isActionHeld = (action: KeyAction): boolean => {
 /** Avance rápido activo: tecla configurada mantenida (Mayús izq.) o toggle con Bloq Mayús / botón táctil. */
 export const isFastForwardActive = (): boolean => isActionHeld('fast') || fastToggle.active;
 
+/** ¿Está puesto el avance rápido con Bloq Mayús? */
 export const isFastForwardToggled = (): boolean => fastToggle.active;
 
+/** Pone o quita el avance rápido. */
 export const toggleFastForward = (): boolean => fastToggle.toggle();
 
+/** Avisa cuando se ponga o se quite el avance rápido. Devuelve cómo dejar de escuchar. */
 export const onFastForwardChange = (fn: (active: boolean) => void): (() => void) => {
   install();
   return fastToggle.onChange(fn);

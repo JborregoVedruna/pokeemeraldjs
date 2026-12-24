@@ -40,6 +40,7 @@ export class EvolutionService {
 
   private config: GameConfig | null = null;
 
+  /** Los datos del juego, leídos una sola vez. */
   private async gameConfig(): Promise<GameConfig> {
     this.config ??= await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG);
     return this.config;
@@ -221,6 +222,7 @@ export class EvolutionService {
   /** Al salir de la escena vuelve la música del mapa (Overworld_PlaySpecialMapMusic); la pone la aplicación. */
   onSceneClosed: (() => void) | null = null;
 
+  /** Cierra la escena de la evolución y avisa a quien la abrió. */
   private async leave(): Promise<void> {
     await this.presenter.closeEvolution?.();
     this.onSceneClosed?.();
@@ -235,6 +237,7 @@ export class EvolutionService {
     return { ...mon, speciesId: to.id, stats, abilityId, currentHp: Math.max(mon.currentHp > 0 ? 1 : 0, stats.hp - lost) };
   }
 
+  /** Añade al que sale de más al evolucionar, como Shedinja (CreateShedinja). */
   private async addSplit(parent: PokemonData, speciesId: SpeciesId, ball: string | null): Promise<void> {
     const player = this.session.requirePlayer();
     if (player.data.party.length >= 6 || (ball && player.inventory.quantityOf(ItemId(ball)) < 1)) return;

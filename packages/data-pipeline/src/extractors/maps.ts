@@ -504,6 +504,7 @@ const behaviorNames = (header: string): string[] => {
     .filter((s) => /^MB_\w+$/.test(s));
 };
 
+/** A qué mapa se llega buceando y a cuál saliendo a la superficie. */
 const diveLinks = (raw: RawMap, resolveMap: (m: string) => string): { diveMap?: MapId; emergeMap?: MapId } => {
   const link = (direction: string): MapId | undefined => {
     const c = (raw.connections ?? []).find((x) => x.direction === direction);
@@ -514,6 +515,7 @@ const diveLinks = (raw: RawMap, resolveMap: (m: string) => string): { diveMap?: 
   return { ...(dive ? { diveMap: dive } : {}), ...(emerge ? { emergeMap: emerge } : {}) };
 };
 
+/** El comportamiento de una casilla (`MB_*`) con el nombre que usa el motor. */
 export const toBehavior = (mb: string): TileBehavior => {
   const direct: Record<string, TileBehavior> = {
     MB_TALL_GRASS: 'tall_grass',
@@ -542,7 +544,7 @@ export const toBehavior = (mb: string): TileBehavior => {
     MB_WATERFALL: 'waterfall',
     MB_ICE: 'ice',
     MB_THIN_ICE: 'thin_ice',
-    MB_FORTREE_BRIDGE: 'fortree_bridge',
+    MB_FORTREE_BRIDGE: 'swaying_bridge',
     MB_PACIFIDLOG_VERTICAL_LOG_TOP: 'log_top',
     MB_PACIFIDLOG_VERTICAL_LOG_BOTTOM: 'log_bottom',
     MB_PACIFIDLOG_HORIZONTAL_LOG_LEFT: 'log_left',
@@ -703,6 +705,7 @@ const SPECIAL_METATILES: Readonly<Record<string, readonly string[]>> = {
   FortreeCity: ['BridgeOverGrass_Lowered', 'BridgeOverGrass_Raised', 'BridgeOverTrees_Lowered', 'BridgeOverTrees_Raised'].map((n) => `METATILE_Fortree_${n}`),
 };
 
+/** Desde dónde hay que mirar un cartel. */
 const facingFromBg = (dir: string | undefined): Direction | 'any' => {
   if (!dir || /ANY/.test(dir)) return 'any';
   return initialFacingOf(dir.replace('NORTH', 'UP').replace('SOUTH', 'DOWN').replace('WEST', 'LEFT').replace('EAST', 'RIGHT'));
@@ -716,6 +719,7 @@ const METHOD_OF: Record<string, EncounterMethod> = {
 };
 const ROD_METHOD: Record<string, EncounterMethod> = { old_rod: 'fishing_old', good_rod: 'fishing_good', super_rod: 'fishing_super' };
 
+/** Los encuentros salvajes de un mapa. */
 const encounterTables = (data: RawEncounters, mapConstant: string): EncounterTable[] => {
   const tables: EncounterTable[] = [];
   for (const group of data.wild_encounter_groups) {

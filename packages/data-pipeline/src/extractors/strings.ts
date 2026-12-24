@@ -229,12 +229,12 @@ export const stringsExtractor: Extractor = {
     }
     // Lo que pide la dama de Lilycove en cada favor (sFavorLady[].request).
     [...(/sFavorLady\[\]\s*=\s*\{([\s\S]*?)\n\};/.exec(ctx.source.read('src/data/lilycove_lady.h').replace(/\r/g, ''))?.[1] ?? '').matchAll(/\.request\s*=\s*COMPOUND_STRING\("([^"]*)"\)/g)].forEach((m, i) => {
-      strings[`lilycove_lady.favor_${i}`] = m[1] ?? '';
+      strings[`lady.favor_${i}`] = m[1] ?? '';
     });
     // La dama de concursos (sContestLadyValues): el mote de su Pokémon y el nombre de la categoría.
     [...(/sContestLadyValues\[\]\s*=\s*\{([\s\S]*?)\n\};/.exec(ctx.source.read('src/data/lilycove_lady.h').replace(/\r/g, ''))?.[1] ?? '').matchAll(/\.monName\s*=\s*COMPOUND_STRING\("([^"]*)"\),\s*\.categoryName\s*=\s*COMPOUND_STRING\("([^"]*)"\)/g)].forEach((m, i) => {
-      strings[`lilycove_lady.contest_mon_${i}`] = m[1] ?? '';
-      strings[`lilycove_lady.contest_category_${i}`] = m[2] ?? '';
+      strings[`lady.contest_mon_${i}`] = m[1] ?? '';
+      strings[`lady.contest_category_${i}`] = m[2] ?? '';
     });
     // Nombre de cada color de Pokécubo (gPokeblockNames de pokeblock.c): "gPokeblockNames_1" -> "RED {POKEBLOCK}".
     {

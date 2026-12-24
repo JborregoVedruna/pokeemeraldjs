@@ -30,18 +30,22 @@ export class FacilityService {
     private readonly tower: BattleTowerService,
   ) {}
 
+  /** El Frente Batalla de la partida. */
   private state(): FrontierState {
     return this.session.requirePlayer().data.frontier ?? EMPTY_FRONTIER;
   }
 
+  /** Guarda el Frente en la partida. */
   private save(state: FrontierState): void {
     this.session.player = this.session.requirePlayer().with({ frontier: state });
   }
 
+  /** En qué instalación está (VAR_FRONTIER_FACILITY). */
   private facility(config: FrontierConfig): number {
     return this.session.requirePlayer().getVar(config.facilityVar ?? 'VAR_FRONTIER_FACILITY');
   }
 
+  /** Con qué modo de combate juega. */
   private mode(config: FrontierConfig): number {
     return this.session.requirePlayer().getVar(config.battleModeVar ?? 'VAR_FRONTIER_BATTLE_MODE');
   }
@@ -67,10 +71,12 @@ export class FacilityService {
     return { temps: { [config.challengeStatusVar ?? 'VAR_TEMP_0']: 0 }, save: true };
   }
 
+  /** El premio que le toca, guardado con esa clave; vacío si no hay. */
   private prize(key: string): string {
     return String(this.state().extra?.[key] ?? '');
   }
 
+  /** Guarda el premio que le toca. */
   private setPrize(key: string, item: string): void {
     const state = this.state();
     this.save({ ...state, extra: { ...(state.extra ?? {}), [key]: item } });
@@ -92,6 +98,7 @@ export class FacilityService {
     return this.prizeFacility(config, 'arena', temps, itemNumber);
   }
 
+  /** Las funciones de premio y racha que comparten el Palacio y la Arena. */
   private async prizeFacility(config: FrontierConfig, kind: 'palace' | 'arena', temps: Readonly<Record<string, number>>, itemNumber: (item: string) => number): Promise<FacilityCallResult> {
     const p = config[kind];
     if (!p) return {};

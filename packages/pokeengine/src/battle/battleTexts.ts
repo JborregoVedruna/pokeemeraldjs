@@ -11,6 +11,7 @@ type Params = Readonly<Record<string, string | number>>;
 /** Tipo de combate, para el prefijo del Pokémon rival ("The wild" o "The opposing"). */
 export type BattleKindForText = 'wild' | 'trainer';
 
+/** El nombre de una característica. */
 export const statName = (stat: BattleStat): string => tr(`battle.stat.${stat}`);
 
 /** Nombre con su prefijo: el del jugador va tal cual; el rival, "The wild X" / "The opposing X". */
@@ -20,6 +21,7 @@ export const prefixedName = (name: string, side: string, kind: BattleKindForText
   return tr(midSentence ? `${key}_lower` : key, { name });
 };
 
+/** Los nombres del texto, con «salvaje» o «enemigo» delante si toca. */
 const nameVars = (params: Params, kind: BattleKindForText): Record<string, string | number> => {
   const name = String(params['pokemon'] ?? '');
   const side = String(params['side'] ?? 'player');
@@ -40,6 +42,7 @@ const nameVars = (params: Params, kind: BattleKindForText): Record<string, strin
  */
 const ROLE_FALLBACK = { atk: ['scr', 'eff', 'def'], def: ['eff', 'scr', 'atk'], scr: ['eff', 'def', 'atk'], eff: ['def', 'scr', 'atk'] } as const;
 
+/** Las variables con los nombres que usan los textos del original (B_ATK_NAME…). */
 const stringIdVars = (params: Params, kind: BattleKindForText): Record<string, string | number> => {
   const vars: Record<string, string | number> = {};
   for (const role of ['atk', 'def', 'scr', 'eff'] as const) {
@@ -73,6 +76,7 @@ const stringIdVars = (params: Params, kind: BattleKindForText): Record<string, s
   return vars;
 };
 
+/** El texto de un mensaje del combate con todo puesto. */
 export const battleMessage = (key: string, params: Params, kind: BattleKindForText = 'wild'): string => {
   if (key === 'trainer_defeat_text') return String(params['text'] ?? '');
   // STRINGID_* y los que cada juego saca de battle_message.c por su nombre.

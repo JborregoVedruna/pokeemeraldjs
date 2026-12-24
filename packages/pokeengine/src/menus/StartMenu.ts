@@ -1,3 +1,4 @@
+import { isFrontierPlace } from '@pokejs/core';
 import { QUIET_WEATHER } from '../constants';
 import { text as tr, feature } from '@pokejs/core';
 import { runGbaMenu } from './GbaMenu';
@@ -29,7 +30,7 @@ export const runStartMenu = async (ctx: MenuContext, remembered: { index: number
     const has = (flag: string) => !!flag && player.flags.includes(flag);
     const entries: Entry[] = [];
     // BuildBattlePyramidStartMenu: POKéMON, MOCHILA (la de la Pirámide), JUGADOR, DESCANSAR, RETIRARSE, OPCIONES, SALIR.
-    const pyramid = /^BattleFrontier_BattlePyramid(Floor|Top)$/.test(String(ctx.app.session?.currentMap?.id ?? ''));
+    const pyramid = isFrontierPlace(config.frontier, ctx.app.session?.currentMap?.id, 'pyramidFloor', 'pyramidTop');
     if (pyramid) entries.push('pokemon', 'bag', 'player', 'rest', 'pyramid_retire', 'options', 'exit');
     // BuildSafariZoneStartMenu: RETIRARSE primero, sin POKéNAV ni GUARDAR.
     const safari = !!config.safari && has(config.safari.flag);

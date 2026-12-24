@@ -40,7 +40,7 @@ const bikeCanEnter = (mode: string, behavior: TileBehavior, direction: Direction
   const onBike = mode === 'mach_bike' || mode === 'acro_bike';
   if (onBike && (behavior === 'long_grass' || behavior === 'no_running' || behavior === 'hot_springs' || behavior.startsWith('log_'))) return false;
   // IsRunningDisallowedByMetatile: por los puentes de Arborada, solo por debajo (elevación impar).
-  if (onBike && behavior === 'fortree_bridge' && elevation % 2 === 0) return false;
+  if (onBike && behavior === 'swaying_bridge' && elevation % 2 === 0) return false;
   if (VERTICAL_RAIL.has(behavior)) return mode === 'acro_bike' && hop && (direction === 'up' || direction === 'down');
   if (HORIZONTAL_RAIL.has(behavior)) return mode === 'acro_bike' && hop && (direction === 'left' || direction === 'right');
   if (behavior === 'bumpy_slope') return mode === 'acro_bike';
@@ -51,6 +51,7 @@ const bikeCanEnter = (mode: string, behavior: TileBehavior, direction: Direction
 export const elevationsCompatible = (from: number, to: number): boolean =>
   from === 0 || from === 15 || to === 0 || to === 15 || from === to;
 
+/** La clase de encuentro salvaje de esa casilla, o `null` si no hay. */
 const encounterMethodFor = (tile: MapTile, mode: 'surf' | 'underwater' | 'land'): EncounterMethod | null => wildEncounterMethod(tile.behavior, mode);
 
 export interface GridOverworldOptions {
@@ -67,6 +68,7 @@ export interface GridOverworldOptions {
 export class GridOverworldEngine implements OverworldEngine {
   constructor(private readonly options: GridOverworldOptions = {}) {}
 
+  /** Un paso en esa dirección: gira, choca, anda, salta o cambia de mapa, con lo que pasa al llegar. */
   step(input: StepInput, random: RandomSource): StepResult {
     const { map, direction } = input;
     // MovePlayerNotOnBike: nadando se va siempre deprisa (PlayerWalkFast) y buceando no se corre.
@@ -223,6 +225,7 @@ export class GridOverworldEngine implements OverworldEngine {
     return { ...result, bikeSpeed: mode === 'mach_bike' && at.equals(target) ? Math.min(onStairs ? 1 : 2, stepSpeed + 1) : 0 };
   }
 
+  /** Lo que pasa al pulsar A mirando a esa casilla, o `null` si no hay nada. */
   interact(player: PlayerState, map: WorldMap, scripts: BehaviorScripts = BEHAVIOR_SCRIPTS): DomainEvent | null {
     let front = player.position.step(player.facing);
     // Junto a una escalera de lado, se habla con quien está en el escalón (GetInteractedObjectEventScript).
@@ -262,6 +265,7 @@ export class GridOverworldEngine implements OverworldEngine {
     return null;
   }
 
+  /** Pone al jugador en la entrada por la que llega a un mapa. */
   arriveAtWarp(player: PlayerState, map: WorldMap, warpId: number): PlayerState {
     const warp = map.warpById(warpId) ?? map.data.warps[0];
     if (!warp) throw new Error(`El mapa ${map.id} no tiene warps (pedido ${warpId})`);
@@ -280,6 +284,7 @@ export class GridOverworldEngine implements OverworldEngine {
     return player.moveTo(map.id, at, player.facing);
   }
 
+  /** Pone al jugador en el borde del mapa vecino al que acaba de pasar. */
   arriveViaConnection(player: PlayerState, destination: WorldMap, direction: Direction, offset: number): PlayerState {
     const { x, y } = player.position;
     const { width, height } = destination.data;
@@ -293,10 +298,12 @@ export class GridOverworldEngine implements OverworldEngine {
 
   // ---------------------------------------------------------------------------
 
+  /** El primer entrenador que ve al jugador, o `null`. */
   findSpottingTrainer(player: PlayerState, map: WorldMap, isDefeated: (trainerId: string) => boolean): TrainerSighting | null {
     return this.findSpottingTrainers(player, map, isDefeated)[0] ?? null;
   }
 
+  /** Los entrenadores que ven al jugador, el más cercano antes (CheckForTrainersWantingBattle). */
   findSpottingTrainers(player: PlayerState, map: WorldMap, isDefeated: (trainerId: string) => boolean): TrainerSighting[] {
     const found: TrainerSighting[] = [];
     const objects = map.data.events.filter((e) => (e.kind === 'npc' || e.kind === 'trainer' || e.kind === 'item_ball') && isObjectVisible(e, player));
@@ -331,10 +338,12 @@ export class GridOverworldEngine implements OverworldEngine {
     return found.sort((a, b) => a.trainer.localId - b.trainer.localId);
   }
 
+  /** Un paso que no se puede dar: se queda mirando hacia allí. */
   private blocked(player: PlayerState, at: TilePosition, facing: Direction): StepResult {
     return { player, outcome: { kind: 'blocked' }, encounter: null, events: [{ type: 'player.blocked', at: at.toJSON(), facing }] };
   }
 
+  /** Lo que pasa al pisar la casilla nueva: disparadores, entradas y encuentros. */
   private afterMove(
     initial: PlayerState,
     map: WorldMap,
@@ -373,10 +382,12 @@ export class GridOverworldEngine implements OverworldEngine {
     return { player, outcome, encounter, events };
   }
 
+  /** ¿Tiene la variable el valor que pide el disparador? */
   private conditionMet(player: PlayerState, e: Extract<MapEvent, { kind: 'coord_trigger' }>): boolean {
     return !e.condition || player.getVar(e.condition.variable) === e.condition.value;
   }
 
+  /** Sortea si sale un Pokémon salvaje y cuál (StandardWildEncounter). */
   rollEncounter(player: PlayerState, map: WorldMap, method: EncounterMethod, random: RandomSource, options: { readonly guaranteed?: boolean; readonly context?: EncounterContext } = {}): WildEncounter | null {
     // Sin ningún Pokémon que pueda luchar no hay encuentros (como al principio del juego).
     if (!player.firstAblePokemon()) return null;

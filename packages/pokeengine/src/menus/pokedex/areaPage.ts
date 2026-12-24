@@ -45,6 +45,7 @@ export const areaPage = async (host: PageHost): Promise<NextPage> => {
 /** Los rótulos de cada hora (GetTimeOfDayTextWithButton). */
 const TIME_TEXTS: Readonly<Record<TimeOfDay, string>> = { morning: 'gText_Morning', day: 'gText_Day', evening: 'gText_Evening', night: 'gText_Night' };
 
+/** La página de ÁREA a una hora; `other time` si se pide otra. */
 const areaAt = async ({ dex, entry, species, fade }: PageHost, first: boolean): Promise<NextPage | 'other time'> => {
   const { ctx, data } = dex;
   const { scene } = ctx;

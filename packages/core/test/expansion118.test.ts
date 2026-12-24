@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import speciesAll from '../../../apps/web/public/data/species.json';
-import movesAll from '../../../apps/web/public/data/moves.json';
-import itemsAll from '../../../apps/web/public/data/items.json';
-import abilitiesAll from '../../../apps/web/public/data/abilities.json';
+import speciesAll from '../../../packages/pokeengine/public/data/species.json';
+import movesAll from '../../../packages/pokeengine/public/data/moves.json';
+import itemsAll from '../../../packages/pokeengine/public/data/items.json';
+import abilitiesAll from '../../../packages/pokeengine/public/data/abilities.json';
 import {
   DefaultDamageCalculator, DefaultPokemonFactory, SeededRandom, TurnBasedBattleEngine, evolutionTarget, moveBlockReason,
   type BattleAction, type BattleCatalog, type BattleState, type DomainEvent, type EvolutionContext, type Item, type Move, type PokemonData, type Species,
@@ -149,7 +149,7 @@ describe('Expansion 1.18: dobles', () => {
 
 describe('Expansion 1.18: evoluciones', () => {
   const ctx = (patch: Partial<EvolutionContext> = {}): EvolutionContext =>
-    ({ timeOfDay: 'day', region: 'hoenn', mapSection: null, mapId: null, party: [], bagCount: () => 0, moveType: () => undefined, holdEffect: () => undefined, ...patch }) as EvolutionContext;
+    ({ timeOfDay: 'day', region: 'regional', mapSection: null, mapId: null, party: [], bagCount: () => 0, moveType: () => undefined, holdEffect: () => undefined, ...patch }) as EvolutionContext;
   const into = (p: PokemonData, trigger: Parameters<typeof evolutionTarget>[2], c = ctx()) => evolutionTarget(p, SPECIES.get(String(p.speciesId))!, trigger, c);
 
   it('Feebas evoluciona al subir de nivel con 170 de belleza', () => {

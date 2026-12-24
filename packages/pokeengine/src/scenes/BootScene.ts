@@ -17,10 +17,12 @@ export class BootScene extends Phaser.Scene {
     super({ key: SCENE_KEYS.boot });
   }
 
+  /** Guarda de dónde se cargan los gráficos y a quién avisar. */
   init(data: BootSceneData): void {
     this.data_ = data;
   }
 
+  /** Carga las fuentes y los marcos de las ventanas. */
   preload(): void {
     if (this.data_) this.load.setBaseURL(this.data_.assetsBaseUrl);
     // Fuentes, marcos y colores de las ventanas del original.
@@ -34,6 +36,7 @@ export class BootScene extends Phaser.Scene {
     });
   }
 
+  /** Los prepara y avisa de que ya se puede empezar. */
   create(): void {
     installGbaUi(this.game);
     this.data_?.onReady();

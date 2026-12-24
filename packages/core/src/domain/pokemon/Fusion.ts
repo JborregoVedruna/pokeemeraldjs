@@ -46,6 +46,7 @@ export interface FusionResult {
   readonly learns: string | null;
 }
 
+/** Cambia los movimientos propios de una forma por los de la otra al fusionar o separar (SwapFusionMonMoves). */
 const swapMoves = (mon: PokemonData, pairs: readonly (readonly [string, string])[], from: 0 | 1, moves: ReadonlyMap<MoveId, Move>): PokemonData => ({
   ...mon,
   moves: mon.moves.map((m) => {

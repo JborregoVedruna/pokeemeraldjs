@@ -38,6 +38,9 @@ const beside = (parts: readonly Sheet[]): Sheet => {
 /** La misma hoja en espejo. */
 const mirrored = (sheet: Sheet): Sheet => ({ ...sheet, pixels: sheet.pixels.map((_p, i) => sheet.pixels[Math.floor(i / sheet.width) * sheet.width + sheet.width - 1 - (i % sheet.width)] ?? 0) });
 
+/** El fichero del original: allí el mapa de la región lleva el nombre de la suya. */
+const original = (name: string): string => (name === 'region_map' ? 'hoenn_map' : name);
+
 /**
  * Las pantallas del POKéNAV (pokenav_main_menu.c, pokenav_menu_handler_gfx.c, pokenav_region_map.c): la cabecera y la
  * barra de ayuda, el fondo y las opciones del menú, los letreros de cada pantalla y el mapa con su zoom y los planos de las
@@ -80,11 +83,11 @@ export const pokenavScreensExtractor: Extractor = {
     const tags = [...gfx.matchAll(/#define (PALTAG_OPTIONS_(?:DEFAULT|BLUE|PINK|BEIGE|RED)) (\d+)/g)].map((m) => [m[1] ?? '', Number(m[2])] as const);
     const firstTag = Math.min(...tags.map(([, n]) => n));
     const optionsPal = loadPalette(file('options/options.pal'));
-    const options: Record<string, string> = { hoenn_map: 'RegionMap', condition: 'Condition', match_call: 'MatchCall', ribbons: 'Ribbons', switch_off: 'SwitchOff', party: 'Party', search: 'Search', cool: 'Cool', beauty: 'Beauty', cute: 'Cute', smart: 'Smart', tough: 'Tough', cancel: 'Cancel' };
+    const options: Record<string, string> = { region_map: 'RegionMap', condition: 'Condition', match_call: 'MatchCall', ribbons: 'Ribbons', switch_off: 'SwitchOff', party: 'Party', search: 'Search', cool: 'Cool', beauty: 'Beauty', cute: 'Cute', smart: 'Smart', tough: 'Tough', cancel: 'Cancel' };
     for (const [name, label] of Object.entries(options)) {
       const tag = new RegExp(`sOptionsLabelGfx_${label}\\[\\]\\s*=\\s*\\{\\w+, (\\w+)`).exec(gfx)?.[1];
       const pal = (tags.find(([t]) => t === tag)?.[1] ?? firstTag) - firstTag;
-      const sheet = readSheet(file(`options/${name}.png`));
+      const sheet = readSheet(file(`options/${original(name)}.png`));
       save(`option_${name}`, encodeSheet(beside([0, 1, 2, 3].map((i) => strip(sheet, i * 8, 4, 2))), optionsPal.slice(pal * 16, pal * 16 + 16)));
     }
 
@@ -92,13 +95,13 @@ export const pokenavScreensExtractor: Extractor = {
     const main = ctx.source.read('src/pokenav_main_menu.c').replace(/\r/g, '');
     const leftPal = loadPalette(file('left_headers/palette.pal'));
     const leftTag = (name: string): number => Number(new RegExp(`gPokenavLeftHeader${name}_Gfx,(?:\\s*\\.size = \\w+,)?\\s*\\.tag = (\\d+)`).exec(main.slice(main.indexOf('sMenuLeftHeaderSpriteSheets[]')))?.[1] ?? 0);
-    for (const [name, label] of [['main_menu', 'MainMenu'], ['condition', 'Condition'], ['ribbons', 'Ribbons'], ['match_call', 'MatchCall'], ['hoenn_map', 'HoennMap']] as const) {
-      const sheet = readSheet(file(`left_headers/${name}.png`));
+    for (const [name, label] of [['main_menu', 'MainMenu'], ['condition', 'Condition'], ['ribbons', 'Ribbons'], ['match_call', 'MatchCall'], ['region_map', 'HoennMap']] as const) {
+      const sheet = readSheet(file(`left_headers/${original(name)}.png`));
       const pal = leftPal.slice(leftTag(label) * 16, leftTag(label) * 16 + 16);
       for (let part = 0; part * 32 < sheet.height; part++) save(`left_${name}_${part}`, encodeSheet(strip(sheet, part * 32, 8, 4), pal));
     }
     for (const [name, label] of [['party', 'Party'], ['search', 'Search'], ['cool', 'Cool'], ['beauty', 'Beauty'], ['cute', 'Cute'], ['smart', 'Smart'], ['tough', 'Tough']] as const) {
-      const sheet = readSheet(file(`left_headers/${name}.png`));
+      const sheet = readSheet(file(`left_headers/${original(name)}.png`));
       save(`left_${name}`, encodeSheet(beside([strip(sheet, 0, 4, 2), strip(sheet, 8, 4, 2)]), leftPal.slice(leftTag(label) * 16, leftTag(label) * 16 + 16)));
     }
 

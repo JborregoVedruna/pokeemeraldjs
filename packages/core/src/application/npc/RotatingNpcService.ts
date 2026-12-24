@@ -40,6 +40,7 @@ export class RotatingNpcService {
   /** Historia elegida en la lista (sSelectedStory). */
   private selectedStory = 0;
 
+  /** Todo lo que necesita para hablar: datos del juego, palabras, adornos y textos. */
   private async load(): Promise<{ config: GameConfig; easyChat: EasyChatData; decorations: DecorationData; scripts: ScriptData }> {
     this.config ??= await this.repository.getGameConfig().catch(() => EMPTY_GAME_CONFIG);
     this.easyChat ??= await this.repository.getEasyChat().catch(() => ({ maskBits: 9, groups: [], screens: {}, mysteryGiftPhrase: [] }));
@@ -53,6 +54,7 @@ export class RotatingNpcService {
     return player.data.rotatingNpc ?? newRotatingNpc(player.data.trainerId, config.rotatingNpc);
   }
 
+  /** Guarda al personaje en la partida. */
   private save(man: RotatingNpcState): void {
     this.session.player = this.session.requirePlayer().with({ rotatingNpc: man });
   }
@@ -63,6 +65,7 @@ export class RotatingNpcService {
     return entry?.kind === 'text' ? entry.text : '';
   }
 
+  /** Las páginas de un texto suyo, con los nombres puestos. */
   private format(raw: string, strVars: readonly string[]): string[] {
     const player = this.session.requirePlayer();
     return formatScriptText(raw, { playerName: player.data.name, rivalName: '', strVars });
@@ -73,6 +76,7 @@ export class RotatingNpcService {
     return player.stat(stat);
   }
 
+  /** Hace una de sus acciones, según el papel que le toque hoy. */
   async run(action: RotatingNpcAction, temps: Readonly<Record<string, number>>, strVars: readonly string[]): Promise<RotatingNpcOutcome> {
     const { config, easyChat, decorations } = await this.load();
     const player = this.session.requirePlayer();
@@ -244,6 +248,7 @@ export class RotatingNpcService {
     }
   }
 
+  /** El cuento que va con esa estadística de la partida. */
   private story(config: GameConfig, stat: string) {
     const stories = config.rotatingNpc.stories;
     return stories.find((s) => s.stat === stat) ?? stories[stories.length - 1]!;
@@ -280,6 +285,7 @@ export class RotatingNpcService {
   }
 }
 
+/** La lista en otro orden, al azar. */
 const shuffle = <T>(items: readonly T[], random: IRandomPort): T[] => {
   const out = [...items];
   for (let i = out.length - 1; i > 0; i--) {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import speciesAll from '../../../apps/web/public/data/species.json';
-import movesAll from '../../../apps/web/public/data/moves.json';
-import configData from '../../../apps/web/public/data/game_config.json';
+import speciesAll from '../../../packages/pokeengine/public/data/species.json';
+import movesAll from '../../../packages/pokeengine/public/data/moves.json';
+import configData from '../../../packages/pokeemerald/public/data/game_config.json';
 import { DefaultPokemonFactory, SeededRandom, formDaysPassed, fuse, fusionRole, startsFusion, tryFormChange, unfuse, type GameConfig, type Move, type PokemonData, type Species } from '../src';
 import { settleForms } from '../src/domain/storage/PokemonStorage';
 import { makePlayer } from './helpers';

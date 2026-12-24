@@ -20,6 +20,7 @@ export class HeldItemUseCase {
     private readonly events: IEventPublisherPort,
   ) {}
 
+  /** Le equipa un objeto a uno del equipo. Devuelve el que llevaba antes. */
   async give(partyIndex: number, itemId: string): Promise<Result<{ readonly previous: string | null }>> {
     if (this.session.mode === 'battle') return err(domainError('party.in_battle', 'No se puede durante un combate'));
     const player = this.session.requirePlayer();
@@ -45,6 +46,7 @@ export class HeldItemUseCase {
     return this.commit(player.withInventory(inventory), await this.holdForm(party, partyIndex), { previous });
   }
 
+  /** Le quita el objeto y lo guarda en la mochila. */
   async take(partyIndex: number): Promise<Result<{ readonly item: string }>> {
     if (this.session.mode === 'battle') return err(domainError('party.in_battle', 'No se puede durante un combate'));
     const player = this.session.requirePlayer();
@@ -66,6 +68,7 @@ export class HeldItemUseCase {
     return party.map((p, i) => (i === index ? PokemonInstance.create(tryFormChange(p.data, 'item_hold', (id) => species.get(id as SpeciesId))) : p));
   }
 
+  /** Guarda al jugador con el equipo cambiado, avisa y devuelve ese valor. */
   private commit<T>(player: ReturnType<GameSession['requirePlayer']>, party: Parameters<ReturnType<GameSession['requirePlayer']>['withParty']>[0], value: T): Result<T> {
     const updated = player.withParty(party);
     if (!updated.ok) return updated;

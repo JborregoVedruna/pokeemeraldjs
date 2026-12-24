@@ -38,16 +38,19 @@ export const FRAMES_PER_CHAR = [8, 4, 1] as const;
 
 /** Lo que cambia el juego en los textos (config/text.h): de golpe, y cuántos fotogramas esperan antes de pasar solos. */
 let textRules: { readonly instant: () => boolean; readonly autoScrollFrames: number | null } = { instant: () => false, autoScrollFrames: null };
+/** Las reglas del texto de este juego: si pasa solo, si va al instante… */
 export const setTextRules = (rules: typeof textRules): void => {
   textRules = rules;
 };
 /** Fotogramas por letra con la velocidad elegida (0: el texto entero de golpe). */
 export const framesPerChar = (): number => (textRules.instant() ? 0 : FRAMES_PER_CHAR[current.textSpeed] ?? 1);
+/** Cuánto espera el texto para pasar solo, o `null` si no pasa. */
 export const autoScrollFrames = (): number | null => textRules.autoScrollFrames;
 
 let current: GameOptions = { ...DEFAULTS };
 const listeners = new Set<(o: GameOptions) => void>();
 
+/** Lee las opciones guardadas; las que falten, las de siempre. */
 export const loadOptions = (): GameOptions => {
   try {
     const raw = globalThis.localStorage?.getItem(KEY);
@@ -62,9 +65,11 @@ export const loadOptions = (): GameOptions => {
   return current;
 };
 
+/** Las opciones de ahora. */
 export const getOptions = (): GameOptions => current;
 
 
+/** Cambia las opciones, las guarda y avisa. */
 export const setOptions = (next: GameOptions): void => {
   current = { ...next };
   setFrameType(current.frameType);
@@ -76,6 +81,7 @@ export const setOptions = (next: GameOptions): void => {
   for (const l of listeners) l(current);
 };
 
+/** Avisa cuando cambien las opciones. Devuelve cómo dejar de escuchar. */
 export const onOptionsChange = (fn: (o: GameOptions) => void): (() => void) => {
   listeners.add(fn);
   return () => listeners.delete(fn);
@@ -85,6 +91,7 @@ export const onOptionsChange = (fn: (o: GameOptions) => void): (() => void) => {
 export const SAVE_SLOTS = ['ranura-1', 'ranura-2', 'ranura-3'] as const;
 const LAST_SLOT_KEY = 'pokejs.lastSlot';
 
+/** La última ranura en la que se jugó, o `null`. */
 export const getLastSlot = (): string | null => {
   try {
     return globalThis.localStorage?.getItem(LAST_SLOT_KEY) ?? null;
@@ -93,6 +100,7 @@ export const getLastSlot = (): string | null => {
   }
 };
 
+/** Recuerda la última ranura en la que se jugó. */
 export const setLastSlot = (slot: string): void => {
   try {
     globalThis.localStorage?.setItem(LAST_SLOT_KEY, slot);

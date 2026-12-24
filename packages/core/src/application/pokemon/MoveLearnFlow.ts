@@ -50,6 +50,7 @@ export const forgetRules = (config: GameConfig): Pick<MoveLearnOptions, 'unforge
   askStopConfirmation: feature(config, 'moves.confirmStop'),
 });
 
+/** Las variables del texto, con el nombre que tienen en combate o fuera de él. */
 const vars = (style: MoveLearnStyle, mon: string, move: string): Record<string, string> =>
   style === 'battle' ? { B_BUFF1: mon, B_BUFF2: move } : { STR_VAR_1: mon, STR_VAR_2: move };
 

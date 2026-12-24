@@ -32,6 +32,7 @@ export const weatherMatches = (mask: string, weather: Weather): boolean => {
   return inner.split('|').some((term) => (WEATHER_MASKS[term.trim()] ?? []).includes(weather));
 };
 
+/** El identificador que sale de una constante del original, sin su prefijo y en minúsculas. */
 const constId = (constant: string, prefix: string): string => constant.replace(new RegExp(`^${prefix}`), '').toLowerCase();
 
 /**
@@ -84,6 +85,7 @@ export const unownLetter = (personality: number): number =>
 export const monSprites = (species: Species, mon: { readonly gender?: string }): Species['sprites'] =>
   mon.gender === 'female' && species.sprites.female ? { ...species.sprites, ...species.sprites.female } : species.sprites;
 
+/** La especie que se ve: algunas (Spinda, Unown…) cambian de dibujo con su personalidad. */
 export const appearanceSpeciesId = (species: Species | undefined, speciesId: string, personality: number): string => {
   if (!species || species.id !== 'unown') return speciesId;
   const letter = unownLetter(personality);
@@ -120,9 +122,12 @@ const STATUS_MASKS: Readonly<Record<string, readonly string[]>> = {
   STATUS1_PARALYSIS: ['paralysis'], STATUS1_TOXIC_POISON: ['toxic'], STATUS1_FROSTBITE: ['frostbite'],
   STATUS1_ICY_ANY: ['freeze', 'frostbite'], STATUS1_PSN_ANY: ['poison', 'toxic'],
 };
+/** ¿Tiene el Pokémon alguno de los estados de esa máscara `STATUS1_*`? */
 const statusMatches = (mask: string, status: string | undefined): boolean =>
   !!status && mask.split('|').some((m) => (STATUS_MASKS[m.trim()] ?? []).includes(status));
+/** Una constante sin su prefijo y en minúsculas; vacía si no hay. */
 const lower = (c: string | undefined, prefix: string): string => (c ?? '').replace(new RegExp(`^${prefix}`), '').toLowerCase();
+/** ¿Es la constante «ninguno» de su tipo? */
 const isNone = (c: string | undefined, prefix: string): boolean => !c || c === `${prefix}NONE` || c === '0';
 
 /**

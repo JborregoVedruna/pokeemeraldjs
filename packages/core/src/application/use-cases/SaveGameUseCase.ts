@@ -4,6 +4,7 @@ import type { IClockPort } from '../ports/driven/IClockPort';
 import type { IEventPublisherPort } from '../ports/driven/IEventPublisherPort';
 import { SAVE_FORMAT_VERSION, type ISaveStoragePort } from '../ports/driven/ISaveStoragePort';
 
+/** Guarda la partida. */
 export class SaveGameUseCase {
   constructor(
     private readonly session: GameSession,
@@ -12,6 +13,7 @@ export class SaveGameUseCase {
     private readonly events: IEventPublisherPort,
   ) {}
 
+  /** Guarda en esa ranura. Falla en combate. */
   async execute(slot: string): Promise<Result<void>> {
     if (this.session.mode === 'battle') {
       return err(domainError('save.in_battle', 'No se puede guardar durante un combate'));

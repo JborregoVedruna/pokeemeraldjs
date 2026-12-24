@@ -99,7 +99,7 @@ export class StartTrainerBattleUseCase {
       playerName: player.data.name,
       gimmicks: playerGimmicks(player, config),
       progress,
-      environment: this.session.battleEnvironment(trainer.trainerClass),
+      environment: this.session.battleEnvironment(config, trainer.trainerClass),
       // BattleScript_FaintedMonTryChoose: en los combates del Frente (BATTLE_TYPE_FRONTIER) no se pregunta si cambiar.
       shiftStyle: this.session.battleStyle === 'shift' && !this.session.pendingTrainerBattle?.frontier,
       ...(this.session.pendingTrainerBattle?.facility ? { facility: true } : {}),
@@ -111,7 +111,7 @@ export class StartTrainerBattleUseCase {
     this.session.battle = state;
     this.session.mode = 'battle';
     this.audio.playMusic(trainer.battleMusic);
-    const context = { inventory: player.data.inventory, playerGender: player.data.gender, environment: this.session.battleEnvironment(trainer.trainerClass) };
+    const context = { inventory: player.data.inventory, playerGender: player.data.gender, environment: this.session.battleEnvironment(config, trainer.trainerClass) };
     await this.enter(trainer, second && double ? second : null, null, double);
     await this.renderer.setMode('battle');
     await this.renderer.showBattle(state, context);
@@ -211,13 +211,13 @@ export class StartTrainerBattleUseCase {
       playerName: player.data.name,
       gimmicks: playerGimmicks(player, config),
       progress: { ...battleProgress(config, player, 'trainer'), ...hourForBattle(config, this.clock) },
-      environment: this.session.battleEnvironment(trainer.trainerClass),
+      environment: this.session.battleEnvironment(config, trainer.trainerClass),
     });
     const state = transition.state;
     this.session.battle = state;
     this.session.mode = 'battle';
     this.audio.playMusic(trainer.battleMusic);
-    const context = { inventory: player.data.inventory, playerGender: player.data.gender, environment: this.session.battleEnvironment(trainer.trainerClass) };
+    const context = { inventory: player.data.inventory, playerGender: player.data.gender, environment: this.session.battleEnvironment(config, trainer.trainerClass) };
     await this.enter(trainer, second, partner, true);
     // CB2_PreInitIngamePlayerPartnerBattle: los dos equipos (con el acompañante, menos rato y solo con `followerNpc.partyPreview`).
     const follower = (await this.followerPartner?.()) === String(partner.id);

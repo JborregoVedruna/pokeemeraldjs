@@ -43,6 +43,7 @@ export interface DecorationData {
 export const decorationCount = (owned: readonly string[], data: DecorationData, category: string): number =>
   owned.filter((id) => data.decorations.find((d) => d.id === id)?.category === category).length;
 
+/** ¿Queda sitio en el PC para ese adorno, en su categoría? (DecorationCheckSpace). */
 export const hasDecorationSpace = (owned: readonly string[], data: DecorationData, id: string): boolean => {
   const decor = data.decorations.find((d) => d.id === id);
   if (!decor) return false;

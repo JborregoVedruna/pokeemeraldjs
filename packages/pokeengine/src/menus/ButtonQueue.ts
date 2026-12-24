@@ -8,6 +8,7 @@ import type { PadButton } from '../input/VirtualPad';
 export class ButtonQueue {
   private waiting: ((button: PadButton) => void) | null = null;
 
+  /** Da un botón a quien lo espera; si nadie espera, se pierde. */
   push(button: PadButton): void {
     const resolve = this.waiting;
     if (!resolve) return;

@@ -14,6 +14,7 @@ import { canAddDecoration } from '../../domain/decoration/Decorating';
 /** MAX_BAG_ITEM_CAPACITY de pokeemerald-expansion. */
 const MAX_BAG_ITEM_CAPACITY = 999;
 
+/** Una cantidad de dinero, como se escribe. */
 const money = (amount: number): string => text('ui.money', { amount });
 
 /** Textos de la tienda (los del original, src/shop.c, por su símbolo; los propios del motor en core-en.json). */
@@ -87,6 +88,7 @@ export class MartFlow {
     await this.presenter.showMoney(null);
   }
 
+  /** Lo que necesita la pantalla de compra para vender adornos. */
   private decorationController(stock: readonly Decoration[], type: 1 | 2, data: DecorationData): MartBuyController {
     const categoryName = (d: Decoration): string => data.categoryNames?.[d.category] ?? d.category.toUpperCase();
     return {
@@ -119,6 +121,7 @@ export class MartFlow {
     };
   }
 
+  /** Los objetos que vende la tienda, por sus constantes. */
   private async load(constants: readonly string[]): Promise<Item[]> {
     const items: Item[] = [];
     for (const c of constants) {
@@ -128,6 +131,7 @@ export class MartFlow {
     return items;
   }
 
+  /** COMPRAR: la pantalla o, si el anfitrión no la tiene, los menús. */
   private async buyMenu(stock: readonly Item[]): Promise<void> {
     if (this.presenter.runMartBuy) {
       await this.presenter.closeMessage();
@@ -170,6 +174,7 @@ export class MartFlow {
     }
   }
 
+  /** VENDER: la mochila o, si el anfitrión no la tiene, los menús. */
   private async sellMenu(): Promise<void> {
     if (this.presenter.runMartSell) {
       for (const pocket of ['items', 'poke_balls', 'tm_hm', 'berries', 'key_items'] as const)
@@ -307,16 +312,19 @@ export class MartFlow {
     return out;
   }
 
+  /** El jugador de la partida. */
   private get player(): PlayerState {
     return this.session.requirePlayer();
   }
 
+  /** Guarda al jugador y avisa de que ha cambiado su mochila. */
   private commit(player: PlayerState, item: Item): void {
     this.session.player = player;
     this.events.publish({ type: 'inventory.changed', itemId: item.id, quantity: player.inventory.quantityOf(item.id), inventory: player.inventory.toJSON() });
     this.events.publish({ type: 'player.updated', player: player.toJSON() });
   }
 
+  /** Dice un texto y espera a que se lea. */
   private async say(text: string): Promise<void> {
     await this.presenter.showMessage([text], { ask: 'none' });
   }

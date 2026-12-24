@@ -8,6 +8,7 @@ import type { Trainer } from '../trainer/Trainer';
 import type { WeatherState } from './Weather';
 
 export type BattleId = Brand<string, 'BattleId'>;
+/** Marca un texto como identificador de combate. */
 export const BattleId = (value: string): BattleId => value as BattleId;
 
 export type BattleKind = 'wild' | 'trainer';

@@ -15,6 +15,7 @@ export class PlayClock implements IClockPort {
     void Promise.resolve(data.getGameConfig?.()).then((c) => (this.config = c ?? null)).catch(() => undefined);
   }
 
+  /** La hora del juego: la del dispositivo o la acelerada, si la partida usa `clock.*`. */
   now(): number {
     const real = this.device.now();
     const { player } = this.session;
@@ -26,6 +27,7 @@ export class PlayClock implements IClockPort {
     return at;
   }
 
+  /** La hora del dispositivo como texto ISO, para fechar las partidas. */
   isoNow(): string {
     return this.device.isoNow();
   }

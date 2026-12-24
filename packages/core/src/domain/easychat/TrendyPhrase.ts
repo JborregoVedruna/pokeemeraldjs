@@ -36,6 +36,7 @@ const trendier = (a: TrendyPhrase, b: TrendyPhrase, random: RandomSource): boole
   return random.nextInt(2) === 1;
 };
 
+/** Ordena las frases de moda de más a menos popular (SortTrends); los empates se deciden al azar. */
 const sortTrends = (trends: readonly TrendyPhrase[], random: RandomSource): TrendyPhrase[] => {
   const out = [...trends];
   for (let i = 0; i < out.length; i++) {

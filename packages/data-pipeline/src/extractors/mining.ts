@@ -12,6 +12,7 @@ interface ObjectTables {
   readonly stones: readonly { readonly id: string; readonly path: string }[];
 }
 const TABLES = 'src/data/mining_minigame/object_tables.json';
+/** Las tablas de objetos de la minería. */
 const tables = (source: ExtractContext['source']): ObjectTables => JSON.parse(source.read(TABLES)) as ObjectTables;
 
 /** Lo que se entierra (analyze_sprites.py: las casillas de 16×16 con algo pintado), cómo se sortea y los sonidos. */

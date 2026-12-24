@@ -75,6 +75,7 @@ const TERRAIN_SECRET_POWER: Readonly<Record<string, string>> = { grassy: 'sleep'
 
 const STAT_NAME: Readonly<Record<string, string>> = { attack: 'Attack', defense: 'Defense', speed: 'Speed', spAttack: 'Sp. Atk', spDefense: 'Sp. Def', accuracy: 'accuracy', evasion: 'evasiveness' };
 
+/** ¿Tiene el movimiento esa propiedad? */
 const has = (move: Move, trait: string): boolean => move.traits?.includes(trait) ?? false;
 
 /** Golpes de los movimientos de 2 a 5 (generación 5+): 2 y 3 un 35 %, 4 y 5 un 15 %. */
@@ -111,6 +112,10 @@ const PROBE_FAILURES: ReadonlySet<string> = new Set([
   'STRINGID_PKMNPREVENTSUSAGE', 'STRINGID_PSYCHICTERRAINPREVENTS', 'STRINGID_PKMNAVOIDEDATTACK', 'STRINGID_PKMNMOVEBOUNCEDABILITY',
 ]);
 
+/**
+ * Ejecuta un movimiento de principio a fin: si puede usarlo, si acierta, el daño, los efectos y sus mensajes
+ * (battle_script_commands.c).
+ */
 export class MoveExecutor {
   /** Objetos equipados (bayas, Restos, Vidasfera…). */
   readonly items: HeldItems;
@@ -647,6 +652,7 @@ export class MoveExecutor {
     }, damageOnly);
   }
 
+  /** Qué variante de su animación toca: cambia con el turno, la potencia o los PS (gAnimMoveTurn). */
   private animationTurn(draft: BattleDraft, user: BattlerRef, target: BattlerRef, move: Move, turn: number): number {
     const mon = draft.pokemon(user);
     switch (move.effect.kind) {
@@ -673,6 +679,7 @@ export class MoveExecutor {
     return typeof lock === 'string' ? lock : null;
   }
 
+  /** Usa un movimiento contra un objetivo. `called`: el que se usa a través de otro (Metrónomo, Copión…). */
   execute(draft: BattleDraft, userRef: BattlerRef, moveSlot: number, requestedTarget: BattlerRef, called: Move | null = null): void {
     const uid = draft.battler(userRef)?.pokemonUid;
     const previousUser = this.currentUser;
@@ -707,6 +714,7 @@ export class MoveExecutor {
     }
   }
 
+  /** El movimiento ya elegido: comprobaciones previas, PP, objetivos y golpes. */
   private executeMove(draft: BattleDraft, userRef: BattlerRef, moveSlot: number, requestedTarget: BattlerRef, called: Move | null): void {
     this.currentUser = null;
     this.moldBreaking = false;
@@ -1272,6 +1280,7 @@ export class MoveExecutor {
     draft.message('kept_going_and_crashed', this.who(draft, userRef));
   }
 
+  /** ¿Su daño no sale de la fórmula, sino que es fijo? */
   private isFixedDamage(move: Move): boolean {
     return ['level_damage', 'ohko', 'fixed_hp_damage', 'fixed_percent_damage', 'psywave', 'endeavor', 'final_gambit', 'reflect_damage'].includes(move.effect.kind);
   }
@@ -1679,6 +1688,7 @@ export class MoveExecutor {
   /** El próximo golpe dice él mismo si es muy eficaz (movimientos de un golpe). */
   private announceEffectiveness = false;
 
+  /** El mensaje de «es muy eficaz» o «no es muy eficaz». */
   private sayEffectiveness(draft: BattleDraft, effectiveness: number): void {
     if (effectiveness > 1) draft.message('super_effective');
     else if (effectiveness > 0 && effectiveness < 1) draft.message('not_very_effective');
@@ -2061,6 +2071,7 @@ export class MoveExecutor {
     }
   }
 
+  /** Aplica un efecto secundario del ataque (SetMoveEffect). */
   private applySecondary(draft: BattleDraft, userRef: BattlerRef, targetRef: BattlerRef, move: Move, effect: MoveEffect, dealt: number): void {
     const self = effect.params?.['self'] === true;
     const ref = self ? userRef : targetRef;
@@ -2298,6 +2309,7 @@ export class MoveExecutor {
     return grace && rainbow && effect.kind === 'flinch' ? 2 : (grace ? 2 : 1) * (rainbow ? 2 : 1);
   }
 
+  /** Uno de los estados que puede causar, al azar (Triataque, Garra Nociva). */
   randomStatus(effect: MoveEffect): MajorStatusKind | null {
     const list = String(effect.params?.['argument.randomMoveEffects'] ?? '').split(',').map((x) => statusFromEffect(x)).filter((x): x is MajorStatusKind => x !== null);
     return list.length > 0 ? list[this.random.nextInt(list.length)] ?? null : null;
@@ -2334,6 +2346,7 @@ export class MoveExecutor {
     draft.message(WRAP_TEXT[move.id] ?? 'STRINGID_PKMNWRAPPEDBY', { ...this.pair(draft, userRef, ref), scr: this.nameOf(draft, userRef), scrSide: userRef.side });
   }
 
+  /** Lo libera de Constricción y parecidos. */
   clearWrap(draft: BattleDraft, ref: BattlerRef): void {
     for (const key of ['wrapTurns', 'wrapBy', 'wrapMove']) draft.setVol(ref, key, undefined);
   }
@@ -2364,6 +2377,7 @@ export class MoveExecutor {
     return works;
   }
 
+  /** Un movimiento de estado: comprueba si puede funcionar y aplica su efecto. */
   private executeStatus(draft: BattleDraft, userRef: BattlerRef, targetRef: BattlerRef, move: Move, repeated: boolean): void {
     const user = draft.pokemon(userRef)!;
     const target = draft.pokemon(targetRef);
@@ -3630,10 +3644,12 @@ export class MoveExecutor {
     return method;
   }
 
+  /** ¿Atraviesa la protección por su habilidad? (Puño Invisible). */
   private drillsThrough(draft: BattleDraft, userRef: BattlerRef, move: Move): boolean {
     return ['unseen_fist', 'piercing_drill'].includes(this.abilityOf(draft, userRef)) && this.makesContact(draft, userRef, move);
   }
 
+  /** ¿Atraviesa la protección con parte del daño? (Movimientos Z y Dinamax). */
   private piercesProtection(move: Move): boolean {
     return !!move.special && move.category !== 'status';
   }
@@ -3643,6 +3659,7 @@ export class MoveExecutor {
     return this.piercesProtection(move) && draft.hasVolatile(targetRef, 'protect') && draft.vol(targetRef, 'protectMethod') !== 'max_guard';
   }
 
+  /** Le quita la protección a quien se protegía (Amago). */
   private breakProtection(draft: BattleDraft, targetRef: BattlerRef): void {
     draft.removeVolatile(targetRef, 'protect');
     for (const m of ['wide_guard', 'quick_guard', 'crafty_shield']) if (draft.fieldNum(`${m}:${targetRef.side}`) === draft.turn) draft.setField(`${m}:${targetRef.side}`, undefined);
@@ -4024,6 +4041,7 @@ export class MoveExecutor {
     }
   }
 
+  /** Gasta las Reservas y le quita las defensas que le dieron. */
   private releaseStockpile(draft: BattleDraft, ref: BattlerRef, n: number): void {
     draft.setVol(ref, 'stockpile', undefined);
     if (gen(this.catalog, 'stockpileRaisesDefs') < 4) return;
@@ -4102,6 +4120,7 @@ export class MoveExecutor {
     }
   }
 
+  /** ¿Acierta? Tira la precisión con todo lo que la cambia (Cmd_accuracycheck). */
   private hits(draft: BattleDraft, userRef: BattlerRef, targetRef: BattlerRef, move: Move): boolean {
     if (!draft.pokemon(userRef) || !draft.pokemon(targetRef)) return false;
     if (coachedHit(draft, userRef.side) && move.category !== 'status') return true;
@@ -4142,6 +4161,7 @@ export class MoveExecutor {
     return Math.floor(acc * gravity * this.items.accuracyMultiplier(user, target, draft.acted.has(refKey(targetRef))));
   }
 
+  /** El mensaje de que no le afecta. */
   private immune(draft: BattleDraft, targetRef: BattlerRef): void {
     draft.message('doesnt_affect', this.who(draft, targetRef));
   }
@@ -4184,6 +4204,7 @@ export class MoveExecutor {
     return true;
   }
 
+  /** Intenta causarle un problema de estado. Devuelve si lo ha hecho; `announceFailure`: que diga por qué no. */
   tryStatus(draft: BattleDraft, ref: BattlerRef, kind: MajorStatusKind, move: Move, announceFailure: boolean): boolean {
     const mon = draft.pokemon(ref);
     if (!mon) return false;
@@ -4232,6 +4253,7 @@ export class MoveExecutor {
     return this.applyStatParams(draft, ref, { kind: amount > 0 ? 'stat_plus' : 'stat_minus', chance: null, params: { [stat]: Math.abs(amount) } }, amount > 0 ? 1 : -1, by);
   }
 
+  /** Sube o baja (`sign`) las características que dice el efecto. */
   private applyStatParams(draft: BattleDraft, ref: BattlerRef, effect: MoveEffect, sign: 1 | -1, by: BattlerRef | null = this.currentUser): boolean {
     const mon = draft.pokemon(ref);
     if (!draft.battler(ref) || !mon || mon.currentHp === 0) return false;
@@ -4338,6 +4360,7 @@ export class MoveExecutor {
     return { pokemon: this.nameOf(draft, ref), side: ref.side };
   }
 
+  /** El nombre con el que se le llama en los mensajes. */
   nameOf(draft: BattleDraft, ref: BattlerRef): string {
     const mon = draft.pokemon(ref);
     if (!mon) return '';

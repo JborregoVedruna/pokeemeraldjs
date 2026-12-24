@@ -4,6 +4,7 @@ import type { PadButton } from '../input/VirtualPad';
 /** Lo último que se lanzó y lo que enseña la ventana (gLastThrownBall, gBallToDisplay): duran entre combates. */
 const memory: { thrown: string | null; shown: string | null } = { thrown: null, shown: null };
 
+/** Recuerda la última bola lanzada. */
 export const rememberThrownBall = (ballId: string): void => {
   memory.thrown = ballId;
   memory.shown = ballId;
@@ -38,6 +39,7 @@ export class LastBall {
   /** Bote al cambiar de bola: sube y baja 2 píxeles, uno cada 4 fotogramas. */
   private bounce = 0;
 
+  /** Saca la ventana de la última bola; `null` si no quedan. */
   static create(scene: Phaser.Scene, options: LastBallOptions): LastBall | null {
     const { balls } = options;
     if (balls.length === 0) return null;
@@ -53,6 +55,7 @@ export class LastBall {
     this.timer = scene.time.addEvent({ delay: 1000 / 60, loop: true, callback: () => this.step() });
   }
 
+  /** Dibuja la bola que toca. */
   private async drawBall(): Promise<void> {
     const id = memory.shown;
     const key = id ? await this.options.icon(id) : null;
@@ -62,6 +65,7 @@ export class LastBall {
     this.image = this.scene.add.image(this.window.x - 4, this.y - 4, key).setDepth(this.options.depth + 1);
   }
 
+  /** Un fotograma de su entrada o de su salida. */
   private step(): void {
     const { window } = this;
     if (this.leaving ? window.x > HIDDEN_X : window.x < SHOWN_X) window.x += this.leaving ? -1 : 1;
@@ -117,6 +121,7 @@ export class LastBall {
     this.pressed = false;
   }
 
+  /** La quita. */
   destroy(): void {
     this.timer.remove(false);
     this.window.destroy();

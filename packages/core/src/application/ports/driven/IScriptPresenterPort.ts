@@ -556,10 +556,10 @@ export interface IScriptPresenterPort {
   /** showcontestpainting (contest_painting.c): el cuadro de un ganador; se cierra con A o B. */
   showContestPainting?(painting: ContestPainting): Promise<void>;
   /**
-   * La escena de Rayquaza (DoRayquazaScene de rayquaza_scene.c): `full` falso = solo la pelea de Groudon y Kyogre;
-   * verdadero = la pelea, Rayquaza volando, bajando, cargando y separándolos. Resuelve al volver al mapa.
+   * Una escena de la historia propia del juego (`GameDefinition.scenes`), a pantalla completa. `variant`: VAR_0x8004, lo que el
+   * script pide de ella. Resuelve al volver al mapa.
    */
-  playRayquazaScene?(full: boolean): Promise<void>;
+  playStoryScene?(view: { readonly id: string; readonly variant: number }): Promise<void>;
   /** Escena del teleférico (cable_car.c): `down` = de bajada. */
   playCableCar(down: boolean): Promise<void>;
   /** ShakeCamera: mueve la cámara ±vertical/±horizontal píxeles, `shakes` veces, cada `delay` fotogramas. */

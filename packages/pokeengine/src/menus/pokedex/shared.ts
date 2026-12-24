@@ -73,7 +73,8 @@ export const ROTATION_BOTTOM = ROTATION_TOP - 16;
 /** Capas: por encima del fundido (FADE) queda lo que el original no apaga (el sprite elegido y la barra de pestañas). */
 export const DEPTH = { back: MENU_DEPTH, mons: MENU_DEPTH + 1, text: MENU_DEPTH + 2, front: MENU_DEPTH + 3, over: MENU_DEPTH + 4, menu: MENU_DEPTH + 5, icons: MENU_DEPTH + 6, fade: MENU_DEPTH + 100, kept: MENU_DEPTH + 101 } as const;
 
-export const look = (dex: Pick<DexView, 'results' | 'national'>): string => (dex.results ? 'results' : dex.national ? 'national' : 'hoenn');
+/** Qué aspecto toca: resultados de la búsqueda, nacional o regional. */
+export const look = (dex: Pick<DexView, 'results' | 'national'>): string => (dex.results ? 'results' : dex.national ? 'national' : 'regional');
 
 /** Los colores de los textos: `text`, los normales; `white`, los de los títulos del estilo HGSS. */
 export const dexColors = (dex: Pick<DexView, 'data' | 'skin' | 'results' | 'national'>, page: 'pages' | 'search' = 'pages'): { readonly text: TextColors; readonly white: TextColors } =>
@@ -104,7 +105,9 @@ export const loadFronts = (ctx: MenuContext, species: readonly Species[], shiny 
     }
   });
 
+/** El fichero de su dibujo de frente, variocolor si se pide y lo hay. */
 export const frontPath = (s: Species, shiny = false): string => (shiny && s.sprites.frontShiny) || s.sprites.front;
+/** La clave de su dibujo de frente. */
 export const frontKey = (s: Species, shiny = false): string => textureKey(frontPath(s, shiny));
 
 /** Fundido a negro de una pantalla de la Pokédex: lo que esté en `DEPTH.kept` no se apaga. */
@@ -121,15 +124,19 @@ export class DexFade {
       return f >= 15;
     }).done;
   }
+  /** Funde a negro. */
   out(): Promise<void> {
     return this.run(1);
   }
+  /** Vuelve desde negro. */
   in(): Promise<void> {
     return this.run(0);
   }
+  /** Quita el fundido. */
   destroy(): void {
     this.rect.destroy();
   }
 }
 
+/** La entrada de esa línea de la lista. */
 export const entryAt = (listing: PokedexListing, index: number): PokedexEntry | undefined => listing.entries[index];

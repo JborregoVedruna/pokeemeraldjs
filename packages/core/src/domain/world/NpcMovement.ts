@@ -25,6 +25,7 @@ export type NpcMovement =
 export type IdleAction = { readonly kind: 'turn'; readonly facing: Direction } | { readonly kind: 'walk'; readonly direction: Direction };
 
 const FRAME_MS = 1000 / 60;
+/** Pasa una lista de fotogramas a milisegundos. */
 const frames = (list: readonly number[]): readonly number[] => list.map((f) => Math.round(f * FRAME_MS));
 /** Pausas entre acciones (sMovementDelaysMedium: 32, 64, 96 o 128 fotogramas). */
 export const IDLE_DELAYS_MS = frames([32, 64, 96, 128]);
@@ -42,6 +43,7 @@ const CLOCKWISE: readonly Direction[] = ['up', 'right', 'down', 'left'];
 /** gDownUpAndLeftDirections y compañía: con tres lados, uno sale el doble de veces. */
 const TWICE: Readonly<Record<string, Direction>> = { DOWN_UP_AND_LEFT: 'down', DOWN_UP_AND_RIGHT: 'down', UP_LEFT_AND_RIGHT: 'up', DOWN_LEFT_AND_RIGHT: 'down' };
 
+/** Las direcciones que nombra un tipo de movimiento (`UP_AND_LEFT` → arriba e izquierda). */
 const wordsToDirections = (words: string): Direction[] => words.split('_').filter((w) => w !== 'AND').map((w) => w.toLowerCase() as Direction);
 
 /** El movimiento autónomo de un MOVEMENT_TYPE_*; null si se queda quieto. */
@@ -128,7 +130,9 @@ export interface PatrolStep {
   readonly leg: number;
 }
 
+/** ¿Son direcciones contrarias? */
 const opposed = (a: Direction | undefined, b: Direction | undefined): boolean => a !== undefined && b !== undefined && oppositeDirection(a) === b;
+/** ¿Es arriba o abajo? */
 const isVertical = (d: Direction | undefined): boolean => d === 'up' || d === 'down';
 
 /**

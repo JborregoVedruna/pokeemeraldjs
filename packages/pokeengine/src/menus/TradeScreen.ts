@@ -282,6 +282,7 @@ export const runTrade = async (ctx: MenuContext, view: TradeView): Promise<void>
 /** Los dibujos de la bola que gira: doce de tres fotogramas, `turns` vueltas de más, y se queda en el primero. */
 const spin = (n: number, turns: number): number => (n < 36 * (turns + 1) ? Math.floor(n / 3) % 12 : 0);
 
+/** El dibujo que toca a ese Pokémon y su altura. */
 const lookOf = (ctx: MenuContext, mon: PokemonData): { readonly species: string; readonly key: string; readonly path: string; readonly y: number } => {
   const species = lookSpecies(ctx.catalog, mon);
   const id = appearanceSpeciesId(species, mon.speciesId, mon.personality);
@@ -350,11 +351,13 @@ class Light {
     });
   }
 
+  /** Mueve la luz. */
   move(dx: number, dy: number): void {
     this.y += dy;
     for (const o of [this.glow, this.body, this.core]) o?.setPosition(o.x + dx, this.y);
   }
 
+  /** Quita la luz. */
   destroy(): void {
     this.run.stop();
     this.glow?.destroy();
@@ -386,6 +389,7 @@ class Signal {
     this.images = [0, 1].map(() => scene.add.image(0, 0, Signal.KEY).setOrigin(0).setDepth(depth).setVisible(false));
   }
 
+  /** Pinta la señal con esos colores; `null`, los suyos. */
   private paint(palette: readonly number[] | null): void {
     if (!this.canvas) return;
     const { context } = this.canvas;
@@ -399,6 +403,7 @@ class Signal {
     this.canvas.refresh();
   }
 
+  /** Desplaza la señal. */
   scroll(y: number): void {
     this.images.forEach((image, i) => image.setY(i * 256 - (y & 255)));
   }
@@ -426,6 +431,7 @@ class Signal {
     return run.done.then(() => this.images.forEach((image) => image.active && image.setVisible(false)));
   }
 
+  /** Quita la señal. */
   destroy(): void {
     this.run?.stop();
     for (const image of this.images) image.destroy();

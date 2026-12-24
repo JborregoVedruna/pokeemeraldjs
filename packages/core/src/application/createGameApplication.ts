@@ -144,6 +144,10 @@ export interface GameApplication {
 /** Efectos de los objetos clave que se usan en una pantalla. */
 const ON_SCREEN: ReadonlySet<string> = new Set(['pokeblock_case', 'form_change', 'form_menu', 'fusion', 'poke_flute', 'evolution']);
 
+/**
+ * Monta el juego: junta los puertos (pantalla, sonido, datos, guardado…) con los servicios del dominio y registra las
+ * órdenes. Es lo único que un anfitrión necesita para jugar.
+ */
 export const createGameApplication = (ports: DrivenPorts, services: DomainServices): GameApplication => {
   const session = new GameSession();
   const bus = new GameCommandBus();

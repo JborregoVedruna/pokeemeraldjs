@@ -7,6 +7,7 @@ const W = 240;
 const H = 160;
 /** Sin/Cos del original: tabla de 256 pasos por vuelta, multiplicada por `amp`. */
 const sin = (i: number, amp: number): number => Math.trunc(Math.sin(((i & 0xff) / 256) * Math.PI * 2) * amp);
+/** El coseno del original: ángulo de 0 a 255, con esa amplitud. */
 const cos = (i: number, amp: number): number => Math.trunc(Math.cos(((i & 0xff) / 256) * Math.PI * 2) * amp);
 const GRAY = 0x4a5252; // RGB(9, 10, 10)
 
@@ -17,10 +18,12 @@ class Fade {
   private wait = 0;
   private delay = 0;
   constructor(readonly rect: Phaser.GameObjects.Rectangle) {}
+  /** Lo pone de golpe. */
   set(color: number, alpha: number): void {
     this.rect.setFillStyle(color, 1).setAlpha(alpha);
     this.target = alpha;
   }
+  /** Empieza a fundir de una opacidad a otra. `delay`: fotogramas de espera entre pasos. */
   start(color: number, from: number, to: number, delay = 0): void {
     this.rect.setFillStyle(color, 1).setAlpha(from);
     this.target = to;
@@ -28,9 +31,11 @@ class Fade {
     this.delay = delay;
     this.wait = 0;
   }
+  /** ¿Sigue fundiendo? */
   get active(): boolean {
     return this.rect.alpha !== this.target;
   }
+  /** Un fotograma del fundido. */
   tick(): void {
     if (!this.active) return;
     if (this.wait > 0) {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import easyChat from '../../../apps/web/public/data/easy_chat.json';
-import config from '../../../apps/web/public/data/game_config.json';
+import easyChat from '../../../packages/pokeengine/public/data/easy_chat.json';
+import config from '../../../packages/pokeemerald/public/data/game_config.json';
 import { performBardSong, wordText, type EasyChatData, type GameConfig } from '../src';
 
 // FASE 25: la voz del bardo de Mauville.

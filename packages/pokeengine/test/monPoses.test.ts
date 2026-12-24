@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { monPoses } from '../src/battle/monPoses';
 
-const FILE = join(__dirname, '../../../apps/web/public/data/mon_animations.json');
+const FILE = join(__dirname, '../../../packages/pokeengine/public/data/mon_animations.json');
 
 describe('animaciones de los Pokémon', () => {
   const run = (id: string): number => {

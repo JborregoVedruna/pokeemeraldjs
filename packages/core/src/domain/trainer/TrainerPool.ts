@@ -51,6 +51,7 @@ const seeded = (seed: number): Pick<RandomSource, 'nextInt'> => {
     },
   };
 };
+/** Un número fijo a partir de un texto, para que cada entrenador saque siempre el mismo equipo. */
 const hash = (text: string): number => [...text].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 7);
 
 /** DoTrainerPartyPool: los que salen esta vez; si las reglas dejan el grupo sin bastantes, los primeros de la lista. */

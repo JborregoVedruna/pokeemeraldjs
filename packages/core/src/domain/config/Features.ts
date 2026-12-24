@@ -26,10 +26,15 @@ interface ChoiceSpec<T extends string> extends Spec<'choice', T> {
 }
 type AnySpec = SwitchSpec | NumberSpec | FlagSpec | VarSpec | ChoiceSpec<string>;
 
+/** Una función que se enciende o se apaga. */
 export const onOff = (value = false): SwitchSpec => ({ kind: 'switch', default: value });
+/** Una función cuyo ajuste es un número. */
 export const amount = (value: number): NumberSpec => ({ kind: 'number', default: value });
+/** Una función que va con una flag del juego (`null`: apagada). */
 const flag = (): FlagSpec => ({ kind: 'flag', default: null });
+/** Una función que va con una variable del juego, o con un valor fijo (`null`: apagada). */
 const variable = (value: string | number | null = null): VarSpec => ({ kind: 'var', default: value });
+/** Una función que se elige entre varios valores. */
 export const choice = <T extends string>(value: NoInfer<T>, values: readonly T[]): ChoiceSpec<T> => ({ kind: 'choice', default: value, values });
 
 /** En un ajuste `flag`: encendido siempre, sin ninguna flag del juego. */
@@ -382,6 +387,7 @@ export type FeatureValue<K extends FeatureId> = Widen<(typeof FEATURES)[K]>;
 /** Lo que cambia un juego; lo que falta vale lo del catálogo. */
 export type FeatureConfig = { readonly [K in FeatureId]?: FeatureValue<K> };
 
+/** ¿Trae el juego su propio valor para esta función? */
 const owns = (features: FeatureConfig | undefined, id: FeatureId): boolean => !!features && Object.hasOwn(features, id);
 
 /** El valor de un ajuste. */
@@ -402,6 +408,7 @@ export const featureNumber = (from: { readonly features?: FeatureConfig } | null
   return typeof name === 'number' ? name : name ? player.getVar(name) : 0;
 };
 
+/** ¿Es el nombre de una función del catálogo? */
 const isFeatureId = (id: string): id is FeatureId => Object.hasOwn(FEATURES, id);
 
 /**

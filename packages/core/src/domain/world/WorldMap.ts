@@ -8,6 +8,7 @@ import { Collision, type Elevation, type TileBehavior } from './TileBehavior';
 import { TilePosition, type TilePositionData } from './TilePosition';
 
 export type MapId = Brand<string, 'MapId'>;
+/** Marca un texto como identificador de mapa. */
 export const MapId = (value: string): MapId => value as MapId;
 
 export interface MapTile {
@@ -252,27 +253,33 @@ export class WorldMap {
     for (const warp of data.warps) this.warpIndex.set(key(warp.at.x, warp.at.y), warp);
   }
 
+  /** El identificador del mapa. */
   get id(): MapId {
     return this.data.id;
   }
 
+  /** ¿Está esa casilla dentro del mapa? */
   contains(pos: TilePosition): boolean {
     return pos.x >= 0 && pos.y >= 0 && pos.x < this.data.width && pos.y < this.data.height;
   }
 
+  /** La casilla de esa posición; fuera del mapa, una por la que no se pasa. */
   tileAt(pos: TilePosition): MapTile {
     if (!this.contains(pos)) return OUT_OF_BOUNDS;
     return this.data.tiles[pos.y * this.data.width + pos.x] ?? OUT_OF_BOUNDS;
   }
 
+  /** La entrada que hay en esa casilla, si la hay. */
   warpAt(pos: TilePosition): Warp | undefined {
     return this.warpIndex.get(key(pos.x, pos.y));
   }
 
+  /** La entrada con ese número. */
   warpById(index: number): Warp | undefined {
     return this.data.warps[index];
   }
 
+  /** El mapa vecino por ese lado, si lo hay. */
   connection(direction: Direction): MapConnection | undefined {
     return this.data.connections.find((c) => c.direction === direction);
   }
@@ -282,9 +289,11 @@ export class WorldMap {
     return tablesAt(this.data.encounters, time).find((e) => e.method === method);
   }
 
+  /** Los eventos de esa casilla. */
   eventsAt(pos: TilePosition): readonly MapEvent[] {
     return this.data.events.filter((e) => e.at.x === pos.x && e.at.y === pos.y);
   }
 }
 
+/** Unas coordenadas como texto, para usarlas de clave. */
 const key = (x: number, y: number): string => `${x},${y}`;

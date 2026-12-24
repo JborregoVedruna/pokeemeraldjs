@@ -13,7 +13,9 @@ export const BOX_SIZE = 30;
 /** PC_ITEMS_COUNT (include/constants/global.h). */
 export const PC_ITEM_SLOTS = 50;
 
+/** El nombre de una caja: el que le puso el jugador o el suyo. */
 export const boxName = (player: PlayerState, box: number): string => player.data.boxNames?.[box] ?? text('pc.default_box_name', { number: box + 1 });
+/** La última caja que se abrió. */
 export const currentBox = (player: PlayerState): number => player.data.currentBox ?? 0;
 
 /**
@@ -108,6 +110,7 @@ export const moveBetweenBoxes = (player: PlayerState, from: number, index: numbe
   return ok(setSlot(setSlot(player, from, index, null), to, slot, mon));
 };
 
+/** Libera a un Pokémon de una caja. Falla si el hueco está vacío. */
 export const release = (player: PlayerState, box: number, index: number): Result<PlayerState> => {
   if (!monAtSlot(player, box, index)) return err(domainError('storage.no_pokemon', 'No hay Pokémon en ese hueco'));
   return ok(setSlot(player, box, index, null));
@@ -127,6 +130,7 @@ export const takeHeldItem = (player: PlayerState, box: number, index: number, it
 /** Un sitio del PC: un hueco del equipo o de una caja. */
 export type StorageLoc = { readonly area: 'party'; readonly index: number } | { readonly area: 'box'; readonly box: number; readonly index: number };
 
+/** Quien hay en ese sitio del equipo o de una caja, o `null`. */
 export const monAt = (player: PlayerState, loc: StorageLoc): PokemonData | null =>
   (loc.area === 'party' ? player.data.party[loc.index] : monAtSlot(player, loc.box, loc.index)) ?? null;
 
@@ -233,6 +237,7 @@ export const replaceMonAt = (player: PlayerState, loc: StorageLoc, mon: PokemonD
 /** Quita un Pokémon de un hueco de una caja (sin más reglas: guardería con chooseboxmon). */
 export const clearSlot = (player: PlayerState, box: number, slot: number): PlayerState => setSlot(player, box, slot, null);
 
+/** Le cambia datos a quien hay en ese sitio. */
 const updateAt = (player: PlayerState, loc: StorageLoc, change: Partial<PokemonData>): PlayerState => {
   if (loc.area === 'party') {
     const party = player.data.party.map((m, i) => (i === loc.index ? { ...m, ...change } : m));
@@ -272,10 +277,13 @@ export const settleForms = (before: PlayerState, after: PlayerState, speciesOf: 
 
 // ---- PC de objetos ---------------------------------------------------------
 
+/** Los objetos guardados en el PC. */
 export const pcItems = (player: PlayerState): readonly ItemStack[] => player.data.pcItems ?? [];
 
+/** Cuántos hay de un objeto en el PC. */
 const pcQuantity = (player: PlayerState, id: ItemId): number => pcItems(player).find((s) => s.itemId === id)?.quantity ?? 0;
 
+/** Deja en el PC esa cantidad de un objeto; con 0, lo quita. */
 const withPcItem = (player: PlayerState, id: ItemId, quantity: number): PlayerState => {
   const stacks = pcItems(player);
   const exists = stacks.some((s) => s.itemId === id);
@@ -296,6 +304,7 @@ export const depositItem = (player: PlayerState, item: Item, quantity: number): 
   return ok(withPcItem(player.withInventory(removed.value), item.id, have + quantity));
 };
 
+/** Saca objetos del PC a la mochila. Falla si no hay tantos o no caben. */
 export const withdrawItem = (player: PlayerState, item: Item, quantity: number): Result<PlayerState> => {
   const have = pcQuantity(player, item.id);
   if (quantity <= 0 || quantity > have) return err(domainError('storage.not_enough', 'No hay tantos en el PC'));
@@ -304,6 +313,7 @@ export const withdrawItem = (player: PlayerState, item: Item, quantity: number):
   return ok(withPcItem(player.withInventory(added.value), item.id, have - quantity));
 };
 
+/** Tira objetos del PC. Falla si no hay tantos. */
 export const tossPcItem = (player: PlayerState, item: Item, quantity: number): Result<PlayerState> => {
   const have = pcQuantity(player, item.id);
   if (quantity <= 0 || quantity > have) return err(domainError('storage.not_enough', 'No hay tantos en el PC'));

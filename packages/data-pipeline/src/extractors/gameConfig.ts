@@ -270,6 +270,14 @@ export const gameConfigExtractor: Extractor = {
         modes,
         challengeStatus: Object.fromEntries([...bf.matchAll(/#define\s+CHALLENGE_STATUS_(\w+)\s+(\d+)/g)].map((m) => [camel(m[1] ?? ''), Number(m[2])])),
         brainStatus: Object.fromEntries([...fu.matchAll(/#define\s+FRONTIER_BRAIN_(\w+)\s+(\d+)/g)].map((m) => [camel(m[1] ?? ''), Number(m[2])])),
+        places: {
+          pyramidFloor: 'BattleFrontier_BattlePyramidFloor', pyramidTop: 'BattleFrontier_BattlePyramidTop',
+          pikePaths: 'BattleFrontier_BattlePikeThreePathRoom', pikeNormal: 'BattleFrontier_BattlePikeRoomNormal', pikeWild: 'BattleFrontier_BattlePikeRoomWildMons',
+          // AllocateFrontierPassData y ShowFrontierMap: el mapa del Pase junta los dos de fuera, el este 55 casillas más allá.
+          passSections: ['MAPSEC_BATTLE_FRONTIER', 'MAPSEC_ARTISAN_CAVE'],
+          outside: { BattleFrontier_OutsideWest: 0, BattleFrontier_OutsideEast: 55 },
+          facilities: ['Tower', 'Dome', 'Palace', 'Arena', 'Factory', 'Pike', 'Pyramid'].map((name) => `BattleFrontier_Battle${name}`),
+        },
         facilityVar: 'VAR_FRONTIER_FACILITY',
         battleModeVar: 'VAR_FRONTIER_BATTLE_MODE',
         challengeStatusVar: 'VAR_TEMP_0',
@@ -329,7 +337,7 @@ export const gameConfigExtractor: Extractor = {
           lvlMode: [...(/enum\s+FrontierLevelMode\s*\{([^}]*)\}/.exec(source.read('include/constants/global.h'))?.[1] ?? '').matchAll(/FRONTIER_LVL_\w+/g)].map((m) => m[0]).indexOf('FRONTIER_LVL_TENT'),
           stages: def(source.read('include/constants/battle_tent.h'), 'TENT_STAGES_PER_CHALLENGE', 3),
           minLevel: def(source.read('include/constants/battle_tent.h'), 'TENT_MIN_LEVEL', 30),
-          rosters: { palace: 'verdanturf', arena: 'fallarbor', factory: 'slateport' },
+          rosters: { palace: 'verdanturf', arena: 'fallarbor', factory: 'tent' },
         },
         // battle_palace.c y battle_tent.c: sus funciones, datos y premios (los de después de 41 seguidas en el Palacio).
         palace: (() => {
@@ -480,8 +488,8 @@ export const gameConfigExtractor: Extractor = {
           const th = source.read('include/constants/battle_tent.h');
           const tc = source.read('src/battle_tent.c');
           const out: Record<string, { functions: Record<string, number>; rewards: string[] }> = {};
-          for (const tent of ['VERDANTURF', 'FALLARBOR', 'SLATEPORT']) {
-            const name = tent.toLowerCase();
+          // Cada Carpa, por la instalación del Frente a la que se parece.
+          for (const [tent, name] of [['VERDANTURF', 'palace'], ['FALLARBOR', 'arena'], ['SLATEPORT', 'factory']] as const) {
             const reward = new RegExp(String.raw`s${tent[0]}${tent.slice(1).toLowerCase()}TentRewards\[\]\s*=\s*\{([^}]*)\}`).exec(tc)?.[1] ?? '';
             out[name] = {
               functions: Object.fromEntries([...th.matchAll(new RegExp(String.raw`#define\s+${tent}_TENT_FUNC_(\w+)\s+(\d+)`, 'g'))].map((m) => [camel(m[1] ?? ''), Number(m[2])])),
@@ -719,6 +727,14 @@ export const gameConfigExtractor: Extractor = {
       // símbolos del Frente Batalla se añaden con los concursos (FASE 20) y el Frente Batalla (FASE 23).
       trainerCard: { starFlags: ['FLAG_SYS_GAME_CLEAR'] },
       playerPics: { male: 'trainers/brendan.png', female: 'trainers/may.png' },
+      playerGraphics: {
+        standing: source.version === 'firered' ? { male: 'red_normal', female: 'green_normal' } : { male: 'rival_brendan_normal', female: 'rival_may_normal' },
+        decorating: { male: 'brendan_decorating', female: 'may_decorating' },
+      },
+      battleScenes: source.version === 'firered' ? { scenes: { gym: 'gym', link: 'frontier' }, legendaries: [] } : {
+        scenes: { gym: 'gym', magma: 'magma', aqua: 'aqua', sidney: 'sidney', phoebe: 'phoebe', glacia: 'glacia', drake: 'drake', frontier: 'frontier', link: 'frontier' },
+        legendaries: ['groudon', 'kyogre', 'rayquaza'],
+      },
       // tv.c: CheckForPlayersHouseNews, UpdateTVScreensOnMap, GetMomOrDadStringForTVMessage.
       tv: {
         showKinds: Object.fromEntries([...source.read('include/constants/tv.h').matchAll(/#define\s+TVSHOW_(\w+)\s+(\d+)/g)].map((m) => [m[2] ?? '', (m[1] ?? '').toLowerCase()])),
@@ -756,8 +772,12 @@ export const gameConfigExtractor: Extractor = {
         pokeNews: {
           kinds: tvConst('NUM_POKENEWS_TYPES'),
           countdown: tvConst('POKENEWS_COUNTDOWN'),
-          slateport: { kind: tvConst('POKENEWS_SLATEPORT'), mapId: mapFolders.get('MAP_SLATEPORT_CITY') ?? '', localIdName: 'LOCALID_SLATEPORT_ENERGY_GURU' },
-          lilycove: { kind: tvConst('POKENEWS_LILYCOVE'), mapId: mapFolders.get('MAP_LILYCOVE_CITY_DEPARTMENT_STORE_ROOFTOP') ?? '' },
+          // ShouldApplyPokeNewsEffect: la de Slateport, solo hablando con el gurú de la energía; la de Lilycove, en la azotea.
+          sale: tvConst('POKENEWS_SLATEPORT'),
+          places: [
+            { kind: tvConst('POKENEWS_SLATEPORT'), mapId: mapFolders.get('MAP_SLATEPORT_CITY') ?? '', localIdName: 'LOCALID_SLATEPORT_ENERGY_GURU' },
+            { kind: tvConst('POKENEWS_LILYCOVE'), mapId: mapFolders.get('MAP_LILYCOVE_CITY_DEPARTMENT_STORE_ROOFTOP') ?? '' },
+          ],
           gameCorner: tvConst('POKENEWS_GAME_CORNER'),
           gameClearFlag: 'FLAG_SYS_GAME_CLEAR',
         },
@@ -993,7 +1013,7 @@ export const gameConfigExtractor: Extractor = {
           });
           return { floating: set('Floating'), half: set('HalfSubmerged'), submerged: set('Submerged'), sound: 'se_puddle', delayFrames: 8 };
         })(),
-        fortreeBridge: {
+        swayingBridge: {
           pairs: [
             [metatile('METATILE_Fortree_BridgeOverGrass_Raised'), metatile('METATILE_Fortree_BridgeOverGrass_Lowered')],
             [metatile('METATILE_Fortree_BridgeOverTrees_Raised'), metatile('METATILE_Fortree_BridgeOverTrees_Lowered')],
@@ -1266,9 +1286,9 @@ export const gameConfigExtractor: Extractor = {
           outOfBallsMidBattle: 'SafariZone_EventScript_OutOfBallsMidBattle',
         },
       },
-      // La dama de Lilycove (lilycove_lady.c y src/data/lilycove_lady.h): su tipo sale del ID del jugador (% 6 >> 1), sus
+      // La dama de Lilycove (lady.c y src/data/lilycove_lady.h): su tipo sale del ID del jugador (% 6 >> 1), sus
       // gráficos, los favores (lo que pide, lo que le gusta y el premio) y las preguntas (palabras, respuesta y premio).
-      lilycoveLady: (() => {
+      lady: (() => {
         const data = source.read('src/data/lilycove_lady.h').replace(/\r/g, '');
         const ec = source.read('include/constants/easy_chat.h');
         const groupsEc = new Map([...ec.matchAll(/#define\s+(EC_GROUP_\w+)\s+(\d+)/g)].map((m) => [m[1] ?? '', Number(m[2])]));
@@ -1284,12 +1304,12 @@ export const gameConfigExtractor: Extractor = {
         }));
         const accepted = (name: string): string[] => [...(new RegExp(`${name}\\[\\]\\s*=\\s*\\{([\\s\\S]*?)\\};`).exec(data)?.[1] ?? '').matchAll(/ITEM_\w+/g)].map((m) => m[0]).filter((i) => i !== 'ITEM_NONE').map(item);
         const favors = [...(/sFavorLady\[\]\s*=\s*\{([\s\S]*?)\n\};/.exec(data)?.[1] ?? '').matchAll(/\.acceptedItems\s*=\s*(\w+),\s*\.prize\s*=\s*(ITEM_\w+)/g)].map((m, i) => ({
-          request: `lilycove_lady.favor_${i}`, items: accepted(m[1] ?? ''), prize: item(m[2] ?? ''),
+          request: `lady.favor_${i}`, items: accepted(m[1] ?? ''), prize: item(m[2] ?? ''),
         }));
         // sContestLadyValues (por categoría): el gráfico y la especie de su Pokémon, su mote y el nombre de la categoría
-        // (lilycove_lady.contest_mon_<i>, lilycove_lady.contest_category_<i>) y el del concurso.
+        // (lady.contest_mon_<i>, lady.contest_category_<i>) y el del concurso.
         const contest = [...(/sContestLadyValues\[\]\s*=\s*\{([\s\S]*?)\n\};/.exec(data)?.[1] ?? '').matchAll(/\.monGfxId\s*=\s*(OBJ_EVENT_GFX_\w+),\s*\.monSpecies\s*=\s*SPECIES_(\w+),[\s\S]*?\.contestName\s*=\s*(\w+)/g)].map((m, i) => ({
-          monGfx: gfxIds.indexOf(m[1] ?? ''), species: (m[2] ?? '').toLowerCase(), monName: `lilycove_lady.contest_mon_${i}`, categoryName: `lilycove_lady.contest_category_${i}`, contestName: m[3] ?? '',
+          monGfx: gfxIds.indexOf(m[1] ?? ''), species: (m[2] ?? '').toLowerCase(), monName: `lady.contest_mon_${i}`, categoryName: `lady.contest_category_${i}`, contestName: m[3] ?? '',
         }));
         return { gfx, threshold: source.number('LILYCOVE_LADY_GIFT_THRESHOLD') || 5, favors, quiz, contest };
       })(),
@@ -1578,6 +1598,7 @@ export const gameConfigExtractor: Extractor = {
             ],
           },
         },
+        ...(source.version === 'emerald' ? { storyScene: 'rayquaza' } : {}),
         demoBattles: {
           StartWallyTutorialBattle: wallyTutorial(source),
           ...(kanto ? { StartOldManTutorialBattle: kanto.oldMan } : {}),
@@ -1890,6 +1911,10 @@ const mirageTowerTiles = (source: ExtractContext['source'], metatile: (name: str
  * (los de `isTint = TRUE`; los demás no tiñen) y los tipos de mapa que se tiñen.
  */
 /** Las transiciones de entrada al combate (battle_setup.c: sus tablas, los equipos malvados y los legendarios). */
+/** Las transiciones con el emblema de un equipo malvado: el motor las llama por su capa. */
+const TEAM_EMBLEMS: Readonly<Record<string, string>> = { AQUA: 'team_aqua', MAGMA: 'team_magma' };
+
+/** Qué transición lleva cada combate: por el sitio, la clase del entrenador o la especie (battle_setup.c). */
 const battleTransitionsConfig = (source: ExtractContext['source']): NonNullable<GameConfig['battleTransitions']> => {
   const c = source.read('src/battle_setup.c');
   const ids = (text: string): string[] => [...text.matchAll(/B_TRANSITION_(\w+)/g)].map((m) => (m[1] ?? '').toLowerCase());
@@ -1900,7 +1925,7 @@ const battleTransitionsConfig = (source: ExtractContext['source']): NonNullable<
   const classNames = new Map([...source.read('src/battle_main.c').matchAll(/\[(TRAINER_CLASS_\w+)\]\s*=\s*\{\s*_\("([^"]*)"\)/g)].map((m) => [m[1] ?? '', (m[2] ?? '').replace('{PKMN}', 'POKéMON')]));
   const classes: Record<string, string> = {};
   for (const m of c.matchAll(/if \(trainerClass == (TRAINER_CLASS_\w+)([\s\S]*?)\)\s*return B_TRANSITION_(\w+);/g))
-    for (const id of [m[1] ?? '', ...((m[2] ?? '').match(/TRAINER_CLASS_\w+/g) ?? [])]) classes[classNames.get(id) ?? id] = (m[3] ?? '').toLowerCase();
+    for (const id of [m[1] ?? '', ...((m[2] ?? '').match(/TRAINER_CLASS_\w+/g) ?? [])]) classes[classNames.get(id) ?? id] = TEAM_EMBLEMS[m[3] ?? ''] ?? (m[3] ?? '').toLowerCase();
   // BattleSetup_StartLegendaryBattle y StartRegiBattle.
   const species: Record<string, string> = {};
   for (const m of c.matchAll(/((?:case SPECIES_\w+:\s*|default:\s*)+)(?:CreateBattleStartTask\(|transitionId = )B_TRANSITION_(\w+)/g))
@@ -1929,7 +1954,7 @@ const wallyTutorial = (source: ExtractContext['source']): GameConfig['specials']
   const foe = /(SPECIES_\w+),\s*(\d+)/.exec(setup);
   const bag = [...(/void DoWallyTutorialBagMenu\(void\)\s*\{([\s\S]*?)\n\}/.exec(source.read('src/item_menu.c'))?.[1] ?? '').matchAll(/AddBagItem\((ITEM_\w+)/g)].map((m) => id(m[1], 'ITEM_'));
   return {
-    name: 'WALLY', gender: 'male', back: 'wally',
+    name: 'WALLY', gender: 'male', back: 'wally', prompt: 'gText_WhatWillWallyDo', caught: 'STRINGID_GOTCHAPKMNCAUGHTWALLY',
     ally: { species: id(mine?.[1], 'SPECIES_'), level: Number(mine?.[2] ?? 7), moves: [...own.matchAll(/monData = (MOVE_(?!NONE)\w+)/g)].map((m) => id(m[1], 'MOVE_')) },
     foe: { species: id(foe?.[1], 'SPECIES_'), level: Number(foe?.[2] ?? 5), gender: 'male' },
     items: bag.filter((i) => !i.endsWith('_ball')), ball: bag.find((i) => i.endsWith('_ball')) ?? 'poke_ball',
@@ -1937,6 +1962,7 @@ const wallyTutorial = (source: ExtractContext['source']): GameConfig['specials']
   };
 };
 
+/** El tinte de cada hora y las clases de mapa que lo llevan. */
 const dayNightConfig = (c: string): { tints: Record<string, [number, number, number]>; mapTypes: string[] } => {
   const defines = new Map<string, string>();
   for (const m of c.matchAll(/^#define (TINT_\w+) (.+)$/gm)) defines.set(m[1] ?? '', m[2] ?? '');

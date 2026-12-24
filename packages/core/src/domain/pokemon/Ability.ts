@@ -2,6 +2,7 @@ import type { Brand } from '../../shared/Brand';
 import type { Described } from '../config/Described';
 
 export type AbilityId = Brand<string, 'AbilityId'>;
+/** Marca un texto como identificador de habilidad. */
 export const AbilityId = (value: string): AbilityId => value as AbilityId;
 
 export type AbilityFlag = 'cantBeCopied' | 'cantBeSwapped' | 'cantBeTraced' | 'cantBeSuppressed' | 'cantBeOverwritten' | 'breakable' | 'failsOnImposter';

@@ -29,6 +29,7 @@ export class DemoBattleUseCase {
     private readonly audio: IAudioPort,
   ) {}
 
+  /** Crea uno de los Pokémon del combate que se mira. */
   private async mon(own: DemoBattleConfig['foe']): Promise<PokemonData> {
     const [species, moves] = await Promise.all([this.data.getSpecies(SpeciesId(own.species)), this.data.getAllMoves()]);
     return this.factory.create({
@@ -37,6 +38,7 @@ export class DemoBattleUseCase {
     }, this.random).toJSON();
   }
 
+  /** Enseña el combate de principio a fin y vuelve al mapa sin cambiarle nada al jugador. */
   async execute(demo: DemoBattleConfig): Promise<void> {
     const own = this.session.requirePlayer();
     const config = await this.data.getGameConfig();
@@ -53,7 +55,7 @@ export class DemoBattleUseCase {
         initialWeather: { weather: battleWeatherFor(this.session.weather, config), turnsLeft: null },
         initialTerrain: battleTerrainFor(this.session.weather, config),
         canEscape: false, playerTrainerId: own.data.trainerId, playerName: demo.name,
-        environment: this.session.battleEnvironment(null, demo.foe.species),
+        environment: this.session.battleEnvironment(config, null, demo.foe.species),
       });
       let state: BattleState = started.state.id ? started.state : { ...started.state, id: BattleId('demo') };
       this.session.battle = state;
@@ -61,17 +63,17 @@ export class DemoBattleUseCase {
       this.audio.playMusic(config.audio.wildBattle);
       await this.renderer.battleTransition?.({ id: demo.transition, playerGender: demo.gender, opponents: [] });
       await this.renderer.setMode('battle');
-      const environment = this.session.battleEnvironment(null, demo.foe.species);
+      const environment = this.session.battleEnvironment(config, null, demo.foe.species);
       await this.renderer.showBattle(state, { inventory: this.session.requirePlayer().data.inventory, playerGender: demo.gender, playerBack: demo.back, environment });
       await this.renderer.playSequence(demo.ally ? started.events : started.events.filter((e) => !(e.type === 'battle.pokemon_sent_out' && e.at.side === 'player')));
       for (let n = 0; n < demo.attacks; n++) {
-        await this.renderer.battleDemo?.({ kind: 'attack', state });
+        await this.renderer.battleDemo?.({ kind: 'attack', state, ...(demo.prompt ? { prompt: demo.prompt } : {}) });
         const next = this.attack(state);
         if (!next) break;
         state = this.session.battle = next.state;
         await this.renderer.playSequence(next.events);
       }
-      await this.renderer.battleDemo?.({ kind: 'catch', state, ball: demo.ball, name: demo.name, ...(demo.prompt ? { prompt: demo.prompt } : {}), ...(demo.beforeThrow !== undefined ? { beforeThrow: demo.beforeThrow } : {}), ...(demo.ally ? {} : { alone: true }) });
+      await this.renderer.battleDemo?.({ kind: 'catch', state, ball: demo.ball, name: demo.name, ...(demo.prompt ? { prompt: demo.prompt } : {}), ...(demo.caught ? { caught: demo.caught } : {}), ...(demo.beforeThrow !== undefined ? { beforeThrow: demo.beforeThrow } : {}), ...(demo.ally ? {} : { alone: true }) });
     } finally {
       this.session.player = own;
       this.session.battle = null;

@@ -25,6 +25,7 @@ export class MoneyBox {
     private readonly origin: { left: number; top: number } = kind === 'coins' ? { left: 2, top: 7 } : { left: 1, top: 1 },
   ) {}
 
+  /** Enseña esa cantidad; `null`, quita el recuadro. */
   show(amount: number | null): void {
     for (const o of this.objects) o.destroy();
     this.objects = [];
@@ -57,6 +58,7 @@ export class MoneyBox {
     }
   }
 
+  /** Quita el recuadro. */
   destroy(): void {
     this.show(null);
   }

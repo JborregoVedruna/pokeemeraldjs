@@ -41,6 +41,7 @@ export class VsSeekerService {
     private readonly config: () => Promise<GameConfig>,
   ) {}
 
+  /** ¿Tiene el Buscapelea? */
   private static owned(player: PlayerState): boolean {
     return player.inventory.quantityOf(ItemId('vs_seeker')) > 0;
   }
@@ -50,6 +51,7 @@ export class VsSeekerService {
     return feature(await this.config(), 'vsSeeker.chargingFlag') !== null && VsSeekerService.owned(this.session.requirePlayer());
   }
 
+  /** Guarda la carga del Buscapelea; mientras busca, la flag del juego está puesta. */
   private save(state: VsSeekerState, flag: string | null): void {
     const player = this.session.requirePlayer().with({ vsSeeker: state });
     this.session.player = !flag || flag === '*' ? player : state.searching === null ? player.clearFlag(flag) : player.setFlag(flag);

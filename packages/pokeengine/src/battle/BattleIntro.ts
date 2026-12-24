@@ -30,6 +30,7 @@ const HEIGHT = 160;
 /** gBattle_BG1_X: lo que corre la capa de delante en cada fotograma. */
 const entrySpeed = (slide: number, environment: string): number => (slide === 1 ? 6 : slide === 3 ? 8 : environment === 'sand' || environment === 'water' ? 8 : 6);
 
+/** La entrada del combate: el fondo que se abre y los combatientes que llegan deslizándose. */
 export const playBattleIntro = async (scene: Phaser.Scene, options: BattleIntroOptions): Promise<void> => {
   const { slide, environment, depth } = options;
   const top = scene.add.tileSprite(0, 0, WIDTH, HEIGHT / 2, options.backdrop).setOrigin(0).setDepth(depth.back);
@@ -161,7 +162,9 @@ export const introShade = (scene: Phaser.Scene, sprite: Phaser.GameObjects.Sprit
 
 // ---- los destellos de los variocolor (Task_ShinyStars)
 
+/** El seno del original, para los destellos. */
 const sin = (phase: number, amp: number): number => Math.trunc(Math.sin((phase * Math.PI) / 128) * amp);
+/** El coseno del original, para los destellos. */
 const cos = (phase: number, amp: number): number => Math.trunc(Math.cos((phase * Math.PI) / 128) * amp);
 /** La estrella grande (16×16), dos medianas y las pequeñas (8×8) de gold_stars. */
 const STAR_FRAMES = [0, 1, 1, 1, 2] as const;

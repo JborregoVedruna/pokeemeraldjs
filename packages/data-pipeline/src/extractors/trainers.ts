@@ -79,6 +79,7 @@ const VICTORY_MUSIC: Readonly<Record<string, string>> = {
   TRAINER_CLASS_CHAMPION: 'mus_victory_league',
 };
 
+/** La constante que sale de un nombre de trainers.party. */
 const constant = (prefix: string, text: string): string =>
   `${prefix}${text.trim().toUpperCase().replace(/[♂]/g, '_M').replace(/[♀]/g, '_F').replace(/[^A-Z0-9]+/g, '_').replace(/^_+|_+$/g, '')}`;
 
@@ -344,6 +345,7 @@ const facilityKit = (
   return { facility, word, music, sprite };
 };
 
+/** Los datos de la Colina Entrenador. */
 const trainerHillData = (
   ctx: ExtractContext,
   classes: ReadonlyMap<string, { name: string; money: number }>,
@@ -620,6 +622,7 @@ const parseParty = (text: string): Map<string, PartyBlock> => {
 
 const STATS = { hp: 'hp', atk: 'attack', def: 'defense', spa: 'spAttack', spd: 'spDefense', spe: 'speed' } as const;
 
+/** Lee una línea de IV o EV (`252 Atk / 4 HP`). */
 const parseStats = (text: string): Record<string, number> => {
   const out: Record<string, number> = {};
   for (const part of text.split('/')) {

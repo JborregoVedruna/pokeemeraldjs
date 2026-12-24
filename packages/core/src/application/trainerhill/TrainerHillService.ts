@@ -39,21 +39,25 @@ export class TrainerHillService {
     private readonly playTimeMs: () => number,
   ) {}
 
+  /** Los datos de la Colina, leídos una sola vez; `null` si el juego no la tiene. */
   private hill(): Promise<TrainerHillData | null> {
     this.data ??= this.repository.getTrainerHill?.().catch(() => null) ?? Promise.resolve(null);
     return this.data;
   }
 
+  /** Las palabras del chat fácil, para lo que dicen los entrenadores. */
   private words(): Promise<EasyChatData | null> {
     this.easyChat ??= this.repository.getEasyChat?.().catch(() => null) ?? Promise.resolve(null);
     return this.easyChat;
   }
 
+  /** El reto de la partida, o uno sin empezar. */
   private async state(): Promise<TrainerHillState> {
     const data = await this.hill();
     return this.session.requirePlayer().data.trainerHill ?? initialTrainerHillState(data?.maxTime ?? 215_999, data?.modes.length ?? 4);
   }
 
+  /** Guarda el reto en la partida. */
   private save(state: TrainerHillState): void {
     this.session.player = this.session.requirePlayer().with({ trainerHill: state });
   }
@@ -100,6 +104,7 @@ export class TrainerHillService {
     });
   }
 
+  /** Los datos de un entrenador de la Colina por su identificador, o `null`. */
   private async trainerData(id: string): Promise<{ readonly trainer: TrainerHillTrainerData } | null> {
     const data = await this.hill();
     for (const mode of data?.modes ?? []) {
@@ -189,6 +194,7 @@ export class TrainerHillService {
     return trainerHillPrize(data, state.mode, timer, this.session.requirePlayer().hasFlag(config.gameClearFlag), config.expertMode);
   }
 
+  /** Apunta que ya se ha dado el premio. */
   async markPrizeReceived(): Promise<void> {
     this.save({ ...(await this.state()), receivedPrize: true, savedGame: false });
   }

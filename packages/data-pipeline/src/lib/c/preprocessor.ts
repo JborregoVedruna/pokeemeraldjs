@@ -6,9 +6,11 @@
  */
 export type Defines = Map<string, string>;
 
+/** El código sin comentarios. */
 export const stripComments = (text: string): string =>
   text.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:"])\/\/[^\n]*/g, '$1');
 
+/** Junta las líneas que acaban en `\`. */
 const joinContinuations = (text: string): string => text.replace(/\\\r?\n/g, ' ');
 
 /** Lee todas las #define objeto (sin parámetros) de los textos dados. */
@@ -23,6 +25,7 @@ export const collectDefines = (texts: readonly string[], into: Defines = new Map
   return into;
 };
 
+/** Las constantes que siempre están. */
 export const baseDefines = (): Defines =>
   new Map([
     ['TRUE', '1'],
@@ -33,6 +36,7 @@ export const baseDefines = (): Defines =>
 // ---------- Evaluador de expresiones ----------
 type Token = { t: 'num'; v: number } | { t: 'id'; v: string } | { t: 'op'; v: string };
 
+/** Las palabras de una expresión. */
 const tokenize = (expr: string): Token[] => {
   const out: Token[] = [];
   const re = /\s*(0[xX][0-9a-fA-F]+|\d+\.\d*|\d*\.\d+|\d+|[A-Za-z_]\w*|&&|\|\||==|!=|<=|>=|<<|>>|[-+*/%()!~<>?:&|^,])/y;

@@ -83,6 +83,7 @@ export const glowTiles = (data: Pick<DexData, 'layout' | 'glow'>, sections: Read
 export const WAVE_HEIGHT = 56;
 const NEEDLE_MIN = 32;
 const NEEDLE_STEP = 5;
+/** El número con signo que cabe en 8 bits, como un `s8` de C. */
 const signed = (v: number): number => ((v & 0xff) << 24) >> 24;
 
 /** Altura de la onda para una amplitud de 8 bits (DrawWaveformSegment): 28 en silencio. */
@@ -94,6 +95,7 @@ export class CryNeedle {
   private target = NEEDLE_MIN;
   private step = 0;
 
+  /** A qué ángulo tiene que ir la aguja. */
   private aim(offset: number): void {
     const to = (NEEDLE_MIN - signed(offset)) & 0xff;
     this.target = to > NEEDLE_MIN && to < 0xe0 ? -NEEDLE_MIN : signed(to);

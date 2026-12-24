@@ -7,6 +7,7 @@ export const machineMove = (itemConstant: string): string | null => {
   return m?.[1] ? `MOVE_${m[1]}` : null;
 };
 
+/** ¿Es una MO? */
 export const isHm = (itemConstant: string): boolean => itemConstant.startsWith('ITEM_HM_');
 
 /**

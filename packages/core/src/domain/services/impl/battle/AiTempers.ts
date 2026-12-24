@@ -10,6 +10,7 @@ import { DECENT, GOOD, WEAK, BEST, majorOf, targetsSelf, type AiViability } from
 
 /** Sube o baja características (IsStatRaisingMove / IsStatLoweringMove). */
 const raises = (move: Move): boolean => move.category === 'status' && targetsSelf(move) && move.secondaryEffects.some((e) => stagesOf(e).some(([, n]) => n > 0));
+/** ¿Baja características del rival y nada más? */
 const lowers = (move: Move): boolean => move.category === 'status' && !targetsSelf(move) && move.secondaryEffects.some((e) => stagesOf(e).some(([, n]) => n < 0));
 
 /** AI_TryTo2HKO */

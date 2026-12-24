@@ -26,21 +26,29 @@ const SIZE = 64;
 const ALPHA = 1 << 15;
 const BLACK = 0;
 const WHITE = 0x7fff;
+/** El rojo de un color de 15 bits. */
 const R = (c: number): number => c & 0x1f;
+/** El verde de un color de 15 bits. */
 const G = (c: number): number => (c >> 5) & 0x1f;
+/** El azul de un color de 15 bits. */
 const B = (c: number): number => (c >> 10) & 0x1f;
+/** Junta un color de 15 bits con sus tres partes de 5. */
 const RGB = (r: number, g: number, b: number): number => (b << 10) | (g << 5) | r;
+/** ¿Es un píxel transparente? */
 const isAlpha = (c: number): boolean => (c & ALPHA) !== 0;
+/** Se queda con los 8 bits de abajo, como un `u8` de C. */
 const u8 = (n: number): number => n & 0xff;
 
 /** Un punto del puntillismo (pointillism_points.h): columna, fila y los bits (delta << 3 | tipo << 1 | abajo-izq.). */
 export type PointillismPoint = readonly [number, number, number];
 
+/** El color en gris, por su luminosidad (ConvertColorToGrayscale). */
 const grayscale = (c: number): number => {
   const gray = (R(c) * 76 + G(c) * 151 + B(c) * 29) >> 8; // Q_8_8(0.3), Q_8_8(0.59), Q_8_8(0.1133)
   return RGB(gray, gray, gray);
 };
 
+/** El color de fondo que sale de la personalidad del Pokémon (GetColorFromPersonality). */
 const personalityColor = (personality: number): number => {
   const strength = Math.trunc(personality / 6) % 3;
   switch (personality % 6) {
@@ -53,7 +61,9 @@ const personalityColor = (personality: number): number => {
   }
 };
 
+/** Negro si es muy oscuro y, si no, blanco (QuantizePixel_BlackAndWhite). */
 const blackAndWhite = (c: number): number => (R(c) < 17 && G(c) < 17 && B(c) < 17 ? BLACK : WHITE);
+/** Contorno negro donde lo pintado linda con lo transparente (QuantizePixel_BlackOutline). */
 const blackOutline = (a: number, b: number): number => {
   if (a !== BLACK) {
     if (isAlpha(a)) return ALPHA;
@@ -62,8 +72,10 @@ const blackOutline = (a: number, b: number): number => {
   }
   return BLACK;
 };
+/** El color en negativo (QuantizePixel_Invert). */
 const invert = (c: number): number => RGB(31 - R(c), 31 - G(c), 31 - B(c));
 
+/** Desenfoque de movimiento con el píxel anterior (QuantizePixel_MotionBlur). */
 const motionBlur = (prev: number, cur: number): number => {
   if (prev === cur) return cur;
   const p = [R(prev), G(prev), B(prev)];
@@ -78,6 +90,7 @@ const motionBlur = (prev: number, cur: number): number => {
   return RGB(Math.trunc((c[0]! * f) / 31), Math.trunc((c[1]! * f) / 31), Math.trunc((c[2]! * f) / 31));
 };
 
+/** Desenfoque con los píxeles de los dos lados (QuantizePixel_Blur y QuantizePixel_BlurHard). */
 const blur = (prev: number, cur: number, next: number, hard: boolean): number => {
   if (prev === cur && next === cur) return cur;
   const avg = (x: number): number => Math.trunc((R(x) + G(x) + B(x)) / 3);
@@ -265,6 +278,7 @@ export const applyImageEffect = (px: Uint16Array, effect: number, personality: n
   }
 };
 
+/** Redondea cada parte del color a múltiplos de 4 para que quepa en la paleta (QuantizePixel_Standard). */
 const standardColor = (c: number): number => {
   let r = R(c);
   let g = G(c);
@@ -276,6 +290,7 @@ const standardColor = (c: number): number => {
   return RGB(clamp(r), clamp(g), clamp(b));
 };
 
+/** El color de la paleta de primarios que más se le parece (QuantizePixel_PrimaryColors). */
 const primaryIndex = (c: number): number => {
   const r = R(c);
   const g = G(c);

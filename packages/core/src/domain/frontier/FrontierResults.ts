@@ -59,6 +59,7 @@ export const activeKey = (config: FrontierConfig, facility: number, mode: number
 export const counterKey = (name: string, config: FrontierConfig, facility: number, mode: number, lvlMode: number): string =>
   `${name}:${streakKey(config, facility, mode, lvlMode)}`;
 
+/** Un número alineado a la derecha en cuatro cifras (9999 como mucho). */
 const pad4 = (n: number): string => String(Math.min(9999, n)).padStart(4, ' ');
 
 /** Las líneas de la ventana de resultados de `facility` en `mode` (ShowXxxResultsWindow). */

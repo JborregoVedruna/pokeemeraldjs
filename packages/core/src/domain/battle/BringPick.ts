@@ -35,6 +35,7 @@ export interface TeamSheet {
 
 type Config = { readonly features?: FeatureConfig };
 
+/** Qué se ve del equipo del rival antes de elegir (`bringPick.teamSheet` y lo que muestra cada ajuste). */
 export const teamSheet = (config: Config): TeamSheet => ({
   open: feature(config, 'bringPick.teamSheet'),
   ability: feature(config, 'bringPick.showAbility'),
@@ -66,6 +67,7 @@ export interface BringPickView {
   readonly sheet: TeamSheet;
 }
 
+/** ¿Se puede llevar al combate? Ni huevos ni debilitados. */
 export const canBring = (mon: PokemonData): boolean => !mon.isEgg && mon.currentHp > 0;
 
 export type BringPickError =
@@ -100,7 +102,9 @@ export const bringPickErrors = (
 export const problemList = (names: readonly string[]): string =>
   names.reduce((text, name, i) => (i === 0 ? name : `${text}${i === names.length - 1 ? ' & ' : ',\\l'}${name}`), '');
 
+/** ¿Se cura al equipo antes del combate? */
 export const healsBefore = (config: Config): boolean => ['before', 'always'].includes(feature(config, 'bringPick.heal'));
+/** ¿Se cura al equipo después del combate? */
 export const healsAfter = (config: Config): boolean => ['after', 'always'].includes(feature(config, 'bringPick.heal'));
 
 /** Cómo le va a un Pokémon contra un rival, para decidir a quién se lleva (BXPY_ScorePartyMons). */
@@ -111,6 +115,10 @@ export interface Matchup {
   readonly faster: boolean;
 }
 
+/**
+ * Los puntos que vale un enfrentamiento para el rival al elegir a quién lleva: por ganarlo, por aguantarlo… según los ajustes
+ * `bringPick.*Points`.
+ */
 export const matchupPoints = (config: Config, m: Matchup): number =>
   (m.wins ? feature(config, 'bringPick.winPoints') : 0) + (m.resists ? feature(config, 'bringPick.defensePoints') : 0)
   + (m.hitsHard ? feature(config, 'bringPick.offensePoints') : 0) + (m.faster ? feature(config, 'bringPick.speedPoints') : 0);

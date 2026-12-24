@@ -26,6 +26,7 @@ export const loadPalette = (file: string): Rgb[] => (file.endsWith('.pal') ? par
  */
 export class PaletteRam {
   readonly colors: Rgb[] = Array.from({ length: 256 }, () => [0, 0, 0] as const);
+  /** Pone esos colores a partir de ese sitio (LoadPalette). */
   load(colors: readonly Rgb[], offset: number, count = colors.length): this {
     for (let i = 0; i < count && offset + i < this.colors.length; i++) this.colors[offset + i] = colors[i] ?? [0, 0, 0];
     return this;

@@ -52,6 +52,9 @@ export interface SpecialTowerOpponents {
   intro(id: string): Promise<string>;
 }
 
+/**
+ * La Torre Batalla (battle_tower.c) y lo común a las demás instalaciones: rivales, sus equipos, compañeros, rachas y récords.
+ */
 export class BattleTowerService {
   private data: Promise<FrontierData | null> | null = null;
   private easyChat: Promise<EasyChatData | null> | null = null;
@@ -91,6 +94,7 @@ export class BattleTowerService {
     private readonly random: IRandomPort,
   ) {}
 
+  /** Entrenadores y Pokémon del Frente, leídos una sola vez; `null` si el juego no lo tiene. */
   frontierData(): Promise<FrontierData | null> {
     this.data ??= (this.repository.getFrontier?.().catch(() => null) ?? Promise.resolve(null)).then((d) => {
       this.loaded = d;
@@ -107,22 +111,27 @@ export class BattleTowerService {
     return this.loaded?.rosters[name] ?? null;
   }
 
+  /** El Frente Batalla de la partida. */
   private state(): FrontierState {
     return this.session.requirePlayer().data.frontier ?? EMPTY_FRONTIER;
   }
 
+  /** Guarda el Frente en la partida. */
   private save(state: FrontierState): void {
     this.session.player = this.session.requirePlayer().with({ frontier: state });
   }
 
+  /** En qué instalación está (VAR_FRONTIER_FACILITY). */
   private facility(config: FrontierConfig): number {
     return this.session.requirePlayer().getVar(config.facilityVar ?? 'VAR_FRONTIER_FACILITY');
   }
 
+  /** Con qué modo de combate juega (individual, doble, por parejas…). */
   private mode(config: FrontierConfig): number {
     return this.session.requirePlayer().getVar(config.battleModeVar ?? 'VAR_FRONTIER_BATTLE_MODE');
   }
 
+  /** La clave con la que se guarda que esa racha sigue en marcha. */
   private activeKey(config: FrontierConfig, mode: number, lvlMode: number): string {
     return `active:${streakKey(config, 0, mode, lvlMode)}`;
   }
@@ -132,6 +141,7 @@ export class BattleTowerService {
   private lastOpponentSpecies = '';
   private lastBrainName = '';
 
+  /** Hace una de las funciones de la Torre que piden los scripts (CallBattleTowerFunc). */
   async call(config: FrontierConfig, temps: Readonly<Record<string, number>>, battleOutcome = 0): Promise<TowerCallResult> {
     const f = config.towerFunctions ?? {};
     const d = config.towerData ?? {};
@@ -288,10 +298,12 @@ export class BattleTowerService {
     this.session.player = this.session.requirePlayer().setVar('VAR_OBJ_GFX_ID_0', trainer.graphicsNum);
   }
 
+  /** El compañero elegido para los combates por parejas. */
   private partner(): TowerPartner | null {
     return ((this.state().extra ?? {})['towerPartner'] as TowerPartner | undefined) ?? null;
   }
 
+  /** Los que se ofrecen como compañero en la sala. */
   private candidates(): TowerPartner[] {
     return ((this.state().extra ?? {})['towerCandidates'] as TowerPartner[] | undefined) ?? [];
   }
@@ -466,6 +478,7 @@ export class BattleTowerService {
   /** Los rivales que no salen de las listas (el aprendiz guardado): los da quien los tiene. */
   specialOpponents: SpecialTowerOpponents | null = null;
 
+  /** Los datos de un entrenador del Frente por su identificador, o `null`. */
   async trainerData(id: string): Promise<FrontierTrainerData | null> {
     if (this.specialOpponents?.handles(id)) return this.specialOpponents.data(id);
     const data = await this.frontierData();

@@ -67,6 +67,7 @@ export interface IDataRepositoryPort {
   getDecorations(): Promise<DecorationData>;
 }
 
+/** No existe lo que se ha pedido a los datos del juego. */
 export class DataNotFoundError extends Error {
   constructor(
     readonly kind: string,

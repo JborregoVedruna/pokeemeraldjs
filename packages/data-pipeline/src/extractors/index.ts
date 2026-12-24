@@ -120,13 +120,14 @@ export const EXTRACTORS: readonly Extractor[] = [
   introExtractor,
   itemsExtractor,
   berriesExtractor,
+  // Antes que los objetos del mapa: los muñecos y cojines también lo son.
+  decorationsExtractor,
   // Después de los mapas: sprites de los objetos inanimados que aparecen en ellos.
   fieldPropsExtractor,
   // Después de especies (nombres de los grupos de Pokémon).
   easyChatExtractor,
   // Mapa de Hoenn y MATCH CALL.
   pokenavExtractor,
-  decorationsExtractor,
   scriptsExtractor,
   // Después de mapas y scripts: personas y Pokémon de los mapas y los que ponen los scripts.
   charactersExtractor,

@@ -1,5 +1,6 @@
 import type { PlayerStep } from '../use-cases/UpdateWorldUseCase';
 import { SideServices } from './SideServices';
+import { isFrontierPlace } from '../../domain/frontier/FrontierPlaces';
 import { TrainerTowerService } from '../trainertower/TrainerTowerService';
 import { FieldScenes } from './FieldScenes';
 import { MiningGame } from '../../domain/minigames/Mining';
@@ -33,7 +34,7 @@ import { EC_EMPTY_WORD, wordText } from '../../domain/easychat/EasyChat';
 import { EMPTY_GAME_CONFIG, clearedOnMapChange, genderedValue, rivalNameOf, type GameConfig, type LogMetatiles, type MetatileRemap } from '../../domain/config/GameConfig';
 import { text, textPages } from '../../shared/Texts';
 import type { SpecialAction } from '../../domain/scripting/SpecialActions';
-import { LilycoveLadyService } from '../lilycove/LilycoveLadyService';
+import { LadyService } from '../lady/LadyService';
 import { BerryService } from '../berries/BerryService';
 import { EasyChatFlow } from '../easychat/EasyChatFlow';
 import { RotatingNpcService } from '../npc/RotatingNpcService';
@@ -143,6 +144,7 @@ export interface StartTrainerBattle {
   (trainer: Trainer, second?: Trainer | null, partner?: Trainer | null): Promise<boolean>;
 }
 
+/** La especie de una constante del original (`SPECIES_MEW` → `mew`). */
 const speciesIdOf = (constant: string): string => constant.replace(/^SPECIES_/, '').toLowerCase();
 
 
@@ -159,6 +161,10 @@ const CHANGE_FADE_MS = FADE_STEP_MS * 8;
 const LOTTERY_SALT = 0x03007173;
 const MIRAGE_SALT = 0x0300714c;
 
+/**
+ * Lleva los scripts al juego: pide a `ScriptEngine` el siguiente efecto, lo hace (mensajes, movimientos, combates, menús…) y
+ * le devuelve la respuesta.
+ */
 export class ScriptRunner {
   private engine: ScriptEngine | null = null;
   private data: ScriptData | null = null;
@@ -191,9 +197,10 @@ export class ScriptRunner {
         return active && outbreakEncounter(active, String(this.session.requirePlayer().mapId), (n) => this.random.nextInt(n)) ? { species: String(active.species), level: active.level } : null;
       },
       facility: async () => {
-        const id = String(this.session.currentMap?.id);
-        if (id === 'BattleFrontier_BattlePyramidFloor') return (await this.pyramidEncounter(true))?.mon ?? null;
-        if (id === 'BattleFrontier_BattlePikeRoomWildMons') return (await this.pikeEncounter(true))?.mon ?? null;
+        const id = this.session.currentMap?.id;
+        const { frontier } = await this.gameConfig();
+        if (isFrontierPlace(frontier, id, 'pyramidFloor')) return (await this.pyramidEncounter(true))?.mon ?? null;
+        if (isFrontierPlace(frontier, id, 'pikeWild')) return (await this.pikeEncounter(true))?.mon ?? null;
         return undefined;
       },
       rareFishing: (at) => this.rareFishing(at),
@@ -231,7 +238,7 @@ export class ScriptRunner {
     this.blender = new BerryBlenderService(session, repository, random);
     this.contest = new ContestService(session, repository, random);
     this.daycare = new DaycareService(session, repository, presenter, random, audio);
-    this.lilycoveLady = new LilycoveLadyService(session, repository, presenter, random, (id) => this.data?.constants?.[`ITEM_${id.toUpperCase()}`] ?? 0, (id) => this.speciesNumbers.get(id) ?? 0);
+    this.lady = new LadyService(session, repository, presenter, random, (id) => this.data?.constants?.[`ITEM_${id.toUpperCase()}`] ?? 0, (id) => this.speciesNumbers.get(id) ?? 0);
     this.secretBases = new SecretBaseService(session, repository, presenter, audio, {
       warp: (mapId, warpId, x, y) => this.warp(mapId, warpId, x, y),
       showFieldMoveMon: async (slot) => {
@@ -252,7 +259,7 @@ export class ScriptRunner {
   readonly followers: FollowerService;
 
   /** La dama de Lilycove. */
-  private readonly lilycoveLady: LilycoveLadyService;
+  private readonly lady: LadyService;
 
   /** Bases secretas. */
   private readonly secretBases: SecretBaseService;
@@ -389,6 +396,7 @@ export class ScriptRunner {
     await this.presenter.closeMessage();
   }
 
+  /** Un paso para la guardería: puede abrirse un huevo. Devuelve si ha pasado algo. */
   async daycareStep(): Promise<boolean> {
     if (this.running || this.session.mode !== 'overworld') return false;
     const { hatchIndex } = await this.daycare.step();
@@ -484,6 +492,7 @@ export class ScriptRunner {
     else this.audio.stopMusic(fadeMs || 500);
   }
 
+  /** ¿Hay que dejar la música que suena al cambiar de mapa? (FLAG_DONT_TRANSITION_MUSIC). */
   private keepsMusic(): boolean {
     const flag = this.config?.field.dontTransitionMusicFlag;
     return !!flag && this.session.requirePlayer().hasFlag(flag);
@@ -496,6 +505,7 @@ export class ScriptRunner {
     this.audio.fadeOutUnless?.(this.mapMusic(next, player), FADE_STEP_MS * (indoors ? 2 : 4));
   }
 
+  /** ¿Se está ejecutando un script? */
   get isRunning(): boolean {
     return this.running;
   }
@@ -568,7 +578,7 @@ export class ScriptRunner {
     // ON_RESUME: también al cargar el mapa (y al volver de un combate): pasos especiales, agujeros…
     if (scripts?.onResume) await this.execute(scripts.onResume, null, { silent: true });
     // La Pirámide: el radio de luz que ha puesto su ON_TRANSITION (pyramid_updatelight 32).
-    if (/^BattleFrontier_BattlePyramid(Floor|Top)$/.test(String(map.id))) {
+    if (isFrontierPlace((await this.gameConfig()).frontier, map.id, 'pyramidFloor', 'pyramidTop')) {
       this.session.currentMap = new WorldMap({ ...this.session.requireMap().data, lightRadius: this.pyramid.light() } as never);
     }
     // Bases secretas: la entrada abierta de la base del jugador y, dentro, sus adornos y su PC.
@@ -601,6 +611,7 @@ export class ScriptRunner {
   /** El parpadeo del ordenador de la lotería en marcha (se para con EndLotteryCornerComputerEffect). */
   private lotteryFlicker: { stop: boolean } | null = null;
 
+  /** Cambia casillas del mapa y las dibuja al momento. */
   private async setTilesNow(changes: readonly MetatileChange[]): Promise<void> {
     const map = this.session.requireMap();
     for (const c of changes) this.session.tileOverrides.set(`${c.x},${c.y}`, c);
@@ -615,6 +626,7 @@ export class ScriptRunner {
     return (await this.engineReady()).patch(run, { temps: { [name ?? 'VAR_RESULT']: value } });
   }
 
+  /** Hace un `special` del mapa. `silent`: sin enseñarlo; `resultVar`: dónde deja la respuesta. */
   private async fieldSpecial(action: SpecialAction, run: ScriptRun, silent: boolean, resultVar?: string): Promise<ScriptRun> {
     const config = await this.gameConfig();
     const frames = (n: number): Promise<void> => this.presenter.delay((n * 1000) / 60);
@@ -802,10 +814,10 @@ export class ScriptRunner {
       case 'records.hide':
         if (!silent) await this.presenter.closeTextWindow();
         return run;
-      case 'rayquaza_scene.play':
-        // Script_DoRayquazaScene: escena aparte y vuelta al mapa con su música (CB2_ReturnToFieldContinueScriptPlayMapMusic).
-        if (!silent && this.presenter.playRayquazaScene) {
-          await this.presenter.playRayquazaScene((run.temps['VAR_0x8004'] ?? 0) !== 0);
+      case 'scene.play':
+        // Escena aparte de la historia y vuelta al mapa con su música (CB2_ReturnToFieldContinueScriptPlayMapMusic).
+        if (!silent && this.presenter.playStoryScene && config.specials.storyScene) {
+          await this.presenter.playStoryScene({ id: config.specials.storyScene, variant: run.temps['VAR_0x8004'] ?? 0 });
           this.playMapMusic();
           // Al volver al campo la pantalla aparece desde negro (FieldCB_ContinueScriptHandleMusic).
           if (this.screenFaded) {
@@ -1422,9 +1434,9 @@ export class ScriptRunner {
       }
       case 'palace.call':
       case 'arena.call':
-      case 'tent.verdanturf':
-      case 'tent.fallarbor':
-      case 'tent.slateport':
+      case 'tent.palace':
+      case 'tent.arena':
+      case 'tent.factory':
       case 'tower.call': {
         // CallBattleTowerFunc / CallBattlePalaceFunction / Call<Carpa>TentFunction: la función de VAR_0x8004.
         const frontier = config.frontier;
@@ -1435,7 +1447,7 @@ export class ScriptRunner {
           ? await this.tower.call(frontier, run.temps, BATTLE_OUTCOME[this.session.lastBattleOutcome ?? ''] ?? 0)
           : action === 'palace.call' || action === 'arena.call'
             ? await (action === 'palace.call' ? this.facilities.palace(frontier, run.temps, itemNumber) : this.facilities.arena(frontier, run.temps, itemNumber))
-            : (action === 'tent.slateport' ? await this.factoryRentals.tentCall(frontier, 'slateport', run.temps['VAR_0x8004'] ?? 0) : null)
+            : (action === 'tent.factory' ? await this.factoryRentals.tentCall(frontier, 'tent', run.temps['VAR_0x8004'] ?? 0) : null)
               ?? await this.facilities.tent(frontier, action.replace(/^tent\./, ''), run.temps, itemNumber);
         if ('screen' in out && (out as FactoryCallResult).screen) return this.afterFactory(engine, run, frontier, out as FactoryCallResult, silent);
         if (out.givePrize) {
@@ -1578,8 +1590,9 @@ export class ScriptRunner {
         // ShowMapNamePopup: el cartel con el nombre del mapa (en la Pirámide, con el piso).
         if (!silent) {
           // En la Pirámide, sBattlePyramid_MapHeaderStrings: el piso (o la cima, el 7).
-          const top = String(this.session.requireMap().id) === 'BattleFrontier_BattlePyramidTop';
-          const inPyramid = top || String(this.session.requireMap().id) === 'BattleFrontier_BattlePyramidFloor';
+          const { frontier: places } = await this.gameConfig();
+          const top = isFrontierPlace(places, this.session.requireMap().id, 'pyramidTop');
+          const inPyramid = top || isFrontierPlace(places, this.session.requireMap().id, 'pyramidFloor');
           await this.presenter.showMapName?.(this.session.requireMap().data.regionName ?? '', inPyramid ? (top ? 7 : this.frontier.state().battleNum) : undefined);
         }
         return run;
@@ -1848,6 +1861,7 @@ export class ScriptRunner {
     return Math.floor((now.getTime() - now.getTimezoneOffset() * 60_000) / 86_400_000);
   }
 
+  /** Lo que cambia al pasar los días (UpdatePerDay). */
   private async dailyEvents(config: GameConfig): Promise<void> {
     // UpdateDaysPassedSinceFormChange: hace falta la tabla de especies antes de tocar al jugador.
     const species = await this.repository.getAllSpecies();
@@ -1974,10 +1988,10 @@ export class ScriptRunner {
       }
     }
     if (this.session.stepCallback === 'STEP_CB_ASH') return this.ashStep();
-    if (this.session.stepCallback === 'STEP_CB_SOOTOPOLIS_ICE') return this.thinIceStep();
+    if (this.session.stepCallback === 'thin_ice') return this.thinIceStep();
     if (this.session.stepCallback === 'STEP_CB_ICEFALL_CAVE') return this.flaggedIceStep();
-    if (this.session.stepCallback === 'STEP_CB_PACIFIDLOG_BRIDGE') return this.logBridgeStep();
-    if (this.session.stepCallback === 'STEP_CB_FORTREE_BRIDGE') return this.fortreeBridgeStep();
+    if (this.session.stepCallback === 'log_bridge') return this.logBridgeStep();
+    if (this.session.stepCallback === 'swaying_bridge') return this.swayingBridgeStep();
     if (this.session.stepCallback === 'STEP_CB_SECRET_BASE') return this.secretBases.afterStep();
     if (this.session.stepCallback !== 'STEP_CB_CRACKED_FLOOR') return;
     const config = (await this.gameConfig()).field.crackedFloor;
@@ -2163,6 +2177,7 @@ export class ScriptRunner {
     return this.presenter.setMetatiles(tiles.map((c) => ({ ...c, above: raw.data.metatiles?.[String(c.metatile)]?.above ?? false })));
   }
 
+  /** El comportamiento de esa casilla. */
   private behaviorAt(x: number, y: number): string {
     const map = this.session.effectiveMap();
     const p = TilePosition.of(x, y);
@@ -2180,14 +2195,15 @@ export class ScriptRunner {
     return [];
   }
 
+  /** Prepara los puentes que se hunden al pisarlos, con el jugador ya encima. */
   private async bridgeStepInit(draw: boolean): Promise<void> {
     const config = await this.gameConfig();
     const { x, y } = this.session.requirePlayer().position;
     this.bridgeStep = { x, y };
-    if (this.session.stepCallback === 'STEP_CB_PACIFIDLOG_BRIDGE' && config.field.logBridge) {
+    if (this.session.stepCallback === 'log_bridge' && config.field.logBridge) {
       await this.setTiles(this.logTiles(config.field.logBridge.submerged, x, y), draw);
-    } else if (this.session.stepCallback === 'STEP_CB_FORTREE_BRIDGE' && config.field.fortreeBridge && this.behaviorAt(x, y) === 'fortree_bridge') {
-      await this.setTiles(this.fortreeTiles(config.field.fortreeBridge, x, y, 'lower'), draw);
+    } else if (this.session.stepCallback === 'swaying_bridge' && config.field.swayingBridge && this.behaviorAt(x, y) === 'swaying_bridge') {
+      await this.setTiles(this.swayingTiles(config.field.swayingBridge, x, y, 'lower'), draw);
     }
   }
 
@@ -2219,7 +2235,8 @@ export class ScriptRunner {
     });
   }
 
-  private fortreeTiles(bridge: NonNullable<GameConfig['field']['fortreeBridge']>, x: number, y: number, to: 'lower' | 'raise'): MetatileChange[] {
+  /** Las casillas que cambian al hundirse o levantarse un tramo del puente. */
+  private swayingTiles(bridge: NonNullable<GameConfig['field']['swayingBridge']>, x: number, y: number, to: 'lower' | 'raise'): MetatileChange[] {
     const current = this.metatileAt(x, y);
     for (const [raised, lowered] of bridge.pairs) {
       if (to === 'lower' && current === raised) return [{ x, y, metatile: lowered, impassable: false }];
@@ -2233,32 +2250,32 @@ export class ScriptRunner {
    * de atrás sube y la nueva baja, y la de atrás rebota (baja a los 5 fotogramas y a los 12, y vuelve a subir).
    * Sin el BUGFIX del original: al subir al puente desde fuera, la primera tabla no baja.
    */
-  private async fortreeBridgeStep(): Promise<void> {
-    const bridge = (await this.gameConfig()).field.fortreeBridge;
+  private async swayingBridgeStep(): Promise<void> {
+    const bridge = (await this.gameConfig()).field.swayingBridge;
     const prev = this.bridgeStep;
     if (!bridge || !prev) return;
     const player = this.session.requirePlayer();
     const { x, y } = player.position;
     if (x === prev.x && y === prev.y) return;
-    const cur = this.behaviorAt(x, y) === 'fortree_bridge';
-    const was = this.behaviorAt(prev.x, prev.y) === 'fortree_bridge';
+    const cur = this.behaviorAt(x, y) === 'swaying_bridge';
+    const was = this.behaviorAt(prev.x, prev.y) === 'swaying_bridge';
     const map = this.session.effectiveMap();
     const onBridge = (map.contains(player.position) ? map.tileAt(player.position).elevation : 0) % 2 === 0;
     if (onBridge && (cur || was)) this.audio.playSound(bridge.sound);
     this.bridgeStep = { x, y };
     if (!was || !onBridge) return;
     const old = { ...prev };
-    await this.setTiles(this.fortreeTiles(bridge, old.x, old.y, 'raise'), true);
-    await this.setTiles(this.fortreeTiles(bridge, x, y, 'lower'), true);
+    await this.setTiles(this.swayingTiles(bridge, old.x, old.y, 'raise'), true);
+    await this.setTiles(this.swayingTiles(bridge, x, y, 'lower'), true);
     // El rebote de la tabla de atrás (tBounceTime 16 -> 0: baja con %7 == 4 y se redibuja subida con %7 == 0).
     const frame = (n: number): Promise<void> => this.presenter.delay((n * 1000) / 60);
     void (async () => {
       for (const [lowerAt, raiseAt] of [[5, 9], [12, 16]] as const) {
         await frame(lowerAt === 5 ? 5 : lowerAt - 9);
-        const down = this.fortreeTiles(bridge, old.x, old.y, 'lower');
+        const down = this.swayingTiles(bridge, old.x, old.y, 'lower');
         await this.setTiles(down, true);
         await frame(raiseAt - lowerAt);
-        await this.setTiles(this.fortreeTiles(bridge, old.x, old.y, 'raise'), true);
+        await this.setTiles(this.swayingTiles(bridge, old.x, old.y, 'raise'), true);
       }
     })();
   }
@@ -2318,6 +2335,7 @@ export class ScriptRunner {
     }
   }
 
+  /** Ejecuta los scripts que saltan solos según una variable, mientras quede alguno (MAP_SCRIPT_ON_FRAME_TABLE). */
   private async frameScriptsLoop(): Promise<boolean> {
     const all = (await this.load()).mapScripts;
     let ran = false;
@@ -2464,6 +2482,7 @@ export class ScriptRunner {
     return ok(undefined);
   }
 
+  /** Ejecuta un script entero. `triggeredBy`: el personaje con quien se habla. */
   async run(label: string, triggeredBy: number | null = null): Promise<void> {
     try {
       await this.execute(label, triggeredBy, { silent: false });
@@ -2708,6 +2727,7 @@ export class ScriptRunner {
   /** El entrenador que ya está hecho para el próximo combate (la Torre Entrenador). */
   private readyTrainer: Trainer | null = null;
 
+  /** Sigue con el script que pidió el combate, ya con su resultado. */
   async afterBattle(outcome: BattleOutcome | null): Promise<void> {
     this.session.lastBattleOutcome = outcome?.kind ?? null;
     // El mapa se ha vuelto a dibujar: el jugador que estaba oculto sigue oculto (su objeto conserva invisible).
@@ -2838,6 +2858,7 @@ export class ScriptRunner {
     return name && !featureOn(config, 'nameBox.suppressFlag', this.session.requirePlayer()) ? { speaker: name } : {};
   }
 
+  /** El nombre de un entrenador para el recuadro de quien habla, si está encendido. */
   private async trainerSpeaker(trainer: Trainer): Promise<{ speaker?: string }> {
     const config = await this.gameConfig();
     return feature(config, 'nameBox.trainers') ? this.speakerOption(config, trainer.name) : {};
@@ -2945,7 +2966,7 @@ export class ScriptRunner {
   private async pyramidFloor(config: GameConfig, map: WorldMap): Promise<WorldMap> {
     const frontier = config.frontier;
     const pc = frontier?.pyramid;
-    if (!frontier || !pc || String(map.id) !== 'BattleFrontier_BattlePyramidFloor') return map;
+    if (!frontier || !pc || !isFrontierPlace(frontier, map.id, 'pyramidFloor')) return map;
     await this.tower.frontierData();
     const squares: PyramidSquare[] = [];
     for (const name of pc.squares) {
@@ -2976,7 +2997,7 @@ export class ScriptRunner {
   private async pyramidBag(config: GameConfig, map: WorldMap): Promise<void> {
     const frontier = config.frontier;
     if (!frontier?.pyramid) return;
-    const inside = /^BattleFrontier_BattlePyramid(Floor|Top)$/.test(String(map.id));
+    const inside = isFrontierPlace(frontier, map.id, 'pyramidFloor', 'pyramidTop');
     const player = this.session.requirePlayer();
     const pocketOf = async (id: string) => (await this.repository.getItem(ItemId(id)).catch(() => null))?.pocket ?? 'items';
     if (inside && !this.pyramid.bagSaved && this.frontier.state().challengeStatus !== (frontier.challengeStatus?.['lost'] ?? 4)) {
@@ -3072,7 +3093,7 @@ export class ScriptRunner {
     const config = await this.gameConfig();
     const pc = config.frontier?.pyramid;
     const map = this.session.currentMap;
-    if (!pc || !map || String(map.id) !== 'BattleFrontier_BattlePyramidFloor') return false;
+    if (!pc || !map || !isFrontierPlace((await this.gameConfig()).frontier, map.id, 'pyramidFloor')) return false;
     const p = this.session.requirePlayer().position;
     if ((map.data.metatileIds?.[p.y * map.data.width + p.x] ?? -1) !== pc.exitMetatile) return false;
     await this.run('BattlePyramid_WarpToNextFloor');
@@ -3088,7 +3109,7 @@ export class ScriptRunner {
     const frontier = config.frontier;
     const pc = frontier?.pyramid;
     const map = this.session.currentMap;
-    if (!frontier || !pc || !map || String(map.id) !== 'BattleFrontier_BattlePyramidFloor') return null;
+    if (!frontier || !pc || !map || !isFrontierPlace(frontier, map.id, 'pyramidFloor')) return null;
     const floor = Math.min(pc.floorEncounters.length - 1, this.frontier.state().battleNum);
     const table = pc.floorEncounters[floor];
     if (!table || (!guaranteed && (this.randomWildOff(config) || this.random.nextInt(2880) >= table.rate * 16))) return null;
@@ -3131,7 +3152,7 @@ export class ScriptRunner {
     const frontier = (await this.gameConfig()).frontier;
     const pk = frontier?.pike;
     const map = this.session.currentMap;
-    if (!frontier || !pk || !map || String(map.id) !== 'BattleFrontier_BattlePikeRoomWildMons') return null;
+    if (!frontier || !pk || !map || !isFrontierPlace(frontier, map.id, 'pikeWild')) return null;
     const table = pk.encounters[this.pike.wildHeader(frontier)];
     if (!table || (!guaranteed && (this.randomWildOff(await this.gameConfig()) || this.random.nextInt(2880) >= table.rate * 16))) return null;
     const slotSpecies = table.species[this.pyramid.landSlot()] ?? table.species[0] ?? '';
@@ -3226,6 +3247,7 @@ export class ScriptRunner {
 
   /** IsDomeRareMove: los movimientos que aprende por nivel menos del 5 % de las especies. */
   private rareCache: Promise<Set<string>> | null = null;
+  /** Los movimientos raros que cuentan al juzgar a los del Domo. */
   private domeRareMoves(all: ReadonlyMap<SpeciesId, Species>): Promise<Set<string>> {
     this.rareCache ??= Promise.resolve().then(() => {
       const count = new Map<string, number>();
@@ -3241,6 +3263,7 @@ export class ScriptRunner {
 
   /** Lo que el Domo necesita de movimientos, especies y tipos (cargado una vez). */
   private domeEnvCache: Promise<DomeEnv> | null = null;
+  /** Lo que el Domo necesita para simular sus combates: movimientos, especies y tipos. */
   private domeEnv(): Promise<DomeEnv> {
     this.domeEnvCache ??= (async () => {
       const [moves, species, chart] = await Promise.all([this.repository.getAllMoves(), this.repository.getAllSpecies(), this.repository.getTypeChart()]);
@@ -3427,7 +3450,7 @@ export class ScriptRunner {
   /** El combate de instalación del objeto (la Colina): su presentación y su frase al perder, sin repetirse. */
   private async facilityBattle(localId: number): Promise<Extract<ScriptEffect, { kind: 'trainer_battle' }> | null> {
     // Pirámide Batalla: el entrenador del Frente de ese puesto (trainerIds[localId − 1]), con sus frases de Easy Chat.
-    if (String(this.session.currentMap?.id ?? '') === 'BattleFrontier_BattlePyramidFloor') {
+    if (isFrontierPlace((await this.gameConfig()).frontier, this.session.currentMap?.id, 'pyramidFloor')) {
       const tid = this.session.objects.get(localId)?.event.kind === 'trainer' ? (this.session.objects.get(localId)?.event as { trainerId?: string }).trainerId ?? '' : '';
       if (!tid) return null;
       const data = await this.tower.trainerData(tid);
@@ -3639,6 +3662,7 @@ export class ScriptRunner {
   /** Se están mirando las tablas ON_FRAME (checkFrameScripts ya sigue con las del mapa nuevo). */
   private inFrameCheck = false;
 
+  /** Prepara el mapa para un script, lo ejecuta y lo deja como estaba. */
   private async execute(label: string, triggeredBy: number | null, opts: { silent: boolean }, selectedItem?: string): Promise<void> {
     const engine = await this.engineReady();
     if (!engine.has(label)) return;
@@ -3651,6 +3675,7 @@ export class ScriptRunner {
     if (topLevel && this.mapLoads !== loadsBefore && !this.session.suspendedScript) await this.checkFrameScripts();
   }
 
+  /** Avanza el script, efecto a efecto, hasta que acaba. */
   private async loop(initial: ScriptRun, opts: { silent: boolean }, label = initial.stack[0]?.label ?? ''): Promise<void> {
     const engine = await this.engineReady();
     const config = await this.gameConfig();
@@ -3744,6 +3769,7 @@ export class ScriptRunner {
     }
   }
 
+  /** Hace un efecto del script y devuelve cómo sigue. */
   private async perform(
     effect: ScriptEffect,
     run: ScriptRun,
@@ -4031,7 +4057,7 @@ export class ScriptRunner {
         this.session.stepCallback = effect.callback;
         this.bridgeStep = null;
         // Al poner el callback con el jugador encima, el tronco se hunde / el puente baja enseguida (estado 0).
-        if (effect.callback === 'STEP_CB_PACIFIDLOG_BRIDGE' || effect.callback === 'STEP_CB_FORTREE_BRIDGE') await this.bridgeStepInit(!opts.silent);
+        if (effect.callback === 'log_bridge' || effect.callback === 'swaying_bridge') await this.bridgeStepInit(!opts.silent);
         return same;
       case 'hole_warp':
         this.session.holeWarp = effect.mapConstant;
@@ -4241,10 +4267,10 @@ export class ScriptRunner {
         const mart = new MartFlow(this.session, this.repository, this.presenter, this.audio, this.events);
         if (effect.decor) await mart.runDecorations(effect.items, effect.decor);
         else {
-          // Las rebajas de Slateport (POKENEWS_SLATEPORT): con la noticia en su día, hablando con el gurú de la energía.
+          // Las rebajas: con la noticia en su día y, según el juego, solo en un sitio o hablando con alguien.
           const news = (await this.gameConfig()).tv.pokeNews;
           const talked = run.triggeredBy !== null ? this.session.objects.get(run.triggeredBy)?.event.localIdName ?? null : null;
-          await mart.run(effect.items, !!news && this.tv.pokeNewsActive(news.slateport.kind, talked));
+          await mart.run(effect.items, !!news && this.tv.pokeNewsActive(news.sale, talked));
         }
         return same;
       }
@@ -4419,13 +4445,13 @@ export class ScriptRunner {
         await this.warp(to.map, null, to.x, to.y);
         return { run, pendingMoves: [], messageOpen: false };
       }
-      case 'lilycove_lady': {
+      case 'lady': {
         if (opts.silent) return same;
         await Promise.all(pendingMoves);
         // Las pantallas (mochila, preguntas) cierran antes el mensaje.
         if (messageOpen && /open_bag|open_case|show_question|get_answer|set_custom/.test(effect.action)) await this.presenter.closeMessage();
         await this.load();
-        const outcome = await this.lilycoveLady.run(effect.action, run.temps, run.selectedItem, effect.resultVar);
+        const outcome = await this.lady.run(effect.action, run.temps, run.selectedItem, effect.resultVar);
         const patched = (await this.engineReady()).patch(run, {
           temps: { ...run.temps, ...outcome.temps },
           strVars: outcome.strVars,
@@ -4787,7 +4813,7 @@ export class ScriptRunner {
       case 'pokedex_rating': {
         if (opts.silent) return same;
         const [data, config] = await Promise.all([this.repository.getMatchCall().catch(() => null), this.gameConfig()]);
-        const ratings = data?.birch.ratings ?? [];
+        const ratings = data?.professor.ratings ?? [];
         // Los singulares capturados no cuentan (GetPokedexRatingText).
         const caught = pokedexSummary(this.session.requirePlayer(), await this.allSpecies(), config.regionalDexSize).ratingCaught;
         const label = ratings[pokedexRatingIndex(Math.min(effect.caught, caught), config.regionalDexSize, ratings.length)];
@@ -4850,6 +4876,7 @@ export class ScriptRunner {
     }
   }
 
+  /** Pone o quita música, fanfarrias y sonidos. */
   private async playAudio(action: AudioAction, id: string | null): Promise<void> {
     switch (action) {
       case 'music':
@@ -5170,6 +5197,7 @@ export class ScriptRunner {
 
   /** ScriptShowItemDescription y ScriptHideItemDescription (OW_SHOW_ITEM_DESCRIPTIONS). */
   private describedItem: string | null = null;
+  /** Enseña la descripción de un objeto al conseguirlo (`items.showDescription`). */
   private async describeItem(id: string | null): Promise<void> {
     const mode = feature(await this.gameConfig(), 'items.showDescription');
     if (mode === 'never') return;
@@ -5409,6 +5437,7 @@ export class ScriptRunner {
     return loc ? this.relearnableAt(loc, RELEARN_KINDS[temps['MOVE_RELEARNER_STATE'] ?? 0] ?? 'level', true) : [];
   }
 
+  /** Los movimientos que puede recordar el Pokémon de ese sitio. */
   private async relearnableAt(loc: StorageLoc, kind: RelearnKind, script: boolean): Promise<MoveId[]> {
     const player = this.session.requirePlayer();
     const mon = Storage.monAt(player, loc);
@@ -5754,6 +5783,7 @@ export class ScriptRunner {
     return ok(undefined);
   }
 
+  /** Usa un movimiento fuera de combate desde el menú del equipo. Falla si ahí no se puede. */
   async useFieldMove(partyIndex: number, fieldMove: string, targetIndex: number | null = null): Promise<Result<void>> {
     if (this.running || this.session.mode !== 'overworld') return err(domainError('field_move.busy', 'Ahora no se puede usar.'));
     const config = await this.gameConfig();
@@ -5928,6 +5958,7 @@ export class ScriptRunner {
 
   // ------------------------------------------------------------ utilidades
 
+  /** La máquina de scripts, creada la primera vez que hace falta. */
   private async engineReady(): Promise<ScriptEngine> {
     if (!this.engine) {
       this.engine = new ScriptEngine(await this.load(), await this.gameConfig());
@@ -5976,6 +6007,7 @@ export class ScriptRunner {
     return new Date(this.clock?.now() ?? Date.now()).getHours();
   }
 
+  /** Lo que se ve al jugar en el Casino: las fichas y, en la ruleta, los Pokémon que ayudan. */
   private gameCornerView(pokes: readonly string[] = []): import('../ports/driven/IScriptPresenterPort').GameCornerView {
     return { sounds: this.config?.gameCorner?.sounds ?? {}, pokeNames: pokes, hour: () => this.hour() };
   }
@@ -6040,11 +6072,13 @@ export class ScriptRunner {
     return this.config;
   }
 
+  /** Los scripts del juego, leídos una sola vez; vacíos si no hay. */
   private async load(): Promise<ScriptData> {
     if (!this.data) this.data = await this.repository.getScripts().catch(() => ({ labels: {}, mapScripts: {} }));
     return this.data;
   }
 
+  /** El primero de la tabla cuya variable tiene el valor que pide. */
   private firstMatching(table: readonly MapScriptTableEntry[]): MapScriptTableEntry | null {
     return table.find((e) => this.scriptVar(e.variable) === (e.valueVar ? this.scriptVar(e.valueVar) : e.value)) ?? null;
   }
@@ -6054,6 +6088,7 @@ export class ScriptRunner {
     return this.session.scriptTemps[name] ?? this.session.requirePlayer().getVar(name);
   }
 
+  /** El número de un personaje del mapa por su nombre. */
   private localIdOf(name: string): number | undefined {
     for (const [id, state] of this.session.objects) if (state.event.localIdName === name) return id;
     return undefined;
@@ -6067,6 +6102,7 @@ export class ScriptRunner {
     return null;
   }
 
+  /** Dónde está el jugador o un personaje. */
   private positionOf(target: PresenterTarget): { x: number; y: number } {
     if (target === 'player') return this.session.requirePlayer().position.toJSON();
     const state = this.session.objects.get(target);
@@ -6147,11 +6183,13 @@ export class ScriptRunner {
     return { ...same, pendingMoves };
   }
 
+  /** Hacia dónde mira el jugador o un personaje. */
   private facingOf(target: PresenterTarget): Direction {
     if (target === 'player') return this.session.requirePlayer().facing;
     return this.session.objects.get(target)?.facing ?? 'down';
   }
 
+  /** Gira al jugador o a un personaje, sin dibujarlo. */
   private setFacing(target: PresenterTarget, facing: Direction): void {
     if (target === 'player') {
       this.session.player = this.session.requirePlayer().face(facing);
@@ -6219,6 +6257,7 @@ export class ScriptRunner {
     }
   }
 
+  /** Hacia dónde hay que mirar desde ahí para ver al jugador. */
   private directionTowardsPlayer(from: { x: number; y: number }): Direction {
     const p = this.session.requirePlayer().position;
     const dx = p.x - from.x;
@@ -6227,17 +6266,20 @@ export class ScriptRunner {
     return dy > 0 ? 'down' : 'up';
   }
 
+  /** Gira a un personaje hacia el jugador. */
   private async faceTowardsPlayer(target: number, silent = false): Promise<void> {
     const direction = this.directionTowardsPlayer(this.positionOf(target));
     this.setFacing(target, direction);
     if (!silent) await this.presenter.faceObject(target, direction);
   }
 
+  /** El nombre de una especie por su constante. */
   private speciesName(constant: string): string {
     const id = speciesIdOf(constant);
     return this.speciesNames.get(id) ?? id.replace(/^./, (c) => c.toUpperCase());
   }
 
+  /** Le da un Pokémon o un huevo al jugador: al equipo o, si está lleno, al PC. */
   private async giveMon(speciesId: string, level: number, speciesConstant = `SPECIES_${speciesId.toUpperCase()}`, egg = false): Promise<number> {
     const [species, moves] = await Promise.all([this.repository.getSpecies(SpeciesId(speciesId)), this.repository.getAllMoves()]);
     const player = this.session.requirePlayer();

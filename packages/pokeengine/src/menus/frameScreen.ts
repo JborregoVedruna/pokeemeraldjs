@@ -15,6 +15,7 @@ export class Layer {
   /** `prefix`: el de sus texturas ("pokedex", "pokenav"…); `textDepth`: la capa de sus textos. */
   constructor(readonly scene: Phaser.Scene, private readonly prefix: string, private readonly textDepth: number) {}
 
+  /** Apunta un dibujo para quitarlo con la capa. */
   keep<T extends { destroy(): void }>(o: T): T {
     this.objects.push(o);
     return o;
@@ -23,9 +24,11 @@ export class Layer {
   image(name: string, x: number, y: number, depth: number, origin = 0.5): Phaser.GameObjects.Image {
     return this.keep(this.scene.add.image(x, y, `${this.prefix}:${name}`).setOrigin(origin).setDepth(depth).setScrollFactor(0));
   }
+  /** Escribe un texto en la capa; sin decir la profundidad, encima de los dibujos. */
   text(value: string, x: number, y: number, style: GbaTextStyle, depth: number = this.textDepth): GbaText {
     return this.keep(new GbaText(this.scene, x, y, value, style).setDepth(depth).setScrollFactor(0));
   }
+  /** Quita todo lo de la capa. */
   destroy(): void {
     destroyAll(this.objects);
     this.objects.length = 0;
@@ -42,9 +45,11 @@ export class Buttons {
   constructor(private readonly ctx: MenuContext) {
     void this.listen();
   }
+  /** Va guardando los botones que se pulsan. */
   private async listen(): Promise<void> {
     while (!this.stopped) this.queued.push(await this.ctx.input.next());
   }
+  /** Un fotograma: el botón recién pulsado y cuánto llevan las direcciones. */
   tick(): void {
     this.pressed = this.queued.shift() ?? null;
     for (const b of ['up', 'down', 'left', 'right'] as const) this.heldFor.set(b, this.held(b) ? (this.heldFor.get(b) ?? 0) + 1 : 0);
@@ -67,6 +72,7 @@ export class Buttons {
     this.queued.length = 0;
     this.pressed = null;
   }
+  /** Deja de escuchar. */
   stop(): void {
     this.stopped = true;
     this.ctx.input.cancel();

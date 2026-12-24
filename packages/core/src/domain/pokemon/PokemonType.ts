@@ -6,5 +6,6 @@ export const POKEMON_TYPES = [
 ] as const;
 export type PokemonType = (typeof POKEMON_TYPES)[number];
 
+/** ¿Es uno de los tipos que existen? */
 export const isPokemonType = (value: string): value is PokemonType =>
   (POKEMON_TYPES as readonly string[]).includes(value);

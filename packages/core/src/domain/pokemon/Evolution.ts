@@ -32,6 +32,7 @@ export interface EvolutionContext {
   readonly criticalHits?: (uid: string) => number;
 }
 
+/** Compara dos números como pide la condición de la evolución. */
 const compare = (a: number, op: 'lt' | 'eq' | 'gt', b: number): boolean => (op === 'lt' ? a < b : op === 'eq' ? a === b : a > b);
 
 /** IF_WEATHER: los tiempos del mapa que valen por lluvia y por niebla. */
@@ -95,6 +96,7 @@ export const meetsCondition = (mon: PokemonData, c: EvolutionCondition, ctx: Evo
   }
 };
 
+/** ¿Cumple todas las condiciones de esa evolución? (DoesMonMeetAdditionalConditions). */
 const conditionsMet = (mon: PokemonData, evo: Evolution, ctx: EvolutionContext): boolean =>
   (evo.conditions ?? []).every((c) => meetsCondition(mon, c, ctx));
 

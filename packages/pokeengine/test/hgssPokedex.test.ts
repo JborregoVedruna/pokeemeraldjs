@@ -1,11 +1,15 @@
+import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { dexMoves, evolutionLines, otherForms, preEvolutions, registerTexts, type Item, type Move, type Species } from '@pokejs/core';
 import { areasOf } from '../src/menus/pokedex/dexLogic';
 import { catchText, eggGroupsText, evolutionText, genderText, hatchText, statBars } from '../src/menus/pokedex/hgssLogic';
 import { dexSkin, pic } from '../src/menus/pokedex/dexLogic';
+import { layeredFile } from '../files/layers.mjs';
 
-const json = <T>(name: string): T => JSON.parse(readFileSync(new URL(`../../../apps/web/public/data/${name}`, import.meta.url), 'utf8')) as T;
+const EMERALD = fileURLToPath(new URL('../../pokeemerald/public', import.meta.url));
+
+const json = <T>(name: string): T => JSON.parse(readFileSync(layeredFile(EMERALD, `data/${name}`)!, 'utf8')) as T;
 const byId = <T extends { readonly id: string }>(list: readonly T[]): Map<string, T> => new Map(list.map((x) => [x.id as string, x]));
 const species = byId(json<Species[]>('species.json'));
 const catalog = { species, moves: byId(json<Move[]>('moves.json')), items: byId(json<Item[]>('items.json')) };
@@ -18,10 +22,10 @@ describe('Pokédex al estilo HGSS', () => {
 
   it('solo cambia de imágenes si el juego la enciende', () => {
     expect(dexSkin({})).toBeNull();
-    expect(pic(null, 'list_back_hoenn')).toBe('list_back_hoenn');
+    expect(pic(null, 'list_back_regional')).toBe('list_back_regional');
     const dark = dexSkin({ features: { 'pokedex.hgss': true, 'pokedex.hgssDark': true, 'pokedex.hgssLowercase': true } });
-    expect(pic(dark, 'list_back_hoenn')).toBe('hgss/dark/deca_list_back_hoenn');
-    expect(pic(dark, 'info_hoenn')).toBe('hgss/dark/info_hoenn');
+    expect(pic(dark, 'list_back_regional')).toBe('hgss/dark/deca_list_back_regional');
+    expect(pic(dark, 'info_regional')).toBe('hgss/dark/info_regional');
   });
 
   it('las evoluciones salen con las suyas detrás y dicen cómo se consiguen', () => {

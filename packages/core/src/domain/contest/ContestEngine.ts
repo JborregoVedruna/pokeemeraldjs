@@ -87,6 +87,7 @@ export interface ContestantStatus {
   attentionLevel: number;
 }
 
+/** El estado de un concursante antes de su primer turno. */
 const freshStatus = (): ContestantStatus => ({
   appeal: 0, baseAppeal: 0, pointTotal: 0, currMove: null, prevMove: null, moveCategory: null, ranking: 0, moveRepeatCount: 0,
   jam: 0, jamReduction: 0, jamSafetyCount: 0, immune: false, resistant: false, moreEasilyStartled: false, nervous: false,
@@ -157,6 +158,10 @@ export interface ContestData {
   readonly effect: (id: string) => ContestEffectInfo | undefined;
 }
 
+/**
+ * La ronda de actuaciones de un concurso (contest.c): turnos, puntos, nervios, combos, público y los efectos de cada
+ * movimiento.
+ */
 export class ContestGame {
   readonly status: ContestantStatus[] = Array.from({ length: CONTESTANT_COUNT }, freshStatus);
   /** gContestantTurnOrder: el turno de cada participante. */
@@ -183,14 +188,17 @@ export class ContestGame {
     this.results.turnOrder = [...this.turnOrder];
   }
 
+  /** Un número al azar de 16 bits (Random). */
   private rand(): number {
     return this.random.nextInt(65536);
   }
 
+  /** Los datos de concurso de un movimiento. */
   private info(move: string | null): ContestMoveInfo | undefined {
     return move ? this.data.move(move) : undefined;
   }
 
+  /** El efecto de concurso de un movimiento. */
   private effectOf(move: string | null): ContestEffectInfo | undefined {
     const m = this.info(move);
     return m ? this.data.effect(m.effect) : undefined;
@@ -200,9 +208,11 @@ export class ContestGame {
   appealTurnOf(i: number): number {
     return this.results.turnOrder[i] ?? 0;
   }
+  /** Los datos de concurso de un movimiento (tipo de actuación, efecto y combos). */
   moveInfo(move: string | null): ContestMoveInfo | undefined {
     return this.info(move);
   }
+  /** El efecto de concurso de un movimiento: corazones, nervios que mete y clase de efecto. */
   moveEffect(move: string | null): ContestEffectInfo | undefined {
     return this.effectOf(move);
   }
@@ -211,6 +221,7 @@ export class ContestGame {
     return this.allowedToCombo(i);
   }
 
+  /** ¿Puede actuar este turno? No, si se lo salta o ya no le quedan (Contest_IsMonsTurnDisabled). */
   canUseTurn(i: number): boolean {
     const s = this.status[i]!;
     return s.numTurnsSkipped === 0 && !s.noMoreTurns;
@@ -223,6 +234,7 @@ export class ContestGame {
     return (this.info(next)?.comboMoves ?? []).includes(starter);
   }
 
+  /** ¿Puede hacer un combo? No, si repite movimiento o está nervioso (AreMovesContestCombo). */
   private allowedToCombo(i: number): boolean {
     const s = this.status[i]!;
     return !s.repeatedMove && !s.nervous;
@@ -387,6 +399,7 @@ export class ContestGame {
     return { total, round2, place };
   }
 
+  /** Un número al azar distinto para cada concursante, para deshacer los empates del orden. */
   private uniqueRandoms(): number[] {
     const out: number[] = [];
     while (out.length < CONTESTANT_COUNT) {
@@ -543,19 +556,24 @@ export class ContestGame {
 
   // ---------------------------------------------------------------- efectos (contest_effect.c)
 
+  /** Apunta el mensaje que saldrá por el efecto en ese concursante (SetContestantEffectStringID). */
   private setString(i: number, id: string): void {
     this.status[i]!.effectStringId = id;
   }
+  /** Apunta su segundo mensaje (SetContestantEffectStringID2). */
   private setString2(i: number, id: string): void {
     this.status[i]!.effectStringId2 = id;
   }
+  /** El concursante que está actuando. */
   private get me(): number {
     return this.results.contestant;
   }
+  /** En qué lugar del turno actúa ese concursante. */
   private turnOf(i: number): number {
     return this.results.turnOrder[i]!;
   }
 
+  /** Aplica el efecto de concurso del movimiento de quien actúa (gContestEffectFuncs). */
   private runEffect(fn: string): void {
     const R = this.results;
     const me = this.me;
@@ -900,6 +918,7 @@ export class ContestGame {
     }
   }
 
+  /** Asusta al que ha actuado justo antes (ContestEffect_StartleFrontMon). */
   private startleFrontMon(): void {
     const me = this.me;
     let hit = false;
@@ -914,6 +933,7 @@ export class ContestGame {
     this.setString(me, 'CONTEST_STRING_STARTLE_ATTEMPT');
   }
 
+  /** Asusta a todos los que han actuado antes en este turno (ContestEffect_StartlePrevMons). */
   private startlePrevMons(): void {
     const me = this.me;
     let hit = false;

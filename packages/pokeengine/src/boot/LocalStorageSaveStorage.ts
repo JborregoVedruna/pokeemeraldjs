@@ -6,15 +6,18 @@ const PREFIX = 'pokejs.save.';
 export class LocalStorageSaveStorage implements ISaveStoragePort {
   constructor(private readonly storage: Storage = window.localStorage) {}
 
+  /** Guarda la partida en esa ranura. */
   async save(slot: string, data: SaveData): Promise<void> {
     this.storage.setItem(PREFIX + slot, JSON.stringify(data));
   }
 
+  /** La partida de esa ranura, o `null`. */
   async load(slot: string): Promise<SaveData | null> {
     const raw = this.storage.getItem(PREFIX + slot);
     return raw ? (JSON.parse(raw) as SaveData) : null;
   }
 
+  /** El resumen de cada ranura ocupada. */
   async list(): Promise<readonly SaveSlotSummary[]> {
     const out: SaveSlotSummary[] = [];
     for (let i = 0; i < this.storage.length; i++) {
@@ -30,12 +33,13 @@ export class LocalStorageSaveStorage implements ISaveStoragePort {
         badges: data.player.badges.length,
         mapId: data.player.location.mapId,
   gender: data.player.gender,
-  pokedex: data.player.flags.includes('FLAG_SYS_POKEDEX_GET') ? data.player.pokedex.caught.length : null,
+  caught: data.player.pokedex.caught.length, flags: data.player.flags,
       });
     }
     return out;
   }
 
+  /** Vacía esa ranura. */
   async delete(slot: string): Promise<void> {
     this.storage.removeItem(PREFIX + slot);
   }

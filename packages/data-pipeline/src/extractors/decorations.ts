@@ -137,8 +137,8 @@ export const decorationsExtractor: Extractor = {
     const menuInfo = spriteRgba(join(source.root, 'graphics/interface/menu_info.png'), loadPalette(join(source.root, 'graphics/decorations/decoration_menu.pal')), 0x0f);
     ui('ball_red', crop(menuInfo, (0xae % 16) * 8, Math.floor(0xae / 16) * 8, 8, 8));
     ui('ball_blue', crop(menuInfo, (0xaf % 16) * 8, Math.floor(0xaf / 16) * 8, 8, 8));
-    for (const who of ['brendan', 'may']) {
-      ui(`put_away_cursor_${who}`, spriteRgba(join(source.root, 'graphics/decorations/put_away_cursor.png'), loadPalette(join(source.root, `graphics/decorations/${who}.pal`)), 0xff, true));
+    for (const [gender, who] of [['male', 'brendan'], ['female', 'may']] as const) {
+      ui(`put_away_cursor_${gender}`, spriteRgba(join(source.root, 'graphics/decorations/put_away_cursor.png'), loadPalette(join(source.root, `graphics/decorations/${who}.pal`)), 0xff, true));
     }
     const data: DecorationData = { decorations, capacity, categoryNames };
     const out = join(ctx.dataDir, 'decorations.json');

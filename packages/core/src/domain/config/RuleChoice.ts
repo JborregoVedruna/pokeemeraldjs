@@ -18,6 +18,7 @@ export const GAME_RULES: RuleChoice = { all: null, each: {} };
 /** Los valores que se pueden elegir: los del juego y cada generación. */
 export const RULE_GENERATIONS: readonly (number | null)[] = [null, ...Array.from({ length: CHAMPIONS }, (_, i) => i + 1)];
 
+/** ¿Es una generación que existe (de la 1 a CHAMPIONS)? */
 const valid = (value: unknown): value is number => typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= CHAMPIONS;
 
 /**

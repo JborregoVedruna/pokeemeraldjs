@@ -9,6 +9,7 @@ export const COACH = { damage: 1, stats: 2, hp: 4 } as const;
 /** ¿Va el combate guiado por el profesor? */
 export const coached = (draft: BattleDraft): boolean => draft.field['coach'] !== undefined;
 
+/** Los comentarios del profesor para este combate. */
 const texts = (draft: BattleDraft): CoachTexts => JSON.parse(String(draft.field['coach'])) as CoachTexts;
 
 /** Dice una frase la primera vez que toca. */

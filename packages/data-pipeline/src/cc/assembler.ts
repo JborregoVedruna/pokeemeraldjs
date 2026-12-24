@@ -8,6 +8,7 @@ interface GasMacro {
   readonly body: readonly string[];
 }
 
+/** Los argumentos separados por comas, sin partir los paréntesis. */
 const splitArgs = (text: string): string[] => {
   const out: string[] = [];
   let depth = 0;
@@ -69,8 +70,10 @@ export class Assembler {
     return new Map([...this.labels].filter(([n]) => !n.startsWith('__L')).map(([n, off]) => [n, base + off]));
   }
 
+  /** El valor de una expresión. */
   private value(expr: string): number { return this.c.evaluate(this.c.pp.expand(lex(expr, 'asm'))); }
 
+  /** Ensambla unas líneas, con sus condiciones (`.if`) y repeticiones. */
   private lines(lines: readonly string[], at: string): void {
     const conds: { on: boolean; done: boolean }[] = [];
     for (let i = 0; i < lines.length; i++) {
@@ -140,6 +143,7 @@ export class Assembler {
     }
   }
 
+  /** Apunta una macro (`.macro`). */
   private define(head: string, body: readonly string[]): void {
     const name = /^\w+/.exec(head)?.[0] ?? '';
     // Los parámetros van separados por comas o por espacios, con valor por defecto.
@@ -151,6 +155,7 @@ export class Assembler {
     this.macros.set(name.toLowerCase(), { params, body });
   }
 
+  /** Ensambla una macro con sus argumentos puestos. */
   private expandMacro(name: string, m: GasMacro, rest: string, at: string): void {
     const values = new Map<string, string>();
     let pos = 0;

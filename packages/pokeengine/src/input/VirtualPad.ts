@@ -12,20 +12,24 @@ export class VirtualPad {
   private readonly held = new Set<PadButton>();
   private readonly listeners = new Set<Listener>();
 
+  /** Pulsa un botón y avisa, si no lo estaba ya. */
   press(button: PadButton): void {
     if (this.held.has(button)) return;
     this.held.add(button);
     for (const l of this.listeners) l(button);
   }
 
+  /** Suelta un botón. */
   release(button: PadButton): void {
     this.held.delete(button);
   }
 
+  /** Los suelta todos. */
   releaseAll(): void {
     this.held.clear();
   }
 
+  /** ¿Está pulsado ese botón? */
   isDown(button: PadButton): boolean {
     return this.held.has(button);
   }

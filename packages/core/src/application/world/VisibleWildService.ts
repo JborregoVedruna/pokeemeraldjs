@@ -181,6 +181,7 @@ export class VisibleWildService {
     }
   }
 
+  /** ¿Hay alguien en esa casilla, quitando a `except`? */
   private occupied(x: number, y: number, except: number | null = null): boolean {
     const p = this.session.requirePlayer().position;
     if (p.x === x && p.y === y) return true;

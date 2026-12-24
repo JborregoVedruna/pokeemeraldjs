@@ -43,6 +43,7 @@ export class PagedText {
     }
   }
 
+  /** Espera a A o B, con la flecha si se pide. */
   async button(showArrow: boolean): Promise<void> {
     if (showArrow) {
       const lines = this.text.text.split('\n');
@@ -65,6 +66,7 @@ export class PagedText {
     }
   }
 
+  /** Quita la flecha. */
   destroy(): void {
     this.bounce.remove();
   }

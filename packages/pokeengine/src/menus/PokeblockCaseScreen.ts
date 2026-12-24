@@ -27,6 +27,7 @@ const MAX_MENU_ITEMS = 9;
 /** CHAR_BLOCK_1 (0x57): el "Lv" va a 87 px del principio del nombre. */
 const LEVEL_X = 0x57;
 
+/** Los cinco sabores, en el orden de la pantalla. */
 const flavorValues = (b: Pokeblock): number[] => [b.spicy, b.dry, b.sweet, b.bitter, b.sour];
 
 export interface PokeblockCaseOptions {

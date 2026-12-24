@@ -240,6 +240,7 @@ export const TV_SHOW_SCRIPTS: Record<string, (show: TvShow, player: PlayerState,
   mass_outbreak: massOutbreakShow,
 };
 
+/** Las páginas que cuenta un programa de televisión, según su clase. */
 export const tvShowPages = (show: TvShow, player: PlayerState, ctx: TvShowContext): readonly TvShowPage[] =>
   TV_SHOW_SCRIPTS[show.kind]?.(show, player, ctx) ?? [];
 

@@ -2,6 +2,7 @@ import type { SourceContext } from './SourceContext';
 
 /** FRONTIER_FACILITY_X / FRONTIER_MODE_Y → nombres del motor (tower, singles, linkMultis…). */
 const facilityName = (s: string): string => s.toLowerCase();
+/** El nombre de un modo como lo usa el motor (`MULTI_LINK` → `multiLink`). */
 const modeName = (s: string): string => s.toLowerCase().replace(/_(\w)/g, (_, c: string) => c.toUpperCase());
 
 /**

@@ -5,6 +5,7 @@ type Field = GameConfig['field'];
 /** El objeto del mapa con ese LOCALID_* (map.json numera por orden). */
 const localIdIn = (source: ExtractContext['source'], folder: string, name: string): number =>
   (JSON.parse(source.read(`data/maps/${folder}/map.json`)) as { object_events: { local_id?: string }[] }).object_events.findIndex((o) => o.local_id === name) + 1;
+/** Las parejas de coordenadas de una tabla. */
 const pairs = (text: string): (readonly [number, number])[] => [...text.matchAll(/\{\s*(\d+)(?:\s*\+\s*MAP_OFFSET)?\s*,\s*(\d+)(?:\s*\+\s*MAP_OFFSET)?\s*\}/g)].map((m) => [Number(m[1]), Number(m[2])] as const);
 
 /**

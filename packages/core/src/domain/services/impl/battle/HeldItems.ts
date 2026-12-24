@@ -90,6 +90,7 @@ export class HeldItems {
     return this.info(draft.pokemon(ref))?.effect ?? null;
   }
 
+  /** ¿Es una baya? */
   private isBerry(item: Item): boolean {
     return item.pocket === 'berries';
   }
@@ -565,6 +566,7 @@ export class HeldItems {
     return true;
   }
 
+  /** ¿Es una baya el objeto con ese identificador? */
   isBerryItem(id: string | null | undefined): boolean {
     const item = id ? this.catalog.items.get(id) : undefined;
     return !!item && this.isBerry(item);
@@ -579,4 +581,5 @@ const NATURE_LOWERS: Readonly<Record<string, string>> = {
   brave: 'speed', relaxed: 'speed', quiet: 'speed', sassy: 'speed',
   bold: 'attack', modest: 'attack', calm: 'attack', timid: 'attack',
 };
+/** La característica que baja esa naturaleza, o `null`: por ella no le gusta un sabor. */
 const natureLowers = (nature: string): string | null => NATURE_LOWERS[nature] ?? null;

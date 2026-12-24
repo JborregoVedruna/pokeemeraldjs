@@ -89,6 +89,7 @@ const runMainMenu = async (ctx: MenuContext, background: readonly [number, numbe
   const { scene } = ctx;
   const { add, all: objects } = disposables();
   add(scene.add.rectangle(0, 0, 240, 160, rgb(background)).setOrigin(0).setScrollFactor(0).setDepth(MENU_DEPTH - 1));
+  const pokedexFlag = (await ctx.app.queries.gameConfig()).flags.pokedex;
   const entries: MainMenuEntry[] = latest ? ['continue', 'new', 'options'] : ['new', 'options'];
   // sWindowTemplates_MainMenu: x=2, ancho 26; CONTINUAR alto 6 (tops 1, 9, 13), sin partida tops 1 y 5.
   const rows = latest ? [{ top: 1, h: 6 }, { top: 9, h: 2 }, { top: 13, h: 2 }] : [{ top: 1, h: 2 }, { top: 5, h: 2 }];
@@ -115,9 +116,9 @@ const runMainMenu = async (ctx: MenuContext, background: readonly [number, numbe
       put(x + 0x6c, y + 17, tr('main_menu.gText_ContinueMenuTime'), info);
       const minutes = Math.floor(latest.playTimeMs / 60000);
       put(x, y + 17, `${Math.min(999, Math.floor(minutes / 60))}:${String(minutes % 60).padStart(2, '0')}`, info, x + 0xd0);
-      if (latest.pokedex !== null && latest.pokedex !== undefined) {
+      if (pokedexFlag && latest.flags?.includes(pokedexFlag)) {
         put(x, y + 33, tr('main_menu.gText_ContinueMenuPokedex'), info);
-        put(x, y + 33, String(latest.pokedex), info, x + 100);
+        put(x, y + 33, String(latest.caught ?? 0), info, x + 100);
       }
       put(x + 0x6c, y + 33, tr('main_menu.gText_ContinueMenuBadges'), info);
       put(x, y + 33, String(latest.badges), info, x + 0xd0);

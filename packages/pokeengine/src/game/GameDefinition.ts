@@ -29,6 +29,11 @@ export interface GameDefinition {
   /** Pantalla de elegir inicial (special ChooseStarter): fondo, Poké Balls y posiciones. */
   readonly starterScreen?: StarterScreenData;
   /**
+   * Escenas de la historia a pantalla completa, por su nombre (`GameConfig.specials.storyScene`). `variant`: lo que el script pide de
+   * ella. Acaba cuando se vuelve al mapa.
+   */
+  readonly scenes?: Readonly<Record<string, (ctx: MenuContext, variant: number) => Promise<void>>>;
+  /**
    * Los dibujos que se enseñan en una exposición (los fósiles del museo de Ciudad Plateada: `kabutops` y `aerodactyl`), por su especie:
    * la dirección de cada imagen, de 64×64. Si falta alguno, se enseña solo su texto.
    */

@@ -9,6 +9,7 @@ import type { Direction } from '@pokejs/core';
 export const CHARACTER_FRAME = { width: 16, height: 20 } as const;
 const DIRECTION_ROW: Readonly<Record<Direction, number>> = { down: 0, up: 1, left: 2, right: 3 };
 
+/** El fotograma de un personaje que mira hacia allí: quieto (0) o en uno de sus dos pasos. */
 export const characterFrame = (direction: Direction, step: 0 | 1 | 2 = 0): number => DIRECTION_ROW[direction] * 3 + step;
 
 export interface CharacterPalette {
@@ -131,6 +132,7 @@ export const ensureSurfBlobTexture = (scene: Phaser.Scene, key: string): void =>
   g.destroy();
 };
 
+/** Dibuja una bola de objeto por si el juego no trae la suya. */
 export const ensureItemTexture = (scene: Phaser.Scene, key: string): void => {
   if (scene.textures.exists(key)) return;
   const g = scene.make.graphics({ x: 0, y: 0 }, false);

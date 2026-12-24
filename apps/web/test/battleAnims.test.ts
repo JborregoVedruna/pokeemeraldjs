@@ -6,7 +6,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { AnimMachine, newScreen, type AnimBattler, type AnimEngineMeta, type AnimLaunch, type AnimSetup, type AnimSounds } from '../../../packages/pokeengine/src/battle/anims/AnimMachine';
 import { breathe } from './harness';
 
-const DIR = join(fileURLToPath(import.meta.url), '../../public/assets/battle_anims');
+const DIR = join(fileURLToPath(import.meta.url), '../../../../packages/pokeengine/public/assets/battle_anims');
 const picture = { tiles: new Uint8Array(2048).fill(0x11), palette: new Uint16Array(16).fill(0x1f) };
 const battler = (id: number, species: string): AnimBattler => ({
   id, species, picture, other: picture, size: [56, 56], offsetY: 8, elevation: 0, personality: 5, hp: 50, maxHp: 100, visible: true,

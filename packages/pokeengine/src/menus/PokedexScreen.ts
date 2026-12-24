@@ -12,6 +12,7 @@ const remembered = new Map<string, { readonly selected: number; readonly rotatio
 /** Lo que el estilo HGSS comparte con el de siempre, y sus barras de estadísticas. */
 const HGSS_COMMON = ['unknown_mon', 'area_map', 'area_marker', 'cry_background', 'cry_meter', 'cry_needle', 'hgss/stat_bars'];
 
+/** Las vistas y las capturadas, contando cada forma como su especie. */
 const dexSets = (ctx: MenuContext, ids: { readonly seen: readonly string[]; readonly caught: readonly string[] }): { seen: Set<string>; caught: Set<string> } => {
   // Una forma cuenta como su especie base.
   const base = (id: string): string => (ctx.catalog.species.get(id as never)?.baseSpecies as string | undefined) ?? id;
@@ -83,7 +84,7 @@ export const runCaughtDexPage = async (ctx: MenuContext, speciesId: string, numb
   const { nationalFlag } = config.pokedex;
   const skin = dexSkin(config);
   const fade = new DexFade(ctx.scene);
-  const data = await loadDex(ctx, skin ? ['hoenn', 'national'].map((l) => pic(skin, `info_${l}`)) : CAUGHT_IMAGES);
+  const data = await loadDex(ctx, skin ? ['regional', 'national'].map((l) => pic(skin, `info_${l}`)) : CAUGHT_IMAGES);
   await runCaughtPage(ctx, data, skin, { ...base, sprites: caught.sprites, id: caught.id }, Number(number), !!nationalFlag && player.flags.includes(nationalFlag), shiny, fade);
   fade.destroy();
 };

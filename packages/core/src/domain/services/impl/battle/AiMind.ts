@@ -23,7 +23,9 @@ const STAT_PARAMS: Readonly<Record<string, BattleStat>> = {
   attack: 'attack', defense: 'defense', speed: 'speed', spAtk: 'spAttack', spDef: 'spDefense', accuracy: 'accuracy', evasion: 'evasion',
 };
 
+/** ¿Tiene el movimiento esa propiedad? */
 export const trait = (move: Move, name: string): boolean => move.traits?.includes(name) ?? false;
+/** ¿Se debilita quien lo usa? */
 export const isExplosion = (move: Move): boolean => trait(move, 'explosion');
 
 /** Los cambios de características de un efecto: [característica, etapas con su signo]. */
@@ -192,59 +194,73 @@ export class AiMind {
     this.foreseen.set(refKey(ref), what);
   }
 
+  /** Lo que la IA prevé que hará ese rival, si predice. */
   foresight(ref: BattlerRef): Foresight | null {
     return this.foreseen.get(refKey(ref)) ?? null;
   }
 
+  /** ¿Tiene este entrenador esa bandera de la IA? (AI_FLAG_*). */
   has(flag: TrainerAiFlag): boolean {
     return this.flags.has(flag);
   }
 
+  /** Sí, con esa probabilidad en tanto por ciento. */
   chance(percent: number): boolean {
     return this.tools.random.nextInt(100) < percent;
   }
 
+  /** El Pokémon de un combatiente. */
   mon(ref: BattlerRef): PokemonData {
     return this.view.pokemon(ref)!;
   }
 
+  /** Los rivales que siguen en pie. */
   get foes(): readonly BattlerRef[] {
     return this.view.activeRefs(opponentOf(this.me.side)).filter((r) => this.alive(r));
   }
 
+  /** El otro rival, en combates dobles. */
   otherFoe(ref: BattlerRef): BattlerRef | null {
     return this.foes.find((r) => r.slot !== ref.slot) ?? null;
   }
 
+  /** ¿Sigue en pie? */
   alive(ref: BattlerRef): boolean {
     return (this.view.pokemon(ref)?.currentHp ?? 0) > 0;
   }
 
+  /** Su habilidad de ahora mismo. */
   ability(ref: BattlerRef): string {
     return this.tools.moves.abilityOf(this.view, ref);
   }
 
+  /** El efecto de su objeto, si funciona. */
   item(ref: BattlerRef): string | null {
     return this.tools.moves.items.effectOf(this.view, ref);
   }
 
+  /** Sus tipos de ahora mismo. */
   types(ref: BattlerRef): readonly PokemonType[] {
     return this.tools.moves.typesOf(this.mon(ref), this.view, ref);
   }
 
+  /** ¿Toca el suelo? */
   grounded(ref: BattlerRef): boolean {
     return this.tools.moves.grounded(this.view, ref);
   }
 
+  /** Los PS que le quedan, en tanto por ciento. */
   hpPercent(ref: BattlerRef): number {
     const mon = this.mon(ref);
     return Math.floor((mon.currentHp * 100) / mon.stats.hp);
   }
 
+  /** El nivel de una de sus características (−6 a +6). */
   stage(ref: BattlerRef, stat: BattleStat): number {
     return this.view.battler(ref)?.stages[stat] ?? 0;
   }
 
+  /** La suma de sus subidas de características (CountPositiveStatStages). */
   positiveStages(ref: BattlerRef): number {
     return STATS.reduce((n, s) => n + Math.max(0, this.stage(ref, s)), 0);
   }
@@ -254,18 +270,22 @@ export class AiMind {
     return (this.view.battler(ref)?.turnsOnField ?? 0) === 0;
   }
 
+  /** ¿Está confuso? */
   confused(ref: BattlerRef): boolean {
     return this.view.num(ref, 'confusion') > 0;
   }
 
+  /** ¿Está enamorado? */
   infatuated(ref: BattlerRef): boolean {
     return this.view.vol(ref, 'infatuatedWith') !== undefined;
   }
 
+  /** ¿Tiene Drenadoras? */
   seeded(ref: BattlerRef): boolean {
     return this.view.vol(ref, 'leechSeedBy') !== undefined;
   }
 
+  /** ¿No puede irse del combate? */
   trapped(ref: BattlerRef): boolean {
     return isTrappedIn(this.view.toState(), ref, this.tools.catalog);
   }
@@ -281,6 +301,7 @@ export class AiMind {
     return this.view.parties[ref.side].filter((p, i) => p.currentHp > 0 && !p.isEgg && !this.view.active[ref.side].some((b) => b?.pokemonUid === p.uid) && (!owners || owners[i] === ref.slot)).length;
   }
 
+  /** ¿Es ya un uno contra uno? */
   get oneOnOne(): boolean {
     return this.ally === null && this.foes.length <= 1;
   }
@@ -306,10 +327,12 @@ export class AiMind {
     return id ? this.tools.catalog.moves.get(id) ?? null : null;
   }
 
+  /** ¿Algún movimiento suyo que se conozca cumple la condición? */
   any(ref: BattlerRef, test: (move: Move) => boolean): boolean {
     return this.moves(ref).some(test);
   }
 
+  /** ¿Conoce un movimiento con alguno de esos efectos? (HasMoveWithEffect). */
   hasEffect(ref: BattlerRef, ...kinds: readonly string[]): boolean {
     return this.any(ref, (m) => kinds.includes(m.effect.kind));
   }
@@ -319,18 +342,22 @@ export class AiMind {
     return this.view.activeRefs(ref.side).some((r) => this.alive(r) && this.hasEffect(r, ...kinds));
   }
 
+  /** ¿La tiene alguien de su lado? (AI_IsAbilityOnSide). */
   sideHasAbility(ref: BattlerRef, ability: string): boolean {
     return this.view.activeRefs(ref.side).some((r) => this.alive(r) && this.ability(r) === ability);
   }
 
+  /** ¿Conoce un ataque de esa categoría? (HasMoveWithCategory). */
   hasCategory(ref: BattlerRef, category: Move['category']): boolean {
     return this.any(ref, (m) => m.category === category && (category === 'status' || m.power > 0));
   }
 
+  /** ¿Conoce algún ataque? */
   hasDamaging(ref: BattlerRef): boolean {
     return this.any(ref, (m) => m.category !== 'status');
   }
 
+  /** ¿Conoce un ataque de ese tipo? (HasDamagingMoveOfType). */
   hasDamagingType(ref: BattlerRef, type: PokemonType): boolean {
     return this.any(ref, (m) => m.category !== 'status' && m.type === type);
   }
@@ -340,12 +367,14 @@ export class AiMind {
     return this.any(ref, (m) => kinds.includes(String(m.effect.params?.['nonVolatileStatus'] ?? '')));
   }
 
+  /** ¿Conoce algo que se use dormido? (HasUsableWhileAsleepMove). */
   usableAsleep(ref: BattlerRef): boolean {
     return this.hasEffect(ref, 'sleep_talk', 'snore');
   }
 
   // ------------------------------------------------------------ orden
 
+  /** La prioridad con la que usaría ese movimiento. */
   priority(ref: BattlerRef, move: Move): number {
     return this.tools.moves.abilities.priorityOf(this.view, ref, move);
   }
@@ -361,12 +390,14 @@ export class AiMind {
     return sa === sb || (this.view.fieldNum('trickRoom') > 0 ? sa < sb : sa > sb);
   }
 
+  /** Su velocidad efectiva. */
   speed(ref: BattlerRef): number {
     return this.tools.speed(this.view, ref);
   }
 
   // ------------------------------------------------------------ daño
 
+  /** Lo que la IA calcula que haría ese movimiento: daño, efectividad y golpes. Se calcula una vez por decisión. */
   estimate(from: BattlerRef, to: BattlerRef, move: Move): MoveEstimate {
     const key = `${refKey(from)}>${refKey(to)}:${move.id}`;
     let result = this.estimates.get(key);
@@ -387,6 +418,7 @@ export class AiMind {
     return this.estimate(from, to, move)[roll ?? this.roll(mine)];
   }
 
+  /** Con qué tirada de daño cuenta: la mejor si arriesga, la peor si es prudente (GetDamageByRollType). */
   private roll(mine: boolean): Roll {
     const risky = this.has('risky');
     const careful = this.has('conservative');
@@ -422,6 +454,7 @@ export class AiMind {
     return this.any(from, (m) => this.damage(from, to, m) >= hp && !this.endures(from, to, m));
   }
 
+  /** El mayor daño que le puede hacer uno al otro (GetBestDmgFromBattler). */
   bestDamage(from: BattlerRef, to: BattlerRef): number {
     return Math.max(0, ...this.moves(from).map((m) => this.damage(from, to, m)));
   }
@@ -462,6 +495,7 @@ export class AiMind {
     return total;
   }
 
+  /** La precisión con la que le daría. */
   accuracy(from: BattlerRef, to: BattlerRef, move: Move): number {
     return this.tools.moves.accuracyOf(this.view, from, to, move);
   }
@@ -473,6 +507,7 @@ export class AiMind {
 
   // ------------------------------------------------------------ decisiones que se repiten
 
+  /** ¿Le puede causar ese problema de estado? */
   canInflict(from: BattlerRef, to: BattlerRef, kind: MajorStatusKind, move: Move): boolean {
     return this.tools.moves.canInflict(this.view, from, to, kind, move);
   }

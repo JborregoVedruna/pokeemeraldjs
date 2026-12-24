@@ -42,6 +42,7 @@ const ALLY_GAINS: Readonly<Record<string, PokemonType>> = {
 /** Se debilita al usarlo (IsSelfSacrificeEffect). */
 const sacrifices = (move: Move): boolean => isExplosion(move) || move.effect.kind === 'final_gambit';
 
+/** La nota que la IA le pone a cada movimiento contra cada objetivo (battle_ai_main.c), sumando lo que opina cada bandera. */
 export class AiScoring {
   private readonly viability: AiViability;
   /** Si este turno se plantea explotar (más probable cuantos menos PS le quedan) o usar Sacrificio. */
@@ -82,6 +83,7 @@ export class AiScoring {
 
   // ------------------------------------------------------------ AI_CheckBadMove
 
+  /** Los puntos que pierde un movimiento que no serviría de nada (AI_CheckBadMove). */
   private badMove(move: Move, foe: BattlerRef, depth = 0): number {
     const { mind } = this;
     const me = mind.me;
@@ -412,6 +414,7 @@ export class AiScoring {
     return true;
   }
 
+  /** ¿Merece la pena jugársela con un golpe fulminante? (ShouldTryOHKO). */
   private shouldTryOhko(move: Move, foe: BattlerRef): boolean {
     const { mind } = this;
     const user = mind.mon(mind.me);
@@ -422,6 +425,7 @@ export class AiScoring {
     return mind.chance(mind.accuracy(mind.me, foe, move) - 1);
   }
 
+  /** Los puntos que pierde protegerse cuando no toca: seguidas, sin amenaza o contra quien atraviesa la protección. */
   private badProtect(move: Move, foe: BattlerRef, incoming: Move | null): number {
     const { mind } = this;
     const method = String(move.effect.params?.['protectMethod'] ?? '');
@@ -440,6 +444,7 @@ export class AiScoring {
 
   // ------------------------------------------------------------ AI_TryToFaint
 
+  /** Los puntos por poder debilitar al rival este turno (AI_TryToFaint). */
   private tryToFaint(move: Move, foe: BattlerRef): number {
     const { mind } = this;
     const me = mind.me;
@@ -506,6 +511,7 @@ export class AiScoring {
     return best.filter((_e, i) => compare(keys[i]!, top) === 0).map((e) => e.index);
   }
 
+  /** ¿Se debilitaría por el retroceso? (AI_IsDamagedByRecoil). */
   private recoilKills(move: Move): boolean {
     const { mind } = this;
     const mon = mind.mon(mind.me);
@@ -548,6 +554,7 @@ export class AiScoring {
 
   // ------------------------------------------------------------ AI_Risky
 
+  /** Los puntos que le da un entrenador que arriesga (AI_Risky). */
   private risky(move: Move, foe: BattlerRef): number {
     const { mind } = this;
     const base = (r: BattlerRef) => mind.tools.catalog.species.get(mind.mon(r).speciesId)?.baseStats;
@@ -635,6 +642,7 @@ export class AiScoring {
     return !mind.foes.some((f) => mind.moves(f).some((m) => mind.faster(f, ally, m) && (mind.kills(f, ally, m) || (refKey(f) === refKey(foe) && mind.kills(f, mind.me, m)))));
   }
 
+  /** Lo que opina de usarlo sobre el compañero o dándole de paso (AI_DoubleBattle). */
   private friendlyFire(move: Move, ally: BattlerRef): number {
     const { mind } = this;
     const me = mind.me;
@@ -647,6 +655,7 @@ export class AiScoring {
     return falls > 0 ? -3 : -10;
   }
 
+  /** Lo que vale Refuerzo con ese compañero. */
   private helpingHandScore(ally: BattlerRef): number {
     const { mind } = this;
     if (!mind.hasDamaging(ally) || mind.ability(ally) === 'good_as_gold' || mind.partner?.move.category === 'status') return -10;

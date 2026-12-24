@@ -1,12 +1,16 @@
+import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { layeredFile } from '../../pokeengine/files/layers.mjs';
+
+const EMERALD = fileURLToPath(new URL('../../pokeemerald/public', import.meta.url));
 
 /**
  * Tablas exportadas que el motor compara o usa por clave (FASE 23, tanda 3): las de map_script_2 de los mapas
  * (ON_FRAME / ON_WARP_INTO) con su valor resuelto y la variable de verdad (no el alias de vars.h), y las listas de
  * Pokémon de los entrenadores del Frente y de las Carpas (con las macros de parámetros expandidas).
  */
-const read = <T>(name: string): T => JSON.parse(readFileSync(new URL(`../../../apps/web/public/data/${name}`, import.meta.url), 'utf8')) as T;
+const read = <T>(name: string): T => JSON.parse(readFileSync(layeredFile(EMERALD, `data/${name}`)!, 'utf8')) as T;
 
 interface Entry { readonly variable: string; readonly value: number | null; readonly valueVar?: string; readonly script: string }
 

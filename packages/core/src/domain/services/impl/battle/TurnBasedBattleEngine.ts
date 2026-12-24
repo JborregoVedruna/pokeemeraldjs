@@ -115,6 +115,10 @@ const PERMANENT_TERRAIN = 9999;
 /** ¿Lucha la IA por el jugador? (IsAiVsAiBattle) */
 const aiPlays = (state: BattleState): boolean => Number(state.field?.['aiPlays'] ?? 0) > 0;
 
+/**
+ * El combate por turnos (battle_main.c). No guarda nada entre llamadas: recibe un estado y devuelve el siguiente con los
+ * sucesos que han pasado.
+ */
 export class TurnBasedBattleEngine implements BattleEngine {
   private readonly moves: MoveExecutor;
   private readonly ai: BattleAi;
@@ -139,6 +143,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     return new BattleDraft(state);
   }
 
+  /** Empieza un combate: saca a los primeros y aplica lo que pasa al entrar. */
   start(setup: BattleSetup): BattleTransition {
     this.chart.inverted = Number(setup.progress?.['inverse'] ?? 0) > 0;
     // En dobles salen los dos primeros que pueden luchar de cada lado (si solo hay uno, lucha solo).
@@ -256,6 +261,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     return { state: draft.toState(), events: draft.events };
   }
 
+  /** A quiénes llevaría la IA de su equipo, por su lugar en él (`bringPick.*`). */
   pickTeam(setup: BattleSetup, ref: BattlerRef, count: number): readonly number[] {
     const { state } = this.start(setup);
     // Se juzga con el clima y el campo del lugar, no con lo que hagan los primeros al salir.
@@ -281,6 +287,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     this.moves.abilities.terrainSeeds(draft);
   }
 
+  /** Todo lo que ese combatiente puede hacer este turno. */
   legalActions(state: BattleState, actor: BattlerRef): readonly BattleAction[] {
     const draft = this.draftOf(state);
     const mon = draft.pokemon(actor);
@@ -320,6 +327,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
   /** Lo que ya ha decidido el compañero para ese estado (B_SHOW_PARTNER_TARGET lo enseña antes de elegir). */
   private readonly partnerChoices = new WeakMap<BattleState, BattleAction>();
 
+  /** Lo que va a hacer el compañero que lleva la IA, decidido antes de que elija el jugador; `null` si no ataca. */
   partnerPlan(state: BattleState): { readonly moveId: MoveId; readonly target: BattlerRef } | null {
     const side = state.sides.player;
     const ref: BattlerRef = { side: 'player', slot: 1 };
@@ -332,6 +340,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     return moveId && action.kind === 'fight' ? { moveId, target: action.target } : null;
   }
 
+  /** Juega un turno con las acciones del jugador; las del rival las elige la IA. Falla si alguna no es legal. */
   submitActions(state: BattleState, actions: readonly BattleAction[]): Result<BattleTransition> {
     if (state.phase !== 'awaiting_actions') return err(domainError('battle.wrong_phase', `Fase actual: ${state.phase}`));
     // Una acción por cada Pokémon del jugador en el campo (dos en dobles).
@@ -506,6 +515,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     return () => draft.setField(`stallMons:${mon.uid}`, draft.fieldNum(`stallMons:${mon.uid}`) + 1);
   }
 
+  /** Ordena las acciones y las ejecuta hasta acabar el turno. */
   private runActions(draft: BattleDraft, actions: readonly BattleAction[]): Result<BattleTransition> {
     let queue = [...actions];
     let fixedOrder = false;
@@ -751,11 +761,13 @@ export class TurnBasedBattleEngine implements BattleEngine {
     return chosen;
   }
 
+  /** El tipo que tendría ahora ese movimiento, con habilidades, clima y objetos. */
   moveType(state: BattleState, user: BattlerRef, moveId: MoveId): PokemonType | null {
     const move = this.catalog.moves.get(moveId);
     return move ? this.moves.moveType(this.draftOf(state), user, move) : null;
   }
 
+  /** Los tipos que tiene ahora ese combatiente. */
   typesOf(state: BattleState, ref: BattlerRef): readonly PokemonType[] {
     const draft = this.draftOf(state);
     const mon = draft.pokemon(ref);
@@ -780,6 +792,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     if (passed.vol['substitute'] !== undefined) draft.emit({ type: 'battle.substitute', battleId: draft.id, at: ref, active: true });
   }
 
+  /** Saca al que sustituye a uno debilitado. */
   submitReplacement(state: BattleState, partyIndex: number): Result<BattleTransition> {
     if (state.phase !== 'awaiting_replacement' && state.phase !== 'awaiting_switch') return err(domainError('battle.wrong_phase', `Fase actual: ${state.phase}`));
     const replacement = state.sides.player.party[partyIndex];
@@ -799,6 +812,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     return ok({ state: draft.toState(), events: draft.events });
   }
 
+  /** Revive a uno del equipo con Plegaria Vital. */
   revive(state: BattleState, partyIndex: number): Result<BattleTransition> {
     const mon = state.sides.player.party[partyIndex];
     const owners = state.sides.player.trainerB ? state.sides.player.owners : undefined;
@@ -808,6 +822,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     return ok({ state: draft.toState(), events: draft.events });
   }
 
+  /** Con el estilo CAMBIO, cambia de Pokémon antes de que el rival saque al siguiente (`null`: no cambia). */
   submitShift(state: BattleState, partyIndex: number | null): Result<BattleTransition> {
     if (state.phase !== 'awaiting_shift') return err(domainError('battle.wrong_phase', `Fase actual: ${state.phase}`));
     const draft = this.draftOf({ ...state, phase: 'resolving_turn' });
@@ -834,6 +849,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     return ok({ state: draft.toState(), events: draft.events });
   }
 
+  /** Le enseña un movimiento aprendido en el combate, en el hueco elegido. */
   learnMove(state: BattleState, uid: PokemonUid, moveId: MoveId, slot: number): Result<BattleTransition> {
     const draft = this.draftOf(state);
     const mon = draft.pokemonByUid('player', uid);
@@ -852,6 +868,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     return ok({ state: draft.toState(), events: draft.events });
   }
 
+  /** Cambia de sitio dos movimientos con SELECT. */
   swapMoves(state: BattleState, slot: number, a: number, b: number): Result<BattleTransition> {
     const draft = this.draftOf(state);
     const mon = draft.pokemon({ side: 'player', slot });
@@ -894,6 +911,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
 
   // ----------------------------------------------------------------------- turno
 
+  /** ¿Es legal la acción? Si no, por qué. */
   private validate(state: BattleState, action: BattleAction): Result<void> {
     // Zona Safari: solo BALL, POKéCUBO, ACERCARSE y HUIR.
     const safari = Number(state.field?.['safari'] ?? 0) > 0;
@@ -978,6 +996,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     return keyed.map((k) => k.action);
   }
 
+  /** La velocidad con todo lo que la cambia (GetBattlerTotalSpeedStat). */
   effectiveSpeed(draft: BattleDraft, ref: BattlerRef): number {
     const mon = draft.pokemon(ref);
     const b = draft.battler(ref);
@@ -1029,6 +1048,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     draft.message('STRINGID_PKMNWASDRAGGEDOUT', { def: this.moves.nameOf(draft, forced.ref), defSide: forced.ref.side });
   }
 
+  /** Ejecuta una acción: luchar, cambiar, usar un objeto o huir. */
   private perform(draft: BattleDraft, action: BattleAction): void {
     switch (action.kind) {
       case 'fight': {
@@ -1278,6 +1298,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     }
   }
 
+  /** Usa un objeto de la mochila en el combate. */
   private useItem(draft: BattleDraft, action: Extract<BattleAction, { kind: 'item' }>): void {
     const item = this.catalog.items.get(action.itemId);
     if (!item) return;
@@ -1861,6 +1882,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     return true;
   }
 
+  /** Tras ganar, lanza una bola al salvaje debilitado, o no (`battle.catchAfterWin*`). */
   submitCatch(state: BattleState, ballId: ItemId | null): Result<BattleTransition> {
     if (state.phase !== 'awaiting_catch') return err(domainError('battle.wrong_phase', `Fase actual: ${state.phase}`));
     const ball = ballId === null ? undefined : this.catalog.items.get(ballId);
@@ -1878,6 +1900,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     return ok({ state: draft.toState(), events: draft.events });
   }
 
+  /** Tras los debilitados, decide cómo sigue: acaba el combate, se pide relevo o empieza otro turno. */
   private advance(draft: BattleDraft): void {
     // ESTILO CAMBIO (individuales contra entrenador): antes de que el rival saque al siguiente, si el del jugador sigue
     // en pie y tiene otro que puede luchar, se le pregunta si cambia (STRINGID_ENEMYABOUTTOSWITCHPKMN).
@@ -1944,6 +1967,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     }
   }
 
+  /** Deja el combate esperando las acciones del turno siguiente. */
   private awaitActions(draft: BattleDraft): void {
     draft.phase = 'awaiting_actions';
     draft.acted.clear();
@@ -2012,6 +2036,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     this.moves.checkBerries(draft, ref);
   }
 
+  /** Acaba el combate con ese resultado y deshace lo que solo duraba en él. */
   private finish(draft: BattleDraft, outcome: NonNullable<BattleState['outcome']>): void {
     // B_TOXIC_REVERSAL: el veneno grave se queda en normal al acabar.
     if (gen(this.catalog, 'toxicReversal') >= 5) for (const p of draft.parties.player) if (p.status.kind === 'toxic') draft.updatePokemon('player', p.uid, { status: { kind: 'poison' } });
@@ -2109,6 +2134,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     }
   }
 
+  /** Sube los niveles que le dé la experiencia, con sus características y movimientos. */
   private levelUp(draft: BattleDraft, uid: PokemonUid): void {
     const mon = draft.pokemonByUid('player', uid);
     const species = mon ? this.catalog.species.get(mon.speciesId) : undefined;

@@ -6,5 +6,7 @@ export default defineProject({
     name: 'pokeengine',
     include: ['test/**/*.test.ts'],
     environment: 'node',
+    // Los que recorren todo el código fuente tardan, y más midiendo la cobertura.
+    testTimeout: 60_000,
   },
 });

@@ -51,7 +51,9 @@ export interface RematchState {
 
 export const EMPTY_REMATCH_STATE: RematchState = { wants: {}, steps: 0 };
 
+/** Las revanchas de la partida; vacías si no hay ninguna. */
 const stateOf = (player: PlayerState): RematchState => player.data.rematch ?? EMPTY_REMATCH_STATE;
+/** Le guarda al jugador el estado de las revanchas. */
 const withState = (player: PlayerState, state: RematchState): PlayerState => player.with({ rematch: state });
 
 /** HasTrainerBeenFought: su flag de derrotado. */

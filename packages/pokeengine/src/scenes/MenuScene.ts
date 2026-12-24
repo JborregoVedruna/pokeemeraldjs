@@ -35,7 +35,6 @@ import { runBerryBlenderScreen } from '../menus/BerryBlenderScreen';
 import { runContestScreen } from '../menus/ContestScreen';
 import { runContestResults } from '../menus/ContestResultsScreen';
 import { runContestPainting } from '../menus/ContestPaintingScreen';
-import { runRayquazaScene } from '../menus/RayquazaScreen';
 import { runDecorationMenu } from '../menus/DecorationScreen';
 import { runHallOfFame, runHallOfFamePC } from '../menus/HallOfFameScreen';
 import { runCredits } from '../menus/CreditsScreen';
@@ -96,7 +95,8 @@ export type MenuRequest =
   | { readonly kind: 'contestResults'; readonly controller: ContestController }
   /** showcontestpainting (contest_painting.c). */
   | { readonly kind: 'contestPainting'; readonly painting: ContestPainting }
-  | { readonly kind: 'rayquazaScene'; readonly full: boolean }
+  /** Una escena de la historia, de las que trae el juego. */
+  | { readonly kind: 'storyScene'; readonly id: string; readonly variant: number }
   /** El Salón de la Fama al terminar la Liga (hall_of_fame.c). */
   | { readonly kind: 'hallOfFame'; readonly view: HallOfFameView; readonly save: () => Promise<void> }
   /** Los créditos (credits.c). */
@@ -170,12 +170,14 @@ export class MenuScene extends Phaser.Scene {
     super({ key: SCENE_KEYS.menu });
   }
 
+  /** Guarda qué pantalla se pide y a quién dar el resultado. */
   init(data: MenuSceneData): void {
     this.request = data?.request ?? { kind: 'start' };
     this.done = data?.done ?? (() => undefined);
     this.suspended = false;
   }
 
+  /** Monta la escena y abre la pantalla. */
   create(): void {
     const base = this.registry.get(REGISTRY_KEYS.assetsBaseUrl) as string | undefined;
     if (base) this.load.setBaseURL(base.endsWith('/') ? base : `${base}/`);
@@ -204,6 +206,7 @@ export class MenuScene extends Phaser.Scene {
     return (this.registry.get(REGISTRY_KEYS.game) as GameDefinition | undefined) ?? {};
   }
 
+  /** Lo que se le da a cada pantalla: escena, botones, sonido, juego y datos. */
   private context(): MenuContext {
     const app = this.registry.get(REGISTRY_KEYS.app) as GameApplication;
     const catalog = this.registry.get(REGISTRY_KEYS.catalog) as BattleCatalog;
@@ -248,6 +251,7 @@ export class MenuScene extends Phaser.Scene {
     };
   }
 
+  /** Abre la pantalla pedida y, al cerrarse, da su resultado. */
   private async run(): Promise<void> {
     const ctx = this.context();
     let result: unknown;
@@ -355,8 +359,8 @@ export class MenuScene extends Phaser.Scene {
         case 'contestPainting':
           await runContestPainting(ctx, this.request.painting);
           break;
-        case 'rayquazaScene':
-          await runRayquazaScene(ctx, this.request.full);
+        case 'storyScene':
+          await this.definition().scenes?.[this.request.id]?.(ctx, this.request.variant);
           break;
         case 'hallOfFame':
           await runHallOfFame(ctx, this.request.view, this.request.save);
@@ -441,6 +445,7 @@ export class MenuScene extends Phaser.Scene {
 
   /** Cargas en serie: si ya hay una en marcha se espera a que acabe antes de añadir más. */
   private loading: Promise<void> = Promise.resolve();
+  /** Carga lo que falte y espera a que esté. */
   private loadOnce(enqueue: () => void): Promise<void> {
     const run = async (): Promise<void> => {
       if (this.load.isLoading()) await new Promise<void>((resolve) => this.load.once(Phaser.Loader.Events.COMPLETE, () => resolve()));

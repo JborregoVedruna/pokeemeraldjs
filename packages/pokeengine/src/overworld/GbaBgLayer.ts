@@ -45,6 +45,7 @@ export class GbaBgLayer {
     for (let j = 0; j < height; j++) for (let i = 0; i < width; i++) this.set(x + i, y + j, entry);
   }
 
+  /** Cambia una casilla del fondo; el fondo se repite por los bordes. */
   set(x: number, y: number, entry: number): void {
     const i = (((y % SIZE) + SIZE) % SIZE) * SIZE + (((x % SIZE) + SIZE) % SIZE);
     if (this.map[i] === entry) return;
@@ -83,6 +84,7 @@ export class GbaBgLayer {
     this.images.forEach((img, n) => img.setPosition(ox + (n % 2) * PIXELS, oy + Math.floor(n / 2) * PIXELS));
   }
 
+  /** Quita la capa. */
   destroy(): void {
     for (const img of this.images) img.destroy();
     if (this.scene.textures.exists(this.key)) this.scene.textures.remove(this.key);

@@ -64,6 +64,7 @@ export const KANTO_CONSTANTS = [
   'ITEM_LUXURY_BALL', 'ITEM_BIG_PEARL', 'ITEM_PEARL', 'ITEM_STARDUST', 'ITEM_STAR_PIECE', 'ITEM_NUGGET', 'ITEM_RARE_CANDY', 'MOVE_FRENZY_PLANT', 'MOVE_BLAST_BURN', 'MOVE_HYDRO_CANNON',
 ] as const;
 
+/** Una constante sin su prefijo y en minúsculas. */
 const lower = (constant: string, prefix: string): string => constant.replace(new RegExp(`^${prefix}`), '').toLowerCase();
 
 type Services = Required<Pick<GameConfig, 'ghosts' | 'coach' | 'sideServices' | 'fanClub' | 'trainerTower'>> & { readonly oldMan: GameConfig['specials']['demoBattles'][string] };
@@ -219,6 +220,7 @@ export const kantoConfig = (source: Source, metatile: (name: string) => number):
   };
 };
 
+/** La foto de cada sitio (map_preview_screen.c). */
 const previewImages = (source: Source): Map<string, string> => {
   const text = source.read('src/map_preview_screen.c');
   return new Map([...text.matchAll(/(s\w+MapPreview)Tiles\[\]\s*=\s*INC\w+\("graphics\/map_preview\/(\w+)\/tiles\.png"/g)].map((m) => [m[1] ?? '', m[2] ?? '']));

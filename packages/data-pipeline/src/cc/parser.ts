@@ -28,6 +28,7 @@ interface Attr { packed: boolean; align: number; section?: boolean }
 const END: Tok = { t: 'p', v: '', nl: false, sp: false };
 let anonymous = 0;
 
+/** Lee C ya preprocesado y lo deja en árboles para el compilador. */
 export class Parser {
   private i = 0;
   private locals = 0;
@@ -37,29 +38,38 @@ export class Parser {
     this.scope = scope;
   }
 
+  /** La palabra de ahora. */
   private get tok(): Tok { return this.toks[this.i] ?? END; }
+  /** La palabra que viene después. */
   private peek(n = 1): Tok { return this.toks[this.i + n] ?? END; }
+  /** ¿Es esa la palabra de ahora? */
   private is(v: string): boolean { const t = this.tok; return t.v === v && t.t !== 's'; }
+  /** Se salta esa palabra, si es la de ahora. Devuelve si lo era. */
   private eat(v: string): boolean {
     if (!this.is(v)) return false;
     this.i++;
     return true;
   }
+  /** Se salta esa palabra; falla si no es la de ahora. */
   private need(v: string): void {
     if (!this.eat(v)) this.fail(`se esperaba ${v}`);
   }
+  /** Falla enseñando el código de alrededor. */
   private fail(msg: string): never {
     const near = this.toks.slice(Math.max(0, this.i - 8), this.i + 6).map((t) => t.v).join(' ');
     throw new Error(`${this.tok.at ?? this.toks[this.i - 1]?.at ?? '?'}: ${msg} cerca de «${near}»`);
   }
+  /** ¿Se ha leído todo? */
   get done(): boolean { return this.i >= this.toks.length; }
 
   // ---------------------------------------------------------------- tipos
 
+  /** ¿Empieza ahí un tipo? */
   private isType(t: Tok = this.tok): boolean {
     return t.t === 'i' && (TYPE_WORDS.has(t.v) || this.scope.find(t.v)?.kind === 'type');
   }
 
+  /** Lee un `__attribute__` (packed, aligned). */
   private attribute(a: Attr): void {
     // __attribute__((packed, aligned(4)))
     this.need('__attribute__');
@@ -82,6 +92,7 @@ export class Parser {
     }
   }
 
+  /** Lee lo que va delante del nombre: `static`, `const`, el tipo… */
   private specifiers(): Spec {
     let storage = '';
     let base: CType | null = null;
@@ -127,6 +138,7 @@ export class Parser {
     return { type: base, storage, align: a.align, ...(a.section ? { section: true } : {}) };
   }
 
+  /** Lee un `enum` y apunta sus valores. */
   private enumType(): CType {
     this.i++;
     const a: Attr = { packed: false, align: 0 };
@@ -156,6 +168,7 @@ export class Parser {
     return type;
   }
 
+  /** Lee un `struct` o un `union`. */
   private structType(isUnion: boolean): CType {
     this.i++;
     const a: Attr = { packed: false, align: 0 };
@@ -249,6 +262,7 @@ export class Parser {
     return st;
   }
 
+  /** Se salta todo hasta cerrar el próximo paréntesis. */
   private skipParens(): void {
     while (!this.is('(')) this.i++;
     let depth = 0;
@@ -260,6 +274,7 @@ export class Parser {
     this.eat(';');
   }
 
+  /** Lee un tipo sin nombre (el de un `sizeof` o una conversión). */
   typeName(): CType {
     const spec = this.specifiers();
     return this.declarator(spec.type).type;
@@ -303,6 +318,7 @@ export class Parser {
     return { name, type, align: a.align };
   }
 
+  /** Lee los corchetes y los parámetros que siguen al nombre. */
   private suffixes(type: CType): CType {
     if (this.eat('[')) {
       while (this.is('static') || this.is('const')) this.i++;
@@ -384,11 +400,13 @@ export class Parser {
     this.need(';');
   }
 
+  /** Se salta un `asm`. */
   private skipAsm(): void {
     this.i++;
     this.skipParens();
   }
 
+  /** Lo que hay entre llaves, sin leerlo todavía. */
   private braces(): Tok[] {
     const from = this.i;
     let depth = 0;
@@ -401,6 +419,7 @@ export class Parser {
     return this.toks.slice(from, this.i);
   }
 
+  /** El valor inicial de una variable, sin leerlo todavía. */
   private initTokens(): Tok[] {
     const from = this.i;
     let depth = 0;
@@ -418,6 +437,7 @@ export class Parser {
 
   // ---------------------------------------------------------------- expresiones
 
+  /** Lee un valor inicial, con llaves o sin ellas. */
   init(): Init {
     if (!this.eat('{')) return this.assign();
     const items: { des: Designator[]; v: Init }[] = [];
@@ -445,12 +465,14 @@ export class Parser {
     return { k: 'list', items };
   }
 
+  /** Lee una expresión, con comas. */
   expr(): Expr {
     let e = this.assign();
     while (this.eat(',')) e = { k: 'bin', op: ',', a: e, b: this.assign() };
     return e;
   }
 
+  /** Lee una asignación. */
   assign(): Expr {
     const a = this.ternary();
     if (this.tok.t === 'p' && ASSIGN.has(this.tok.v)) {
@@ -461,6 +483,7 @@ export class Parser {
     return a;
   }
 
+  /** Lee un `a ? b : c`. */
   ternary(): Expr {
     const c = this.binary(1);
     if (!this.eat('?')) return c;
@@ -469,6 +492,7 @@ export class Parser {
     return { k: 'cond', c, a, b: this.ternary() };
   }
 
+  /** Lee operaciones entre dos con esa prioridad o más. */
   private binary(min: number): Expr {
     let a = this.unary();
     for (;;) {
@@ -480,6 +504,7 @@ export class Parser {
     }
   }
 
+  /** Lee una operación de un solo valor, una conversión o un `sizeof`. */
   private unary(): Expr {
     const t = this.tok;
     if (t.t === 'p') {
@@ -517,6 +542,7 @@ export class Parser {
     return this.postfix(this.primary());
   }
 
+  /** Lee un literal compuesto (`(struct X){…}`). */
   private compound(type: CType): Expr {
     const init = this.init();
     const t = type.k === 'array' && type.n < 0 ? { ...type, n: this.host.initLength(type, init) } : type;
@@ -530,6 +556,7 @@ export class Parser {
     if (x.k === 'id' && x.s.kind === 'local') x.s.taken = true;
   }
 
+  /** Lee lo que sigue a un valor: índices, campos y llamadas. */
   private postfix(base: Expr): Expr {
     let e = base;
     for (;;) {
@@ -557,6 +584,7 @@ export class Parser {
     }
   }
 
+  /** Lee un número, un texto, un nombre o un paréntesis. */
   private primary(): Expr {
     const t = this.tok;
     this.i++;
@@ -606,6 +634,7 @@ export class Parser {
     return { k: 'id', s: this.host.linkVar(t.v, { k: 'array', of: U8, n: 0 }, false, this.scope), n: t.v };
   }
 
+  /** Se salta un paréntesis entero. */
   private skipParensOnly(): void {
     this.i++;
     let depth = 0;
@@ -618,12 +647,14 @@ export class Parser {
 
   // ---------------------------------------------------------------- sentencias
 
+  /** Apunta una variable local. */
   local(name: string, type: CType): LocalVar {
     const v: LocalVar = { kind: 'local', js: `${name}$${this.locals++}`, type, taken: false, off: -1 };
     this.scope.ids.set(name, v);
     return v;
   }
 
+  /** Lee un bloque entre llaves, con sus propias variables. */
   block(): Stmt[] {
     this.need('{');
     const outer = this.scope;
@@ -634,12 +665,14 @@ export class Parser {
     return out;
   }
 
+  /** Lee una sola sentencia. */
   private single(): Stmt {
     const out: Stmt[] = [];
     this.statement(out);
     return out.length === 1 ? (out[0] as Stmt) : { k: 'block', body: out };
   }
 
+  /** Lee una sentencia (if, for, switch…). */
   private statement(out: Stmt[]): void {
     // Atributos de C23 (`[[fallthrough]];`): solo hablan con el compilador.
     if (this.is('[') && this.peek().v === '[') {
@@ -766,6 +799,7 @@ export class Parser {
     out.push({ k: 'expr', e });
   }
 
+  /** Lee una declaración de variables. */
   private declaration(out: Stmt[]): void {
     const spec = this.specifiers();
     if (this.eat(';')) return;

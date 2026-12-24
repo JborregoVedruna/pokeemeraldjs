@@ -85,7 +85,9 @@ interface CharacterIndex {
 }
 /** Pasos en bici: la Acrobática como correr; la Carrera, más rápida. */
 const BIKE_STEP_MS = { mach_bike: 90, acro_bike: RUN_STEP_MS } as const;
+/** La clave del dibujo de un objeto del mapa. */
 const propTexture = (graphicsId: string): string => `prop:${graphicsId}`;
+/** La clave de uno de los personajes dibujados de reserva, para cuando falta el suyo. */
 const npcTexture = (i: number): string => `pokejs.npc.${i % NPC_PALETTES.length}`;
 const FRAME_MS = 1000 / 60;
 /** Objetos que no son personas (se dibujan como un objeto del suelo). */
@@ -177,6 +179,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     super({ key: SCENE_KEYS.overworld });
   }
 
+  /** Monta la escena del mapa. */
   create(): void {
     const base = this.registry.get(REGISTRY_KEYS.assetsBaseUrl) as string | undefined;
     if (base) this.load.setBaseURL(base);
@@ -220,6 +223,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     return this.dialog?.isActive === true || this.menuBlocking();
   }
 
+  /** Un fotograma: botones, oscuridad, cámara y efectos. */
   override update(_time: number, delta: number): void {
     if (!this.menuBlocking()) this.keyboard?.update();
     this.updateDarkness();
@@ -340,10 +344,12 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     if (map.data.showMapName || !region) this.lastRegion = region;
   }
 
+  /** El sonido del juego, si lo hay. */
   private audio(): IAudioPort | null {
     return (this.registry.get(REGISTRY_KEYS.audio) as IAudioPort | undefined) ?? null;
   }
 
+  /** Enseña un suceso del mapa y espera a que acabe. */
   playEvent(event: DomainEvent): Promise<void> {
     switch (event.type) {
       case 'player.turned':
@@ -409,6 +415,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
 
   // ------------------------------------------------------------------ mapa
 
+  /** Quita el mapa dibujado. */
   private clearMap(): void {
     for (const n of this.neighbors) n.destroy();
     this.neighbors = [];
@@ -426,6 +433,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     void this.clearEmergingGrass();
   }
 
+  /** Pone a un personaje u objeto en el mapa. */
   private addMapObject(event: MapEvent): void {
     if (event.kind !== 'npc' && event.kind !== 'trainer' && event.kind !== 'item_ball') return;
     if (event.invisible) return;
@@ -471,10 +479,12 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
 
   // ------------------------------------------------------- árboles de bayas
 
+  /** La clave de los dibujos de un árbol de bayas. */
   private berrySheetKey(item: string): string {
     return `berry:${item}`;
   }
 
+  /** Pone a cargar los dibujos de un árbol de bayas. */
   private queueBerrySheet(item: string): void {
     const key = this.berrySheetKey(item);
     if (!this.textures.exists(key)) this.load.spritesheet(key, `berry_trees/${item.replace(/_berry$/, '')}.png`, { frameWidth: 16, frameHeight: 32 });
@@ -490,6 +500,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     return sprite;
   }
 
+  /** Le pone al árbol el dibujo de su etapa; sin árbol, lo esconde. */
   private applyBerryTree(sprite: Phaser.GameObjects.Sprite, tree: { readonly item: string; readonly stage: number } | null): void {
     const key = tree ? this.berrySheetKey(tree.item) : '';
     if (!tree || !this.textures.exists(key)) {
@@ -505,6 +516,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     sprite.setVisible(true).setTexture(key, frames[0]).play(anim);
   }
 
+  /** Cambia el dibujo de un árbol de bayas. */
   async updateBerryTree(target: number, tree: { readonly item: string; readonly stage: number } | null): Promise<void> {
     if (tree) await this.loadOnce(() => this.queueBerrySheet(tree.item));
     const actor = this.mapObjects.get(target);
@@ -533,6 +545,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     };
   }
 
+  /** Pone al jugador en una casilla. */
   private placePlayer(tile: TilePositionData, facing: Direction): void {
     const player = this.player;
     if (!player) return;
@@ -650,25 +663,30 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
 
   // ----------------------------------------------------------- animaciones
 
+  /** Gira al jugador. */
   private setFacing(direction: Direction, step: 0 | 1 | 2): void {
     if (this.player) this.faceActor(this.player, direction, step);
   }
 
+  /** Gira a alguien, quieto o en uno de sus pasos. */
   private faceActor(actor: Actor, direction: Direction, step: 0 | 1 | 2 = 0): void {
     actor.setData('facing', direction);
     // Los árboles de bayas no tienen orientación (su hoja de sprites es otra).
     if (actor instanceof Phaser.GameObjects.Sprite && !actor.getData('berryTree') && !actor.getData('prop')) actor.setFrame(characterFrame(direction, step));
   }
 
+  /** Con qué pie toca el próximo paso. */
   private nextFoot(): 1 | 2 {
     this.footstep = this.footstep === 1 ? 2 : 1;
     return this.footstep;
   }
 
+  /** El jugador anda hasta esa casilla. */
   private walkTo(to: TilePositionData, facing: Direction, duration: number): Promise<void> {
     return this.player ? this.walkActor(this.player, to, facing, duration) : Promise.resolve();
   }
 
+  /** Alguien anda hasta esa casilla. `lockAnim`: sin mover los pies; `quiet`: sin efectos en el suelo. */
   private walkActor(actor: Actor, to: TilePositionData, facing: Direction, duration: number, lockAnim = false, quiet = false): Promise<void> {
     const target = toPixel(to);
     if (!quiet) this.ground.begin(actor, this.tileOf(actor), to, facing, (actor.getData('facing') as Direction | undefined) ?? facing);
@@ -694,10 +712,12 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     });
   }
 
+  /** El jugador anda sin moverse (choca). */
   private walkInPlace(facing: Direction, duration: number): Promise<void> {
     return this.player ? this.walkInPlaceActor(this.player, facing, duration) : Promise.resolve();
   }
 
+  /** Alguien anda sin moverse. */
   private async walkInPlaceActor(actor: Actor, facing: Direction, duration: number): Promise<void> {
     this.faceActor(actor, facing, this.nextFoot());
     await this.wait(duration / 2);
@@ -710,6 +730,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     return this.player ? this.jumpActor(this.player, to, facing, WALK_STEP_MS * 2, !special) : Promise.resolve();
   }
 
+  /** Alguien salta hasta esa casilla. `landing`: con el polvo al caer. */
   private jumpActor(actor: Actor, to: TilePositionData, facing: Direction, duration: number, landing = true): Promise<void> {
     const from = { x: actor.x, y: actor.y };
     const target = toPixel(to);
@@ -746,6 +767,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     });
   }
 
+  /** El destello de un encuentro. */
   private async encounterFlash(): Promise<void> {
     for (let i = 0; i < 2; i++) {
       this.cameras.main.flash(180, 255, 255, 255);
@@ -792,6 +814,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     this.time.delayedCall(30 * FRAME_MS, () => popup.active && slide(false, () => this.time.delayedCall(120 * FRAME_MS, () => popup.active && slide(true, () => popup.destroy()))));
   }
 
+  /** El cartel con el nombre del sitio, con el marco que le toca. */
   private async showRegionName(name: string, section: string | undefined, weather: string | undefined): Promise<void> {
     if (this.popupStyle) return this.showStripes(name, this.popupStyle);
     await this.loadOnce(() => {
@@ -868,11 +891,13 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     }, pages);
   }
 
+  /** Dice un texto; con pregunta, devuelve lo elegido. */
   showMessage(pages: readonly string[], options: MessageOptions): Promise<boolean> {
     if (this.dialog && options.sign && options.ask === 'none') return this.dialog.showSign(pages, options.waitForButton ?? true);
     return this.dialog ? this.dialog.show(pages, options.ask, options.waitForButton ?? true, options.speaker) : Promise.resolve(true);
   }
 
+  /** Cierra el cuadro de texto. */
   async closeMessage(): Promise<void> {
     this.dialog?.close();
   }
@@ -982,15 +1007,18 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     }
   }
 
+  /** Cierra el cartel en braille. */
   async closeBraille(): Promise<void> {
     this.closeBrailleNow();
   }
 
+  /** Quita el cartel en braille. */
   private closeBrailleNow(): void {
     this.brailleWindow?.destroy(true);
     this.brailleWindow = null;
   }
 
+  /** Espera a A o B. */
   private waitAOrB(): Promise<void> {
     return new Promise<void>((resolve) => {
       const dialog = this.dialog;
@@ -1038,6 +1066,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
 
   /** ShowContestEntryMonPic: el Pokémon en su ventana (10,3 de 8×8 casillas), con su grito. */
   private contestPic: { destroy(): void }[] = [];
+  /** Enseña enmarcado el dibujo de un Pokémon. */
   async showContestMonPic(speciesId: string): Promise<void> {
     await this.hideContestMonPic();
     const catalog = this.registry.get(REGISTRY_KEYS.catalog) as BattleCatalog | undefined;
@@ -1057,17 +1086,20 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
       this.contestPic.push(this.add.image(11 * 8 + 32, 3 * 8 + 40, key, 0).setScrollFactor(0).setDepth(depth + 1));
     }
   }
+  /** Quita el dibujo del Pokémon. */
   async hideContestMonPic(): Promise<void> {
     for (const o of this.contestPic) o.destroy();
     this.contestPic = [];
   }
 
+  /** Espera a que se pulse A o B (waitbuttonpress). */
   waitForButton(): Promise<void> {
     // ScrCmd_waitbuttonpress: A o B. Sin cuadro de texto en pantalla (tras braillemessage), sin flecha.
     if (this.dialog && !this.dialog.isActive) return this.waitAOrB();
     return this.dialog ? this.dialog.waitForButton() : Promise.resolve();
   }
 
+  /** Pide una opción de un menú; −1 si se cancela. */
   async choose(prompt: string, options: readonly string[], settings?: Parameters<DialogBox['choose']>[2]): Promise<number> {
     const index = this.dialog ? await this.dialog.choose(prompt, options, settings) : 0;
     // Con pregunta propia (elegir inicial…) el cuadro se cierra; si era un menú sobre un mensaje, lo cierra el script.
@@ -1075,10 +1107,12 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     return index;
   }
 
+  /** Pide una línea de una lista larga; −1 si se cancela. */
   chooseFromList(request: ListRequest): Promise<number> {
     return this.dialog ? this.dialog.chooseFromList(request) : Promise.resolve(-1);
   }
 
+  /** Pide una cantidad; 0 si se cancela. */
   chooseQuantity(request: QuantityRequest): Promise<number> {
     return this.dialog ? this.dialog.chooseQuantity(request) : Promise.resolve(0);
   }
@@ -1214,6 +1248,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
   /** El POKéNAV lo muestra la UI externa (panel web). */
   async openPokenav(): Promise<void> {}
 
+  /** Enseña las fichas del Casino; `null`, las quita. */
   async showCoins(amount: number | null): Promise<void> {
     this.dialog?.showCoins(amount);
   }
@@ -1225,18 +1260,22 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     await this.dexNav.show(view);
   }
 
+  /** Enseña el polvo de bayas; `null`, lo quita. */
   async showBerryPowder(amount: number | null): Promise<void> {
     this.dialog?.showBerryPowder(amount);
   }
 
+  /** Enseña el dinero; `null`, lo quita. */
   async showMoney(amount: number | null): Promise<void> {
     this.dialog?.showMoney(amount);
   }
 
+  /** Enseña los Puntos de Batalla. */
   async showBattlePoints(points: number): Promise<void> {
     this.dialog?.showBattlePoints(points);
   }
 
+  /** Quita los Puntos de Batalla. */
   async closeBattlePoints(): Promise<void> {
     this.dialog?.showBattlePoints(null);
   }
@@ -1252,6 +1291,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     return chooseMoveToForget(this.game, request);
   }
 
+  /** La pantalla de recordar movimientos. */
   runMoveRelearner(view: MoveRelearnerView, onChoose: MoveRelearnerChoice): Promise<void> {
     return runMoveRelearner(this.game, view, onChoose);
   }
@@ -1395,15 +1435,16 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     wake.destroy();
   }
 
+  /** El viaje en teleférico, de subida o de bajada. */
   async playCableCar(down: boolean): Promise<void> {
     const camera = this.cameras.main;
     await new Promise<void>((resolve) => {
       camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => resolve());
       camera.fadeOut(250, 0, 0, 0);
     });
-    // El jugador dentro de la cabina (OBJ_EVENT_GFX_RIVAL_*_NORMAL) y los que pueden pasar por abajo.
-    const app = this.registry.get(REGISTRY_KEYS.app) as { session?: { player?: PlayerState | null } } | undefined;
-    const playerGfx = app?.session?.player?.data.gender === 'female' ? 'rival_may_normal' : 'rival_brendan_normal';
+    // El jugador dentro de la cabina (GameConfig.playerGraphics) y los que pueden pasar por abajo.
+    const app = this.registry.get(REGISTRY_KEYS.app) as GameApplication;
+    const playerGfx = (await app.queries.gameConfig()).playerGraphics?.standing[app.session.player?.data.gender ?? 'male'] ?? '';
     const hikers = ['hiker', 'camper', 'picnicker'];
     await this.loadCharacters([playerGfx, ...hikers]);
     await this.loadOnce(() => {
@@ -1600,6 +1641,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     this.textures.remove(canvasKey);
   }
 
+  /** Pide un texto con el teclado de nombres. */
   askText(prompt: string, options: { readonly initial: string; readonly maxLength: number; readonly naming?: NamingRequest }): Promise<string> {
     return this.dialog ? this.dialog.askText(prompt, options.initial, options.maxLength, options.naming) : Promise.resolve(options.initial);
   }
@@ -1731,6 +1773,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
    * cambia de sentido cada 16 (el y2 del sprite; aquí, moviendo su origen para no tocar los pasos).
    */
   private underwaterBobAcc = 0;
+  /** El vaivén del jugador bajo el agua. */
   private updateUnderwaterBob(delta: number): void {
     if (!this.player) return;
     if (!this.underwater) {
@@ -1849,6 +1892,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     }
   }
 
+  /** Carga las sombras de los personajes. */
   private async loadShadows(): Promise<void> {
     const index = await this.characterIndex();
     const paths = index.shadows;
@@ -1964,6 +2008,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     cam.startFollow(obj, true, 1, 1, 0, base);
   }
 
+  /** Mueve la cámara suelta. */
   async moveCameraObject(steps: readonly MovementStep[]): Promise<void> {
     const obj = this.cameraObject;
     if (!obj) return;
@@ -1994,6 +2039,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
   /** La hierba de la que sale quien se escondía (sGrassSpriteId). */
   private emergingGrass: Phaser.GameObjects.Sprite | null = null;
 
+  /** Deja a alguien por encima de la hierba, o saliendo de ella. */
   async setObjectAboveGrass(target: number, options: { readonly emerging: boolean; readonly front: boolean }): Promise<void> {
     const actor = this.mapObjects.get(target);
     if (!actor) return;
@@ -2005,11 +2051,13 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     this.emergingGrass = this.add.sprite(actor.x, actor.y - TILE_SIZE / 2, 'field_effect:long_grass', 0).setDepth(actor.depth + 0.5);
   }
 
+  /** Quita la hierba que tapaba a quien salía de ella. */
   async clearEmergingGrass(): Promise<void> {
     this.emergingGrass?.destroy();
     this.emergingGrass = null;
   }
 
+  /** Pone a alguien en un fotograma concreto. */
   async setObjectFrame(target: number, frame: number): Promise<void> {
     const actor = this.mapObjects.get(target);
     const frames = this.props?.[actor?.getData('prop') as string]?.frames ?? 0;
@@ -2070,12 +2118,14 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     white?.destroy();
   }
 
+  /** Hace unos movimientos seguidos con el jugador o con un personaje. */
   async moveObject(target: PresenterTarget, steps: readonly MovementStep[]): Promise<void> {
     const actor = this.actorOf(target);
     if (!actor) return;
     for (const step of steps) await this.playStep(actor, step);
   }
 
+  /** Enseña o esconde a un personaje; si no estaba, lo crea. */
   async setObjectVisible(target: number, visible: boolean, event: MapObjectEvent | null): Promise<void> {
     const actor = this.mapObjects.get(target);
     if (!visible) {
@@ -2105,6 +2155,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
   /** Ventana de texto fija (la planta del ascensor): con el marco del original y cada línea centrada en su ancho. */
   private textWindow: { destroy(): void }[] = [];
 
+  /** Una ventana con texto fijo. */
   async showTextWindow(rect: { readonly left: number; readonly top: number; readonly width: number; readonly height: number }, lines: readonly { readonly text: string; readonly y: number; readonly x?: number; readonly align?: 'left' | 'right' }[]): Promise<void> {
     await this.closeTextWindow();
     const depth = DEPTH.ui - 40;
@@ -2120,6 +2171,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     this.textWindow = objects;
   }
 
+  /** Cierra la ventana de texto fijo. */
   async closeTextWindow(): Promise<void> {
     for (const o of this.textWindow) o.destroy();
     this.textWindow = [];
@@ -2197,6 +2249,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     d.target.setPosition(x * TILE_SIZE + TILE_SIZE / 2, (y + 1) * TILE_SIZE - CHARACTER_FRAME.height / 2);
   }
 
+  /** Mueve el cursor por el mapa para colocar un adorno; `null` si se cancela. */
   async pickDecorationSpot(request: DecorationSpotRequest): Promise<TilePositionData | null> {
     const dialog = this.dialog;
     const map = this.shownMap;
@@ -2210,7 +2263,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
         // El cursor de caja (put_away_cursor.png con la paleta del jugador).
         const key = `decor:put_away_${this.gender}`;
         await this.loadOnce(() => {
-          if (!this.textures.exists(key)) this.load.image(key, `decorations/ui/put_away_cursor_${this.gender === 'female' ? 'may' : 'brendan'}.png`);
+          if (!this.textures.exists(key)) this.load.image(key, `decorations/ui/put_away_cursor_${this.gender}.png`);
         }).catch(() => undefined);
         if (this.textures.exists(key)) cursor.add(this.add.image(0, 0, key).setOrigin(0));
       } else if (deco?.graphicsId && (await this.ensureProp(deco.graphicsId))) {
@@ -2297,6 +2350,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     });
   }
 
+  /** Quita el cursor de colocar adornos. */
   async endDecorationSpot(): Promise<void> {
     const d = this.decorating;
     this.decorating = null;
@@ -2305,6 +2359,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     if (this.player) this.cameras.main.startFollow(this.player, true, 1, 1, 0, CHARACTER_FRAME.height / 2 - TILE_SIZE / 2);
   }
 
+  /** Pone a alguien en otra casilla sin que ande. */
   async setObjectPosition(target: PresenterTarget, position: TilePositionData, facing: Direction): Promise<void> {
     if (target === 'player') {
       this.placePlayer(position, facing);
@@ -2318,19 +2373,23 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     this.faceActor(actor, facing);
   }
 
+  /** Gira al jugador o a un personaje. */
   async faceObject(target: PresenterTarget, direction: Direction): Promise<void> {
     const actor = this.actorOf(target);
     if (actor) this.faceActor(actor, direction);
   }
 
+  /** Espera ese tiempo. */
   delay(ms: number): Promise<void> {
     return this.wait(ms);
   }
 
+  /** Cambia lo oscuro que está el mapa. */
   async setFlashLevel(level: number, animate: boolean): Promise<void> {
     await this.applyFlash(level, animate);
   }
 
+  /** Cambia el clima. */
   async setWeather(weather: string): Promise<void> {
     this.weather?.set(weather);
     this.weatherName = weather;
@@ -2410,6 +2469,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     if (this.orb === state) this.endOrbEffect();
   }
 
+  /** Dibuja la luz del orbe con sus pesos de ahora. */
   private drawOrbBlend(): void {
     const o = this.orb;
     if (!o) return;
@@ -2417,6 +2477,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     o.color.clear().fillStyle(o.rgb, o.lo / 16).fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
   }
 
+  /** Quita la luz del orbe. */
   private endOrbEffect(): void {
     const o = this.orb;
     if (!o) return;
@@ -2448,6 +2509,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     }
   }
 
+  /** El radio de luz alrededor del jugador (la Pirámide). */
   async setLightRadius(radius: number): Promise<void> {
     if (!this.darkness) {
       const layer = this.add.graphics().setScrollFactor(0).setDepth(DEPTH.overhead + 10);
@@ -2471,6 +2533,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
   /** Radio de luz por nivel (sFlashLevelToRadius de field_screen_effect.c). */
   private static readonly FLASH_RADIUS = [200, 72, 64, 56, 48, 40, 32, 24, 0] as const;
 
+  /** Cambia el radio de luz de Destello, poco a poco si se pide. */
   private applyFlash(level: number, animate: boolean): Promise<void> {
     const radius = OverworldScene.FLASH_RADIUS[Math.max(0, Math.min(8, level))] ?? 200;
     if (level === 0 && !this.darkness) return Promise.resolve();
@@ -2514,6 +2577,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     });
   }
 
+  /** La oscuridad sigue al jugador. */
   private updateDarkness(): void {
     const d = this.darkness;
     const player = this.player;
@@ -2522,6 +2586,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     d.hole.clear().fillStyle(0xffffff, 1).fillCircle(player.x, player.y - CHARACTER_FRAME.height / 2, d.radius);
   }
 
+  /** Cambia casillas del mapa. */
   async setMetatiles(changes: readonly (MetatileChange & { readonly above: boolean })[]): Promise<void> {
     this.paintMetatiles(changes);
   }
@@ -2659,6 +2724,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     return true;
   }
 
+  /** El jugador o el personaje con ese número. */
   private actorOf(target: PresenterTarget): Actor | null {
     return target === 'player' ? this.player : (this.mapObjects.get(target) ?? null);
   }
@@ -2688,6 +2754,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     return priority <= 1 ? DEPTH.overhead + 1 + y / 10_000 : DEPTH.actors + y;
   }
 
+  /** En qué casilla está dibujado. */
   private tileOf(actor: Actor): TilePositionData {
     return { x: Math.floor(actor.x / TILE_SIZE), y: Math.round(actor.y / TILE_SIZE) - 1 };
   }
@@ -2725,6 +2792,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     });
   }
 
+  /** Hace uno de los movimientos de un script. */
   private async playStep(actor: Actor, step: MovementStep): Promise<void> {
     const facing = (actor.getData('facing') as Direction | undefined) ?? 'down';
     // lock_facing_direction: anda mirando hacia donde miraba.
@@ -2862,6 +2930,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     }).catch(() => undefined);
   }
 
+  /** Lo sube a una bici o lo baja. */
   private setBike(mode: 'mach_bike' | 'acro_bike' | null): void {
     this.bikeMode = mode;
     // Con las hojas del original, la bici va dibujada con el jugador.
@@ -2875,6 +2944,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     if (this.player) this.bike.setPosition(this.player.x, this.player.y + 1).setDepth(this.player.depth - 1);
   }
 
+  /** Lo pone a surfear o lo devuelve a tierra. */
   private setSurfing(surfing: boolean): void {
     this.surfing = surfing;
     this.playerLook(false);
@@ -2962,6 +3032,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     }
   }
 
+  /** Lo que necesitan del mapa las máquinas del Casino. */
   private gameCornerHost(): GameCornerHost {
     return {
       scene: this,
@@ -3151,6 +3222,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     if (host) await (phase === 'out' ? leaveWith(host, effect) : arriveWith(host, effect));
   }
 
+  /** Lo que necesitan del mapa los efectos del jugador; `null` si no está. */
   private playerFx(): PlayerFxHost | null {
     const player = this.player;
     if (!player) return null;
@@ -3188,6 +3260,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
 
   /** La posición de la cámara parada sin el temblor anterior, más el nuevo. */
   private panned = 0;
+  /** Cuánto hay que mover la cámara para apartarla esos píxeles. */
   private panFrom(camera: Phaser.Cameras.Scene2D.Camera, y: number): number {
     const to = camera.scrollY - this.panned + y;
     this.panned = y;
@@ -3224,6 +3297,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
 
   // -------------------------------------------------------------- utilidades
 
+  /** Espera ese tiempo. */
   private wait(ms: number): Promise<void> {
     return new Promise((resolve) => this.time.delayedCall(ms, () => resolve()));
   }

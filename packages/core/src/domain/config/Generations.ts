@@ -28,6 +28,7 @@ export interface GenerationData {
 /** Un juego sin datos de otras generaciones. */
 export const NO_GENERATIONS: GenerationData = { moves: [], abilities: [], typeChart: [] };
 
+/** Las funciones del juego en la forma en que las pide `gen`; sin ellas, un objeto vacío. */
 const rulesOf = (features: FeatureConfig | undefined): { readonly features?: FeatureConfig } => (features ? { features } : {});
 
 /**

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import gameConfig from '../../../apps/web/public/data/game_config.json';
+import gameConfig from '../../../packages/pokeemerald/public/data/game_config.json';
 import {
   DOME_PLAYER, EFFECTIVENESS_AI_VS_AI, EFFECTIVENESS_BAD, EFFECTIVENESS_GOOD, battleStyle, decideRoundWinners, matchResult,
   movePoints, selectMonsFromParty, statsText, tournamentIdOfOpponent, typeEffectivenessPoints, type DomeEnv, type DomeTournament,

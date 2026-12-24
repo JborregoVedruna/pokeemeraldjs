@@ -13,6 +13,7 @@ export interface CableCarTilemaps {
   readonly pylonPole: readonly number[];
 }
 
+/** El número que cabe en 8 bits, sin signo. */
 const u8 = (n: number): number => ((n % 256) + 256) % 256;
 
 /**
@@ -133,11 +134,13 @@ export class CableCarBackground {
     this.render();
   }
 
+  /** Quita el fondo. */
   destroy(): void {
     this.backdrop.destroy();
     for (const l of [this.bg0, this.bg1, this.bg2, this.bg3]) l.destroy();
   }
 
+  /** Dibuja las cuatro capas. */
   private render(): void {
     for (const l of [this.bg0, this.bg1, this.bg2, this.bg3]) l.render();
   }

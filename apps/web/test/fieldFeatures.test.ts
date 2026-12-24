@@ -24,7 +24,7 @@ const paint = (g: Game, behaviors: Record<string, string>): void => {
   });
   (g.app.session as unknown as { currentMap: WorldMap }).currentMap = new WorldMap({ ...base.data, tiles } as unknown as WorldMapData);
 };
-const MAPS = readdirSync(new URL('../public/data/maps/', import.meta.url)).map((f) => f.replace(/\.json$/, ''));
+const MAPS = readdirSync(new URL('../../../packages/pokeemerald/public/data/maps/', import.meta.url)).map((f) => f.replace(/\.json$/, ''));
 const SPOT = { mapId: 'Route102', position: { x: 10, y: 10 }, facing: 'up' as const };
 
 describe('Treparrocas y Despejar', () => {

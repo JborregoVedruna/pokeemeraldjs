@@ -8,6 +8,7 @@ import type { BaseStats, EffortValues } from './Stats';
 
 /** Identificador estable (p. ej. "bulbasaur"), derivado de SPECIES_* en el pipeline. */
 export type SpeciesId = Brand<string, 'SpeciesId'>;
+/** Marca un texto como identificador de especie. */
 export const SpeciesId = (value: string): SpeciesId => value as SpeciesId;
 
 /** Proporción de hembras en 1/254 (MON_MALE = 0, MON_FEMALE = 254, MON_GENDERLESS = 255). */

@@ -28,7 +28,7 @@ export const rendererProxy = (renderer: () => IRendererPort | null, onReset: () 
   tossPyramidItems: () => renderer()?.tossPyramidItems?.() ?? Promise.resolve(),
   choosePartyMon: () => renderer()?.choosePartyMon?.() ?? Promise.resolve(-1),
   showContestPainting: (painting) => renderer()?.showContestPainting?.(painting) ?? Promise.resolve(),
-  playRayquazaScene: (full) => renderer()?.playRayquazaScene?.(full) ?? Promise.resolve(),
+  playStoryScene: (v) => renderer()?.playStoryScene?.(v) ?? Promise.resolve(),
   runContest: (controller) => renderer()?.runContest?.(controller) ?? Promise.resolve(),
   showContestResults: (controller) => renderer()?.showContestResults?.(controller) ?? Promise.resolve(),
   showContestMonPic: (species) => renderer()?.showContestMonPic?.(species) ?? Promise.resolve(),

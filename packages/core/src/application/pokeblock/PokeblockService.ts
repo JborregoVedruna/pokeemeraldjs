@@ -49,6 +49,7 @@ export class PokeblockService {
     return { before, after: result.condition, enhancements: result.enhancements, reaction: gain > 0 ? 1 : gain < 0 ? -1 : 0 };
   }
 
+  /** Cambia los Pokécubos del tubo. */
   private update(change: (blocks: readonly Pokeblock[]) => Pokeblock[]): void {
     const player = this.session.requirePlayer();
     this.session.player = player.with({ pokeblocks: change(player.data.pokeblocks ?? []) });

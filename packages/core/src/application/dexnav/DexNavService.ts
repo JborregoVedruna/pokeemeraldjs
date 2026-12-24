@@ -77,18 +77,22 @@ export class DexNavService {
     return this.search !== null;
   }
 
+  /** Lo que la partida guarda del DexNav: racha y niveles de búsqueda. */
   private data(): DexNavData {
     return this.session.requirePlayer().data.dexNav ?? NO_DEXNAV;
   }
+  /** Guarda esos cambios del DexNav. */
   private save(patch: Partial<DexNavData>): void {
     this.session.player = this.session.requirePlayer().with({ dexNav: { ...this.data(), ...patch } });
   }
 
+  /** Los datos del juego con las reglas del DexNav, o `null` si está apagado. */
   private async settings(): Promise<{ readonly config: GameConfig; readonly rules: DexNavConfig } | null> {
     const config = await this.gameConfig();
     return config.dexNav && feature(config, 'dexnav.enabled') ? { config, rules: config.dexNav } : null;
   }
 
+  /** Los encuentros de este mapa en esa clase de terreno. */
   private table(area: DexNavArea): EncounterTable | undefined {
     return this.session.currentMap?.encounterTable(area, this.session.encounterTime);
   }
@@ -106,6 +110,7 @@ export class DexNavService {
     return { inMenu, opens: inMenu && (this.session.currentMap?.data.encounters.length ?? 0) > 0 };
   }
 
+  /** Lo que enseña la pantalla del DexNav: especies de cada terreno, racha y nivel de búsqueda. */
   async view(): Promise<DexNavView> {
     const config = await this.gameConfig();
     const player = this.session.requirePlayer();
@@ -155,6 +160,7 @@ export class DexNavService {
     if (!(await this.begin(settings, speciesId, area, 12, false))) return this.run(settings.rules.scripts.notFound);
   }
 
+  /** Empieza a buscar esa especie: le busca una casilla cerca y saca la ventana. */
   private async begin(settings: { readonly config: GameConfig; readonly rules: DexNavConfig }, speciesId: string, area: DexNavArea, size: number, concealed: boolean): Promise<boolean> {
     const level = dexNavLevel(this.table(area), speciesId, this.data().chain, this.random);
     const where = this.areaOf(area);
@@ -206,6 +212,7 @@ export class DexNavService {
     return map.data.mapType === 'indoor' || behavior === 'mountain_top' ? 'cave_dust' : 'sparkle';
   }
 
+  /** A cuántos pasos está lo que se busca. */
   private distance(): number {
     const p = this.session.requirePlayer().position;
     return this.search ? Math.abs(this.search.at.x - p.x) + Math.abs(this.search.at.y - p.y) : 0;
@@ -258,6 +265,7 @@ export class DexNavService {
     this.search = null;
     await this.presenter.showDexNavSearch?.(null);
   }
+  /** Se ha escapado: rompe la racha, cierra la búsqueda y lo cuenta con ese script. */
   private async fail(script: string): Promise<true> {
     this.save({ chain: 0 });
     await this.end();

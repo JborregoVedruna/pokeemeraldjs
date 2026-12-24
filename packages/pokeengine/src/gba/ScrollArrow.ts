@@ -32,11 +32,13 @@ export class ScrollArrow {
     });
   }
 
+  /** La enseña o la esconde. */
   setVisible(visible: boolean): this {
     this.sprite.setVisible(visible);
     return this;
   }
 
+  /** La quita. */
   destroy(): void {
     this.timer.remove();
     this.sprite.destroy();

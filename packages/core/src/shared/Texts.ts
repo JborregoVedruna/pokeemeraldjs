@@ -17,12 +17,15 @@ export const registerTexts = (language: Language, table: Table): void => {
   tables[language] = [...tables[language], table];
 };
 
+/** Elige el idioma de los textos. */
 export const setTextLanguage = (language: Language): void => {
   active = language;
 };
 
+/** El idioma de los textos. */
 export const textLanguage = (): Language => active;
 
+/** El texto de esa clave en el idioma elegido o, si le falta, en inglés. */
 const lookup = (key: string): string | undefined => {
   for (const language of [active, 'en'] as const) {
     const list = tables[language];
@@ -61,6 +64,7 @@ type Vars = Readonly<Record<string, string | number>>;
  */
 export const textPages = (key: string, vars: Vars = {}): string[] => pagesOf(key, vars, false);
 
+/** Las páginas de un texto con sus variables puestas. `clears`: separa también donde el original borra el cuadro. */
 const pagesOf = (key: string, vars: Vars, clears: boolean): string[] => {
   const raw = (lookup(key) ?? key)
     .replace(/\{([A-Za-z][A-Za-z0-9_]*)\}/g, (m, name: string) => (vars[name] !== undefined ? String(vars[name]) : m))

@@ -6,6 +6,7 @@ import type { EffortValues, IndividualValues } from '../pokemon/Stats';
 import type { ItemId } from '../items/Item';
 
 export type TrainerId = Brand<string, 'TrainerId'>;
+/** Marca un texto como identificador de entrenador. */
 export const TrainerId = (value: string): TrainerId => value as TrainerId;
 
 /** Plantilla de Pokémon de entrenador (formato de src/data/trainers.party). */

@@ -95,7 +95,7 @@ export const hallOfFameExtractor: Extractor = {
     writeJson(json, {
       bg: 'hall_of_fame/bg.png',
       bg3: 'hall_of_fame/bg3.png',
-      diploma: { image: 'hall_of_fame/diploma.png', nationalX: 256 },
+      diploma: { image: 'hall_of_fame/diploma.png', nationalX: 256, regionalText: 'gText_DexHoenn' },
       // Filas de 8 píxeles de BG1 (las bandas): 0–1 y 14–19.
       bands: [[0, 16], [112, 48]],
       confetti: { sheet: 'hall_of_fame/confetti.png', frames: confetti.height / 8 },

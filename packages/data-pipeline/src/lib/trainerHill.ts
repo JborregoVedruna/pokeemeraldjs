@@ -36,8 +36,11 @@ export const parseInit = (expr: string): CInit => {
   return list;
 };
 
+/** El valor como `struct`; vacío si no lo es. */
 const obj = (v: CInit | undefined): { [field: string]: CInit } => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+/** El valor como lista; vacía si no lo es. */
 const arr = (v: CInit | undefined): CInit[] => (Array.isArray(v) ? v : []);
+/** El valor como texto; vacío si no lo es. */
 const str = (v: CInit | undefined): string => (typeof v === 'string' ? v : '');
 
 export interface HillMon {
@@ -86,6 +89,7 @@ export interface HillMode {
   readonly floors: readonly HillFloor[];
 }
 
+/** Un número, escrito o por el nombre de su constante. */
 const num = (v: string, defines: ReadonlyMap<string, number>): number => {
   const t = v.trim();
   if (/^0x[0-9a-f]+$/i.test(t)) return parseInt(t, 16);
@@ -93,6 +97,7 @@ const num = (v: string, defines: ReadonlyMap<string, number>): number => {
   return defines.get(t) ?? 0;
 };
 
+/** Los dos argumentos de una macro. */
 const macroPair = (v: string, name: string): [string, string] => {
   const m = new RegExp(String.raw`${name}\(\s*([^,]+?)\s*,\s*([^)]+?)\s*\)`).exec(v);
   return [m?.[1] ?? '', m?.[2] ?? ''];
@@ -100,6 +105,7 @@ const macroPair = (v: string, name: string): [string, string] => {
 
 const STATS = ['hp', 'attack', 'defense', 'speed', 'spAttack', 'spDefense'] as const;
 
+/** Lee un Pokémon de la Colina, o `null` si el hueco está vacío. */
 const readMon = (v: CInit, defines: ReadonlyMap<string, number>): HillMon | null => {
   const o = obj(v);
   const species = str(o['species']);
@@ -119,6 +125,7 @@ const readMon = (v: CInit, defines: ReadonlyMap<string, number>): HillMon | null
   };
 };
 
+/** Lee un entrenador de la Colina. */
 const readTrainer = (v: CInit, defines: ReadonlyMap<string, number>): HillTrainer => {
   const o = obj(v);
   const words = (f: string): string[] => arr(o[f]).map(str);
@@ -133,6 +140,7 @@ const readTrainer = (v: CInit, defines: ReadonlyMap<string, number>): HillTraine
   };
 };
 
+/** Lee un piso de la Colina. */
 const readFloor = (v: CInit, defines: ReadonlyMap<string, number>): HillFloor => {
   const o = obj(v);
   const map = obj(o['map']);

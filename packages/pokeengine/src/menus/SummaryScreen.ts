@@ -28,6 +28,7 @@ const NATURE_STATS: Readonly<Record<string, readonly [string, string]>> = {
   calm: ['spDefense', 'attack'], gentle: ['spDefense', 'defense'], sassy: ['spDefense', 'speed'], careful: ['spDefense', 'spAttack'],
 };
 const STATUS_FRAME: Readonly<Record<string, number>> = { poison: 0, toxic: 0, paralysis: 1, sleep: 2, freeze: 3, burn: 4, pokerus: 5, fainted: 6, frostbite: 7 };
+/** El dibujo de su bola; sin saber cuál, la Poké Ball. */
 const BALL_FILE = (ball: string | null): string => (ball ?? 'poke_ball').replace(/_ball$/, '');
 
 /** Número con el hueco del original a la izquierda (STR_CONV_MODE_RIGHT_ALIGN). */
@@ -110,6 +111,10 @@ export const summaryExtrasFor = (ctx: MenuContext, locate: (index: number) => Pa
   };
 };
 
+/**
+ * La ficha de un Pokémon. `forget`: para elegir qué movimiento olvidar; `extras`: lo que añaden las funciones opcionales.
+ * Devuelve en quién se ha quedado o el movimiento elegido.
+ */
 export const runSummary = async (ctx: MenuContext, initialParty: readonly PokemonData[], start: number, forget?: SummaryForget, extras?: SummaryExtras): Promise<number> => {
   const { scene, catalog } = ctx;
   const party = [...initialParty];

@@ -8,15 +8,18 @@ interface Macro {
   readonly body: readonly Tok[];
 }
 
+/** ¿Viene la palabra de esa misma macro? (no se vuelve a expandir). */
 const hidden = (h: Hide | undefined, name: string): boolean => {
   for (let x = h; x; x = x.next) if (x.name === name) return true;
   return false;
 };
+/** Las macros de las dos listas. */
 const union = (a: Hide | undefined, b: Hide | undefined): Hide | undefined => {
   let out = b;
   for (let x = a; x; x = x.next) if (!hidden(out, x.name)) out = { name: x.name, next: out };
   return out;
 };
+/** Las macros que están en las dos listas. */
 const intersect = (a: Hide | undefined, b: Hide | undefined): Hide | undefined => {
   let out: Hide | undefined;
   for (let x = a; x; x = x.next) if (hidden(b, x.name)) out = { name: x.name, next: out };
@@ -31,6 +34,7 @@ export const parseInteger = (v: string): number => {
   return Number(s);
 };
 const ESC: Readonly<Record<string, number>> = { n: 10, t: 9, r: 13, '0': 0, '\\': 92, "'": 39, '"': 34 };
+/** El número de un carácter de C. */
 export const charValue = (v: string): number => (v[1] === '\\' ? (ESC[v[2] ?? ''] ?? 0) : v.charCodeAt(1));
 
 /**
@@ -51,6 +55,7 @@ export class Preprocessor {
 
   constructor(private readonly root: string, private readonly includeDirs: readonly string[]) {}
 
+  /** Pone un `#define` desde fuera. `lock`: el código no lo puede cambiar. */
   define(line: string, lock = true): void {
     const toks = lex(line, '<def>');
     this.directiveDefine(toks);
@@ -68,6 +73,7 @@ export class Preprocessor {
     this.overlay = null;
   }
 
+  /** Las palabras de un fichero, leído una sola vez. */
   private tokens(path: string): Tok[] {
     let toks = this.cache.get(path);
     if (!toks) {
@@ -77,6 +83,7 @@ export class Preprocessor {
     return toks;
   }
 
+  /** La ruta de un `#include`, o `null` si no está. */
   private resolve(name: string, from: string): string | null {
     for (const dir of [dirname(from), ...this.includeDirs.map((d) => join(this.root, d))]) {
       const p = join(dir, name);
@@ -85,6 +92,7 @@ export class Preprocessor {
     return null;
   }
 
+  /** Pasa un fichero por el preprocesador y va dando sus palabras. */
   private file(path: string, emit: (t: Tok, shared: boolean) => void, shared: boolean): void {
     if (this.once.has(path)) return;
     const toks = this.tokens(path);
@@ -173,10 +181,12 @@ export class Preprocessor {
     this.overlay = savedOverlay;
   }
 
+  /** Recuerda cómo era una macro antes de cambiarla, para deshacerlo. */
   private remember(name: string): void {
     if (this.overlay && !this.overlay.has(name)) this.overlay.set(name, this.macros.get(name));
   }
 
+  /** Atiende un `#define` del código. */
   private directiveDefine(line: readonly Tok[]): void {
     const name = line[0];
     if (!name || this.locked.has(name.v)) return;
@@ -243,6 +253,7 @@ export class Preprocessor {
     return out.map((t) => (t.hide ? { ...t, hide: hidden(t.hide, t.v) ? { name: t.v, next: undefined } : undefined } : t));
   }
 
+  /** El cuerpo de una macro con sus argumentos, `#` y `##` hechos. */
   private substitute(m: Macro, args: readonly Tok[][], hide: Hide, call: Tok): Tok[] {
     const params = m.params ?? [];
     const index = new Map(params.map((p, i) => [p, i]));

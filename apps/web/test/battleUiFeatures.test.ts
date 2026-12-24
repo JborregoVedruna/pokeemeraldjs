@@ -61,7 +61,7 @@ describe('presentación del combate', () => {
   });
 
   it('las animaciones llevan los dibujos nuevos dentro', () => {
-    const dir = new URL('../public/assets/battle_anims/', import.meta.url);
+    const dir = new URL('../../../packages/pokeengine/public/assets/battle_anims/', import.meta.url);
     const code = readFileSync(new URL('engine.js', dir), 'utf8');
     expect(code).toContain('HostNewLook:');
     expect(inflateSync(readFileSync(new URL('engine.bin', dir))).length).toBeGreaterThan(1_000_000);

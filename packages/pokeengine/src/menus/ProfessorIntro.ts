@@ -54,6 +54,10 @@ export interface ProfessorIntroData {
 
 const DEFAULT_NAME_LENGTH = 7;
 
+/**
+ * La bienvenida del profesor: habla, enseña un Pokémon y pregunta personaje y nombre. Los personajes, los dibujos y los
+ * textos los pone el juego.
+ */
 export const runProfessorIntro = async (ctx: MenuContext, data: ProfessorIntroData): Promise<NewGameProfile> => {
   const { scene } = ctx;
   const first = data.characters[0];
@@ -211,6 +215,7 @@ const chooseCharacter = async (ctx: MenuContext, labels: readonly string[], init
   }
 };
 
+/** Dibuja la bola que lanza el profesor. */
 const drawBall = (scene: Phaser.Scene): Phaser.GameObjects.Graphics => {
   const ball = scene.add.graphics().setScrollFactor(0).setDepth(MENU_DEPTH + 11);
   ball.fillStyle(0x202020).fillCircle(0, 0, 6).fillStyle(0xe83030).slice(0, 0, 5, Math.PI, 0, false).fillPath();

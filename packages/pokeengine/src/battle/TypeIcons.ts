@@ -46,6 +46,7 @@ export class TypeIcons {
     void this.run(0, SLIDE, () => this.closing);
   }
 
+  /** Mueve los iconos de un sitio a otro, fotograma a fotograma. */
   private run(from: number, to: number, stop: () => boolean = () => false): Promise<void> {
     return everyFrame(this.scene, (n) => {
       if (stop() || !this.icons.some((i) => i.image.active)) return true;

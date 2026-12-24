@@ -37,7 +37,7 @@ export const pokedexScreenExtractor: Extractor = {
       return img;
     };
     // Los fondos en sus tres paletas: la de Hoenn, la nacional y la de los resultados de una búsqueda.
-    for (const [look, name] of [['hoenn', 'bg_hoenn'], ['national', 'bg_national'], ['results', 'search_results_bg']] as const) {
+    for (const [look, name] of [['regional', 'bg_hoenn'], ['national', 'bg_national'], ['results', 'search_results_bg']] as const) {
       const pal = loadPalette(file(`${name}.pal`));
       // La rueda de sprites y los nombres van entre las dos capas.
       save(`list_back_${look}`, layer(map('list_underlay.bin'), pal, 160, [0, 0, 0]));
@@ -72,8 +72,9 @@ export const pokedexScreenExtractor: Extractor = {
     };
     for (const dex of ['hoenn', 'national'] as const) {
       const base = map(`search_menu_${dex}.bin`);
-      save(`search_${dex}`, searchLayer(base));
-      for (const state of [0, 1, 3]) save(`search_${dex}_${state}`, searchLayer(repaint(base, () => state)));
+      const name = dex === 'hoenn' ? 'regional' : dex;
+      save(`search_${name}`, searchLayer(base));
+      for (const state of [0, 1, 3]) save(`search_${name}_${state}`, searchLayer(repaint(base, () => state)));
     }
     save('search_box', searchBox(search, searchPal));
 
@@ -203,7 +204,7 @@ export const pokedexScreenExtractor: Extractor = {
       const pal = loadPalette(file(`${name}.pal`));
       return { fill: rgbInt(pal[7] ?? [0, 0, 0]), shadow: rgbInt(pal[5] ?? [0, 0, 0]) };
     };
-    const areaLabels = { hoenn: label('bg_hoenn'), national: label('bg_national'), results: label('search_results_bg') };
+    const areaLabels = { regional: label('bg_hoenn'), national: label('bg_national'), results: label('search_results_bg') };
     writeJson(out, { areaLabels, listText: text(hoenn, 3), searchText: text(searchPal, 2), footprint: rgbInt(box[2] ?? [0, 0, 0]), waves, orders, colors, species, wild, landmarks, layout, glow, ...(hgss ? { hgss } : {}) });
     outputs.push(out);
     return { name: 'pokedexScreen', outputs, count: outputs.length, warnings };

@@ -46,16 +46,20 @@ export const wallpaperName = (rules: WallpaperRules, id: number): string => {
   return '';
 };
 
+/** El bit que ocupa ese lugar, contando desde el más alto de cada byte. */
 const getBit = (data: Uint8Array, bit: number): boolean => ((data[bit >> 3] ?? 0) & (0x80 >> (bit % 8))) !== 0;
+/** Pone o quita un bit. */
 const setBit = (data: Uint8Array, bit: number, on: boolean): void => {
   const mask = 0x80 >> (bit % 8);
   data[bit >> 3] = on ? (data[bit >> 3] ?? 0) | mask : (data[bit >> 3] ?? 0) & ~mask & 0xff;
 };
+/** Junta varios bits seguidos en un número. */
 const getBits = (data: Uint8Array, offset: number, count: number): number => {
   let bits = 0;
   for (let i = 0; i < count; i++) bits = (bits << 1) | (getBit(data, offset + i) ? 1 : 0);
   return bits;
 };
+/** Rota todos los bits hacia la izquierda (RotateWaldaPhraseBitsLeft). */
 const rotateLeft = (data: Uint8Array, size: number, shifts: number): void => {
   for (let s = 0; s < shifts; s++) {
     let carry = ((data[0] ?? 0) & 0x80) >> 7;
@@ -69,6 +73,7 @@ const rotateLeft = (data: Uint8Array, size: number, shifts: number): void => {
 
 const BITS_PER_LETTER = 5;
 const DATA_BYTES = 9;
+/** En qué bit empieza cada letra de la frase. */
 const toBitOffset = (i: number): number => 3 + 8 * i;
 
 /**

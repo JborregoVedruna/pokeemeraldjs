@@ -66,6 +66,7 @@ export class DialogMenu {
     return Math.ceil((8 + Math.max(0, ...items.map((i) => measureText('normal', i)))) / 8) + 1;
   }
 
+  /** Atiende un botón: se mueve, elige o cancela. */
   handle(button: PadButton): void {
     const n = this.items.length;
     if (button === 'up' && this.index > 0) {
@@ -85,6 +86,7 @@ export class DialogMenu {
     this.finish(-1);
   }
 
+  /** Coloca el cursor y desplaza la lista si hace falta. */
   private place(): void {
     // La lista baja o sube cuando el cursor sale de las filas que se ven.
     if (this.index < this.top) this.top = this.index;
@@ -96,6 +98,7 @@ export class DialogMenu {
     this.onChange?.(this.index);
   }
 
+  /** Cierra el menú con lo elegido. */
   private finish(index: number): void {
     const resolve = this.resolve;
     if (!resolve) return;

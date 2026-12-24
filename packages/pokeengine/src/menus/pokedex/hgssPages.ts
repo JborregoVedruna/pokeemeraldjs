@@ -10,7 +10,7 @@ import { statsPage } from './hgssStats';
 import { printMonInfo, queueTypes, sizePage, type NextPage, type PageHost } from './infoPages';
 import { DEPTH, dexColors, entryAt, frontKey, loadFronts, look, pic, type DexFade, type DexView } from './shared';
 
-const LOOKS = ['hoenn', 'national', 'results'];
+const LOOKS = ['regional', 'national', 'results'];
 /** Las imágenes de sus pantallas (sin el tema). */
 export const HGSS_IMAGES = [
   'arrow',
@@ -20,6 +20,7 @@ export const HGSS_IMAGES = [
 /** A dónde se va desde una de sus pantallas: a otra, a la lista, a la vista de al lado o a la ficha de otra especie. */
 export type Destination = NextPage | 'exit' | 'scroll' | { readonly check: Species };
 
+/** La clave del icono de una especie. */
 const iconKey = (s: Species): string => `pokedex:icon:${s.id}`;
 
 /**
@@ -100,16 +101,19 @@ const infoPage = async (host: PageHost, listing: PokedexListing | null, kept: Ph
 export class Icons {
   private readonly images: Phaser.GameObjects.Image[] = [];
   constructor(private readonly host: PageHost, private readonly layer: Layer) {}
+  /** Carga los iconos que falten. */
   load(species: readonly Species[]): Promise<void> {
     const { ctx } = this.host.dex;
     return ctx.load(() => {
       for (const s of species) if (!ctx.scene.textures.exists(iconKey(s))) ctx.scene.load.spritesheet(iconKey(s), ctx.asset(s.sprites.icon), { frameWidth: 32, frameHeight: 32 });
     });
   }
+  /** Pone el icono de una especie. */
   add(species: Species, x: number, y: number): void {
     const { scene } = this.layer;
     if (scene.textures.exists(iconKey(species))) this.images.push(this.layer.keep(scene.add.image(x, y, iconKey(species), 0).setDepth(DEPTH.over).setScrollFactor(0)));
   }
+  /** Mueve los iconos. */
   animate(frame: number): void {
     for (const i of this.images) i.setFrame(Math.floor(frame / 8) % 2);
   }

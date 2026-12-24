@@ -8,13 +8,13 @@ import { CRY_IMAGES, cryPage } from './cryPage';
 import { Layer, runFrames } from '../frameScreen';
 import { DEPTH, dexColors, entryAt, frontKey, loadFronts, look, pic, type DexData, type DexFade, type DexScreen, type DexSkin, type DexView } from './shared';
 
-const LOOKS = ['hoenn', 'national', 'results'];
+const LOOKS = ['regional', 'national', 'results'];
 export const INFO_IMAGES = [
   ...LOOKS.flatMap((l) => [`info_${l}`, `info_unowned_${l}`, `size_${l}`, ...[0, 1, 2, 3].map((i) => `bar_${i}_${l}`), ...[0, 1, 2].map((i) => `subbar_${i}_${l}`)]),
   ...AREA_IMAGES,
   ...CRY_IMAGES,
 ];
-export const CAUGHT_IMAGES = ['info_caught_hoenn', 'info_caught_national', 'info_new_hoenn', 'info_new_national'];
+export const CAUGHT_IMAGES = ['info_caught_regional', 'info_caught_national', 'info_new_regional', 'info_new_national'];
 
 const SCREENS: readonly DexScreen[] = ['area', 'cry', 'size', 'cancel'];
 
@@ -76,6 +76,7 @@ export const printMonInfo = (layer: Layer, dex: Pick<DexView, 'data' | 'skin' | 
 export const typeIcon = (layer: Layer, type: string, x: number, y: number): void => {
   if (layer.scene.textures.exists(typeKey(type))) layer.keep(layer.scene.add.image(x, y, typeKey(type)).setOrigin(0).setDepth(DEPTH.over).setScrollFactor(0));
 };
+/** La clave del rótulo de un tipo. */
 export const typeKey = (type: string): string => `pokedex:type:${type}`;
 /** Pide las etiquetas que falten: las de los tipos y las de los concursos ("contest_cool"). */
 export const queueTypes = (ctx: MenuContext, types: Iterable<string>): void => {
@@ -119,6 +120,7 @@ export const runInfoPages = async (dex: DexView, listing: PokedexListing, fade: 
   }
 };
 
+/** La ficha de una especie, con sus botones. */
 const infoPage = async (host: PageHost, listing: PokedexListing, bar: Phaser.GameObjects.Image, fresh: boolean, kept: Phaser.GameObjects.Image | null): Promise<NextPage | 'scroll' | 'exit'> => {
   const { dex, entry, species, fade } = host;
   const { ctx } = dex;
@@ -203,7 +205,7 @@ export const sizePage = async ({ dex, species, fade }: PageHost): Promise<NextPa
 export const runCaughtPage = async (ctx: MenuContext, data: DexData, skin: DexSkin | null, species: Species, number: number, national: boolean, shiny: boolean, fade: DexFade): Promise<void> => {
   const { scene } = ctx;
   const layer = new Layer(scene, 'pokedex', DEPTH.text);
-  const name = national ? 'national' : 'hoenn';
+  const name = national ? 'national' : 'regional';
   const view = { data, skin, national, results: false };
   await loadFronts(ctx, [species]);
   if (shiny) await loadFronts(ctx, [species], true);

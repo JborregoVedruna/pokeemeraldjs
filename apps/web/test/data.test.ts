@@ -30,14 +30,14 @@ describe('datos exportados', () => {
   it('los objetos del suelo y los escondidos de cada mapa existen', async () => {
     const items = await data.getAllItems();
     const wrong: string[] = [];
-    for (const name of readdirSync(new URL('../public/data/maps/', import.meta.url)))
-      for (const id of readFileSync(new URL(`../public/data/maps/${name}`, import.meta.url), 'utf8').matchAll(/"ITEM_([A-Z0-9_]+)"/g))
+    for (const name of readdirSync(new URL('../../../packages/pokeemerald/public/data/maps/', import.meta.url)))
+      for (const id of readFileSync(new URL(`../../../packages/pokeemerald/public/data/maps/${name}`, import.meta.url), 'utf8').matchAll(/"ITEM_([A-Z0-9_]+)"/g))
         if (id[1] !== 'NONE' && !items.has(String(id[1]).toLowerCase() as never)) wrong.push(`${name}: ${id[1]}`);
     expect(wrong).toEqual([]);
   });
 
   it('cada especie tiene su grito', async () => {
-    const bank = JSON.parse(readFileSync(new URL('../public/assets/audio/bank.json', import.meta.url), 'utf8')) as { cries: string[]; cryAliases: Record<string, string> };
+    const bank = JSON.parse(readFileSync(new URL('../../../packages/pokeengine/public/assets/audio/bank.json', import.meta.url), 'utf8')) as { cries: string[]; cryAliases: Record<string, string> };
     const cries = new Set(bank.cries);
     const silent = [...(await data.getAllSpecies()).keys()].map(String).filter((id) => !cries.has(bank.cryAliases[id] ?? id));
     expect(silent).toEqual([]);
@@ -45,7 +45,7 @@ describe('datos exportados', () => {
 
   it('cada mapa se abre, y sus Pokémon salvajes existen', async () => {
     const species = await data.getAllSpecies();
-    const names = readdirSync(new URL('../public/data/maps/', import.meta.url)).map((f) => f.replace('.json', ''));
+    const names = readdirSync(new URL('../../../packages/pokeemerald/public/data/maps/', import.meta.url)).map((f) => f.replace('.json', ''));
     const wrong: string[] = [];
     for (const name of names) {
       const map = (await data.getMap(name as never)).data;

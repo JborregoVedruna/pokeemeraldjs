@@ -24,8 +24,10 @@ const INFO_MON = [[104, 38], [136, 62], [104, 78]] as const;
 const LEFT_MON = [[96, 56], [96, 80], [96, 104]] as const;
 const RIGHT_MON = [[144, 56], [144, 80], [144, 104]] as const;
 
+/** El icono de una especie, o `null`. */
 const icon = (ctx: MenuContext, species: string): string | null => ctx.catalog.species.get(species)?.sprites.icon ?? null;
 
+/** El cuadro del torneo del Domo, con lo que se sabe de cada uno. */
 export const runDomeTree = async (ctx: MenuContext, view: DomeTreeView): Promise<void> => {
   const { scene } = ctx;
   const { playerPics } = await ctx.app.queries.gameConfig();

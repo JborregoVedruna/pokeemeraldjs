@@ -7,6 +7,7 @@ import { writeJson } from '../lib/io';
 import { constToId } from '../lib/names';
 
 const FLAGS: readonly AbilityFlag[] = ['cantBeCopied', 'cantBeSwapped', 'cantBeTraced', 'cantBeSuppressed', 'cantBeOverwritten', 'breakable', 'failsOnImposter'];
+/** Las propiedades que tiene puestas una habilidad. */
 const flagsOf = (f: Map<string, string>): AbilityFlag[] => FLAGS.filter((x) => /^(TRUE|1)$/.test((f.get(x) ?? '').trim()));
 
 /** Las habilidades usadas (`required`, ABILITY_*) tal como quedan con la configuración de `source`. */

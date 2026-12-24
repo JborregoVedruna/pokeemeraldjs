@@ -20,6 +20,7 @@ const WIN_RESULTS = { left: 5, top: 3, width: 21, height: 14 } as const;
 /** sBerrySpriteData: de dónde sale la baya de cada flecha (x, y, rebote, velocidad x, velocidad y). */
 const BERRY_SPRITE_DATA = [[-10, 20, 10, 2, 1], [250, 20, 10, -2, 1], [-10, 140, 10, 2, -1], [250, 140, 10, -2, -1]] as const;
 
+/** El número con signo que cabe en 8 bits, como un `s8` de C. */
 const toS8 = (v: number): number => ((v & 0xff) ^ 0x80) - 0x80;
 
 /**

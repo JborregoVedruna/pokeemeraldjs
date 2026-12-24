@@ -1,3 +1,4 @@
+import { isFrontierPlace } from '../../domain/frontier/FrontierPlaces';
 import type { GameConfig } from '../../domain/config/GameConfig';
 import { EMPTY_FRONTIER, brainStatus, randomScaledTrainer, streakKey, type FrontierState } from '../../domain/frontier/Frontier';
 import { activeKey } from '../../domain/frontier/FrontierResults';
@@ -42,44 +43,54 @@ export class PikeService {
 
   private roll = (n: number): number => this.random.nextInt(Math.max(1, n));
 
+  /** El Frente Batalla de la partida. */
   private state(): FrontierState {
     return this.session.requirePlayer().data.frontier ?? EMPTY_FRONTIER;
   }
 
+  /** Guarda el Frente en la partida. */
   private save(state: FrontierState): void {
     this.session.player = this.session.requirePlayer().with({ frontier: state });
   }
 
+  /** Los datos sueltos del Frente. */
   private extra(): Readonly<Record<string, unknown>> {
     return this.state().extra ?? {};
   }
 
+  /** Guarda datos sueltos del Frente en la partida. */
   private setExtra(values: Readonly<Record<string, unknown>>): void {
     const s = this.state();
     this.save({ ...s, extra: { ...(s.extra ?? {}), ...values } });
   }
 
+  /** Uno de esos datos como número; 0 si no está. */
   private num(key: string): number {
     return Number(this.extra()[key] ?? 0);
   }
 
+  /** En qué instalación está (VAR_FRONTIER_FACILITY). */
   private facility(config: FrontierConfig): number {
     return this.session.requirePlayer().getVar(config.facilityVar ?? 'VAR_FRONTIER_FACILITY');
   }
 
+  /** Con qué modo de combate juega. */
   private mode(config: FrontierConfig): number {
     return this.session.requirePlayer().getVar(config.battleModeVar ?? 'VAR_FRONTIER_BATTLE_MODE');
   }
 
+  /** Las salas seguidas que lleva superadas. */
   streak(config: FrontierConfig): number {
     const s = this.state();
     return s.streaks[streakKey(config, this.facility(config), this.mode(config), s.lvlMode)] ?? 0;
   }
 
+  /** El equipo del jugador. */
   private party(): readonly PokemonData[] {
     return this.session.requirePlayer().data.party;
   }
 
+  /** Le cambia el equipo al jugador. */
   private setParty(party: readonly PokemonData[]): void {
     this.session.player = this.session.requirePlayer().with({ party: [...party] });
   }
@@ -90,10 +101,12 @@ export class PikeService {
     return n <= 4 ? 1 : n <= 9 ? 2 : 3;
   }
 
+  /** ¿Le quedan al menos dos en pie? (AtLeastTwoAliveMons). */
   private atLeastTwoAlive(): boolean {
     return this.party().slice(0, 3).filter((m) => m.currentHp === 0).length < 2;
   }
 
+  /** ¿Hay alguno al que se le pueda causar un estado? (AtLeastOneHealthyMon). */
   private atLeastOneHealthy(): boolean {
     let healthy = 0;
     for (const m of this.party().slice(0, 3)) {
@@ -116,6 +129,7 @@ export class PikeService {
     return 0;
   }
 
+  /** Cuántos símbolos tiene de esa instalación. */
   private symbolsFor(config: FrontierConfig, facility: number): number {
     const [silver = '', gold = ''] = config.symbolFlags?.[facility] ?? [];
     const p = this.session.requirePlayer();
@@ -202,7 +216,7 @@ export class PikeService {
       case f['statusScreenFlash']:
         return { flash: true };
       case f['isIn']:
-        return { temps: { VAR_RESULT: /^BattleFrontier_BattlePike(ThreePathRoom|RoomNormal|RoomWildMons)$/.test(String(this.session.currentMap?.id ?? '')) ? 1 : 0 } };
+        return { temps: { VAR_RESULT: isFrontierPlace(config, this.session.currentMap?.id, 'pikePaths', 'pikeNormal', 'pikeWild') ? 1 : 0 } };
       case f['setHintRoom']:
         return this.setHintRoom(config, pk);
       case f['getHintRoomId']:
@@ -267,6 +281,7 @@ export class PikeService {
     this.setParty(party);
   }
 
+  /** La lista en otro orden, al azar. */
   private shuffle<T>(list: T[]): T[] {
     const out = [...list];
     for (let i = out.length - 1; i > 0; i--) {
@@ -460,10 +475,12 @@ export class PikeService {
     return w <= 20 * n ? 0 : w <= 40 * n ? 1 : w <= 60 * n ? 2 : 3;
   }
 
+  /** ¿Está en la sala de los Pokémon salvajes? */
   get inWildRoom(): boolean {
     return this.extra()['pikeInWildRoom'] === true;
   }
 
+  /** ¿Toca ya el As del Frente, y con qué símbolo? */
   brainReady(config: FrontierConfig): number {
     const facility = this.facility(config);
     return brainStatus(config, facility, this.mode(config), this.streak(config), this.symbolsFor(config, facility));

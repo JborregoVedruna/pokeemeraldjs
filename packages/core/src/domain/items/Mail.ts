@@ -25,4 +25,5 @@ export interface MailConfig {
   readonly easyChatType: number;
 }
 
+/** ¿Es una carta? (ItemIsMail). */
 export const isMailItem = (config: MailConfig | undefined, itemId: string | null | undefined): boolean => !!itemId && !!config?.items.includes(itemId);

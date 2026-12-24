@@ -1,6 +1,6 @@
 import type { PlayerState } from '../player/PlayerState';
 
-export type MatchCallContactKind = 'npc' | 'leader' | 'rival' | 'wally' | 'birch';
+export type MatchCallContactKind = 'npc' | 'leader' | 'rival' | 'professor';
 
 /** Una línea de conversación de un contacto especial (match_call_text_data_t). */
 export interface MatchCallTextRule {
@@ -70,7 +70,7 @@ export interface MatchCallData {
   readonly special: readonly MatchCallSpecialContact[];
   readonly trainers: readonly MatchCallTrainer[];
   readonly topics: Readonly<Record<string, readonly MatchCallTopicText[]>>;
-  readonly birch: { readonly intro: string; readonly seenCaught: string; readonly ratings: readonly string[] };
+  readonly professor: { readonly intro: string; readonly seenCaught: string; readonly ratings: readonly string[] };
   /** Textos originales por etiqueta (con {STR_VAR_1}, {PLAYER}…). */
   readonly texts: Readonly<Record<string, string>>;
 }
@@ -89,13 +89,16 @@ export interface MatchCallEntry {
 /** Flag con la que se registra un entrenador normal (RegisterTrainerInMatchCall). */
 export const matchCallFlag = (trainerId: string): string => `FLAG_MATCH_CALL_${trainerId.replace(/^TRAINER_/, '')}`;
 
+/** El identificador de un entrenador en la agenda. */
 const trainerEntryId = (t: MatchCallTrainer): string => `trainer:${t.trainerId}`;
 
-const wallyLocation = (contact: MatchCallSpecialContact, player: PlayerState): string | null => {
+/** Dónde está ahora ese contacto: cambia con las flags de la historia (`locationOverrides`). */
+const currentPlace = (contact: MatchCallSpecialContact, player: PlayerState): string | null => {
   for (const o of contact.locationOverrides ?? []) if (o.flag === null || !player.hasFlag(o.flag)) return o.mapSec;
   return contact.mapSec;
 };
 
+/** ¿Sale ya ese contacto en la agenda? Por el sexo del jugador y su flag. */
 const specialEnabled = (c: MatchCallSpecialContact, player: PlayerState): boolean => {
   if (c.playerGender && c.playerGender !== player.data.gender) return false;
   return c.flag === null || player.hasFlag(c.flag);
@@ -105,7 +108,7 @@ const specialEnabled = (c: MatchCallSpecialContact, player: PlayerState): boolea
 export const matchCallEntries = (data: MatchCallData, player: PlayerState): MatchCallEntry[] => [
   ...data.special
     .filter((c) => specialEnabled(c, player))
-    .map((c) => ({ id: c.id, name: c.name, desc: c.desc, mapSec: c.kind === 'wally' ? wallyLocation(c, player) : c.mapSec, rematch: c.rematch ?? null, page: (c.pages ?? []).filter((p) => !p.flag || player.hasFlag(p.flag)).at(-1) ?? null })),
+    .map((c) => ({ id: c.id, name: c.name, desc: c.desc, mapSec: currentPlace(c, player), rematch: c.rematch ?? null, page: (c.pages ?? []).filter((p) => !p.flag || player.hasFlag(p.flag)).at(-1) ?? null })),
   ...data.trainers
     .filter((t) => player.hasFlag(matchCallFlag(t.trainerId)))
     .map((t) => ({ id: trainerEntryId(t), name: t.name, desc: t.trainerClass, mapSec: t.mapSec, rematch: t.trainerId, page: t.page ?? null })),
@@ -146,6 +149,7 @@ const leaderMessage = (rules: readonly MatchCallTextRule[], player: PlayerState,
   return rules[i + (rematch.ready ? 2 : rematch.battled >= 2 ? 3 : 1)] ?? rules[i];
 };
 
+/** Uno de la lista al azar. */
 const pick = <T>(list: readonly T[], random: () => number): T | undefined => list[Math.floor(random() * list.length)];
 
 /**
@@ -168,13 +172,13 @@ export const matchCallMessage = (
 ): MatchCallMessage[] => {
   const special = data.special.find((c) => c.id === entryId);
   if (special) {
-    if (special.kind === 'birch') {
-      const ratings = data.birch.ratings;
+    if (special.kind === 'professor') {
+      const ratings = data.professor.ratings;
       const index = Math.min(ratings.length - 1, Math.floor((pokedex.caught * (ratings.length - 1)) / Math.max(1, pokedex.total)));
       const vars = [String(pokedex.seen), String(pokedex.caught), ''];
       return [
-        { text: data.birch.intro, strVars: vars, sets: null },
-        { text: data.birch.seenCaught, strVars: vars, sets: null },
+        { text: data.professor.intro, strVars: vars, sets: null },
+        { text: data.professor.seenCaught, strVars: vars, sets: null },
         { text: ratings[index] ?? '', strVars: vars, sets: null },
       ];
     }

@@ -82,6 +82,10 @@ const STAT_LABEL: Readonly<Record<string, string>> = { attack: 'Attack', defense
 
 const BEST_STATS: readonly BattleStat[] = ['attack', 'defense', 'spAttack', 'spDefense', 'speed'];
 
+/**
+ * Las habilidades en combate (battle_util.c, AbilityBattleEffects): al entrar, al recibir golpes, al acabar el turno y lo que
+ * cambian del daño, el tipo o la prioridad.
+ */
 export class Abilities {
   constructor(
     private readonly exec: MoveExecutor,
@@ -141,6 +145,7 @@ export class Abilities {
     return draft.activeRefs().some((r) => refKey(r) !== refKey(ref) && (draft.pokemon(r)?.currentHp ?? 0) > 0 && this.raw(draft, r) === 'neutralizing_gas');
   }
 
+  /** ¿Se la salta quien tiene Rompemoldes? */
   breakable(ability: string): boolean {
     return this.flagged(ability, 'breakable');
   }
@@ -158,10 +163,12 @@ export class Abilities {
     return w;
   }
 
+  /** ¿Sigue en pie? */
   private alive(draft: BattleDraft, ref: BattlerRef): boolean {
     return (draft.pokemon(ref)?.currentHp ?? 0) > 0;
   }
 
+  /** Cambia una característica por una habilidad. Devuelve si ha cambiado. */
   private stat(draft: BattleDraft, ref: BattlerRef, stat: BattleStat, amount: number, by: BattlerRef | null = null): boolean {
     return this.exec.changeStatBy(draft, ref, stat, amount, by);
   }
@@ -202,6 +209,7 @@ export class Abilities {
     applyWeatherForms(draft, this.catalog);
   }
 
+  /** Pone un campo (Eléctrico, de Hierba…) si no está ya. */
   private setTerrain(draft: BattleDraft, ref: BattlerRef, terrain: string): void {
     if (this.exec.terrain(draft) === terrain) return;
     this.popup(draft, ref);
@@ -747,6 +755,7 @@ export class Abilities {
     return false;
   }
 
+  /** ¿Es un movimiento de viento? (Energía Eólica, Surcavientos). */
   private isWind(move: Move): boolean {
     return (move.traits ?? []).includes('windMove');
   }

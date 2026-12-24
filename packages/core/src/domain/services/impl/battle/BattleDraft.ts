@@ -21,9 +21,12 @@ const MOVE_FAILED: ReadonlySet<string> = new Set([
 /** Textos que solo salen si el golpe ha llegado. */
 const HIT_TEXTS: ReadonlySet<string> = new Set(['STRINGID_SUBSTITUTEDAMAGED', 'STRINGID_PKMNENDUREDHIT', 'STRINGID_PKMNDISGUISEWASBUSTED']);
 
+/** El otro lado del combate. */
 export const opponentOf = (side: SideId): SideId => (side === 'player' ? 'opponent' : 'player');
+/** Un combatiente como texto, para usarlo de clave. */
 export const refKey = (ref: BattlerRef): string => `${ref.side}:${ref.slot}`;
 
+/** Un Pokémon recién salido: sin cambios de características ni efectos. */
 export const freshBattler = (uid: PokemonUid): ActiveBattler => ({
   pokemonUid: uid,
   stages: NEUTRAL_STAGES,
@@ -96,22 +99,27 @@ export class BattleDraft {
     return this.phase === 'finished' || this.phase === 'awaiting_catch';
   }
 
+  /** Clase de combate: salvaje, entrenador… */
   get kind(): BattleState['kind'] {
     return this.base.kind;
   }
 
+  /** Lo que hace falta para capturar en este combate. */
   get capture(): BattleState['capture'] {
     return this.base.capture;
   }
 
+  /** El ID del jugador (el Pokémon ajeno puede desobedecer). */
   get playerTrainerId(): number | undefined {
     return this.base.playerTrainerId;
   }
 
+  /** ¿Es un combate doble? */
   get isDouble(): boolean {
     return this.base.format === 'double';
   }
 
+  /** Un lado del combate, tal y como empezó el turno. */
   side(id: SideId): BattleSide {
     return this.base.sides[id];
   }
@@ -148,12 +156,14 @@ export class BattleDraft {
     this.events.push(...this.after.splice(0));
   }
 
+  /** Apunta un suceso para que la pantalla lo cuente. */
   emit(event: DomainEvent): void {
     if (event.type !== 'battle.ability_popup' && event.type !== 'battle.move_used') this.releaseAnimation(event);
     this.events.push(event);
     if (this.field['coach'] !== undefined) coachAfter(this, event);
   }
 
+  /** Suelta la animación del movimiento que estaba preparada, salvo que lo siguiente sea que ha fallado. */
   private releaseAnimation(next: DomainEvent): void {
     const armed = this.animation;
     if (armed) {
@@ -169,6 +179,7 @@ export class BattleDraft {
     if (this.after.length > 0) this.events.push(...this.after.splice(0));
   }
 
+  /** Apunta un mensaje del combate, por su clave. */
   message(key: string, params: Record<string, string | number> = {}): void {
     this.emit({ type: 'battle.message', battleId: this.id, key, params });
   }
@@ -178,24 +189,29 @@ export class BattleDraft {
     this.emit({ type: 'battle.general_anim', battleId: this.id, at, anim, ...extra });
   }
 
+  /** Quien ocupa ese sitio, o `null`. */
   battler(ref: BattlerRef): ActiveBattler | null {
     return this.active[ref.side][ref.slot] ?? null;
   }
 
+  /** En qué lugar del equipo va ese Pokémon. */
   partyIndex(side: SideId, uid: PokemonUid): number {
     return this.parties[side].findIndex((p) => p.uid === uid);
   }
 
+  /** El Pokémon de quien ocupa ese sitio, o `null`. */
   pokemon(ref: BattlerRef): PokemonData | null {
     const b = this.battler(ref);
     if (!b) return null;
     return this.parties[ref.side][this.partyIndex(ref.side, b.pokemonUid)] ?? null;
   }
 
+  /** Un Pokémon del equipo por su identificador, esté o no en el campo. */
   pokemonByUid(side: SideId, uid: PokemonUid): PokemonData | null {
     return this.parties[side][this.partyIndex(side, uid)] ?? null;
   }
 
+  /** Le cambia datos a un Pokémon y devuelve cómo queda. */
   updatePokemon(side: SideId, uid: PokemonUid, patch: Partial<PokemonData>): PokemonData {
     const i = this.partyIndex(side, uid);
     const current = this.parties[side][i];
@@ -205,6 +221,7 @@ export class BattleDraft {
     return next;
   }
 
+  /** Le cambia datos al combatiente (lo que se pierde al retirarlo). */
   updateBattler(ref: BattlerRef, patch: Partial<ActiveBattler>): void {
     const b = this.battler(ref);
     if (b) this.active[ref.side][ref.slot] = { ...b, ...patch };
@@ -215,6 +232,7 @@ export class BattleDraft {
     return this.battler(ref)?.vol?.[key];
   }
 
+  /** Un contador suyo que dura mientras esté en el campo; 0 si no lo tiene. */
   num(ref: BattlerRef, key: string): number {
     const v = this.vol(ref, key);
     return typeof v === 'number' ? v : 0;
@@ -230,11 +248,13 @@ export class BattleDraft {
     this.updateBattler(ref, { vol });
   }
 
+  /** Un contador del campo; 0 si no lo hay. */
   fieldNum(key: string): number {
     const v = this.field[key];
     return typeof v === 'number' ? v : 0;
   }
 
+  /** Guarda un dato del campo que dura varios turnos; sin valor, lo quita. */
   setField(key: string, value: number | string | undefined): void {
     if (value === undefined) delete this.field[key];
     else this.field[key] = value;
@@ -252,6 +272,7 @@ export class BattleDraft {
     return this.fieldNum('payDay');
   }
 
+  /** Guarda el dinero que ha soltado Día de Pago. */
   set payDay(value: number) {
     this.setField('payDay', value || undefined);
   }
@@ -262,6 +283,7 @@ export class BattleDraft {
     return typeof v === 'string' ? v : null;
   }
 
+  /** Guarda el último movimiento usado por cualquiera (Copión). */
   set lastMoveUsed(value: string | null) {
     this.setField('lastMove', value ?? undefined);
   }
@@ -274,25 +296,30 @@ export class BattleDraft {
     return this.battler(ref) ? ref : null;
   }
 
+  /** ¿Tiene ese efecto pasajero? */
   hasVolatile(ref: BattlerRef, v: VolatileStatus): boolean {
     return this.battler(ref)?.volatiles.includes(v) ?? false;
   }
 
+  /** Le pone un efecto pasajero. */
   addVolatile(ref: BattlerRef, v: VolatileStatus): void {
     const b = this.battler(ref);
     if (b && !b.volatiles.includes(v)) this.updateBattler(ref, { volatiles: [...b.volatiles, v] });
   }
 
+  /** Le quita un efecto pasajero. */
   removeVolatile(ref: BattlerRef, v: VolatileStatus): void {
     const b = this.battler(ref);
     if (b) this.updateBattler(ref, { volatiles: b.volatiles.filter((x) => x !== v) });
   }
 
+  /** Los sitios ocupados del campo, de un lado o de los dos. */
   activeRefs(side?: SideId): BattlerRef[] {
     const sides: SideId[] = side ? [side] : ['player', 'opponent'];
     return sides.flatMap((s) => this.active[s].map((b, slot) => (b ? { side: s, slot } : null)).filter((r): r is BattlerRef => r !== null));
   }
 
+  /** Cuántos de ese equipo pueden combatir todavía. */
   ableCount(side: SideId): number {
     return this.parties[side].filter(canBattle).length;
   }
@@ -315,6 +342,7 @@ export class BattleDraft {
     return this.base.rules;
   }
 
+  /** El combate tal y como queda, ya sin poder cambiarse. */
   toState(): BattleState {
     const side = (id: SideId): BattleSide => ({ ...this.base.sides[id], party: this.parties[id], active: this.active[id], conditions: this.conditions[id] });
     const { pending: _old, ...base } = this.base;

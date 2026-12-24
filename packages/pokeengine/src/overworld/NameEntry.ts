@@ -42,6 +42,7 @@ interface NamingData {
   };
 }
 
+/** La clave de un dibujo del teclado de nombres. */
 const KEY = (name: string): string => `naming:${name}`;
 const DATA_KEY = 'naming:data';
 const TEXT_KEY = 'naming:text';
@@ -202,6 +203,7 @@ export class NameEntry {
     this.render();
   }
 
+  /** Quita el teclado. */
   destroy(): void {
     window.removeEventListener('keydown', this.onKey, true);
     this.timer.remove();
@@ -209,6 +211,7 @@ export class NameEntry {
     this.objects.length = 0;
   }
 
+  /** Las teclas de la página que se ve. */
   private layout() {
     return this.data.keyboard[this.page] ?? { rows: [], columns: 8, columnX: [] };
   }
@@ -253,6 +256,7 @@ export class NameEntry {
     this.drawKeyboard();
   }
 
+  /** Pulsa la tecla del cursor. */
   private press(): void {
     const { rows, columns } = this.layout();
     if (this.x === columns) {
@@ -269,6 +273,7 @@ export class NameEntry {
     if (this.data.autoLowercase && this.page === 'upper' && this.value.length === 1) this.swapPage();
   }
 
+  /** Escribe una letra, si cabe. */
   private type(ch: string): void {
     if (this.value.length >= this.maxLength) return;
     this.value += ch;
@@ -280,17 +285,20 @@ export class NameEntry {
     this.render();
   }
 
+  /** Borra la última letra. */
   private erase(): void {
     this.value = this.value.slice(0, -1);
     this.render();
   }
 
+  /** Acaba con el nombre escrito. */
   private finish(): void {
     const resolve = this.resolve;
     this.resolve = null;
     resolve?.(this.value.trimEnd());
   }
 
+  /** Escribe el nombre y las teclas. */
   private render(): void {
     const { columns, columnX } = this.layout();
     const s = this.data.sprites;

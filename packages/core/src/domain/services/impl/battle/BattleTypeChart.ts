@@ -11,6 +11,7 @@ export class BattleTypeChart extends TypeChart {
     super(chart.toJSON());
   }
 
+  /** La efectividad con las reglas de este combate; del revés si es un combate inverso. */
   override multiplier(attacking: PokemonType, defending: PokemonType): TypeMultiplier {
     if (this.data !== this.chart.toJSON()) {
       this.data = this.chart.toJSON();

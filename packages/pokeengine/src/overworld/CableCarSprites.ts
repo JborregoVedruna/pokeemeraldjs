@@ -94,6 +94,7 @@ export class CableCarSprites {
     this.ash.update(delta);
   }
 
+  /** Quita la cabina, el cable y a los que van dentro. */
   destroy(): void {
     for (const o of [this.car, this.door, ...this.cables]) o.destroy();
     this.player?.destroy();

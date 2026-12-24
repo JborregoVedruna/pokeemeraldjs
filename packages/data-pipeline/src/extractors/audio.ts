@@ -253,6 +253,7 @@ interface MidiConfig {
   readonly reverb?: number;
 }
 
+/** Los ajustes de cada canción (midi.cfg). */
 const parseMidiConfig = (text: string): Map<string, MidiConfig> => {
   const out = new Map<string, MidiConfig>();
   for (const line of text.split('\n')) {
@@ -271,6 +272,7 @@ const parseMidiConfig = (text: string): Map<string, MidiConfig> => {
 
 // -------------------------------------------------------------------- MIDI
 
+/** Pasa un MIDI a los eventos que toca el motor, con los ajustes de mid2agb. */
 const parseMidi = (id: string, data: Buffer, cfg: MidiConfig): SongData => {
   if (data.toString('latin1', 0, 4) !== 'MThd') throw new Error('No es un fichero MIDI');
   const ppq = data.readUInt16BE(12);
@@ -428,6 +430,7 @@ const parseKeysplits = (text: string): Map<string, number[]> => {
   return out;
 };
 
+/** El fichero de cada símbolo incluido. */
 const parseIncbins = (text: string): Map<string, string> => {
   const out = new Map<string, string>();
   for (const m of text.matchAll(/^(\w+)::[^\n]*\n\s*\.incbin\s+"([^"]+)"/gm)) {
@@ -436,10 +439,12 @@ const parseIncbins = (text: string): Map<string, string> => {
   return out;
 };
 
+/** La forma de una nota: ataque, caída, sostenido y final. */
 const envelope = (a: string | undefined, d: string | undefined, s: string | undefined, r: string | undefined): EnvelopeData => ({
   attack: Number(a ?? 0), decay: Number(d ?? 0), sustain: Number(s ?? 0), release: Number(r ?? 0),
 });
 
+/** Lee un instrumento de un `voicegroup`. */
 const parseVoice = (line: string, keysplits: Map<string, number[]>, wavePaths: Map<string, string>, root: string, warnings: string[]): VoiceData => {
   const m = /^(\w+)\s*(.*)$/.exec(line);
   const macro = m?.[1] ?? '';

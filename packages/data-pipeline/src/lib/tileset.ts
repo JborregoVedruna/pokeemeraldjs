@@ -69,6 +69,7 @@ export class TilesetCatalog {
     }
   }
 
+  /** Los ficheros de un tileset por su símbolo. Falla si no existe. */
   resolve(symbol: string): TilesetSource {
     const h = this.headers.get(symbol);
     if (!h) throw new Error(`Tileset no encontrado: ${symbol}`);
@@ -91,6 +92,7 @@ export class TilesetCatalog {
   }
 }
 
+/** Los bytes como números de 16 bits. */
 const u16 = (buffer: Buffer): Uint16Array => {
   const out = new Uint16Array(buffer.length / 2);
   for (let i = 0; i < out.length; i++) out[i] = buffer.readUInt16LE(i * 2);
@@ -107,6 +109,7 @@ const frlgAttributes = (buffer: Buffer): Uint16Array => {
   return out;
 };
 
+/** Lee un tileset: casillas, paletas y metatiles. */
 const load = (root: string, ts: TilesetSource, frlg: boolean): LoadedTileset => {
   const { header, pixels } = decodeIndexed(readFileSync(join(root, ts.tilesPng)));
   return {

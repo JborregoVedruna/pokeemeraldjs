@@ -31,6 +31,7 @@ import type { IEventPublisherPort } from '../ports/driven/IEventPublisherPort';
 import type { IRandomPort } from '../ports/driven/IRandomPort';
 import type { IRendererPort } from '../ports/driven/IRendererPort';
 
+/** Empieza un combate contra un Pokémon salvaje. */
 export class StartWildBattleUseCase {
   constructor(
     private readonly session: GameSession,
@@ -160,7 +161,7 @@ export class StartWildBattleUseCase {
       playerName: player.data.name,
       gimmicks: playerGimmicks(player, config),
       progress: { ...battleProgress(config, player, 'wild'), ...hourForBattle(config, this.clock) },
-      environment: this.session.battleEnvironment(null, String(encounter.slot.speciesId), encounter.method.startsWith('fishing')),
+      environment: this.session.battleEnvironment(config, null, String(encounter.slot.speciesId), encounter.method.startsWith('fishing')),
       capture: await this.captureContext(encounter, own.baseSpecies ? String(own.baseSpecies) : String(own.id), config),
       ...(safari ? { safari } : {}),
       ...(ghost ? { ghost } : {}),
@@ -176,7 +177,7 @@ export class StartWildBattleUseCase {
     this.session.wildImmunitySteps = 0;
     this.audio.playSfx('encounter');
     this.audio.playMusic(options.music ?? config.audio.wildBattle);
-    const context = { inventory: player.data.inventory, playerGender: player.data.gender, environment: this.session.battleEnvironment(null, String(encounter.slot.speciesId)) };
+    const context = { inventory: player.data.inventory, playerGender: player.data.gender, environment: this.session.battleEnvironment(config, null, String(encounter.slot.speciesId)) };
     await enterBattle(this.renderer, this.session, config, {
       enemyLevel: wilds.reduce((n, m) => n + m.level, 0), count: wilds.length > 1 ? 2 : 1, ...(partner ? { partner } : {}), random: (n) => this.random.nextInt(n),
       legendary: options.legendary ? String(own.baseSpecies ?? own.id) : null,

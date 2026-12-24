@@ -83,12 +83,14 @@ class BagView {
     this.gender = ctx.app.queries.player()?.gender === 'female' ? 'female' : 'male';
   }
 
+  /** Los colores de la letra: los de la mochila del jugador o los de la Pirámide. */
   get colors(): BagColors {
     if (this.pyramid !== null) return PYRAMID_COLORS;
     const data = this.ctx.scene.cache.json.get(DATA_KEY) as { colors: Record<string, BagColors> } | undefined;
     return data?.colors[this.gender] ?? { normal: TEXT_COLORS.dark, pocketName: TEXT_COLORS.dark, grayCursor: TEXT_COLORS.gray };
   }
 
+  /** Carga los dibujos de la mochila y de esos objetos. */
   async load(items: readonly (Item | undefined)[]): Promise<void> {
     const { scene } = this.ctx;
     await this.ctx.load(() => {
@@ -265,6 +267,7 @@ class BagView {
     this.desc.push(this.descriptionText(text));
   }
 
+  /** El texto de abajo a la izquierda, con la descripción. */
   private descriptionText(text: string): GbaText {
     return new GbaText(this.ctx.scene, 3, 13 * 8 + (this.pyramid !== null ? 0 : 1), text, { colors: this.colors.normal, wrapWidth: 14 * 8 - 6 }).setDepth(MENU_DEPTH + 3).setScrollFactor(0);
   }
@@ -291,6 +294,7 @@ class BagView {
     });
   }
 
+  /** Quita todo lo dibujado. */
   clear(): void {
     destroyAll(this.desc);
     destroyAll(this.list);
@@ -323,6 +327,7 @@ const rowLabel = (ctx: MenuContext, item: Item | undefined, itemId: string): str
 /** START: cómo se ordena el bolsillo (AddBagSortSubMenu) y el aviso. */
 const SORT_ACTION: Readonly<Record<BagSort, string>> = { name: 'bag.sort_name', type: 'bag.sort_type', amount: 'bag.sort_amount', index: 'bag.sort_index' };
 const SORTED_BY: Readonly<Record<BagSort, string>> = { name: 'bag.sorted_name', type: 'bag.sorted_type', amount: 'bag.sorted_amount', index: 'bag.sorted_index' };
+/** Pregunta cómo ordenar el bolsillo y lo ordena. */
 const sortPocket = async (ctx: MenuContext, view: BagView, pocket: keyof InventoryData): Promise<void> => {
   const options = BAG_SORTS[pocket];
   view.describe(null, tr('item_menu.sText_SortItemsHow'), true);
@@ -642,6 +647,7 @@ export const runMartSell = async (ctx: MenuContext, seller: MartSellController):
   await runBagScreen(ctx, 'sell', { pocket: 0, index: [0, 0, 0, 0, 0], top: [0, 0, 0, 0, 0] }, seller);
 };
 
+/** Vende un objeto: pide cuántos, dice el precio y cobra. */
 const sellItem = async (ctx: MenuContext, view: BagView, seller: MartSellController, item: Item, owned: number): Promise<void> => {
   const ask = seller.ask(String(item.id), owned);
   if (ask.max <= 0) {

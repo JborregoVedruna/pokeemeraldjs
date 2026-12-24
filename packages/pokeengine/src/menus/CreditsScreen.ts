@@ -28,7 +28,7 @@ interface SceneData {
 
 interface CreditsData {
   readonly scenes: Readonly<Record<SceneName, SceneData>>;
-  readonly riders: Readonly<Record<'brendan' | 'may', { readonly sheet: string; readonly bike: string }>>;
+  readonly riders: Readonly<Record<'male' | 'female', { readonly sheet: string; readonly bike: string }>>;
   readonly monsBg: string;
   readonly monBgColors: readonly number[];
   readonly monSpritePos: readonly (readonly [number, number])[];
@@ -52,11 +52,13 @@ interface Anim {
   readonly duration: number | readonly number[];
   readonly loop: boolean;
 }
+/** Una animación con esos fotogramas y lo que dura cada uno. */
 const anim = (frames: number[], duration: number | number[], loop = true): Anim => ({ frames, duration, loop });
 /** sAnims_Player y sAnims_Rival de credits.c (los dibujos son los tiles / 64). */
 const PLAYER_ANIMS: readonly Anim[] = [anim([0, 1, 2, 3], 8), anim([0, 1, 2, 3], 4), anim([4, 5, 6], 4, false), anim([6, 5, 4, 4], 30, false)];
 const RIVAL_ANIMS: readonly Anim[] = [anim([0, 1, 2, 3], 8), anim([0, 1, 2, 3], 4), anim([0], 4, false)];
 
+/** Lleva la animación de un sprite de los créditos. */
 class Animator {
   private current = -1;
   private index = 0;
@@ -96,8 +98,8 @@ export const runCredits = async (ctx: MenuContext, view: CreditsView): Promise<v
   });
   const data = scene.cache.json.get(DATA_KEY) as CreditsData | undefined;
   if (!data) return;
-  const playerKey: 'brendan' | 'may' = view.gender === 'female' ? 'may' : 'brendan';
-  const rivalKey: 'brendan' | 'may' = view.gender === 'female' ? 'brendan' : 'may';
+  const playerKey: 'male' | 'female' = view.gender === 'female' ? 'female' : 'male';
+  const rivalKey: 'male' | 'female' = view.gender === 'female' ? 'male' : 'female';
   const monsToShow = pickMons(view, catalog, data.monSlides);
   const monPics = monsToShow.map((id) => catalog.species.get(id as never)?.sprites.front).filter((p): p is string => !!p);
   await ctx.load(() => {
@@ -147,7 +149,7 @@ export const runCredits = async (ctx: MenuContext, view: CreditsView): Promise<v
   let nextImgPos = 0;
   let currShownMon = 0;
 
-  const makeRider = (who: 'brendan' | 'may', anims: readonly Anim[], x: number): Rider => {
+  const makeRider = (who: 'male' | 'female', anims: readonly Anim[], x: number): Rider => {
     const r = data.riders[who];
     const bikeSprite = scene.add.sprite(x, 54, textureKey(r.bike), 0);
     const s = scene.add.sprite(x, 46, textureKey(r.sheet), 0);

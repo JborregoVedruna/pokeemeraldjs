@@ -59,6 +59,7 @@ export * from './breeding/Daycare';
 export * from './trainerhill/TrainerHill';
 export * from './trainertower/TrainerTower';
 export * from './tv/TvNews';
+export * from './frontier/FrontierPlaces';
 export * from './frontier/Frontier';
 export * from './frontier/PyramidRandom';
 export * from './frontier/FrontierResults';

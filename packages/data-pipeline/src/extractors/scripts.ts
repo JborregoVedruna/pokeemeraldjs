@@ -36,6 +36,11 @@ const SCRIPT_VARIANTS: readonly { readonly feature: FeatureId; readonly define: 
   })),
 ];
 
+/** Las órdenes que en el original llevan el nombre de un sitio, con el de lo que hacen. */
+const GENERIC_OPS: Readonly<Record<string, string>> = { warpmossdeepgym: 'warp_in_place', trainerbattle_lavaridge: 'trainerbattle_buried' };
+/** Lo que pasa a cada paso en algunos sitios (setstepcallback), con el nombre de lo que es. */
+const STEP_CALLBACKS: Readonly<Record<string, string>> = { STEP_CB_SOOTOPOLIS_ICE: 'thin_ice', STEP_CB_PACIFIDLOG_BRIDGE: 'log_bridge', STEP_CB_FORTREE_BRIDGE: 'swaying_bridge' };
+
 export const scriptsExtractor: Extractor = {
   name: 'scripts',
   async run(ctx: ExtractContext): Promise<ExtractReport> {
@@ -264,7 +269,7 @@ export const scriptsExtractor: Extractor = {
             commands: parsedRaw.commands.map((c) => {
               const at = comparisonArg(c.op);
               return {
-                op: c.op,
+                op: GENERIC_OPS[c.op] ?? c.op,
                 args: c.args.map((a, i) => (i === at && typeof a === 'string' && comparisonEnums.has(a) ? (comparisonEnums.get(a) ?? a) : toMapId(a))),
               };
             }),
@@ -457,6 +462,7 @@ const stripComment = (line: string): string => {
   return line;
 };
 
+/** Los argumentos separados por comas, sin partir paréntesis ni textos. */
 const splitArgs = (rest: string): string[] => {
   const out: string[] = [];
   let depth = 0;
@@ -556,6 +562,7 @@ const safariMacros = (actions: string, zones: string, events: ReadonlyMap<string
  * el valor no es 0 (lo de antes).
  */
 let macroResolver: ((name: string) => number | undefined) | null = null;
+/** ¿Se cumple la condición de un `.if` de una macro? */
 const macroCondition = (expr: string): boolean => {
   const v = expr.trim();
   // Una sola palabra (`.if \flagId`): basta con que haya algo (las flags y constantes no se evalúan).
@@ -578,6 +585,7 @@ const macroCondition = (expr: string): boolean => {
   return v !== '' && v !== '0' && v !== 'FALSE';
 };
 
+/** Las líneas de una macro con sus argumentos puestos. */
 const expandMacro = (macro: Macro, argsText: string): string[] => {
   const given = splitArgs(argsText);
   const values = new Map<string, string>();
@@ -627,6 +635,7 @@ const expandMacro = (macro: Macro, argsText: string): string[] => {
 
 /** Letra -> código braille (AsmFile::ReadBraille de tools/preproc: `{ 'A', BRAILLE_CHAR_A }`), con los valores de characters.h. */
 let brailleEncoding: Map<string, number> | null = null;
+/** Aprende qué código lleva cada letra en braille. */
 export const setBrailleEncoding = (preproc: string, defines: Defines): void => {
   brailleEncoding = new Map();
   for (const m of preproc.matchAll(/\{\s*'(\\?.)',\s*(BRAILLE_CHAR_\w+|EOS)\s*\}/g)) {
@@ -666,6 +675,7 @@ const brailleCodes = (text: string, defines: Defines): number[] => {
   return out;
 };
 
+/** Pasa una etiqueta a script, texto, movimientos o tienda. */
 const toLabel = (label: RawLabel, defines: Defines, labels: Map<string, RawLabel>, macros: Map<string, Macro> = new Map()): ScriptLabel => {
   const braille = label.lines.filter((l) => l.startsWith('.braille'));
   if (braille.length > 0) {
@@ -704,7 +714,7 @@ const toLabel = (label: RawLabel, defines: Defines, labels: Map<string, RawLabel
   }
   const commands: ScriptCommand[] = ops
     .filter((m) => !(m[1] ?? '').startsWith('.'))
-    .map((m) => ({ op: m[1] ?? '', args: splitArgs(m[2] ?? '').map((a) => resolveArg(a, defines, labels)) }));
+    .map((m) => ({ op: m[1] ?? '', args: splitArgs(m[2] ?? '').map((a) => STEP_CALLBACKS[a] ?? resolveArg(a, defines, labels)) }));
   // Sin end/return/goto al final, el ensamblador sigue en la etiqueta siguiente: se hace explícito.
   const last = commands[commands.length - 1]?.op;
   const isData = commands.some((c) => c.op === 'hword' || c.op.startsWith('map_script'));
@@ -712,6 +722,7 @@ const toLabel = (label: RawLabel, defines: Defines, labels: Map<string, RawLabel
   return { kind: 'script', commands };
 };
 
+/** Los scripts de un mapa que no tiene ninguno. */
 const emptyMapScripts = (): MapScripts => ({ onTransition: null, onLoad: null, onResume: null, onFrame: [], onWarpInto: [] });
 
 /** Tabla <Mapa>_MapScripts: map_script MAP_SCRIPT_X, Etiqueta (las *_TABLE apuntan a listas map_script_2). */

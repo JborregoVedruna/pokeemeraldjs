@@ -137,11 +137,16 @@ export class AnimMachine extends GbaMachine<Exports, AnimEngineMeta> {
     if (mask || terrains) this.game.HostNewLook(mask, terrains ? 1 : 0);
   }
 
+  /** El número que el motor original le da a cada característica. */
   get stats(): Readonly<Record<string, number>> { return this.meta.stats; }
+  /** El número de un movimiento en el original; 0 si no existe. */
   moveNumber(id: string): number { return this.meta.moves[id] ?? 0; }
+  /** ¿Hay una animación con ese nombre? */
   has(kind: AnimLaunch['kind'], id: string): boolean { return this.table(kind)[id] !== undefined; }
+  /** La tabla de animaciones de esa clase. */
   private table(kind: AnimLaunch['kind']): Readonly<Record<string, number>> { return kind === 'move' ? this.meta.moves : kind === 'general' ? this.meta.general : this.meta.status; }
 
+  /** Lanza una animación. */
   launch(a: AnimLaunch): void {
     const { meta } = this;
     this.game.HostMove(meta.types[a.type ?? 'normal'] ?? 1, a.category === 'special' ? 1 : a.category === 'status' ? 2 : 0, meta.targets[a.moveTarget ?? 'selected'] ?? 1, a.weather ? meta.weather[a.weather] ?? 0 : 0, a.item ? meta.items[a.item] ?? 0 : 0);
@@ -159,8 +164,10 @@ export class AnimMachine extends GbaMachine<Exports, AnimEngineMeta> {
   battler(id: number): { visible: boolean; x: number; y: number } {
     return { visible: this.game.HostVisible(id) !== 0, x: this.game.HostSpriteX(id), y: this.game.HostSpriteY(id) };
   }
+  /** Cuántas tareas le quedan; 0, ha acabado. */
   get tasks(): number { return this.game.HostTasks(); }
 
+  /** El número de una especie en el original. */
   private species(id: string): number { return this.numbers.get(id) ?? 0; }
 
   /** El número de cada especie; las que se llaman de otra forma (la base de las que tienen varias), uno que nadie use. */
@@ -176,6 +183,7 @@ export class AnimMachine extends GbaMachine<Exports, AnimEngineMeta> {
     }
   }
 
+  /** El dibujo del combatiente de esa especie, de frente o de espaldas. */
   private picture(species: number, front: boolean): MonPicture | undefined {
     const list = this.battlers.filter((b) => this.species(b.species) === species);
     const own = list.find((b) => (b.id % 2 === 1) === front);
@@ -183,8 +191,10 @@ export class AnimMachine extends GbaMachine<Exports, AnimEngineMeta> {
     return own ? own.picture : b?.other ?? b?.picture;
   }
 
+  /** El nombre del grito de esa especie. */
   protected override cryName(species: number): string { return [...this.numbers].find(([, n]) => n === species)?.[0] ?? super.cryName(species); }
 
+  /** Lo que el código original pide a JavaScript durante una animación de combate. */
   protected override ownFunctions(): Record<string, HostFunction> {
     const { u8, u16 } = this;
     return {

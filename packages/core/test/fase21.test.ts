@@ -21,7 +21,7 @@ const DATA: ScriptData = {
         { op: 'moverotatingtileobjects', args: [4] },
         { op: 'turnrotatingtileobjects', args: [] },
         { op: 'freerotatingtilepuzzle', args: [] },
-        { op: 'warpmossdeepgym', args: ['Test_Gym', 7, 30] },
+        { op: 'warp_in_place', args: ['Test_Gym', 7, 30] },
         { op: 'end', args: [] },
       ],
     },

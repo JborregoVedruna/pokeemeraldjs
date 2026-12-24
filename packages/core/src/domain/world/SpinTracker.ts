@@ -25,6 +25,7 @@ export class SpinTracker {
     this.history = [...this.history, direction].slice(-CLOCKWISE.length);
   }
 
+  /** Olvida los giros dados. */
   reset(): void {
     this.history = [];
     this.spentMs = 0;

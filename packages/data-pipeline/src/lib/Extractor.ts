@@ -18,6 +18,7 @@ export interface PipelineState {
   pokedex: { regionalSize: number; nationalSize: number; ratingMax: number } | null;
 }
 
+/** Lo que los extractores se van dejando unos a otros, vacío. */
 export const createState = (): PipelineState => ({
   requiredSpecies: new Set(),
   requiredMoves: new Set(),
@@ -31,9 +32,9 @@ export const createState = (): PipelineState => ({
 
 export interface ExtractContext {
   readonly source: SourceContext;
-  /** Directorio de JSON de datos (apps/web/public/data). */
+  /** Directorio de JSON de datos (lib/distribute.ts lo reparte luego). */
   readonly dataDir: string;
-  /** Directorio de assets (apps/web/public/assets). */
+  /** Directorio de assets (lib/distribute.ts lo reparte luego). */
   readonly assetsDir: string;
   readonly state: PipelineState;
   readonly log: (message: string) => void;

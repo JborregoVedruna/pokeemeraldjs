@@ -43,6 +43,10 @@ const MAX_MONEY = 999_999;
 /** sWhiteOutBadgeMoney: por cada nivel del Pokémon más alto, según las medallas. */
 const WHITEOUT_MONEY = [8, 16, 24, 36, 48, 64, 80, 100, 120] as const;
 
+/**
+ * Juega un turno: lo pasa por el combate, lo enseña y, al acabar, guarda lo que ha cambiado (experiencia, dinero, capturas,
+ * evoluciones…).
+ */
 export class ExecuteBattleTurnUseCase {
   /** Los errantes (lo pone createGameApplication). */
   roamers: RoamerService | null = null;
@@ -72,6 +76,7 @@ export class ExecuteBattleTurnUseCase {
   /** La configuración del juego, por la generación de cada regla. */
   private rules: GameConfig = EMPTY_GAME_CONFIG;
 
+  /** Los datos del juego que hacen falta para el turno. */
   private async loadItemSets(): Promise<void> {
     this.rules = await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG);
     this.badgeFlags = this.rules.flags.badges;
@@ -83,6 +88,7 @@ export class ExecuteBattleTurnUseCase {
     }
   }
 
+  /** Juega un turno con lo que ha elegido el jugador. Falla si no hay combate o la acción no es legal. */
   async execute(input: BattleTurnInput): Promise<Result<BattleState>> {
     await this.loadItemSets();
     if (this.session.mode !== 'battle') {

@@ -20,9 +20,9 @@ export interface BattleViewContext {
 
 /** Lo que hace solo quien lucha en un combate que se mira: elegir el ataque, o retirar al suyo y capturar al salvaje. */
 export type DemoBattleStep =
-  | { readonly kind: 'attack'; readonly state: BattleState }
+  | { readonly kind: 'attack'; readonly state: BattleState; readonly prompt?: string }
   /** `alone`: sin Pokémon propio, así que ya está él en escena. */
-  | { readonly kind: 'catch'; readonly state: BattleState; readonly ball: string; readonly name: string; readonly prompt?: string; readonly beforeThrow?: string | null; readonly alone?: boolean };
+  | { readonly kind: 'catch'; readonly state: BattleState; readonly ball: string; readonly name: string; readonly prompt?: string; readonly caught?: string; readonly beforeThrow?: string | null; readonly alone?: boolean };
 
 export type RenderMode = 'boot' | 'overworld' | 'battle' | 'menu';
 

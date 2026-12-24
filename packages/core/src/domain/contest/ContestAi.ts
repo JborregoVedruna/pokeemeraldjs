@@ -178,6 +178,7 @@ export const chooseContestMove = (game: ContestGame, contestant: number, scripts
   }
 };
 
+/** Lo que ese movimiento anima o enfría al público, según la categoría del concurso. */
 const excitementOf = (game: ContestGame, move: string): number => {
   const cat = game.moveInfo(move)?.category;
   if (!cat) return 0;

@@ -18,6 +18,7 @@ export interface PyramidRandomMon {
   readonly ability?: string;
 }
 
+/** La suma de las características base de una especie. */
 const total = ({ baseStats: s }: Species): number => s.hp + s.attack + s.defense + s.speed + s.spAttack + s.spDefense;
 
 /**

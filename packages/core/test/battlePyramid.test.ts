@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import gameConfig from '../../../apps/web/public/data/game_config.json';
+import gameConfig from '../../../packages/pokeemerald/public/data/game_config.json';
 import { buildFloorLayout, entranceAndExit, floorLayoutOffsets, floorTemplateId, pickupItem, placeFloorObjects, type PyramidSquare } from '../src/domain/frontier/Pyramid';
 import type { GameConfig } from '../src/domain/config/GameConfig';
 

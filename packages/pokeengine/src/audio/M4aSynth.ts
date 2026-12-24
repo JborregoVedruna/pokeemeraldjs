@@ -151,6 +151,7 @@ export class SongPlayer {
   /** m4aMPlayPanpotControl: el lado de las notas que vienen. */
   setPan(pan: number): void { this.panX = pan; }
 
+  /** ¿Ha acabado ya? */
   get isFinished(): boolean {
     return this.finished;
   }
@@ -160,6 +161,7 @@ export class SongPlayer {
     return this.events[this.events.length - 1]?.time ?? 0;
   }
 
+  /** Empieza a tocar. */
   start(): this {
     this.startAt = this.synth.context.currentTime + 0.05;
     this.timer = setInterval(() => this.schedule(), TICK_MS);
@@ -167,6 +169,7 @@ export class SongPlayer {
     return this;
   }
 
+  /** Avisa cuando acabe; al momento, si ya ha acabado. */
   onEnd(listener: () => void): void {
     if (this.finished) listener();
     else this.endListeners.push(listener);
@@ -219,6 +222,7 @@ export class SongPlayer {
     this.active = [];
   }
 
+  /** Sigue por donde se paró. */
   resume(): void {
     if (this.pausedAt === null || this.finished) return;
     this.startAt = this.synth.context.currentTime + 0.05 - this.pausedAt;
@@ -227,6 +231,7 @@ export class SongPlayer {
     this.schedule();
   }
 
+  /** Acaba del todo: para las notas y avisa. */
   private halt(): void {
     if (this.finished) return;
     this.finished = true;
@@ -251,6 +256,7 @@ export class SongPlayer {
     for (const l of this.endListeners.splice(0)) l();
   }
 
+  /** Programa las notas de los próximos instantes. */
   private schedule(): void {
     const ctx = this.synth.context;
     const horizon = ctx.currentTime + LOOKAHEAD - this.startAt;
@@ -274,6 +280,7 @@ export class SongPlayer {
     }
   }
 
+  /** Hace un evento de la canción: nota, volumen, lado, tono… */
   private apply({ track, event }: FlatEvent, at: number): void {
     const state = this.tracks[track];
     if (!state) return;
@@ -319,10 +326,12 @@ export class SongPlayer {
     }
   }
 
+  /** Las notas de una pista que suenan en ese momento. */
   private activeOn(track: number, at: number): ActiveNote[] {
     return this.active.filter((n) => n.track === track && n.end > at);
   }
 
+  /** Corta una nota sin que chasque. */
   private cut(note: ActiveNote, at: number): void {
     note.gain.gain.cancelScheduledValues(at);
     note.gain.gain.setTargetAtTime(0, at, 0.01);
@@ -335,6 +344,7 @@ export class SongPlayer {
     }
   }
 
+  /** Lo que dura una nota en segundos, según el tempo que lleve. */
   private durationSeconds(tick: number, ticks: number): number {
     const toSeconds = secondsOfTick(this.song);
     return Math.max(0.01, toSeconds(tick + ticks) - toSeconds(tick));
@@ -375,6 +385,7 @@ export class M4aSynth {
 
   constructor(readonly context: AudioContext, private readonly assets: AudioAssets) {}
 
+  /** Los instrumentos del juego, leídos una sola vez. */
   async loadBank(): Promise<AudioBank> {
     if (this.bank) return this.bank;
     this.bankLoading ??= this.assets.bank().then((b) => (this.bank = b));
@@ -400,6 +411,7 @@ export class M4aSynth {
     return song;
   }
 
+  /** Toca una canción por ese canal. */
   play(song: SongData, destination: AudioNode, loop: boolean, pan = 0): SongPlayer {
     return new SongPlayer(this, song, destination, loop, pan).start();
   }
@@ -444,6 +456,7 @@ export class M4aSynth {
 
   private readonly cries = new Set<AudioBufferSourceNode>();
 
+  /** Para los gritos que suenan. */
   stopCries(): void {
     for (const source of this.cries) source.stop();
   }
@@ -606,6 +619,7 @@ export class M4aSynth {
 
   // ----------------------------------------------------------------- voces
 
+  /** El instrumento de esa nota; en los de percusión y los repartidos, cambia con la tecla. */
   private resolveVoice(group: string, program: number, key: number): { voice: VoiceData; playedKey: number } | null {
     const bank = this.bank;
     const root = bank?.voicegroups[group];
@@ -629,10 +643,12 @@ export class M4aSynth {
     return { voice, playedKey: key };
   }
 
+  /** Una muestra de sonido, ya leída. */
   private sample(label: string): Promise<AudioBuffer | null> {
     return this.decode(`samples/${label}.wav`);
   }
 
+  /** Una muestra si ya está leída, del derecho o del revés. */
   private sampleNow(label: string, reverse: boolean): AudioBuffer | null {
     const path = `samples/${label}.wav`;
     return reverse ? this.reversed(path) : this.ready.get(path) ?? null;
@@ -655,6 +671,7 @@ export class M4aSynth {
 
   private readonly ready = new Map<string, AudioBuffer>();
 
+  /** Lee un fichero de sonido una sola vez. */
   private decode(path: string): Promise<AudioBuffer | null> {
     let pending = this.buffers.get(path);
     if (!pending) {
@@ -671,6 +688,7 @@ export class M4aSynth {
     return pending;
   }
 
+  /** La onda cuadrada de ese ciclo de trabajo. */
   private pulse(duty: number): PeriodicWave {
     let wave = this.pulses.get(duty);
     if (!wave) {
@@ -689,6 +707,7 @@ export class M4aSynth {
     return wave;
   }
 
+  /** La onda programable del tercer canal. */
   private waveBuffer(samples: readonly number[]): AudioBuffer {
     const key = samples.join(',');
     let buffer = this.waves.get(key);
@@ -701,6 +720,7 @@ export class M4aSynth {
     return buffer;
   }
 
+  /** El ruido del cuarto canal. */
   private noiseBuffer(): AudioBuffer {
     if (!this.noise) {
       const length = this.context.sampleRate;
@@ -718,6 +738,7 @@ export class M4aSynth {
   }
 }
 
+/** La frecuencia de una tecla MIDI (69 = la de 440 Hz). */
 const midiFrequency = (key: number): number => 440 * 2 ** ((key - 69) / 12);
 
 /**

@@ -6,6 +6,7 @@ import type { PadButton } from '../input/VirtualPad';
 import { FRAME_MS, tween } from '../menus/screenFx';
 import { lookSpecies, textureKey } from '../menus/ui';
 
+/** La clave de un dibujo de esta pantalla. */
 const IMG = (name: string): string => `battle_info:${name}`;
 const DATA_KEY = 'battle_info';
 const IMAGES = ['overview', 'details', 'cursor', 'scrollbar', 'pip_none', 'pip_up', 'pip_down', 'endcap_left', 'endcap_right'] as const;
@@ -93,6 +94,7 @@ export class BattleInfoScreen {
     }
   }
 
+  /** Carga lo que le falta. */
   private async load(): Promise<void> {
     const { scene } = this;
     const { load, textures } = scene;
@@ -128,6 +130,7 @@ export class BattleInfoScreen {
     });
   }
 
+  /** Los colores de la letra. */
   private colors(): InfoColors {
     const white = { fg: 0xffffff, shadow: 0x636363 };
     return (this.scene.cache.json.get(DATA_KEY) as InfoColors | undefined) ?? { text: white, male: white, female: white };
@@ -140,6 +143,7 @@ export class BattleInfoScreen {
     return mon && mon.currentHp > 0 ? mon : null;
   }
 
+  /** Los tipos que se ven; el de la Teracristalización, si la lleva. */
   private typesOf(ref: BattlerRef, mon: PokemonData): readonly string[] {
     const tera = /^tera_(\w+)$/.exec(this.o.indicator(ref, mon) ?? '')?.[1];
     if (tera && tera !== 'stellar') return [tera];
@@ -148,20 +152,24 @@ export class BattleInfoScreen {
 
   // ------------------------------------------------------------- piezas
 
+  /** Apunta un dibujo para quitarlo luego. */
   private keep<T extends { destroy(): void }>(object: T): T {
     this.objects.push(object);
     return object;
   }
 
+  /** Quita todo lo dibujado. */
   private clear(): void {
     for (const t of this.timers.splice(0)) t.remove(false);
     for (const o of this.objects.splice(0)) o.destroy();
   }
 
+  /** Pone un dibujo. */
   private image(key: string, x: number, y: number, layer: number, frame?: number): Phaser.GameObjects.Image {
     return this.keep(this.scene.add.image(x, y, key, frame).setDepth(this.depth + layer));
   }
 
+  /** Pone una casilla de 8×8. */
   private tile(tx: number, ty: number, frame: number): void {
     this.image(IMG('tiles'), tx * 8, ty * 8, 1, frame).setOrigin(0);
   }
@@ -179,15 +187,18 @@ export class BattleInfoScreen {
     }
   }
 
+  /** Escribe un texto. */
   private put(x: number, y: number, value: string, font: GbaFontId, colors: TextColors = this.colors().text): GbaText {
     return this.keep(new GbaText(this.scene, x, y, value, { font, colors }).setDepth(this.depth + 3));
   }
 
+  /** Pone el símbolo del sexo. */
   private gender(mon: PokemonData, x: number, y: number): void {
     if (mon.gender === 'genderless') return;
     this.put(x, y, mon.gender === 'male' ? '♂' : '♀', 'small', this.colors()[mon.gender]);
   }
 
+  /** Pone el icono del Pokémon. */
   private icon(mon: PokemonData, x: number, y: number): void {
     const path = lookSpecies(this.o.catalog, mon)?.sprites.icon;
     if (!path || !this.scene.textures.exists(textureKey(path))) return;
@@ -197,11 +208,13 @@ export class BattleInfoScreen {
     this.timers.push(this.scene.time.addEvent({ delay: 6 * FRAME_MS, loop: true, callback: () => sprite.setFrame((frame = 1 - frame)) }));
   }
 
+  /** Pone el icono de su problema de estado. */
   private status(mon: PokemonData, x: number, y: number): void {
     const row = STATUS_ROW[mon.status.kind];
     if (row !== undefined) this.image(IMG('status'), x, y, 3, row);
   }
 
+  /** Pone la señal de su mecánica especial. */
   private indicator(ref: BattlerRef, mon: PokemonData, x: number, y: number): void {
     const id = this.o.indicator(ref, mon);
     if (id && this.scene.textures.exists(`battle:indicator_${id}`)) this.image(`battle:indicator_${id}`, x, y, 3);
@@ -223,6 +236,7 @@ export class BattleInfoScreen {
 
   // ------------------------------------------------------ la vista general
 
+  /** Dónde va la tarjeta de cada combatiente. */
   private cardAt(i: number): { x: number; y: number; ref: BattlerRef } {
     const ref = this.refs[i]!;
     const perSide = this.refs.length / 2;
@@ -230,6 +244,7 @@ export class BattleInfoScreen {
     return { ref, x: (start + (i % perSide) * 8) * 8, y: ROW_Y[ref.side] };
   }
 
+  /** Dibuja la vista general, con una tarjeta por combatiente. */
   private drawOverview(): void {
     this.clear();
     this.image(IMG('overview'), 0, 0, 0).setOrigin(0);
@@ -247,6 +262,7 @@ export class BattleInfoScreen {
     this.image(IMG('cursor'), at.x + 2, at.y + 30, 4);
   }
 
+  /** Dibuja la tarjeta de un combatiente. */
   private drawCard(ref: BattlerRef, mon: PokemonData, x: number, y: number): void {
     const name = this.o.nameOf(mon);
     const room = CARD_W - 6 - (mon.gender === 'genderless' ? 0 : 12);
@@ -283,6 +299,7 @@ export class BattleInfoScreen {
 
   // -------------------------------------------------------------- la ficha
 
+  /** Dibuja la ficha del combatiente elegido. */
   private drawDetail(): void {
     this.clear();
     const ref = this.refs[this.selected]!;
@@ -370,6 +387,7 @@ export class BattleInfoScreen {
 
   // --------------------------------------------------------------- botones
 
+  /** Abre la ficha del elegido. */
   private open(): void {
     const ref = this.refs[this.selected]!;
     const mon = this.monOf(ref);
@@ -387,6 +405,7 @@ export class BattleInfoScreen {
     this.open();
   }
 
+  /** Atiende los botones hasta que se cierra. */
   private loop(): Promise<void> {
     let detail = false;
     return new Promise((resolve) => {
@@ -448,10 +467,12 @@ export class BattleInfoHint {
     });
   }
 
+  /** Se va por el lado y se quita. */
   hide(): void {
     this.leaving = true;
   }
 
+  /** Quita el aviso. */
   private destroy(): void {
     this.timer.remove(false);
     this.image.destroy();

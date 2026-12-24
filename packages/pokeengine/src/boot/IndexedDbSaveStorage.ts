@@ -9,12 +9,14 @@ interface StoredSave {
   readonly data: SaveData;
 }
 
+/** Una petición a IndexedDB como promesa. */
 const request = <T>(req: IDBRequest<T>): Promise<T> =>
   new Promise((resolve, reject) => {
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error ?? new Error('Error de IndexedDB'));
   });
 
+/** El resumen de una partida para la lista de ranuras. */
 const summarize = ({ slot, data }: StoredSave): SaveSlotSummary => ({
   slot,
   savedAt: data.savedAt,
@@ -23,13 +25,14 @@ const summarize = ({ slot, data }: StoredSave): SaveSlotSummary => ({
   badges: data.player.badges.length,
   mapId: data.player.location.mapId,
   gender: data.player.gender,
-  pokedex: data.player.flags.includes('FLAG_SYS_POKEDEX_GET') ? data.player.pokedex.caught.length : null,
+  caught: data.player.pokedex.caught.length, flags: data.player.flags,
 });
 
 /** ISaveStoragePort sobre IndexedDB: varias ranuras, sin el límite de ~5 MB de LocalStorage. */
 export class IndexedDbSaveStorage implements ISaveStoragePort {
   private constructor(private readonly db: IDBDatabase) {}
 
+  /** Abre la base de datos y la crea si no existe. `factory`: la del navegador, salvo en las pruebas. */
   static async open(factory: IDBFactory = indexedDB): Promise<IndexedDbSaveStorage> {
     const req = factory.open(DB_NAME, VERSION);
     req.onupgradeneeded = () => {
@@ -38,24 +41,29 @@ export class IndexedDbSaveStorage implements ISaveStoragePort {
     return new IndexedDbSaveStorage(await request(req));
   }
 
+  /** Guarda la partida en esa ranura. */
   async save(slot: string, data: SaveData): Promise<void> {
     await request(this.store('readwrite').put({ slot, data } satisfies StoredSave));
   }
 
+  /** La partida de esa ranura, o `null`. */
   async load(slot: string): Promise<SaveData | null> {
     const found = (await request(this.store('readonly').get(slot))) as StoredSave | undefined;
     return found?.data ?? null;
   }
 
+  /** El resumen de cada ranura ocupada. */
   async list(): Promise<readonly SaveSlotSummary[]> {
     const all = (await request(this.store('readonly').getAll())) as StoredSave[];
     return all.map(summarize);
   }
 
+  /** Vacía esa ranura. */
   async delete(slot: string): Promise<void> {
     await request(this.store('readwrite').delete(slot));
   }
 
+  /** El almacén de partidas, para leer o para escribir. */
   private store(mode: IDBTransactionMode): IDBObjectStore {
     return this.db.transaction(STORE, mode).objectStore(STORE);
   }

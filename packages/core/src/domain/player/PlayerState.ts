@@ -46,6 +46,7 @@ export type GameStat = 'steps' | 'total_battles' | 'wild_battles' | 'trainer_bat
 /** Cómo se mueve el jugador; las bicis son las del juego (Carrera y Acrobática). */
 export type MovementMode = 'walk' | 'run' | 'mach_bike' | 'acro_bike' | 'surf' | 'underwater';
 
+/** ¿Va en una de las dos bicis? */
 export const isOnBike = (mode: MovementMode): boolean => mode === 'mach_bike' || mode === 'acro_bike';
 
 export interface PlayerLocation {
@@ -56,7 +57,7 @@ export interface PlayerLocation {
 
 /** Snapshot serializable de todo el progreso del jugador. */
 /** La dama de Lilycove: 0 preguntas, 1 favores, 2 concursos (LILYCOVE_LADY_*); estados 0 lista, 1 hecho, 2 premio. */
-export interface LilycoveLadyState {
+export interface LadyState {
   readonly id: number;
   readonly favor?: {
     readonly state: number;
@@ -79,7 +80,7 @@ export interface LilycoveLadyState {
     readonly playerTrainerId: number;
     readonly waitingForChallenger: boolean;
   };
-  /** La de concursos (LilycoveLadyContest): la categoría, los Pokécubos que le dieron y quién dio el de más brillo. */
+  /** La de concursos (LadyContest): la categoría, los Pokécubos que le dieron y quién dio el de más brillo. */
   readonly contest?: {
     readonly givenPokeblock: boolean;
     readonly playerName: string;
@@ -200,8 +201,8 @@ export interface PlayerStateData {
    * por categoría). Sin guardar, los del salón son los de gDefaultContestWinners.
    */
   readonly contestWinners?: readonly (ContestWinner | null)[];
-  /** La dama de Lilycove (gSaveBlock1Ptr->lilycoveLady): su tipo y el estado de su favor o su concurso de preguntas. */
-  readonly lilycoveLady?: LilycoveLadyState;
+  /** La dama de Lilycove (gSaveBlock1Ptr->lady): su tipo y el estado de su favor o su concurso de preguntas. */
+  readonly lady?: LadyState;
   /** El personaje que cambia de papel (`RotatingNpc`). */
   readonly rotatingNpc?: RotatingNpcState;
   /** Destino de los warps MAP_DYNAMIC (setdynamicwarp): mapa (MAP_*) y warp o casilla. */
@@ -241,6 +242,7 @@ export interface PlayerStateData {
 export class PlayerState {
   private constructor(readonly data: PlayerStateData) {}
 
+  /** El jugador de una partida. Falla si su equipo tiene más de seis. */
   static fromJSON(data: PlayerStateData): PlayerState {
     if (data.party.length > MAX_PARTY_SIZE) {
       throw new RangeError(`El equipo no puede superar ${MAX_PARTY_SIZE} Pokémon`);
@@ -248,39 +250,49 @@ export class PlayerState {
     return new PlayerState(migrateLegacyFields(data));
   }
 
+  /** La casilla en la que está. */
   get position(): TilePosition {
     return TilePosition.fromJSON(this.data.location.position);
   }
+  /** El mapa en el que está. */
   get mapId(): MapId {
     return this.data.location.mapId;
   }
+  /** Hacia dónde mira. */
   get facing(): Direction {
     return this.data.location.facing;
   }
+  /** Su equipo, ya como Pokémon con sus reglas. */
   get party(): readonly PokemonInstance[] {
     return this.data.party.map((p) => PokemonInstance.create(p));
   }
+  /** Su mochila. */
   get inventory(): Inventory {
     return Inventory.fromJSON(this.data.inventory);
   }
 
+  /** El primero del equipo que puede combatir (los huevos no). */
   firstAblePokemon(): PokemonInstance | undefined {
     // Los huevos no combaten.
     return this.party.find((p) => !p.isFainted && !p.data.isEgg);
   }
 
+  /** ¿Se ha quedado sin Pokémon que puedan combatir? */
   isWhitedOut(): boolean {
     return this.party.every((p) => p.isFainted || p.data.isEgg);
   }
 
+  /** Lo pone en otra casilla, quizá de otro mapa. */
   moveTo(mapId: MapId, position: TilePosition, facing: Direction): PlayerState {
     return this.with({ location: { mapId, position: position.toJSON(), facing } });
   }
 
+  /** Lo gira. */
   face(facing: Direction): PlayerState {
     return this.with({ location: { ...this.data.location, facing } });
   }
 
+  /** Le cambia el equipo. Falla con más de seis. */
   withParty(party: readonly PokemonInstance[]): Result<PlayerState> {
     if (party.length > MAX_PARTY_SIZE) {
       return err(domainError('party.full', `El equipo no puede superar ${MAX_PARTY_SIZE} Pokémon`));
@@ -288,60 +300,72 @@ export class PlayerState {
     return ok(this.with({ party: party.map((p) => p.toJSON()) }));
   }
 
+  /** Le cambia la mochila. */
   withInventory(inventory: Inventory): PlayerState {
     return this.with({ inventory: inventory.toJSON() });
   }
 
+  /** ¿Tiene puesta esa flag? (FlagGet). */
   hasFlag(flag: string): boolean {
     return this.data.flags.includes(flag);
   }
 
+  /** Pone una flag (FlagSet). */
   setFlag(flag: string): PlayerState {
     return this.hasFlag(flag) ? this : this.with({ flags: [...this.data.flags, flag] });
   }
 
+  /** Quita una flag (FlagClear). */
   clearFlag(flag: string): PlayerState {
     return this.hasFlag(flag) ? this.with({ flags: this.data.flags.filter((f) => f !== flag) }) : this;
   }
 
+  /** Una de las estadísticas de la partida, como los pasos dados (GetGameStat). */
   stat(name: GameStat): number {
     return this.data.stats?.[name] ?? 0;
   }
 
+  /** Le suma a una estadística de la partida (IncrementGameStat). */
   incrementStat(name: GameStat, by = 1): PlayerState {
     return this.with({ stats: { ...this.data.stats, [name]: this.stat(name) + by } });
   }
 
+  /** El valor de una variable del juego; 0 si no se ha tocado (VarGet). */
   getVar(name: string): number {
     return this.data.vars[name] ?? 0;
   }
 
+  /** Le da valor a una variable del juego (VarSet). */
   setVar(name: string, value: number): PlayerState {
     return this.with({ vars: { ...this.data.vars, [name]: value } });
   }
 
+  /** Otro jugador igual con esos datos cambiados. */
   with(patch: Partial<PlayerStateData>): PlayerState {
     return PlayerState.fromJSON({ ...this.data, ...patch });
   }
 
+  /** Los datos, para guardarlos. */
   toJSON(): PlayerStateData {
     return this.data;
   }
 }
 
-/** Campos con su nombre antiguo en partidas guardadas antes de generalizarlos. */
-interface LegacyFields {
-  readonly oldMan?: RotatingNpcState;
-  readonly dewfordTrends?: readonly TrendyPhrase[];
-}
+/** Los campos que cambiaron de nombre al generalizarlos: el de las partidas antiguas y el de ahora. */
+const RENAMED = { oldMan: 'rotatingNpc', dewfordTrends: 'trendyPhrases', lilycoveLady: 'lady' } as const;
 
-/** Partidas antiguas: `oldMan` pasa a `rotatingNpc` y `dewfordTrends` a `trendyPhrases`. */
+/**
+ * Una partida guardada con los nombres antiguos, con los de ahora. Si estuviera un campo con los dos, vale el nuevo.
+ * @returns La misma si no tenía ninguno.
+ */
 export const migrateLegacyFields = (data: PlayerStateData): PlayerStateData => {
-  const { oldMan, dewfordTrends, ...rest } = data as PlayerStateData & LegacyFields;
-  if (oldMan === undefined && dewfordTrends === undefined) return data;
-  return {
-    ...rest,
-    ...(rest.rotatingNpc ?? oldMan ? { rotatingNpc: rest.rotatingNpc ?? oldMan } : {}),
-    ...(rest.trendyPhrases ?? dewfordTrends ? { trendyPhrases: rest.trendyPhrases ?? dewfordTrends } : {}),
-  };
+  const old = data as unknown as Record<string, unknown>;
+  const found = Object.entries(RENAMED).filter(([before]) => old[before] !== undefined);
+  if (found.length === 0) return data;
+  const next = { ...old };
+  for (const [before, now] of found) {
+    next[now] ??= old[before];
+    delete next[before];
+  }
+  return next as unknown as PlayerStateData;
 };

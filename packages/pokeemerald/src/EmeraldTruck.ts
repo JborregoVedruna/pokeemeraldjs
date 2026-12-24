@@ -11,6 +11,7 @@ type Truck = EmeraldIntroData['truck'];
  */
 export const playTruckSequence = (game: Phaser.Game, truck: Truck): Promise<void> => runOverworldCutscene(game, (c) => truckSequence(c, truck));
 
+/** El viaje en el camión de la mudanza: se mueve, se para y se abre la puerta (truck_scene de field_special_scene.c). */
 const truckSequence = (c: OverworldCutscene, truck: Truck): Promise<void> => {
   const door = (open: boolean): void =>
     c.setMetatiles(truck.door.ys.map((y, i) => ({ x: truck.door.x, y, metatile: (open ? truck.door.open : truck.door.closed)[i] ?? 0 })));

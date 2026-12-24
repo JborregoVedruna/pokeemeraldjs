@@ -20,6 +20,7 @@ export class MailService {
     private readonly events: IEventPublisherPort,
   ) {}
 
+  /** Los datos del juego. */
   private async config(): Promise<GameConfig> {
     return this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG);
   }
@@ -128,6 +129,7 @@ export class MailService {
     return this.commit(player.with({ mailbox: mailbox.filter((_, i) => i !== index) }), party);
   }
 
+  /** Guarda al jugador con el equipo y las cartas cambiados, y avisa. */
   private commit(player: ReturnType<GameSession['requirePlayer']>, party: Parameters<ReturnType<GameSession['requirePlayer']>['withParty']>[0] | null): Result<void> {
     let next = player;
     if (party) {

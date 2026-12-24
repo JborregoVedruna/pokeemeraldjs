@@ -9,6 +9,7 @@ export class ReorderPartyUseCase {
     private readonly events: IEventPublisherPort,
   ) {}
 
+  /** Cambia de sitio a dos del equipo. Falla en combate o si no existen. */
   execute(from: number, to: number): Result<void> {
     if (this.session.mode === 'battle') return err(domainError('party.in_battle', 'No puedes reordenar el equipo durante un combate'));
     const player = this.session.requirePlayer();

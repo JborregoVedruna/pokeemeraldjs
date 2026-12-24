@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import gameConfig from '../../../apps/web/public/data/game_config.json';
+import gameConfig from '../../../packages/pokeemerald/public/data/game_config.json';
 import { EMPTY_FRONTIER, GameSession, type GameConfig } from '../src';
 import { ApprenticeService, type ApprenticeHelpers } from '../src/application/frontier/ApprenticeService';
 import { makePlayer, makePokemon } from './helpers';
