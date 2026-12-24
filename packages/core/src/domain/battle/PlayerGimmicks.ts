@@ -1,25 +1,26 @@
 import type { GameConfig } from '../config/GameConfig';
-import type { ItemId } from '../items/Item';
-import type { Inventory } from '../items/Inventory';
+import { ALWAYS, feature, featureOn } from '../config/Features';
+import { ItemId } from '../items/Item';
+import type { PlayerState } from '../player/PlayerState';
 import type { GimmickKind } from './BattleTypes';
 import { GIMMICK_KINDS } from './BattleTypes';
 
-/** Lo que se mira del jugador: su mochila y sus flags. */
-interface GimmickHolder {
-  readonly data: { readonly inventory: ReturnType<Inventory['toJSON']> };
-  hasFlag(flag: string): boolean;
-}
-
 /**
- * Las mecánicas que el jugador puede usar en combate: lleva el objeto clave en la mochila (CheckBagHasItem) y, si el
- * juego lo pide, tiene puesto su flag.
+ * Las mecánicas que el jugador puede usar en combate: lleva el objeto clave en la mochila (CheckBagHasItem) y, en Dinamax,
+ * está puesta su flag o, en Teracristalización, el Teraorbe tiene carga o no la gasta (CanDynamax, CanTerastallize).
  */
-export const playerGimmicks = (player: GimmickHolder, config: Pick<GameConfig, 'gimmicks'>): readonly GimmickKind[] =>
+export const playerGimmicks = (player: PlayerState, config: Pick<GameConfig, 'gimmicks' | 'features'>): readonly GimmickKind[] =>
   GIMMICK_KINDS.filter((kind) => {
     const need = config.gimmicks?.[kind];
-    if (!need) return false;
-    const carried = Object.values(player.data.inventory).some((pocket) => pocket.some((s: { readonly itemId: ItemId; readonly quantity: number }) => String(s.itemId) === need.item && s.quantity > 0));
-    if (!carried) return false;
-    if (need.flag === undefined) return true;
-    return (!!need.flag && player.hasFlag(need.flag)) || (!!need.noCostFlag && player.hasFlag(need.noCostFlag));
+    if (!need || player.inventory.quantityOf(ItemId(need.item)) === 0) return false;
+    if (kind === 'dynamax') return featureOn(config, 'dynamax.flag', player);
+    if (kind === 'tera') return feature(config, 'tera.alwaysCharged') || featureOn(config, 'tera.chargedFlag', player) || featureOn(config, 'tera.freeFlag', player);
+    return true;
   });
+
+/** La flag de la carga del Teraorbe, si se gasta (la quita ActivateTera y la pone HealPlayerParty). */
+export const teraCharge = (player: PlayerState, config: Pick<GameConfig, 'gimmicks' | 'features'>): string | null => {
+  const flag = feature(config, 'tera.chargedFlag');
+  const orb = config.gimmicks?.tera?.item;
+  return flag && flag !== ALWAYS && orb && !feature(config, 'tera.alwaysCharged') && player.inventory.quantityOf(ItemId(orb)) > 0 ? flag : null;
+};

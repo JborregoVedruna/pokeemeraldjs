@@ -217,15 +217,21 @@ export class BattleWindows {
    * B_WIN_YESNO y el cursor en 25, 9+2·fila); el mensaje sigue a la vista. Devuelve true si se elige SÍ (B = NO).
    */
   askYesNo(): Promise<boolean> {
+    return this.askTwo(tr('gText_BattleYesNoChoice'), { left: 25, width: 4 });
+  }
+
+  /** El mismo cuadro con otras dos opciones (B_CATCH_OR_NOT: capturar o no); B es la segunda. */
+  askTwo(options: string, at: { readonly left: number; readonly width: number }): Promise<boolean> {
     for (const o of this.objects) o.destroy();
     this.objects = [];
     this.cursorImg?.destroy();
     this.cursorImg = null;
-    this.objects.push(new GbaWindow(this.scene, { left: 25, top: 9, width: 4, height: 4 }, { depth: this.depth + 1 }));
-    const [yes = '', no = ''] = tr('gText_BattleYesNoChoice').split('\n');
-    this.objects.push(new GbaText(this.scene, 26 * 8, 9 * 8 + 1, yes, { colors: this.colors('menu') }).setDepth(this.depth + 2));
-    this.objects.push(new GbaText(this.scene, 26 * 8, 11 * 8 + 1, no, { colors: this.colors('menu') }).setDepth(this.depth + 2));
+    this.objects.push(new GbaWindow(this.scene, { left: at.left, top: 9, width: at.width, height: 4 }, { depth: this.depth + 1 }));
+    const [yes = '', no = ''] = options.split('\n');
+    this.objects.push(new GbaText(this.scene, (at.left + 1) * 8, 9 * 8 + 1, yes, { colors: this.colors('menu') }).setDepth(this.depth + 2));
+    this.objects.push(new GbaText(this.scene, (at.left + 1) * 8, 11 * 8 + 1, no, { colors: this.colors('menu') }).setDepth(this.depth + 2));
     this.index = 0;
+    this.yesNoLeft = at.left;
     return new Promise((resolve) => {
       this.pending = { kind: 'yesno', resolve: (i) => resolve(i === 0), cancellable: true, count: 2 };
       this.placeCursor();
@@ -331,11 +337,14 @@ export class BattleWindows {
     audio?.playSfx?.('select');
   }
 
+  /** Columna del cuadro de dos opciones abierto. */
+  private yesNoLeft = 25;
+
   private placeCursor(kind?: 'move'): void {
     this.cursorImg?.destroy();
     const p = kind ?? this.pending?.kind ?? (this.box.texture.key === 'battle:textbox_move' ? 'move' : 'action');
     if (p === 'yesno') {
-      this.cursorImg = this.scene.add.image(25 * 8, (9 + this.index * 2) * 8, 'battle:cursor').setOrigin(0).setDepth(this.depth + 3);
+      this.cursorImg = this.scene.add.image(this.yesNoLeft * 8, (9 + this.index * 2) * 8, 'battle:cursor').setOrigin(0).setDepth(this.depth + 3);
       return;
     }
     const col = this.index & 1;

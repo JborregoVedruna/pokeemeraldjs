@@ -1,4 +1,5 @@
-import { resetBattleFeatures } from '../../domain/mechanics/Caps';
+import { teraCharge } from '../../domain/battle/PlayerGimmicks';
+import { resetBattleFeatures, canSkyBattle } from '../../domain/mechanics/Caps';
 import type { Move } from '../../domain/pokemon/Move';
 import { RELEARN_KINDS, RELEARN_TEXTS, activeRelearnKinds, hasRelearnKinds, relearnableMoves, type RelearnKind } from '../../domain/pokemon/Relearner';
 import type { MoveRelearnerView } from '../ports/driven/IScriptPresenterPort';
@@ -13,7 +14,7 @@ import { FollowerService, type FollowedStep } from '../follower/FollowerService'
 import { pyramidBagFull } from '../../domain/frontier/Pyramid';
 import type { DemoBattleConfig } from '../../domain/config/GameConfig';
 import { closestHiddenItem, directionToHiddenItem } from '../../domain/world/HiddenItems';
-import { feature, featureOn } from '../../domain/config/Features';
+import { feature, featureOn, ALWAYS } from '../../domain/config/Features';
 import { directionTo } from '../../domain/world/Follower';
 import { fluteOf, leadPokemon, scaresAway, wildLevel, type EncounterContext, type WildOrigin } from '../../domain/world/LeadPokemon';
 import { ContestService } from '../contest/ContestService';
@@ -590,6 +591,20 @@ export class ScriptRunner {
     const frames = (n: number): Promise<void> => this.presenter.delay((n * 1000) / 60);
     const elevator = config.elevator;
     switch (action as string) {
+      case 'sky_battle.try': {
+        // TrySkyBattle: si alguno puede volar, el combate que venga será aéreo; la variable apunta quiénes van.
+        const player = this.session.requirePlayer();
+        const flag = feature(config, 'skyBattle.flag');
+        const variable = feature(config, 'skyBattle.variable');
+        const all = await this.repository.getAllSpecies();
+        const able = player.data.party.map((m) => canSkyBattle(config, m, all.get(m.speciesId)));
+        const ready = !!flag && typeof variable === 'string' && player.data.party.some((m, i) => able[i] && m.currentHp > 0);
+        const engine = await this.engineReady();
+        if (!ready) return engine.patch(run, { temps: { [resultVar ?? 'VAR_RESULT']: 0 } });
+        const mask = able.reduce((bits, yes, i) => bits | (yes ? 1 << i : 0), 0);
+        this.session.player = (flag === ALWAYS ? player : player.setFlag(flag)).setVar(variable, mask);
+        return engine.patch(run, { temps: { [resultVar ?? 'VAR_RESULT']: 1 } });
+      }
       case 'item_ball.load': {
         // GetItemBallIdAndAmountFromTemplate: el objeto de la bola con la que se habla y cuántos son.
         const item = run.triggeredBy === null ? undefined : this.session.objects.get(run.triggeredBy)?.event.item;
@@ -4689,10 +4704,9 @@ export class ScriptRunner {
   /** Cura al equipo por completo (PS, estado y PP). */
   private async healParty(): Promise<void> {
     // HealPlayerParty: curarse vuelve a cargar el Teraorbe, si se lleva.
-    const tera = (await this.gameConfig()).gimmicks?.tera;
     const base = this.session.requirePlayer();
-    const charge = tera?.spend && tera.flag && Object.values(base.data.inventory).some((pocket) => pocket.some((s) => String(s.itemId) === tera.item));
-    const player = charge ? base.setFlag(tera.flag!) : base;
+    const charge = teraCharge(base, await this.gameConfig());
+    const player = charge ? base.setFlag(charge) : base;
     const moves = await this.repository.getAllMoves();
     const heal = (p: PokemonData): PokemonData => ({
       ...p,

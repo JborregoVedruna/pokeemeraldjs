@@ -1,6 +1,5 @@
-import { statNature } from './PokemonInstance';
+import { monStats } from './MonStats';
 import type { Weather } from '../battle/Weather';
-import { calculateStats } from '../mechanics/StatCalculator';
 import type { AbilityId } from './Ability';
 import type { PokemonData } from './PokemonInstance';
 import type { SpeciesId, Species } from './Species';
@@ -58,7 +57,7 @@ export const revertedForm = (species: Species, moment: 'battle_switch_out' | 'fa
  * (los PS que le faltaban se conservan) y la habilidad que ocupa el mismo hueco en la forma nueva.
  */
 export const withForm = (mon: PokemonData, from: Species, to: Species): PokemonData => {
-  const stats = calculateStats(to.baseStats, mon.ivs, mon.evs, mon.level, statNature(mon), to.id === 'shedinja');
+  const stats = monStats(to, mon);
   const missing = mon.stats.hp - mon.currentHp;
   const slot = from.abilities.indexOf(mon.abilityId);
   const abilityId =

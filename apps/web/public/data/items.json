@@ -684,6 +684,12 @@
       ]
     },
     "description": "Defrosts a frozen Pokémon.",
+    "descriptionWith": [
+      {
+        "feature": "battle.frostbite",
+        "description": "Heals Pokémon of frostbite."
+      }
+    ],
     "icon": "items/ice_heal.png",
     "flingPower": 30,
     "sortType": 4
@@ -8705,6 +8711,12 @@
       ]
     },
     "description": "A held item that defrosts Pokémon in battle.",
+    "descriptionWith": [
+      {
+        "feature": "battle.frostbite",
+        "description": "A held item that heals frostbite in battle."
+      }
+    ],
     "icon": "items/aspear_berry.png",
     "holdEffect": "cure_frz",
     "flingPower": 10,
@@ -10211,6 +10223,12 @@
       "moveId": "ice_beam"
     },
     "description": "Fires an icy cold beam that may freeze the foe.",
+    "descriptionWith": [
+      {
+        "feature": "battle.frostbite",
+        "description": "Fires an icy cold beam that may cause frostbite."
+      }
+    ],
     "icon": "items/tm_ice_beam.png",
     "number": 13
   },
@@ -10225,6 +10243,12 @@
       "moveId": "blizzard"
     },
     "description": "A brutal snow-and- wind attack that may freeze the foe.",
+    "descriptionWith": [
+      {
+        "feature": "battle.frostbite",
+        "description": "A snow-and-wind attack that may cause frostbite."
+      }
+    ],
     "icon": "items/tm_blizzard.png",
     "number": 14
   },

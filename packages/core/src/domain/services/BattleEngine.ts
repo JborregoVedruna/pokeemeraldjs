@@ -1,3 +1,4 @@
+import { type ItemId } from '../items/Item';
 import type { PokemonType } from '../pokemon/PokemonType';
 import type { BattlerRef } from '../battle/BattleTypes';
 import type { CaptureContext } from '../mechanics/PokeBalls';
@@ -92,6 +93,8 @@ export interface BattleEngine {
    * (Cmd_yesnoboxlearnmove: el nuevo con todos sus PP). Vale en cualquier fase, también al acabar el combate.
    */
   learnMove(state: BattleState, uid: PokemonUid, moveId: MoveId, slot: number): Result<BattleTransition>;
+  /** Fase awaiting_catch: la Poké Ball que se le lanza al salvaje ya vencido (null: ninguna). */
+  submitCatch(state: BattleState, ballId: ItemId | null): Result<BattleTransition>;
   /** Fase awaiting_shift: el jugador cambia (partyIndex) o no (null) y el rival saca al suyo. */
   submitShift(state: BattleState, partyIndex: number | null): Result<BattleTransition>;
   /** El tipo con el que golpearía ahora un movimiento y los tipos que tiene ahora un combatiente (para el menú). */

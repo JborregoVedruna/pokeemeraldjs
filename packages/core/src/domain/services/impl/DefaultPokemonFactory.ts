@@ -1,4 +1,4 @@
-import { calculateStats } from '../../mechanics/StatCalculator';
+import { monStats } from '../../pokemon/MonStats';
 import { expForLevel } from '../../mechanics/Experience';
 import { maxPp, MoveId, type Move, type MoveSlot } from '../../pokemon/Move';
 import { natureFromPersonality } from '../../pokemon/Nature';
@@ -74,7 +74,7 @@ export class DefaultPokemonFactory implements PokemonFactory {
     });
     if (moves.length === 0) throw new Error(`${species.id} no tiene movimientos a nivel ${level}`);
 
-    const stats = calculateStats(species.baseStats, ivs, evs, level, nature, species.id === 'shedinja');
+    const stats = monStats(species, { ivs, evs, level, nature, friendship: species.baseFriendship });
     return PokemonInstance.create({
       uid: PokemonUid(`${species.id}-${personality.toString(16).padStart(8, '0')}-${random.nextUint32().toString(16)}`),
       speciesId: species.id,

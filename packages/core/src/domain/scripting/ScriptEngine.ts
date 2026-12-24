@@ -355,7 +355,7 @@ export interface ScriptStep {
 
 /** Acciones que necesitan el reloj o la escena y las resuelve el runner (con `resultVar` si vienen de un specialvar). */
 const RUNNER_ACTIONS: ReadonlySet<string> = new Set([
-  'item_ball.load', 'rock_smash.roll', 'rock_smash.item', 'dowsing.quiet', 'dowsing.update',
+  'sky_battle.try', 'item_ball.load', 'rock_smash.roll', 'rock_smash.item', 'dowsing.quiet', 'dowsing.update',
   'clock.week_count', 'battle.white_out', 'music.fade_out', 'orb_effect.start', 'orb_effect.fade_out', 'camera.spawn', 'camera.remove',
   'follower.update', 'follower.remove', 'event_ticket.give', 'puzzle.step_limit', 'puzzle.step_limit_show', 'hide_and_seek.above_grass', 'hide_and_seek.clear_grass',
   'rayquaza_scene.play', 'thin_ice.restore', 'weekly_gift.days_left', 'weekly_gift.set_received',

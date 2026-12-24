@@ -1,3 +1,4 @@
+import { CHAMPIONS, gen } from '../../../config/BattleRules';
 import type { BattlerRef, SideId } from '../../../battle/BattleTypes';
 import type { Weather } from '../../../battle/Weather';
 import { applyStatStage } from '../../../mechanics/StatStages';
@@ -169,7 +170,7 @@ export class Abilities {
     // Contra el clima primigenio, los demás no pueden (BattleScript_BlockedByPrimalWeather).
     const blocked = PRIMAL_WEATHER_BLOCK[draft.weather.weather];
     if (blocked) return draft.message(blocked, {});
-    draft.weather = { weather, turnsLeft: this.exec.items.info(draft.pokemon(ref))?.effect === rocks[weather] ? 8 : 5 };
+    draft.weather = { weather, turnsLeft: gen(this.catalog, 'abilityWeather') < 6 ? null : this.exec.items.info(draft.pokemon(ref))?.effect === rocks[weather] ? 8 : 5 };
     draft.recordDuration('weather', ref.side, draft.weather.turnsLeft ?? 0);
     draft.emit({ type: 'battle.weather_changed', battleId: draft.id, weather });
     draft.message(text, this.exec.scr(draft, ref));
@@ -241,7 +242,7 @@ export class Abilities {
       case 'sand_stream':
         return this.setWeather(draft, ref, 'sandstorm', 'STRINGID_PKMNSXWHIPPEDUPSANDSTORM');
       case 'snow_warning':
-        return this.setWeather(draft, ref, 'snow', 'STRINGID_SNOWWARNINGSNOW');
+        return gen(this.catalog, 'snowWarning') >= 9 ? this.setWeather(draft, ref, 'snow', 'STRINGID_SNOWWARNINGSNOW') : this.setWeather(draft, ref, 'hail', 'STRINGID_SNOWWARNINGHAIL');
       case 'desolate_land':
         return this.setPrimalWeather(draft, ref, 'harsh_sun');
       case 'primordial_sea':
@@ -358,7 +359,7 @@ export class Abilities {
       case 'intrepid_sword':
       case 'dauntless_shield':
         // Espada Indómita / Escudo Recio (Gen 9: una vez por combate).
-        if (draft.fieldNum(`onceAbility:${ref.side}:${mon.uid}`) > 0) return;
+        if (draft.fieldNum(`onceAbility:${ref.side}:${mon.uid}`) > 0 && gen(this.catalog, ability === 'intrepid_sword' ? 'intrepidSword' : 'dauntlessShield') >= 9) return;
         draft.setField(`onceAbility:${ref.side}:${mon.uid}`, 1);
         this.popup(draft, ref);
         this.stat(draft, ref, ability === 'intrepid_sword' ? 'attack' : 'defense', 1);
@@ -460,7 +461,8 @@ export class Abilities {
     if (!this.alive(draft, foe)) return;
     const fa = this.exec.abilityOf(draft, foe);
     if (draft.num(foe, 'substitute') > 0) return;
-    if (['inner_focus', 'own_tempo', 'oblivious', 'scrappy'].includes(fa)) {
+    const modern = gen(this.catalog, 'updatedIntimidate') >= 8;
+    if (modern && ['inner_focus', 'own_tempo', 'oblivious', 'scrappy'].includes(fa)) {
       this.popup(draft, foe);
       return void draft.message('STRINGID_PKMNSXPREVENTSYLOSS', { ...this.exec.scr(draft, foe), buff1: STAT_LABEL['attack']! });
     }
@@ -471,7 +473,7 @@ export class Abilities {
     }
     this.stat(draft, foe, 'attack', -1, by);
     // Cobardía y Orbe Adrenalina: +1 Velocidad.
-    if (fa === 'rattled') {
+    if (fa === 'rattled' && modern) {
       this.popup(draft, foe);
       this.stat(draft, foe, 'speed', 1);
     }
@@ -522,6 +524,7 @@ export class Abilities {
     const mon = draft.pokemon(ref);
     if (!mon || mon.currentHp === 0) return;
     const ability = this.exec.abilityOf(draft, ref);
+    if (gen(this.catalog, 'rageFist') >= CHAMPIONS) draft.setField(`rageFist:${mon.uid}`, undefined);
     if (ability === 'natural_cure' && mon.status.kind !== 'none') draft.updatePokemon(ref.side, mon.uid, { status: { kind: 'none' } });
     if (ability === 'regenerator') draft.updatePokemon(ref.side, mon.uid, { currentHp: Math.min(mon.stats.hp, mon.currentHp + Math.floor(mon.stats.hp / 3)) });
   }
@@ -550,7 +553,7 @@ export class Abilities {
         return;
       case 'moody': {
         // Veleta: +2 a una estadística y -1 a otra.
-        const stats: BattleStat[] = ['attack', 'defense', 'spAttack', 'spDefense', 'speed'];
+        const stats: BattleStat[] = ['attack', 'defense', 'spAttack', 'spDefense', 'speed', ...(gen(this.catalog, 'moodyAccEvasion') >= 8 ? [] : ['accuracy', 'evasion'] as const)];
         const st = draft.battler(ref)!.stages;
         const up = stats.filter((s) => st[s] < 6);
         const pickUp = up[this.random.nextInt(Math.max(1, up.length))];
@@ -563,7 +566,7 @@ export class Abilities {
         return;
       }
       case 'shed_skin':
-        if (mon.status.kind !== 'none' && this.random.nextInt(3) === 0) {
+        if (mon.status.kind !== 'none' && (gen(this.catalog, 'abilityTriggerChance') === 4 ? this.random.nextInt(100) < 30 : this.random.nextInt(3) === 0)) {
           this.popup(draft, ref);
           cure();
         }
@@ -578,7 +581,7 @@ export class Abilities {
         // Alma Cura: 30 % de curar el estado del aliado.
         const ally = this.exec.allyOf(draft, ref);
         const am = ally ? draft.pokemon(ally) : null;
-        if (ally && am && am.status.kind !== 'none' && this.random.nextInt(10) < 3) {
+        if (ally && am && am.status.kind !== 'none' && this.random.nextInt(10) < (gen(this.catalog, 'healer') >= CHAMPIONS ? 5 : 3)) {
           this.popup(draft, ref);
           draft.updatePokemon(ally.side, am.uid, { status: { kind: 'none' } });
           draft.emit({ type: 'battle.status_cured', battleId: draft.id, target: ally, status: am.status.kind });
@@ -650,7 +653,9 @@ export class Abilities {
       case 'pickup': {
         // Recogida: el objeto gastado por otro este turno.
         if (mon.heldItemId) return;
-        const found = draft.activeRefs().map((r) => draft.vol(r, 'consumedThisTurn')).find((v): v is string => typeof v === 'string' && v !== '');
+        // Lo suyo, solo contra un salvaje y desde la 9.ª.
+        const own = draft.kind === 'wild' && gen(this.catalog, 'pickupWild') >= 9;
+        const found = draft.activeRefs().filter((r) => own || refKey(r) !== refKey(ref)).map((r) => draft.vol(r, 'consumedThisTurn')).find((v): v is string => typeof v === 'string' && v !== '');
         if (!found) return;
         this.popup(draft, ref);
         draft.updatePokemon(ref.side, mon.uid, { heldItemId: found });
@@ -686,7 +691,8 @@ export class Abilities {
       return true;
     };
     const absorb = ABSORB[ability];
-    if (absorb && absorb.type === type && (move.category !== 'status' || move.target === 'selected')) {
+    const attracts = ability === 'lightning_rod' || ability === 'storm_drain';
+    if (absorb && absorb.type === type && (!attracts || gen(this.catalog, 'redirectAbilityImmunity') >= 5) && (move.category !== 'status' || move.target === 'selected')) {
       this.popup(draft, targetRef);
       if (absorb.heal) {
         if (mon.currentHp < mon.stats.hp) {
@@ -696,7 +702,7 @@ export class Abilities {
       } else if (absorb.stat && !this.stat(draft, targetRef, absorb.stat, absorb.amount ?? 1)) draft.message('STRINGID_PKMNSXMADEITINEFFECTIVE', this.exec.scr(draft, targetRef));
       return true;
     }
-    if (ability === 'flash_fire' && type === 'fire' && mon.status.kind !== 'freeze') {
+    if (ability === 'flash_fire' && type === 'fire' && (mon.status.kind !== 'freeze' || gen(this.catalog, 'flashFireFrozen') >= 5)) {
       this.popup(draft, targetRef);
       draft.setVol(targetRef, 'flashFire', 1);
       draft.message('STRINGID_PKMNRAISEDFIREPOWERWITH', this.exec.scr(draft, targetRef));
@@ -709,9 +715,9 @@ export class Abilities {
     }
     if (ability === 'soundproof' && move.flags.sound) return blocked('STRINGID_PKMNSXBLOCKSY');
     if (ability === 'bulletproof' && (move.traits ?? []).includes('ballisticMove')) return blocked('STRINGID_PKMNSXBLOCKSY');
-    if (ability === 'overcoat' && (move.traits ?? []).includes('powderMove')) return blocked('STRINGID_PKMNSXBLOCKSY');
+    if (ability === 'overcoat' && gen(this.catalog, 'powderOvercoat') >= 6 && (move.traits ?? []).includes('powderMove')) return blocked('STRINGID_PKMNSXBLOCKSY');
     // Los de polvo tampoco afectan a los de tipo Planta ni a quien lleva Gafas Protectoras.
-    if ((move.traits ?? []).includes('powderMove') && (this.exec.typesOf(mon, draft, targetRef).includes('grass') || this.exec.items.info(mon)?.effect === 'safety_goggles')) {
+    if ((move.traits ?? []).includes('powderMove') && ((this.exec.typesOf(mon, draft, targetRef).includes('grass') && gen(this.catalog, 'powderGrass') >= 6) || this.exec.items.info(mon)?.effect === 'safety_goggles')) {
       draft.message('STRINGID_ITDOESNTAFFECT', { def: this.exec.nameOf(draft, targetRef), defSide: targetRef.side });
       return true;
     }
@@ -725,7 +731,7 @@ export class Abilities {
       return true;
     }
     // Bromista: los de estado no afectan a los de tipo Siniestro rivales.
-    if (draft.num(userRef, 'pranksterBoost') > 0 && move.category === 'status' && targetRef.side !== userRef.side && this.exec.typesOf(mon, draft, targetRef).includes('dark')) {
+    if (gen(this.catalog, 'pranksterDarkTypes') >= 7 && draft.num(userRef, 'pranksterBoost') > 0 && move.category === 'status' && targetRef.side !== userRef.side && this.exec.typesOf(mon, draft, targetRef).includes('dark')) {
       draft.message('STRINGID_ITDOESNTAFFECT', { def: this.exec.nameOf(draft, targetRef), defSide: targetRef.side });
       return true;
     }
@@ -747,7 +753,7 @@ export class Abilities {
     if (['propeller_tail', 'stalwart'].includes(this.exec.abilityOf(draft, userRef)) || move.effect.kind === 'snipe_shot') return target;
     const wanted = type === 'electric' ? 'lightning_rod' : type === 'water' ? 'storm_drain' : null;
     if (!wanted) return target;
-    const rod = draft.activeRefs().find((r) => refKey(r) !== refKey(userRef) && this.alive(draft, r) && this.exec.abilityOf(draft, r) === wanted);
+    const rod = draft.activeRefs().find((r) => refKey(r) !== refKey(userRef) && this.alive(draft, r) && this.exec.abilityOf(draft, r) === wanted && (r.side !== userRef.side || gen(this.catalog, 'redirectAbilityAllies') >= 4));
     return rod ?? target;
   }
 
@@ -757,7 +763,7 @@ export class Abilities {
     const mon = draft.pokemon(ref);
     let p = move.priority;
     if (ability === 'prankster' && move.category === 'status') p += 1;
-    if (ability === 'gale_wings' && move.type === 'flying' && mon && mon.currentHp === mon.stats.hp) p += 1;
+    if (ability === 'gale_wings' && move.type === 'flying' && mon && (mon.currentHp === mon.stats.hp || gen(this.catalog, 'galeWings') < 7)) p += 1;
     if (ability === 'triage' && (move.traits ?? []).includes('healingMove')) p += 3;
     return p;
   }
@@ -797,7 +803,8 @@ export class Abilities {
     const alive = target.currentHp > 0;
     const max = target.stats.hp;
     const halfCrossed = hpBefore > Math.floor(max / 2) && target.currentHp <= Math.floor(max / 2) && target.currentHp > 0;
-    const chance30 = (): boolean => this.random.nextInt(100) < 30;
+    // B_ABILITY_TRIGGER_CHANCE: en la 3.ª, una de cada tres veces.
+    const chance30 = (): boolean => (gen(this.catalog, 'abilityTriggerChance') >= 4 ? this.random.nextInt(100) < 30 : this.random.nextInt(3) === 0);
     switch (ability) {
       case 'static':
         if (contact && chance30() && this.exec.tryStatus(draft, userRef, 'paralysis', STRUGGLE, false)) this.popup(draft, targetRef);
@@ -810,8 +817,10 @@ export class Abilities {
         break;
       case 'effect_spore': {
         if (!contact || this.exec.typesOf(user, draft, userRef).includes('grass') || this.exec.abilityOf(draft, userRef) === 'overcoat' || this.exec.items.info(user)?.effect === 'safety_goggles') break;
-        const r = this.random.nextInt(100);
-        const kind: MajorStatusKind | null = r < 9 ? 'poison' : r < 19 ? 'paralysis' : r < 30 ? 'sleep' : null;
+        const spores = gen(this.catalog, 'abilityTriggerChance');
+        const r = this.random.nextInt(spores >= 4 ? 100 : 300);
+        const low = spores >= 5 ? 9 : 10;
+        const kind: MajorStatusKind | null = r < low ? 'poison' : r < low + 10 ? 'paralysis' : r < 30 ? 'sleep' : null;
         if (kind && this.exec.tryStatus(draft, userRef, kind, STRUGGLE, false)) this.popup(draft, targetRef);
         break;
       }
@@ -826,7 +835,7 @@ export class Abilities {
       case 'iron_barbs':
         if (contact && user.currentHp > 0) {
           this.popup(draft, targetRef);
-          this.exec.indirect(draft, userRef, Math.max(1, Math.floor(user.stats.hp / 8)));
+          this.exec.indirect(draft, userRef, Math.max(1, Math.floor(user.stats.hp / (gen(this.catalog, 'roughSkinDmg') >= 4 ? 8 : 16))));
           draft.message('STRINGID_PKMNHURTSWITH', { atk: this.exec.nameOf(draft, userRef), atkSide: userRef.side, def: this.exec.nameOf(draft, targetRef), defSide: targetRef.side, buff1: this.name(ability) });
         }
         break;
@@ -860,7 +869,7 @@ export class Abilities {
         if (chance30() && user.currentHp > 0 && draft.vol(userRef, 'disableMove') === undefined && draft.num(userRef, 'substitute') === 0) {
           this.popup(draft, targetRef);
           draft.setVol(userRef, 'disableMove', move.id);
-          draft.setVol(userRef, 'disable', 4);
+          draft.setVol(userRef, 'disable', this.exec.disableTurns());
           draft.message('STRINGID_PKMNMOVEWASDISABLED', { def: this.exec.nameOf(draft, userRef), defSide: userRef.side, buff1: move.name });
         }
         break;
@@ -868,7 +877,7 @@ export class Abilities {
         if (move.category === 'physical' && alive) {
           this.popup(draft, targetRef);
           this.stat(draft, targetRef, 'defense', -1);
-          this.stat(draft, targetRef, 'speed', 2);
+          this.stat(draft, targetRef, 'speed', gen(this.catalog, 'weakArmorSpeed') >= 7 ? 2 : 1);
         }
         break;
       case 'stamina':
@@ -1097,7 +1106,7 @@ export class Abilities {
         return 0;
       };
       if (['clear_body', 'white_smoke', 'full_metal_body'].includes(ability)) return blockedBy('STRINGID_PKMNSXPREVENTSYLOSS');
-      if ((ability === 'hyper_cutter' && stat === 'attack') || (ability === 'big_pecks' && stat === 'defense') || (['keen_eye', 'minds_eye', 'illuminate'].includes(ability) && stat === 'accuracy')) return blockedBy('STRINGID_PKMNSXPREVENTSYLOSS');
+      if ((ability === 'hyper_cutter' && stat === 'attack') || (ability === 'big_pecks' && stat === 'defense') || ((['keen_eye', 'minds_eye'].includes(ability) || (ability === 'illuminate' && gen(this.catalog, 'illuminateEffect') >= 9)) && stat === 'accuracy')) return blockedBy('STRINGID_PKMNSXPREVENTSYLOSS');
       const flowerVeil = [ref, ...(this.exec.allyOf(draft, ref) ? [this.exec.allyOf(draft, ref)!] : [])].find((r) => this.exec.abilityOf(draft, r) === 'flower_veil');
       if (flowerVeil && this.exec.typesOf(draft.pokemon(ref)!, draft, ref).includes('grass')) return blockedBy('STRINGID_PKMNSXPREVENTSYLOSS', 'flower_veil', flowerVeil);
       if (this.exec.items.info(draft.pokemon(ref))?.effect === 'clear_amulet') {
@@ -1157,7 +1166,7 @@ export class Abilities {
     if (!by || refKey(by) === refKey(ref) || this.exec.abilityOf(draft, ref) !== 'synchronize') return;
     if (!['poison', 'toxic', 'paralysis', 'burn'].includes(kind)) return;
     this.popup(draft, ref);
-    this.exec.tryStatus(draft, by, kind === 'toxic' ? 'toxic' : kind, STRUGGLE, false);
+    this.exec.tryStatus(draft, by, kind === 'toxic' && gen(this.catalog, 'synchronizeToxic') < 5 ? 'poison' : kind, STRUGGLE, false);
   }
 
   // ------------------------------------------------------------ precisión y crítico
@@ -1186,7 +1195,8 @@ export class Abilities {
 
   /** ¿Ignora la evasión del objetivo? (Vista Lince, Ojo Mental, Ignorante.) */
   ignoresEvasion(draft: BattleDraft, userRef: BattlerRef): boolean {
-    return ['keen_eye', 'minds_eye', 'unaware'].includes(this.exec.abilityOf(draft, userRef));
+    const ability = this.exec.abilityOf(draft, userRef);
+    return ['keen_eye', 'minds_eye', 'unaware'].includes(ability) || (ability === 'illuminate' && gen(this.catalog, 'illuminateEffect') >= 9);
   }
 
   /** Etapas de crítico (Afortunado) o null si no puede haber crítico (Armadura Batalla, Caparazón). */
@@ -1203,10 +1213,11 @@ export class Abilities {
     const mon = draft.pokemon(ref);
     if (!mon) return false;
     const types = this.exec.typesOf(mon, draft, ref);
-    if (types.includes('ghost') || this.exec.items.info(mon)?.effect === 'shed_shell') return false;
+    if ((types.includes('ghost') && gen(this.catalog, 'ghostsEscape') >= 6) || this.exec.items.info(mon)?.effect === 'shed_shell') return false;
+    if (this.exec.abilityOf(draft, ref) === 'run_away' && gen(this.catalog, 'runAway') >= CHAMPIONS) return false;
     return this.exec.foesOf(draft, ref).some((f) => {
       const a = this.exec.abilityOf(draft, f);
-      if (a === 'shadow_tag') return this.exec.abilityOf(draft, ref) !== 'shadow_tag';
+      if (a === 'shadow_tag') return this.exec.abilityOf(draft, ref) !== 'shadow_tag' || gen(this.catalog, 'shadowTagEscape') < 4;
       if (a === 'arena_trap') return this.exec.grounded(draft, ref);
       if (a === 'magnet_pull') return types.includes('steel');
       return false;

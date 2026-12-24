@@ -433,13 +433,8 @@ export interface GameConfig {
     readonly dailyVar: string;
     readonly names: { readonly master: string; readonly mister: string; readonly groups: Readonly<Record<string, readonly string[]>> };
   };
-  /**
-   * Mecánicas de combate que se activan al elegir el movimiento (Megaevolución, movimientos Z, Ultraexplosión, Dinamax,
-   * Teracristalización): el objeto clave que pide cada una y, si lo hay, el flag que la permite. Con `flag: null` el juego
-   * la tiene desactivada para el jugador (B_FLAG_DYNAMAX_BATTLE y B_FLAG_TERA_ORB_CHARGED a 0). `spend`: el flag se borra
-   * al usarla (la carga del Teraorbe).
-   */
-  readonly gimmicks?: Readonly<Partial<Record<GimmickKind, { readonly item: string; readonly flag?: string | null; readonly spend?: boolean; readonly noCostFlag?: string | null }>>>;
+  /** El objeto clave que tiene que llevar el jugador para usar cada mecánica en combate (HasPlayerUnlockedGimmick). */
+  readonly gimmicks?: Readonly<Partial<Record<GimmickKind, { readonly item: string }>>>;
   /** Fusiones y objetos que preguntan la forma (party_menu.c). */
   readonly formItems?: FormItemRules;
   /** Zona Safari (safari_zone.c): bolas y pasos al entrar, la Safari Ball y los scripts que lanza el motor. */

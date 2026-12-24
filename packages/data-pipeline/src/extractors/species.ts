@@ -266,6 +266,7 @@ export const speciesExtractor: Extractor = {
         ...(isTrue(fields, 'isMythical') ? { mythical: true } : {}),
         ...(isTrue(fields, 'isUltraBeast') ? { ultraBeast: true } : {}),
         // isFrontierBanned: no puede entrar en el Frente Batalla (AppendIfValid de frontier_util.c).
+        ...(fields.has('isSkyBattleBanned') ? { skyBattleBanned: true } : {}),
         ...(isTrue(fields, 'isFrontierBanned') ? { frontierBanned: true } : {}),
         levelUpMoves: levelUpMoves.map((m) => ({ level: m.level, moveId: MoveId(constToId(m.moveId, 'MOVE_')) })),
         ...(teachable.length > 0 ? { teachableMoves: teachable.map((m) => MoveId(constToId(m, 'MOVE_'))) } : {}),

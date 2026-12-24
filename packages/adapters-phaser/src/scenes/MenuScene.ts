@@ -12,7 +12,7 @@ import { DialogBox } from '../overworld/DialogBox';
 import { ButtonQueue } from '../menus/ButtonQueue';
 import { runCaughtDexPage } from '../menus/PokedexScreen';
 import { runEasyChat } from '../menus/EasyChatScreen';
-import { chooseBattleItem, chooseLadyItem, runMartSell, tossFromPyramidBag } from '../menus/BagScreen';
+import { chooseBall, chooseBattleItem, chooseLadyItem, runMartSell, tossFromPyramidBag } from '../menus/BagScreen';
 import { runFactorySelect, runFactorySwap } from '../menus/FactoryScreen';
 import { runDomeTree } from '../menus/DomeScreen';
 import { chooseHalfParty, choosePartyInBattle, choosePartyMon, type BattlePartyRequest } from '../menus/PartyScreen';
@@ -54,7 +54,7 @@ export type MenuRequest =
   | { readonly kind: 'martSell'; readonly controller: MartSellController }
   | { readonly kind: 'battleParty'; readonly request: BattlePartyRequest }
   /** `demo`: la abre un personaje que juega solo (Task_WallyTutorialBagMenu). */
-  | { readonly kind: 'battleBag'; readonly demo?: boolean }
+  | { readonly kind: 'battleBag'; readonly demo?: boolean; /** Solo el bolsillo de las bolas (CB2_ChooseBall). */ readonly balls?: boolean }
   /** DisplayCaughtMonDexPage: la ficha de un recién capturado. */
   | { readonly kind: 'caughtDexPage'; readonly speciesId: string; readonly number: string; readonly shiny: boolean }
   /** La pantalla de nombre para un recién capturado; devuelve lo escrito. */
@@ -294,7 +294,8 @@ export class MenuScene extends Phaser.Scene {
             // Cada 102 fotogramas: al bolsillo de las bolas, la bola y USAR.
             (['right', 'a', 'a'] as const).forEach((b, i) => this.time.delayedCall(((i + 1) * 102 * 1000) / 60, () => this.queue.push(b)));
             result = await chooseBattleItem(ctx, { pocket: 0, index: [0, 0, 0, 0, 0], top: [0, 0, 0, 0, 0] });
-          } else result = await chooseBattleItem(ctx, battleBagCursor);
+          } else if (this.request.balls) result = await chooseBall(ctx);
+          else result = await chooseBattleItem(ctx, battleBagCursor);
           break;
         case 'ladyBag':
           result = await chooseLadyItem(ctx, this.request.mode);

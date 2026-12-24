@@ -387,6 +387,7 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
   bus.register('game.import_save', async (c) => saves.import(c.slot, c.data));
   bus.register('battle.submit_actions', async (c) => done(await battleTurn.execute({ kind: 'actions', actions: c.actions })));
   bus.register('battle.replace', async (c) => done(await battleTurn.execute({ kind: 'replacement', partyIndex: c.partyIndex })));
+  bus.register('battle.catch', async (c) => done(await battleTurn.execute({ kind: 'catch', itemId: c.itemId })));
   bus.register('battle.shift', async (c) => done(await battleTurn.execute({ kind: 'shift', partyIndex: c.partyIndex })));
   const handleUseItem = async (c: Extract<GameCommand, { type: 'item.use' }>): Promise<Result<void>> => {
     // Las cañas se usan mirando al agua y fuera del menú (como un movimiento de campo).

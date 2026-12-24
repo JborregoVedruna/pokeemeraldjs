@@ -1,11 +1,12 @@
 import type { Brand } from '../../shared/Brand';
+import type { Described } from '../config/Described';
 
 export type AbilityId = Brand<string, 'AbilityId'>;
 export const AbilityId = (value: string): AbilityId => value as AbilityId;
 
 export type AbilityFlag = 'cantBeCopied' | 'cantBeSwapped' | 'cantBeTraced' | 'cantBeSuppressed' | 'cantBeOverwritten' | 'breakable' | 'failsOnImposter';
 
-export interface Ability {
+export interface Ability extends Described {
   readonly id: AbilityId;
   readonly name: string;
   readonly description: string;

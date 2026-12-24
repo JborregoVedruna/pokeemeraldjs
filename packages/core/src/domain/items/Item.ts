@@ -1,4 +1,5 @@
-import { feature, type FeatureConfig, type FeatureId } from '../config/Features';
+import { describedWith, type Described } from '../config/Described';
+import { feature, type FeatureConfig } from '../config/Features';
 import type { Brand } from '../../shared/Brand';
 import type { MajorStatusKind } from '../pokemon/StatusCondition';
 
@@ -88,25 +89,22 @@ export type ItemEffect =
 export type ItemUsageContext = 'field' | 'battle' | 'both' | 'none';
 
 /** Un objeto con lo que cambian las funciones opcionales encendidas. */
-export const itemWith = (item: Item, features: FeatureConfig | undefined): Item => {
+export const itemWith = (base: Item, features: FeatureConfig | undefined): Item => {
   const from = features ? { features } : {};
-  const variant = item.descriptionWith?.find((v) => feature(from, v.feature) === true);
+  const item = describedWith(base, features);
   const machine = item.effect.kind === 'teach_move' && !item.reusable && feature(from, 'machines.reusable');
   const evolves = item.heldEvolution && feature(from, 'items.heldEvolution');
   const share = item.holdEffect === 'exp_share' && feature(from, 'expShare.keyItem');
-  if (!variant && !machine && !evolves && !share) return item;
+  if (!machine && !evolves && !share) return item;
   return {
     ...item,
-    ...(variant ? { description: variant.description } : {}),
     ...(machine ? { reusable: true, important: true } : {}),
     ...(share ? { pocket: 'key_items' as const, price: 0, reusable: true, important: true, usage: 'field' as const, effect: { kind: 'exp_share' as const } } : {}),
     ...(evolves ? { effect: { kind: 'evolution' as const }, usage: 'field' as const } : {}),
   };
 };
 
-export interface Item {
-  /** Las descripciones que cambian al encender una función opcional. */
-  readonly descriptionWith?: readonly { readonly feature: FeatureId; readonly description: string }[];
+export interface Item extends Described {
   /** Hace evolucionar al que lo lleva; con `items.heldEvolution`, también desde la mochila. */
   readonly heldEvolution?: boolean;
   /** Importante (importance): no se puede dar, tirar ni vender, y solo se tiene uno. */

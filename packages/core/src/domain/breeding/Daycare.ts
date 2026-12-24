@@ -1,6 +1,5 @@
-import { statNature } from '../pokemon/PokemonInstance';
+import { monStats } from '../pokemon/MonStats';
 import type { Item } from '../items/Item';
-import { calculateStats } from '../mechanics/StatCalculator';
 import { expForLevel, levelForExp } from '../mechanics/Experience';
 import { maxPp, type Move, type MoveId, type MoveSlot } from '../pokemon/Move';
 import { MAX_MOVES, PokemonUid, type PokemonData } from '../pokemon/PokemonInstance';
@@ -153,7 +152,7 @@ export const withdrawFromDaycare = (daycare: DaycareData, index: number, catalog
         moves = moves.length >= MAX_MOVES ? [...moves.slice(1), newSlot(learn.moveId, catalog)] : [...moves, newSlot(learn.moveId, catalog)];
       }
     }
-    const stats = calculateStats(species.baseStats, mon.ivs, mon.evs, newLevel, statNature(mon), species.id === 'shedinja');
+    const stats = monStats(species, { ...mon, level: newLevel });
     const missing = mon.stats.hp - mon.currentHp;
     mon = { ...mon, experience, level: newLevel, moves, stats, currentHp: mon.currentHp <= 0 ? 0 : Math.max(1, stats.hp - missing) };
   }
@@ -458,7 +457,7 @@ export const createDaycareEgg = (
   const inherited = inheritedAbilitySlot(slots, catalog, random);
   const slot = inherited ?? (personality & 1) % Math.max(1, species.abilities.length);
   const abilityId = (slot === 2 ? species.hiddenAbility : species.abilities[slot]) ?? species.abilities[0] ?? species.hiddenAbility;
-  const stats = calculateStats(species.baseStats, ivs, { hp: 0, attack: 0, defense: 0, speed: 0, spAttack: 0, spDefense: 0 }, rules.hatchLevel, nature, species.id === 'shedinja');
+  const stats = monStats(species, { ivs, evs: { hp: 0, attack: 0, defense: 0, speed: 0, spAttack: 0, spDefense: 0 }, level: rules.hatchLevel, nature, friendship: species.baseFriendship });
   return {
     uid: PokemonUid(`${species.id}-${personality.toString(16).padStart(8, '0')}-${random.nextUint32().toString(16)}`),
     speciesId: species.id as SpeciesId,

@@ -1,5 +1,5 @@
+import { CHAMPIONS, gen } from '../../../config/BattleRules';
 import { feature } from '../../../config/Features';
-import { statNature } from '../../../pokemon/PokemonInstance';
 import { err, ok, domainError, type Result } from '../../../../shared/Result';
 import { BattleId, type BattleAction, type BattlerRef, type BattleState, type SideConditions } from '../../../battle/BattleTypes';
 import type { Species } from '../../../pokemon/Species';
@@ -9,9 +9,10 @@ import { tryEscape } from '../../../mechanics/Escape';
 import { cappedExp, type ExpCap } from '../../../mechanics/Caps';
 import { addEffortValues, effortGain, experienceGain, expForLevel, levelForExp } from '../../../mechanics/Experience';
 import { adjustFriendship, affectionHearts, itemFriendship } from '../../../pokemon/Friendship';
-import { calculateStats } from '../../../mechanics/StatCalculator';
+import { monStats } from '../../../pokemon/MonStats';
+import { BattleTypeChart } from './BattleTypeChart';
 import { applyStatStage } from '../../../mechanics/StatStages';
-import type { Item } from '../../../items/Item';
+import type { Item, ItemId } from '../../../items/Item';
 import { maxPp, type Move, type MoveId, type MoveSlot } from '../../../pokemon/Move';
 import type { PokemonType } from '../../../pokemon/PokemonType';
 import { MAX_MOVES, type PokemonData, type PokemonUid } from '../../../pokemon/PokemonInstance';
@@ -110,20 +111,35 @@ const WEATHER_CONTINUES: Partial<Record<Weather, { readonly text: string; readon
 /** Turnos de un campo que no se acaba (el que trae el clima del mapa). */
 const PERMANENT_TERRAIN = 9999;
 
+/** ¿Lucha la IA por el jugador? (IsAiVsAiBattle) */
+const aiPlays = (state: BattleState): boolean => Number(state.field?.['aiPlays'] ?? 0) > 0;
+
 export class TurnBasedBattleEngine implements BattleEngine {
   private readonly moves: MoveExecutor;
   private readonly ai: BattleAi;
 
+  private readonly catalog: BattleCatalog;
+  private readonly chart: BattleTypeChart;
+
   constructor(
-    private readonly catalog: BattleCatalog,
+    base: BattleCatalog,
     damage: DamageCalculator,
     private readonly random: RandomSource,
   ) {
+    this.chart = new BattleTypeChart(base.typeChart);
+    const catalog = (this.catalog = { ...base, typeChart: this.chart });
     this.moves = new MoveExecutor(catalog, damage, random);
     this.ai = new BattleAi({ catalog, random, moves: new MoveExecutor(catalog, damage, STEADY_RANDOM), speed: (draft, ref) => this.effectiveSpeed(draft, ref) });
   }
 
+  /** Un borrador para trabajar sobre un estado, con la tabla de tipos que le toca (combate inverso). */
+  private draftOf(state: BattleState): BattleDraft {
+    this.chart.inverted = Number(state.field?.['inverse'] ?? 0) > 0;
+    return new BattleDraft(state);
+  }
+
   start(setup: BattleSetup): BattleTransition {
+    this.chart.inverted = Number(setup.progress?.['inverse'] ?? 0) > 0;
     // En dobles salen los dos primeros que pueden luchar de cada lado (si solo hay uno, lucha solo).
     const leads = (party: readonly PokemonData[], owners?: readonly number[]) =>
       owners
@@ -243,7 +259,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
   }
 
   legalActions(state: BattleState, actor: BattlerRef): readonly BattleAction[] {
-    const draft = new BattleDraft(state);
+    const draft = this.draftOf(state);
     const mon = draft.pokemon(actor);
     if (!mon || mon.currentHp === 0) return [];
     // Objetivo por defecto: el rival de enfrente (o el otro, si ese ya no está).
@@ -281,10 +297,12 @@ export class TurnBasedBattleEngine implements BattleEngine {
   submitActions(state: BattleState, actions: readonly BattleAction[]): Result<BattleTransition> {
     if (state.phase !== 'awaiting_actions') return err(domainError('battle.wrong_phase', `Fase actual: ${state.phase}`));
     // Una acción por cada Pokémon del jugador en el campo (dos en dobles).
-    const draftView = new BattleDraft(state);
+    const draftView = this.draftOf(state);
     // Con compañero (BATTLE_TYPE_INGAME_PARTNER), el hueco 1 lo elige la IA.
     const partnered = !!state.sides.player.trainerB && !!state.sides.player.owners;
-    const playerRefs = draftView.activeRefs('player').filter((r) => (draftView.pokemon(r)?.currentHp ?? 0) > 0 && !(partnered && r.slot === 1) && !isCommanding(state, r));
+    // Con `battle.aiPlaysFlag`, también al jugador lo lleva la IA.
+    const byAi = (r: BattlerRef): boolean => aiPlays(state) || (partnered && r.slot === 1);
+    const playerRefs = draftView.activeRefs('player').filter((r) => (draftView.pokemon(r)?.currentHp ?? 0) > 0 && !byAi(r) && !isCommanding(state, r));
     const playerActions: BattleAction[] = [];
     for (const ref of playerRefs) {
       const action = actions.find((a) => a.actor.side === 'player' && a.actor.slot === ref.slot);
@@ -302,7 +320,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     const switches = playerActions.filter((a): a is Extract<BattleAction, { kind: 'switch' }> => a.kind === 'switch').map((a) => a.partyIndex);
     if (new Set(switches).size !== switches.length) return err(domainError('battle.illegal_action', 'Ese Pokémon ya va a salir'));
 
-    const draft = new BattleDraft({ ...state, phase: 'resolving_turn' });
+    const draft = this.draftOf({ ...state, phase: 'resolving_turn' });
     this.moves.items.suppressed = draft.fieldNum('magicRoom') > 0;
     // AI_Safari: el salvaje huye con probabilidad safariEscapeFactor × 5 % y si no, observa.
     const safari = draft.fieldNum('safari') > 0;
@@ -315,9 +333,8 @@ export class TurnBasedBattleEngine implements BattleEngine {
         : roamer && !isTrappedIn(state, ref, this.catalog) && !this.moves.abilities.trapsFoe(draft, ref)
           ? { kind: 'run', actor: ref }
           : this.withGimmick(draft, this.ai.chooseAction(draft, ref, this.legalActions(state, ref)))));
-    const partnerActions = partnered
-      ? draft.activeRefs('player').filter((r) => r.slot === 1 && (draft.pokemon(r)?.currentHp ?? 0) > 0).map((ref) => this.withGimmick(draft, this.ai.chooseAction(draft, ref, this.legalActions(state, ref))))
-      : [];
+    const partnerActions = draft.activeRefs('player').filter((r) => byAi(r) && (draft.pokemon(r)?.currentHp ?? 0) > 0 && !isCommanding(state, r))
+      .map((ref) => this.withGimmick(draft, this.ai.chooseAction(draft, ref, this.legalActions(state, ref).filter((a) => a.kind !== 'run'))));
     // Palacio Batalla: cada uno usa lo que le pide su naturaleza (ChooseMoveAndTargetInBattlePalace).
     const palace = state.rules?.palace;
     const styled = (list: readonly BattleAction[]): BattleAction[] => (palace ? list.map((a) => (a.kind === 'fight' ? this.palaceSelect(draft, state, a, palace) : a)) : [...list]);
@@ -401,7 +418,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
       const { gimmick: _done, ...rest } = a;
       return rest;
     });
-    if (changed) next = this.reorderFights(draft, next);
+    if (changed && gen(this.catalog, 'megaEvoTurnOrder') >= 7) next = this.reorderFights(draft, next);
     for (const action of [...next].sort((a, b) => speed(b) - speed(a))) {
       if (action.kind !== 'fight' || !alive(action)) continue;
       const moveId = draft.pokemon(action.actor)?.moves[action.moveSlot]?.moveId;
@@ -457,8 +474,9 @@ export class TurnBasedBattleEngine implements BattleEngine {
    */
   private runActions(draft: BattleDraft, actions: readonly BattleAction[]): Result<BattleTransition> {
     let queue = [...actions];
+    let fixedOrder = false;
     while (queue.length > 0) {
-      if (draft.phase === 'finished') break;
+      if (draft.over) break;
       if (queue[0]!.kind === 'fight' && draft.fieldNum('beforeMovesTurn') !== draft.turn) {
         draft.setField('beforeMovesTurn', draft.turn);
         queue = this.beforeMoves(draft, queue);
@@ -480,6 +498,9 @@ export class TurnBasedBattleEngine implements BattleEngine {
       // Cede Paso / Último Lugar: el objetivo pasa a actuar ahora o al final.
       const reorder = draft.reorder;
       draft.reorder = null;
+      // Velocidad dinámica (8.ª en adelante): lo que ha pasado cambia el orden de los que faltan, salvo con Cede Paso o Último Lugar.
+      if (reorder) fixedOrder = true;
+      else if (!fixedOrder && !draft.over && draft.fieldNum('safari') === 0 && queue.filter((a) => a.kind === 'fight').length > 1 && gen(this.catalog, 'recalcTurnAfterActions') >= 8) queue = this.reorderFights(draft, queue);
       if (reorder) {
         const i = queue.findIndex((a) => a.actor.side === reorder.ref.side && a.actor.slot === reorder.ref.slot);
         if (i >= 0) {
@@ -490,12 +511,12 @@ export class TurnBasedBattleEngine implements BattleEngine {
       }
       const out = draft.switchOut;
       draft.switchOut = null;
-      if (out && (draft.pokemon(out.ref)?.currentHp ?? 0) > 0 && (draft.phase as string) !== 'finished') {
+      if (out && (draft.pokemon(out.ref)?.currentHp ?? 0) > 0 && !draft.over) {
         // El compañero (hueco 1 con BATTLE_TYPE_INGAME_PARTNER) elige solo, como el rival.
-        const partnerSlot = out.ref.side === 'player' && out.ref.slot === 1 && !!draft.side('player').trainerB;
+        const partnerSlot = out.ref.side === 'player' && ((out.ref.slot === 1 && !!draft.side('player').trainerB) || draft.fieldNum('aiPlays') > 0);
         if (out.ref.side === 'player' && !partnerSlot) {
           this.checkFaints(draft);
-          if ((draft.phase as string) === 'finished') break;
+          if (draft.over) break;
           // El jugador elige a quién saca; el resto del turno espera.
           draft.phase = 'awaiting_switch';
           draft.pending = { actor: out.ref, batonPass: out.batonPass, shedTail: out.shedTail, remaining: queue };
@@ -506,12 +527,12 @@ export class TurnBasedBattleEngine implements BattleEngine {
       }
       this.checkFaints(draft);
     }
-    if (draft.phase !== 'finished') {
+    if (!draft.over) {
       this.endOfTurn(draft);
       this.checkFaints(draft);
     }
-    if (draft.phase !== 'finished' && draft.rules?.palace) this.palaceFlavor(draft, draft.rules.palace);
-    if (draft.phase !== 'finished' && draft.rules?.arena) {
+    if (!draft.over && draft.rules?.palace) this.palaceFlavor(draft, draft.rules.palace);
+    if (!draft.over && draft.rules?.arena) {
       // HandleEndTurnArenaTurnEnd: en el tercer turno del enfrentamiento, con los dos en pie, el juicio.
       const turn = draft.fieldNum('arenaTurn') + 1;
       draft.setField('arenaTurn', turn);
@@ -522,7 +543,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
         this.checkFaints(draft);
       }
     }
-    if (draft.phase !== 'finished') this.advance(draft);
+    if (!draft.over) this.advance(draft);
     return ok({ state: draft.toState(), events: draft.events });
   }
 
@@ -654,11 +675,11 @@ export class TurnBasedBattleEngine implements BattleEngine {
 
   moveType(state: BattleState, user: BattlerRef, moveId: MoveId): PokemonType | null {
     const move = this.catalog.moves.get(moveId);
-    return move ? this.moves.moveType(new BattleDraft(state), user, move) : null;
+    return move ? this.moves.moveType(this.draftOf(state), user, move) : null;
   }
 
   typesOf(state: BattleState, ref: BattlerRef): readonly PokemonType[] {
-    const draft = new BattleDraft(state);
+    const draft = this.draftOf(state);
     const mon = draft.pokemon(ref);
     return mon ? this.moves.typesOf(mon, draft, ref) : [];
   }
@@ -687,7 +708,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     if (!replacement || !canBattle(replacement)) return err(domainError('battle.invalid_replacement', 'Ese Pokémon no puede combatir'));
     if (state.sides.player.active.some((b) => b?.pokemonUid === replacement.uid)) return err(domainError('battle.invalid_replacement', 'Ese Pokémon ya está combatiendo'));
     if (state.phase === 'awaiting_switch' && state.pending) return this.continueTurn(state, replacement.uid);
-    const draft = new BattleDraft(state);
+    const draft = this.draftOf(state);
     const slot = this.emptyPlayerSlot(draft);
     if (slot === null) return err(domainError('battle.wrong_phase', 'No hay hueco que cubrir'));
     this.sendOut(draft, { side: 'player', slot }, replacement.uid);
@@ -704,14 +725,14 @@ export class TurnBasedBattleEngine implements BattleEngine {
     const mon = state.sides.player.party[partyIndex];
     const owners = state.sides.player.trainerB ? state.sides.player.owners : undefined;
     if (!mon || mon.isEgg || mon.currentHp > 0 || (owners && owners[partyIndex] !== 0)) return err(domainError('battle.invalid_revive', 'Ese Pokémon no está debilitado'));
-    const draft = new BattleDraft(state);
+    const draft = this.draftOf(state);
     draft.updatePokemon('player', mon.uid, { currentHp: Math.max(1, Math.floor(mon.stats.hp / 2)), status: { kind: 'none' } });
     return ok({ state: draft.toState(), events: draft.events });
   }
 
   submitShift(state: BattleState, partyIndex: number | null): Result<BattleTransition> {
     if (state.phase !== 'awaiting_shift') return err(domainError('battle.wrong_phase', `Fase actual: ${state.phase}`));
-    const draft = new BattleDraft({ ...state, phase: 'resolving_turn' });
+    const draft = this.draftOf({ ...state, phase: 'resolving_turn' });
     if (partyIndex !== null) {
       const mon = state.sides.player.party[partyIndex];
       if (!mon || !canBattle(mon) || state.sides.player.active.some((b) => b?.pokemonUid === mon.uid)) {
@@ -731,12 +752,12 @@ export class TurnBasedBattleEngine implements BattleEngine {
       this.switchInEffects(draft, [{ side: 'opponent', slot: 0 }]);
     }
     this.checkFaints(draft);
-    if (draft.phase !== 'finished') this.awaitActions(draft);
+    if (!draft.over) this.awaitActions(draft);
     return ok({ state: draft.toState(), events: draft.events });
   }
 
   learnMove(state: BattleState, uid: PokemonUid, moveId: MoveId, slot: number): Result<BattleTransition> {
-    const draft = new BattleDraft(state);
+    const draft = this.draftOf(state);
     const mon = draft.pokemonByUid('player', uid);
     const move = this.catalog.moves.get(moveId);
     if (!mon || !move || slot < 0 || slot >= MAX_MOVES || !mon.moves[slot]) return err(domainError('battle.invalid_move_learn', 'No se puede aprender ahí'));
@@ -758,7 +779,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     const pending = state.pending!;
     const owners = state.sides.player.owners;
     if (owners && owners[state.sides.player.party.findIndex((p) => p.uid === uid)] !== pending.actor.slot) return err(domainError('battle.invalid_replacement', 'Ese Pokémon no es tuyo'));
-    const draft = new BattleDraft({ ...state, phase: 'resolving_turn' });
+    const draft = this.draftOf({ ...state, phase: 'resolving_turn' });
     draft.pending = null;
     // Ya han actuado todos los que no están en la cola.
     for (const ref of draft.activeRefs()) if (!pending.remaining.some((a) => a.actor.side === ref.side && a.actor.slot === ref.slot)) draft.acted.add(refKey(ref));
@@ -877,7 +898,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     speed = Math.floor(speed * this.moves.abilities.speedMultiplier(draft, ref));
     const quickFeet = this.moves.abilityOf(draft, ref) === 'quick_feet' && mon.status.kind !== 'none';
     if (quickFeet) speed = Math.floor(speed * 1.5);
-    if (mon.status.kind === 'paralysis' && !quickFeet) speed = Math.floor(speed / 2);
+    if (mon.status.kind === 'paralysis' && !quickFeet) speed = Math.floor(speed / (gen(this.catalog, 'paralysisSpeed') >= 7 ? 2 : 4));
     // Viento Afín: el doble.
     if (draft.conditions[ref.side].tailwindTurns > 0) speed *= 2;
     return speed;
@@ -890,6 +911,8 @@ export class TurnBasedBattleEngine implements BattleEngine {
       if (other.kind !== 'fight' || other.actor.side === leaving.side || draft.acted.has(refKey(other.actor))) continue;
       const moveId = draft.pokemon(other.actor)?.moves[other.moveSlot]?.moveId;
       if (!moveId || this.catalog.moves.get(moveId)?.effect.kind !== 'pursuit' || (draft.pokemon(other.actor)?.currentHp ?? 0) === 0) continue;
+      // Hasta la 3.ª, solo si iba a por él.
+      if (gen(this.catalog, 'pursuitTarget') < 4 && draft.isDouble && refKey(other.target) !== refKey(leaving)) continue;
       draft.setVol(leaving, 'switchingOut', 1);
       // Con Persecución, quien la usa activa su mecánica ahora.
       this.activateGimmick(draft, other);
@@ -1023,7 +1046,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
         }
         const escaped = tryEscape(
           this.effectiveSpeed(draft, action.actor), this.effectiveSpeed(draft, draft.activeRefs('opponent')[0] ?? OPPONENT), draft.escapeAttempts, this.random,
-          { isGhost: this.moves.typesOf(draft.pokemon(action.actor)!).includes('ghost'), hasRunAway: draft.pokemon(action.actor)?.abilityId === 'run_away' },
+          { isGhost: this.moves.typesOf(draft.pokemon(action.actor)!).includes('ghost') && gen(this.catalog, 'ghostsEscape') >= 6, hasRunAway: draft.pokemon(action.actor)?.abilityId === 'run_away' },
         );
         draft.escapeAttempts++;
         draft.emit({ type: 'battle.escape_attempted', battleId: draft.id, success: escaped });
@@ -1061,16 +1084,17 @@ export class TurnBasedBattleEngine implements BattleEngine {
   }
 
   /** SetBallThrowShakes y BattleScript_SuccessBallThrow / ShakeBallThrow: lanza la bola; true si se queda dentro. */
-  private throwAt(draft: BattleDraft, ball: Item, wild: PokemonData, species: Species, catchRate: number, wildRef: BattlerRef = OPPONENT, actor?: BattlerRef): boolean {
+  private throwAt(draft: BattleDraft, ball: Item, wild: PokemonData, species: Species, catchRate: number, wildRef: BattlerRef = OPPONENT, actor?: BattlerRef, sure = false): boolean {
     const context = draft.capture ?? {};
     const base = ball.effect.kind === 'poke_ball' ? ball.effect.catchMultiplier : 1;
     const { multiplier, flatBonus } = ballModifier({
-      ballId: String(ball.id), base, wild, wildSpecies: species, wildTypes: this.moves.typesOf(wild, draft, wildRef),
+      ballId: String(ball.id), base, wild, wildSpecies: species, wildTypes: this.moves.typesOf(wild, draft, wildRef), rules: this.catalog,
       player: actor ? draft.pokemon(actor) ?? null : null, turns: draft.turn - 1, context,
     });
     const result = attemptCapture(
       {
-        maxHp: wild.stats.hp, currentHp: wild.currentHp, level: wild.level, catchRate, status: wild.status, ballMultiplier: multiplier, flatBonus, guaranteed: base >= 255,
+        maxHp: wild.stats.hp, currentHp: wild.currentHp, level: wild.level, catchRate, status: wild.status, ballMultiplier: multiplier, flatBonus, guaranteed: sure || base >= 255,
+        rules: this.catalog,
         ...(context.badges !== undefined ? { badges: context.badges } : {}),
         ...(context.dexSize ? { critical: { caught: context.caught ?? 0, dexSize: context.dexSize, charm: context.charm ?? false, owned: context.owned ?? false } } : {}),
       },
@@ -1095,10 +1119,10 @@ export class TurnBasedBattleEngine implements BattleEngine {
       draft.updatePokemon('opponent', wild.uid, { heldItemId: stolen });
       draft.setField('stolenItems', undefined);
     }
-    draft.updatePokemon('opponent', wild.uid, { caughtBall: ball.id, ...caughtInBall(wild, String(ball.id), fullPp) });
+    draft.updatePokemon('opponent', wild.uid, { caughtBall: ball.id, ...caughtInBall(wild, String(ball.id), fullPp, this.catalog) });
     draft.message('gotcha', { pokemon: species.name });
     // Generación 6+: también da experiencia al capturar (en la Zona Safari, no).
-    if (actor) this.awardExperience(draft, wild);
+    if (actor && gen(this.catalog, 'expCatch') >= 6) this.awardExperience(draft, wild);
     draft.emit({ type: 'battle.caught', battleId: draft.id, pokemonUid: wild.uid });
     this.finish(draft, { kind: 'caught', pokemonUid: wild.uid });
     return true;
@@ -1200,7 +1224,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
         break;
       case 'stat_boost':
         // Objetos X: +2 (B_X_ITEMS_BUFF Gen 7+); también suben la amistad (FRIENDSHIP_EVENT_X_ITEM).
-        if (activeRef) this.moves.changeStatBy(draft, activeRef, effect.stat, effect.stages, null);
+        if (activeRef) this.moves.changeStatBy(draft, activeRef, effect.stat, gen(this.catalog, 'xItemsBuff') >= 7 ? effect.stages : 1, null);
         draft.updatePokemon(side, target.uid, { friendship: adjustFriendship(draft.pokemonByUid(side, target.uid)!, 'battle_item').friendship });
         break;
       case 'all_stats':
@@ -1330,7 +1354,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
       if (wishLeft > 0) {
         if (wishLeft > 1) draft.setField(wish, wishLeft - 1);
         else {
-          const hp = draft.fieldNum(`${wish}:hp`);
+          const hp = draft.fieldNum(`${wish}:hp`) || Math.floor((draft.pokemon(ref)?.stats.hp ?? 0) / 2);
           const name = String(draft.field[`${wish}:name`] ?? '');
           for (const k of [wish, `${wish}:hp`, `${wish}:name`]) draft.setField(k, undefined);
           const mon = draft.pokemon(ref);
@@ -1345,7 +1369,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     }
     this.moves.fieldEffects.endOfTurn(draft);
     this.checkFaints(draft);
-    if (draft.phase === 'finished') return;
+    if (draft.over) return;
     // Campo de Hierba: 1/16 a los que pisan el suelo.
     if (m.terrain(draft) === 'grassy') {
       for (const ref of alive()) {
@@ -1371,7 +1395,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     // Habilidades del fin de turno (Impulso, Mudar, Hidratación, Cura Lluvia, Piel Seca, Poder Solar, Mal Sueño…).
     for (const ref of alive()) m.abilities.endOfTurn(draft, ref);
     this.checkFaints(draft);
-    if ((draft.phase as string) === 'finished') return;
+    if (draft.over) return;
     const bigRoot = (ref: BattlerRef): number => (m.items.info(draft.pokemon(ref))?.effect === 'big_root' ? 1.3 : 1);
     for (const ref of alive()) {
       const max = draft.pokemon(ref)!.stats.hp;
@@ -1403,7 +1427,9 @@ export class TurnBasedBattleEngine implements BattleEngine {
       if (status.kind === 'burn' || status.kind === 'frostbite') {
         draft.message(status.kind === 'burn' ? 'hurt_by_burn' : 'hurt_by_frostbite', m.who(draft, ref));
         draft.anim(ref, status.kind);
-        hurt(1 / 16);
+        // B_BURN_DAMAGE: 1/8 de la 2.ª a la 6.ª generación.
+        const burn = gen(this.catalog, 'burnDamage');
+        hurt(burn === 1 || burn >= 7 ? 1 / 16 : 1 / 8);
       } else if ((status.kind === 'poison' || status.kind === 'toxic') && m.abilityOf(draft, ref) === 'poison_heal') {
         // Antídoto: el veneno le cura 1/8.
         if (current.currentHp < max) {
@@ -1452,7 +1478,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
           const move = [...this.catalog.moves.values()].find((x) => x.name === name)?.id;
           draft.anim(ref, 'trapped', move ? { move } : {});
           draft.message('STRINGID_PKMNHURTBY', { ...atk(ref), buff1: name });
-          hurt(band ? 1 / 6 : 1 / 8);
+          hurt(gen(this.catalog, 'bindingDamage') >= 6 ? (band ? 1 / 6 : 1 / 8) : band ? 1 / 8 : 1 / 16);
         }
       }
     }
@@ -1469,7 +1495,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
         const mon = draft.pokemon(ref)!;
         const types = m.typesOf(mon, draft, ref);
         draft.anim(ref, 'salt_cure');
-        m.indirect(draft, ref, Math.max(1, Math.floor(mon.stats.hp / (types.includes('water') || types.includes('steel') ? 4 : 8))));
+        m.indirect(draft, ref, Math.max(1, Math.floor(mon.stats.hp / ((types.includes('water') || types.includes('steel') ? 4 : 8) * (gen(this.catalog, 'saltCureDamage') >= CHAMPIONS ? 2 : 1)))));
         draft.message('STRINGID_TARGETISHURTBYSALTCURE', { ...atk(ref), buff1: this.catalog.moves.get('salt_cure')?.name ?? 'Salt Cure' });
       }
       const syrup = draft.num(ref, 'syrupBomb');
@@ -1479,7 +1505,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
       }
     }
     this.checkFaints(draft);
-    if ((draft.phase as string) === 'finished') return;
+    if (draft.over) return;
     // Contadores: Mofa, Otra Vez, Anulación, Levitón, Fijar Blanco, Bostezo y Canto Mortal.
     const countdown = (ref: BattlerRef, key: string, ended: () => void): void => {
       const n = draft.num(ref, key);
@@ -1549,7 +1575,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     ];
     for (const [key, text] of fieldTimers) {
       const n = draft.fieldNum(key);
-      if (n <= 0) continue;
+      if (n <= 0 || n === PERMANENT_TERRAIN) continue;
       draft.setField(key, n - 1 || undefined);
       if (n - 1 === 0 && text) draft.message(text, {});
     }
@@ -1584,6 +1610,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
 
   /** Procesa debilitados: experiencia, fin de combate o cambios forzosos. */
   private checkFaints(draft: BattleDraft): void {
+    if (this.offerCatch(draft)) return;
     for (const ref of draft.activeRefs()) {
       const mon = draft.pokemon(ref);
       const battler = draft.battler(ref);
@@ -1613,11 +1640,45 @@ export class TurnBasedBattleEngine implements BattleEngine {
     if (draft.ableCount('opponent') === 0) return this.finish(draft, { kind: 'win' });
   }
 
+  /**
+   * FAINTED_EFFECTS_BLOCK_VICTORY_CATCH: el último salvaje, a punto de debilitarse, se queda con 1 PS y se pregunta si se
+   * le lanza una Poké Ball (fase awaiting_catch).
+   */
+  private offerCatch(draft: BattleDraft): boolean {
+    if (draft.over || draft.kind !== 'wild' || draft.fieldNum('catchAfterWin') === 0 || draft.ableCount('player') === 0 || draft.ableCount('opponent') > 0) return false;
+    const refs = draft.activeRefs('opponent').filter((r) => draft.battler(r) && draft.pokemon(r));
+    const ref = refs[refs.length - 1];
+    const wild = ref ? draft.pokemon(ref) : null;
+    if (!ref || !wild || refs.length > 1) return false;
+    draft.updatePokemon('opponent', wild.uid, { currentHp: 1 });
+    draft.phase = 'awaiting_catch';
+    draft.message('STRINGID_VICTORYCATCH', { B_DEF_NAME: this.moves.nameOf(draft, ref) });
+    draft.emit({ type: 'battle.catch_offer', battleId: draft.id });
+    return true;
+  }
+
+  submitCatch(state: BattleState, ballId: ItemId | null): Result<BattleTransition> {
+    if (state.phase !== 'awaiting_catch') return err(domainError('battle.wrong_phase', `Fase actual: ${state.phase}`));
+    const ball = ballId === null ? undefined : this.catalog.items.get(ballId);
+    if (ball && ball.effect.kind !== 'poke_ball') return err(domainError('battle.illegal_action', 'Eso no es una Poké Ball'));
+    const draft = this.draftOf({ ...state, phase: 'resolving_turn' });
+    const ref = draft.activeRefs('opponent').find((r) => (draft.pokemon(r)?.currentHp ?? 0) > 0) ?? OPPONENT;
+    const wild = draft.pokemon(ref);
+    const species = wild ? this.catalog.species.get(wild.speciesId) : undefined;
+    const sure = draft.fieldNum('catchAfterWin') > 1;
+    draft.setField('catchAfterWin', undefined);
+    const actor = draft.activeRefs('player').find((r) => (draft.pokemon(r)?.currentHp ?? 0) > 0) ?? PLAYER;
+    if (ball && wild && species && this.throwAt(draft, ball, wild, species, species.catchRate, ref, actor, sure)) return ok({ state: draft.toState(), events: draft.events });
+    if (wild) draft.updatePokemon('opponent', wild.uid, { currentHp: 0 });
+    this.checkFaints(draft);
+    return ok({ state: draft.toState(), events: draft.events });
+  }
+
   private advance(draft: BattleDraft): void {
     // ESTILO CAMBIO (individuales contra entrenador): antes de que el rival saque al siguiente, si el del jugador sigue
     // en pie y tiene otro que puede luchar, se le pregunta si cambia (STRINGID_ENEMYABOUTTOSWITCHPKMN).
     const foeRef: BattlerRef = { side: 'opponent', slot: 0 };
-    if (!draft.isDouble && draft.kind === 'trainer' && draft.fieldNum('shiftStyle') > 0 && !draft.battler(foeRef)) {
+    if (!draft.isDouble && draft.kind === 'trainer' && draft.fieldNum('shiftStyle') > 0 && draft.fieldNum('aiPlays') === 0 && !draft.battler(foeRef)) {
       const mine = draft.pokemon({ side: 'player', slot: 0 });
       const bench = draft.parties.player.some((p) => canBattle(p) && !draft.active.player.some((b) => b?.pokemonUid === p.uid));
       const chosen = this.ai.chooseReplacement(draft, foeRef);
@@ -1654,6 +1715,14 @@ export class TurnBasedBattleEngine implements BattleEngine {
       if (next) {
         draft.message('trainer_sent_out', { trainer: playerSide.trainerB.name, trainerClass: playerSide.trainerB.trainerClass, pokemon: next.nickname ?? this.catalog.species.get(next.speciesId)?.name ?? next.speciesId });
         this.sendOut(draft, ref, next.uid);
+      }
+    }
+    if (draft.fieldNum('aiPlays') > 0) {
+      for (let slot = this.emptyPlayerSlot(draft); slot !== null; slot = this.emptyPlayerSlot(draft)) {
+        const ref: BattlerRef = { side: 'player', slot };
+        const uid = this.ai.chooseReplacement(draft, ref) ?? draft.parties.player.find((p) => canBattle(p) && !draft.active.player.some((b) => b?.pokemonUid === p.uid))?.uid;
+        if (!uid) break;
+        this.sendOut(draft, ref, uid);
       }
     }
     if (this.emptyPlayerSlot(draft) !== null) {
@@ -1703,7 +1772,9 @@ export class TurnBasedBattleEngine implements BattleEngine {
     // Deseo Cura / Danza Lunar: el que entra en su sitio sale curado (y con los PP, Danza Lunar).
     const wish = draft.fieldNum(`healingWish:${refKey(ref)}`);
     const entering = draft.pokemon(ref);
-    if (wish > 0 && entering) {
+    // Desde la 8.ª, Deseo Cura espera a uno que lo necesite.
+    const needsIt = !!entering && (entering.currentHp < entering.stats.hp || entering.status.kind !== 'none');
+    if (wish > 0 && entering && (needsIt || gen(this.catalog, 'healingWishSwitch') < 8)) {
       draft.setField(`healingWish:${refKey(ref)}`, undefined);
       draft.message(wish === 3 ? 'STRINGID_ZMOVEHPTRAP' : 'STRINGID_HEALINGWISHCAMETRUE', this.moves.scr(draft, ref));
       draft.anim(ref, 'wish');
@@ -1725,6 +1796,8 @@ export class TurnBasedBattleEngine implements BattleEngine {
   }
 
   private finish(draft: BattleDraft, outcome: NonNullable<BattleState['outcome']>): void {
+    // B_TOXIC_REVERSAL: el veneno grave se queda en normal al acabar.
+    if (gen(this.catalog, 'toxicReversal') >= 5) for (const p of draft.parties.player) if (p.status.kind === 'toxic') draft.updatePokemon('player', p.uid, { status: { kind: 'poison' } });
     for (const side of ['player', 'opponent'] as const) for (const p of draft.parties[side]) {
       this.moves.gimmicks.undoDynamax(draft, side, p.uid);
       this.moves.restoreOriginal(draft, side, p.uid);
@@ -1739,7 +1812,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
 
   private awardExperience(draft: BattleDraft, defeated: PokemonData): void {
     // BattleTypeAllowsExp: en la Colina Entrenador y el Frente Batalla no se gana experiencia.
-    if (draft.fieldNum('facility') > 0) return;
+    if (draft.fieldNum('facility') > 0 || draft.fieldNum('aiPlays') > 0) return;
     const species = this.catalog.species.get(defeated.speciesId);
     if (!species) return;
     // Los del compañero no ganan experiencia (no son del jugador).
@@ -1755,6 +1828,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     const cap: ExpCap = { level: draft.fieldNum('levelCap') || 100, gain: (draft.field['expCapGain'] ?? 'normal') as ExpCap['gain'], more: draft.fieldNum('expCapMore') > 0 };
     const pokerus = feature(this.catalog, 'pokerus.enabled');
     const evLimit = draft.field['evCap'] === undefined ? undefined : draft.fieldNum('evCap');
+    const allSharers = able.filter((p) => team || holds(p)).map((p) => p.uid);
     let teamTold = false;
     // Primero los que han luchado y luego los demás, por su sitio en el equipo.
     for (const uid of [...able.filter((p) => participants.includes(p.uid)).map((p) => p.uid), ...sharers]) {
@@ -1763,16 +1837,19 @@ export class TurnBasedBattleEngine implements BattleEngine {
       const evs = addEffortValues(mon.evs, effortGain(species.evYield, mon.heldItemId ? this.catalog.items.get(mon.heldItemId) : undefined, pokerus && !!mon.pokerus), evLimit);
       // B_MAX_LEVEL_EV_GAINS: al nivel 100 aún gana EV.
       if (mon.level >= 100) {
-        draft.updatePokemon('player', uid, { evs });
+        if (gen(this.catalog, 'maxLevelEvGains') >= 5) draft.updatePokemon('player', uid, { evs });
         continue;
       }
       // ApplyExperienceMultipliers: Huevo Suerte, intercambiado y Amuleto Experiencia (×1,5 cada uno); sin evolucionar pasado su
       // nivel y mucho afecto (×4915/4096). B_TRAINER_EXP_MULTIPLIER Gen 8+: ya no hay ×1,5 contra entrenadores.
       const traded = draft.playerTrainerId !== undefined && !!mon.originalTrainer && mon.originalTrainer.id !== draft.playerTrainerId;
       const own = this.catalog.species.get(mon.speciesId);
-      const late = !!own?.evolutions.some((e) => e.method.kind === 'level' && e.method.level <= mon.level);
+      const late = gen(this.catalog, 'unevolvedExpMultiplier') >= 6 && !!own?.evolutions.some((e) => e.method.kind === 'level' && e.method.level <= mon.level);
       let amount = experienceGain({
-        baseExpYield: species.baseExpYield, defeatedLevel: defeated.level, receiverLevel: mon.level, shared: sharers.includes(uid), cap: (exp) => cappedExp(mon.level, exp, cap),
+        baseExpYield: species.baseExpYield, defeatedLevel: defeated.level, receiverLevel: mon.level, shared: sharers.includes(uid), scaled: ![1, 2, 3, 4, 6].includes(gen(this.catalog, 'scaledExp')),
+        // Hasta la 6.ª, ×1,5 contra entrenadores; hasta la 5.ª, se reparte entre los que han luchado y los que llevan Repartir Experiencia.
+        trainer: draft.kind === 'trainer' && gen(this.catalog, 'trainerExpMultiplier') < 7,
+        ...(gen(this.catalog, 'splitExp') < 6 ? { split: { fought: participants.includes(uid) ? participants.length : 0, sharers: allSharers.length, holds: allSharers.includes(uid) } } : {}), cap: (exp) => cappedExp(mon.level, exp, cap),
         boosts: (this.moves.items.info(mon)?.effect === 'lucky_egg' ? 1 : 0) + (traded ? 1 : 0) + draft.fieldNum('expCharm'),
         smallBoosts: (late ? 1 : 0) + (affectionHearts(mon.friendship) >= 4 ? 1 : 0),
       });
@@ -1793,7 +1870,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     const newLevel = levelForExp(species.growthRate, mon.experience);
     if (newLevel <= mon.level) return;
 
-    const plain = calculateStats(species.baseStats, mon.ivs, mon.evs, newLevel, statNature(mon), species.id === 'shedinja');
+    const plain = monStats(species, { ...mon, level: newLevel });
     const stats = activeGimmickOf(draft, 'player', uid) === 'dynamax' ? withDynamaxHp({ ...mon, stats: plain }).stats : plain;
     const hpGain = stats.hp - mon.stats.hp;
     let moves: MoveSlot[] = [...mon.moves];

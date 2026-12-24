@@ -1,3 +1,4 @@
+import { gen } from '../../../config/BattleRules';
 import type { BattlerRef } from '../../../battle/BattleTypes';
 import type { Item } from '../../../items/Item';
 import type { Move } from '../../../pokemon/Move';
@@ -239,9 +240,11 @@ export class HeldItems {
         return true;
       case 'confuse_flavor': {
         // B_CONFUSE_BERRIES_HEAL Gen 8+: a una cuarta parte, cura un tercio; confunde si no le gusta el sabor.
-        if (!quarter) return false;
+        // En la 7.ª, media vida; antes, 1/8 a la mitad de los PS.
+        const berries = gen(this.catalog, 'confuseBerriesHeal');
+        if (berries >= 7 ? !quarter : !half) return false;
         this.anim(draft, ref, item, true);
-        heal(Math.floor(max / (param || 3)));
+        heal(Math.floor(max / (berries >= 8 ? param || 3 : berries === 7 ? 2 : 8)));
         draft.message('STRINGID_PKMNSITEMRESTOREDHEALTH', params);
         this.consume(draft, ref);
         // Si la naturaleza le baja la estadística de ese sabor, no le gusta y se confunde.

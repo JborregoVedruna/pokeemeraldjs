@@ -59,6 +59,7 @@ export type BattleEvent =
   /** Plegaria Vital del jugador: elige a qué debilitado revive (lo aplica BattleEngine.revive). */
   | { readonly type: 'battle.revive_choice'; readonly battleId: BattleId; readonly at: BattlerRef }
   /** BattleScript_HandleFaintedMonSingles con ESTILO CAMBIO: el rival va a sacar a este. */
+  | { readonly type: 'battle.catch_offer'; readonly battleId: BattleId }
   | { readonly type: 'battle.shift_offer'; readonly battleId: BattleId; readonly pokemon: PokemonData }
   | { readonly type: 'battle.action_rejected'; readonly battleId: BattleId; readonly action: BattleAction; readonly reason: string }
   | { readonly type: 'battle.pokemon_sent_out'; readonly battleId: BattleId; readonly at: BattlerRef; readonly pokemon: PokemonData }

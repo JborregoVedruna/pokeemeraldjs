@@ -1,10 +1,12 @@
+import { gen } from '../../config/BattleRules';
 import { applyModifier, uq } from '../../mechanics/FixedPoint';
 import { applyStatStage } from '../../mechanics/StatStages';
 import type { DamageCalculator, DamageContext, DamageResult } from '../DamageCalculator';
 import type { RandomSource } from '../RandomSource';
 
-/** Probabilidad de crítico 1/X por etapa (generación 7+); 3 o más etapas = siempre. */
-const CRIT_ODDS = [24, 8, 2, 1, 1] as const;
+/** Probabilidad de crítico 1/X por etapa (sGen7CriticalHitOdds y compañía); de la 6.ª en adelante, 3 o más etapas = siempre. */
+const critOdds = (generation: number): readonly number[] =>
+  generation >= 7 ? [24, 8, 2, 1, 1] : generation === 6 ? [16, 8, 2, 1, 1] : generation === 2 ? [256 / 17, 8, 4, 256 / 85, 2] : [16, 8, 4, 3, 2];
 
 const PINCH_ABILITIES: Readonly<Record<string, string>> = {
   overgrow: 'grass',
@@ -23,9 +25,8 @@ const NO_DAMAGE: Omit<DamageResult, 'effectiveness' | 'stab' | 'critical'> = { d
  * Cubre las habilidades más comunes; el resto se añadirá por demanda.
  */
 export class DefaultDamageCalculator implements DamageCalculator {
-  criticalHitChance(stage: number): number {
-    const odds = CRIT_ODDS[Math.max(0, Math.min(CRIT_ODDS.length - 1, stage))] ?? 1;
-    return 1 / odds;
+  criticalHitChance(stage: number, rules?: DamageContext['rules']): number {
+    return 1 / (critOdds(gen(rules, 'critChance'))[Math.max(0, Math.min(4, stage))] ?? 1);
   }
 
   calculate(ctx: DamageContext, random: RandomSource): DamageResult {
@@ -37,7 +38,7 @@ export class DefaultDamageCalculator implements DamageCalculator {
     }
     if (effectiveness === 0) return { ...NO_DAMAGE, immune: true, critical: false, effectiveness, stab };
 
-    const critical = ctx.forceCritical ?? this.rollCritical(move.criticalHitStage + (ctx.extraCritStages ?? 0), random);
+    const critical = ctx.forceCritical ?? this.rollCritical(ctx, random);
     const physical = move.category === 'physical';
     const level = attacker.pokemon.level;
     const atkItem = ctx.items?.attacker ?? null;
@@ -69,8 +70,9 @@ export class DefaultDamageCalculator implements DamageCalculator {
         if (move.flags.punch) powerMod = uq(1.1);
         break;
       case 'soul_dew':
-        // B_SOUL_DEW_BOOST Gen 7+: +20 % a los movimientos Psíquico y Dragón de Latios y Latias.
-        if ((species === 'latios' || species === 'latias') && (move.type === 'psychic' || move.type === 'dragon')) powerMod = uq(1.2);
+        // B_SOUL_DEW_BOOST Gen 7+: +20 % a los movimientos Psíquico y Dragón de Latios y Latias; antes, +50 % a los especiales.
+        if (gen(ctx.rules, 'soulDewBoost') < 7) powerMod = (species === 'latios' || species === 'latias') && !physical ? uq(1.5) : powerMod;
+        else if ((species === 'latios' || species === 'latias') && (move.type === 'psychic' || move.type === 'dragon')) powerMod = uq(1.2);
         break;
       case 'adamant_orb':
         if (species.startsWith('dialga') && (move.type === 'dragon' || move.type === 'steel')) powerMod = uq(1.2);
@@ -109,7 +111,7 @@ export class DefaultDamageCalculator implements DamageCalculator {
     if ((atkAb === 'steely_spirit' || ac.attackerAlly === 'steely_spirit') && move.type === 'steel') mods.push(1.5);
     if (atkAb === 'water_bubble' && move.type === 'water') mods.push(2);
     if (atkAb === 'dragons_maw' && move.type === 'dragon') mods.push(1.5);
-    if (atkAb === 'transistor' && move.type === 'electric') mods.push(5325 / 4096);
+    if (atkAb === 'transistor' && move.type === 'electric') mods.push(gen(ctx.rules, 'transistorBoost') >= 9 ? 5325 / 4096 : 1.5);
     if (atkAb === 'rocky_payload' && move.type === 'rock') mods.push(1.5);
     if (atkAb === 'stakeout' && ac.defenderJustEntered) mods.push(2);
     if (atkAb === 'supreme_overlord' && (ac.faintedAllies ?? 0) > 0) mods.push(1 + 0.1 * Math.min(5, ac.faintedAllies ?? 0));
@@ -142,7 +144,7 @@ export class DefaultDamageCalculator implements DamageCalculator {
     if (atkAb === 'solar_power' && !physical && (ctx.weather === 'sun' || ctx.weather === 'harsh_sun')) attackMods.push(1.5);
     if (atkAb === 'defeatist' && attacker.pokemon.currentHp <= Math.floor(attacker.pokemon.stats.hp / 2)) attackMods.push(0.5);
     if (atkAb === 'slow_start' && physical && ac.slowStart) attackMods.push(0.5);
-    if ((atkAb === 'plus' || atkAb === 'minus') && !physical && (ac.attackerAlly === 'plus' || ac.attackerAlly === 'minus')) attackMods.push(1.5);
+    if ((atkAb === 'plus' || atkAb === 'minus') && !physical && (ac.attackerAlly === (atkAb === 'plus' ? 'minus' : 'plus') || (ac.attackerAlly === atkAb && gen(ctx.rules, 'plusMinusInteraction') >= 5))) attackMods.push(1.5);
     if (ac.flashFire && move.type === 'fire') attackMods.push(1.5);
     if ((atkAb === 'flower_gift' || ac.attackerAlly === 'flower_gift') && physical && (ctx.weather === 'sun' || ctx.weather === 'harsh_sun')) attackMods.push(1.5);
     if (atkAb === 'orichalcum_pulse' && physical && (ctx.weather === 'sun' || ctx.weather === 'harsh_sun')) attackMods.push(5461 / 4096);
@@ -158,18 +160,21 @@ export class DefaultDamageCalculator implements DamageCalculator {
     if (!physical && atkItem?.effect === 'choice_specs') attack = applyModifier(uq(1.5), attack);
     if (physical && atkItem?.effect === 'thick_club' && (species.startsWith('cubone') || species.startsWith('marowak'))) attack = applyModifier(uq(2), attack);
     if (!physical && atkItem?.effect === 'deep_sea_tooth' && species === 'clamperl') attack = applyModifier(uq(2), attack);
-    if (atkItem?.effect === 'light_ball' && species.startsWith('pikachu')) attack = applyModifier(uq(2), attack);
+    if (atkItem?.effect === 'light_ball' && species.startsWith('pikachu') && (!physical || gen(ctx.rules, 'lightBallAttackBoost') >= 4)) attack = applyModifier(uq(2), attack);
 
     // --- Stat de defensa ---
     const defStage = atkAb === 'unaware' ? 0 : physical ? defender.stages.defense : defender.stages.spDefense;
     let defense = applyStatStage(physical ? defender.pokemon.stats.defense : defender.pokemon.stats.spDefense, critical ? Math.min(0, defStage) : defStage);
-    if (!physical && ctx.weather === 'sandstorm' && defender.types.includes('rock')) defense = applyModifier(uq(1.5), defense);
+    if (!physical && ctx.weather === 'sandstorm' && defender.types.includes('rock') && gen(ctx.rules, 'sandstormSpdefBoost') >= 4) defense = applyModifier(uq(1.5), defense);
     if (physical && ctx.weather === 'snow' && defender.types.includes('ice')) defense = applyModifier(uq(1.5), defense);
     // CalcDefenseStat: Escama Marina (Clamperl), Polvo Metálico (Ditto), Mineral Evolutivo y Chaleco Asalto.
     if (!physical && defItem?.effect === 'deep_sea_scale' && defSpecies === 'clamperl') defense = applyModifier(uq(2), defense);
     if (physical && defItem?.effect === 'metal_powder' && defSpecies === 'ditto') defense = applyModifier(uq(2), defense);
     if (defItem?.effect === 'eviolite' && ctx.defenderCanEvolve) defense = applyModifier(uq(1.5), defense);
     if (!physical && defItem?.effect === 'assault_vest') defense = applyModifier(uq(1.5), defense);
+    if (!physical && defItem?.effect === 'soul_dew' && (defSpecies === 'latios' || defSpecies === 'latias') && gen(ctx.rules, 'soulDewBoost') < 7) defense = applyModifier(uq(1.5), defense);
+    // Explosión y Autodestrucción, hasta la 4.ª generación, bajaban la Defensa a la mitad.
+    if (traits.includes('explosion') && gen(ctx.rules, 'explosionDefense') < 5) defense = Math.floor(defense / 2);
     // Habilidades de CalcDefenseStat: Escama Especial, Pelaje Recio, Pelaje Hierba, Don Floral, Paleosíntesis, ruina.
     const defMods: number[] = [];
     if (defAb === 'marvel_scale' && physical && defender.pokemon.status.kind !== 'none') defMods.push(1.5);
@@ -184,10 +189,12 @@ export class DefaultDamageCalculator implements DamageCalculator {
     // --- Daño base y modificadores (en el orden del original) ---
     // Mismo orden de operaciones enteras que CalculateBaseDamage: Pot·Atq·(2N/5+2) / Def / 50 + 2
     let dmg = Math.floor(Math.floor((power * attack * (Math.floor((2 * level) / 5) + 2)) / defense) / 50) + 2;
-    if (ctx.isDoubleBattle && ctx.targetsCount >= 2) dmg = applyModifier(uq(0.75), dmg);
+    // B_MULTIPLE_TARGETS_DMG: antes de la 4.ª, la mitad a los dos rivales y entero a todos los del campo.
+    const spread = gen(ctx.rules, 'multipleTargetsDmg') >= 4 ? 0.75 : move.target === 'all_others' ? 1 : 0.5;
+    if (ctx.isDoubleBattle && ctx.targetsCount >= 2) dmg = applyModifier(uq(spread), dmg);
     dmg = applyModifier(this.weatherModifier(ctx), dmg);
-    // Francotirador: el crítico hace ×2,25.
-    if (critical) dmg = applyModifier(uq(atkAb === 'sniper' ? 2.25 : 1.5), dmg);
+    // Francotirador: el crítico hace ×2,25 (antes de la 6.ª, ×2 y ×3).
+    if (critical) dmg = applyModifier(uq((gen(ctx.rules, 'critMultiplier') >= 6 ? 1.5 : 2) * (atkAb === 'sniper' ? 1.5 : 1)), dmg);
 
     const roll = ctx.fixedRoll ?? 100 - random.nextInt(16);
     dmg = Math.floor((dmg * roll) / 100);
@@ -195,7 +202,7 @@ export class DefaultDamageCalculator implements DamageCalculator {
     if (ctx.stabMultiplier !== undefined) dmg = applyModifier(uq(ctx.stabMultiplier), dmg);
     else if (stab) dmg = applyModifier(attacker.abilityId === 'adaptability' ? uq(2) : uq(1.5), dmg);
     dmg = applyModifier(uq(effectiveness), dmg);
-    if (physical && attacker.pokemon.status.kind === 'burn' && attacker.abilityId !== 'guts' && move.effect.kind !== 'facade') dmg = applyModifier(uq(0.5), dmg);
+    if (physical && attacker.pokemon.status.kind === 'burn' && attacker.abilityId !== 'guts' && (move.effect.kind !== 'facade' || gen(ctx.rules, 'burnFacadeDmg') < 6)) dmg = applyModifier(uq(0.5), dmg);
     if (!physical && attacker.pokemon.status.kind === 'frostbite') dmg = applyModifier(uq(0.5), dmg);
     const screen = physical ? ctx.screens.reflect : ctx.screens.lightScreen;
     if (screen && !critical && atkAb !== 'infiltrator') dmg = applyModifier(ctx.isDoubleBattle ? uq(0.667) : uq(0.5), dmg);
@@ -232,7 +239,7 @@ export class DefaultDamageCalculator implements DamageCalculator {
   private effectiveness(ctx: DamageContext): number {
     if (ctx.defender.abilityId === 'levitate' && ctx.move.type === 'ground') return 0;
     // Intrépido / Ojo Mental: Normal y Lucha dan a los Fantasma.
-    if ((ctx.attacker.abilityId === 'scrappy' || ctx.attacker.abilityId === 'minds_eye') && (ctx.move.type === 'normal' || ctx.move.type === 'fighting')) {
+    if ((ctx.attacker.abilityId === 'scrappy' || ctx.attacker.abilityId === 'minds_eye') && (ctx.move.type === 'normal' || ctx.move.type === 'fighting') && ctx.typeChart.multiplier(ctx.move.type, 'ghost') === 0) {
       return ctx.typeChart.effectiveness(ctx.move.type, ctx.defender.types.filter((t) => t !== 'ghost'));
     }
     if (ctx.defender.abilityId === 'wonder_guard') {
@@ -252,8 +259,12 @@ export class DefaultDamageCalculator implements DamageCalculator {
     return uq(1);
   }
 
-  private rollCritical(stage: number, random: RandomSource): boolean {
-    const odds = CRIT_ODDS[Math.max(0, Math.min(CRIT_ODDS.length - 1, stage))] ?? 1;
-    return odds === 1 || random.nextInt(odds) === 0;
+  private rollCritical(ctx: DamageContext, random: RandomSource): boolean {
+    const extra = ctx.extraCritStages ?? 0;
+    // CalcCritChanceStageGen1: la mitad de la Velocidad base (sobre 256), ×8 los que son dados al crítico.
+    if (gen(ctx.rules, 'critChance') === 1) return random.nextInt(256) < Math.min(255, Math.floor((ctx.attackerBaseSpeed ?? 100) / 2) * (ctx.move.criticalHitStage > 0 ? 8 * ctx.move.criticalHitStage : 1) * (extra > 0 ? 2 * extra : 1));
+    const chance = this.criticalHitChance(ctx.move.criticalHitStage + extra, ctx.rules);
+    if (chance === 1) return true;
+    return Number.isInteger(1 / chance) ? random.nextInt(1 / chance) === 0 : random.nextInt(256) < Math.round(chance * 256);
   }
 }

@@ -95,6 +95,8 @@ export type BattlePhase =
   | 'awaiting_move_learn'
   /** ESTILO DE COMBATE CAMBIO: el rival va a sacar a otro y el jugador puede cambiar antes (field.shiftNext). */
   | 'awaiting_shift'
+  /** Con `battle.catchAfterWinFlag`: el salvaje ha caído y se elige la Poké Ball que se le lanza. */
+  | 'awaiting_catch'
   | 'finished';
 
 export type BattleOutcome =

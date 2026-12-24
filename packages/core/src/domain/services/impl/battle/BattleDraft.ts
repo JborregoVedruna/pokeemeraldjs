@@ -84,6 +84,11 @@ export class BattleDraft {
     this.participants = Object.fromEntries(Object.entries(base.participants).map(([k, v]) => [k, [...v]]));
   }
 
+  /** Ya no se hace nada más: se ha acabado o espera a que se lance la bola (`awaiting_catch`). */
+  get over(): boolean {
+    return this.phase === 'finished' || this.phase === 'awaiting_catch';
+  }
+
   get kind(): BattleState['kind'] {
     return this.base.kind;
   }

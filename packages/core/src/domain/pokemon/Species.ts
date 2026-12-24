@@ -151,6 +151,10 @@ export interface Species {
   };
   /** Grupos huevo (EGG_GROUP_* sin el prefijo, en minúsculas): `monster`, `water_1`, `ditto`, `no_eggs_discovered`… */
   readonly eggGroups?: readonly string[];
+  /** Vuela, pero no lucha en los combates aéreos de X e Y (`skyBattle.strict`). */
+  readonly skyBattleBanned?: true;
+  /** Con `stats.friendshipBoost`, su amistad le sube las estadísticas. */
+  readonly friendshipBoost?: true;
   /** Movimientos huevo (eggMoveLearnset): los que puede heredar de sus padres al criar. */
   readonly eggMoves?: readonly MoveId[];
   /** Solo en las formas alternativas: la especie base (la que cuenta en la Pokédex). */
@@ -191,9 +195,10 @@ export interface SpeciesSprites {
 }
 
 /** Una especie con los dibujos que piden las funciones opcionales. */
-export const speciesWith = (species: Species, features: FeatureConfig | undefined): Species => {
-  const { gba } = species;
+export const speciesWith = (base: Species, features: FeatureConfig | undefined): Species => {
   const from = features ? { features } : {};
+  const species: Species = feature(from, 'stats.friendshipBoost') ? { ...base, friendshipBoost: true } : base;
+  const { gba } = species;
   const sprites = gba?.sprites && feature(from, 'graphics.gbaSprites');
   const icon = gba?.icon && feature(from, 'graphics.gbaIcons') ? gba.icon : null;
   if (!sprites && !icon) return species;

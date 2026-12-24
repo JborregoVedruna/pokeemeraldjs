@@ -1,14 +1,19 @@
-import { ALWAYS, FEATURES, type FeatureConfig, type FeatureId } from '@pokejs/core';
+import { ALWAYS, BATTLE_RULES, FEATURES, type BattleRule, type FeatureConfig, type FeatureId } from '@pokejs/core';
 import type { ExtractContext } from '../lib/Extractor';
 
 /**
  * De qué `#define` de include/config sale cada función opcional del motor. `choices`: el valor del motor de cada valor
- * del original (los que no están, el del catálogo). `from` y `to`: encendida si su generación está entre esas dos.
+ * del original (los que no están, el del catálogo). `from` y `to`: encendida si su generación está entre esas dos. `generation`:
+ * la generación que dice (B_CRIT_CHANCE, GEN_LATEST), contando desde 1 y con Champions como 10.
  */
-type Rule = string | { readonly define: string; readonly choices: Readonly<Record<string, string>> } | { readonly define: string; readonly from: string; readonly to?: string };
+type Rule = string | { readonly define: string; readonly choices: Readonly<Record<string, string>> } | { readonly define: string; readonly from: string; readonly to?: string } | { readonly generation: string };
 /** Los GEN_* que cambian algo por generación. */
 const GENERATIONS = { GEN_3: 'gen3', GEN_4: 'gen4', GEN_5: 'gen5', GEN_6_XY: 'gen6xy', GEN_6_ORAS: 'gen6oras', GEN_7: 'gen7' } as const;
+/** `critChance` → B_CRIT_CHANCE. */
+const RULE_DEFINES = Object.fromEntries(BATTLE_RULES.map((id) => [`rules.${id}`, { generation: `B_${id.replace(/[A-Z]/g, '_$&').toUpperCase()}` }])) as unknown as Readonly<Record<`rules.${BattleRule}`, Rule>>;
+
 export const FEATURE_DEFINES: Readonly<Record<FeatureId, Rule>> = {
+  ...RULE_DEFINES,
   'followers.enabled': 'OW_FOLLOWERS_ENABLED',
   'followers.bobbing': 'OW_FOLLOWERS_BOBBING',
   'followers.pokeballs': 'OW_FOLLOWERS_POKEBALLS',
@@ -191,6 +196,22 @@ export const FEATURE_DEFINES: Readonly<Record<FeatureId, Rule>> = {
   'ai.lastMonSpares': 'LAST_MON_PREFERS_NOT_SACRIFICE',
   'ai.switchLosing': 'SHOULD_SWITCH_LOSES_1V1_PERCENTAGE',
   'ai.boostIntoHaze': 'BOOST_INTO_HAZE_CHANCE',
+  'battle.inverseFlag': 'B_FLAG_INVERSE_BATTLE',
+  'battle.sleepClause': 'B_SLEEP_CLAUSE',
+  'battle.sleepClauseFlag': 'B_FLAG_SLEEP_CLAUSE',
+  'battle.frostbite': 'B_USE_FROSTBITE',
+  'battle.halfTeams': 'B_MULTI_HALF_TEAMS',
+  'battle.aiPlaysFlag': 'B_FLAG_AI_VS_AI_BATTLE',
+  'battle.catchAfterWinFlag': 'B_FLAG_VICTORY_CATCH_GUARANTEED',
+  'battle.catchAfterWinRandomFlag': 'B_FLAG_VICTORY_CATCH_RANDOM',
+  'skyBattle.flag': 'B_FLAG_SKY_BATTLE',
+  'skyBattle.variable': 'B_VAR_SKY_BATTLE',
+  'skyBattle.strict': 'B_SKY_BATTLE_STRICT_ELIGIBILITY',
+  'dynamax.flag': 'B_FLAG_DYNAMAX_BATTLE',
+  'tera.chargedFlag': 'B_FLAG_TERA_ORB_CHARGED',
+  'tera.freeFlag': 'B_FLAG_TERA_ORB_NO_COST',
+  'tera.alwaysCharged': 'B_TERA_ORB_ALWAYS_CHARGED',
+  'stats.friendshipBoost': 'B_FRIENDSHIP_BOOST',
 };
 
 /** El nombre de la flag o la variable que el juego ha puesto en un `#define` (0 = ninguna). */
@@ -205,11 +226,12 @@ export const extractFeatures = (source: ExtractContext['source']): FeatureConfig
   const out: Record<string, unknown> = {};
   for (const [id, rule] of Object.entries(FEATURE_DEFINES) as [FeatureId, Rule][]) {
     const spec = FEATURES[id] as { readonly kind: string; readonly default: unknown };
-    const define = typeof rule === 'string' ? rule : rule.define;
+    const define = typeof rule === 'string' ? rule : 'generation' in rule ? rule.generation : rule.define;
     if (!source.defines.has(define)) throw new Error(`No está ${define} en include/config (${id})`);
     const number = (): number => source.number(define);
     let value: unknown;
-    if (spec.kind === 'flag') value = symbolOf(source, define);
+    if (typeof rule !== 'string' && 'generation' in rule) value = number() + 1;
+    else if (spec.kind === 'flag') value = symbolOf(source, define);
     else if (spec.kind === 'var') value = symbolOf(source, define) ?? (number() || null);
     else if (typeof rule !== 'string' && 'from' in rule) value = number() >= source.number(rule.from) && (!rule.to || number() <= source.number(rule.to));
     else if (typeof rule !== 'string') value = Object.entries(rule.choices).find(([name]) => (source.defines.get(define) ?? '').trim() === name || (source.defines.has(name) && source.number(name) === number()))?.[1] ?? spec.default;

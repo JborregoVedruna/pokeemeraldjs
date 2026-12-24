@@ -1,10 +1,9 @@
+import { monStats } from '../../domain/pokemon/MonStats';
 import { feature } from '../../domain/config/Features';
 import { levelCap } from '../../domain/mechanics/Caps';
-import { statNature } from '../../domain/pokemon/PokemonInstance';
 import * as Storage from '../../domain/storage/PokemonStorage';
 import { EMPTY_GAME_CONFIG, type GameConfig } from '../../domain/config/GameConfig';
 import { textPages } from '../../shared/Texts';
-import { calculateStats } from '../../domain/mechanics/StatCalculator';
 import { expForLevel, levelForExp } from '../../domain/mechanics/Experience';
 import { adjustFriendship } from '../../domain/pokemon/Friendship';
 import { maxPp, type MoveId } from '../../domain/pokemon/Move';
@@ -116,7 +115,7 @@ export class EvolutionService {
     const max = expForLevel(species.growthRate, capped && feature(rules, 'caps.expGain') === 'none' ? cap : 100);
     const experience = exp === undefined ? Math.max(mon.experience, expForLevel(species.growthRate, mon.level + 1)) : Math.min(max, mon.experience + exp);
     const level = exp === undefined ? mon.level + 1 : Math.max(mon.level, levelForExp(species.growthRate, experience));
-    const stats = calculateStats(species.baseStats, mon.ivs, mon.evs, level, statNature(mon), species.id === 'shedinja');
+    const stats = monStats(species, { ...mon, level });
     const next = { ...mon, level, experience, stats, currentHp: mon.currentHp === 0 ? 0 : Math.min(stats.hp, mon.currentHp + (stats.hp - mon.stats.hp)) };
     const raised = adjustFriendship(next, 'grow_level', { mapSection: this.session.currentMap?.data.regionMapSection ?? null });
     const updated = player.withParty(player.data.party.map((p, i) => PokemonInstance.create(i === index ? raised : p)));
@@ -229,7 +228,7 @@ export class EvolutionService {
 
   /** Nueva especie: estadísticas recalculadas, misma habilidad por posición, PS perdidos conservados. */
   private evolvedData(mon: PokemonData, from: Species, to: Species): PokemonData {
-    const stats = calculateStats(to.baseStats, mon.ivs, mon.evs, mon.level, statNature(mon), to.id === 'shedinja');
+    const stats = monStats(to, mon);
     const slot = Math.max(0, from.abilities.indexOf(mon.abilityId));
     const abilityId = mon.abilityId === from.hiddenAbility && to.hiddenAbility ? to.hiddenAbility : to.abilities[slot] ?? to.abilities[0] ?? mon.abilityId;
     const lost = mon.stats.hp - mon.currentHp;
@@ -240,7 +239,7 @@ export class EvolutionService {
     const player = this.session.requirePlayer();
     if (player.data.party.length >= 6 || (ball && player.inventory.quantityOf(ItemId(ball)) < 1)) return;
     const species = await this.data.getSpecies(speciesId);
-    const stats = calculateStats(species.baseStats, parent.ivs, parent.evs, parent.level, statNature(parent), speciesId === 'shedinja');
+    const stats = monStats(species, parent);
     // CreateShedinja: copia del Pokémon sin mote ni objeto, con su Poké Ball.
     const copy: PokemonData = {
       ...parent,

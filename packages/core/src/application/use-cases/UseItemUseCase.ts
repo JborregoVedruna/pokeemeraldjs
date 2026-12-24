@@ -1,3 +1,4 @@
+import { monStats } from '../../domain/pokemon/MonStats';
 import { feature } from '../../domain/config/Features';
 import { evCap } from '../../domain/mechanics/Caps';
 import { forgetRules } from '../pokemon/MoveLearnFlow';
@@ -6,7 +7,6 @@ import { ok, err, domainError, type Result } from '../../shared/Result';
 import type { Item, ItemId, Pocket } from '../../domain/items/Item';
 import { MoveId, maxPp } from '../../domain/pokemon/Move';
 import { itemFriendship, adjustFriendship } from '../../domain/pokemon/Friendship';
-import { calculateStats } from '../../domain/mechanics/StatCalculator';
 import { tryFormChange } from '../../domain/pokemon/FormChanges';
 import { fuse, fusionRole, unfuse } from '../../domain/pokemon/Fusion';
 import type { SpeciesId } from '../../domain/pokemon/Species';
@@ -153,7 +153,7 @@ export class UseItemUseCase {
         const gain = Math.min(effect.amount, effect.limit - evs[effect.stat], most - total);
         const species = await this.data.getSpecies(target.data.speciesId);
         const nextEvs = { ...evs, [effect.stat]: evs[effect.stat] + gain };
-        const stats = calculateStats(species.baseStats, target.data.ivs, nextEvs, target.data.level, statNature(target.data), species.id === 'shedinja');
+        const stats = monStats(species, { ...target.data, evs: nextEvs });
         const fed = { ...target.data, evs: nextEvs, stats, currentHp: target.data.currentHp === 0 ? 0 : Math.min(stats.hp, target.data.currentHp + (stats.hp - target.data.stats.hp)) };
         const data = effect.friendship === undefined ? adjustFriendship(fed, 'vitamin', { mapSection }) : effect.friendship ? itemFriendship(fed, effect.friendship) : fed;
         updated = PokemonInstance.create(data);
@@ -167,7 +167,7 @@ export class UseItemUseCase {
         const friendlier = itemFriendship(target.data, effect.friendship);
         if (nextEvs[effect.stat] === evs[effect.stat] && friendlier === target.data) break;
         const species = await this.data.getSpecies(target.data.speciesId);
-        const stats = calculateStats(species.baseStats, target.data.ivs, nextEvs, target.data.level, statNature(target.data), species.id === 'shedinja');
+        const stats = monStats(species, { ...target.data, evs: nextEvs });
         const currentHp = target.currentHp === 0 ? 0 : Math.max(1, target.currentHp + (stats.hp - target.data.stats.hp));
         updated = PokemonInstance.create({ ...friendlier, evs: nextEvs, stats, currentHp });
         break;
@@ -311,7 +311,7 @@ export class UseItemUseCase {
   /** Recalcula las estadísticas tras cambiar los EV o la naturaleza (un debilitado sigue debilitado). */
   private async withStats(mon: PokemonData): Promise<PokemonData> {
     const species = await this.data.getSpecies(mon.speciesId);
-    const stats = calculateStats(species.baseStats, mon.ivs, mon.evs, mon.level, statNature(mon), species.id === 'shedinja');
+    const stats = monStats(species, mon);
     return { ...mon, stats, currentHp: mon.currentHp === 0 ? 0 : Math.max(1, mon.currentHp + (stats.hp - mon.stats.hp)) };
   }
 

@@ -726,6 +726,15 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     if (state.phase === 'awaiting_actions') void this.chooseActions();
     else if (state.phase === 'awaiting_replacement' || state.phase === 'awaiting_switch') void this.chooseReplacement();
     else if (state.phase === 'awaiting_shift') void this.offerShift();
+    else if (state.phase === 'awaiting_catch') void this.offerCatch();
+  }
+
+  /** BattleScript_WildBattleVictory: "¡Lánzale ahora una Poké Ball!": CAPTURAR o no, y qué bola (sin elegir, se debilita). */
+  private async offerCatch(): Promise<void> {
+    const token = ++this.menuToken;
+    const item = await this.windows?.askTwo(tr('gText_BattleCatchOrNot'), { left: 20, width: 9 }) ? await openMenu(this.game, { kind: 'battleBag', balls: true }) : null;
+    if (token !== this.menuToken) return;
+    await this.submit({ type: 'battle.catch', itemId: (item ?? null) as never });
   }
 
   /**
@@ -856,6 +865,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
         return;
       // La pregunta la hace offerShift al llegar la fase awaiting_shift.
       case 'battle.shift_offer':
+      case 'battle.catch_offer':
         return;
       // La elección la hace el caso de uso del turno (battleChooseFainted).
       case 'battle.revive_choice':
@@ -917,6 +927,8 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     await this.ready;
     const state = this.state;
     if (!state) return;
+    // `battle.aiPlaysFlag`: la IA elige también por el jugador.
+    if (Number(state.field?.['aiPlays'] ?? 0) > 0) return void (await this.submit({ type: 'battle.submit_actions', actions: [] }));
     const refs = this.activeRefs(state).filter((r) => r.side === 'player' && (this.activeOf(state, r)?.currentHp ?? 0) > 0 && !isCommanding(state, r));
     const chosen: BattleAction[] = [];
     let i = 0;
@@ -1249,7 +1261,8 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     const { state } = this;
     if (!move || !state || !this.activeOf(state, target) || move.category === 'status' || !this.catalog) return '';
     const { type, against } = (this.registry.get(REGISTRY_KEYS.app) as GameApplication).queries.moveAgainst(state, user, move.id, target);
-    return effectivenessIcon(this.catalog.typeChart.effectiveness(type ?? move.type, against));
+    const chart = Number(state.field?.['inverse'] ?? 0) > 0 ? this.catalog.typeChart.inverse() : this.catalog.typeChart;
+    return effectivenessIcon(chart.effectiveness(type ?? move.type, against));
   }
 
   /** MoveSelectionDisplayMoveType: el tipo del menú; el de ahora solo en unos pocos, o en todos con `moves.dynamicTypes`. */

@@ -1,3 +1,4 @@
+import { gen } from '../../../config/BattleRules';
 import type { BattlerRef } from '../../../battle/BattleTypes';
 import { applyStatStage } from '../../../mechanics/StatStages';
 import type { Item } from '../../../items/Item';
@@ -57,12 +58,12 @@ const TERRAIN_BOOST: Readonly<Record<string, PokemonType>> = { electric: 'electr
 const has = (move: Move, trait: string): boolean => move.traits?.includes(trait) ?? false;
 
 /** Velocidad con sus etapas (Bola Giro y Bola Voltio). */
-const speedOf = (draft: BattleDraft, ref: BattlerRef): number => {
+const speedOf = (draft: BattleDraft, ref: BattlerRef, rules: BattleCatalog): number => {
   const mon = draft.pokemon(ref);
   const b = draft.battler(ref);
   if (!mon || !b) return 1;
   let speed = applyStatStage(mon.stats.speed, b.stages.speed);
-  if (mon.status.kind === 'paralysis') speed = Math.floor(speed / 2);
+  if (mon.status.kind === 'paralysis') speed = Math.floor(speed / (gen(rules, 'paralysisSpeed') >= 7 ? 2 : 4));
   return Math.max(1, speed);
 };
 
@@ -101,8 +102,24 @@ export const basePowerOf = (draft: BattleDraft, ctx: PowerContext, userRef: Batt
     case 'brine':
       if (target.currentHp <= Math.floor(target.stats.hp / 2)) power *= 2;
       break;
+    case 'return':
+    case 'frustration': {
+      // CalcMoveBasePower: 10 × amistad / 25 (o lo que le falta); en la 2.ª generación podía no hacer nada.
+      const love = Math.floor((10 * (kind === 'return' ? user.friendship : 255 - user.friendship)) / 25);
+      power = gen(ctx.catalog, 'returnFrustrationDmg') >= 3 ? Math.max(1, love) : love;
+      break;
+    }
+    case 'hidden_power': {
+      // Hasta la 5.ª generación, de 30 a 70 según el segundo bit de cada IV.
+      if (gen(ctx.catalog, 'hiddenPowerDmg') >= 6) break;
+      const iv = user.ivs;
+      const bits = [iv.hp, iv.attack, iv.defense, iv.speed, iv.spAttack, iv.spDefense].reduce((n, v, i) => n + (((v >> 1) & 1) << i), 0);
+      power = 30 + Math.floor((40 * bits) / 63);
+      break;
+    }
     case 'payback':
-      if (draft.acted.has(refKey(targetRef))) power *= 2;
+      // Hasta la 4.ª, también contra el que acababa de entrar.
+      if (draft.acted.has(refKey(targetRef)) || (gen(ctx.catalog, 'paybackSwitchBoost') < 5 && draft.turn > 1 && (draft.battler(targetRef)?.turnsOnField ?? 1) === 0)) power *= 2;
       break;
     case 'revenge':
       if (draft.num(userRef, 'hitThisTurn') > 0 && draft.vol(userRef, 'lastHitBy') === refKey(targetRef)) power *= 2;
@@ -133,7 +150,7 @@ export const basePowerOf = (draft: BattleDraft, ctx: PowerContext, userRef: Batt
       break;
     case 'solar_beam':
       // Con lluvia, arena, granizo o nieve, la mitad.
-      if (!['none', 'sun', 'harsh_sun'].includes(draft.weather.weather)) power = Math.floor(power / 2);
+      if (!['none', 'sun', 'harsh_sun'].includes(draft.weather.weather) && !(draft.weather.weather === 'sandstorm' && gen(ctx.catalog, 'sandstormSolarBeam') < 3)) power = Math.floor(power / 2);
       break;
     case 'magnitude':
     case 'present':
@@ -167,12 +184,12 @@ export const basePowerOf = (draft: BattleDraft, ctx: PowerContext, userRef: Batt
       break;
     }
     case 'gyro_ball':
-      power = speedOf(draft, userRef) > 0 ? Math.min(150, Math.floor((25 * speedOf(draft, targetRef)) / speedOf(draft, userRef)) + 1) : 1;
+      power = speedOf(draft, userRef, ctx.catalog) > 0 ? Math.min(150, Math.floor((25 * speedOf(draft, targetRef, ctx.catalog)) / speedOf(draft, userRef, ctx.catalog)) + 1) : 1;
       break;
     case 'electro_ball': {
       // Con la Velocidad del objetivo a 0, la potencia mínima.
-      const foeSpeed = speedOf(draft, targetRef);
-      const ratio = foeSpeed > 0 ? speedOf(draft, userRef) / foeSpeed : 0;
+      const foeSpeed = speedOf(draft, targetRef, ctx.catalog);
+      const ratio = foeSpeed > 0 ? speedOf(draft, userRef, ctx.catalog) / foeSpeed : 0;
       power = ratio >= 4 ? 150 : ratio >= 3 ? 120 : ratio >= 2 ? 80 : ratio >= 1 ? 60 : 40;
       break;
     }
@@ -186,7 +203,7 @@ export const basePowerOf = (draft: BattleDraft, ctx: PowerContext, userRef: Batt
       power = 100 * draft.num(userRef, 'stockpile');
       break;
     case 'knock_off':
-      if (target.heldItemId) power = Math.floor((power * 3) / 2);
+      if (target.heldItemId && gen(ctx.catalog, 'knockOffDmg') >= 6) power = Math.floor((power * 3) / 2);
       break;
     case 'triple_kick':
       power *= hit + 1;
@@ -265,12 +282,13 @@ export const basePowerOf = (draft: BattleDraft, ctx: PowerContext, userRef: Batt
   if (has(move, 'minimizeDoubleDamage') && draft.num(targetRef, 'minimized') > 0) power *= 2;
   // Campos: ×1,3 a su tipo si el atacante pisa el suelo; Niebla reduce Dragón y Hierba los terremotos.
   const terrain = ctx.terrain ?? null;
-  if (terrain && TERRAIN_BOOST[terrain] === move.type && (ctx.grounded?.(userRef) ?? true)) power = Math.floor((power * 5325) / 4096);
+  if (terrain && TERRAIN_BOOST[terrain] === move.type && (ctx.grounded?.(userRef) ?? true)) power = Math.floor((power * (gen(ctx.catalog, 'terrainTypeBoost') >= 8 ? 5325 : 6144)) / 4096);
   if (terrain === 'misty' && move.type === 'dragon' && (ctx.grounded?.(targetRef) ?? true)) power = Math.floor(power / 2);
   if (terrain === 'grassy' && ['earthquake', 'bulldoze', 'magnitude'].includes(move.id) && (ctx.grounded?.(targetRef) ?? true)) power = Math.floor(power / 2);
   // Chapoteo Lodo / Hidrochorro: un tercio a la electricidad / al fuego.
-  if (draft.fieldNum('mudSport') > 0 && move.type === 'electric') power = Math.floor((power * 1352) / 4096);
-  if (draft.fieldNum('waterSport') > 0 && move.type === 'fire') power = Math.floor((power * 1352) / 4096);
+  const sport = gen(ctx.catalog, 'sportDmgReduction') >= 5 ? 1352 : 2048;
+  if (draft.fieldNum('mudSport') > 0 && move.type === 'electric') power = Math.floor((power * sport) / 4096);
+  if (draft.fieldNum('waterSport') > 0 && move.type === 'fire') power = Math.floor((power * sport) / 4096);
   // Yo Primero: ×1,5.
   if (draft.num(userRef, 'meFirst') > 0) power = Math.floor((power * 3) / 2);
   // Carga: el siguiente movimiento eléctrico, el doble. Refuerzo (Mano Amiga): ×1.5.

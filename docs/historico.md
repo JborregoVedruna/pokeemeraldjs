@@ -1286,3 +1286,10 @@ detalle, y lo que queda (menú de información del combate, Comandar: FASE 27), 
   y 80). Sin opción, porque faltaba o estaba mal: los Recios y el Brazal Firme no daban más EV, al nivel 100 no se ganaban, los Pokémon de
   entrenador sin habilidad puesta llevan siempre la primera, la mitad de Repartir Experiencia se hace antes de los multiplicadores, el Amuleto
   Experiencia, que la IA se retire si nada de lo que tiene merece la pena y que sepa que un movimiento de estado no afecta a ese tipo.
+- **Tanda 10 (reglas de combate)**: combate inverso, cláusula del sueño, quemadura por frío, equipos de tres, la IA por el jugador, capturar tras ganar,
+  combates aéreos, Dinamax y Teraorbe por flags, estadísticas por amistad y la generación de 169 reglas. Sin opción, porque faltaba o estaba
+  mal: Retribución y Frustración no miraban la amistad, la Velocidad que cambia a mitad de turno no movía el orden (8.ª), Teletransporte no
+  cambiaba de Pokémon, Mofa y Otra Vez duraban al revés según quién actuara antes, la Patada Salto no se estrellaba contra un inmune, Respiro
+  no quitaba el tipo Volador, Allanamiento no pasaba el sustituto, Brecha Negra la usaba cualquiera, Escaldar no descongelaba al rival, Vasta
+  Guardia y Anticipo fallaban al repetirse, Cambio de Banda y Mismo Destino no, Eructo se podía elegir sin baya, el veneno grave no se
+  quedaba en normal al acabar, Calcinación no quemaba gemas y Sellar fallaba sin movimientos en común.

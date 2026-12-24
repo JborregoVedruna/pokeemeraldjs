@@ -1,3 +1,4 @@
+import { RULE_FEATURES } from './BattleRules';
 import type { PlayerState } from '../player/PlayerState';
 
 /**
@@ -35,6 +36,8 @@ export const choice = <T extends string>(value: NoInfer<T>, values: readonly T[]
 export const ALWAYS = '*';
 
 export const FEATURES = {
+  // ---- la generación de cada regla de combate
+  ...RULE_FEATURES,
   // ---- quien sigue al jugador: su Pokémon (OW_FOLLOWERS_*) o un personaje (follower_npc.h)
   'followers.enabled': onOff(),
   'followers.bobbing': onOff(true),
@@ -265,6 +268,31 @@ export const FEATURES = {
   'ai.lastMonSpares': onOff(),
   'ai.switchLosing': amount(0),
   'ai.boostIntoHaze': amount(0),
+  /** Combate inverso: lo que era muy eficaz es poco eficaz y al revés. */
+  'battle.inverseFlag': flag(),
+  /** Cláusula del sueño: no se puede dormir a dos del mismo lado; siempre, o con una flag. */
+  'battle.sleepClause': onOff(),
+  'battle.sleepClauseFlag': flag(),
+  /** Los movimientos que congelan causan una quemadura por frío (gasta PS y baja a la mitad el daño especial). */
+  'battle.frostbite': onOff(),
+  /** Con dos entrenadores en un lado, cada uno lleva tres Pokémon como mucho. */
+  'battle.halfTeams': onOff(),
+  /** La IA lucha por el jugador (y no se gana experiencia). */
+  'battle.aiPlaysFlag': flag(),
+  /** Tras debilitar a un salvaje se le puede lanzar una Poké Ball: captura segura o según lo difícil que sea. */
+  'battle.catchAfterWinFlag': flag(),
+  'battle.catchAfterWinRandomFlag': flag(),
+  /** Combates aéreos: solo luchan los que vuelan. La variable apunta quiénes son; `strict`, los que valían en X e Y. */
+  'skyBattle.flag': flag(),
+  'skyBattle.variable': variable(),
+  'skyBattle.strict': onOff(),
+  /** Cuándo puede usar Dinamax el jugador; y el Teraorbe: cuándo tiene carga y si la gasta. */
+  'dynamax.flag': flag(),
+  'tera.chargedFlag': flag(),
+  'tera.freeFlag': flag(),
+  'tera.alwaysCharged': onOff(),
+  /** La amistad sube hasta un 10 % las estadísticas (menos los PS). */
+  'stats.friendshipBoost': onOff(),
 } as const;
 
 export type FeatureId = keyof typeof FEATURES;

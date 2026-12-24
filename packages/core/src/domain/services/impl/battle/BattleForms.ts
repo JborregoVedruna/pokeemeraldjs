@@ -1,3 +1,4 @@
+import { gen } from '../../../config/BattleRules';
 import type { BattlerRef } from '../../../battle/BattleTypes';
 import type { FormChangeAnim } from '../../../events/DomainEvent';
 import type { Move } from '../../../pokemon/Move';
@@ -163,7 +164,7 @@ export class BattleForms {
     if (ability === 'disguise') {
       draft.message('STRINGID_PKMNDISGUISEWASBUSTED', this.exec.scr(draft, targetRef));
       const mon = draft.pokemon(targetRef);
-      if (mon) this.exec.indirect(draft, targetRef, Math.max(1, Math.floor(mon.stats.hp / 8)));
+      if (mon && gen(this.catalog, 'disguiseHpLoss') >= 8) this.exec.indirect(draft, targetRef, Math.max(1, Math.floor(mon.stats.hp / 8)));
     } else if (ability === 'ice_face') {
       draft.message('STRINGID_PKMNTRANSFORMED', this.exec.scr(draft, targetRef));
     } else if (ability === 'gulp_missile') {
@@ -185,7 +186,7 @@ export class BattleForms {
     if (ability === 'disguise') {
       draft.message('STRINGID_PKMNDISGUISEWASBUSTED', this.exec.scr(draft, ref));
       const mon = draft.pokemon(ref);
-      if (mon) this.exec.indirect(draft, ref, Math.max(1, Math.floor(mon.stats.hp / 8)));
+      if (mon && gen(this.catalog, 'disguiseHpLoss') >= 8) this.exec.indirect(draft, ref, Math.max(1, Math.floor(mon.stats.hp / 8)));
     }
     return true;
   }

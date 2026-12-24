@@ -2542,6 +2542,12 @@
       "highCritRatio": false
     },
     "description": "Hits the foes with an icy storm that may freeze.",
+    "descriptionWith": [
+      {
+        "feature": "battle.frostbite",
+        "description": "Hits the foes with an icy storm. May cause frostbite."
+      }
+    ],
     "contest": {
       "category": "beauty",
       "effect": "badly_startle_prev_mons",
@@ -10956,6 +10962,12 @@
       "highCritRatio": false
     },
     "description": "Super effective on Water- types. May cause freezing.",
+    "descriptionWith": [
+      {
+        "feature": "battle.frostbite",
+        "description": "Super effective on Water- types. May cause frostbite."
+      }
+    ],
     "contest": {
       "category": "beauty",
       "effect": "repetition_not_boring",
@@ -11041,6 +11053,12 @@
       "highCritRatio": false
     },
     "description": "Shoots psychic power from the eyes. May freeze the foe.",
+    "descriptionWith": [
+      {
+        "feature": "battle.frostbite",
+        "description": "Shoots psychic power from the eyes. May frostbite."
+      }
+    ],
     "contest": {
       "category": "cute",
       "effect": "highly_appealing",
@@ -15600,6 +15618,12 @@
       "highCritRatio": false
     },
     "description": "Blasts the foe with an icy beam that may freeze it.",
+    "descriptionWith": [
+      {
+        "feature": "battle.frostbite",
+        "description": "Blasts the foe with an icy beam. May cause frostbite."
+      }
+    ],
     "contest": {
       "category": "beauty",
       "effect": "badly_startle_front_mon",
@@ -15693,6 +15717,12 @@
       "highCritRatio": false
     },
     "description": "May cause flinching or leave the foe frozen.",
+    "descriptionWith": [
+      {
+        "feature": "battle.frostbite",
+        "description": "May cause flinching or leave the foe with frostbite."
+      }
+    ],
     "contest": {
       "category": "cool",
       "effect": "highly_appealing",
@@ -15780,6 +15810,12 @@
       "highCritRatio": false
     },
     "description": "An icy punch that may freeze the foe.",
+    "descriptionWith": [
+      {
+        "feature": "battle.frostbite",
+        "description": "An icy punch that may leave the foe with frostbite."
+      }
+    ],
     "contest": {
       "category": "beauty",
       "effect": "highly_appealing",
@@ -23152,6 +23188,12 @@
       "highCritRatio": false
     },
     "description": "Blasts the foes with a snowy gust. May cause freezing.",
+    "descriptionWith": [
+      {
+        "feature": "battle.frostbite",
+        "description": "Blasts the foes with a snowy gust. May cause frostbite."
+      }
+    ],
     "contest": {
       "category": "beauty",
       "effect": "highly_appealing",
@@ -33621,6 +33663,12 @@
       "highCritRatio": false
     },
     "description": "Fires three types of beams. May burn/paralyze/freeze.",
+    "descriptionWith": [
+      {
+        "feature": "battle.frostbite",
+        "description": "Fires three types of beams. May burn/parlyz/frostbite."
+      }
+    ],
     "contest": {
       "category": "beauty",
       "effect": "quality_depends_on_timing",

@@ -19761,14 +19761,10 @@
       "item": "z_power_ring"
     },
     "dynamax": {
-      "item": "dynamax_band",
-      "flag": null
+      "item": "dynamax_band"
     },
     "tera": {
-      "item": "tera_orb",
-      "flag": null,
-      "spend": true,
-      "noCostFlag": null
+      "item": "tera_orb"
     }
   },
   "formItems": {
@@ -21604,6 +21600,7 @@
       "GetItemBallIdAndAmountFromTemplate": "item_ball.load",
       "rockSmashRNG": "rock_smash.roll",
       "Scrcmd_rockSmashGenerateItem": "rock_smash.item",
+      "TrySkyBattle": "sky_battle.try",
       "Script_ClearDowsingColor": "dowsing.quiet",
       "Script_UpdateDowseState": "dowsing.update",
       "TryBufferWaldaPhrase": "wallpaper_phrase.buffer",

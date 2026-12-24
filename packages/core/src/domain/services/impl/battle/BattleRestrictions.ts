@@ -1,3 +1,4 @@
+import { CHAMPIONS, gen, type BattleRule } from '../../../config/BattleRules';
 import type { BattlerRef, BattleState, GimmickKind } from '../../../battle/BattleTypes';
 import { activeGimmick } from './Gimmicks';
 import type { PokemonType } from '../../../pokemon/PokemonType';
@@ -55,11 +56,40 @@ export const moveBlockReason = (state: BattleState, actor: BattlerRef, slot: num
   if (gimmick === 'z_move') return null;
   if (gimmick === 'dynamax' || activeGimmick(draft, actor) === 'dynamax') return draft.num(actor, 'taunt') > 0 && move?.category === 'status' ? 'STRINGID_PKMNCANTUSEMOVETAUNT' : null;
   if (draft.vol(actor, 'disableMove') === moveSlot.moveId) return 'STRINGID_PKMNMOVEISDISABLED';
-  if (draft.num(actor, 'taunt') > 0 && move?.category === 'status') return 'STRINGID_PKMNCANTUSEMOVETAUNT';
+  if (draft.num(actor, 'taunt') > 0 && move?.category === 'status' && (move.effect.kind !== 'me_first' || gen(catalog, 'tauntMeFirst') < 5)) return 'STRINGID_PKMNCANTUSEMOVETAUNT';
   if (draft.num(actor, 'torment') > 0 && b.lastMoveId === moveSlot.moveId) return 'STRINGID_PKMNCANTUSEMOVETORMENT';
   const traits = move?.traits ?? [];
   // Luna Carmesí y Martillo Colosal: no dos veces seguidas.
   if (traits.includes('cantUseTwice') && b.lastMoveId === moveSlot.moveId) return 'STRINGID_CURRENTMOVECANTSELECT';
+  // Eructo sin haber comido una baya, Atiborramiento sin llevarla y, en Champions, los que ya se sabe que fallarían.
+  const champions = (rule: BattleRule): boolean => gen(catalog, rule) >= CHAMPIONS;
+  switch (move?.effect.kind) {
+    case 'belch':
+      if (draft.num(actor, 'ateBerry') === 0 && gen(catalog, 'belchSelectable') >= 6 && !champions('belchSelectable')) return 'STRINGID_BELCHCANTSELECT';
+      break;
+    case 'stuff_cheeks':
+      if (catalog.items.get(mon.heldItemId ?? '')?.pocket !== 'berries' && gen(catalog, 'stuffCheeksSelectable') >= 8 && !champions('stuffCheeksSelectable')) return 'STRINGID_STUFFCHEEKSCANTSELECT';
+      break;
+    case 'first_turn_only':
+      if (b.turnsOnField > 0 && champions('firstTurnMove')) return 'STRINGID_CURRENTMOVECANTSELECT';
+      break;
+    case 'spit_up':
+      if (draft.num(actor, 'stockpile') === 0 && champions('spitUpSelectable')) return 'STRINGID_CURRENTMOVECANTSELECT';
+      break;
+    case 'fail_if_not_arg_type': {
+      const changed = draft.vol(actor, 'types');
+      const types = typeof changed === 'string' && changed ? changed.split(',') : catalog.species.get(mon.speciesId)?.types ?? [];
+      if (!(types as readonly string[]).includes(String(move.effect.params?.['type'] ?? '')) && champions('movesThatRemoveType')) return 'STRINGID_CURRENTMOVECANTSELECT';
+      break;
+    }
+    case 'last_resort': {
+      const used = String(draft.vol(actor, 'usedMoves') ?? '').split(',');
+      if ((mon.moves.length < 2 || mon.moves.some((m) => m.moveId !== moveSlot.moveId && !used.includes(m.moveId))) && champions('lastResortSelectable')) return 'STRINGID_CURRENTMOVECANTSELECT';
+      break;
+    }
+    default:
+      break;
+  }
   // Sellar (de un rival), Gravedad, Anticura y Golpe Garganta.
   const foes = draft.activeRefs(actor.side === 'player' ? 'opponent' : 'player');
   if (foes.some((f) => draft.num(f, 'imprison') > 0 && draft.pokemon(f)?.moves.some((m) => m.moveId === moveSlot.moveId))) return 'STRINGID_PKMNCANTUSEMOVESEALED';
@@ -82,7 +112,7 @@ export const isTrappedIn = (state: BattleState, actor: BattlerRef, catalog: Batt
   if (isCommanderActive(draft, actor)) return true;
   const changed = draft.vol(actor, 'types');
   const types = typeof changed === 'string' && changed ? (changed.split(',') as PokemonType[]) : (catalog.species.get(mon.speciesId)?.types ?? []);
-  if (types.includes('ghost')) return false;
+  if (types.includes('ghost') && gen(catalog, 'ghostsEscape') >= 6) return false;
   const holdEffect = mon.heldItemId ? catalog.items.get(mon.heldItemId)?.holdEffect : undefined;
   if (holdEffect === 'shed_shell') return false;
   const by = draft.vol(actor, 'trappedBy');
@@ -94,12 +124,13 @@ export const isTrappedIn = (state: BattleState, actor: BattlerRef, catalog: Batt
     const v = draft.vol(r, 'ability');
     return typeof v === 'string' ? v : String(draft.pokemon(r)?.abilityId ?? '');
   };
+  if (ability(actor) === 'run_away' && gen(catalog, 'runAway') >= CHAMPIONS) return false;
   const gas = draft.activeRefs().some((r) => ability(r) === 'neutralizing_gas' && (draft.pokemon(r)?.currentHp ?? 0) > 0);
   const grounded = !types.includes('flying') && ability(actor) !== 'levitate' && draft.num(actor, 'magnetRise') === 0 && holdEffect !== 'air_balloon';
   if (!gas && draft.activeRefs(actor.side === 'player' ? 'opponent' : 'player').some((f) => {
     if ((draft.pokemon(f)?.currentHp ?? 0) === 0) return false;
     const a = ability(f);
-    return (a === 'shadow_tag' && ability(actor) !== 'shadow_tag') || (a === 'arena_trap' && grounded) || (a === 'magnet_pull' && types.includes('steel'));
+    return (a === 'shadow_tag' && (ability(actor) !== 'shadow_tag' || gen(catalog, 'shadowTagEscape') < 4)) || (a === 'arena_trap' && grounded) || (a === 'magnet_pull' && types.includes('steel'));
   })) return true;
   return draft.num(actor, 'wrapTurns') > 0 || (trapper !== null && (draft.pokemon(trapper)?.currentHp ?? 0) > 0) || draft.num(actor, 'ingrain') > 0;
 };

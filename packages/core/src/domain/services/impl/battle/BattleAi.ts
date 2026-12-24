@@ -88,7 +88,7 @@ export class BattleAi {
     const trainer = side.owners && actor.slot === 1 ? side.trainerB : side.trainer;
     const ally = this.decisions(draft).get(refKey({ side: actor.side, slot: 1 - actor.slot }));
     const partner = ally?.kind === 'fight' ? { move: this.moveOf(draft, ally), target: ally.target } : null;
-    return new AiMind(this.tools, draft, actor, new Set<TrainerAiFlag>(trainer?.aiFlags ?? (draft.kind === 'wild' && actor.side === 'opponent' ? this.wildFlags(draft) : [])), partner);
+    return new AiMind(this.tools, draft, actor, new Set<TrainerAiFlag>(trainer?.aiFlags ?? (actor.side === 'player' && draft.fieldNum('aiPlays') > 0 ? ['check_bad_move', 'try_to_faint', 'check_viability'] as const : draft.kind === 'wild' && actor.side === 'opponent' ? this.wildFlags(draft) : [])), partner);
   }
 
   /** ChooseMoveOrAction_Singles / _Doubles: el mejor de cada objetivo y, de esos, el objetivo donde más vale. */

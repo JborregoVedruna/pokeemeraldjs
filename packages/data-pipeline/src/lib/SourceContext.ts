@@ -29,13 +29,14 @@ export class SourceContext {
   }
 
   /** Lee un fichero con los #if ya resueltos. */
-  readPreprocessed(relative: string): string {
-    return this.readWithDefines(relative).text;
+  /** `extra`: `#define` que se cambian para esta lectura (lo que diría con una función encendida). */
+  readPreprocessed(relative: string, extra: Readonly<Record<string, string>> = {}): string {
+    return this.readWithDefines(relative, extra).text;
   }
 
   /** Igual que readPreprocessed, pero devuelve también las #define locales del fichero. */
-  readWithDefines(relative: string): { text: string; defines: Defines } {
-    const defines = new Map(this.defines);
+  readWithDefines(relative: string, extra: Readonly<Record<string, string>> = {}): { text: string; defines: Defines } {
+    const defines = new Map([...this.defines, ...Object.entries(extra)]);
     return { text: resolveConditionals(this.read(relative), defines), defines };
   }
 

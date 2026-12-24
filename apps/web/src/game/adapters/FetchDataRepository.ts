@@ -2,7 +2,9 @@ import {
   type ContestJson,
   DataNotFoundError,
   TypeChart,
+  describedWith,
   itemWith,
+  moveWith,
   speciesWith,
   scriptsWith,
   WorldMap,
@@ -39,34 +41,44 @@ export class FetchDataRepository implements IDataRepositoryPort {
   private scripts: Promise<ScriptData> | null = null;
   private species: Promise<ReadonlyMap<SpeciesId, Species>> | null = null;
   private items: Promise<ReadonlyMap<ItemId, Item>> | null = null;
+  private moves: Promise<ReadonlyMap<MoveId, Move>> | null = null;
+  private abilities: Promise<ReadonlyMap<AbilityId, Ability>> | null = null;
 
   /** `features`: funciones opcionales que se cambian sobre las del juego (en desarrollo y en las pruebas). */
   constructor(private readonly baseUrl: string, private readonly features: FeatureConfig = {}) {}
+
+  /** Un fichero de datos con lo que cambian las funciones opcionales encendidas. */
+  private async changed<K extends string, T extends { readonly id: K }>(file: string, change: (value: T, features: FeatureConfig | undefined) => T): Promise<ReadonlyMap<K, T>> {
+    const [all, config] = await Promise.all([this.indexed<K, T>(file), this.getGameConfig().catch(() => null)]);
+    return new Map([...all].map(([id, value]) => [id, change(value, config?.features)]));
+  }
 
   async getSpecies(id: SpeciesId): Promise<Species> {
     return this.pick('species', await this.getAllSpecies(), id);
   }
   async getAllSpecies(): Promise<ReadonlyMap<SpeciesId, Species>> {
-    this.species ??= Promise.all([this.indexed<SpeciesId, Species>('species.json'), this.getGameConfig().catch(() => null)]).then(([species, config]) => new Map([...species].map(([id, s]) => [id, speciesWith(s, config?.features)])));
+    this.species ??= this.changed<SpeciesId, Species>('species.json', speciesWith);
     return this.species;
   }
   async getMove(id: MoveId): Promise<Move> {
     return this.pick('move', await this.getAllMoves(), id);
   }
   async getAllMoves(): Promise<ReadonlyMap<MoveId, Move>> {
-    return this.indexed<MoveId, Move>('moves.json');
+    this.moves ??= this.changed<MoveId, Move>('moves.json', moveWith);
+    return this.moves;
   }
   async getAbility(id: AbilityId): Promise<Ability> {
     return this.pick('ability', await this.getAllAbilities(), id);
   }
   async getAllAbilities(): Promise<ReadonlyMap<AbilityId, Ability>> {
-    return this.indexed<AbilityId, Ability>('abilities.json');
+    this.abilities ??= this.changed<AbilityId, Ability>('abilities.json', describedWith);
+    return this.abilities;
   }
   async getItem(id: ItemId): Promise<Item> {
     return this.pick('item', await this.getAllItems(), id);
   }
   async getAllItems(): Promise<ReadonlyMap<ItemId, Item>> {
-    this.items ??= Promise.all([this.indexed<ItemId, Item>('items.json'), this.getGameConfig()]).then(([items, { features }]) => new Map([...items].map(([id, item]) => [id, itemWith(item, features)])));
+    this.items ??= this.changed<ItemId, Item>('items.json', itemWith);
     return this.items;
   }
   async getTrainer(id: TrainerId): Promise<Trainer> {

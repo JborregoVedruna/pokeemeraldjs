@@ -20,6 +20,8 @@ export * from './pokedex/Pokedex';
 export * from './pokedex/PokedexList';
 export * from './pokedex/DexDetails';
 export * from './config/GameConfig';
+export * from './config/BattleRules';
+export * from './config/Described';
 export { ALWAYS, FEATURES, feature, featureNumber, featureOn, parseFeatures, type FeatureConfig, type FeatureId, type FeatureValue } from './config/Features';
 export * from './easychat/EasyChat';
 export * from './easychat/TrendyPhrase';

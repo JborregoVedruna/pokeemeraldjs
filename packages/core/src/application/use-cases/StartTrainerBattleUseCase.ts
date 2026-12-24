@@ -1,5 +1,6 @@
+import { gen } from '../../domain/config/BattleRules';
 import { feature, featureNumber } from '../../domain/config/Features';
-import { battleProgress } from '../../domain/mechanics/Caps';
+import { battleProgress, canSkyBattle } from '../../domain/mechanics/Caps';
 import { pickParty, trainerAt } from '../../domain/trainer/TrainerPool';
 import { enterBattle } from './enterBattle';
 import { ItemId } from '../../domain/items/Item';
@@ -56,24 +57,30 @@ export class StartTrainerBattleUseCase {
       for (const template of t.party) {
         const species = await this.data.getSpecies(template.speciesId);
         const mon = this.factory.create({ species, level: template.level, moves, template, ability: feature(config, 'trainers.randomAbility'), originalTrainer: { name: t.name, id: 0 } }, this.random).toJSON();
-        out.push(t.ball ? { ...mon, caughtBall: ItemId(t.ball) } : mon);
+        out.push(t.ball && gen(config, 'trainerClassPokeBalls') >= 7 ? { ...mon, caughtBall: ItemId(t.ball) } : mon);
       }
       return out;
     };
     // "Multi Party: Half": con dos entrenadores en un lado, cada uno saca solo sus tres primeros (MULTI_PARTY_SIZE).
-    const half = (t: Trainer, list: Awaited<ReturnType<typeof partyOf>>) => (partner || second) && t.multiHalfParty ? list.slice(0, 3) : list;
+    const half = (t: Trainer, list: Awaited<ReturnType<typeof partyOf>>) => (partner || second) && (t.multiHalfParty || feature(config, 'battle.halfTeams')) ? list.slice(0, 3) : list;
     const partyA = half(trainer, await partyOf(trainer));
     const partyB = second ? half(second, await partyOf(second)) : [];
     const party = [...partyA, ...partyB];
     if (partner) return this.startMulti(trainer, second, partner, partyA, partyB, await partyOf(partner));
 
+    // PreparePartyForSkyBattle: solo van los que pueden volar.
+    const progress = battleProgress(config, player, 'trainer');
+    const species = progress['skyBattle'] ? await this.data.getAllSpecies() : null;
+    const own = species ? player.data.party.filter((m) => canSkyBattle(config, m, species.get(m.speciesId))) : player.data.party;
+    if (!own.some((m) => m.currentHp > 0)) return err(domainError('battle.no_able_pokemon', 'Ninguno de tus Pokémon puede luchar en el aire'));
+
     // Entrenadores de combate doble (Double Battle: Yes en trainers.party, o trainerbattle_double), si el jugador
     // tiene dos Pokémon que puedan luchar.
-    const double = (second !== null || trainer.doubleBattle) && player.data.party.filter((m) => !m.isEgg && m.currentHp > 0).length >= 2 && party.length >= 2;
+    const double = (second !== null || trainer.doubleBattle) && own.filter((m) => !m.isEgg && m.currentHp > 0).length >= 2 && party.length >= 2;
     const transition = this.engine.start({
       kind: 'trainer',
       format: double ? 'double' : 'single',
-      playerParty: player.data.party,
+      playerParty: own,
       opponentParty: party,
       opponentTrainer: trainer,
       ...(second && double ? { opponentTrainerB: second, opponentOwners: [...partyA.map(() => 0), ...partyB.map(() => 1)] } : {}),
@@ -84,7 +91,7 @@ export class StartTrainerBattleUseCase {
       playerTrainerId: player.data.trainerId,
       playerName: player.data.name,
       gimmicks: playerGimmicks(player, config),
-      progress: battleProgress(config, player, 'trainer'),
+      progress,
       environment: this.session.battleEnvironment(trainer.trainerClass),
       // BattleScript_FaintedMonTryChoose: en los combates del Frente (BATTLE_TYPE_FRONTIER) no se pregunta si cambiar.
       shiftStyle: this.session.battleStyle === 'shift' && !this.session.pendingTrainerBattle?.frontier,

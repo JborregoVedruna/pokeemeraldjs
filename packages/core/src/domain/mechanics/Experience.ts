@@ -45,6 +45,12 @@ export interface ExpGainInput {
   readonly smallBoosts?: number;
   /** No ha luchado: la mitad (Repartir Experiencia). */
   readonly shared?: boolean;
+  /** Escalada por la diferencia de nivel (5.ª, 7.ª y siguientes); si no, entre 7 y sin escalar. */
+  readonly scaled?: boolean;
+  /** Contra un entrenador, cuando aún daba ×1,5. */
+  readonly trainer?: boolean;
+  /** Hasta la 5.ª generación: entre cuántos se reparte (los que han luchado y los que llevan Repartir Experiencia). */
+  readonly split?: { readonly fought: number; readonly sharers: number; readonly holds: boolean };
   /** El tope de nivel, antes de los multiplicadores. */
   readonly cap?: (exp: number) => number;
 }
@@ -54,12 +60,17 @@ export interface ExpGainInput {
  *   base  = ⌊rendimiento · Nrival / 5⌋
  *   final = ⌊base · ((2·Nrival + 10) / (Nrival + Npropio + 10))^2.5⌋ + 1
  */
-export const experienceGain = ({ baseExpYield, defeatedLevel, receiverLevel, boosts = 0, smallBoosts = 0, shared = false, cap }: ExpGainInput): number => {
-  let value = Math.floor((baseExpYield * defeatedLevel) / 5);
-  if (shared) value = Math.max(1, Math.floor(value / 2));
+export const experienceGain = ({ baseExpYield, defeatedLevel, receiverLevel, boosts = 0, smallBoosts = 0, shared = false, scaled = true, trainer = false, split, cap }: ExpGainInput): number => {
+  let value = Math.floor((baseExpYield * defeatedLevel) / (scaled ? 5 : 7));
+  if (trainer) value = Math.floor((value * 150) / 100);
+  if (split) {
+    const pool = split.sharers > 0 ? Math.floor(value / 2) : value;
+    value = (split.fought > 0 ? Math.max(1, Math.floor(pool / split.fought)) : 0) + (split.holds ? Math.max(1, Math.floor(Math.floor(value / 2) / split.sharers)) : 0);
+  } else if (shared) value = Math.max(1, Math.floor(value / 2));
   if (cap) value = cap(value);
   for (let i = 0; i < boosts; i++) value = Math.floor((value * 150) / 100);
   for (let i = 0; i < smallBoosts; i++) value = Math.floor((value * 4915) / 4096);
+  if (!scaled) return value;
   const scale = ((2 * defeatedLevel + 10) / (defeatedLevel + receiverLevel + 10)) ** 2.5;
   return Math.floor(value * scale) + 1;
 };

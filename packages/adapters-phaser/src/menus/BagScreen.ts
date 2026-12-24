@@ -342,7 +342,7 @@ const sortPocket = async (ctx: MenuContext, view: BagView, pocket: keyof Invento
 };
 
 /** Recorre la mochila; en modo `give` devuelve el objeto elegido para dar (o null). */
-const runBagScreen = async (ctx: MenuContext, mode: Mode, remembered: { pocket: number; index: number[]; top: number[] }, seller?: MartSellController): Promise<string | null | true> => {
+const runBagScreen = async (ctx: MenuContext, mode: Mode, remembered: { pocket: number; index: number[]; top: number[]; /** Sin cambiar de bolsillo. */ locked?: boolean }, seller?: MartSellController): Promise<string | null | true> => {
   const { catalog } = ctx;
   // En la Pirámide (y al tirar cosas de su mochila), una lista única con sus huecos en vez de los bolsillos.
   const saved = ctx.app.queries.pyramidBag();
@@ -417,7 +417,7 @@ const runBagScreen = async (ctx: MenuContext, mode: Mode, remembered: { pocket: 
           }
           picked = 'again';
           break;
-        } else if ((b === 'left' || b === 'right') && mode !== 'blender' && !pyramid) {
+        } else if ((b === 'left' || b === 'right') && mode !== 'blender' && !pyramid && !remembered.locked) {
           // pocketSwitchDisabled en la licuadora.
           picked = b;
           break;
@@ -628,10 +628,14 @@ export const tossFromPyramidBag = async (ctx: MenuContext): Promise<void> => {
 };
 
 /** Mochila en combate (ITEMMENULOCATION_BATTLE): el id del objeto que se va a usar, o null. */
-export const chooseBattleItem = async (ctx: MenuContext, remembered: { pocket: number; index: number[]; top: number[] }): Promise<string | null> => {
+export const chooseBattleItem = async (ctx: MenuContext, remembered: { pocket: number; index: number[]; top: number[]; locked?: boolean }): Promise<string | null> => {
   const result = await runBagScreen(ctx, 'battle', remembered);
   return typeof result === 'string' ? result : null;
 };
+
+/** CB2_ChooseBall: solo las Poké Balls, para lanzar una a un salvaje ya vencido. */
+export const chooseBall = async (ctx: MenuContext): Promise<string | null> =>
+  chooseBattleItem(ctx, { pocket: Math.max(0, POCKETS.findIndex((p) => p.id === 'poke_balls')), index: [0, 0, 0, 0, 0], top: [0, 0, 0, 0, 0], locked: true });
 
 /** Vender en la tienda (ITEMMENULOCATION_SHOP): el precio, cuántos (ventana 18,11), la confirmación y la venta. */
 export const runMartSell = async (ctx: MenuContext, seller: MartSellController): Promise<void> => {

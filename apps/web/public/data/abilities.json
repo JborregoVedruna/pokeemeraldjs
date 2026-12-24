@@ -922,6 +922,12 @@
     "id": "magma_armor",
     "name": "Magma Armor",
     "description": "Prevents freezing.",
+    "descriptionWith": [
+      {
+        "feature": "battle.frostbite",
+        "description": "Prevents frostbite."
+      }
+    ],
     "flags": [
       "breakable"
     ]

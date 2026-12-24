@@ -16,6 +16,13 @@ export class TypeChart {
     return this.data[attacking]?.[defending] ?? 1;
   }
 
+  /** La tabla de los combates inversos (GetInverseTypeMultiplier): lo que resistía o era inmune recibe el doble, y al revés. */
+  inverse(): TypeChart {
+    const flip = (row: Readonly<Record<string, TypeMultiplier>>): Record<string, TypeMultiplier> =>
+      Object.fromEntries(Object.entries(row).map(([type, m]) => [type, m === 2 ? 0.5 : m === 1 ? 1 : 2]));
+    return new TypeChart(Object.fromEntries(Object.entries(this.data).map(([type, row]) => [type, flip(row ?? {})])));
+  }
+
   /** Efectividad combinada contra uno o dos tipos (0, 0.25, 0.5, 1, 2, 4). */
   effectiveness(attacking: PokemonType, defending: readonly PokemonType[]): number {
     const unique = [...new Set(defending)];

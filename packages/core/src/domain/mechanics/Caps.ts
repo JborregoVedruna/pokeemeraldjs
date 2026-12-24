@@ -1,3 +1,6 @@
+import { storeMon } from '../storage/PokemonStorage';
+import { MAX_PARTY_SIZE, type PokemonData } from '../pokemon/PokemonInstance';
+import { type Species } from '../pokemon/Species';
 import { feature, featureNumber, featureOn } from '../config/Features';
 import type { GameConfig } from '../config/GameConfig';
 import { MAX_LEVEL } from '../pokemon/GrowthRate';
@@ -41,6 +44,19 @@ export const cappedExp = (level: number, exp: number, cap: ExpCap): number => {
   return cap.gain === 'none' ? 0 : Math.floor(exp / [4, 8, 16, 32, 64][Math.min(4, level - cap.level)]!);
 };
 
+/** IsVictoryCatch: si tras vencer a un salvaje se le puede lanzar una bola (2, captura segura), con bolas y sitio donde guardarlo. */
+const catchAfterWin = (config: GameConfig, player: PlayerState): { readonly catchAfterWin?: number } => {
+  const sure = featureOn(config, 'battle.catchAfterWinFlag', player);
+  if (!sure && !featureOn(config, 'battle.catchAfterWinRandomFlag', player)) return {};
+  const balls = (player.data.inventory.poke_balls ?? []).some((s) => s.quantity > 0);
+  const room = player.party.length < MAX_PARTY_SIZE || storeMon(player, player.data.party[0]!).ok;
+  return balls && room ? { catchAfterWin: sure ? 2 : 1 } : {};
+};
+
+/** CanMonParticipateInSkyBattle: los de tipo Volador o con Levitación (con `skyBattle.strict`, solo los que valían en X e Y). */
+export const canSkyBattle = (config: GameConfig, mon: PokemonData, species: Species | undefined): boolean =>
+  !mon.isEgg && !!species && (species.types.includes('flying') || ['levitate', 'eelevate'].includes(String(mon.abilityId))) && !(species.skyBattleBanned && feature(config, 'skyBattle.strict'));
+
 /** Lo que el combate tiene que saber del jugador, para `BattleState.field`. Solo lo que se sale de lo normal. */
 export const battleProgress = (config: GameConfig, player: PlayerState, kind: 'wild' | 'trainer'): Readonly<Record<string, number | string>> => {
   const gain = feature(config, 'caps.expGain');
@@ -55,13 +71,18 @@ export const battleProgress = (config: GameConfig, player: PlayerState, kind: 'w
     ...(kind === 'trainer' && featureOn(config, 'battle.noWhiteoutFlag', player) ? { noWhiteout: 1 } : {}),
     ...(player.inventory.quantityOf('exp_charm' as never) > 0 ? { expCharm: 1 } : {}),
     ...(wildAi ? { wildAiFlags: wildAi } : {}),
+    ...(featureOn(config, 'battle.inverseFlag', player) ? { inverse: 1 } : {}),
+    ...(feature(config, 'battle.sleepClause') || featureOn(config, 'battle.sleepClauseFlag', player) ? { sleepClause: 1 } : {}),
+    ...(featureOn(config, 'battle.aiPlaysFlag', player) ? { aiPlays: 1 } : {}),
+    ...(kind === 'trainer' && featureOn(config, 'skyBattle.flag', player) ? { skyBattle: 1 } : {}),
+    ...(kind === 'wild' ? catchAfterWin(config, player) : {}),
   };
 };
 
 /** Overworld_ResetBattleFlagsAndVars: al perder se apagan. */
 export const resetBattleFeatures = (config: GameConfig, player: PlayerState): PlayerState => {
   if (!feature(config, 'battle.resetAfterWhiteout')) return player;
-  const flags = (['wild.forceDoubleFlag', 'wild.smartFlag', 'wild.noCatchingFlag', 'wild.noRunningFlag', 'battle.noWhiteoutFlag'] as const).map((id) => feature(config, id));
+  const flags = (['wild.forceDoubleFlag', 'wild.smartFlag', 'wild.noCatchingFlag', 'wild.noRunningFlag', 'battle.noWhiteoutFlag', 'battle.inverseFlag', 'dynamax.flag', 'skyBattle.flag'] as const).map((id) => feature(config, id));
   const vars = (['wild.extraAiFlags', 'battle.noBagVariable'] as const).map((id) => feature(config, id));
   const cleared = flags.reduce<PlayerState>((p, f) => (f && f !== '*' ? p.clearFlag(f) : p), player);
   return vars.reduce<PlayerState>((p, v) => (typeof v === 'string' ? p.setVar(v, 0) : p), cleared);

@@ -1,4 +1,8 @@
+import { gen } from '../config/BattleRules';
 import type { Brand } from '../../shared/Brand';
+import type { Described } from '../config/Described';
+import { describedWith } from '../config/Described';
+import { feature, type FeatureConfig } from '../config/Features';
 import type { PokemonType } from './PokemonType';
 
 export type MoveId = Brand<string, 'MoveId'>;
@@ -50,7 +54,25 @@ export interface MoveContestData {
   readonly comboMoves: readonly string[];
 }
 
-export interface Move {
+const frostbitten = (value: string): string => value.split(',').map((x) => (x === 'freeze_or_frostbite' ? 'frostbite' : x)).join(',');
+
+const PHYSICAL_TYPES: ReadonlySet<string> = new Set(['normal', 'fighting', 'flying', 'poison', 'ground', 'rock', 'bug', 'ghost', 'steel', 'mystery']);
+/** Hasta la 3.ª generación, físico o especial lo decía el tipo (B_PHYSICAL_SPECIAL_SPLIT). */
+export const categoryOfType = (type: PokemonType, category: MoveCategory): MoveCategory => (category === 'status' ? category : PHYSICAL_TYPES.has(type) ? 'physical' : 'special');
+
+/** Un movimiento con lo que cambian las funciones opcionales: con `battle.frostbite`, los que congelan dejan quemadura por frío. */
+export const moveWith = (move: Move, features: FeatureConfig | undefined): Move => {
+  const own = describedWith(move, features);
+  const described = gen(features ? { features } : {}, 'physicalSpecialSplit') < 4 ? { ...own, category: categoryOfType(move.type, move.category) } : own;
+  if (!feature(features ? { features } : {}, 'battle.frostbite')) return described;
+  const swap = (e: MoveEffect): MoveEffect => ({
+    ...e, kind: frostbitten(e.kind),
+    ...(e.params ? { params: Object.fromEntries(Object.entries(e.params).map(([k, v]) => [k, typeof v === 'string' ? frostbitten(v) : v])) } : {}),
+  });
+  return { ...described, effect: swap(move.effect), secondaryEffects: move.secondaryEffects.map(swap) };
+};
+
+export interface Move extends Described {
   /** Datos de concurso (FASE 20). */
   readonly contest?: MoveContestData;
   readonly id: MoveId;

@@ -1,3 +1,4 @@
+import { changedDescriptions } from '../lib/descriptions';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ItemId, type Item, type ItemEffect, type ItemUsageContext, type Pocket } from '@pokejs/core';
@@ -275,6 +276,7 @@ export const itemsExtractor: Extractor = {
       if (type && power > 0) naturalGift.set(`ITEM_${m[1]}_BERRY`, { type: type.toLowerCase(), power });
     }
     // Descripciones que cambian al encender una función opcional (las de los abonos).
+    const changed = changedDescriptions(source, 'src/data/items.h', 'ITEM_[A-Z0-9_]+');
     const withFeature = new Map<string, { feature: 'berries.mulch' | 'expShare.keyItem'; description: string }>();
     for (const m of source.read('src/data/items.h').matchAll(/\[(ITEM_\w+)\] =\s*\{[^[]*?#if OW_BERRY_MULCH_USAGE == TRUE\s*\.description = COMPOUND_STRING\(([\s\S]*?)\),\s*#else/g)) {
       withFeature.set(m[1] ?? '', { feature: 'berries.mulch', description: stringLiterals(m[2] ?? '').replace(/\n/g, ' ') });
@@ -312,7 +314,7 @@ export const itemsExtractor: Extractor = {
         usage: known.usage,
         effect: known.effect,
         description: stringLiterals(f.get('description') ?? '""').replace(/\n/g, ' '),
-        ...(withFeature.has(key) ? { descriptionWith: [withFeature.get(key)!] } : {}),
+        ...(withFeature.has(key) || changed.has(key) ? { descriptionWith: [...(withFeature.has(key) ? [withFeature.get(key)!] : []), ...(changed.get(key) ?? [])] } : {}),
         icon: iconOf(constToId(key, 'ITEM_'), body),
         ...(source.number(f.get('importance') ?? '0') || f.get('notConsumed') === 'TRUE' ? { reusable: true } : {}),
         ...(source.number(f.get('importance') ?? '0') ? { important: true } : {}),

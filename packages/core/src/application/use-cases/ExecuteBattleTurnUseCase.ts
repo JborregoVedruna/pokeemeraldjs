@@ -1,3 +1,6 @@
+import { gen } from '../../domain/config/BattleRules';
+import { feature, featureOn, ALWAYS } from '../../domain/config/Features';
+import { teraCharge } from '../../domain/battle/PlayerGimmicks';
 import type { RoamerService } from '../world/RoamerService';
 import { removePokeblock, safariPokeblockReaction } from '../../domain/pokeblock/Pokeblock';
 import { text, textPages } from '../../shared/Texts';
@@ -13,7 +16,7 @@ import { ItemId } from '../../domain/items/Item';
 import type { BattleEngine, BattleTransition } from '../../domain/services/BattleEngine';
 import { MAX_PARTY_SIZE, PokemonInstance, type PokemonData, type PokemonUid } from '../../domain/pokemon/PokemonInstance';
 import * as Storage from '../../domain/storage/PokemonStorage';
-import { EMPTY_GAME_CONFIG, storageName } from '../../domain/config/GameConfig';
+import { EMPTY_GAME_CONFIG, storageName, type GameConfig } from '../../domain/config/GameConfig';
 import type { GameSession } from '../session/GameSession';
 import type { IDataRepositoryPort } from '../ports/driven/IDataRepositoryPort';
 import type { IEventPublisherPort } from '../ports/driven/IEventPublisherPort';
@@ -27,7 +30,8 @@ export type BattleTurnInput =
   | { readonly kind: 'actions'; readonly actions: readonly BattleAction[] }
   | { readonly kind: 'replacement'; readonly partyIndex: number }
   /** ESTILO CAMBIO: cambiar (índice) o no (null) antes de que el rival saque a otro. */
-  | { readonly kind: 'shift'; readonly partyIndex: number | null };
+  | { readonly kind: 'shift'; readonly partyIndex: number | null }
+  | { readonly kind: 'catch'; readonly itemId: ItemId | null };
 
 
 /** Tope de dinero (MAX_MONEY). */
@@ -62,9 +66,12 @@ export class ExecuteBattleTurnUseCase {
 
   /** Las flags de las medallas (para el dinero que se pierde). */
   private badgeFlags: readonly string[] = [];
+  /** La configuración del juego, por la generación de cada regla. */
+  private rules: GameConfig = EMPTY_GAME_CONFIG;
 
   private async loadItemSets(): Promise<void> {
-    if (this.badgeFlags.length === 0) this.badgeFlags = (await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG)).flags.badges;
+    this.rules = await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG);
+    this.badgeFlags = this.rules.flags.badges;
     if (this.berries.size > 0) return;
     const items = typeof this.data.getAllItems === 'function' ? await this.data.getAllItems().catch(() => new Map()) : new Map();
     for (const item of items.values()) {
@@ -79,6 +86,7 @@ export class ExecuteBattleTurnUseCase {
       return err(domainError('battle.not_active', 'No hay combate en curso'));
     }
     const state = this.session.requireBattle();
+    if (input.kind === 'catch' && input.itemId && this.session.requirePlayer().inventory.quantityOf(input.itemId) === 0) return err(domainError('battle.item_missing', `No te quedan ${input.itemId}`));
     const itemAction = input.kind === 'actions' ? input.actions.find((a) => a.kind === 'item' && a.actor.side === 'player') : undefined;
     if (itemAction?.kind === 'item' && this.session.requirePlayer().inventory.quantityOf(itemAction.itemId) === 0) {
       return err(domainError('battle.item_missing', `No te quedan ${itemAction.itemId}`));
@@ -100,6 +108,8 @@ export class ExecuteBattleTurnUseCase {
       ? this.engine.submitActions(state, actions)
       : input.kind === 'shift'
         ? this.engine.submitShift(state, input.partyIndex)
+        : input.kind === 'catch'
+        ? this.engine.submitCatch(state, input.itemId)
         : this.engine.submitReplacement(state, input.partyIndex);
     if (!result.ok) return result;
 
@@ -134,6 +144,7 @@ export class ExecuteBattleTurnUseCase {
     await this.renderer.playSequence(events.slice(start));
     // Una bola apartada por el entrenador no se gasta.
     if (itemAction?.kind === 'item' && !events.some((e) => e.type === 'battle.capture_attempted' && e.blocked)) await this.consumeItem(itemAction.itemId);
+    if (input.kind === 'catch' && input.itemId) await this.consumeItem(input.itemId);
     await this.renderer.updateBattle(next, { inventory: this.session.requirePlayer().data.inventory });
 
     if (next.phase === 'finished') await this.finish(next);
@@ -217,7 +228,7 @@ export class ExecuteBattleTurnUseCase {
       if (typed && typed.toUpperCase() !== name.toUpperCase()) this.caught = { ...this.caught, nickname: typed };
     }
     if (player.party.length < MAX_PARTY_SIZE) return;
-    if (this.renderer.battleChooseForBox && await this.renderer.battleAsk(textPages('STRINGID_SENDCAUGHTMONPARTYORBOX', { B_DEF_NAME: this.caught.nickname ?? name }))) {
+    if (this.renderer.battleChooseForBox && gen(config, 'catchSwapIntoParty') >= 7 && await this.renderer.battleAsk(textPages('STRINGID_SENDCAUGHTMONPARTYORBOX', { B_DEF_NAME: this.caught.nickname ?? name }))) {
       // El equipo, como ha quedado en el combate.
       const party = state.sides.player.party;
       const moves = await this.data.getAllItems().then((items) => new Set([...items.values()].flatMap((i) => (i.effect.kind === 'teach_move' && String(i.id).startsWith('hm') ? [i.effect.moveId] : [])))).catch(() => new Set<string>());
@@ -313,7 +324,7 @@ export class ExecuteBattleTurnUseCase {
       // Cmd_getmoneyreward (B_WHITEOUT_MONEY, 4.ª generación en adelante): según las medallas y el nivel más alto.
       const level = Math.max(1, ...player.data.party.filter((p) => !p.isEgg).map((p) => p.level));
       const badges = this.badgeFlags.filter((f) => player.hasFlag(f)).length;
-      const lost = Math.min(player.data.money, (WHITEOUT_MONEY[Math.min(badges, WHITEOUT_MONEY.length - 1)] ?? 0) * level);
+      const lost = gen(this.rules, 'whiteoutMoney') < 4 ? Math.floor(player.data.money / 2) : Math.min(player.data.money, (WHITEOUT_MONEY[Math.min(badges, WHITEOUT_MONEY.length - 1)] ?? 0) * level);
       this.session.player = player.with({ money: player.data.money - lost });
       const paid = message(state.kind === 'trainer' ? 'STRINGID_PLAYERWHITEOUT2_TRAINER' : 'STRINGID_PLAYERWHITEOUT2_WILD', { buff1: lost });
       return state.outcome.forfeited ? [paid] : [message('STRINGID_PLAYERWHITEOUT', {}), paid, message('STRINGID_PLAYERWHITEOUT3', {})];
@@ -334,10 +345,12 @@ export class ExecuteBattleTurnUseCase {
   /** Vuelca el equipo resultante (PS, PP, EXP, capturas) al estado del jugador. */
   private async finish(state: BattleState): Promise<void> {
     // ActivateTera: el Teraorbe pierde la carga (B_FLAG_TERA_ORB_CHARGED) hasta que se cure al equipo.
-    const tera = (await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG)).gimmicks?.tera;
-    if (tera?.spend && tera.flag && Number(state.field?.['gimmickUsed:player:0:tera'] ?? 0) > 0 && !(tera.noCostFlag && this.session.requirePlayer().hasFlag(tera.noCostFlag))) {
-      this.session.player = this.session.requirePlayer().clearFlag(tera.flag);
-    }
+    const settings = await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG);
+    const spent = Number(state.field?.['gimmickUsed:player:0:tera'] ?? 0) > 0 && !featureOn(settings, 'tera.freeFlag', this.session.requirePlayer()) ? teraCharge(this.session.requirePlayer(), settings) : null;
+    if (spent) this.session.player = this.session.requirePlayer().clearFlag(spent);
+    // HandleBattleVariantEndParty: el combate aéreo se acaba aquí.
+    const sky = Number(state.field?.['skyBattle'] ?? 0) > 0 ? feature(settings, 'skyBattle.flag') : null;
+    if (sky && sky !== ALWAYS) this.session.player = this.session.requirePlayer().clearFlag(sky);
     const player = this.session.requirePlayer();
     const outcome = state.outcome;
     // Amistad: +por cada nivel subido, -1 si se debilitó (AdjustFriendship en el combate).
@@ -353,7 +366,7 @@ export class ExecuteBattleTurnUseCase {
       let mon: PokemonData = p;
       // TryRestoreHeldItems (B_RESTORE_HELD_BATTLE_ITEMS Gen 9 y B_TRAINERS_KNOCK_OFF_ITEMS): lo que llevaba al empezar
       // vuelve, lo haya gastado, perdido o cambiado, salvo las bayas.
-      if (old?.heldItemId && p.heldItemId !== old.heldItemId && !this.berries.has(String(old.heldItemId))) mon = { ...mon, heldItemId: old.heldItemId };
+      if (old?.heldItemId && gen(settings, 'restoreHeldBattleItems') >= 9 && p.heldItemId !== old.heldItemId && !this.berries.has(String(old.heldItemId))) mon = { ...mon, heldItemId: old.heldItemId };
       if (old && p.level > old.level) {
         leveled.push(p.uid);
         for (let l = old.level; l < p.level; l++) mon = adjustFriendship(mon, 'grow_level', { mapSection });
@@ -372,7 +385,7 @@ export class ExecuteBattleTurnUseCase {
         : mon;
     });
     // La mitad que luchó vuelve a su sitio en el equipo entero (CB2_EndSpecialTrainerBattle / LoadPlayerParty).
-    if (partnered) {
+    if (partnered || battleParty.length < player.data.party.length) {
       const fought = new Map(party.map((p) => [String(p.data.uid), p]));
       party = player.data.party.map((p) => fought.get(String(p.uid)) ?? PokemonInstance.create(p));
       this.session.halfParty = null;

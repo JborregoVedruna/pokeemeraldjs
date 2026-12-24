@@ -1,3 +1,4 @@
+import { changedDescriptions } from '../lib/descriptions';
 import { join } from 'node:path';
 import type { Ability, AbilityFlag } from '@pokejs/core';
 import { designatedEntries, parseFields, stringLiterals } from '../lib/c/structs';
@@ -14,6 +15,7 @@ export const abilitiesExtractor: Extractor = {
   async run(ctx: ExtractContext): Promise<ExtractReport> {
     const { source, state } = ctx;
     const text = source.readPreprocessed('src/data/abilities.h');
+    const changed = changedDescriptions(source, 'src/data/abilities.h', 'ABILITY_[A-Z0-9_]+');
     const abilities: Ability[] = [];
     for (const { key, body } of designatedEntries(text, 'ABILITY_[A-Z0-9_]+')) {
       if (!state.requiredAbilities.has(key)) continue;
@@ -22,6 +24,7 @@ export const abilitiesExtractor: Extractor = {
         id: constToId(key, 'ABILITY_') as Ability['id'],
         name: stringLiterals(f.get('name') ?? '""'),
         description: stringLiterals(f.get('description') ?? '""').replace(/\n/g, ' '),
+        ...(changed.has(key) ? { descriptionWith: changed.get(key)! } : {}),
         ...(flagsOf(f).length > 0 ? { flags: flagsOf(f) } : {}),
       });
     }

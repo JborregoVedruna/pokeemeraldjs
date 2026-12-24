@@ -1141,7 +1141,7 @@ export const gameConfigExtractor: Extractor = {
           groups: { '2': ['berry_blender.BLENDER_DUDE', 'berry_blender.BLENDER_LASSIE'], '3': ['berry_blender.BLENDER_MISS', 'berry_blender.BLENDER_LADDIE', 'berry_blender.BLENDER_LASSIE'] },
         },
       },
-      // Lo que pide cada mecánica al jugador: el objeto de HasPlayerUnlockedGimmick y los flags de battle.h.
+      // El objeto que pide cada mecánica al jugador (HasPlayerUnlockedGimmick).
       gimmicks: (() => {
         // HasPlayerUnlockedGimmick: varios `case` seguidos comparten el objeto del primer return que venga detrás.
         const unlocked = /bool32 HasPlayerUnlockedGimmick\([^)]*\)\s*\{([\s\S]*?)\n\}/.exec(source.read('src/battle_gimmick.c'))?.[1] ?? '';
@@ -1151,18 +1151,12 @@ export const gameConfigExtractor: Extractor = {
           if (!item) throw new Error(`Sin objeto clave para ${gimmick} en HasPlayerUnlockedGimmick`);
           return item.toLowerCase();
         };
-        const config = source.read('include/config/battle.h');
-        const flag = (name: string): string | null => {
-          const v = new RegExp(`#define\\s+${name}\\s+(\\w+)`).exec(config)?.[1] ?? '0';
-          return v === '0' ? null : v;
-        };
-        const alwaysCharged = /#define\s+B_TERA_ORB_ALWAYS_CHARGED\s+TRUE/.test(config);
         return {
           mega: { item: itemOf('GIMMICK_MEGA') },
           ultra_burst: { item: itemOf('GIMMICK_ULTRA_BURST') },
           z_move: { item: itemOf('GIMMICK_Z_MOVE') },
-          dynamax: { item: itemOf('GIMMICK_DYNAMAX'), flag: flag('B_FLAG_DYNAMAX_BATTLE') },
-          tera: { item: itemOf('GIMMICK_TERA'), ...(alwaysCharged ? {} : { flag: flag('B_FLAG_TERA_ORB_CHARGED'), spend: true, noCostFlag: flag('B_FLAG_TERA_ORB_NO_COST') }) },
+          dynamax: { item: itemOf('GIMMICK_DYNAMAX') },
+          tera: { item: itemOf('GIMMICK_TERA') },
         };
       })(),
       // Fusiones (struct Fusion y las tablas de cambio de movimientos de Kyurem) y los objetos que preguntan la forma

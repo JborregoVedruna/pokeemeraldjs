@@ -1,3 +1,4 @@
+import { type FeatureConfig } from '../config/Features';
 import type { Weather } from '../battle/Weather';
 import type { Move } from '../pokemon/Move';
 import type { PokemonData } from '../pokemon/PokemonInstance';
@@ -23,6 +24,10 @@ export interface DamageContext {
   readonly move: Move;
   readonly weather: Weather;
   readonly typeChart: TypeChart;
+  /** Para elegir la generación de cada regla (`gen`). */
+  readonly rules?: { readonly features?: FeatureConfig };
+  /** Lo que mira el crítico de la 1.ª generación: su Velocidad base. */
+  readonly attackerBaseSpeed?: number;
   readonly isDoubleBattle: boolean;
   readonly targetsCount: number;
   readonly screens: { readonly reflect: boolean; readonly lightScreen: boolean };
@@ -93,5 +98,5 @@ export interface DamageResult {
  */
 export interface DamageCalculator {
   calculate(context: DamageContext, random: RandomSource): DamageResult;
-  criticalHitChance(stage: number): number;
+  criticalHitChance(stage: number, rules?: DamageContext['rules']): number;
 }

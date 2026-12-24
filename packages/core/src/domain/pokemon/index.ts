@@ -12,6 +12,7 @@ export * from './TeachMove';
 export * from './Evolution';
 export * from './Friendship';
 export * from './Pokerus';
+export * from './MonStats';
 export * from './FormChanges';
 export * from './Fusion';
 export * from './AbilityItems';

@@ -1,3 +1,5 @@
+import { gen } from '../config/BattleRules';
+import { type FeatureConfig } from '../config/Features';
 import type { MajorStatus } from '../pokemon/StatusCondition';
 import type { RandomSource } from '../services/RandomSource';
 
@@ -13,6 +15,8 @@ export interface CaptureInput {
   readonly flatBonus?: number;
   /** Medallas que tiene el jugador (sin poner, no se mira): a los de más nivel del que obedecen cuesta más capturarlos. */
   readonly badges?: number;
+  /** Para elegir la generación de cada regla (`gen`). */
+  readonly rules?: { readonly features?: FeatureConfig };
   /** Master Ball u otra captura garantizada. */
   readonly guaranteed?: boolean;
   /** Captura crítica: especies capturadas, tamaño de la Pokédex y si lleva el Amuleto Captura; `owned`, si ya la tiene. */
@@ -44,10 +48,12 @@ export const captureOdds = (input: CaptureInput): number => {
   let odds = Math.floor(((input.maxHp * 3 - input.currentHp * 2) * Math.max(0, rate)) / (input.maxHp * 3));
   odds = Math.floor(odds * input.ballMultiplier);
   // B_MISSING_BADGE_CATCH_MALUS (9.ª generación): ×0,8 por cada medalla que falta para que obedezca.
-  for (let i = input.badges ?? BADGES; i < BADGES && input.level > (BADGE_LEVEL[i] ?? 100); i++) odds = Math.floor((odds * 4) / 5);
-  if (input.level <= 13) odds = Math.floor((odds * (36 - input.level * 2)) / 10);
+  if (gen(input.rules, 'missingBadgeCatchMalus') >= 9) for (let i = input.badges ?? BADGES; i < BADGES && input.level > (BADGE_LEVEL[i] ?? 100); i++) odds = Math.floor((odds * 4) / 5);
+  const low = gen(input.rules, 'lowLevelCatchBonus');
+  if (low >= 9 && input.level <= 13) odds = Math.floor((odds * (36 - input.level * 2)) / 10);
+  else if (low === 8 && input.level <= 20) odds = Math.floor((odds * (30 - input.level)) / 10);
   const kind = input.status.kind;
-  if (kind === 'sleep' || kind === 'freeze') odds = Math.floor((odds * 25) / 10);
+  if (kind === 'sleep' || kind === 'freeze') odds = Math.floor((odds * (gen(input.rules, 'incapacitatedCatchBonus') >= 5 ? 25 : 20)) / 10);
   else if (kind === 'poison' || kind === 'toxic' || kind === 'burn' || kind === 'paralysis' || kind === 'frostbite') odds = Math.floor((odds * 15) / 10);
   return Math.max(1, odds);
 };
@@ -63,7 +69,7 @@ const isCritical = (odds: number, info: NonNullable<CaptureInput['critical']>, r
 /** SetBallThrowShakes: cuántas veces se agita la bola y si se queda dentro. */
 export const attemptCapture = (input: CaptureInput, random: RandomSource): CaptureResult => {
   // FinalizeCapture: si ya se tenía la especie, la captura se ve como crítica (B_CRITICAL_CAPTURE_IF_OWNED).
-  const caught = (odds: number, critical: boolean): CaptureResult => ({ success: true, shakes: 4, odds, critical: critical || (input.critical?.owned ?? false) });
+  const caught = (odds: number, critical: boolean): CaptureResult => ({ success: true, shakes: 4, odds, critical: critical || (gen(input.rules, 'criticalCaptureIfOwned') >= 9 && (input.critical?.owned ?? false)) });
   if (input.guaranteed) return caught(255, false);
   const odds = captureOdds(input);
   const critical = input.critical ? isCritical(odds, input.critical, random) : false;

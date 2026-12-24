@@ -282,6 +282,7 @@ export const EMERALD_SPECIAL_ACTIONS: GameConfig['specials']['actions'] = {
   GetItemBallIdAndAmountFromTemplate: 'item_ball.load',
   rockSmashRNG: 'rock_smash.roll',
   Scrcmd_rockSmashGenerateItem: 'rock_smash.item',
+  TrySkyBattle: 'sky_battle.try',
   Script_ClearDowsingColor: 'dowsing.quiet',
   Script_UpdateDowseState: 'dowsing.update',
   TryBufferWaldaPhrase: 'wallpaper_phrase.buffer',

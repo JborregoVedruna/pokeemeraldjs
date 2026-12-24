@@ -1,3 +1,4 @@
+import { changedDescriptions } from '../lib/descriptions';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Move, MoveCategory, MoveEffect, MoveTarget, PokemonType } from '@pokejs/core';
@@ -38,6 +39,7 @@ export const movesExtractor: Extractor = {
     const flag = (fields: Map<string, string>, name: string): boolean => fields.has(name) && source.number(fields.get(name) ?? '0') !== 0;
 
     const species = JSON.parse(readFileSync(join(ctx.dataDir, 'species.json'), 'utf8')) as { id: string }[];
+    const changed = changedDescriptions(source, SOURCE_PATHS.movesInfo, 'MOVE_[A-Z0-9_]+');
     const special = specialMoves(source, new Set(species.map((s) => s.id)));
     for (const entry of designatedEntries(text, 'MOVE_[A-Z0-9_]+')) {
       if (!state.requiredMoves.has(entry.key) && !special.has(entry.key) && !EXTRA_MOVES.has(entry.key)) continue;
@@ -80,6 +82,7 @@ export const movesExtractor: Extractor = {
           highCritRatio: criticalHitStage > 0,
         },
         description: stringLiterals(get('description', '""')).replace(/\n/g, ' '),
+        ...(changed.has(entry.key) ? { descriptionWith: changed.get(entry.key)! } : {}),
         // Concursos: categoría, efecto y combos (contestComboMoves = {A, B, …}).
         ...(f.has('contestEffect')
           ? {
