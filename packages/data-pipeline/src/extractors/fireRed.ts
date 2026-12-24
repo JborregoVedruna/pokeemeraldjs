@@ -1,37 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { deflateSync } from 'node:zlib';
-import type { GameConfig } from '@pokejs/core';
-import { buildFrlgScreensEngine, hasFrlgScreens } from '../cc/frlgScreensEngine';
+import { buildFrlgScreensEngine } from '../cc/frlgScreensEngine';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { PaletteRam, crop, hstack, loadPalette, spriteRgba, type RgbaImage } from '../lib/gbaGraphics';
 import { composeBg, readTiles } from '../lib/introMovie';
 import { writeBinary, writeJson } from '../lib/io';
 import { encodeRgba } from '../lib/png';
-
-/** El comienzo y el final de Rojo Fuego, sobre la configuración común: el rival, la casa, el Salón de la Fama y la ficha. */
-export const fireRedStart = (config: GameConfig): Partial<GameConfig> => ({
-  // ExpandPlaceholder_RivalName, si no se le ha puesto nombre.
-  rivalName: { male: 'GREEN', female: 'RED' },
-  playerHome: { male: 'HEAL_LOCATION_PALLET_TOWN', female: 'HEAL_LOCATION_PALLET_TOWN' },
-  playerPics: { male: 'trainers/red.png', female: 'trainers/leaf.png' },
-  trainerCard: {
-    ...config.trainerCard,
-    // CountPlayerTrainerStars: la nacional completa y los dos minijuegos (200 bayas recogidas y 200 saltos).
-    nationalStar: true,
-    recordStar: { 'berryPicking.berriesPicked': 200, 'pokemonJump.jumpsInRow': 200 },
-    photos: { vars: [1, 2, 3, 4, 5, 6].map((n) => `VAR_TRAINER_CARD_MON_ICON_${n}`), tintVar: 'VAR_TRAINER_CARD_MON_ICON_TINT_IDX' },
-    stickers: ['VAR_HOF_BRAG_STATE', 'VAR_EGG_BRAG_STATE', 'VAR_LINK_WIN_BRAG_STATE'],
-  },
-  ...(config.gameClear ? {
-    gameClear: {
-      ...config.gameClear,
-      continueAt: { male: 'HEAL_LOCATION_PALLET_TOWN', female: 'HEAL_LOCATION_PALLET_TOWN' },
-      // SetWarpsToRollCredits (hall_of_fame_frlg.c).
-      then: { map: 'IndigoPlateau_Exterior_Frlg', x: 11, y: 6, vars: { VAR_MAP_SCENE_INDIGO_PLATEAU_EXTERIOR: 1 }, flags: ['FLAG_HIDE_MAP_NAME_POPUP'] },
-    },
-  } : {}),
-});
 
 /** Las funciones de C de las pantallas compiladas de las que salen sus sonidos y gritos. */
 const SCREEN_SOURCES = ['intro_frlg.c', 'title_screen_frlg.c', 'credits_frlg.c'];
@@ -42,10 +17,10 @@ const SCREEN_SOURCES = ['intro_frlg.c', 'title_screen_frlg.c', 'credits_frlg.c']
  */
 export const fireRedExtractor: Extractor = {
   name: 'fireRed',
+  games: ['firered'],
   async run(ctx: ExtractContext): Promise<ExtractReport> {
     const { source } = ctx;
     const { root } = source;
-    if (source.version !== 'firered' || !hasFrlgScreens(root)) return { name: 'fireRed', outputs: [], count: 0, warnings: [] };
     const outputs: string[] = [];
 
     const engine = buildFrlgScreensEngine(root);

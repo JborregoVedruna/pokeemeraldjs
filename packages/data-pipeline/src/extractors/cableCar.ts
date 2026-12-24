@@ -17,6 +17,7 @@ const BG_PALETTES = 4;
  */
 export const cableCarExtractor: Extractor = {
   name: 'cableCar',
+  games: ['emerald'],
   async run(ctx: ExtractContext): Promise<ExtractReport> {
     const dir = join(ctx.source.root, 'graphics/cable_car');
     if (!existsSync(join(dir, 'bg.png'))) return { name: 'cableCar', outputs: [], count: 0, warnings: ['Sin gráficos del teleférico'] };

@@ -1320,13 +1320,20 @@
       "name": "general-petalburg",
       "image": "../tilesets/general-petalburg.png",
       "imagewidth": 512,
-      "imageheight": 656,
+      "imageheight": 1312,
       "tilewidth": 16,
       "tileheight": 16,
-      "tilecount": 1312,
+      "tilecount": 2621,
       "columns": 32,
       "margin": 0,
-      "spacing": 0
+      "spacing": 0,
+      "properties": [
+        {
+          "name": "animations",
+          "type": "string",
+          "value": "../tilesets/general-petalburg.json"
+        }
+      ]
     }
   ]
 }

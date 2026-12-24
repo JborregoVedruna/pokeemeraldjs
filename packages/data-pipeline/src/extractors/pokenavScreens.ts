@@ -48,6 +48,7 @@ const original = (name: string): string => (name === 'region_map' ? 'hoenn_map' 
  */
 export const pokenavScreensExtractor: Extractor = {
   name: 'pokenavScreens',
+  games: ['emerald'],
   async run(ctx: ExtractContext): Promise<ExtractReport> {
     const { root } = ctx.source;
     const file = (n: string): string => join(root, DIR, n);

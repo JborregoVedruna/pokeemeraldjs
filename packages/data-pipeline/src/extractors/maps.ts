@@ -1,4 +1,5 @@
 import { parseJascPal } from '../lib/pal';
+import type { Rgb } from '../lib/png';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import type {
@@ -6,10 +7,14 @@ import type {
 } from '@pokejs/core';
 import { initialFacingOf, npcMovementOf } from '@pokejs/core';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
-import { writeBinary, writeJson } from '../lib/io';
+import { writeBinary, writeCompactJson, writeJson } from '../lib/io';
 import { constToId, itemAliases } from '../lib/names';
+import { TileAnimations } from '../lib/tileAnimations';
+import { tileCycles } from '../lib/tileCycles';
 import { composeTilesets, METATILE_SIZE, TilesetCatalog, type ComposedTileset, EMERALD_SIZES, FRLG_SIZES, LAYER_COVERED, LAYER_NORMAL } from '../lib/tileset';
-import { INITIAL_SCOPE, SOURCE_PATHS } from '../config';
+import { INITIAL_SCOPE, SOURCE_PATHS, type SourceVersion } from '../config';
+import { SHARED_TRAINER_SCRIPTS } from './trainers';
+import { exclusiveSpecies, isOfVersion, shareSlots, type RawZone } from '../lib/sharedEncounters';
 import { breathe } from '../lib/breathe';
 import { hillTrainerId, readFacilityClasses, readTrainerHill } from '../lib/trainerHill';
 
@@ -29,21 +34,23 @@ function allMapScripts(dir: string): string {
 }
 
 // ---- formatos JSON de pokeemerald (data/maps/*/map.json, layouts.json, wild_encounters.json) ----
+interface RawObject { type?: 'object'; local_id?: string; graphics_id: string; x: number; y: number; movement_type: string; trainer_type: string; trainer_sight_or_berry_tree_id: string; script: string; flag?: string; movement_range_x?: number; movement_range_y?: number }
+/** Un objeto de un mapa vecino que se ve desde este (OBJ_KIND_CLONE). */
+interface RawClone { type: 'clone'; graphics_id: string; x: number; y: number; target_local_id: string; target_map: string }
 interface RawMap {
   shared_events_map?: string;
   id: string; name: string; layout: string; music: string; weather: string; region_map_section?: string; show_map_name?: boolean; map_type?: string; battle_scene?: string; requires_flash?: boolean; allow_escaping?: boolean; allow_cycling?: boolean; allow_running?: boolean;
   connections: { map: string; offset: number; direction: string }[] | null;
-  object_events: { local_id?: string; graphics_id: string; x: number; y: number; movement_type: string; trainer_type: string; trainer_sight_or_berry_tree_id: string; script: string; flag?: string; movement_range_x?: number; movement_range_y?: number }[];
+  object_events: (RawObject | RawClone)[];
   warp_events: { x: number; y: number; dest_map: string; dest_warp_id: string }[];
   coord_events: { type: string; x: number; y: number; var?: string; var_value?: string; script?: string; weather?: string }[];
   bg_events: { type: string; x: number; y: number; script?: string; player_facing_dir?: string; secret_base_id?: string; item?: string; flag?: string; quantity?: number; underfoot?: boolean }[];
 }
 interface RawLayout { id: string; width: number; height: number; primary_tileset: string; secondary_tileset: string; blockdata_filepath: string; border_filepath?: string; layout_version?: string }
-interface RawMonSlot { min_level: number; max_level: number; species: string }
 interface RawEncounters {
   wild_encounter_groups: {
     fields?: { type: string; encounter_rates: number[]; groups?: Record<string, number[]> }[];
-    encounters: ({ map?: string } & Record<string, { encounter_rate: number; mons: RawMonSlot[] } | string | undefined>)[];
+    encounters: RawZone[];
   }[];
 }
 
@@ -105,16 +112,29 @@ export const mapsExtractor: Extractor = {
     }
 
     const sizes = source.version === 'firered' ? FRLG_SIZES : EMERALD_SIZES;
+    const animations = new TileAnimations(root);
+    const composeFor = (layout: RawLayout, palette?: { index: number; colors: readonly Rgb[] }): ComposedTileset =>
+      composeTilesets(root, catalog.resolve(layout.primary_tileset), catalog.resolve(layout.secondary_tileset), {
+        sizes, timeline: animations.of(layout.primary_tileset, layout.secondary_tileset, sizes), cycles: tileCycles(source, layout.secondary_tileset), ...(palette ? { palette } : {}),
+      });
+    /** Escribe la imagen del tileset y, si algo se mueve, cómo (al lado, con el mismo nombre). */
+    const writeTileset = (key: string, tileset: ComposedTileset): void => {
+      const file = join(ctx.assetsDir, 'tilesets', `${key}.png`);
+      writeBinary(file, tileset.png);
+      outputs.push(file);
+      if (!moves(tileset)) return;
+      const data = join(ctx.assetsDir, 'tilesets', `${key}.json`);
+      writeCompactJson(data, { animations: tileset.animations, ...(Object.keys(tileset.cycles).length > 0 ? { cycles: tileset.cycles } : {}) }, 2);
+      outputs.push(data);
+    };
     /** Tileset compuesto (compartido entre mapas con el mismo par primario/secundario). */
     const composedFor = (layout: RawLayout): { key: string; tileset: ComposedTileset } => {
       const pairKey = `${layout.primary_tileset}+${layout.secondary_tileset}`;
       let entry = composed.get(pairKey);
       if (!entry) {
         const key = `${constToId(layout.primary_tileset, 'gTileset_')}-${constToId(layout.secondary_tileset, 'gTileset_')}`;
-        const tileset = composeTilesets(root, catalog.resolve(layout.primary_tileset), catalog.resolve(layout.secondary_tileset), undefined, sizes);
-        const file = join(ctx.assetsDir, 'tilesets', `${key}.png`);
-        writeBinary(file, tileset.png);
-        outputs.push(file);
+        const tileset = composeFor(layout);
+        writeTileset(key, tileset);
         entry = { key, tileset };
         composed.set(pairKey, entry);
       }
@@ -154,6 +174,7 @@ export const mapsExtractor: Extractor = {
     const facilityClasses = readFacilityClasses(source);
     const HILL_DIRS: Record<string, Direction> = { DIR_SOUTH: 'down', DIR_NORTH: 'up', DIR_WEST: 'left', DIR_EAST: 'right' };
 
+    const sharedTrainers = source.read(SHARED_TRAINER_SCRIPTS[source.version]).replace(/\r/g, '');
     for (const name of INITIAL_SCOPE.maps) {
       await breathe();
       const own = JSON.parse(source.read(`${SOURCE_PATHS.mapsDir}/${name}/map.json`)) as RawMap;
@@ -259,7 +280,7 @@ export const mapsExtractor: Extractor = {
       const scriptsText = existsSync(scriptsFile) ? readFileSync(scriptsFile, 'utf8') : '';
       const trainerOf = (label: string): string | undefined => {
         // Algunos mapas tienen sus scripts en el fichero de otro (el sótano del gimnasio de Lavacalda, en el del 1F).
-        const text = scriptsText.includes(`${label}::`) ? scriptsText : allMapScripts(join(ctx.source.root, SOURCE_PATHS.mapsDir));
+        const text = scriptsText.includes(`${label}::`) ? scriptsText : `${allMapScripts(join(ctx.source.root, SOURCE_PATHS.mapsDir))}\n\n${sharedTrainers}`;
         const start = text.indexOf(`${label}::`);
         if (start < 0) return undefined;
         const end = text.indexOf('\n\n', start);
@@ -267,8 +288,16 @@ export const mapsExtractor: Extractor = {
         // trainerbattle_lavaridge lleva delante el local id del entrenador.
         return /^\s*trainerbattle\w*\s+(?:LOCALID_\w+\s*,\s*)?(TRAINER_\w+)/m.exec(body)?.[1];
       };
+      // Los clonados toman todo de su objeto (también la flag que lo esconde) menos el sitio; desde aquí no se les habla ni se les pelea.
+      const objects = (raw.object_events ?? []).map((o): RawObject => {
+        if (o.type !== 'clone') return o;
+        const target = (JSON.parse(source.read(`${SOURCE_PATHS.mapsDir}/${resolveMap(o.target_map)}/map.json`)) as RawMap).object_events.find((t): t is RawObject => t.type !== 'clone' && t.local_id === o.target_local_id);
+        if (!target) throw new Error(`${name}: el objeto clonado ${o.target_local_id} no está en ${o.target_map}`);
+        const { local_id: _own, ...look } = target;
+        return { ...look, x: o.x, y: o.y, script: '0x0', trainer_type: 'TRAINER_TYPE_NONE' };
+      });
       const events: MapEvent[] = [
-        ...(raw.object_events ?? []).map((o, index): MapEvent => {
+        ...objects.map((o, index): MapEvent => {
           const trainerId = o.script ? trainerOf(o.script) : undefined;
           const isTrainer = o.trainer_type !== 'TRAINER_TYPE_NONE' && !/^FLAG_/.test(o.trainer_type);
           const movement = npcMovementOf(o.movement_type);
@@ -394,7 +423,7 @@ export const mapsExtractor: Extractor = {
         }
       }
 
-      const tables = encounterTables(encounters, raw.id);
+      const tables = encounterTables(encounters, raw.id, source.version);
       for (const t of tables) {
         for (const s of t.slots) {
           const constant = `SPECIES_${s.speciesId.toUpperCase()}`;
@@ -445,13 +474,12 @@ export const mapsExtractor: Extractor = {
       if (pyramidFloor) {
         const pal = parseJascPal(readFileSync(join(root, 'graphics/battle_frontier/pyramid_floor.pal'), 'utf8'));
         for (let f = 0; f * 16 < pal.length; f++) {
-          const ts = composeTilesets(root, catalog.resolve(layout.primary_tileset), catalog.resolve(layout.secondary_tileset), { index: 6, colors: pal.slice(f * 16, f * 16 + 16) });
+          const ts = composeFor(layout, { index: 6, colors: pal.slice(f * 16, f * 16 + 16) });
           const key = `${entry.key}__pyramid${f}`;
-          const png = join(ctx.assetsDir, 'tilesets', `${key}.png`);
-          writeBinary(png, ts.png);
+          writeTileset(key, ts);
           const file = join(ctx.assetsDir, 'maps', `${name}__floor${f}.tmj`);
           writeJson(file, toTiled(data, key, ts, below, above));
-          outputs.push(png, file);
+          outputs.push(file);
         }
       }
       // Variantes del mapa (setmaplayoutindex de sus scripts): sus celdas y su .tmj.
@@ -722,15 +750,19 @@ const METHOD_OF: Record<string, EncounterMethod> = {
 const ROD_METHOD: Record<string, EncounterMethod> = { old_rod: 'fishing_old', good_rod: 'fishing_good', super_rod: 'fishing_super' };
 
 /** Los encuentros salvajes de un mapa. */
-const encounterTables = (data: RawEncounters, mapConstant: string): EncounterTable[] => {
+const encounterTables = (data: RawEncounters, mapConstant: string, version: SourceVersion): EncounterTable[] => {
   const tables: EncounterTable[] = [];
   for (const group of data.wild_encounter_groups) {
     const fields = group.fields ?? [];
+    // Rojo Fuego: sus zonas, con los exclusivos de Verde Hoja al 50 % en el hueco en el que salen allí.
+    const kanto = version === 'firered';
+    const exclusive = kanto ? exclusiveSpecies(group.encounters, 'FireRed', 'LeafGreen') : new Set<string>();
+    const twin = kanto ? group.encounters.find((e) => e.map === mapConstant && isOfVersion(e, 'LeafGreen')) : undefined;
     // Las variantes por hora llevan sufijo en su base_label (gRoute101_Night): la primera sin sufijo y una por hora.
     const timeOf = (e: RawEncounters['wild_encounter_groups'][number]['encounters'][number]): TimeOfDay | undefined =>
       /_(Morning|Day|Evening|Night)$/.exec(String(e['base_label'] ?? ''))?.[1]?.toLowerCase() as TimeOfDay | undefined;
     const seen = new Set<string>();
-    const entries = group.encounters.filter((e) => e.map === mapConstant).filter((e) => {
+    const entries = group.encounters.filter((e) => e.map === mapConstant && !(kanto && isOfVersion(e, 'LeafGreen'))).filter((e) => {
       const key = timeOf(e) ?? '';
       return !seen.has(key) && !!seen.add(key);
     });
@@ -739,20 +771,22 @@ const encounterTables = (data: RawEncounters, mapConstant: string): EncounterTab
       const time = timeOf(entry);
       const raw = entry[field.type];
       if (!raw || typeof raw === 'string') continue;
-      const slots = raw.mons.map((m, i) => ({
-        speciesId: constToId(m.species, 'SPECIES_') as EncounterTable['slots'][number]['speciesId'],
-        minLevel: m.min_level,
-        maxLevel: m.max_level,
-        weight: field.encounter_rates[i] ?? 0,
-      }));
+      const other = twin?.[field.type];
+      const slotsOf = (indices: readonly number[]): EncounterTable['slots'] =>
+        shareSlots(raw.mons, other && typeof other === 'object' ? other.mons : [], exclusive, indices, field.encounter_rates).map((m) => ({
+          speciesId: constToId(m.species, 'SPECIES_') as EncounterTable['slots'][number]['speciesId'],
+          minLevel: m.min_level,
+          maxLevel: m.max_level,
+          weight: m.weight,
+        }));
       if (field.groups) {
         for (const [rod, indices] of Object.entries(field.groups)) {
           const method = ROD_METHOD[rod];
-          if (method) tables.push({ method, ...(time ? { time } : {}), rate: raw.encounter_rate, slots: indices.map((i) => slots[i]).filter((s) => s !== undefined) });
+          if (method) tables.push({ method, ...(time ? { time } : {}), rate: raw.encounter_rate, slots: slotsOf(indices) });
         }
       } else {
         const method = METHOD_OF[field.type];
-        if (method) tables.push({ method, ...(time ? { time } : {}), rate: raw.encounter_rate, slots });
+        if (method) tables.push({ method, ...(time ? { time } : {}), rate: raw.encounter_rate, slots: slotsOf(raw.mons.map((_, i) => i)) });
       }
     }
     break;
@@ -762,6 +796,9 @@ const encounterTables = (data: RawEncounters, mapConstant: string): EncounterTab
 
 /** Donde se refleja la gente o se hacen ondas (MetatileBehavior_IsReflective). */
 const REFLECTIVE: ReadonlySet<TileBehavior> = new Set<TileBehavior>(['pond_water', 'puddle', 'ice', 'calm_dive_water', 'reflection_under_bridge']);
+
+/** ¿Se mueve algo en ese tileset? */
+const moves = (tileset: ComposedTileset): boolean => tileset.animations.length > 0 || Object.keys(tileset.cycles).length > 0;
 
 /** Tilemap ortogonal de Tiled 1.10 con tileset embebido y capas below/above/events. */
 const toTiled = (map: WorldMapData, tilesetKey: string, ts: ComposedTileset, below: number[], above: number[]) => {
@@ -809,6 +846,8 @@ const toTiled = (map: WorldMapData, tilesetKey: string, ts: ComposedTileset, bel
       firstgid: 1, name: tilesetKey, image: `../tilesets/${tilesetKey}.png`,
       imagewidth: ts.imageWidth, imageheight: ts.imageHeight, tilewidth: METATILE_SIZE, tileheight: METATILE_SIZE,
       tilecount: ts.tileCount, columns: ts.columns, margin: 0, spacing: 0,
+      // Dónde está lo que se mueve (TileAnimator del motor).
+      ...(moves(ts) ? { properties: props({ animations: `../tilesets/${tilesetKey}.json` }) } : {}),
     }],
   };
 };

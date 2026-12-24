@@ -473,10 +473,17 @@
       "imageheight": 1024,
       "tilewidth": 16,
       "tileheight": 16,
-      "tilecount": 2042,
+      "tilecount": 2044,
       "columns": 32,
       "margin": 0,
-      "spacing": 0
+      "spacing": 0,
+      "properties": [
+        {
+          "name": "animations",
+          "type": "string",
+          "value": "../tilesets/building-battlefrontier.json"
+        }
+      ]
     }
   ]
 }

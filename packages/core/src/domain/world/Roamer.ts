@@ -2,12 +2,14 @@ import type { PokemonData } from '../pokemon/PokemonInstance';
 import type { RandomSource } from '../services/RandomSource';
 
 /**
- * Pokémon errantes (roamer.c): Latios o Latias van de ruta en ruta. Cada juego de rutas (sRoamerLocations) empieza
+ * Pokémon errantes (roamer.c): Latios, Latias, Raikou, Entei o Suicune van de ruta en ruta. Cada juego de rutas (sRoamerLocations) empieza
  * por una ruta y sigue con sus vecinas.
  */
 export interface RoamersConfig {
-  /** InitRoamer: la especie según VAR_0x8004 (0 rojo: Latias; 1 azul: Latios) y su nivel. */
+  /** InitRoamer: las especies posibles, por lo que se elija (VAR_0x8004: 0 rojo, Latias; 1 azul, Latios), y su nivel. */
   readonly species: readonly string[];
+  /** La variable que dice cuál de ellas es, si no se elige en el script (GetRoamerSpecies de pokefirered: según el inicial). */
+  readonly choiceVar?: string;
   readonly level: number;
   readonly locationSets: readonly (readonly string[])[];
   /** TryStartRoamerEncounter: 1 entre `encounterOdds` en cada encuentro de su ruta. */

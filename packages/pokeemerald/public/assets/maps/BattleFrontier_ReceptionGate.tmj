@@ -542,13 +542,20 @@
       "name": "general-battlefrontier",
       "image": "../tilesets/general-battlefrontier.png",
       "imagewidth": 512,
-      "imageheight": 1024,
+      "imageheight": 1696,
       "tilewidth": 16,
       "tileheight": 16,
-      "tilecount": 2042,
+      "tilecount": 3371,
       "columns": 32,
       "margin": 0,
-      "spacing": 0
+      "spacing": 0,
+      "properties": [
+        {
+          "name": "animations",
+          "type": "string",
+          "value": "../tilesets/general-battlefrontier.json"
+        }
+      ]
     }
   ]
 }

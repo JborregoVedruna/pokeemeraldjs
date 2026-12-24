@@ -583,7 +583,14 @@ export interface IScriptPresenterPort {
    * Texto en braille (ScrCmd_braillemessage): una ventana centrada con los códigos de 6 puntos (−1 = salto de línea);
    * con `wait`, espera A o B y la cierra (braillemsgbox).
    */
-  showBraille?(codes: readonly number[], options: { readonly wait: boolean }): Promise<void>;
+  showBraille?(codes: readonly number[], options: { readonly wait: boolean; /** En el cuadro de diálogo, en vez de en su ventana. */ readonly dialog?: boolean }): Promise<void>;
+  /** BrailleCursorToggle: la flecha que sube y baja detrás del cartel en braille, en esa casilla de la pantalla (en píxeles); `null` la quita. */
+  brailleCursor?(at: { readonly x: number; readonly y: number } | null): void;
+  /**
+   * Pone en marcha un ciclo de casillas de ese mapa (las luces de la Liga), aunque aún no se haya dibujado. `state` dice en cada fotograma si avanza, espera o se queda ya con su
+   * último dibujo; con `fresh` a falso no empieza: solo espera a quedarse con él.
+   */
+  playTileCycle?(cycle: string, map: string, state: () => 'run' | 'wait' | 'settle', fresh: boolean): void;
   /**
    * El ojo de buey del S.S. Tidal: el barco fijo en la pantalla mientras `step` mueve al jugador (true al acabar el
    * viaje); con A, se sale tras el paso en curso.

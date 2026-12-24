@@ -3,7 +3,7 @@ import type { MoveId } from '../../domain/pokemon/Move';
 import type { PokemonUid } from '../../domain/pokemon/PokemonInstance';
 import type { BattleSummary } from '../../domain/tv/Interviewers';
 import type { BattleState } from '../../domain/battle/BattleTypes';
-import { battleEnvironment, type BattleEnvironment } from '../../domain/battle/BattleEnvironment';
+import { battleBackdrop, battleEnvironment, type BattleEnvironmentInput, type BattlePlace } from '../../domain/battle/BattleEnvironment';
 import type { GameMenu } from '../../domain/events/DomainEvent';
 import type { PlayerState } from '../../domain/player/PlayerState';
 import type { ScriptRun, TrainerBattleAfter } from '../../domain/scripting/ScriptEngine';
@@ -167,13 +167,13 @@ export class GameSession {
   /** Movimiento que enseña el último cambio de forma con un objeto (Rotom, Necrozma…), pendiente de `party.form_move`. */
   pendingFormMove: { readonly uid: PokemonUid; readonly moveId: MoveId } | null = null;
 
-  /** Fondo del combate que empieza ahora: por la casilla del jugador (la de delante si pesca), el mapa y el rival. */
-  battleEnvironment(config: Pick<GameConfig, 'battleScenes'>, trainerClass: string | null = null, legendary: string | null = null, fishing = false): BattleEnvironment {
+  /** Dónde es el combate que empieza ahora: por la casilla del jugador (la de delante si pesca), el mapa y el rival. */
+  battlePlace(config: Pick<GameConfig, 'battleScenes'>, trainerClass: string | null = null, legendary: string | null = null, fishing = false): BattlePlace {
     const map = this.currentMap;
     const player = this.player;
     const at = player && (fishing ? player.position.step(player.facing) : player.position);
     const behavior = map && at && map.contains(at) ? map.tileAt(at).behavior : 'normal';
-    return battleEnvironment({
+    const where: BattleEnvironmentInput = {
       behavior,
       surfing: player?.data.movementMode === 'surf',
       trainerClass,
@@ -181,8 +181,10 @@ export class GameSession {
       sandy: map?.data.sandyBattles === true || this.weather === 'sandstorm',
       ...(map?.data.mapType ? { mapType: map.data.mapType } : {}),
       ...(map?.data.battleScene ? { battleScene: map.data.battleScene } : {}),
+      ...(map ? { mapId: map.id } : {}),
       ...(config.battleScenes ? { own: config.battleScenes } : {}),
-    });
+    };
+    return { environment: battleEnvironment(where), backdrop: battleBackdrop(where) };
   }
 
   /** El mapa de ahora. Falla si no hay ninguno. */

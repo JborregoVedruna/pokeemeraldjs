@@ -15,6 +15,7 @@ const DIR = 'graphics/rayquaza_scene';
  */
 export const rayquazaSceneExtractor: Extractor = {
   name: 'rayquazaScene',
+  games: ['emerald'],
   async run(ctx: ExtractContext): Promise<ExtractReport> {
     const root = ctx.source.root;
     const file = (name: string): string => join(root, DIR, name);

@@ -858,13 +858,20 @@
       "name": "general-battlepalace",
       "image": "../tilesets/general-battlepalace.png",
       "imagewidth": 512,
-      "imageheight": 688,
+      "imageheight": 1360,
       "tilewidth": 16,
       "tileheight": 16,
-      "tilecount": 1372,
+      "tilecount": 2689,
       "columns": 32,
       "margin": 0,
-      "spacing": 0
+      "spacing": 0,
+      "properties": [
+        {
+          "name": "animations",
+          "type": "string",
+          "value": "../tilesets/general-battlepalace.json"
+        }
+      ]
     }
   ]
 }

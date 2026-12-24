@@ -11,22 +11,24 @@ import type { SourceVersion } from '../src/config';
 export const reproduces = async (version: SourceVersion): Promise<void> => {
   // Qué juego se lee se decide al cargar la configuración.
   process.env['POKEJS_SOURCE_VERSION'] = version;
-  const { ENGINE_PUBLIC, GAME_PUBLIC, INITIAL_SCOPE, SOURCE_ROOT } = await import('../src/config');
+  const { ENGINE_PUBLIC, FIRERED_ROOT, GAME_PUBLIC, INITIAL_SCOPE, SOURCE_ROOT } = await import('../src/config');
   const { EXTRACTORS } = await import('../src/extractors');
   const { createState } = await import('../src/lib/Extractor');
+  const { OriginalSource } = await import('../src/lib/OriginalSource');
   const { SourceContext } = await import('../src/lib/SourceContext');
   const { CATALOG, filesIn } = await import('../src/lib/distribute');
   const { validateData } = await import('../src/lib/validateData');
   const asked = process.env['POKEJS_EXTRACT'] === '1' || process.argv.includes('--coverage');
-  const enabled = asked && existsSync(join(SOURCE_ROOT, 'src')) && existsSync(join(GAME_PUBLIC, 'data/game_config.json'));
+  const original = version === 'firered' ? FIRERED_ROOT : null;
+  const enabled = asked && existsSync(join(SOURCE_ROOT, 'src')) && (original === null || existsSync(join(original, 'src'))) && existsSync(join(GAME_PUBLIC, 'data/game_config.json'));
 
   describe.skipIf(!enabled)(`extraer ${version} da lo mismo que lo guardado`, () => {
     const out = enabled ? mkdtempSync(join(tmpdir(), 'pokejs-extract-')) : '';
-    const context = enabled ? { source: new SourceContext(SOURCE_ROOT, version), dataDir: join(out, 'data'), assetsDir: join(out, 'assets'), state: createState(), log: () => undefined } : null;
+    const context = enabled ? { source: new SourceContext(SOURCE_ROOT, version), original: original === null ? null : new OriginalSource(original), dataDir: join(out, 'data'), assetsDir: join(out, 'assets'), state: createState(), log: () => undefined } : null;
     const seen = new Set<string>();
     afterAll(() => { if (out) rmSync(out, { recursive: true, force: true }); });
 
-    it.each(EXTRACTORS.map((e) => [e.name, e] as const))('%s', async (name, extractor) => {
+    it.each(EXTRACTORS.filter((e) => !e.games || e.games.includes(version)).map((e) => [e.name, e] as const))('%s', async (name, extractor) => {
       const report = await extractor.run(context!);
       expect(report.name).toBe(name);
       const different = filesIn(out).filter((path) => {

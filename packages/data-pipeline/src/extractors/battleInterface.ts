@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
+import { battleBackdrops, originalBackdrops } from '../lib/battleBackdrops';
 import { writeBinary, writeJson } from '../lib/io';
 import { loadPalette, type RgbaImage } from '../lib/gbaGraphics';
 import { decodeIndexed, encodeRgba, readChunks, type Rgb } from '../lib/png';
@@ -297,59 +298,44 @@ export const battleInterfaceExtractor: Extractor = {
       save(`status_${kind}.png`, tileStrip(status, row * 3, 3, (px) => ((px & 0xf) === 12 ? tint : color(px))));
     });
 
-    // Fondos de cada entorno (gBattleEnvironmentInfo de src/data/battle_environment.h).
-    const envSource = readFileSync(join(root, 'src/data/battle_environment.h'), 'utf8');
-    const gfxSource = readFileSync(join(root, 'src/data/graphics/battle_environment.h'), 'utf8');
-    const fileOf = new Map<string, string>();
-    for (const m of gfxSource.matchAll(/(gBattleEnvironment(?:Anim)?(?:Tiles|Palette|Tilemap)_\w+)\[\]\s*=\s*INC\w+\("([^"]+)"/g)) fileOf.set(m[1] ?? '', m[2] ?? '');
+    // Fondos de cada entorno, los del original si es otro juego.
     const environments: string[] = [];
-    // La entrada en escena (battle_intro.c): BattleIntroSlide1-3 de cada entorno y su capa de delante (la hierba, el agua…).
-    const slideAlias = new Map([...envSource.matchAll(/#define\s+(\w+_BATTLE_INTRO_SLIDE)\s+BattleIntroSlide(\d)/g)].map((m) => [m[1] ?? '', Number(m[2])]));
     const environmentSlides: Record<string, number> = {};
-    for (const m of envSource.matchAll(/^\s{4}\[BATTLE_ENVIRONMENT_(\w+)\]\s*=\s*\{([\s\S]*?)\n\s{4}\},/gm)) {
-      const id = (m[1] ?? '').toLowerCase();
-      const body = m[2] ?? '';
-      const bg = /ENVIRONMENT_BACKGROUND\((\w+)\)/.exec(body)?.[1];
-      const palSym = /\.palette\s*=\s*(gBattleEnvironmentPalette_\w+)/.exec(body)?.[1];
-      const tilesFile = bg ? fileOf.get(`gBattleEnvironmentTiles_${bg}`) : undefined;
-      const mapFile = bg ? fileOf.get(`gBattleEnvironmentTilemap_${bg}`) : undefined;
-      const palFile = palSym ? fileOf.get(palSym) : undefined;
-      if (!tilesFile || !mapFile || !palFile || !existsSync(join(root, tilesFile))) {
+    for (const { id, tiles, map, palette, entry, slide } of ctx.original ? originalBackdrops(ctx.original) : battleBackdrops(ctx.source)) {
+      if (!tiles || !map || !palette || !existsSync(tiles)) {
         warnings.push(`Entorno ${id} sin gráficos`);
         continue;
       }
       // LoadPalette(..., BG_PLTT_ID(2), 3 paletas): el tilemap usa las paletas 2 a 4.
-      const pal = loadPalette(join(root, palFile));
+      const pal = loadPalette(palette);
+      const colorOf = (p: number, px: number): Rgb | null => pal[(p - 2) * 16 + px] ?? null;
+      const inked = (p: number, px: number): Rgb | null => (px ? colorOf(p, px) : null);
       const img = blank(240, 160);
       for (let i = 0; i < 240 * 160; i++) img.rgba.set([0, 0, 0, 255], i * 4);
-      drawMap(img, indexed(join(root, tilesFile)), readFileSync(join(root, mapFile)), 64, [0, 20], 30, (p, px) => pal[(p - 2) * 16 + px] ?? null);
+      drawMap(img, indexed(tiles), readFileSync(map), 64, [0, 20], 30, colorOf);
       save(`env_${id}.png`, img);
       environments.push(id);
       // El fondo entero (512 de ancho): la mitad de arriba y la de abajo se deslizan en sentidos contrarios.
       const whole = blank(512, 160);
       for (let i = 0; i < 512 * 160; i++) whole.rgba.set([0, 0, 0, 255], i * 4);
-      drawMap(whole, indexed(join(root, tilesFile)), readFileSync(join(root, mapFile)), 64, [0, 20], 64, (p, px) => pal[(p - 2) * 16 + px] ?? null);
+      drawMap(whole, indexed(tiles), readFileSync(map), 64, [0, 20], 64, colorOf);
       save(`env_slide_${id}.png`, whole);
-      const entry = /ENVIRONMENT_ENTRY\((\w+)\)/.exec(body)?.[1];
-      const entryTiles = entry ? fileOf.get(`gBattleEnvironmentAnimTiles_${entry}`) : undefined;
-      const entryMap = entry ? fileOf.get(`gBattleEnvironmentAnimTilemap_${entry}`) : undefined;
-      if (entryTiles && entryMap && existsSync(join(root, entryTiles))) {
+      if (entry && existsSync(entry.tiles)) {
         const front = blank(256, 256);
-        drawMap(front, indexed(join(root, entryTiles)), readFileSync(join(root, entryMap)), 32, [0, 32], 32, (p, px) => (px ? pal[(p - 2) * 16 + px] ?? null : null));
+        drawMap(front, indexed(entry.tiles), readFileSync(entry.map), 32, [0, 32], 32, inked);
         save(`env_entry_${id}.png`, front);
       }
       // BattleIntroSlidePartner: los dos equipos entran de frente en dos bandas (sus mapas, con las casillas del Frente).
       if (id === 'frontier') {
         for (const side of ['opponent', 'player']) {
-          const map = join(root, `graphics/battle_frontier/multi_battle_intro_bg_${side}.bin`);
-          if (!existsSync(map)) continue;
+          const bandMap = join(root, `graphics/battle_frontier/multi_battle_intro_bg_${side}.bin`);
+          if (!existsSync(bandMap)) continue;
           const band = blank(512, 256);
-          drawMap(band, indexed(join(root, tilesFile)), readFileSync(map), 64, [0, 32], 64, (p, px) => (px ? pal[(p - 2) * 16 + px] ?? null : null));
+          drawMap(band, indexed(tiles), readFileSync(bandMap), 64, [0, 32], 64, inked);
           save(`env_partner_${side}.png`, band);
         }
       }
-      const slide = /\.battleIntroSlide\s*=\s*(\w+)/.exec(body)?.[1] ?? '';
-      environmentSlides[id] = Number(/BattleIntroSlide(\d)/.exec(slide)?.[1] ?? slideAlias.get(slide) ?? 3);
+      environmentSlides[id] = slide;
     }
 
     // Los entrenadores de espaldas (TRAINER_BACK_PIC, 64×64 por dibujo) con la paleta de su foto, y su animación al lanzar.

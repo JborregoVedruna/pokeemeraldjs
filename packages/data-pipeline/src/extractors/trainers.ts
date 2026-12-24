@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import type { HealLocation, MoveId, Nature, PoolTag, SpeciesId, Trainer, TrainerPool, TrainerAiFlag, TrainerId, TrainerPokemonTemplate } from '@pokejs/core';
 import { hillTrainerId, readFacilityClasses, readTowerChallenges, readTowerFloors, readTrainerHill } from '../lib/trainerHill';
 import { readFrontierRosters } from '../lib/frontier';
+import { approachMusic, trainerMusic, type ClassMusic } from '../lib/trainerMusic';
 import { objectEventGfxIds } from '../lib/objectEvents';
 import { INITIAL_SCOPE, SOURCE_PATHS } from '../config';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
@@ -58,27 +59,6 @@ const AI_FLAGS: Readonly<Record<string, readonly TrainerAiFlag[]>> = {
   assumptions: ['assume_stab', 'assume_status_moves', 'weigh_ability_prediction'],
 };
 
-/** Música de combate según la clase (GetBattleBGM en pokemon.c). */
-const BATTLE_MUSIC: Readonly<Record<string, string>> = {
-  TRAINER_CLASS_RIVAL: 'mus_vs_rival',
-  TRAINER_CLASS_LEADER: 'mus_vs_gym_leader',
-  TRAINER_CLASS_CHAMPION: 'mus_vs_champion',
-  TRAINER_CLASS_ELITE_FOUR: 'mus_vs_elite_four',
-  TRAINER_CLASS_TEAM_AQUA: 'mus_vs_aqua_magma',
-  TRAINER_CLASS_TEAM_MAGMA: 'mus_vs_aqua_magma',
-  TRAINER_CLASS_AQUA_ADMIN: 'mus_vs_aqua_magma',
-  TRAINER_CLASS_MAGMA_ADMIN: 'mus_vs_aqua_magma',
-  TRAINER_CLASS_AQUA_LEADER: 'mus_vs_aqua_magma_leader',
-  TRAINER_CLASS_MAGMA_LEADER: 'mus_vs_aqua_magma_leader',
-};
-
-/** Música de victoria propia (líderes y Liga); el resto usa la general de game_config.json. */
-const VICTORY_MUSIC: Readonly<Record<string, string>> = {
-  TRAINER_CLASS_LEADER: 'mus_victory_gym_leader',
-  TRAINER_CLASS_ELITE_FOUR: 'mus_victory_league',
-  TRAINER_CLASS_CHAMPION: 'mus_victory_league',
-};
-
 /** La constante que sale de un nombre de trainers.party. */
 const constant = (prefix: string, text: string): string =>
   `${prefix}${text.trim().toUpperCase().replace(/[♂]/g, '_M').replace(/[♀]/g, '_F').replace(/[^A-Z0-9]+/g, '_').replace(/^_+|_+$/g, '')}`;
@@ -91,6 +71,9 @@ const constant = (prefix: string, text: string): string =>
  */
 const stripCComments = (text: string): string => text.replace(/\r/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
 
+/** El fichero con los scripts de entrenadores que no están en el de su mapa. */
+export const SHARED_TRAINER_SCRIPTS = { emerald: 'data/scripts/gabby_and_ty.inc', firered: 'data/scripts/trainers_frlg.inc' } as const;
+
 export const trainersExtractor: Extractor = {
   name: 'trainers',
   async run(ctx: ExtractContext): Promise<ExtractReport> {
@@ -99,8 +82,8 @@ export const trainersExtractor: Extractor = {
 
     // 1) Qué entrenadores se usan: los trainerbattle* de los scripts de los mapas incluidos.
     const wanted = new Set<string>();
-    // También los de los scripts comunes (Gabby y Ty).
-    const files = [...INITIAL_SCOPE.maps.map((map) => join(root, SOURCE_PATHS.mapsDir, map, 'scripts.inc')), join(root, 'data/scripts/gabby_and_ty.inc')];
+    // También los de los scripts comunes: Gabby y Ty o, en Kanto, casi todos los entrenadores de las rutas.
+    const files = [...INITIAL_SCOPE.maps.map((map) => join(root, SOURCE_PATHS.mapsDir, map, 'scripts.inc')), join(root, SHARED_TRAINER_SCRIPTS[ctx.source.version])];
     for (const file of files) {
       if (!existsSync(file)) continue;
       // trainerbattle_lavaridge lleva delante el local id del entrenador.
@@ -110,14 +93,19 @@ export const trainersExtractor: Extractor = {
       }
     }
 
-    // Los equipos de revancha de los que están (gRematchTable): trainerbattle_rematch lucha contra ellos.
-    for (const m of ctx.source.read('src/battle_setup.c').matchAll(/\[REMATCH_\w+\]\s*=\s*REMATCH\(([^)]*)\)/g)) {
+    // Los equipos de revancha de los que están: gRematchTable (trainerbattle_rematch lucha contra ellos) o, en Kanto, los del Buscapelea
+    // (sRematches de vs_seeker.c, que expansion no conserva).
+    const kanto = ctx.source.version === 'firered';
+    const rematches = ctx.original
+      ? [...ctx.original.read('src/vs_seeker.c').matchAll(/\{\s*\{([^}]*)\},\s*MAP\(MAP_\w+\)\s*\}/g)]
+      : [...ctx.source.read('src/battle_setup.c').matchAll(/\[REMATCH_\w+\]\s*=\s*REMATCH\(([^)]*)\)/g)];
+    for (const m of rematches) {
       const ids = (m[1] ?? '').split(',').map((a) => a.trim()).filter((a) => a.startsWith('TRAINER_'));
       if (ids[0] && wanted.has(ids[0])) for (const id of ids) wanted.add(id);
     }
 
     // Los Ases del Frente (gFrontierBrainInfo): su ficha (nombre, clase, retrato, música); su equipo va en frontier.json.
-    for (const m of ctx.source.read('src/frontier_util.c').matchAll(/\.trainerId\s*=\s*(TRAINER_\w+)/g)) if (m[1]) wanted.add(m[1]);
+    if (!kanto) for (const m of ctx.source.read('src/frontier_util.c').matchAll(/\.trainerId\s*=\s*(TRAINER_\w+)/g)) if (m[1]) wanted.add(m[1]);
 
     // 2) Clases: nombre visible y dinero base (gTrainerClasses en battle_main.c).
     const classes = new Map<string, { name: string; money: number; ball: string }>();
@@ -149,11 +137,15 @@ export const trainersExtractor: Extractor = {
       mugshotOf.set(m[1] ?? '', { x: Number(m[2]), y: Number(m[3] ?? 0), scale: Number(m[4] ?? 0x200) });
 
     // 3) trainers.party
-    const blocks = parseParty(ctx.source.read(ctx.source.version === 'firered' ? 'src/data/trainers_frlg.party' : SOURCE_PATHS.trainersParty));
+    const blocks = parseParty(ctx.source.read(kanto ? 'src/data/trainers_frlg.party' : SOURCE_PATHS.trainersParty));
+    const music = trainerMusic(ctx);
+    const approach = approachMusic(ctx.source);
+    // GetBattleBGM: WALLY es de la clase del rival, pero lleva la de cualquier entrenador.
+    const wally = /gText_BattleWallyName\[\]\s*=\s*_\("([^"]*)"\)/.exec(ctx.source.read('src/battle_message.c'))?.[1];
     const trainers: Trainer[] = [];
     // Los compañeros (src/data/battle_partners.party, PARTNER_*): mismo formato, con su sprite de espaldas.
     const partnersFile = join(root, 'src/data/battle_partners.party');
-    const partnerBlocks = existsSync(partnersFile) ? parseParty(readFileSync(partnersFile, 'utf8')) : new Map<string, PartyBlock>();
+    const partnerBlocks = !kanto && existsSync(partnersFile) ? parseParty(readFileSync(partnersFile, 'utf8')) : new Map<string, PartyBlock>();
     const partners: Trainer[] = [];
     const jobs: { id: string; block: PartyBlock | undefined; list: Trainer[]; partner: boolean }[] = [
       ...[...wanted].sort().map((id) => ({ id, block: blocks.get(id), list: trainers, partner: false })),
@@ -167,7 +159,8 @@ export const trainersExtractor: Extractor = {
       const field = (name: string): string | undefined => block.fields.get(name.toLowerCase());
       const trainerClass = constant('TRAINER_CLASS_', field('Class') ?? 'Pkmn Trainer 1');
       const pic = constant('TRAINER_PIC_', field('Pic') ?? '');
-      const music = field('Music');
+      const style = field('Music')?.trim().toLowerCase().replace(/\s+/g, '_');
+      const name = field('Name') ?? '';
       const partyOf = (b: PartyBlock): TrainerPokemonTemplate[] => {
         const list = b.mons.map((lines) => parseMon(lines, ctx, warnings, id));
         for (const mon of list) ctx.state.requiredSpecies.add(constant('SPECIES_', mon.speciesId));
@@ -216,7 +209,7 @@ export const trainersExtractor: Extractor = {
         id: id as TrainerId,
         trainerClass: classes.get(trainerClass)?.name ?? trainerClass,
         // El rival de Rojo Fuego se llama como diga el jugador (BattleStringExpandPlaceholders, B_TXT_TRAINER1_NAME).
-        name: /^TRAINER_CLASS_(RIVAL_\w+|CHAMPION)_FRLG$/.test(trainerClass) ? '{RIVAL}' : field('Name') ?? '',
+        name: /^TRAINER_CLASS_(RIVAL_\w+|CHAMPION)_FRLG$/.test(trainerClass) ? '{RIVAL}' : name,
         gender: (field('Gender') ?? 'male').toLowerCase() === 'female' ? 'female' : 'male',
         party,
         items: itemsOf(block),
@@ -229,9 +222,10 @@ export const trainersExtractor: Extractor = {
         sprite,
         introText: null,
         defeatText: null,
-        encounterMusic: music ? `mus_encounter_${music.trim().toLowerCase().replace(/\s+/g, '_')}` : null,
-        battleMusic: BATTLE_MUSIC[trainerClass] ?? 'mus_vs_trainer',
-        ...(VICTORY_MUSIC[trainerClass] ? { victoryMusic: VICTORY_MUSIC[trainerClass] } : {}),
+        encounterMusic: style ? approach.get(style) ?? null : null,
+        battleMusic: (name === wally ? undefined : music.battle.byClass.get(trainerClass)) ?? music.battle.usual,
+        // Al ganar, si no es la general de game_config.json.
+        ...(music.victory.byClass.has(trainerClass) && music.victory.byClass.get(trainerClass) !== music.victory.usual ? { victoryMusic: music.victory.byClass.get(trainerClass) ?? '' } : {}),
         ...((field('Multi Party') ?? '').toLowerCase() === 'half' ? { multiHalfParty: true } : {}),
         ...(backSprite ? { backSprite } : {}),
         ...(field('Mugshot') ? { mugshot: { color: (field('Mugshot') ?? '').trim().toLowerCase(), ...(mugshotOf.get(pic) ?? { x: 0, y: 0, scale: 0x200 }) } } : {}),
@@ -241,11 +235,15 @@ export const trainersExtractor: Extractor = {
     writeJson(out, trainers);
     const partnersOut = join(ctx.dataDir, 'battle_partners.json');
     writeJson(partnersOut, partners);
-    const hillOut = join(ctx.dataDir, 'trainer_hill.json');
-    writeJson(hillOut, trainerHillData(ctx, classes, picOf));
-    if (ctx.source.version === 'firered') writeJson(join(ctx.dataDir, 'trainer_tower.json'), trainerTowerData(ctx, classes, picOf));
-    const frontierOut = join(ctx.dataDir, 'frontier.json');
-    writeJson(frontierOut, frontierData(ctx, classes, picOf));
+    // Las instalaciones de cada juego: la Torre Entrenador, o la Colina y el Frente.
+    const facilities: readonly (readonly [string, () => unknown])[] = kanto
+      ? [['trainer_tower.json', () => trainerTowerData(ctx, classes, picOf)]]
+      : [['trainer_hill.json', () => trainerHillData(ctx, classes, picOf)], ['frontier.json', () => frontierData(ctx, classes, picOf, music.battle)]];
+    const facilitiesOut = facilities.map(([file, data]) => {
+      const path = join(ctx.dataDir, file);
+      writeJson(path, data());
+      return path;
+    });
 
     // 4) heal_locations.json: dónde se reaparece (respawn_map + respawn_x/y, o delante de la enfermera).
     const heal = JSON.parse(ctx.source.read('src/data/heal_locations.json')) as {
@@ -262,13 +260,14 @@ export const trainersExtractor: Extractor = {
       for (const o of raw.object_events ?? []) if (o.local_id) npcAt.set(`${folder}:${o.local_id}`, { x: o.x, y: o.y });
     }
     const healLocations: HealLocation[] = [];
+    // IsLastHealLocationPlayerHouse (heal_location.c): las de la casa del jugador.
+    const homes = new Set(/bool32 IsLastHealLocationPlayerHouse\(\)\s*\{([\s\S]*?)\n\}/.exec(ctx.source.read('src/heal_location.c').replace(/\r/g, ''))?.[1]?.match(/HEAL_LOCATION_\w+/g) ?? []);
     for (const h of heal.heal_locations) {
       const flyFolder = folderOf.get(h.map);
       const fly = flyFolder ? { fly: { mapId: flyFolder, x: h.x, y: h.y } } : {};
       const respawnFolder = h.respawn_map ? folderOf.get(h.respawn_map) : undefined;
       if (respawnFolder && h.respawn_x !== undefined && h.respawn_y !== undefined) {
-        // IsLastHealLocationPlayerHouse: la casa del jugador (en Esmeralda, las dos de Littleroot).
-        const home = /_HOUSE/.test(h.id) ? { home: true as const } : {};
+        const home = homes.has(h.id) ? { home: true as const } : {};
         healLocations.push({ id: h.id, mapId: respawnFolder, x: h.respawn_x, y: h.respawn_y, ...home, ...(h.respawn_npc ? { healer: h.respawn_npc } : {}), ...fly });
         continue;
       }
@@ -283,7 +282,7 @@ export const trainersExtractor: Extractor = {
     }
     const healOut = join(ctx.dataDir, 'heal_locations.json');
     writeJson(healOut, healLocations);
-    return { name: 'trainers', outputs: [out, partnersOut, hillOut, frontierOut, healOut], count: trainers.length, warnings };
+    return { name: 'trainers', outputs: [out, partnersOut, ...facilitiesOut, healOut], count: trainers.length, warnings };
   },
 };
 
@@ -481,6 +480,7 @@ const frontierData = (
   ctx: ExtractContext,
   classes: ReadonlyMap<string, { name: string; money: number }>,
   picOf: ReadonlyMap<string, string>,
+  battleMusic: ClassMusic,
 ): unknown => {
   const { facility, word, sprite } = facilityKit(ctx, picOf);
   const rosters = readFrontierRosters(ctx.source);
@@ -517,7 +517,7 @@ const frontierData = (
         sprite: info ? sprite(info.pic) : '',
         graphicsId: info?.gfx ?? 'boy_1',
         graphicsNum: Math.max(0, gfxIds.indexOf(`OBJ_EVENT_GFX_${(info?.gfx ?? 'boy_1').toUpperCase()}`)),
-        battleMusic: BATTLE_MUSIC[trainerClass] ?? 'mus_vs_trainer',
+        battleMusic: battleMusic.byClass.get(trainerClass) ?? battleMusic.usual,
         speech: { before: t.speechBefore.map(word), win: t.speechWin.map(word), lose: t.speechLose.map(word) },
         monSet: t.monSet,
       };
@@ -542,7 +542,7 @@ const frontierData = (
         sprite: info ? sprite(info.pic) : '',
         graphicsId: info?.gfx ?? 'boy_1',
         graphicsNum: Math.max(0, gfxIds.indexOf(`OBJ_EVENT_GFX_${(info?.gfx ?? 'boy_1').toUpperCase()}`)),
-        battleMusic: BATTLE_MUSIC[trainerClass] ?? 'mus_vs_trainer',
+        battleMusic: battleMusic.byClass.get(trainerClass) ?? battleMusic.usual,
         speech: { before: [], win: [], lose: a.speechLost },
         monSet: [],
         otId: a.otId,

@@ -5,7 +5,7 @@ import type { Direction } from '../world/Direction';
 /** Paso de un movimiento scriptado (macros de data/scripts/movement.inc). */
 export type MovementStep =
   /** lockAnim (MOVEMENT_ACTION_LOCK_ANIM): se desliza sin animar el sprite (las estatuas del puzle giratorio). */
-  | { readonly kind: 'walk'; readonly direction: Direction; readonly speed: MovementSpeed; readonly lockAnim?: true; /** Sin agitar la hierba. */ readonly quiet?: true; readonly affine?: MovementAffine }
+  | { readonly kind: 'walk'; readonly direction: Direction; readonly speed: MovementSpeed; readonly lockAnim?: true; /** Sin agitar la hierba. */ readonly quiet?: true; readonly affine?: MovementAffine; /** El jugador, corriendo (player_run_*). */ readonly run?: true }
   /** Lo que tarda en andar una casilla a esa velocidad, sin moverse. */
   | { readonly kind: 'wait_step'; readonly speed: MovementSpeed }
   /** enter_pokeball / exit_pokeball: el Pokémon entra en su Ball o sale de ella (`fast`, si el jugador corre). */
@@ -61,6 +61,8 @@ export const parseMovementStep = (raw: string): MovementStep => {
   if (m) return { kind: 'walk_in_place', direction: m[2] as Direction, speed: (m[1] as MovementSpeed | undefined) ?? 'normal' };
   m = new RegExp(`^walk(?:_(slow|fast|faster|fastest))?_${DIR}$`).exec(raw);
   if (m) return { kind: 'walk', direction: m[2] as Direction, speed: (m[1] as MovementSpeed | undefined) ?? 'normal' };
+  m = new RegExp(`^player_run_${DIR}$`).exec(raw);
+  if (m) return { kind: 'walk', direction: m[1] as Direction, speed: 'fast', run: true };
   if (raw === 'lock_facing_direction' || raw === 'unlock_facing_direction') return { kind: 'lock_facing', locked: raw === 'lock_facing_direction' };
   if (raw === 'disable_jump_landing_ground_effect' || raw === 'enable_jump_landing_ground_effect') return { kind: 'landing_effect', on: raw.startsWith('enable') };
   // slide_* (InitMovementNormal a MOVE_SPEED_FASTEST, sin animación de andar).

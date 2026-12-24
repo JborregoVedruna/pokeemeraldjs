@@ -7,6 +7,7 @@ import { objectEventGfxIds } from '../lib/objectEvents';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { writeJson } from '../lib/io';
 import { baseForm, itemAliases } from '../lib/names';
+import { helpContexts, kantoOriginalScripts } from '../lib/originalScripts';
 import { INITIAL_SCOPE, SOURCE_PATHS } from '../config';
 
 /** Etiqueta en bruto tal y como aparece en el .inc. */
@@ -17,8 +18,10 @@ interface RawLabel {
   next?: string;
 }
 
-/** Macros de movimiento: si una etiqueta solo contiene estas, es una lista de pasos. */
-const MOVEMENT_OP = /^(enter_pokeball|exit_pokeball|walk|face|jump|delay|slide|player_run|ride|step_end|lock_facing|unlock_facing|set_invisible|set_visible|emote|disable_|enable_|nurse_joy|walk_in_place|fly|levitate|store_lock|figure_8|init_affine|clear_affine|reveal_trainer|rock_smash|cut_tree|set_fixed|acro_|spin_|walk_slow|walk_fast|walk_faster|walk_fastest|walk_diag|glide|hop)/;
+/** Las macros de movimiento (asm/macros/movement.inc): si una etiqueta solo contiene estas, es una lista de pasos. */
+let movementOps: ReadonlySet<string> = new Set();
+/** ¿Es una orden de una lista de movimientos? */
+const isMovementOp = (op: string): boolean => movementOps.has(op);
 
 /**
  * Convierte los scripts de eventos (.inc) en scripts.json.
@@ -56,6 +59,9 @@ export const scriptsExtractor: Extractor = {
         ...readdirSync(join(source.root, 'include/constants')).filter((f) => f.endsWith('.h')).map((f) => `include/constants/${f}`)].map((f) => source.read(f)),
       new Map(source.defines),
     );
+    const kanto = source.version === 'firered';
+    if (ctx.original) for (const [name, value] of helpContexts(ctx.original)) defines.set(name, value);
+    movementOps = new Set([...source.read('asm/macros/movement.inc').matchAll(/^\s*create_movement_action\s+(\w+)/gm)].map((m) => m[1] ?? ''));
     // Los textos .braille se convierten como AsmFile::ReadBraille (tools/preproc).
     setBrailleEncoding(source.read('tools/preproc/asm_file.cpp'), defines);
     // Enumeraciones usadas como valores en comparaciones (PC_LOCATION_*).
@@ -132,8 +138,13 @@ export const scriptsExtractor: Extractor = {
     // Lo que los scripts guardan tras un ajuste y no estorba apagado: entra siempre, y el motor decide si pasa.
     for (const name of ['OW_BERRY_MUTATIONS', 'OW_BERRY_MULCH_USAGE', 'OW_BERRY_WEEDS', 'OW_BERRY_PESTS']) defines.set(name, 'TRUE');
     // Y lo que cambia de texto: sale apagado, con la otra versión en `variants`.
-    for (const { define, choice } of SCRIPT_VARIANTS) defines.set(define, choice ? '0' : 'FALSE');
+    const scriptVariants = SCRIPT_VARIANTS.filter((v) => files.includes(v.file));
+    for (const { define, choice } of scriptVariants) defines.set(define, choice ? '0' : 'FALSE');
     const raw = new Map<string, RawLabel>();
+    // Lo que se toma del decompilado original va por delante.
+    for (const { text, only, names } of ctx.original ? kantoOriginalScripts(ctx.original) : []) {
+      for (const label of parseInc(text, defines)) if (!only || only.includes(label.name)) raw.set(names?.[label.name] ?? label.name, { ...label, name: names?.[label.name] ?? label.name });
+    }
     for (const file of files) {
       for (const label of parseInc(source.read(file), defines)) {
         if (!raw.has(label.name)) raw.set(label.name, label);
@@ -167,12 +178,11 @@ export const scriptsExtractor: Extractor = {
 
     // Scripts que lanza el motor sin estar en un mapa (casillas con script, árboles de bayas…).
     for (const label of ctx.state.requiredLabels) roots.add(label);
-    for (const entry of Object.values(BEHAVIOR_SCRIPTS)) if (entry) roots.add(entry.script);
     // Scripts del agua que lanza el motor según game_config.json (Surf, Cascada, Buceo…).
     const configFile = join(ctx.dataDir, 'game_config.json');
     if (existsSync(configFile)) {
       const config = JSON.parse(readFileSync(configFile, 'utf8')) as {
-        field?: { scripts?: Record<string, string>; whiteout?: { beforeScript?: string; cutscene?: { centerScript: string; homeScript: string } } };
+        field?: { scripts?: Record<string, string>; behaviorScripts?: Record<string, { script: string }>; whiteout?: { beforeScript?: string; cutscene?: { centerScript: string; homeScript: string } } };
         breeding?: { hatchScript?: string };
         behaviorScripts?: Record<string, { script: string }>;
         secretBases?: { scripts: { checkEntrance: string; enter: string; pcCancel?: string; useSecretPower: Record<string, string> } };
@@ -180,7 +190,8 @@ export const scriptsExtractor: Extractor = {
         cruise?: { reachedScript?: string };
         abnormalWeather?: { endScript?: string };
         trainerHill?: { battleScript?: string };
-        specials?: { continueAt?: Record<string, string> };
+        specials?: { continueAt?: Record<string, string | Record<string, string>> };
+        pokedex?: { ratings?: { steps: { text: string }[]; complete: string } };
         visibleWild?: { script: string };
         dexNav?: { scripts: Record<string, string> };
         itemTargets?: { script: string }[];
@@ -188,6 +199,7 @@ export const scriptsExtractor: Extractor = {
         frontier?: { partnerTexts?: Record<string, string[]>; pyramid?: { hintTexts?: string[][][] }; lounges?: { natureGirl?: Record<string, string> }; apprentice?: { texts?: Record<string, string[] | string[][]> } };
       } & { field?: { lapPuzzles?: { script: string }[] } };
       for (const label of Object.values(config.field?.scripts ?? {})) if (label) roots.add(label);
+      for (const entry of Object.values(config.field?.behaviorScripts ?? BEHAVIOR_SCRIPTS)) if (entry) roots.add(entry.script);
       const wo = config.field?.whiteout;
       for (const label of [wo?.beforeScript, wo?.cutscene?.centerScript, wo?.cutscene?.homeScript]) if (label) roots.add(label);
       // Casillas con script del juego y bases secretas (los lanza el motor).
@@ -209,7 +221,7 @@ export const scriptsExtractor: Extractor = {
       if (config.abnormalWeather?.endScript) roots.add(config.abnormalWeather.endScript);
       if (config.trainerHill?.battleScript) roots.add(config.trainerHill.battleScript);
       for (const p of config.field?.lapPuzzles ?? []) roots.add(p.script);
-      for (const label of Object.values(config.specials?.continueAt ?? {})) roots.add(label);
+      for (const label of Object.values(config.specials?.continueAt ?? {})) for (const l of typeof label === 'string' ? [label] : Object.values(label)) roots.add(l);
       // Los textos de los candidatos a compañero de la Torre (los muestra ShowPartnerCandidateMessage).
       for (const labels of Object.values(config.frontier?.partnerTexts ?? {})) for (const label of labels) roots.add(label);
       // Las pistas tras vencer a un entrenador de la Pirámide (ShowPostBattleHintText, sPostBattleTexts).
@@ -218,23 +230,25 @@ export const scriptsExtractor: Extractor = {
       for (const list of Object.values(config.frontier?.apprentice?.texts ?? {})) for (const label of list.flat()) if (label) roots.add(label);
       // Los mensajes de la niña de las naturalezas (gNaturesInfo.natureGirlMessage, ShowNatureGirlMessage).
       for (const label of Object.values(config.frontier?.lounges?.natureGirl ?? {})) if (label) roots.add(label);
-      for (const label of ['BattlePyramid_WarpToNextFloor', 'BattlePyramid_Retire', 'gText_BattlePyramidConfirmRest', 'gText_BattlePyramidConfirmRetire']) roots.add(label);
+      const ratings = config.pokedex?.ratings;
+      for (const label of ratings ? [...ratings.steps.map((s) => s.text), ratings.complete] : []) roots.add(label);
+      if (config.frontier) for (const label of ['BattlePyramid_WarpToNextFloor', 'BattlePyramid_Retire', 'gText_BattlePyramidConfirmRest', 'gText_BattlePyramidConfirmRetire']) roots.add(label);
     }
 
-    // Grupos de textos de los programas de televisión (static const u8 *const sTV*TextGroup[] de tv.c).
+    // Grupos de textos de los programas de televisión (static const u8 *const sTV*TextGroup[] de tv.c): en Kanto no hay.
     const textGroups: Record<string, string[]> = {};
-    for (const m of source.read('src/tv.c').matchAll(/static const u8 \*const (s\w+TextGroup\w*)\[[^\]]*\]\s*=\s*\{([\s\S]*?)\};/g)) {
+    if (!kanto) for (const m of source.read('src/tv.c').matchAll(/static const u8 \*const (s\w+TextGroup\w*)\[[^\]]*\]\s*=\s*\{([\s\S]*?)\};/g)) {
       const labelsInGroup = [...(m[2] ?? '').matchAll(/(gTV\w+|gPokeNews\w+|\w+Show_Text_\w+|NULL)/g)].map((x) => x[1] ?? '');
       textGroups[m[1] ?? ''] = labelsInGroup.map((l) => (l === 'NULL' ? '' : l));
       for (const l of labelsInGroup) if (l !== 'NULL') roots.add(l);
     }
 
     // Textos que usan los specials del anciano de Mauville (historias, frases de Giddy).
-    for (const m of source.read('src/mauville_old_man.c').matchAll(/\b((?:MauvilleCity_PokemonCenter_1F_Text|GiddyText)_\w+)\b/g)) if (raw.has(m[1] ?? '')) roots.add(m[1] ?? '');
+    if (!kanto) for (const m of source.read('src/mauville_old_man.c').matchAll(/\b((?:MauvilleCity_PokemonCenter_1F_Text|GiddyText)_\w+)\b/g)) if (raw.has(m[1] ?? '')) roots.add(m[1] ?? '');
 
     // Textos que muestran los special del Frente desde C (field_specials.c: el jugador de la sala 3, el maníaco, la
     // niña de las naturalezas, los tutores; battle_frontier_exchange_corner.h: las descripciones del canje).
-    for (const file of ['src/field_specials.c', 'src/data/battle_frontier/battle_frontier_exchange_corner.h']) {
+    for (const file of kanto ? [] : ['src/field_specials.c', 'src/data/battle_frontier/battle_frontier_exchange_corner.h']) {
       for (const m of source.read(file).matchAll(/\b(BattleFrontier_\w+_Text_\w+)\b/g)) if (raw.has(m[1] ?? '')) roots.add(m[1] ?? '');
     }
 
@@ -256,7 +270,8 @@ export const scriptsExtractor: Extractor = {
     while (queue.length > 0) {
       const name = queue.pop() ?? '';
       if (labels[name]) continue;
-      const label = raw.get(name);
+      // En algún mapa de Kanto, expansion cambió el nombre de la etiqueta pero no donde se usa.
+      const label = raw.get(name) ?? (kanto ? raw.get(name.replace(/_(On[A-Z]\w*)$/, '_Frlg_$1')) : undefined);
       if (!label) {
         warnings.push(`Etiqueta no encontrada: ${name}`);
         continue;
@@ -369,7 +384,7 @@ export const scriptsExtractor: Extractor = {
       const n = known.get(m[0]);
       if (n !== undefined) constants[m[0]] = n;
     }
-    const variants = SCRIPT_VARIANTS.map(({ feature, define, file, choice }) => {
+    const variants = scriptVariants.map(({ feature, define, file, choice }) => {
       const on = parseInc(source.read(file), new Map(defines).set(define, choice?.value ?? 'TRUE'));
       const changed = on.filter((l) => (choice ? l.name in labels : labels[l.name]?.kind === 'text') && JSON.stringify(l.lines) !== JSON.stringify(raw.get(l.name)?.lines));
       return { feature, ...(choice ? { values: choice.values } : {}), labels: Object.fromEntries(changed.map((l) => [l.name, toLabel(l, defines, raw, macros)])) };
@@ -405,9 +420,16 @@ const parseInc = (text: string, defines: Defines): RawLabel[] => {
   let current: RawLabel | null = null;
   const stack: { active: boolean; taken: boolean }[] = [];
   const active = () => stack.every((s) => s.active);
+  let inMacro = false;
   for (const rawLine of text.split(/\r?\n/)) {
     const line = stripComment(rawLine).trim();
     if (!line) continue;
+    // Lo que hay en una macro no es de la etiqueta de encima: se pone donde se usa (parseMacros).
+    if (/^\.macro\b/.test(line)) inMacro = true;
+    if (inMacro) {
+      if (/^\.endm\b/.test(line)) inMacro = false;
+      continue;
+    }
     const directive = /^\.(if|ifdef|ifndef|else|endif)\b\s*(.*)$/.exec(line);
     if (directive) {
       const [, d = '', arg = ''] = directive;
@@ -698,7 +720,7 @@ const toLabel = (label: RawLabel, defines: Defines, labels: Map<string, RawLabel
   };
   const lines = label.lines.flatMap(expand);
   const ops = lines.map((l) => /^([A-Za-z_][\w]*)\s*(.*)$/.exec(l)).filter((m): m is RegExpExecArray => !!m);
-  if (ops.length > 0 && ops.every((m) => MOVEMENT_OP.test(m[1] ?? '')) && ops.some((m) => m[1] === 'step_end')) {
+  if (ops.length > 0 && ops.every((m) => isMovementOp(m[1] ?? '')) && ops.some((m) => m[1] === 'step_end')) {
     const steps: string[] = [];
     for (const m of ops) {
       if (m[1] === 'step_end') break;
@@ -708,7 +730,7 @@ const toLabel = (label: RawLabel, defines: Defines, labels: Map<string, RawLabel
   }
   // Un movimiento sin step_end sigue en la etiqueta de abajo (el ensamblador no corta): sus pasos y los de la siguiente
   // (BattleFrontier_BattlePalaceBattleRoom_Movement_PlayerEnterRoom sigue en Movement_FaceRight).
-  if (ops.length > 0 && ops.every((m) => MOVEMENT_OP.test(m[1] ?? '')) && label.next && labels.has(label.next)) {
+  if (ops.length > 0 && ops.every((m) => isMovementOp(m[1] ?? '')) && label.next && labels.has(label.next)) {
     const following = toLabel(labels.get(label.next)!, defines, labels, macros);
     if (following.kind === 'movement') return { kind: 'movement', steps: [...ops.map((m) => m[1] ?? ''), ...following.steps] };
   }

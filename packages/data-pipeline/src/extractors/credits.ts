@@ -36,6 +36,7 @@ const animStarts = (source: string, table: string): number[] => {
  */
 export const creditsExtractor: Extractor = {
   name: 'credits',
+  games: ['emerald'],
   async run(ctx: ExtractContext): Promise<ExtractReport> {
     const root = ctx.source.root;
     const g = (p: string): string => join(root, 'graphics', p);
@@ -170,6 +171,7 @@ export const creditsExtractor: Extractor = {
     const hex = (c: Rgb | undefined): number => (c ? (c[0] << 16) | (c[1] << 8) | c[2] : 0);
     const json = join(ctx.dataDir, 'credits.json');
     writeJson(json, {
+      music: 'mus_credits', endMusic: 'mus_end',
       scenes: {
         ocean_morning: { bg1: grassMorning, ...oceanMorning, cycle: 'swap', movers: clouds },
         ocean_sunset: { bg1: grassSunset, ...oceanSunset, cycle: 'swap', movers: cloudsSunset },

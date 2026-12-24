@@ -522,13 +522,20 @@
       "name": "general-battletent",
       "image": "../tilesets/general-battletent.png",
       "imagewidth": 512,
-      "imageheight": 784,
+      "imageheight": 1440,
       "tilewidth": 16,
       "tileheight": 16,
-      "tilecount": 1562,
+      "tilecount": 2871,
       "columns": 32,
       "margin": 0,
-      "spacing": 0
+      "spacing": 0,
+      "properties": [
+        {
+          "name": "animations",
+          "type": "string",
+          "value": "../tilesets/general-battletent.json"
+        }
+      ]
     }
   ]
 }

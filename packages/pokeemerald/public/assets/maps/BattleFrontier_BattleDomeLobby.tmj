@@ -1182,13 +1182,20 @@
       "name": "building-battledome",
       "image": "../tilesets/building-battledome.png",
       "imagewidth": 512,
-      "imageheight": 944,
+      "imageheight": 1024,
       "tilewidth": 16,
       "tileheight": 16,
-      "tilecount": 1878,
+      "tilecount": 2045,
       "columns": 32,
       "margin": 0,
-      "spacing": 0
+      "spacing": 0,
+      "properties": [
+        {
+          "name": "animations",
+          "type": "string",
+          "value": "../tilesets/building-battledome.json"
+        }
+      ]
     }
   ]
 }

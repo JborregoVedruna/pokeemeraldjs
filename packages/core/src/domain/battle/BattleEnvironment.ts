@@ -1,7 +1,7 @@
 import type { GameConfig } from '../config/GameConfig';
 import { isSurfable, isTallGrass, type TileBehavior } from '../world/TileBehavior';
 
-/** Entornos de combate (BATTLE_ENVIRONMENT_*): deciden el fondo del combate. Los propios de un juego (`GameConfig.battleScenes`) son otros nombres. */
+/** Entornos de combate (BATTLE_ENVIRONMENT_*). Los fondos propios de un juego (`GameConfig.battleScenes`) son otros nombres. */
 export type BattleEnvironment =
   | 'grass' | 'long_grass' | 'sand' | 'underwater' | 'water' | 'pond' | 'mountain' | 'cave' | 'building' | 'plain'
   | 'frontier' | 'gym' | 'leader' | 'champion'
@@ -11,6 +11,7 @@ export interface BattleEnvironmentInput {
   /** Comportamiento de la casilla del jugador (o la de delante si pesca). */
   readonly behavior: TileBehavior;
   readonly mapType?: string;
+  readonly mapId?: string;
   /** Escena de combate del mapa (MAP_BATTLE_SCENE_* sin el prefijo). */
   readonly battleScene?: string;
   readonly surfing: boolean;
@@ -24,8 +25,19 @@ export interface BattleEnvironmentInput {
   readonly own?: GameConfig['battleScenes'];
 }
 
-/** BattleSetup_GetEnvironmentId (battle_setup.c): por la casilla y el tipo de mapa. */
-const baseEnvironment = ({ behavior, mapType, surfing, sandy }: BattleEnvironmentInput): BattleEnvironment => {
+/** Dónde se combate. */
+export interface BattlePlace {
+  /** El sitio (gBattleEnvironment): lo miran Poder Secreto, Adaptación o Camuflaje, y decide cómo se entra. */
+  readonly environment: BattleEnvironment;
+  /** El fondo que se dibuja (GetBattleEnvironmentOverride): puede ser otro, propio del mapa o del rival. */
+  readonly backdrop: BattleEnvironment;
+}
+
+/** Las clases de entrenador con fondo propio. */
+const CLASSES: Readonly<Record<string, string>> = { LEADER: 'leader', CHAMPION: 'champion' };
+
+/** El sitio (BattleSetup_GetEnvironmentId, battle_setup.c): por la casilla y el tipo de mapa. */
+export const battleEnvironment = ({ behavior, mapType, surfing, sandy }: BattleEnvironmentInput): BattleEnvironment => {
   if (isTallGrass(behavior)) return 'grass';
   if (behavior === 'long_grass') return 'long_grass';
   if (behavior === 'sand' || behavior === 'deep_sand') return 'sand';
@@ -55,12 +67,14 @@ const baseEnvironment = ({ behavior, mapType, surfing, sandy }: BattleEnvironmen
   return sandy ? 'sand' : 'plain';
 };
 
-/** El entorno con las excepciones de GetBattleEnvironmentOverride (battle_bg.c): legendarios, líderes, escenas del mapa. */
-export const battleEnvironment = (input: BattleEnvironmentInput): BattleEnvironment => {
+/** El fondo, con las excepciones de GetBattleEnvironmentOverride (battle_bg.c): legendarios, líderes, escenas del mapa. */
+export const battleBackdrop = (input: BattleEnvironmentInput): BattleEnvironment => {
   const legendary = input.legendary?.toLowerCase();
   if (legendary && input.own?.legendaries.includes(legendary)) return legendary;
-  if (input.trainerClass === 'LEADER') return 'leader';
-  if (input.trainerClass === 'CHAMPION') return 'champion';
+  const always = input.mapId ? input.own?.maps?.[input.mapId] : undefined;
+  if (always) return always;
+  const own = input.trainerClass ? CLASSES[input.trainerClass] : undefined;
+  if (own) return own;
   if (input.battleScene) return input.own?.scenes[input.battleScene] ?? 'building';
-  return baseEnvironment(input);
+  return battleEnvironment(input);
 };

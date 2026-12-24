@@ -3,6 +3,7 @@ import { basename, join } from 'node:path';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { writeJson } from '../lib/io';
 import { battleInfoStrings } from './battleInfo';
+import { cTexts } from '../lib/c/texts';
 
 /**
  * Textos sueltos del original -> strings-en.json, por símbolo. Es el fichero de idioma de los textos del
@@ -319,6 +320,14 @@ export const stringsExtractor: Extractor = {
       const n = stdNums.get(m[1] ?? '');
       const value = m[2] ?? (m[3] ? strings[m[3]] : undefined);
       if (n !== undefined && value !== undefined) strings[`gStdStrings_${n}`] = value;
+    }
+    // En Kanto las MT y las bayas van en su estuche y su saco, y el nombre de cada bolsillo ya dice que lo es (sStringVar de field_specials.c).
+    if (ctx.original) {
+      const own = cTexts(ctx.original.read('src/strings.c'));
+      const pockets = { STDSTRING_ITEMS: 'gText_ItemsPocket', STDSTRING_KEYITEMS: 'gText_KeyItemsPocket', STDSTRING_POKEBALLS: 'gText_PokeBallsPocket', STDSTRING_TMHMS: 'gText_TmCase', STDSTRING_BERRIES: 'gText_BerryPouch' };
+      for (const [id, name] of Object.entries(pockets)) strings[`gStdStrings_${stdNums.get(id) ?? ''}`] = own.get(name) ?? '';
+      // Los que expansion no tiene (o puso sin nombre), con el suyo.
+      for (const [name, text] of own) strings[name] ??= text;
     }
     Object.assign(strings, battleInfoStrings(ctx.source));
     const out = join(ctx.dataDir, 'strings-en.json');

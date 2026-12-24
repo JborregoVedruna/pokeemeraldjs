@@ -17,6 +17,7 @@ const DIR = 'graphics/berry_blender';
  */
 export const berryBlenderExtractor: Extractor = {
   name: 'berryBlender',
+  games: ['emerald'],
   async run(ctx: ExtractContext): Promise<ExtractReport> {
     const root = ctx.source.root;
     const file = (name: string): string => join(root, DIR, name);

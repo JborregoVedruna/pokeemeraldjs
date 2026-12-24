@@ -16,6 +16,7 @@ import { encodeRgba } from '../lib/png';
  */
 export const factoryScreenExtractor: Extractor = {
   name: 'factoryScreen',
+  games: ['emerald'],
   async run(ctx: ExtractContext): Promise<ExtractReport> {
     const root = ctx.source.root;
     const dir = join(root, 'graphics/battle_frontier/factory_screen');

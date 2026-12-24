@@ -605,13 +605,20 @@
       "name": "general-islandharbor",
       "image": "../tilesets/general-islandharbor.png",
       "imagewidth": 512,
-      "imageheight": 992,
+      "imageheight": 1680,
       "tilewidth": 16,
       "tileheight": 16,
-      "tilecount": 1964,
+      "tilecount": 3331,
       "columns": 32,
       "margin": 0,
-      "spacing": 0
+      "spacing": 0,
+      "properties": [
+        {
+          "name": "animations",
+          "type": "string",
+          "value": "../tilesets/general-islandharbor.json"
+        }
+      ]
     }
   ]
 }

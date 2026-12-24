@@ -1747,13 +1747,20 @@
       "name": "general-lavaridge",
       "image": "../tilesets/general-lavaridge.png",
       "imagewidth": 512,
-      "imageheight": 960,
+      "imageheight": 1632,
       "tilewidth": 16,
       "tileheight": 16,
-      "tilecount": 1906,
+      "tilecount": 3249,
       "columns": 32,
       "margin": 0,
-      "spacing": 0
+      "spacing": 0,
+      "properties": [
+        {
+          "name": "animations",
+          "type": "string",
+          "value": "../tilesets/general-lavaridge.json"
+        }
+      ]
     }
   ]
 }

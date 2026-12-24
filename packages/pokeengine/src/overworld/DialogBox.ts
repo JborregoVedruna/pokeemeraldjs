@@ -15,10 +15,11 @@ import { GbaText, TEXT_COLORS } from '../gba/GbaText';
 import { GbaWindow } from '../gba/GbaWindow';
 
 /** Ventana del cuadro de diálogo (sStandardTextBox_WindowTemplates: 2,15 de 27×4 casillas). */
-const WINDOW = { left: 2, top: 15, width: 27, height: 4 } as const;
+/** La ventana del cuadro de diálogo, en casillas de 8×8. */
+export const WINDOW = { left: 2, top: 15, width: 27, height: 4 } as const;
 const BOX = { x: WINDOW.left * 8, y: WINDOW.top * 8, width: WINDOW.width * 8, height: WINDOW.height * 8 } as const;
 /** sDownArrowYCoords: la flecha de "sigue" sube y baja. */
-const ARROW_Y = [0, 1, 2, 1] as const;
+export const ARROW_Y = [0, 1, 2, 1] as const;
 /** Caracteres escritos por cada tic de la máquina de escribir (~60 por segundo). */
 const CHARS_PER_TICK = 1;
 const TICK_MS = 1000 / 60;

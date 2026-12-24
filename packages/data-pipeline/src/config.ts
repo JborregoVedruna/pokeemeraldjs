@@ -1,3 +1,4 @@
+import { existsSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -17,9 +18,12 @@ export const SOURCE_ROOT = resolve(
 );
 
 /**
- * Como qué juego se lee el decompilado (GAME_VERSION): con `--version=firered`, Rojo Fuego. Esa salida va aparte
- * (packages/pokefirered/public, fuera de git): son unos pocos mapas de Kanto para probar sus funciones del motor.
+ * El decompilado de Rojo Fuego (pret/pokefirered), carpeta hermana también: de él sale lo que expansion no conserva. Solo hace falta para
+ * extraer Rojo Fuego. Se puede cambiar con POKEFIRERED_PATH.
  */
+export const FIRERED_ROOT = resolve(process.env['POKEFIRERED_PATH'] ?? resolve(REPO_ROOT, '..', 'pokefirered'));
+
+/** Como qué juego se lee el decompilado (GAME_VERSION): con `--version=firered`, Rojo Fuego (Kanto y las Islas Sete, en packages/pokefirered/public). */
 export type SourceVersion = 'emerald' | 'firered';
 export const SOURCE_VERSION: SourceVersion = process.argv.includes('--version=firered') || process.env['POKEJS_SOURCE_VERSION'] === 'firered' ? 'firered' : 'emerald';
 
@@ -59,14 +63,14 @@ export const SOURCE_PATHS = {
 
 export type SourcePathKey = keyof typeof SOURCE_PATHS;
 
-/** Los mapas de Kanto que hacen falta para probar las funciones que solo usan Rojo Fuego y Verde Hoja. */
-const FIRERED_MAPS = [
-  'PalletTown', 'PalletTown_PlayersHouse_1F', 'PalletTown_PlayersHouse_2F', 'PalletTown_RivalsHouse', 'PalletTown_ProfessorOaksLab', 'Route1', 'ViridianCity', 'ViridianCity_Gym',
-  'IndigoPlateau_Exterior', 'PokemonLeague_ChampionsRoom', 'PokemonLeague_HallOfFame', 'CeladonCity_GameCorner', 'FourIsland_House2', 'ViridianForest', 'MtMoon_1F', 'PewterCity_Museum_1F', 'CeladonCity_PokemonCenter_1F', 'CeladonCity_PokemonCenter_2F', 'RocketHideout_B2F', 'VermilionCity', 'VermilionCity_Gym',
-  'SSAnne_Exterior', 'SSAnne_1F_Corridor', 'Route16', 'Route17', 'Route18', 'Route25_SeaCottage', 'SilphCo_1F', 'SilphCo_2F', 'SilphCo_Elevator', 'SaffronCity_Gym',
-  'SeafoamIslands_B3F', 'SeafoamIslands_B4F', 'VictoryRoad_1F', 'VictoryRoad_2F', 'VictoryRoad_3F', 'FourIsland_IcefallCave_1F', 'FourIsland_IcefallCave_B1F', 'OneIsland_Harbor',
-  'FuchsiaCity', 'FuchsiaCity_SafariZone_Entrance', 'SafariZone_Center', 'PokemonTower_6F', 'Route5', 'Route5_PokemonDayCare', 'TrainerTower_Lobby', 'TrainerTower_1F', 'TrainerTower_2F', 'TrainerTower_3F', 'TrainerTower_4F', 'TrainerTower_5F', 'TrainerTower_6F', 'TrainerTower_7F', 'TrainerTower_8F', 'TrainerTower_Roof', 'FiveIsland_ResortGorgeous_House', 'FourIsland_LoreleisHouse', 'SaffronCity_PokemonTrainerFanClub', 'TwoIsland_CapeBrink_House', 'Route12_FishingHouse', 'SeafoamIslands_1F',
-].map((name) => `${name}_Frlg`);
+/** Restos sin acceso en el original: casas a las que no lleva ninguna puerta. */
+const FIRERED_UNUSED = ['Route6_UnusedHouse_Frlg', 'Route19_UnusedHouse_Frlg'];
+
+/** Los mapas de Kanto y las Islas Sete: todas las carpetas `*_Frlg` del decompilado menos los restos (ninguna, si no está el decompilado). */
+const fireRedMaps = (): string[] => {
+  const dir = resolve(SOURCE_ROOT, 'data/maps');
+  return existsSync(dir) ? readdirSync(dir).filter((name) => name.endsWith('_Frlg') && !FIRERED_UNUSED.includes(name)).sort() : [];
+};
 
 /** Alcance inicial de la FASE 2. */
 const EMERALD_SCOPE = {
@@ -437,4 +441,4 @@ const EMERALD_SCOPE = {
 } as const;
 
 /** Los mapas que se exportan de la versión que se está leyendo. */
-export const INITIAL_SCOPE: { readonly maps: readonly string[] } = SOURCE_VERSION === 'firered' ? { maps: FIRERED_MAPS } : EMERALD_SCOPE;
+export const INITIAL_SCOPE: { readonly maps: readonly string[] } = SOURCE_VERSION === 'firered' ? { maps: fireRedMaps() } : EMERALD_SCOPE;

@@ -4,7 +4,7 @@ import { ItemId } from '../../domain/items/Item';
 import type { PlayerState } from '../../domain/player/PlayerState';
 import type { Emote, MovementStep } from '../../domain/scripting/Movement';
 import { trainerFlag } from '../../domain/trainer/Trainer';
-import { rematchRowOfFirst, seekRematch, stopSeeking } from '../../domain/trainer/Rematch';
+import { canSeekRematch, seekRematch, stopSeeking } from '../../domain/trainer/Rematch';
 import type { Direction } from '../../domain/world/Direction';
 import { isOutdoorMapType } from '../../domain/world/RegionMap';
 import { domainError, err, ok, type Result } from '../../shared/Result';
@@ -102,7 +102,7 @@ export class VsSeekerService {
     const flag = feature(config, 'vsSeeker.chargingFlag');
     const { rematch } = config;
     const map = this.session.effectiveMap();
-    const outside = isOutdoorMapType(map.data.mapType) || (rematch?.seekerMaps ?? []).includes(String(map.id));
+    const outside = (isOutdoorMapType(map.data.mapType) && !rematch?.seeker?.blockedMaps.includes(String(map.id))) || (rematch?.seekerMaps ?? []).includes(String(map.id));
     if (flag === null || !rematch || !outside) return err(domainError('item.cant_use', 'Aquí no se puede usar.'));
     const say = async (key: string, vars: Record<string, string | number> = {}): Promise<Result<void>> => {
       await this.presenter.showMessage(textPages(`VSSeeker_Text_${key}`, vars), { ask: 'none' });
@@ -117,8 +117,7 @@ export class VsSeekerService {
     const near = [...this.session.objects.values()].flatMap((object) => {
       const trainer = object.event.kind === 'trainer' ? object.event.trainerId : undefined;
       if (!trainer || !object.visible || Math.abs(object.x - x) > RANGE.x || Math.abs(object.y - y) > RANGE.y) return [];
-      const row = rematchRowOfFirst(rematch, trainer);
-      return [{ object, trainer, fought: beaten(trainer), again: row >= 0 && row < rematch.specialStart }];
+      return [{ object, trainer, fought: beaten(trainer), again: canSeekRematch(player, rematch, trainer) }];
     });
     if (!near.some((t) => !t.fought || t.again)) return say('NoTrainersWithinRange');
 
@@ -131,7 +130,11 @@ export class VsSeekerService {
       await frames(11);
     }
     this.save({ battery: 0, searching: null }, flag);
-    const answers = near.map(({ object, trainer, fought, again }) => {
+    // En Rojo Fuego no siempre quieren (GetVsSeekerResponseInArea); los que luchan juntos contestan lo mismo.
+    const willing = new Map<string, boolean>();
+    const answers = near.map(({ object, trainer, fought, again: rematchable }) => {
+      if (fought && rematchable && !willing.has(trainer)) willing.set(trainer, !rematch.seeker || this.random.nextInt(100) >= 100 - rematch.seeker.willing);
+      const again = rematchable && willing.get(trainer) !== false;
       const emote: Emote = !fought ? 'exclamation' : again ? 'double_exclamation' : 'x';
       const steps: MovementStep[] = [...(fought && again ? [{ kind: 'walk_in_place', direction: 'down', speed: 'faster' } as const] : []), { kind: 'emote', emote }];
       if (fought && again) player = seekRematch(this.session.requirePlayer(), rematch, trainer, config.rematch?.progressFlags ?? []);

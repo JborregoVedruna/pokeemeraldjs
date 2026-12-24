@@ -472,13 +472,14 @@ export class ScriptRunner {
     return music;
   }
 
-  /** Lo que debe sonar: la de hacer Surf, la de la bici o la del sitio. */
+  /** Lo que debe sonar: la de hacer Surf, la de la bici o la del sitio (en algunas zonas, siempre la suya). */
   private mapMusic(map: WorldMap | null = this.session.currentMap, player: PlayerState | null = this.session.player): string | null {
     // Haciendo Surf suena su música en vez de la del mapa (como en el original).
     const mode = player?.data.movementMode;
-    const surfMusic = mode === 'surf' ? this.config?.field.surfMusic : undefined;
+    const own = this.config?.field.ownMusicSections?.includes(map?.data.regionMapSection ?? '');
+    const surfMusic = mode === 'surf' && !own ? this.config?.field.surfMusic : undefined;
     // En bici suena la música de la bici (Overworld_SetSavedMusic(MUS_CYCLING) de bike.c).
-    const bikeMusic = mode && isOnBike(mode) ? this.config?.field.bikeMusic : undefined;
+    const bikeMusic = mode && isOnBike(mode) && !own ? this.config?.field.bikeMusic : undefined;
     return surfMusic || bikeMusic || this.locationMusic(map, player);
   }
 
@@ -3663,12 +3664,12 @@ export class ScriptRunner {
   private inFrameCheck = false;
 
   /** Prepara el mapa para un script, lo ejecuta y lo deja como estaba. */
-  private async execute(label: string, triggeredBy: number | null, opts: { silent: boolean }, selectedItem?: string): Promise<void> {
+  private async execute(label: string, triggeredBy: number | null, opts: { readonly silent: boolean; readonly strVars?: Readonly<Record<number, string>> }, selectedItem?: string): Promise<void> {
     const engine = await this.engineReady();
     if (!engine.has(label)) return;
     const topLevel = !this.running && !this.inFrameCheck;
     const loadsBefore = this.mapLoads;
-    const start = engine.start(label, triggeredBy, this.session.scriptTemps);
+    const start = engine.patch(engine.start(label, triggeredBy, this.session.scriptTemps), opts.strVars ? { strVars: opts.strVars } : {});
     await this.loop(selectedItem ? { ...start, selectedItem } : start, opts, label);
     // Un script (de una coordenada, de un objeto…) que ha llevado a otro mapa: el ON_FRAME del nuevo se mira al acabar
     // (en el original corre en el siguiente fotograma; la sala del Pike empieza así tras su warpsilent).
@@ -3975,6 +3976,8 @@ export class ScriptRunner {
         // PARTY_SLOT_CANCEL si no se elige; PC_MON_CHOSEN con la caja y el hueco en VAR_MON_BOX_ID / VAR_MON_BOX_POS.
         const temps: Record<string, number> = { VAR_0x8004: !loc ? PARTY_SLOT_CANCEL : loc.area === 'party' ? loc.index : PC_MON_CHOSEN, VAR_RESULT: loc ? 1 : 0 };
         if (loc?.area === 'box') Object.assign(temps, { VAR_MON_BOX_ID: loc.box, VAR_MON_BOX_POS: loc.index });
+        // CB2_ChooseMonForMoveRelearner: cuántos movimientos puede recordar.
+        if (effect.relearn && loc) temps['VAR_0x8005'] = (await this.relearnableMoves(temps)).length;
         // SELECT_PC_MON_MOVE_TUTOR: MoveTutor_AfterChooseBoxMon enseña el movimiento (VAR_RESULT = si lo aprendió).
         if (effect.mode === 'move_tutor') temps['VAR_RESULT'] = loc && effect.move ? ((await this.tutorMove(loc, effect.move)) ? 1 : 0) : 0;
         return { run: engine.patch(run, { temps }), pendingMoves: [], messageOpen: false };
@@ -4323,6 +4326,26 @@ export class ScriptRunner {
         if (effect.sound) this.audio.playSound(effect.sound);
         await this.presenter.setMetatiles(effect.tiles.map((c) => ({ ...c, above: map.data.metatiles?.[String(c.metatile)]?.above ?? false })));
         return same;
+      }
+      case 'front_metatile': {
+        // IsPlayerInFrontOfPC: delante tiene que haber una pantalla de esas.
+        const player = this.session.requirePlayer();
+        const { x, y } = player.position.step(player.facing);
+        if (!effect.known.includes(this.metatileAt(x, y) ?? -1)) return same;
+        const show = (metatile: number): Promise<{ run: ScriptRun; pendingMoves: Promise<void>[]; messageOpen: boolean }> =>
+          this.perform({ kind: 'set_metatiles', tiles: [{ x, y, metatile, impassable: true }], sound: null }, run, pendingMoves, messageOpen, opts);
+        const { flicker } = effect;
+        if (!flicker || opts.silent) return show(effect.metatile);
+        // Task_PCTurnOnEffect: el script sigue mientras parpadea, y acaba encendida.
+        const blink = async (): Promise<void> => {
+          for (let i = 0; i < flicker.times; i++) {
+            await this.presenter.delay(flicker.frames * FRAME_MS);
+            if (this.session.requireMap().id !== mapId) return;
+            await show((flicker.times - i) % 2 === 1 ? effect.metatile : effect.other);
+          }
+        };
+        const mapId = this.session.requireMap().id;
+        return { ...same, pendingMoves: [...pendingMoves, blink()] };
       }
       case 'demo_battle': {
         if (opts.silent) return same;
@@ -4711,8 +4734,20 @@ export class ScriptRunner {
       }
       case 'braille':
         if (opts.silent) return same;
-        await this.presenter.showBraille?.(effect.codes, { wait: effect.wait });
+        await this.presenter.showBraille?.(effect.codes, { wait: effect.wait, ...((await this.gameConfig()).field.brailleInDialog ? { dialog: true } : {}) });
         return same;
+      case 'braille_cursor':
+        if (!opts.silent) this.presenter.brailleCursor?.(effect.at);
+        return same;
+      case 'tile_cycle': {
+        const cycle = (await this.gameConfig()).specials.tileCycles?.[effect.special];
+        if (!cycle) return same;
+        // También antes de dibujar el mapa (ON_RESUME): queda pedido para él.
+        const has = (flag: string): boolean => this.session.player?.hasFlag(flag) ?? false;
+        const map = String(this.session.requirePlayer().mapId);
+        this.presenter.playTileCycle?.(cycle.maps?.[map] ?? cycle.cycle, map, () => (has(cycle.settle) ? 'settle' : has(cycle.run) && !has(cycle.pause) ? 'run' : 'wait'), !has(cycle.stop));
+        return same;
+      }
       case 'braille_close':
         if (!opts.silent) await this.presenter.closeBraille?.();
         return same;
@@ -5112,7 +5147,7 @@ export class ScriptRunner {
     if (withScene && target && cutscene) {
       // gSpecialVar_LastTalked = la enfermera (SetWhiteoutRespawnWarpAndHealerNPC).
       const healer = target.healer ? this.localIdOf(target.healer) : undefined;
-      await this.execute(target.home ? cutscene.homeScript : cutscene.centerScript, healer ?? null, { silent: false });
+      await this.execute(target.home ? cutscene.homeScript : cutscene.centerScript, healer ?? null, { silent: false, strVars: { 0: cutscene.professor ?? '' } });
     }
   }
 
@@ -5242,7 +5277,7 @@ export class ScriptRunner {
         const event = { type: 'player.surf_mounted', from: from.toJSON(), to: target.toJSON(), facing: player.facing } as const;
         this.events.publish(event);
         await this.presenter.play(event);
-        if (config.field.surfMusic) this.audio.playMusic(config.field.surfMusic, { fadeMs: CHANGE_FADE_MS });
+        if (config.field.surfMusic) this.playMapMusic(CHANGE_FADE_MS);
         return;
       }
       case 'waterfall': {
@@ -5805,11 +5840,10 @@ export class ScriptRunner {
       return ok(undefined);
     };
     // Objeto de delante sobre el que actúa el movimiento (árbol, roca, canto rodado).
-    const frontObject = (graphicsId: string | undefined): number | null => {
-      if (!graphicsId) return null;
+    const frontObject = (graphics: readonly string[] = []): number | null => {
       const front = player.position.step(player.facing);
       const event = map.data.events.find((e) => (e.kind === 'npc' || e.kind === 'trainer' || e.kind === 'item_ball') && e.at.x === front.x && e.at.y === front.y && isObjectVisible(e, player));
-      return event && 'graphicsId' in event && event.graphicsId === graphicsId ? event.localId : null;
+      return event && 'graphicsId' in event && graphics.includes(event.graphicsId) ? event.localId : null;
     };
     const flyTarget = async (healId: string | undefined): Promise<HealPoint | null> => {
       const heal = (await this.repository.getHealLocations().catch(() => [])).find((h) => h.id === healId);
@@ -5824,7 +5858,7 @@ export class ScriptRunner {
     // Los puzles de braille (ShouldDoBrailleDigEffect, …Regirock…, …Registeel…): en su casilla, el movimiento abre
     // la entrada (FLDEFF_USE_TOMB_PUZZLE_EFFECT / EventScript_DigSealedChamber: sale el Pokémon y DoBraille*Effect).
     const puzzle = (config.field.fieldMovePuzzles ?? []).find(
-      (p) => p.move === fieldMove && p.mapId === map.id && !player.hasFlag(p.flag) && p.positions.some(([x, y]) => x === player.position.x && y === player.position.y),
+      (p) => p.move === fieldMove && p.mapId === map.id && !player.hasFlag(p.flag) && (!p.facing || p.facing === player.facing) && p.positions.some(([x, y]) => x === player.position.x && y === player.position.y),
     );
     if (puzzle) {
       await this.showFieldMon(mon);

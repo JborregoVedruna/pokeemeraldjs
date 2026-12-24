@@ -50,12 +50,13 @@ export class DemoBattleUseCase {
       inventory: { items: demo.items.map((i) => ({ itemId: ItemId(i), quantity: 1 })), poke_balls: [{ itemId: ItemId(demo.ball), quantity: 1 }], tm_hm: [], berries: [], key_items: [] },
     });
     try {
+      const place = this.session.battlePlace(config, null, demo.foe.species);
       const started = this.engine.start({
         kind: 'wild', format: 'single', playerParty: [ally], opponentParty: [foe], opponentTrainer: null,
         initialWeather: { weather: battleWeatherFor(this.session.weather, config), turnsLeft: null },
         initialTerrain: battleTerrainFor(this.session.weather, config),
         canEscape: false, playerTrainerId: own.data.trainerId, playerName: demo.name,
-        environment: this.session.battleEnvironment(config, null, demo.foe.species),
+        environment: place.environment,
       });
       let state: BattleState = started.state.id ? started.state : { ...started.state, id: BattleId('demo') };
       this.session.battle = state;
@@ -63,8 +64,7 @@ export class DemoBattleUseCase {
       this.audio.playMusic(config.audio.wildBattle);
       await this.renderer.battleTransition?.({ id: demo.transition, playerGender: demo.gender, opponents: [] });
       await this.renderer.setMode('battle');
-      const environment = this.session.battleEnvironment(config, null, demo.foe.species);
-      await this.renderer.showBattle(state, { inventory: this.session.requirePlayer().data.inventory, playerGender: demo.gender, playerBack: demo.back, environment });
+      await this.renderer.showBattle(state, { inventory: this.session.requirePlayer().data.inventory, playerGender: demo.gender, playerBack: demo.back, ...place });
       await this.renderer.playSequence(demo.ally ? started.events : started.events.filter((e) => !(e.type === 'battle.pokemon_sent_out' && e.at.side === 'player')));
       for (let n = 0; n < demo.attacks; n++) {
         await this.renderer.battleDemo?.({ kind: 'attack', state, ...(demo.prompt ? { prompt: demo.prompt } : {}) });

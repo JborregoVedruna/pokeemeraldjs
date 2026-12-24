@@ -5340,13 +5340,20 @@
       "name": "general-rustboro",
       "image": "../tilesets/general-rustboro.png",
       "imagewidth": 512,
-      "imageheight": 864,
+      "imageheight": 1584,
       "tilewidth": 16,
       "tileheight": 16,
-      "tilecount": 1724,
+      "tilecount": 3157,
       "columns": 32,
       "margin": 0,
-      "spacing": 0
+      "spacing": 0,
+      "properties": [
+        {
+          "name": "animations",
+          "type": "string",
+          "value": "../tilesets/general-rustboro.json"
+        }
+      ]
     }
   ]
 }

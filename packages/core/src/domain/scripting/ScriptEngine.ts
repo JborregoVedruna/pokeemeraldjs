@@ -127,6 +127,8 @@ export type ScriptEffect =
   | { readonly kind: 'bring_pick'; readonly request: BringPickRequest }
   /** setmetatile (y specials que abren puertas): cambian casillas del mapa actual. */
   | { readonly kind: 'set_metatiles'; readonly tiles: readonly MetatileChange[]; readonly sound: string | null }
+  /** La casilla de delante, si es una de `known`, pasa a ser `metatile`; con `flicker`, yendo y viniendo de `other`. */
+  | { readonly kind: 'front_metatile'; readonly metatile: number; readonly other: number; readonly known: readonly number[]; readonly flicker?: { readonly times: number; readonly frames: number } }
   /**
    * Puzle de casillas giratorias (rotating_tile_puzzle.c): init (con el de la Casa Trampa o no), mover los objetos
    * que estén sobre las flechas del color `puzzle`, girarlos y liberar el puzle.
@@ -193,7 +195,7 @@ export type ScriptEffect =
   | { readonly kind: 'metatile_remap'; readonly special: string; readonly selected: number }
   /** Elegir un Pokémon del equipo (chooseboxmon / ChoosePartyMon): VAR_0x8004 = posición o PARTY_SLOT_CANCEL. */
   /** `party`: el menú del equipo (ChoosePartyMon, ChooseContestMon); los demás, el PC (chooseboxmon). */
-  | { readonly kind: 'choose_party_mon'; readonly mode: 'normal' | 'trade' | 'move_tutor' | 'daycare' | 'party'; readonly move: string | null }
+  | { readonly kind: 'choose_party_mon'; readonly mode: 'normal' | 'trade' | 'move_tutor' | 'daycare' | 'party'; readonly move: string | null; /** Cuántos movimientos puede recordar, en VAR_0x8005. */ readonly relearn?: boolean }
   /** Elegir la mitad del equipo para un combate con pareja (VAR_RESULT = 1 si se eligió) u olvidar la elección. */
   | { readonly kind: 'half_party'; readonly action: 'choose' | 'clear' }
   /** giverandomberry: una baya al azar entre dos (por orden de bayas), a la mochila (VAR_RESULT = cabe). */
@@ -241,6 +243,10 @@ export type ScriptEffect =
   /** braillemessage / braillemsgbox: el texto en braille en su ventana; con `wait`, espera A o B y la cierra. */
   | { readonly kind: 'braille'; readonly codes: readonly number[]; readonly wait: boolean }
   | { readonly kind: 'braille_close' }
+  /** La flecha que dice que el cartel en braille sigue: dónde sale, o `null` si se quita. */
+  | { readonly kind: 'braille_cursor'; readonly at: { readonly x: number; readonly y: number } | null }
+  /** Un ciclo de casillas del mapa y las flags que lo llevan (specials.tileCycles). */
+  | { readonly kind: 'tile_cycle'; readonly special: string }
   | { readonly kind: 'wait_heal_machine' }
   | { readonly kind: 'wait_button' }
   | { readonly kind: 'set_warp'; readonly mapConstant: string; readonly warpId: number | null; readonly x: number | null; readonly y: number | null }
@@ -388,10 +394,14 @@ export const isDaycareAction = (action: SpecialAction | undefined): action is Sp
 
 /** Acciones que solo se resuelven como consulta dentro del propio specialvar. */
 const SPECIALVAR_QUERIES: ReadonlySet<SpecialAction> = new Set<SpecialAction>([
-  'pokedex.info', 'trainer_card.stars', 'pokedex.regional_complete', 'player.facing', 'party.has_starter',
+  'pokedex.info', 'trainer_card.stars', 'pokedex.regional_complete', 'pokedex.national_complete', 'travel.selected', 'player.facing', 'party.has_starter',
   'party.has_pokerus', 'berry.has_any', 'berry.can_water', 'berry.has_mulch', 'berry.has_weed', 'berry.has_pests', 'trade.requested_species', 'trade.chosen_species',
   'party.count', 'party.count_non_egg', 'party.count_alive', 'party.count_alive_except_0x8004', 'money.enough_for_0x8005',
 ]);
+
+/** Lo que ocupa cada letra en braille, y a cuánto del borde sale la flecha que las sigue (BrailleCursorToggle). */
+const BRAILLE_WIDTH = 16;
+const BRAILLE_CURSOR_X = 27;
 
 /** Valor propio de una tabla por nombre (sin mirar el prototipo: un special llamado "toString" no cuenta). */
 const ownValue = <T>(table: Readonly<Record<string, T>>, key: string): T | undefined => (Object.hasOwn(table, key) ? table[key] : undefined);
@@ -650,6 +660,11 @@ export class ScriptEngine {
       if (!call) stack.pop();
       stack.push({ label, pc: 0 });
     };
+    /** Algunos special siguen en otra etiqueta al volver (el gFieldCallback que vuelve a abrir un menú o apaga el PC). */
+    const jumpAfter = (special: ScriptArg | undefined): void => {
+      const after = typeof special === 'string' ? this.config.specials.continueAt?.[special] : undefined;
+      if (after) jump(typeof after === 'string' ? after : genderedValue(after, player.data.gender), false);
+    };
     // VAR_ITEM_ID guarda el objeto elegido en la mochila (Bag_ChooseBerry…).
     /** Constante (ITEM_LETTER…) guardada en una variable: su nombre a partir del número. */
     const named = (prefix: string, arg: ScriptArg | undefined): ScriptArg | undefined => {
@@ -823,6 +838,16 @@ export class ScriptEngine {
             setVar(a0, env.pokedex?.().regionalComplete ? 1 : 0);
             continue;
           }
+          // HasAllMons: todos los de la nacional menos los singulares.
+          if (action1 === 'pokedex.national_complete') {
+            setVar(a0, env.pokedex?.().nationalComplete ? 1 : 0);
+            continue;
+          }
+          // GetSelectedSeagallopDestination: el menú ya deja en VAR_RESULT el destino elegido.
+          if (action1 === 'travel.selected') {
+            setVar(a0, value('VAR_RESULT'));
+            continue;
+          }
           // Specials genéricos que solo consultan el estado.
           if (action1 === 'player.facing') {
             // DIR_SOUTH = 1, DIR_NORTH, DIR_WEST, DIR_EAST.
@@ -982,6 +1007,13 @@ export class ScriptEngine {
         }
         case 'closebraillemessage':
           return finish({ kind: 'braille_close' });
+        // ScrCmd_getbraillestringwidth: lo que ocupa la línea más larga (16 px por letra), en VAR_0x8004.
+        case 'getbraillestringwidth': {
+          const label = typeof a0 === 'string' ? this.data.labels[a0] : undefined;
+          const lines = (label?.kind === 'text' ? label.braille ?? [] : []).reduce<number[]>((all, code) => (code < 0 ? [...all, 0] : [...all.slice(0, -1), (all[all.length - 1] ?? 0) + 1]), [0]);
+          setVar('VAR_0x8004', Math.max(...lines) * BRAILLE_WIDTH);
+          continue;
+        }
         case 'yesnobox':
           return finish({ kind: 'message', pages: [], style: 'default', ask: 'yesno' });
         case 'multichoice':
@@ -1186,13 +1218,15 @@ export class ScriptEngine {
             if (table) return finish({ kind: 'set_metatiles', tiles: table.tables[String(value(table.variable))] ?? [], sound: table.sound });
             const front = specials.frontMetatile[a0];
             if (front) {
-              const metatile = front.metatiles[String(value(front.variable))] ?? front.metatiles['0'];
+              const at = String(value(front.variable));
+              const metatile = front.metatiles[at] ?? front.metatiles['0'];
               if (metatile === undefined) continue;
-              const { dx, dy } = frontOffset(player.facing);
-              return finish({ kind: 'set_metatiles', tiles: [{ x: player.position.x + dx, y: player.position.y + dy, metatile, impassable: true }], sound: null });
+              const known = [...Object.values(front.metatiles), ...Object.values(front.other)];
+              return finish({ kind: 'front_metatile', metatile, other: front.other[at] ?? front.other['0'] ?? metatile, known, ...(front.flicker ? { flicker: front.flicker } : {}) });
             }
             const cycle = specials.weatherCycles?.[a0];
             if (cycle) return finish({ kind: 'weather', action: 'set', weather: cycle });
+            if (specials.tileCycles?.[a0]) return finish({ kind: 'tile_cycle', special: a0 });
             const warpVar = specials.dynamicWarpVars?.[a0];
             if (warpVar) {
               const target = player.data.dynamicWarp?.mapConstant;
@@ -1312,6 +1346,31 @@ export class ScriptEngine {
             setVar('VAR_0x8005', player.position.y);
             continue;
           }
+          // El menú de destinos de un barco (DrawSeagallopDestinationMenu).
+          const travel = this.config.specials.travelMenu;
+          if (action === 'travel.menu' && travel) {
+            const from = value('VAR_0x8004');
+            const page = travel.pages[value('VAR_0x8005')] ?? travel.pages[0];
+            const places: number[] = [];
+            for (let id = page?.first[from] ?? 0; places.length < (page?.count ?? 0); id = (id + 1) % travel.places.length) if (id !== from) places.push(id);
+            return finish({
+              kind: 'multichoice', options: [...places.map((p) => travel.places[p] ?? ''), travel.other, travel.exit].map((key) => gameText(key)), cancellable: true, initial: 0,
+              values: [...places, travel.more, travel.cancel],
+            });
+          }
+          // BrailleCursorToggle.
+          if (action === 'braille.cursor') return finish({ kind: 'braille_cursor', at: value('VAR_0x8006') === 0 ? { x: value('VAR_0x8004') + BRAILLE_CURSOR_X, y: value('VAR_0x8005') } : null });
+          // GetProfOaksRatingMessage: su mensaje, y en VAR_RESULT si ya están todos.
+          const ratings = this.config.pokedex.ratings;
+          if (action === 'pokedex.rate_count' && ratings) {
+            const uncounted = player.data.pokedex.caught.includes(ratings.uncounted as never) ? 1 : 0;
+            const count = Math.max(0, value('VAR_0x8004') - uncounted);
+            const step = ratings.steps.find((s) => count < s.below);
+            temps['VAR_RESULT'] = step ? 0 : 1;
+            return finish({ kind: 'message', pages: text(step?.text ?? ratings.complete), style: 'default', ask: 'none', waitForButton: false });
+          }
+          // ChooseMonForMoveRelearner.
+          if (action === 'party.choose_for_relearner') return finish({ kind: 'choose_party_mon', mode: 'party', move: null, relearn: true });
           if ((action as string | undefined) === 'battle.ghost' && scriptedWild) return finish({ kind: 'scripted_wild', ...scriptedWild, ghost: true });
           // Los menús de elegir Pokémon que aquí abre un special (ChooseMonForMoveTutor, ChooseSendDaycareMon).
           if ((action as string | undefined) === 'party.choose_for_tutor') return finish({ kind: 'choose_party_mon', mode: 'move_tutor', move: this.constantName('MOVE_', value('VAR_0x8005')) ?? null });
@@ -1359,9 +1418,7 @@ export class ScriptEngine {
           {
             const name = String(action ?? '');
             if (name.startsWith('elevator.') || name.startsWith('lottery.computer_') || name === 'fan_club.lose_from_play_time' || RUNNER_ACTIONS.has(name)) {
-              // Al volver, algunos siguen en otra etiqueta (el gFieldCallback que vuelve a abrir un menú).
-              const after = typeof a0 === 'string' ? this.config.specials.continueAt?.[a0] : undefined;
-              if (after) jump(after, false);
+              jumpAfter(a0);
               return finish({ kind: 'field_special', action: name as SpecialAction });
             }
           }
@@ -1472,7 +1529,10 @@ export class ScriptEngine {
           }
           if (action === 'starter.choose') return finish({ kind: 'choose_starter', species: this.config.starters });
           if (action === 'pc.storage') return finish({ kind: 'pokemon_storage' });
-          if (action === 'pc.player' || action === 'pc.bedroom') return finish({ kind: 'player_pc', bedroom: action === 'pc.bedroom' });
+          if (action === 'pc.player' || action === 'pc.bedroom') {
+            jumpAfter(a0);
+            return finish({ kind: 'player_pc', bedroom: action === 'pc.bedroom' });
+          }
           if (action === 'region_map.show') return finish({ kind: 'region_map' });
           if (action === 'pokenav.tutorial') return finish({ kind: 'pokenav' });
           // ---- árboles de bayas (berry.c)

@@ -58,6 +58,8 @@ export const rendererProxy = (renderer: () => IRendererPort | null, onReset: () 
   showHallOfFamePC: (v) => renderer()?.showHallOfFamePC?.(v) ?? Promise.resolve(),
   showBraille: (c, o) => renderer()?.showBraille?.(c, o) ?? Promise.resolve(),
   closeBraille: () => renderer()?.closeBraille?.() ?? Promise.resolve(),
+  brailleCursor: (at) => renderer()?.brailleCursor?.(at),
+  playTileCycle: (c, m, s, f) => renderer()?.playTileCycle?.(c, m, s, f),
   porthole: (v, s) => renderer()?.porthole?.(v, s) ?? Promise.resolve(),
   isWorldFrozen: () => renderer()?.isWorldFrozen?.() ?? false,
   blendFlash: (c, t, s) => renderer()?.blendFlash?.(c, t, s) ?? Promise.resolve(),

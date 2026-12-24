@@ -1964,10 +1964,17 @@
       "imageheight": 752,
       "tilewidth": 16,
       "tileheight": 16,
-      "tilecount": 1490,
+      "tilecount": 1492,
       "columns": 32,
       "margin": 0,
-      "spacing": 0
+      "spacing": 0,
+      "properties": [
+        {
+          "name": "animations",
+          "type": "string",
+          "value": "../tilesets/building-contest.json"
+        }
+      ]
     }
   ]
 }

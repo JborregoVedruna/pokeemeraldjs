@@ -1,9 +1,10 @@
-import { mkdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
-import { ENGINE_PUBLIC, GAME_PUBLIC, OUT_DIR, SOURCE_ROOT, SOURCE_VERSION, isHandMade } from './config';
+import { ENGINE_PUBLIC, FIRERED_ROOT, GAME_PUBLIC, OUT_DIR, SOURCE_ROOT, SOURCE_VERSION, isHandMade } from './config';
 import { EXTRACTORS } from './extractors';
 import { distribute } from './lib/distribute';
 import { createState } from './lib/Extractor';
+import { OriginalSource } from './lib/OriginalSource';
 import { SourceContext } from './lib/SourceContext';
 import { verifySource } from './lib/verifySource';
 
@@ -13,19 +14,28 @@ export interface ExtractDirs {
   readonly engine: string;
   readonly game: string;
   readonly source: string;
+  /** El decompilado del juego original, si hace falta. */
+  readonly original: string | null;
 }
+
+/** Las carpetas de siempre, según el juego que se extrae. */
+const DEFAULT_DIRS: ExtractDirs = { out: OUT_DIR, engine: ENGINE_PUBLIC, game: GAME_PUBLIC, source: SOURCE_ROOT, original: SOURCE_VERSION === 'firered' ? FIRERED_ROOT : null };
 
 /**
  * Extrae los datos y los reparte. Con `--only=a,b`, solo los de esos extractores; con `--verify`, solo mira que el decompilado esté entero.
  * @returns El código de salida.
  */
-export const extract = async (args: readonly string[], log: (message: string) => void, dirs: ExtractDirs = { out: OUT_DIR, engine: ENGINE_PUBLIC, game: GAME_PUBLIC, source: SOURCE_ROOT }): Promise<number> => {
+export const extract = async (args: readonly string[], log: (message: string) => void, dirs: ExtractDirs = DEFAULT_DIRS): Promise<number> => {
   log(`pokeemerald-expansion: ${dirs.source}`);
   const checks = verifySource(dirs.source);
   const missing = checks.filter((c) => !c.exists);
   for (const c of missing) log(`  FALTA ${c.key.padEnd(18)} ${c.path}`);
   if (missing.length > 0) {
     log(`\n${missing.length} rutas no encontradas. Revisa POKEEMERALD_PATH.`);
+    return 1;
+  }
+  if (dirs.original !== null && !existsSync(join(dirs.original, 'src'))) {
+    log(`\nNo está el decompilado de Rojo Fuego (pret/pokefirered) en ${dirs.original}. Revisa POKEFIRERED_PATH.`);
     return 1;
   }
   if (args.includes('--verify')) {
@@ -39,12 +49,12 @@ export const extract = async (args: readonly string[], log: (message: string) =>
   const [dataDir, assetsDir] = [join(dirs.out, 'data'), join(dirs.out, 'assets')];
   mkdirSync(dataDir, { recursive: true });
   mkdirSync(assetsDir, { recursive: true });
-  const ctx = { source: new SourceContext(dirs.source, SOURCE_VERSION), dataDir, assetsDir, state: createState(), log };
+  const ctx = { source: new SourceContext(dirs.source, SOURCE_VERSION), original: dirs.original === null ? null : new OriginalSource(dirs.original), dataDir, assetsDir, state: createState(), log };
 
   if (SOURCE_VERSION !== 'emerald') log(`  como ${SOURCE_VERSION} -> ${dataDir}`);
   let warningCount = 0;
   for (const extractor of EXTRACTORS) {
-    if (only && !only.includes(extractor.name)) continue;
+    if ((only && !only.includes(extractor.name)) || (extractor.games && !extractor.games.includes(SOURCE_VERSION))) continue;
     const started = Date.now();
     const report = await extractor.run(ctx);
     log(`\n[${report.name}] ${report.count} elementos en ${Date.now() - started} ms`);

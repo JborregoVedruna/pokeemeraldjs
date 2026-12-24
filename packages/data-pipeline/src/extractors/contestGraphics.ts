@@ -16,6 +16,7 @@ const DIR = 'graphics/contest';
  */
 export const contestGraphicsExtractor: Extractor = {
   name: 'contestGraphics',
+  games: ['emerald'],
   async run(ctx: ExtractContext): Promise<ExtractReport> {
     const root = ctx.source.root;
     const file = (name: string): string => join(root, DIR, name);

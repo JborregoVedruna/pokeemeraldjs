@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { writeBinary, writeJson } from '../lib/io';
-import { hstack, loadPalette, spriteRgba } from '../lib/gbaGraphics';
+import { crop, hstack, loadPalette, spriteRgba } from '../lib/gbaGraphics';
 import { composeSheet, encodeSheet, readSheet } from '../lib/indexedLayers';
 import { encodeRgba } from '../lib/png';
 
@@ -189,6 +189,18 @@ export const fieldEmotesExtractor: Extractor = {
       const out = join(ctx.assetsDir, 'field_effects', 'pokeball_glow.png');
       writeBinary(out, encodeRgba(img.width, img.height, img.rgba));
       outputs.push(out);
+      // El monitor de Kanto usa la paleta de las bolas: sus dos dibujos (de 32×16, uno por fila) en cada fase del brillo.
+      if (ctx.source.version === 'firered') {
+        const file = join(root, 'graphics/field_effects/pics/pokecenter_monitor/frlg.png');
+        const monitor = hstack(frames.map((p) => crop(spriteRgba(file, p), 0, 0, 32, 32)));
+        const monitorOut = join(ctx.assetsDir, 'field_effects', 'pokecenter_monitor_frlg.png');
+        writeBinary(monitorOut, encodeRgba(monitor.width, monitor.height, monitor.rgba));
+        const record = join(root, 'graphics/field_effects/pics/hof_monitor_frlg.png');
+        const hall = spriteRgba(record, loadPalette(record));
+        const hallOut = join(ctx.assetsDir, 'field_effects', 'hof_monitor_frlg.png');
+        writeBinary(hallOut, encodeRgba(hall.width, hall.height, hall.rgba));
+        outputs.push(monitorOut, hallOut);
+      }
     }
     const monitorFrames = [0, 1].map((i) => join(root, 'graphics/field_effects/pics/pokecenter_monitor', `${i}.png`));
     if (monitorFrames.every((f) => existsSync(f)) && existsSync(fxPal('general_0'))) {

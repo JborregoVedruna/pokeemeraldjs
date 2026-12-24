@@ -26,7 +26,7 @@ export class RoamerService {
     return (await this.data.getGameConfig()).roamers;
   }
 
-  /** InitRoamer: el primer hueco libre recibe la especie elegida (VAR_0x8004) a su nivel, en una ruta al azar. */
+  /** InitRoamer: el primer hueco libre recibe la especie elegida (VAR_0x8004 o la variable del juego) a su nivel, en una ruta al azar. */
   async init(choice: number): Promise<void> {
     const config = await this.config();
     if (!config) return;
@@ -35,7 +35,7 @@ export class RoamerService {
     const index = roamers.findIndex((r) => !r.active);
     const slot = index >= 0 ? index : roamers.length;
     if (slot >= config.max) return;
-    const speciesId = config.species[choice === 0 ? 0 : 1] ?? config.species[0];
+    const speciesId = config.species[config.choiceVar ? player.getVar(config.choiceVar) : choice === 0 ? 0 : 1] ?? config.species[0];
     if (!speciesId) return;
     const [species, moves] = await Promise.all([this.data.getSpecies(speciesId as never), this.data.getAllMoves()]);
     const nature = synchronizedNature(player, 'roamer');

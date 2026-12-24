@@ -103,9 +103,8 @@ export const audioExtractor: Extractor = {
       };
       collect((config as { secretBases?: unknown }).secretBases);
       collect(config.specials.demoBattles);
-      // La música de los combates legendarios y lo demás del campo (teletransporte…).
-      collect(config.audio);
-      collect(config.field);
+      // La música de los combates legendarios, la del Salón y lo demás del campo (teletransporte…).
+      for (const key of ['audio', 'field', 'gameClear', 'breeding']) collect((config as unknown as Record<string, unknown>)[key]);
       collect((config as { rotatingGates?: unknown }).rotatingGates);
       collect((config as { elevator?: unknown }).elevator);
       // Músicas partidas (MUS_ROUTE118): no son canciones, suenan sus dos mitades.
@@ -151,6 +150,8 @@ export const audioExtractor: Extractor = {
     // sound/song_table.inc: en qué reproductor suena cada canción (MUSIC_PLAYER_BGM, SE1, SE2, SE3).
     const players = new Map([...ctx.source.read('sound/song_table.inc').matchAll(/^\s*song\s+(\w+),\s*MUSIC_PLAYER_(BGM|SE(\d))/gm)].map((m) => [m[1] ?? '', Number(m[3] ?? 0)]));
     const songs: SongData[] = [];
+    // MUS_NONE: sin música.
+    wanted.delete('mus_none');
     for (const id of [...wanted].sort()) {
       const file = `${MIDI_DIR}/${id}.mid`;
       const cfg = config.get(`${id}.mid`);
@@ -257,10 +258,11 @@ interface MidiConfig {
 const parseMidiConfig = (text: string): Map<string, MidiConfig> => {
   const out = new Map<string, MidiConfig>();
   for (const line of text.split('\n')) {
-    const m = /^(\S+\.mid):\s*(.*)$/.exec(line.trim());
+    // A alguna le falta el .mid (mus_rg_encounter_gym_leader).
+    const m = /^(\w+)(?:\.mid)?:\s*(.*)$/.exec(line.trim());
     if (!m?.[1]) continue;
     const flags = m[2] ?? '';
-    out.set(m[1], {
+    out.set(`${m[1]}.mid`, {
       voicegroup: /-G_?(\w+)/.exec(flags)?.[1] ?? 'dummy',
       volume: Number(/-V(\d+)/.exec(flags)?.[1] ?? 127),
       priority: Number(/-P(\d+)/.exec(flags)?.[1] ?? 0),

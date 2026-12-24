@@ -6639,13 +6639,20 @@
       "name": "general-mossdeep",
       "image": "../tilesets/general-mossdeep.png",
       "imagewidth": 512,
-      "imageheight": 976,
+      "imageheight": 1792,
       "tilewidth": 16,
       "tileheight": 16,
-      "tilecount": 1932,
+      "tilecount": 3575,
       "columns": 32,
       "margin": 0,
-      "spacing": 0
+      "spacing": 0,
+      "properties": [
+        {
+          "name": "animations",
+          "type": "string",
+          "value": "../tilesets/general-mossdeep.json"
+        }
+      ]
     }
   ]
 }

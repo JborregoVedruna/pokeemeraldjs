@@ -118,6 +118,8 @@ export const uiExtractor: Extractor = {
     // Flecha de "sigue" de los textos (sDownArrowTiles), con sus colores de std_menu.pal.
     const arrow = join(root, 'graphics/fonts/down_arrow.png');
     if (existsSync(arrow)) save('down_arrow.png', spriteRgba(arrow));
+    // La flecha del cartel en braille de Kanto (sDoubleArrowTiles1), con la paleta de los menús.
+    save('text_cursor.png', spriteRgba(join(root, 'graphics/fonts/down_arrow_3.png'), loadPalette(join(root, 'graphics/interface/std_menu.pal'))));
 
     // Iconos de botones de los textos ({A_BUTTON}, {DPAD_NONE}… = F8 xx en charmap.txt): sKeypadIcons de text.c
     // (casilla de 8×8 en una hoja de 16 casillas de ancho, ancho y alto) sobre keypad_icons.png.

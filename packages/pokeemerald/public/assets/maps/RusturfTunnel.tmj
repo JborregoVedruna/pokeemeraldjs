@@ -2351,13 +2351,20 @@
       "name": "general-rusturftunnel",
       "image": "../tilesets/general-rusturftunnel.png",
       "imagewidth": 512,
-      "imageheight": 608,
+      "imageheight": 1264,
       "tilewidth": 16,
       "tileheight": 16,
-      "tilecount": 1190,
+      "tilecount": 2499,
       "columns": 32,
       "margin": 0,
-      "spacing": 0
+      "spacing": 0,
+      "properties": [
+        {
+          "name": "animations",
+          "type": "string",
+          "value": "../tilesets/general-rusturftunnel.json"
+        }
+      ]
     }
   ]
 }

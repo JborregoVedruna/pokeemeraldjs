@@ -16,6 +16,7 @@ const DIR = 'graphics/pokeblock';
  */
 export const pokeblockExtractor: Extractor = {
   name: 'pokeblock',
+  games: ['emerald'],
   async run(ctx: ExtractContext): Promise<ExtractReport> {
     const root = ctx.source.root;
     const file = (name: string): string => join(root, DIR, name);

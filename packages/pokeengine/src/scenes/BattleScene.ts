@@ -162,6 +162,8 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   private readonly text = new BattleText(this, () => this.windows, () => feature(this.catalog, 'battleUi.waitTime'));
   /** El fondo del sitio (debajo del de un campo). */
   private environment = 'plain';
+  /** El fondo que se dibuja, que puede ser propio del mapa o del rival. */
+  private backdrop = 'plain';
   /** La última bola, mientras se elige la acción (y la que se ha mandado lanzar con R). */
   private lastBall: LastBall | null = null;
   /** El recuadro que recuerda el botón del menú de información, mientras se elige la acción. */
@@ -297,7 +299,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   }
 
   /** Fondo del entorno (gBattleEnvironmentInfo): se carga al empezar el combate. */
-  private async setEnvironment(environment: string): Promise<void> {
+  private async setBackdrop(environment: string): Promise<void> {
     const key = `battle:env_${environment}`;
     if (!this.textures.exists(key)) {
       this.load.image(key, `battle/env_${environment}.png`);
@@ -335,7 +337,8 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     }
     this.wildReveal = null;
     this.environment = context.environment ?? 'plain';
-    await this.setEnvironment(this.environment);
+    this.backdrop = context.backdrop ?? this.environment;
+    await this.setBackdrop(this.backdrop);
     this.windows?.setMessage('');
     this.clearTrainer();
     this.clearPartyBalls();
@@ -374,8 +377,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     if (!noSlide && await this.enterWithPartner(state, context)) return;
     await this.createPlayerBacks(state, context, ui);
     for (const b of this.playerBacks) actors.push({ target: b.sprite, x: b.sprite.x, from: 240 });
-    const env = this.environment;
-    const [backdrop, entry] = await this.loadIntroImages(env);
+    const [backdrop, entry] = await this.loadIntroImages(this.backdrop);
     this.curtain?.destroy();
     this.curtain = null;
     // Sin deslizamiento (`battleUi.noIntroSlide`), todos están ya en su sitio.
@@ -385,7 +387,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     }
     this.bg?.setVisible(false);
     await playBattleIntro(this, {
-      environment: env, slide: ui?.environmentSlides?.[env] ?? 3, backdrop, entry, actors,
+      environment: this.environment, slide: ui?.environmentSlides?.[this.environment] ?? 3, backdrop, entry, actors,
       depth: { back: -10, front: DEPTH.ui - 3, cover: DEPTH.ui + 50 },
     });
     this.bg?.setVisible(true);
@@ -541,7 +543,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       shakes: 3, success: true, critical: false, blocked: false, mon: this.sprites.get(keyOf(foe)) ?? null, spot: this.baseSpot(foe), depth: DEPTH.ui - 1,
     });
     this.hud(foe)?.hide();
-    this.audio()?.playMusic('mus_caught', { loop: false });
+    this.audio()?.playMusic((await (this.registry.get(REGISTRY_KEYS.app) as GameApplication).queries.gameConfig()).audio.caught, { loop: false });
     await this.say(tr(step.caught ?? 'STRINGID_GOTCHAPKMNCAUGHTPLAYER', { B_DEF_NAME: name }));
     await frames(this, 127);
   }
@@ -851,7 +853,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
         return this.showAbilityPopUp(event.at, event.pokemon, event.ability);
       case 'battle.terrain_changed':
         // B_TERRAIN_BG_CHANGE: el fondo del campo mientras dura; al acabarse, el del sitio.
-        return this.setEnvironment(event.terrain !== 'none' ? `terrain_${feature(this.catalog, 'battleUi.newTerrains') ? 'new_' : ''}${event.terrain}` : this.environment);
+        return this.setBackdrop(event.terrain !== 'none' ? `terrain_${feature(this.catalog, 'battleUi.newTerrains') ? 'new_' : ''}${event.terrain}` : this.backdrop);
       case 'battle.semi_invulnerable':
         // Vuelo, Excavar, Buceo…: desaparece hasta que ataca.
         this.sprites.get(keyOf(event.at))?.setVisible(!event.hidden);
@@ -2325,7 +2327,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   /** Cmd_displaydexinfo: tras la ficha solo quedan el capturado, que se desliza al centro, y el fondo sin plataformas. */
   private async showCaughtAlone(): Promise<void> {
     const caught = this.sprites.get(keyOf({ side: 'opponent', slot: 0 }));
-    const key = 'battle:env_slide_' + this.environment;
+    const key = 'battle:env_slide_' + this.backdrop;
     if (!caught) return;
     await this.loadImages(this.textures.exists(key) ? [] : [[key, `battle/${key.slice('battle:'.length)}.png`]]);
     for (const o of this.children.list as unknown as { depth: number; setVisible?(v: boolean): unknown }[]) if (o.depth < DEPTH.ui) o.setVisible?.(false);

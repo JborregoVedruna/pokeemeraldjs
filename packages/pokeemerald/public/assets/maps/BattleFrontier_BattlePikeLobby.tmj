@@ -615,10 +615,17 @@
       "imageheight": 864,
       "tilewidth": 16,
       "tileheight": 16,
-      "tilecount": 1718,
+      "tilecount": 1720,
       "columns": 32,
       "margin": 0,
-      "spacing": 0
+      "spacing": 0,
+      "properties": [
+        {
+          "name": "animations",
+          "type": "string",
+          "value": "../tilesets/building-battlepike.json"
+        }
+      ]
     }
   ]
 }

@@ -27,6 +27,9 @@ interface SceneData {
 }
 
 interface CreditsData {
+  /** La música y la del final. */
+  readonly music: string;
+  readonly endMusic: string;
   readonly scenes: Readonly<Record<SceneName, SceneData>>;
   readonly riders: Readonly<Record<'male' | 'female', { readonly sheet: string; readonly bike: string }>>;
   readonly monsBg: string;
@@ -123,7 +126,7 @@ export const runCredits = async (ctx: MenuContext, view: CreditsView): Promise<v
   root.add([scene.add.rectangle(0, 0, 240, 160, BLACK).setOrigin(0), layer]);
   const textLayer = scene.add.container(0, 0);
   root.add(textLayer);
-  ctx.audio?.playMusic('mus_credits', { loop: false });
+  ctx.audio?.playMusic(data.music, { loop: false });
 
   // ---- Estado de la escena de la bici (gIntroCredits_MovingScenery*) y los sprites.
   const V_BASE = 34;
@@ -628,7 +631,7 @@ export const runCredits = async (ctx: MenuContext, view: CreditsView): Promise<v
           break;
         }
         if (endDelay === 7144) ctx.audio?.stopMusic(500);
-        if (endDelay === 6840) ctx.audio?.playMusic('mus_end', { loop: false });
+        if (endDelay === 6840) ctx.audio?.playMusic(data.endMusic, { loop: false });
         endDelay--;
         break;
       case 'reset':

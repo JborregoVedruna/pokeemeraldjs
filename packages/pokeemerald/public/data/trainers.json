@@ -1115,7 +1115,7 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_male",
-    "battleMusic": "mus_vs_trainer"
+    "battleMusic": "mus_vs_frontier_brain"
   },
   {
     "id": "TRAINER_ANDREA",
@@ -2019,7 +2019,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_aqua",
-    "battleMusic": "mus_vs_aqua_magma_leader"
+    "battleMusic": "mus_vs_aqua_magma_leader",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_ASHLEY",
@@ -3400,7 +3401,7 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_male",
-    "battleMusic": "mus_vs_trainer"
+    "battleMusic": "mus_vs_frontier_brain"
   },
   {
     "id": "TRAINER_BRAWLY_1",
@@ -14727,7 +14728,7 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_male",
-    "battleMusic": "mus_vs_trainer"
+    "battleMusic": "mus_vs_frontier_brain"
   },
   {
     "id": "TRAINER_GRUNT_AQUA_HIDEOUT_1",
@@ -14758,7 +14759,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_aqua",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_AQUA_HIDEOUT_2",
@@ -14801,7 +14803,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_aqua",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_AQUA_HIDEOUT_3",
@@ -14832,7 +14835,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_aqua",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_AQUA_HIDEOUT_4",
@@ -14863,7 +14867,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_aqua",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_AQUA_HIDEOUT_5",
@@ -14894,7 +14899,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_aqua",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_AQUA_HIDEOUT_6",
@@ -14925,7 +14931,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_aqua",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_AQUA_HIDEOUT_7",
@@ -14968,7 +14975,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_aqua",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_AQUA_HIDEOUT_8",
@@ -14999,7 +15007,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_aqua",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_JAGGED_PASS",
@@ -15042,7 +15051,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_magma",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_MAGMA_HIDEOUT_1",
@@ -15073,7 +15083,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_magma",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_MAGMA_HIDEOUT_10",
@@ -15104,7 +15115,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_magma",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_MAGMA_HIDEOUT_11",
@@ -15135,7 +15147,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_magma",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_MAGMA_HIDEOUT_12",
@@ -15166,7 +15179,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_magma",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_MAGMA_HIDEOUT_13",
@@ -15197,7 +15211,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_magma",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_MAGMA_HIDEOUT_14",
@@ -15228,7 +15243,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_magma",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_MAGMA_HIDEOUT_15",
@@ -15259,7 +15275,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_magma",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_MAGMA_HIDEOUT_16",
@@ -15290,7 +15307,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_magma",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_MAGMA_HIDEOUT_2",
@@ -15321,7 +15339,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_magma",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_MAGMA_HIDEOUT_3",
@@ -15352,7 +15371,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_magma",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_MAGMA_HIDEOUT_4",
@@ -15395,7 +15415,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_magma",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_MAGMA_HIDEOUT_5",
@@ -15438,7 +15459,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_magma",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_MAGMA_HIDEOUT_6",
@@ -15469,7 +15491,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_magma",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_MAGMA_HIDEOUT_7",
@@ -15500,7 +15523,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_magma",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_MAGMA_HIDEOUT_8",
@@ -15531,7 +15555,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_magma",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_MAGMA_HIDEOUT_9",
@@ -15562,7 +15587,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_magma",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_MT_CHIMNEY_1",
@@ -15593,7 +15619,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_magma",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_MT_CHIMNEY_2",
@@ -15624,7 +15651,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_magma",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_MT_PYRE_1",
@@ -15655,7 +15683,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_aqua",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_MT_PYRE_2",
@@ -15686,7 +15715,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_aqua",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_MT_PYRE_3",
@@ -15729,7 +15759,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_aqua",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_MT_PYRE_4",
@@ -15772,7 +15803,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_aqua",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_MUSEUM_1",
@@ -15803,7 +15835,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_aqua",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_MUSEUM_2",
@@ -15846,7 +15879,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_aqua",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_PETALBURG_WOODS",
@@ -15877,7 +15911,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_aqua",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_RUSTURF_TUNNEL",
@@ -15908,7 +15943,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_aqua",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_SEAFLOOR_CAVERN_1",
@@ -15939,7 +15975,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_aqua",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_SEAFLOOR_CAVERN_2",
@@ -15970,7 +16007,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_aqua",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_SEAFLOOR_CAVERN_3",
@@ -16001,7 +16039,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_aqua",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_SEAFLOOR_CAVERN_4",
@@ -16032,7 +16071,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_aqua",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_SEAFLOOR_CAVERN_5",
@@ -16075,7 +16115,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_aqua",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_SPACE_CENTER_1",
@@ -16106,7 +16147,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_magma",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_SPACE_CENTER_2",
@@ -16161,7 +16203,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_magma",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_SPACE_CENTER_3",
@@ -16204,7 +16247,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_magma",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_SPACE_CENTER_4",
@@ -16235,7 +16279,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_magma",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_SPACE_CENTER_5",
@@ -16266,7 +16311,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_magma",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_SPACE_CENTER_6",
@@ -16297,7 +16343,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_magma",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_SPACE_CENTER_7",
@@ -16328,7 +16375,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_magma",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_WEATHER_INST_1",
@@ -16371,7 +16419,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_aqua",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_WEATHER_INST_2",
@@ -16414,7 +16463,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_aqua",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_WEATHER_INST_3",
@@ -16469,7 +16519,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_aqua",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_WEATHER_INST_4",
@@ -16500,7 +16551,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_aqua",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GRUNT_WEATHER_INST_5",
@@ -16543,7 +16595,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_aqua",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_GWEN",
@@ -25654,7 +25707,7 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_male",
-    "battleMusic": "mus_vs_trainer"
+    "battleMusic": "mus_vs_frontier_brain"
   },
   {
     "id": "TRAINER_LUIS",
@@ -27106,7 +27159,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_aqua",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_MATTHEW",
@@ -27230,7 +27284,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_magma",
-    "battleMusic": "mus_vs_aqua_magma_leader"
+    "battleMusic": "mus_vs_aqua_magma_leader",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_MAXIE_MOSSDEEP",
@@ -27289,6 +27344,7 @@
     "defeatText": null,
     "encounterMusic": "mus_encounter_magma",
     "battleMusic": "mus_vs_aqua_magma_leader",
+    "victoryMusic": "mus_victory_aqua_magma",
     "multiHalfParty": true
   },
   {
@@ -27350,7 +27406,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_magma",
-    "battleMusic": "mus_vs_aqua_magma_leader"
+    "battleMusic": "mus_vs_aqua_magma_leader",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_MAY_LILYCOVE_MUDKIP",
@@ -29594,7 +29651,7 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_male",
-    "battleMusic": "mus_vs_trainer"
+    "battleMusic": "mus_vs_frontier_brain"
   },
   {
     "id": "TRAINER_NOLEN",
@@ -34175,7 +34232,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_aqua",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_SHELLY_WEATHER_INSTITUTE",
@@ -34220,7 +34278,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_aqua",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_SHIRLEY",
@@ -34630,7 +34689,7 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_male",
-    "battleMusic": "mus_vs_trainer"
+    "battleMusic": "mus_vs_frontier_brain"
   },
   {
     "id": "TRAINER_STAN",
@@ -35118,7 +35177,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_magma",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_TABITHA_MOSSDEEP",
@@ -35174,6 +35234,7 @@
     "defeatText": null,
     "encounterMusic": "mus_encounter_magma",
     "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma",
     "multiHalfParty": true
   },
   {
@@ -35243,7 +35304,8 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_magma",
-    "battleMusic": "mus_vs_aqua_magma"
+    "battleMusic": "mus_vs_aqua_magma",
+    "victoryMusic": "mus_victory_aqua_magma"
   },
   {
     "id": "TRAINER_TAKAO",
@@ -37523,7 +37585,7 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_male",
-    "battleMusic": "mus_vs_trainer"
+    "battleMusic": "mus_vs_frontier_brain"
   },
   {
     "id": "TRAINER_TYRA_AND_IVY",
@@ -38499,7 +38561,7 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_male",
-    "battleMusic": "mus_vs_rival"
+    "battleMusic": "mus_vs_trainer"
   },
   {
     "id": "TRAINER_WALLY_VR_1",
@@ -38613,7 +38675,7 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_male",
-    "battleMusic": "mus_vs_rival"
+    "battleMusic": "mus_vs_trainer"
   },
   {
     "id": "TRAINER_WALLY_VR_2",
@@ -38727,7 +38789,7 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_male",
-    "battleMusic": "mus_vs_rival"
+    "battleMusic": "mus_vs_trainer"
   },
   {
     "id": "TRAINER_WALLY_VR_3",
@@ -38841,7 +38903,7 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_male",
-    "battleMusic": "mus_vs_rival"
+    "battleMusic": "mus_vs_trainer"
   },
   {
     "id": "TRAINER_WALLY_VR_4",
@@ -38955,7 +39017,7 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_male",
-    "battleMusic": "mus_vs_rival"
+    "battleMusic": "mus_vs_trainer"
   },
   {
     "id": "TRAINER_WALLY_VR_5",
@@ -39069,7 +39131,7 @@
     "introText": null,
     "defeatText": null,
     "encounterMusic": "mus_encounter_male",
-    "battleMusic": "mus_vs_rival"
+    "battleMusic": "mus_vs_trainer"
   },
   {
     "id": "TRAINER_WALTER_1",

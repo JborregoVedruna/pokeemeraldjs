@@ -2038,10 +2038,17 @@
       "imageheight": 608,
       "tilewidth": 16,
       "tileheight": 16,
-      "tilecount": 1212,
+      "tilecount": 1214,
       "columns": 32,
       "margin": 0,
-      "spacing": 0
+      "spacing": 0,
+      "properties": [
+        {
+          "name": "animations",
+          "type": "string",
+          "value": "../tilesets/building-battlefrontierrankinghall.json"
+        }
+      ]
     }
   ]
 }

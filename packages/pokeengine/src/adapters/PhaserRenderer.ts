@@ -298,9 +298,15 @@ export class PhaserRenderer implements IRendererPort {
   }
 
   /** Enseña un cartel en braille. */
-  showBraille(codes: readonly number[], options: { readonly wait: boolean }): Promise<void> {
+  showBraille(codes: readonly number[], options: { readonly wait: boolean; readonly dialog?: boolean }): Promise<void> {
     return this.overworld()?.showBraille(codes, options) ?? Promise.resolve();
   }
+
+  /** Pone o quita la flecha del cartel en braille. */
+  brailleCursor(at: { readonly x: number; readonly y: number } | null): void { this.overworld()?.brailleCursor(at); }
+
+  /** Pone en marcha un ciclo de casillas del mapa. */
+  playTileCycle(cycle: string, map: string, state: () => 'run' | 'wait' | 'settle', fresh: boolean): void { this.overworld()?.playTileCycle(cycle, map, state, fresh); }
 
   /** La vista por el ojo de buey del barco, paso a paso. */
   porthole(view: { readonly ship: string; readonly facing: 'left' | 'right'; readonly screen: readonly [number, number] }, step: () => Promise<boolean>): Promise<void> {

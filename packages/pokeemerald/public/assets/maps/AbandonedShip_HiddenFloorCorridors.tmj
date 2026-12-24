@@ -600,13 +600,20 @@
       "name": "general-insideship",
       "image": "../tilesets/general-insideship.png",
       "imagewidth": 512,
-      "imageheight": 768,
+      "imageheight": 1424,
       "tilewidth": 16,
       "tileheight": 16,
-      "tilecount": 1528,
+      "tilecount": 2837,
       "columns": 32,
       "margin": 0,
-      "spacing": 0
+      "spacing": 0,
+      "properties": [
+        {
+          "name": "animations",
+          "type": "string",
+          "value": "../tilesets/general-insideship.json"
+        }
+      ]
     }
   ]
 }

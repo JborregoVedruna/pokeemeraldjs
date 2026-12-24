@@ -59,7 +59,8 @@ import { GROUND_DEPTH, GroundFx } from '../overworld/GroundFx';
 import type { Tracks } from '../overworld/groundEffects';
 import { DexNavWindow } from '../overworld/DexNavWindow';
 import { isFollowerEmote, playPokeball, playTransform, showFollowerEmote } from '../overworld/FollowerFx';
-import { DialogBox } from '../overworld/DialogBox';
+import { ARROW_Y, WINDOW as DIALOG_WINDOW, DialogBox } from '../overworld/DialogBox';
+import { TileAnimator, type CycleState, type MovableTileset, type TilesetMotion } from '../overworld/TileAnimator';
 import { runMatchCall } from '../overworld/MatchCallBox';
 import { GbaText, TEXT_COLORS, type TextColors } from '../gba/GbaText';
 import { GbaWindow } from '../gba/GbaWindow';
@@ -90,6 +91,8 @@ const propTexture = (graphicsId: string): string => `prop:${graphicsId}`;
 /** La clave de uno de los personajes dibujados de reserva, para cuando falta el suyo. */
 const npcTexture = (i: number): string => `pokejs.npc.${i % NPC_PALETTES.length}`;
 const FRAME_MS = 1000 / 60;
+/** Las fases del brillo de las bolas de una máquina: sin brillar y las cuatro de cada destello. */
+const GLOW_PHASES = 9;
 /** Objetos que no son personas (se dibujan como un objeto del suelo). */
 const isPropGraphic = (graphicsId: string): boolean => /bag|item|ball|truck|box|berry/.test(graphicsId);
 /** Cada cuánto se envía el latido del mundo (NPC que deambulan). */
@@ -125,7 +128,12 @@ const toPixel = (tile: TilePositionData): { x: number; y: number } => ({
 interface TiledTileset {
   readonly name: string;
   readonly image: string;
+  /** `animations`: el fichero de lo que se mueve en él (TilesetMotion), si algo lo hace. */
+  readonly properties?: readonly { readonly name: string; readonly value: string }[];
 }
+
+/** La clave de lo que se mueve en un tileset. */
+const motionKey = (tileset: string): string => `tilesetMotion:${tileset}`;
 
 /**
  * Overworld: dibuja el tilemap de Tiled exportado por el pipeline y anima
@@ -145,6 +153,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
   private lastRegion: string | null = null;
   private lastNamedMap: string | null = null;
   private regionPopup: Phaser.GameObjects.Container | null = null;
+  /** Las casillas que se mueven. */
+  private readonly tiles = new TileAnimator();
   /** Oscuridad (cuevas, gimnasio de Dewford): rectángulo negro con un círculo de luz sobre el jugador. */
   private weather: WeatherLayer | null = null;
   private darkness: { layer: Phaser.GameObjects.Graphics; hole: Phaser.GameObjects.Graphics; radius: number } | null = null;
@@ -238,6 +248,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     this.updateShadows();
     this.grass.update(delta);
     this.ground.update(delta);
+    this.tiles.update(delta);
     this.updateUnderwaterBob(delta);
     this.sinceTick += delta;
     if (this.sinceTick >= WORLD_TICK_MS) {
@@ -256,20 +267,17 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     const tiled = this.cache.tilemap.get(mapKey) as { data: { tilesets: TiledTileset[] } } | undefined;
     const tilesetInfo = tiled?.data.tilesets[0];
     if (!tilesetInfo) throw new Error(`El tilemap ${map.data.tiledAsset} no tiene tileset`);
-    const imageKey = `tileset:${tilesetInfo.name}`;
-    // La ruta de la imagen en el .tmj es relativa al propio .tmj (maps/ -> ../tilesets/).
-    const imagePath = new URL(tilesetInfo.image, `https://x/${map.data.tiledAsset}`).pathname.slice(1);
-    await this.loadOnce(() => {
-      if (!this.textures.exists(imageKey)) this.load.image(imageKey, imagePath);
-    });
+    const imageKey = await this.loadTileset(tilesetInfo, map.data.tiledAsset);
 
     // Al pasar andando de un mapa a otro el clima cambia poco a poco; en lo demás se entra desde negro.
     const walked = this.shownMap?.data.connections?.some((c) => String(c.mapId) === String(map.id)) ?? false;
     this.clearMap();
     this.shownMap = map;
+    this.tiles.restart(map.id, walked);
     const tilemap = this.make.tilemap({ key: mapKey });
     const tileset = tilemap.addTilesetImage(tilesetInfo.name, imageKey);
     if (!tileset) throw new Error(`No se pudo crear el tileset ${tilesetInfo.name}`);
+    this.moveTiles(tileset);
     this.layers = {
       below: tilemap.createLayer('below', tileset, 0, 0)?.setDepth(DEPTH.ground) ?? null,
       above: tilemap.createLayer('above', tileset, 0, 0)?.setDepth(DEPTH.overhead) ?? null,
@@ -576,6 +584,27 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     this.cameras.main.setBounds(bx, by, Math.max(w, SCREEN_WIDTH), Math.max(h, SCREEN_HEIGHT));
   }
 
+  /** Carga la imagen de un tileset (su ruta es relativa a la del mapa, `asset`) y, si algo se mueve en él, cómo. Devuelve la clave de la imagen. */
+  private async loadTileset(info: TiledTileset, asset: string): Promise<string> {
+    const imageKey = `tileset:${info.name}`;
+    const path = (relative: string): string => new URL(relative, `https://x/${asset}`).pathname.slice(1);
+    const motion = info.properties?.find((p) => p.name === 'animations')?.value;
+    await this.loadOnce(() => {
+      if (!this.textures.exists(imageKey)) this.load.image(imageKey, path(info.image));
+      if (motion && !this.cache.json.exists(motionKey(info.name))) this.load.json(motionKey(info.name), path(motion));
+    });
+    return imageKey;
+  }
+
+  /** Mueve las casillas de un tileset que ya está en pantalla (el mar, las flores…). */
+  private moveTiles(tileset: Phaser.Tilemaps.Tileset): void {
+    const motion = this.cache.json.get(motionKey(tileset.name)) as TilesetMotion | undefined;
+    if (motion) this.tiles.attach(tileset as unknown as MovableTileset, motion);
+  }
+
+  /** Pone en marcha un ciclo de casillas de ese mapa que lleva un script (las luces de la Liga). */
+  playTileCycle(cycle: string, map: string, state: () => CycleState, fresh: boolean): void { this.tiles.play(cycle, map, state, fresh); }
+
   /**
    * Fuera del mapa se ve su borde (border.bin): los 2×2 metatiles repetidos según la casilla (GetBorderBlockAt), en
    * vez de negro. Va por debajo del mapa y de los mapas conectados, que lo tapan donde los hay.
@@ -591,6 +620,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     const tm = this.make.tilemap({ tileWidth: TILE_SIZE, tileHeight: TILE_SIZE, width: w, height: h });
     const ts = tm.addTilesetImage(tilesetName, imageKey, TILE_SIZE, TILE_SIZE, 0, 0, 1);
     if (!ts) return;
+    this.moveTiles(ts);
     const below = tm.createBlankLayer('border_below', ts, -mx * TILE_SIZE, -my * TILE_SIZE)?.setDepth(DEPTH.ground - 1);
     const above = tm.createBlankLayer('border_above', ts, -mx * TILE_SIZE, -my * TILE_SIZE)?.setDepth(DEPTH.overhead - 1);
     for (let y = 0; y < h; y++) {
@@ -623,11 +653,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
         const tiled = this.cache.tilemap.get(key) as { data: { width: number; height: number; tilesets: TiledTileset[] } } | undefined;
         const info = tiled?.data.tilesets[0];
         if (!tiled || !info) continue;
-        const imageKey = `tileset:${info.name}`;
-        const imagePath = new URL(info.image, `https://x/${asset}`).pathname.slice(1);
-        await this.loadOnce(() => {
-          if (!this.textures.exists(imageKey)) this.load.image(imageKey, imagePath);
-        });
+        const imageKey = await this.loadTileset(info, asset);
         const nw = tiled.data.width * TILE_SIZE;
         const nh = tiled.data.height * TILE_SIZE;
         const off = c.offset * TILE_SIZE;
@@ -639,6 +665,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
         const tm = this.make.tilemap({ key });
         const ts = tm.addTilesetImage(info.name, imageKey);
         if (!ts) continue;
+        this.moveTiles(ts);
         tm.createLayer('below', ts, at.x, at.y)?.setDepth(DEPTH.ground);
         tm.createLayer('above', ts, at.x, at.y)?.setDepth(DEPTH.overhead);
         this.neighbors.push(tm);
@@ -944,9 +971,9 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
   /**
    * ScrCmd_braillemessage: la ventana (marco del menú, fondo blanco) centrada al ancho de la línea más larga (16 px por
    * letra, hasta 28 casillas) y 4 casillas más 3 por salto de línea; el texto en FONT_BRAILLE desde (3, 8), con 24 px
-   * por línea. Con `wait` (braillemsgbox), espera A o B y la cierra.
+   * por línea. Con `wait` (braillemsgbox), espera A o B y la cierra. Con `dialog`, en el cuadro de diálogo, como en Rojo Fuego.
    */
-  async showBraille(codes: readonly number[], options: { readonly wait: boolean }): Promise<void> {
+  async showBraille(codes: readonly number[], options: { readonly wait: boolean; readonly dialog?: boolean }): Promise<void> {
     const key = 'gba:font:braille';
     await this.loadOnce(() => {
       if (!this.textures.exists(key)) this.load.spritesheet(key, 'ui/fonts/braille.png', { frameWidth: 16, frameHeight: 16 });
@@ -959,13 +986,14 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     }
     const width = Math.min(28, Math.floor((Math.max(...lines.map((l) => l.length)) * 16) / 8));
     const height = Math.min(18, 4 + (lines.length - 1) * 3);
-    const left = Math.floor((30 - (width + 2)) / 2) + 1;
-    const top = Math.floor((20 - (height + 2)) / 2) + 1;
+    const own = { left: Math.floor((30 - (width + 2)) / 2) + 1, top: Math.floor((20 - (height + 2)) / 2) + 1, width, height };
+    const window = options.dialog ? DIALOG_WINDOW : own;
+    const text = options.dialog ? { x: 0, y: 1 } : { x: 3, y: 8 };
     const container = this.add.container(0, 0).setScrollFactor(0).setDepth(DEPTH.ui);
-    container.add(new GbaWindow(this, { left, top, width, height }, { frame: 'std' }));
+    container.add(new GbaWindow(this, window, { frame: options.dialog ? 'dialog' : 'std' }));
     lines.forEach((line, row) => {
       line.forEach((code, i) => {
-        container.add(this.add.image(left * 8 + 3 + i * 16, top * 8 + 8 + row * 24, key, code & 0x3f).setOrigin(0));
+        container.add(this.add.image(window.left * 8 + text.x + i * 16, window.top * 8 + text.y + row * 24, key, code & 0x3f).setOrigin(0));
       });
     });
     this.brailleWindow = container;
@@ -1010,6 +1038,28 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
   /** Cierra el cartel en braille. */
   async closeBraille(): Promise<void> {
     this.closeBrailleNow();
+  }
+
+  /** La flecha del cartel en braille (CreateTextCursorSprite: 16×16, con el centro 3 a la derecha y 4 debajo) y lo que la mueve. */
+  private brailleArrow: { image: Phaser.GameObjects.Image; timer: Phaser.Time.TimerEvent } | null = null;
+
+  /** Pone o quita la flecha que sube y baja detrás del cartel en braille. */
+  brailleCursor(at: { readonly x: number; readonly y: number } | null): void {
+    this.brailleArrow?.timer.remove();
+    this.brailleArrow?.image.destroy();
+    this.brailleArrow = null;
+    if (!at) return;
+    const key = 'gba:text_cursor';
+    const image = this.add.image(at.x + 3, at.y + 4, key).setScrollFactor(0).setDepth(DEPTH.ui + 2).setVisible(this.textures.exists(key));
+    if (!image.visible) {
+      this.load.image(key, 'ui/text_cursor.png');
+      this.load.once(`filecomplete-image-${key}`, () => { if (image.active) image.setTexture(key).setVisible(true); });
+      this.load.start();
+    }
+    let step = 0;
+    // SpriteCB_TextCursor: un paso cada 9 fotogramas.
+    const timer = this.time.addEvent({ delay: (9 * 1000) / 60, loop: true, callback: () => image.setY(at.y + 4 + (ARROW_Y[step = (step + 1) % ARROW_Y.length] ?? 0)) });
+    this.brailleArrow = { image, timer };
   }
 
   /** Quita el cartel en braille. */
@@ -1651,7 +1701,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
    * (sPokeballCoordOffsets, dos columnas), 32 después suena la sintonía, aparece el monitor (parpadea 8 veces de 16
    * fotogramas) y las bolas brillan (Flash1: tres vueltas de 4 fases de 8 fotogramas, con un desfase por color; Flash2:
    * una vuelta igual para todos); 30 fotogramas después se quitan. La hoja de la bola trae las 9 paletas. Los monitores
-   * de FldEff_HallOfFameRecord (modo 'blink') aparecen y desaparecen cada 16 fotogramas durante 128 desde ese momento.
+   * de FldEff_HallOfFameRecord (modo 'blink') aparecen y desaparecen cada 16 fotogramas durante 128 desde ese momento; el del Salón
+   * de Kanto pasa sus dibujos (modo 'sequence') y el de su Centro Pokémon brilla con las bolas (`glows`: usa su paleta).
    */
   async playHealMachine(count: number, machine: BallMachine, hooks: { ball(): void; fanfare(): void }): Promise<void> {
     const ballKey = 'fx:pokeball_glow';
@@ -1671,7 +1722,12 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     const balls: Phaser.GameObjects.Image[] = [];
     const monitors = machine.monitors
       .filter((m) => this.textures.exists(monitorKey(m.image)))
-      .map((m) => ({ mode: m.mode, image: this.add.image(m.x, m.y, monitorKey(m.image), 0).setScrollFactor(0).setDepth(depth).setVisible(false) }));
+      .map((m) => ({ ...m, sprite: this.add.image(m.x, m.y, monitorKey(m.image), 0).setScrollFactor(0).setDepth(depth).setVisible(false) }));
+    // Lo que dura cada uno desde que se encienden.
+    const lasts = (m: BallMachine['monitors'][number]): number => (m.mode === 'sequence' ? (m.frames?.length ?? 0) * (m.hold ?? 8) : 128);
+    const monitorsLast = Math.max(0, ...monitors.map(lasts));
+    // En qué fase del brillo están las bolas (0: sin brillar).
+    let glow = 0;
     let state = 0;
     let timer = 0;
     let counter = 0;
@@ -1685,11 +1741,12 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
         // Los monitores (sAnim_Flicker del Centro Pokémon; SpriteCB_HallOfFameMonitor) van por su cuenta desde que se activan.
         if (monitorFrame >= 0) {
           for (const m of monitors) {
-            if (m.mode === 'flicker') m.image.setVisible(true).setFrame(Math.floor(monitorFrame / 16) % 2);
-            else m.image.setVisible(Math.floor(monitorFrame / 16) % 2 === 0);
+            const drawing = m.mode === 'sequence' ? m.frames?.[Math.floor(monitorFrame / (m.hold ?? 8))] ?? 0 : Math.floor(monitorFrame / 16) % 2;
+            if (m.mode === 'blink') m.sprite.setVisible(drawing === 0);
+            else m.sprite.setVisible(monitorFrame < lasts(m)).setFrame(m.glows ? drawing * GLOW_PHASES + glow : drawing);
           }
-          if (++monitorFrame >= 128) {
-            for (const m of monitors) m.image.destroy();
+          if (++monitorFrame >= monitorsLast) {
+            for (const m of monitors) m.sprite.destroy();
             monitorFrame = -2;
           }
         }
@@ -1724,7 +1781,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
               counter = (counter + 1) & 3;
               if (counter === 0) laps++;
             }
-            for (const b of balls) b.setFrame(1 + counter);
+            glow = 1 + counter;
+            for (const b of balls) b.setFrame(glow);
             if (laps > 2) {
               state = 3;
               timer = 8;
@@ -1740,7 +1798,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
                 timer = 30;
               }
             }
-            for (const b of balls) b.setFrame(5 + counter);
+            glow = 5 + counter;
+            for (const b of balls) b.setFrame(glow);
             break;
           case 4: // WaitAfterFlash
             if (--timer === 0) {
@@ -1758,7 +1817,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
           if (step()) {
             this.events.off(Phaser.Scenes.Events.UPDATE, onUpdate);
             // El monitor termina su parpadeo solo.
-            if (monitorFrame >= 0) this.time.delayedCall((128 - monitorFrame) * frameMs, () => monitors.forEach((m) => m.image.destroy()));
+            if (monitorFrame >= 0) this.time.delayedCall((monitorsLast - monitorFrame) * frameMs, () => monitors.forEach((m) => m.sprite.destroy()));
             resolve();
             return;
           }
@@ -2813,7 +2872,10 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
         const from = this.tileOf(actor);
         const d = DELTA[step.direction];
         if (step.affine) this.spinActor(actor, step.affine, FRAMES_PER_TILE[step.speed]);
-        return this.walkActor(actor, { x: from.x + d.x, y: from.y + d.y }, locked ? facing : step.direction, FRAMES_PER_TILE[step.speed] * FRAME_MS, step.lockAnim === true || actor.getData('inanimate') === true, step.quiet === true);
+        const running = step.run === true && actor === this.player && this.playerLook(true);
+        await this.walkActor(actor, { x: from.x + d.x, y: from.y + d.y }, locked ? facing : step.direction, FRAMES_PER_TILE[step.speed] * FRAME_MS, step.lockAnim === true || actor.getData('inanimate') === true, step.quiet === true);
+        if (running) this.playerLook(false);
+        return;
       }
       case 'affine':
         actor.setData('affine', null);
@@ -3088,7 +3150,9 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     const container = this.add.container(0, 0, [bg, ...(egg ? [egg] : []), ...(mon ? [mon] : []), white]).setScrollFactor(0).setDepth(DEPTH.ui - 1);
     const audio = this.audio();
     const mapMusic = this.shownMap?.data.music ?? null;
-    audio?.playMusic('mus_evolution');
+    // Task_EggHatchPlayBGM: la melodía corta y, un segundo después, la de la evolución.
+    const music = (await (this.registry.get(REGISTRY_KEYS.app) as GameApplication | undefined)?.queries.gameConfig())?.audio;
+    if (music?.evolutionIntro) audio?.playMusic(music.evolutionIntro, { loop: false });
     // CreateRandomEggShardSprite: un trozo sale hacia arriba con velocidad al azar y cae.
     const shard = (): void => {
       if (!egg || !this.textures.exists(shardKey)) return;
@@ -3116,6 +3180,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     };
     try {
       await this.wait(frames(60));
+      if (music?.evolution) audio?.playMusic(music.evolution);
       await shake(20, 1, 1, 1);
       await this.wait(frames(30));
       await shake(20, 2, 2, 0);

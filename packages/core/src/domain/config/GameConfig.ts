@@ -101,8 +101,8 @@ export interface FieldConfig {
   readonly fluteFlags?: { readonly up: string; readonly down: string };
   /** Flags que se borran al cambiar de mapa (exactas y por prefijo). */
   readonly clearOnMapChange: { readonly flags: readonly string[]; readonly prefixes: readonly string[] };
-  /** Objeto (graphicsId) sobre el que actúa cada movimiento de campo usado desde el equipo. */
-  readonly fieldMoveTargets: Readonly<Record<string, string>>;
+  /** Objetos (graphicsId) sobre los que actúa cada movimiento de campo usado desde el equipo. */
+  readonly fieldMoveTargets: Readonly<Record<string, readonly string[]>>;
   /** Sonido de Destello. */
   readonly flashSound: string;
   /** Gráficos de objetos que se pueden empujar con Fuerza. */
@@ -135,6 +135,10 @@ export interface FieldConfig {
   readonly warpSounds?: { readonly stairs: string; readonly spin: string; readonly spinTile: string; readonly fall: string };
   /** Música mientras se hace Surf y nivel de oscuridad de los mapas que piden Destello. */
   readonly surfMusic: string;
+  /** Las zonas que no cambian de música al ir en bici o haciendo Surf (Overworld_MusicCanOverrideMapMusic). */
+  readonly ownMusicSections?: readonly string[];
+  /** Los carteles en braille salen en el cuadro de diálogo, en vez de en su ventana. */
+  readonly brailleInDialog?: boolean;
   /** Música partida en dos (MUS_ROUTE118 de GetCurrLocationDefaultMusic): a la izquierda de `x`, `west`; si no, `east`. */
   readonly splitMusic?: Readonly<Record<string, { readonly x: number; readonly west: string; readonly east: string }>>;
   /** Música de un lugar mientras una variable vale 0 (IsInfiltratedWeatherInstitute de GetLocationMusic). */
@@ -199,7 +203,7 @@ export interface FieldConfig {
    */
   readonly whiteout?: {
     readonly beforeScript?: string;
-    readonly cutscene?: { readonly centerText: string; readonly homeText: string; /** Si se ha rendido contra un entrenador. */ readonly centerForfeitText?: string; readonly homeForfeitText?: string; readonly centerScript: string; readonly homeScript: string };
+    readonly cutscene?: { readonly centerText: string; readonly homeText: string; /** Si se ha rendido contra un entrenador. */ readonly centerForfeitText?: string; readonly homeForfeitText?: string; readonly centerScript: string; readonly homeScript: string; /** De quién habla la madre en su script (STR_VAR_1). */ readonly professor?: string };
   };
   /**
    * Gritos de ambiente (UpdateAmbientCry / ChooseAmbientCrySpecies de overworld.c): la habilidad que acorta la espera a
@@ -354,6 +358,14 @@ export interface ItemTarget {
   readonly script: string;
   /** Se gasta al usarlo. */
   readonly consume?: boolean;
+}
+
+/** Una casilla que se enciende y se apaga delante del jugador (`specials.frontMetatile`). */
+export interface FrontMetatile {
+  readonly variable: string;
+  readonly metatiles: Readonly<Record<string, number>>;
+  readonly other: Readonly<Record<string, number>>;
+  readonly flicker?: { readonly times: number; readonly frames: number };
 }
 
 export interface GameConfig {
@@ -1043,9 +1055,13 @@ export interface GameConfig {
   readonly playerGraphics?: { readonly standing: GenderedText; readonly decorating: GenderedText };
   /**
    * Los fondos de combate propios: el de cada escena de un mapa (MAP_BATTLE_SCENE_*, en minúsculas) y las especies salvajes que
-   * tienen el suyo. Una escena que no esté aquí sale con el de un edificio.
+   * tienen el suyo. Una escena que no esté aquí sale con el de un edificio. `maps`: los sitios en los que siempre es el mismo (la Torre
+   * Entrenador).
    */
-  readonly battleScenes?: { readonly scenes: Readonly<Record<string, string>>; readonly legendaries: readonly string[] };
+  readonly battleScenes?: {
+    readonly scenes: Readonly<Record<string, string>>; readonly legendaries: readonly string[];
+    readonly maps?: Readonly<Record<string, string>>;
+  };
   /** Teleférico: a dónde llega subiendo (VAR_0x8004 = 0) y bajando. */
   readonly cableCar?: { readonly up: { readonly map: string; readonly x: number; readonly y: number }; readonly down: { readonly map: string; readonly x: number; readonly y: number } };
   /**
@@ -1074,7 +1090,14 @@ export interface GameConfig {
   /** Pokémon de la Pokédex regional que cuentan para completarla (valoración del profesor). */
   readonly regionalDexSize: number;
   /** Pokédex: nombre y tamaño de la regional, tamaño de la nacional y flag que la activa. */
-  readonly pokedex: { readonly regionalName: string; readonly regionalSize: number; readonly nationalSize: number; readonly nationalFlag: string };
+  readonly pokedex: {
+    readonly regionalName: string; readonly regionalSize: number; readonly nationalSize: number; readonly nationalFlag: string;
+    /**
+     * Lo que dice el profesor según cuántos Pokémon de la regional se tengan (GetProfOaksRatingMessageByCount): el texto del primer tramo al que
+     * no se llega y el de haberlos atrapado todos. `uncounted`, el que no se cuenta.
+     */
+    readonly ratings?: { readonly steps: readonly { readonly below: number; readonly text: string }[]; readonly complete: string; readonly uncounted: string };
+  };
   /** `special` de los scripts que se resuelven solo con datos. */
   readonly specials: {
     /**
@@ -1102,8 +1125,12 @@ export interface GameConfig {
      * la casilla número VAR toma `selected` y las demás `other`.
      */
     readonly metatileRemaps: Readonly<Record<string, MetatileRemap>>;
-    /** Cambian la casilla de delante del jugador según una variable (pantallas de PC). */
-    readonly frontMetatile: Readonly<Record<string, { readonly variable: string; readonly metatiles: Readonly<Record<string, number>> }>>;
+    /**
+     * Cambian la casilla de delante del jugador según una variable (encender y apagar un PC): la que queda (`metatiles`) y la que había
+     * (`other`). Si delante no hay ninguna de ellas, no pasa nada. Con `flicker`, va de una a otra tantas veces, cada tantos fotogramas,
+     * antes de quedarse.
+     */
+    readonly frontMetatile: Readonly<Record<string, FrontMetatile>>;
     /**
      * `specialvar` que comprueban el estado: si se está en `mapId` (opcional) y no está
      * `unlessFlag`, el primer caso cuya flag esté activa fija su variable y devuelve 1.
@@ -1134,12 +1161,29 @@ export interface GameConfig {
       readonly icons?: readonly ({ readonly item?: string; readonly decor?: string } | null)[];
       readonly window?: { readonly left: number; readonly top: number; readonly width: number; readonly height: number };
     }>>;
+    /**
+     * Specials que ponen en marcha un ciclo de casillas del mapa (DoPokemonLeagueLightingEffect: las luces de la Liga): qué ciclo de su juego de
+     * casillas (y cuál en algunos mapas) y las flags que lo llevan: avanza con `run` y sin `pause`; si `stop` ya estaba puesta, no empieza;
+     * y con `settle` se queda con su último dibujo.
+     */
+    readonly tileCycles?: Readonly<Record<string, {
+      readonly cycle: string; readonly maps?: Readonly<Record<string, string>>;
+      readonly run: string; readonly pause: string; readonly stop: string; readonly settle: string;
+    }>>;
+    /**
+     * El menú de destinos de un barco (DrawSeagallopDestinationMenu): sus sitios (clave del texto) y, por página (VAR_0x8005), cuántos enseña
+     * y por cuál empieza según de dónde se sale (VAR_0x8004), que no sale. Detrás, pasar a la otra página (`more`) y salir (`cancel`).
+     */
+    readonly travelMenu?: {
+      readonly places: readonly string[]; readonly pages: readonly { readonly first: readonly number[]; readonly count: number }[];
+      readonly other: string; readonly exit: string; readonly more: number; readonly cancel: number;
+    };
     readonly flagSpecials?: Readonly<Record<string, { readonly flag: string; readonly action: 'set' | 'clear' | 'check' }>>;
     /**
-     * Specials tras los que el script sigue en otra etiqueta: el original vuelve al mapa con un gFieldCallback que
-     * vuelve a abrir el menú (ReshowPCMenuAfterHallOfFamePC: el mensaje y el menú del PC).
+     * Specials tras los que el script sigue en otra etiqueta (o en una según quién juegue): el original vuelve al mapa con un
+     * gFieldCallback que vuelve a abrir el menú (ReshowPCMenuAfterHallOfFamePC: el mensaje y el menú del PC) o apaga el PC de la habitación.
      */
-    readonly continueAt?: Readonly<Record<string, string>>;
+    readonly continueAt?: Readonly<Record<string, string | GenderedText>>;
     /**
      * Specials que ponen o quitan una flag según la hora (UpdateShoalTideFlag): `hours[h]` = 1 la pone a esa hora.
      * Con `fromOutdoors`, solo si el último warp salió de un mapa exterior.
@@ -1341,8 +1385,15 @@ export interface BallMachineMonitor {
   readonly frameHeight: number;
   readonly x: number;
   readonly y: number;
-  /** 'flicker': alterna sus dos dibujos cada 16 fotogramas (Centro Pokémon); 'blink': aparece y desaparece cada 16 (Salón de la Fama). */
-  readonly mode: 'flicker' | 'blink';
+  /**
+   * 'flicker': alterna sus dos dibujos cada 16 fotogramas (Centro Pokémon); 'blink': aparece y desaparece cada 16 (Salón de la Fama);
+   * 'sequence': pasa una vez por los dibujos de `frames`, `hold` fotogramas cada uno, y se va.
+   */
+  readonly mode: 'flicker' | 'blink' | 'sequence';
+  readonly frames?: readonly number[];
+  readonly hold?: number;
+  /** Brilla con las bolas (usa su paleta): cada fila de su hoja es un dibujo, con las 9 fases del brillo una al lado de otra. */
+  readonly glows?: boolean;
 }
 
 /** Máquina de bolas que brillan (CreateGlowingPokeballsEffect de field_effect.c). */
@@ -1361,6 +1412,8 @@ export interface FieldMovePuzzle {
   readonly move: string;
   readonly mapId: string;
   readonly positions: readonly (readonly [number, number])[];
+  /** Solo mirando hacia ahí. */
+  readonly facing?: Direction;
   readonly flag: string;
   readonly metatiles: readonly { readonly x: number; readonly y: number; readonly metatile: number; readonly impassable: boolean }[];
   readonly sound: string;

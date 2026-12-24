@@ -3712,10 +3712,17 @@
       "imageheight": 640,
       "tilewidth": 16,
       "tileheight": 16,
-      "tilecount": 1258,
+      "tilecount": 1260,
       "columns": 32,
       "margin": 0,
-      "spacing": 0
+      "spacing": 0,
+      "properties": [
+        {
+          "name": "animations",
+          "type": "string",
+          "value": "../tilesets/building-mossdeepgym.json"
+        }
+      ]
     }
   ]
 }

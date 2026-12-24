@@ -11,7 +11,19 @@ export interface RematchConfig {
   /** Las flags que hacen avanzar los equipos del Buscapelea (GetGameProgressFlags) y los interiores en los que funciona. */
   readonly progressFlags?: readonly string[];
   readonly seekerMaps?: readonly string[];
-  /** Filas de gRematchTable en orden (REMATCH_*): constantes TRAINER_* de cada equipo y el mapa. */
+  /**
+   * El Buscapelea de Rojo Fuego y Verde Hoja (vs_seeker.c de pokefirered), si el juego usa ese: lucha con el primer equipo que no se haya
+   * vencido, si la historia ya ha llegado a él, y no siempre quiere.
+   */
+  readonly seeker?: {
+    /** La flag que abre cada equipo a partir del segundo (TryGetRematchTrainerIdGivenGameState). */
+    readonly tierFlags: readonly string[];
+    /** De cada 100 veces, cuántas quiere otro combate. */
+    readonly willing: number;
+    /** Los sitios al aire libre en los que no funciona. */
+    readonly blockedMaps: readonly string[];
+  };
+  /** Filas de gRematchTable en orden (REMATCH_*): constantes TRAINER_* de cada equipo (vacío: en ese punto no cambia) y el mapa. */
   readonly entries: readonly { readonly trainers: readonly string[]; readonly mapId: string; readonly mapSec: string | null }[];
   /** REMATCH_SPECIAL_TRAINER_START: desde aquí son entrenadores especiales (Wally, líderes, Alto Mando). */
   readonly specialStart: number;
@@ -225,14 +237,40 @@ export const updateGymLeaderRematch = (player: PlayerState, config: RematchConfi
 /** Con el Buscapelea solo cuentan las suyas: se borran las demás y se empieza sin ninguna. */
 export const stopSeeking = (player: PlayerState): PlayerState => withState(player, { ...stateOf(player), wants: {}, seeking: {} });
 
+/** GetNextAvailableRematchTrainer: el primer equipo de revancha sin vencer o, vencidos todos, el último; 0 si no tiene ninguno. */
+const nextSeekTier = (player: PlayerState, trainers: readonly string[]): number => {
+  const next = trainers.findIndex((t, i) => i > 0 && t !== '' && !fought(player, t));
+  return next < 0 ? Math.max(0, trainers.length - 1) : next;
+};
+
+/** ¿Puede volver a luchar ese entrenador con el Buscapelea? */
+export const canSeekRematch = (player: PlayerState, config: RematchConfig, firstTrainer: string): boolean => {
+  const row = rematchRowOfFirst(config, firstTrainer);
+  return row >= 0 && row < config.specialStart && (!config.seeker || nextSeekTier(player, config.entries[row]?.trainers ?? []) > 0);
+};
+
+/** GetRematchTrainerId de Rojo Fuego: si la historia no ha llegado al equipo que toca, el anterior que haya. */
+const storyTier = (player: PlayerState, trainers: readonly string[], tierFlags: readonly string[]): number => {
+  const tier = nextSeekTier(player, trainers);
+  if (tier === 0 || player.hasFlag(tierFlags[tier - 1] ?? '')) return tier;
+  for (let i = tier - 1; i > 0; i--) if (trainers[i]) return i;
+  return 0;
+};
+
+/** Apunta que ese entrenador quiere otro combate, con ese equipo. */
+const seekTier = (player: PlayerState, firstTrainer: string, tier: number): PlayerState => {
+  const state = stateOf(player);
+  return withState(player, { ...state, seeking: { ...state.seeking, [firstTrainer]: tier } });
+};
+
 /**
  * GetRematchTrainerIdVSSeeker: el equipo con el que vuelve a luchar, el que toca por lo que ha avanzado la historia (sin
  * saltarse ninguno que no se haya vencido).
  */
 export const seekRematch = (player: PlayerState, config: RematchConfig, firstTrainer: string, progressFlags: readonly string[]): PlayerState => {
   const trainers = config.entries[rematchRowOfFirst(config, firstTrainer)]?.trainers ?? [];
+  if (config.seeker) return seekTier(player, firstTrainer, storyTier(player, trainers, config.seeker.tierFlags));
   let tier = Math.min(trainers.length - 1, progressFlags.filter((f) => player.hasFlag(f)).length);
   while (tier > 0 && !fought(player, trainers[tier - 1] ?? '')) tier--;
-  const state = stateOf(player);
-  return withState(player, { ...state, seeking: { ...state.seeking, [firstTrainer]: Math.max(0, tier) } });
+  return seekTier(player, firstTrainer, Math.max(0, tier));
 };

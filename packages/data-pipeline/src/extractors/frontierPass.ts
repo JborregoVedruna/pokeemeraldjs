@@ -19,6 +19,7 @@ import { encodeRgba } from '../lib/png';
  */
 export const frontierPassExtractor: Extractor = {
   name: 'frontierPass',
+  games: ['emerald'],
   async run(ctx: ExtractContext): Promise<ExtractReport> {
     const dir = join(ctx.source.root, 'graphics/frontier_pass');
     const outputs: string[] = [];

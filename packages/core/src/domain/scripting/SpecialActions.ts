@@ -37,6 +37,9 @@ export const SPECIAL_ACTIONS = [
   'pokedex.mark_seen', 'pokedex.is_national', 'party.has_species', 'party.has_own_species', 'mon.massage', 'request.sample', 'trophies.update', 'starter_move.offer', 'starter_move.learned', 'slots.random_machine', 'starter.species', 'trainer_card.brags', 'pokedex.count',
   // ---- mapas de otros juegos: cubos, teletransportador, barcos, bici y agua a la fuerza
   'trash_cans.set', 'teleporter.housing', 'teleporter.cable', 'elevator.current_floor', 'elevator.menu_position', 'ferry.number', 'ferry.left_of_sailor', 'ferry.sail', 'cruise_ship.depart', 'exhibit.open', 'exhibit.close', 'player.mount_bike', 'player.start_surfing', 'player.stop_surfing', 'player.fall',
+  // ---- menú de destinos del barco (specials.travelMenu), la flecha del cartel en braille (VAR_0x8004 y VAR_0x8005: su sitio;
+  // VAR_0x8006: 0 sale, 1 se quita), lo que dice el profesor según cuántos Pokémon se tengan (VAR_0x8004) y elegir a quién enseñar
+  'travel.menu', 'travel.selected', 'braille.cursor', 'pokedex.rate_count', 'pokedex.national_complete', 'party.choose_for_relearner',
   'berry.water_anim', 'item_ball.load', 'rock_smash.roll', 'rock_smash.item', 'dowsing.quiet', 'dowsing.update',
   'berry.has_any', 'berry.can_water', 'berry.has_mulch', 'berry.choose_mulch', 'berry.apply_mulch', 'berry.has_weed',
   'berry.pull_weed', 'berry.has_pests',

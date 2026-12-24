@@ -1,3 +1,5 @@
+import type { SourceVersion } from '../config';
+import type { OriginalSource } from './OriginalSource';
 import type { SourceContext } from './SourceContext';
 
 /** Estado compartido entre extractores (qué especies/movimientos hacen falta). */
@@ -32,6 +34,8 @@ export const createState = (): PipelineState => ({
 
 export interface ExtractContext {
   readonly source: SourceContext;
+  /** El decompilado del juego original, para lo que expansion no conserva de él (solo en Rojo Fuego). */
+  readonly original: OriginalSource | null;
   /** Directorio de JSON de datos (lib/distribute.ts lo reparte luego). */
   readonly dataDir: string;
   /** Directorio de assets (lib/distribute.ts lo reparte luego). */
@@ -54,5 +58,7 @@ export interface ExtractReport {
  */
 export interface Extractor {
   readonly name: string;
+  /** Los juegos que lo usan (sin poner, todos). */
+  readonly games?: readonly SourceVersion[];
   run(context: ExtractContext): Promise<ExtractReport>;
 }

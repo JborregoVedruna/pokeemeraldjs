@@ -15,6 +15,7 @@ import { objectEventGfxIds } from '../lib/objectEvents';
  */
 export const decorationsExtractor: Extractor = {
   name: 'decorations',
+  games: ['emerald'],
   async run(ctx: ExtractContext): Promise<ExtractReport> {
     const { source } = ctx;
     const warnings: string[] = [];

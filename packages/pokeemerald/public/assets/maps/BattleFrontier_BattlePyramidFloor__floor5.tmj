@@ -2570,13 +2570,20 @@
       "name": "building-battlepyramid__pyramid5",
       "image": "../tilesets/building-battlepyramid__pyramid5.png",
       "imagewidth": 512,
-      "imageheight": 736,
+      "imageheight": 752,
       "tilewidth": 16,
       "tileheight": 16,
-      "tilecount": 1466,
+      "tilecount": 1486,
       "columns": 32,
       "margin": 0,
-      "spacing": 0
+      "spacing": 0,
+      "properties": [
+        {
+          "name": "animations",
+          "type": "string",
+          "value": "../tilesets/building-battlepyramid__pyramid5.json"
+        }
+      ]
     }
   ]
 }

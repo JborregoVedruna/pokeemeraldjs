@@ -18,6 +18,7 @@ import { tmpdir } from 'node:os';
  */
 export const domeScreenExtractor: Extractor = {
   name: 'domeScreen',
+  games: ['emerald'],
   async run(ctx: ExtractContext): Promise<ExtractReport> {
     const dir = join(ctx.source.root, 'graphics/battle_frontier');
     const outputs: string[] = [];

@@ -19063,13 +19063,20 @@
       "name": "general-fortree",
       "image": "../tilesets/general-fortree.png",
       "imagewidth": 512,
-      "imageheight": 800,
+      "imageheight": 1472,
       "tilewidth": 16,
       "tileheight": 16,
-      "tilecount": 1584,
+      "tilecount": 2941,
       "columns": 32,
       "margin": 0,
-      "spacing": 0
+      "spacing": 0,
+      "properties": [
+        {
+          "name": "animations",
+          "type": "string",
+          "value": "../tilesets/general-fortree.json"
+        }
+      ]
     }
   ]
 }

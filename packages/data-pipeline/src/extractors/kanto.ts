@@ -30,6 +30,7 @@ export const FIRERED_SPECIAL_ACTIONS: GameConfig['specials']['actions'] = {
   // ---- combates
   StartMarowakBattle: 'battle.ghost',
   // ---- fin del juego y ficha
+  HallOfFamePCBeginFade: 'hall_of_fame.pc',
   EnterHallOfFame: 'game.clear', CB2_StartCreditsSequence: 'game.credits', UpdateTrainerCardPhotoIcons: 'trainer_card.photo',
   // ---- servicios
   GetFrlgPokedexCount: 'pokedex.count', HasAllKantoMons: 'pokedex.regional_complete', SetSeenMon: 'pokedex.mark_seen', IsNationalPokedexEnabled: 'pokedex.is_national',
@@ -44,7 +45,10 @@ export const FIRERED_SPECIAL_ACTIONS: GameConfig['specials']['actions'] = {
   Script_BufferFanClubTrainerName: 'fan_club.buffer_trainer_name', Script_GetNumFansOfPlayerInTrainerFanClub: 'fan_club.count', Script_UpdateTrainerFanClubGameClear: 'fan_club.game_clear',
   // ---- Torre Entrenador
   CallTrainerTowerFunc: 'trainer_tower.call', IsPlayerNotInTrainerTowerLobby: 'trainer_tower.outside_lobby',
+  // ---- la valoración del profesor, a quién enseñar un movimiento olvidado y los carteles en braille
+  GetProfOaksRatingMessage: 'pokedex.rate_count', HasAllMons: 'pokedex.national_complete', ChooseMonForMoveRelearner: 'party.choose_for_relearner', BrailleCursorToggle: 'braille.cursor',
   // ---- barcos
+  DrawSeagallopDestinationMenu: 'travel.menu', GetSelectedSeagallopDestination: 'travel.selected',
   GetSeagallopNumber: 'ferry.number',
   DoSeagallopFerryScene: 'ferry.sail',
   IsPlayerLeftOfVermilionSailor: 'ferry.left_of_sailor',
@@ -57,6 +61,8 @@ export const FIRERED_IGNORED = [
   'DisableMsgBoxWalkaway', 'SetWalkingIntoSignVars',
   // Marcas para Pokémon Colosseum y XD.
   'SetPostgameFlags',
+  // Cosas de Hoenn que los scripts comunes piden en los dos juegos: sus programas de televisión y el Túnel Fervergal.
+  'TryPutTreasureInvestigatorsOnAir', 'TryUpdateRusturfTunnelState',
 ] as const;
 
 /** Los objetos que dan y los movimientos que enseñan los servicios (SideServices). */

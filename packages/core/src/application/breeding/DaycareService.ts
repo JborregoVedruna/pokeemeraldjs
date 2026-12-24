@@ -313,7 +313,8 @@ export class DaycareService {
     this.session.player = player;
     const name = await this.nameOf(hatched);
     const fill = (text: string): string => text.replace(/\{STR_VAR_1\}/g, name);
-    const fanfare = this.audio.playFanfare('mus_evolved');
+    const evolved = (await this.gameConfig()).audio.evolved;
+    const fanfare = evolved ? this.audio.playFanfare(evolved) : null;
     await this.presenter.showMessage([fill(await this.text(config?.texts.hatched))], { ask: 'none' });
     await fanfare;
     const rename = await this.presenter.showMessage([fill(await this.text(config?.texts.nicknamePrompt))], { ask: 'yesno' });

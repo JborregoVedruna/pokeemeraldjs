@@ -20,6 +20,7 @@ const incText = (inc: string, label: string): string => {
  */
 export const introExtractor: Extractor = {
   name: 'intro',
+  games: ['emerald'],
   async run(ctx: ExtractContext): Promise<ExtractReport> {
     const { source } = ctx;
     const warnings: string[] = [];
