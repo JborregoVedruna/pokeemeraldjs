@@ -2,7 +2,7 @@ import {
   GridOverworldEngine, ScriptEngine, SeededRandom, WorldMap, pickPyramidMon, pyramidRandomLevel, type DomainEvent, type FeatureConfig, type Species, type WorldMapData,
 } from '@pokejs/core';
 import { describe, expect, it } from 'vitest';
-import { data, dataWith, startGame, type Answers, type Game } from './harness';
+import { data, dataWith, startGame, type Answers } from './harness';
 
 /** Los mensajes con su autor. */
 const speech = (): { said: [string, string | undefined][]; answers: Answers } => {
