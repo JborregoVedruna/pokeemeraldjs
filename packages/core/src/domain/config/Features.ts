@@ -79,6 +79,12 @@ export const FEATURES = {
   'fishing.chain': onOff(),
   'fishing.proximity': onOff(),
   'fishing.timeOfDayBoost': onOff(),
+  // ---- DexNav (dexnav.h)
+  'dexnav.enabled': onOff(),
+  /** Con ella sale en el menú START y con esta otra funciona el modo detector. */
+  'dexnav.menuFlag': flag(),
+  'dexnav.detectorFlag': flag(),
+  'dexnav.searchLevels': onOff(),
   // ---- salvajes a la vista en el mapa
   'visibleWild.enabled': onOff(),
   'visibleWild.disabledFlag': flag(),

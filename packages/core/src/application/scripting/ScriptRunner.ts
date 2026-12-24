@@ -1,3 +1,4 @@
+import { DexNavService } from '../dexnav/DexNavService';
 import { VisibleWildService } from '../world/VisibleWildService';
 import { rareFishingSpot } from '../../domain/world/RareFishing';
 import { outbreakEncounter } from '../../domain/tv/TvNews';
@@ -174,6 +175,7 @@ export class ScriptRunner {
       rareFishing: (at) => this.rareFishing(at),
       trigger: (id) => this.meetWild(id),
     });
+    this.dexNav = new DexNavService(session, repository, factory, presenter, audio, random, () => this.gameConfig(), () => this.clock?.now() ?? Date.now(), (script) => this.run(script));
     this.berries = new BerryService(session, repository, presenter, random, events, clock);
     this.ambient = new AmbientCries(session, audio, random, clock ?? undefined);
     this.easyChat = new EasyChatFlow(session, repository, presenter, random);
@@ -201,6 +203,9 @@ export class ScriptRunner {
       },
     });
   }
+
+  /** El DexNav. */
+  readonly dexNav: DexNavService;
 
   /** Los salvajes que se ven en el mapa. */
   readonly visibleWild: VisibleWildService;
@@ -489,6 +494,7 @@ export class ScriptRunner {
     this.session.holeWarp = null;
     this.session.bikeSpeed = 0;
     this.session.wildImmunitySteps = 0;
+    await this.dexNav.onMapLoaded();
     if (this.session.rotatingGates?.mapId !== map.id) this.session.rotatingGates = null;
     // Mapas a oscuras: sin Destello, el máximo de oscuridad (SetDefaultFlashLevel de overworld.c).
     if (map.data.requiresFlash) this.session.flashLevel = config.field.flashFlag && arrived.hasFlag(config.field.flashFlag) ? 1 : config.field.darkFlashLevel;
@@ -2400,6 +2406,7 @@ export class ScriptRunner {
       await this.healParty();
       this.events.publish({ type: 'party.changed', party: this.session.requirePlayer().data.party });
     }
+    await this.dexNav.afterBattle(outcome?.kind ?? null);
     // El primero puede ser otro (se debilitó, evolucionó): el nuevo saldrá cuando el jugador ande.
     await this.followers.update();
     if (outcome?.kind === 'lose' && !pending?.facility) {
@@ -2628,6 +2635,7 @@ export class ScriptRunner {
 
   /** TryTriggerOverworldWildEncounter: el salvaje a la vista con el que se ha chocado (o al que se ha hablado). */
   async meetWild(localId: number): Promise<void> {
+    await this.dexNav.end();
     const script = (await this.gameConfig()).visibleWild?.script;
     if (!script || this.running || this.session.mode !== 'overworld' || this.session.suspendedScript) return;
     await this.run(script, localId);
@@ -3528,6 +3536,17 @@ export class ScriptRunner {
           return { run, pendingMoves: [], messageOpen: false };
         }
         return { run, pendingMoves: [], messageOpen: false, suspend: true };
+      }
+      case 'prepared_wild': {
+        // dowildbattle sin setwildbattle: el que ha dejado listo el DexNav.
+        const ready = await this.dexNav.take();
+        if (!ready) return same;
+        await Promise.all(pendingMoves);
+        if (messageOpen) await this.presenter.closeMessage();
+        this.session.suspendedScript = run;
+        const started = await this.startBattle(ready.encounter, { canEscape: true, opponent: ready.mon });
+        if (!started) this.session.suspendedScript = null;
+        return { run, pendingMoves: [], messageOpen: false, suspend: started };
       }
       case 'ingame_trade': {
         if (effect.mon) await this.inGameTrade(effect.trade, effect.mon);

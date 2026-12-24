@@ -6,6 +6,28 @@ import type { ForgetMoveRequest } from '../../pokemon/MoveLearnFlow';
 import type { PokemonData } from '../../../domain/pokemon/PokemonInstance';
 import type { BoxArea } from '../../../domain/storage/PokemonStorage';
 
+/** La búsqueda del DexNav (DexNavUpdateSearchWindow): lo que ya se sabe del que se esconde. */
+export interface DexNavSearchView {
+  readonly species: string;
+  /** Dónde está y qué se mueve ahí. */
+  readonly at: TilePositionData;
+  readonly effect: 'shaking_grass' | 'shaking_long_grass' | 'sand_hole' | 'water_surfacing' | 'cave_dust' | 'sparkle';
+  /** Lo ha encontrado el modo detector: aún no se sabe qué es. `rare`: de los que solo salen así. */
+  readonly concealed: boolean;
+  readonly rare: boolean;
+  /** Nunca se ha visto: su nombre y su icono no se enseñan. */
+  readonly hideName: boolean;
+  readonly caught: boolean;
+  readonly level: number;
+  readonly searchLevel: number;
+  readonly chain: number;
+  readonly move: string | null;
+  readonly ability: string | null;
+  readonly item: string | null;
+  readonly stars: number;
+  readonly arrow: 'up' | 'down' | 'left' | 'right' | null;
+}
+
 /** Un participante del cuadro del Domo, ya con sus textos. */
 export interface DomeTreeTrainer {
   readonly name: string;
@@ -436,6 +458,8 @@ export interface IScriptPresenterPort {
   showMoney(amount: number | null): Promise<void>;
   /** Cuadro de las fichas del Casino (null = quitarlo). */
   showCoins(amount: number | null): Promise<void>;
+  /** Lo que se ve al buscar con el DexNav (null = quitarlo). */
+  showDexNavSearch?(view: DexNavSearchView | null): Promise<void>;
   /** Cuadro del polvo de bayas (null = quitarlo). */
   showBerryPowder(amount: number | null): Promise<void>;
   /**

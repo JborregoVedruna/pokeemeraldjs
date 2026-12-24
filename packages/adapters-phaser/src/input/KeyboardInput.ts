@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import type { Direction, IGameCommandBus } from '@pokejs/core';
+import { errorText, type Direction, type IGameCommandBus } from '@pokejs/core';
 import type { PadButton, VirtualPad } from './VirtualPad';
 import { bindKeys, type BoundKeys } from './KeyMap';
 
@@ -44,7 +44,7 @@ export class KeyboardInput {
     const direction = this.heldDirection() ?? this.pendingDirection;
     if (direction) {
       this.pendingDirection = null;
-      void this.bus.dispatch({ type: 'player.move', direction, running: this.isRunning() });
+      void this.bus.dispatch({ type: 'player.move', direction, running: this.isRunning(), ...(this.keys?.isDown('a') || this.pad?.isDown('a') ? { creep: true } : {}) });
       return;
     }
     const button = this.pendingButton;
@@ -59,10 +59,13 @@ export class KeyboardInput {
       case 'start':
         void this.bus.dispatch({ type: 'ui.open_menu', menu: 'start' });
         break;
+      case 'r':
+        void this.bus.dispatch({ type: 'dexnav.search_registered' });
+        break;
       case 'select':
         // SELECT usa el objeto registrado (la bici, la caña…); sin ninguno, avisa (como el original).
         void this.bus.dispatch({ type: 'item.use_registered' }).then((r) => {
-          if (!r.ok && r.error.code === 'item.none_registered') this.notice?.('Registra un objeto de la MOCHILA para usarlo con SELECT.');
+          if (!r.ok && r.error.code === 'item.none_registered') this.notice?.(errorText(r.error));
         });
         break;
       default:

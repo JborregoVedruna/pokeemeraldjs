@@ -1,4 +1,5 @@
 export * from './world';
+export * from './dexnav/DexNav';
 export * from './pokemon';
 export * from './items';
 export * from './trainer';

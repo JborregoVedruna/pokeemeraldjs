@@ -4,6 +4,7 @@ import type { BagSort } from '../../domain/items/BagSort';
 import type { ItemId, Pocket } from '../../domain/items/Item';
 import type { PokemonUid } from '../../domain/pokemon/PokemonInstance';
 import type { PokedexView } from '../../domain/pokedex/PokedexList';
+import type { DexNavArea } from '../../domain/dexnav/DexNav';
 import type { Direction } from '../../domain/world/Direction';
 import type { NewGameInput } from '../use-cases/NewGameUseCase';
 
@@ -12,8 +13,11 @@ import type { NewGameInput } from '../use-cases/NewGameUseCase';
  * la propia UI de Phaser emiten exactamente los mismos comandos.
  */
 export type GameCommand =
-  | { readonly type: 'player.move'; readonly direction: Direction; readonly running: boolean; /** Bici Acrobática: B pulsado (saltitos). */ readonly hop?: boolean; /** Movimiento forzado sin girarse (rodar cuesta abajo). */ readonly slide?: boolean; /** Paso forzado por la casilla. */ readonly forced?: { readonly frames: number; readonly still: boolean } }
+  | { readonly type: 'player.move'; readonly direction: Direction; readonly running: boolean; /** Bici Acrobática: B pulsado (saltitos). */ readonly hop?: boolean; /** A pulsado: despacio, si se busca con el DexNav. */ readonly creep?: boolean; /** Movimiento forzado sin girarse (rodar cuesta abajo). */ readonly slide?: boolean; /** Paso forzado por la casilla. */ readonly forced?: { readonly frames: number; readonly still: boolean } }
   | { readonly type: 'player.interact' }
+  /** Buscar a uno con el DexNav, desde su pantalla o con R (el registrado). */
+  | { readonly type: 'dexnav.search'; readonly species: string; readonly area: DexNavArea }
+  | { readonly type: 'dexnav.search_registered' }
   /** Latido del mundo (lo envía la escena cada poco): los NPC deambulan o miran alrededor. */
   | { readonly type: 'world.tick' }
   | { readonly type: 'ui.cancel' }

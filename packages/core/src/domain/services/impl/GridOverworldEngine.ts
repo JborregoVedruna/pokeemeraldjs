@@ -12,6 +12,9 @@ import type { RandomSource } from '../RandomSource';
 /** Tope de la tasa de encuentro (MAX_ENCOUNTER_RATE en wild_encounter.c). */
 const MAX_ENCOUNTER_RATE = 2880;
 
+/** Fotogramas de un paso despacio (InitWalkSlow). */
+const SLOW_STEP = 32;
+
 /** Comportamientos en los que un warp se activa aunque la celda sea sólida (se "entra" en ellos). */
 const ENTERABLE_WARP: ReadonlySet<TileBehavior> = new Set(['door', 'stairs', 'warp_pad', 'teleport_warp', 'ash_warp', 'geyser_warp']);
 
@@ -57,9 +60,12 @@ export class GridOverworldEngine implements OverworldEngine {
   constructor(private readonly options: GridOverworldOptions = {}) {}
 
   step(input: StepInput, random: RandomSource): StepResult {
-    const { map, direction, running } = input;
+    const { map, direction } = input;
+    // MovePlayerNotOnBike: nadando se va siempre deprisa (PlayerWalkFast) y buceando no se corre.
+    const swim = input.player.data.movementMode;
+    const running = !input.creep && (swim === 'surf' || (input.running && swim !== 'underwater'));
     // Paso forzado por la casilla: la duración y si se anima van en el evento.
-    const forced = input.forced ? { frames: input.forced.frames, still: input.forced.still } : {};
+    const forced = input.forced ? { frames: input.forced.frames, still: input.forced.still } : input.creep ? { frames: SLOW_STEP } : {};
     let player = input.player;
     const from = player.position;
     const events: DomainEvent[] = [];

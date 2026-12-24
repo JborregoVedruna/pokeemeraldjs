@@ -9,6 +9,7 @@ import { MENU_BLOCKING_KEY, chooseMoveToForget, openMenu, readMail, runMoveRelea
 import {
   text as tr,
   FRAMES_PER_TILE,
+  type DexNavSearchView,
   feature,
   type GameConfig,
   isObjectVisible,
@@ -47,6 +48,7 @@ import { DEPTH, QUIET_WEATHER, REGISTRY_KEYS, RUN_STEP_MS, SCENE_KEYS, SCREEN_HE
 import { CHARACTER_FRAME, NPC_PALETTES, PLAYER_PALETTE, characterFrame, ensureCharacterTexture, ensureItemTexture, ensureSurfBlobTexture, ensureBikeTexture } from '../graphics/CharacterSprites';
 import { KeyboardInput } from '../input/KeyboardInput';
 import { GrassFx, type FieldEffectSheet } from '../overworld/GrassFx';
+import { DexNavWindow } from '../overworld/DexNavWindow';
 import { isFollowerEmote, playPokeball, playTransform, showFollowerEmote } from '../overworld/FollowerFx';
 import { DialogBox } from '../overworld/DialogBox';
 import { runMatchCall } from '../overworld/MatchCallBox';
@@ -376,6 +378,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     this.tilemap = null;
     for (const o of this.mapObjects.values()) o.destroy();
     this.mapObjects.clear();
+    this.dexNav?.clear();
     this.grass.clear();
     this.cutTiles.clear();
     void this.clearEmergingGrass();
@@ -1069,6 +1072,13 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
 
   async showCoins(amount: number | null): Promise<void> {
     this.dialog?.showCoins(amount);
+  }
+
+  private dexNav: DexNavWindow | null = null;
+  /** Lo que se ve al buscar con el DexNav. */
+  async showDexNavSearch(view: DexNavSearchView | null): Promise<void> {
+    this.dexNav ??= new DexNavWindow(this, (q) => this.loadOnce(q), () => this.registry.get(REGISTRY_KEYS.catalog) as BattleCatalog | undefined, () => (this.player ? this.tileOf(this.player).y : 0));
+    await this.dexNav.show(view);
   }
 
   async showBerryPowder(amount: number | null): Promise<void> {

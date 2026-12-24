@@ -7060,6 +7060,149 @@
       "kind": "text",
       "text": "Huh?"
     },
+    "EventScript_TooDark": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "msgbox",
+          "args": [
+            "sText_TooDark",
+            "MSGBOX_SIGN"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "sText_TooDark": {
+      "kind": "text",
+      "text": "It's too dark to search\\nfor a Pokémon!"
+    },
+    "EventScript_LostSignal": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "msgbox",
+          "args": [
+            "sText_LostSignal",
+            "MSGBOX_SIGN"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "sText_LostSignal": {
+      "kind": "text",
+      "text": "There is no reaction.\\nThe signal was lost!"
+    },
+    "EventScript_PokemonGotAway": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "msgbox",
+          "args": [
+            "sText_PokemonGotAway",
+            "MSGBOX_SIGN"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "sText_PokemonGotAway": {
+      "kind": "text",
+      "text": "The Pokémon got away!"
+    },
+    "EventScript_MovedTooFast": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "msgbox",
+          "args": [
+            "sText_TryMovingSlower",
+            "MSGBOX_SIGN"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "sText_TryMovingSlower": {
+      "kind": "text",
+      "text": "The Pokémon got away!\\nTry moving more slowly."
+    },
+    "EventScript_NotFoundNearby": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "msgbox",
+          "args": [
+            "sText_NotFoundNearby",
+            "MSGBOX_SIGN"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "sText_NotFoundNearby": {
+      "kind": "text",
+      "text": "It couldn't be found nearby.\\nTry looking in a different area!"
+    },
+    "EventScript_StartDexNavBattle": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lock",
+          "args": []
+        },
+        {
+          "op": "playse",
+          "args": [
+            "SE_PIN"
+          ]
+        },
+        {
+          "op": "applymovement",
+          "args": [
+            "OBJ_EVENT_ID_PLAYER Common_Movement_ExclamationMark"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            0
+          ]
+        },
+        {
+          "op": "waitse",
+          "args": []
+        },
+        {
+          "op": "dowildbattle",
+          "args": []
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
     "InteractWithOverworldWildEncounter": {
       "kind": "script",
       "commands": [

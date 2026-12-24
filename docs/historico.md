@@ -1256,3 +1256,6 @@ detalle, y lo que queda (menú de información del combate, Comandar: FASE 27), 
   luchando con el jugador), enemigos naturales, salvajes con la IA de los entrenadores, sin encuentros, sin capturar y sin huir, forzar o
   impedir los variocolor, y la pesca en cadena, por amistad, por orillas y por hora. Sin opción, porque faltaban en Esmeralda: el
   **Feebas de la Ruta 119** (sus seis casillas, según la frase de moda) y el **Amuleto Iris** y el cebo, que tiran más veces el variocolor.
+- **Tanda 4 (DexNav)**: su pantalla en el menú START, buscar a uno (o al registrado, con R), acercarse despacio
+  con A sin espantarlo, lo que se va sabiendo de él según el nivel de búsqueda, el modo detector, la cadena (nivel, estrellas y
+  variocolor) y los niveles de búsqueda. Sin opción, porque estaba mal: nadando se va deprisa, como en el original, y buceando no se corre.

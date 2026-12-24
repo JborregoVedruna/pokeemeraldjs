@@ -1,5 +1,87 @@
 {
   "features": {},
+  "dexNav": {
+    "timeoutSeconds": 15,
+    "sneaking": 4,
+    "creeping": 2,
+    "maxProximity": 20,
+    "chainMax": 100,
+    "detector": {
+      "steps": 100,
+      "rate": 25,
+      "hiddenOdds": 15
+    },
+    "levels": [
+      {
+        "from": 0,
+        "move": 0,
+        "ability": 0,
+        "stars": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "from": 5,
+        "move": 21,
+        "ability": 0,
+        "stars": [
+          14,
+          1,
+          0
+        ]
+      },
+      {
+        "from": 10,
+        "move": 46,
+        "ability": 5,
+        "stars": [
+          17,
+          9,
+          1
+        ]
+      },
+      {
+        "from": 25,
+        "move": 58,
+        "ability": 15,
+        "stars": [
+          17,
+          16,
+          7
+        ]
+      },
+      {
+        "from": 50,
+        "move": 63,
+        "ability": 20,
+        "stars": [
+          15,
+          17,
+          6
+        ]
+      },
+      {
+        "from": 100,
+        "move": 83,
+        "ability": 23,
+        "stars": [
+          8,
+          24,
+          12
+        ]
+      }
+    ],
+    "scripts": {
+      "battle": "EventScript_StartDexNavBattle",
+      "notFound": "EventScript_NotFoundNearby",
+      "tooFast": "EventScript_MovedTooFast",
+      "gotAway": "EventScript_PokemonGotAway",
+      "lostSignal": "EventScript_LostSignal",
+      "tooDark": "EventScript_TooDark"
+    }
+  },
   "visibleWild": {
     "localIds": [
       252,

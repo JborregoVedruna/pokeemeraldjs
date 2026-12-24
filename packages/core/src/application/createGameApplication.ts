@@ -1,3 +1,5 @@
+import type { DexNavService } from './dexnav/DexNavService';
+import { isOnBike } from '../domain/player/PlayerState';
 import { featureOn } from '../domain/config/Features';
 import { SpinTracker } from '../domain/world/SpinTracker';
 import { sortStacks } from '../domain/items/BagSort';
@@ -100,6 +102,8 @@ export interface GameApplication {
   readonly mail: MailService;
   /** Estuche de Pokécubos: tirarlos y ordenarlos. */
   readonly pokeblocks: PokeblockService;
+  /** El DexNav: lo que enseña su pantalla y registrar a uno. */
+  readonly dexNav: Pick<DexNavService, 'available' | 'view' | 'register' | 'searching'>;
   /** Evoluciones que pide otra cosa que no es un combate, un objeto o un intercambio (girar, un script). */
   readonly evolution: Pick<EvolutionService, 'special'>;
   /** Lo que se puede hacer desde la ficha: cambiar el mote y recordar movimientos (P_SUMMARY_SCREEN_*). */
@@ -186,6 +190,8 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     const before = session.requirePlayer().position;
     const facingBefore = session.requirePlayer().facing;
     const mapBefore = session.requirePlayer().mapId;
+    // Con A pulsado y una búsqueda del DexNav en marcha, se anda despacio.
+    const creeps = c.creep === true && !c.running && scripts.dexNav.searching && !isOnBike(session.requirePlayer().data.movementMode);
     // Chocar con un salvaje a la vista (mirando ya hacia él) empieza el combate.
     if (session.requirePlayer().facing === c.direction || c.running) {
       const wild = scripts.visibleWild.in(before.step(c.direction).toJSON());
@@ -195,7 +201,7 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
         return ok(undefined);
       }
     }
-    const moved = await movePlayer.execute({ direction: c.direction, running: c.running, ...(c.hop !== undefined ? { hop: c.hop } : {}), slide: c.slide ?? false, ...(c.forced ? { forced: c.forced } : {}) });
+    const moved = await movePlayer.execute({ direction: c.direction, running: c.running, ...(c.hop !== undefined ? { hop: c.hop } : {}), slide: c.slide ?? false, ...(creeps ? { creep: true } : {}), ...(c.forced ? { forced: c.forced } : {}) });
     if (!moved.ok) return moved;
     const turned = session.requirePlayer();
     if (turned.mapId === mapBefore && turned.position.equals(before) && turned.facing !== facingBefore && turned.data.movementMode === 'walk') spin.turn(turned.facing, ports.clock.now());
@@ -208,9 +214,12 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     const now = session.requirePlayer();
     if (!enteredMap && now.mapId === mapBefore && now.position.equals(before) && (await scripts.tryEnterSecretBase(c.direction))) return ok(undefined);
     if (script) {
+      await scripts.dexNav.end();
       await scripts.run(script);
       return ok(undefined);
     }
+    // OnStep_DexNavSearch y TryFindHiddenPokemon, en cada paso.
+    if (!enteredMap && !stood.position.equals(before) && (await scripts.dexNav.afterStep({ rushes: c.running || isOnBike(stood.data.movementMode), creeps }))) return ok(undefined);
     // TryStartMiscWalkingScripts: la salida de un piso de la Pirámide (MB_BATTLE_PYRAMID_WARP) lleva al siguiente.
     if (!enteredMap && (await scripts.pyramidExitStep())) return ok(undefined);
     if (enteredMap) {
@@ -331,6 +340,17 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
       await scripts.run(water, null);
       await scripts.checkFrameScripts();
     }
+    return ok(undefined);
+  });
+  bus.register('dexnav.search', async (c) => {
+    if (session.mode === 'overworld' && !scripts.isRunning && !session.suspendedScript) {
+      await scripts.visibleWild.clear();
+      await scripts.dexNav.start(c.species, c.area);
+    }
+    return ok(undefined);
+  });
+  bus.register('dexnav.search_registered', async () => {
+    if (session.mode === 'overworld' && !scripts.isRunning && !session.suspendedScript) await scripts.dexNav.pressR();
     return ok(undefined);
   });
   bus.register('game.new', async (c) => done(await newGame.execute(c.options)));
@@ -520,6 +540,6 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
 
   const pokenav = new PokenavService(session, ports.data, ports.random, ports.events);
   const mail = new MailService(session, ports.data, ports.events);
-  return { commands: bus, queries, session, events: ports.events, pokenav, mail, pokeblocks: new PokeblockService(session, ports.events), evolution,
+  return { commands: bus, queries, session, events: ports.events, pokenav, mail, pokeblocks: new PokeblockService(session, ports.events), evolution, dexNav: scripts.dexNav,
     summary: { options: (loc) => scripts.summaryOptions(loc), rename: (loc) => scripts.renameFromSummary(loc), relearn: (loc) => scripts.relearnFromSummary(loc) } };
 };

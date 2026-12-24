@@ -161,6 +161,7 @@ export const bootstrap = async (root: HTMLElement, baseUrl: string): Promise<Gam
     closeBattlePoints: () => renderer?.closeBattlePoints?.() ?? Promise.resolve(),
     setCameraPanning: (x, y) => renderer?.setCameraPanning?.(x, y) ?? Promise.resolve(),
     showCoins: (a) => renderer?.showCoins(a) ?? Promise.resolve(),
+    showDexNavSearch: (v) => renderer?.showDexNavSearch?.(v) ?? Promise.resolve(),
     showBerryPowder: (a) => renderer?.showBerryPowder(a) ?? Promise.resolve(),
     askText: (prompt, o) => renderer?.askText(prompt, o) ?? Promise.resolve(o.initial),
     showFieldMoveMon: (m, o) => renderer?.showFieldMoveMon(m, o) ?? Promise.resolve(),

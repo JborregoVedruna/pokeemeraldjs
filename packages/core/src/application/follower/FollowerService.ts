@@ -23,6 +23,8 @@ const DELTA: Readonly<Record<Direction, readonly [number, number]>> = { up: [0, 
 /** Cómo anda el jugador en el paso que sigue quien va detrás. */
 export interface FollowedStep {
   readonly running: boolean;
+  /** Anda despacio. */
+  readonly creeping?: boolean;
   /** Salta un bordillo. */
   readonly jump?: boolean;
   /** La casilla lo empuja (corriente, hielo…). */
@@ -258,7 +260,7 @@ export class FollowerService {
     const state = id === null ? undefined : this.session.objects.get(id);
     if (id === null || !state || !this.shown) return;
     if (!this.shouldShow(from, to, step)) return this.hide();
-    const speed = step.running ? (this.session.requirePlayer().data.movementMode === 'mach_bike' ? 'faster' : 'fast') : 'normal';
+    const speed = step.creeping ? 'slow' : step.running ? (this.session.requirePlayer().data.movementMode === 'mach_bike' ? 'faster' : 'fast') : 'normal';
     if (!state.visible) {
       // Sale de su Ball (o de detrás del jugador) en la casilla que este deja; saltando, espera al paso siguiente.
       if (step.jump) return this.hide();

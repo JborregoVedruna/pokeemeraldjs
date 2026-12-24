@@ -138,6 +138,8 @@ export interface PlayerStateData {
   readonly respawn?: string;
   /** Récords de minijuegos (p. ej. `pokemonJump.jumpsInRow`); los que faltan valen 0. */
   readonly minigameRecords?: Readonly<Record<string, number>>;
+  /** El DexNav: la cadena, el registrado y los niveles de búsqueda. */
+  readonly dexNav?: import('../dexnav/DexNav').DexNavData;
   /** El personaje que acompaña al jugador (gSaveBlock3Ptr->NPCfollower). */
   readonly npcFollower?: import('../world/Follower').NpcFollowerData | null;
   /** Pokémon errantes (gSaveBlock1Ptr->roamer). */

@@ -19,6 +19,8 @@ export interface StepInput {
   readonly bikeSpeed?: number;
   /** Bici Acrobática: se mantiene B (saltitos), para los raíles. */
   readonly hop?: boolean;
+  /** Despacio (PlayerWalkSlow): el paso dura el doble. */
+  readonly creep?: boolean;
   /** Movimiento forzado (rodar cuesta abajo): se avanza sin girarse. */
   readonly slide?: boolean;
   /** Movimiento forzado por la casilla (corriente, hielo…): su duración en fotogramas y si se anima el paso. */

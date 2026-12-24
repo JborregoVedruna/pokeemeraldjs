@@ -7,20 +7,21 @@ import { runParty } from './PartyScreen';
 import { runPokedex } from './PokedexScreen';
 import { runPokenav } from './PokenavScreen';
 import { runSave } from './SaveScreen';
+import { runDexNav, type DexNavPick } from './DexNavScreen';
 import { runTrainerCard } from './TrainerCardScreen';
 import { runFrontierPass } from './FrontierPassScreen';
 import { MENU_DEPTH, type MenuContext } from './ui';
 import { GbaText, TEXT_COLORS } from '../gba/GbaText';
 import { GbaWindow } from '../gba/GbaWindow';
 
-type Entry = 'retire' | 'pokedex' | 'pokemon' | 'bag' | 'pokenav' | 'player' | 'save' | 'options' | 'exit' | 'rest' | 'pyramid_retire';
+type Entry = 'retire' | 'pokedex' | 'dexnav' | 'pokemon' | 'bag' | 'pokenav' | 'player' | 'save' | 'options' | 'exit' | 'rest' | 'pyramid_retire';
 
 /**
  * Menú START (start_menu.c): POKéDEX y POKéNAV solo cuando se tienen, POKéMON con
  * equipo, MOCHILA, el nombre del jugador (su ficha), GUARDAR, OPCIONES y SALIR. El cursor
  * recuerda la última opción. Devuelve cuando se cierra (o cuando algo lo cierra solo).
  */
-export const runStartMenu = async (ctx: MenuContext, remembered: { index: number }): Promise<'retire' | 'rest' | 'pyramid_retire' | void> => {
+export const runStartMenu = async (ctx: MenuContext, remembered: { index: number }): Promise<'retire' | 'rest' | 'pyramid_retire' | DexNavPick | void> => {
   const config = await ctx.app.queries.gameConfig();
   for (;;) {
     const player = ctx.app.queries.player();
@@ -35,6 +36,7 @@ export const runStartMenu = async (ctx: MenuContext, remembered: { index: number
     if (!pyramid) {
       if (safari) entries.push('retire');
       if (has(config.flags.pokedex)) entries.push('pokedex');
+      if ((await ctx.app.dexNav.available()).inMenu) entries.push('dexnav');
       if (player.party.length > 0) entries.push('pokemon');
       entries.push('bag');
       if (!safari && has(config.flags.pokenav)) entries.push('pokenav');
@@ -49,7 +51,7 @@ export const runStartMenu = async (ctx: MenuContext, remembered: { index: number
           ? tr('gText_MenuRetire')
           : e === 'rest'
             ? tr('gText_MenuRest')
-          : tr({ pokedex: 'gText_MenuPokedex', pokemon: 'gText_MenuPokemon', bag: 'gText_MenuBag', pokenav: 'gText_MenuPokenav', save: 'gText_MenuSave', options: 'gText_MenuOption', exit: 'gText_MenuExit' }[e]),
+          : tr({ pokedex: 'gText_MenuPokedex', dexnav: 'gText_MenuDexNav', pokemon: 'gText_MenuPokemon', bag: 'gText_MenuBag', pokenav: 'gText_MenuPokenav', save: 'gText_MenuSave', options: 'gText_MenuOption', exit: 'gText_MenuExit' }[e]),
     );
     // AddStartMenuWindow: ventana 22,1 de 7 casillas y 2·n+2 de alto; filas de 16 px desde y=9 (InitMenuNormal).
     // ShowSafariBallsWindow: ventana 1,1 de 9×4 con "SAFARI BALLS / Stock: n".
@@ -71,6 +73,13 @@ export const runStartMenu = async (ctx: MenuContext, remembered: { index: number
     if (entry === 'retire') {
       // StartMenuSafariZoneRetireCallback: se cierra el menú y luego la megafonía pregunta si salir.
       return 'retire';
+    }
+    if (entry === 'dexnav') {
+      // Donde no sale nada, no se abre (MapHasNoEncounterData).
+      if (!(await ctx.app.dexNav.available()).opens) continue;
+      const pick = await runDexNav(ctx);
+      if (pick) return pick;
+      continue;
     }
     // Algunas pantallas cierran el menú del todo (usar un movimiento de campo, un objeto en el mundo…).
     let close = false;

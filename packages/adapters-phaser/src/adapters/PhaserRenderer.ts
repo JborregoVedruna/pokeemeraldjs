@@ -1,3 +1,4 @@
+import type { DexNavSearchView } from '@pokejs/core';
 import { playBattleTransition } from '../battle/BattleTransitions';
 import { EvolutionScene, openEvolution } from '../scenes/EvolutionScene';
 import type { WarpEffect, TradeView, EvolutionView, BattleTransitionView, DemoBattleStep, BardPerformance } from '@pokejs/core';
@@ -367,6 +368,10 @@ export class PhaserRenderer implements IRendererPort {
 
   async showCoins(amount: number | null): Promise<void> {
     await this.overworld()?.showCoins(amount);
+  }
+
+  async showDexNavSearch(view: DexNavSearchView | null): Promise<void> {
+    await this.overworld()?.showDexNavSearch(view);
   }
 
   async showBerryPowder(amount: number | null): Promise<void> {

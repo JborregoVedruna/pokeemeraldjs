@@ -30,7 +30,9 @@ export interface MapConnection {
   readonly offset: number;
 }
 
-export type EncounterMethod = 'land' | 'water' | 'rock_smash' | 'fishing_old' | 'fishing_good' | 'fishing_super';
+export type EncounterMethod = 'land' | 'water' | 'rock_smash' | 'fishing_old' | 'fishing_good' | 'fishing_super'
+  /** Los que solo salen buscándolos (hidden_mons, el DexNav); su tasa dice dónde: 0 en tierra, 1 en el agua. */
+  | 'hidden';
 
 export interface EncounterSlot {
   readonly speciesId: SpeciesId;

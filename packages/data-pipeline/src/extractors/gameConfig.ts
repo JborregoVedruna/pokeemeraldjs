@@ -1,5 +1,6 @@
 import { battleInfoConfig } from './battleInfo';
 import { extractFeatures } from './features';
+import { dexNavConfig } from './dexnav';
 import { rareFishing, visibleWildConfig } from './visibleWild';
 import { followersConfig, speciesIdOf } from './followers';
 import { eventIslandsField, eventTickets } from './eventIslands';
@@ -441,6 +442,7 @@ export const gameConfigExtractor: Extractor = {
     };
     const config: GameConfig = {
       features: extractFeatures(source),
+      dexNav: dexNavConfig(source),
       visibleWild: visibleWildConfig(source),
       rareFishing: rareFishing(source),
       naturalEnemies: Object.fromEntries([...(/bool32 IsNaturalEnemy\([\s\S]*?\n\}/.exec(source.read('src/battle_util.c'))?.[0] ?? '').matchAll(/case (SPECIES_\w+):\s*return \(speciesTarget == (SPECIES_\w+)\)/g)].map((m) => [speciesIdOf(source)(m[1] ?? ''), speciesIdOf(source)(m[2] ?? '')])),

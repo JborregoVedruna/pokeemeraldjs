@@ -681,6 +681,7 @@ const METHOD_OF: Record<string, EncounterMethod> = {
   land_mons: 'land',
   water_mons: 'water',
   rock_smash_mons: 'rock_smash',
+  hidden_mons: 'hidden',
 };
 const ROD_METHOD: Record<string, EncounterMethod> = { old_rod: 'fishing_old', good_rod: 'fishing_good', super_rod: 'fishing_super' };
 

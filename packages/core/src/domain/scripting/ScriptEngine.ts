@@ -183,6 +183,8 @@ export type ScriptEffect =
   | { readonly kind: 'random_berry'; readonly from: string; readonly to: string }
   /** setwildbattle + dowildbattle: combate salvaje de guion (Voltorb de Nuevo Mauville…). */
   | { readonly kind: 'scripted_wild'; readonly species: string; readonly level: number; readonly item: string | null; readonly legendary?: true; readonly music?: string; readonly fateful?: true }
+  /** dowildbattle con el salvaje ya preparado por otro (el DexNav). */
+  | { readonly kind: 'prepared_wild' }
   /** CreateInGameTradePokemon: cambia el Pokémon elegido por el del intercambio; DoInGameTradeScene: la escena. */
   | { readonly kind: 'ingame_trade'; readonly trade: number; readonly mon: ChosenMon | null }
   | { readonly kind: 'trade_scene' }
@@ -1046,8 +1048,7 @@ export class ScriptEngine {
           scriptedWild = { species: String(named('SPECIES_', a0)), level: value(a1), item: a2 && a2 !== 'ITEM_NONE' ? String(a2) : null, fateful: true };
           continue;
         case 'dowildbattle':
-          if (!scriptedWild) continue;
-          return finish({ kind: 'scripted_wild', ...scriptedWild });
+          return finish(scriptedWild ? { kind: 'scripted_wild', ...scriptedWild } : { kind: 'prepared_wild' });
         // getdaycaregfx (GetDaycareGraphics): el gráfico de mapa de los de la guardería en las VAR_OBJ_GFX_ID_n
         // (OBJ_EVENT_MON + especie, con el bit de variocolor) y en VAR_RESULT cuántos hay.
         case 'getdaycaregfx': {

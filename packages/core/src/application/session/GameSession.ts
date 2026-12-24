@@ -95,6 +95,8 @@ export class GameSession {
   leaderSteps: { uid: string | null; count: number } = { uid: null, count: 0 };
   /** Hacia dónde se cruza a pie al mapa de al lado, mientras se carga. */
   crossing: Direction | null = null;
+  /** El último paso ha sido corriendo (PLAYER_AVATAR_FLAG_DASH). */
+  playerRuns = false;
   /** Los salvajes a la vista, por su local id en `objects` (VisibleWildService). */
   readonly wildIds = new Set<number>();
   /** Lo que cambian las coordenadas al cruzar a pie al mapa de al lado. */

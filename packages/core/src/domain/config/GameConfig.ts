@@ -312,6 +312,8 @@ export interface DemoBattleConfig {
 export interface GameConfig {
   /** Las funciones opcionales que enciende el juego (catálogo en Features.ts); lo que falta, como en el catálogo. */
   readonly features?: import('./Features').FeatureConfig;
+  /** El DexNav (`dexnav.*`). */
+  readonly dexNav?: import('../dexnav/DexNav').DexNavConfig;
   /** Los salvajes que se ven en el mapa (`visibleWild.*`). */
   readonly visibleWild?: import('../world/VisibleWild').VisibleWildConfig;
   /** Los sitios de pesca raros (CheckFeebasAtCoords): en `spots` de las casillas de agua del mapa, media de las veces sale ese. */

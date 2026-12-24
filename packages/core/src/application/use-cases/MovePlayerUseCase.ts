@@ -26,6 +26,8 @@ export interface MovePlayerInput {
   readonly running: boolean;
   readonly hop?: boolean;
   readonly slide?: boolean;
+  /** Despacio (PlayerWalkSlow), buscando con el DexNav. */
+  readonly creep?: boolean;
   /** Paso forzado por la casilla (corriente, hielo…). */
   readonly forced?: { readonly frames: number; readonly still: boolean };
 }
@@ -127,7 +129,7 @@ export class MovePlayerUseCase {
     }
 
     const result = this.overworld.step(
-      { player, map, direction: input.direction, running: input.running, occupied, pushable, bikeSpeed: this.session.bikeSpeed, hop: input.hop ?? input.running, slide: input.slide ?? false, ...(input.forced ? { forced: input.forced } : {}), encounters: await this.encounterContext(player, map, input.direction) },
+      { player, map, direction: input.direction, running: input.running, occupied, pushable, bikeSpeed: this.session.bikeSpeed, hop: input.hop ?? input.running, slide: input.slide ?? false, ...(input.creep ? { creep: true } : {}), ...(input.forced ? { forced: input.forced } : {}), encounters: await this.encounterContext(player, map, input.direction) },
       this.random,
     );
     this.session.bikeSpeed = result.bikeSpeed ?? 0;
@@ -136,7 +138,8 @@ export class MovePlayerUseCase {
     if (challenge && result.outcome.kind === 'blocked' && challenge.collisions < 100) challenge.collisions++;
 
     const outcome = result.outcome;
-    const pace = { running: input.running || player.data.movementMode !== 'walk', ...(input.forced ? { forced: true } : {}) };
+    this.session.playerRuns = input.running && !input.creep && player.data.movementMode === 'walk';
+    const pace = { ...(input.creep ? { creeping: true } : {}), running: input.running || player.data.movementMode !== 'walk', ...(input.forced ? { forced: true } : {}) };
     if (result.encounter) this.session.wildImmunitySteps = 0;
     else if (outcome.kind === 'moved' || outcome.kind === 'jumped_ledge') this.session.wildImmunitySteps++;
     if (outcome.kind === 'pushed') {

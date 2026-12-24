@@ -20,6 +20,7 @@ import { runShopBuy } from '../menus/ShopBuyScreen';
 import { runStorage } from '../menus/StorageScreen';
 import { runPokenav } from '../menus/PokenavScreen';
 import { runStartMenu } from '../menus/StartMenu';
+import type { DexNavPick } from '../menus/DexNavScreen';
 import { defaultProfile, runTitle, type NewGameProfile, type TitleChoice } from '../menus/TitleScreen';
 import { runProfessorIntro } from '../menus/ProfessorIntro';
 import type { GameDefinition } from '../game/GameDefinition';
@@ -380,6 +381,10 @@ export class MenuScene extends Phaser.Scene {
       if (app.session.openMenu) await app.commands.dispatch({ type: 'ui.close_menu', menu: 'start' });
       // RETIRARSE de la Zona Safari: el script se lanza con el menú ya cerrado.
       if (result === 'rest' || result === 'pyramid_retire') this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => setTimeout(() => void app.commands.dispatch({ type: 'pyramid.menu', action: result === 'rest' ? 'rest' : 'retire' }), 0));
+      if (typeof result === 'object' && result && 'area' in result) {
+        const { species, area } = result as DexNavPick;
+        this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => setTimeout(() => void app.commands.dispatch({ type: 'dexnav.search', species, area }), 0));
+      }
       if (result === 'retire') this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => setTimeout(() => void app.commands.dispatch({ type: 'safari.retire' }), 0));
     }
     this.game.events.emit(QUIET_WEATHER, false);
