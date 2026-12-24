@@ -20,7 +20,7 @@ import type { IDataRepositoryPort } from '../ports/driven/IDataRepositoryPort';
 import type { IEventPublisherPort } from '../ports/driven/IEventPublisherPort';
 import type { IRendererPort } from '../ports/driven/IRendererPort';
 import { pokedexId } from './pokedexIds';
-import { chooseMoveToReplace, learnedMoveText, type MoveLearnDialog, type MoveLearnStyle } from './MoveLearnFlow';
+import { chooseMoveToReplace, learnedMoveText, type MoveLearnDialog, type MoveLearnStyle, forgetRules } from './MoveLearnFlow';
 
 /**
  * Evolución fuera de combate (evolution_scene.c): tras un combate en el que subió de
@@ -266,9 +266,10 @@ export class EvolutionService {
    * textos de combate) y 'party' en el equipo (MT/MO, tutores, Caramelo Raro). Devuelve si lo ha aprendido.
    */
   /**
-   * `ui`: la pantalla que pregunta (el Recordador usa su ventana de mensajes); sin ella, el cuadro de diálogo.
+   * `ui`: la pantalla que pregunta (el Recordador usa su ventana de mensajes); sin ella, el cuadro de diálogo. Sin `fullPp`,
+   * el nuevo no tiene más PP que los que le quedaban al olvidado.
    */
-  async learnMove(uid: PokemonUid, moveId: MoveId, style: MoveLearnStyle = 'party', ui?: MoveLearnDialog): Promise<boolean> {
+  async learnMove(uid: PokemonUid, moveId: MoveId, style: MoveLearnStyle = 'party', ui?: MoveLearnDialog, fullPp = true): Promise<boolean> {
     const player = this.session.requirePlayer();
     // Puede ser un Pokémon del PC (tutor con chooseboxmon: LearnMove_GetBoxMonFromTaskData).
     const loc = Storage.findMon(player, uid);
@@ -296,16 +297,16 @@ export class EvolutionService {
       };
       const replaced = await chooseMoveToReplace(
         dialog,
-        { mon, moveId, unforgettable: config.unforgettableMoves },
+        { mon, moveId, unforgettable: forgetRules(config).unforgettable },
         { mon: name, move: move.name, known },
-        { style, unforgettable: config.unforgettableMoves, askStopConfirmation: config.moveLearning?.askStopConfirmation ?? false },
+        { style, ...forgetRules(config) },
       );
       if (replaced === null) {
         if (!ui) await this.presenter.closeMessage();
         return false;
       }
       // RemoveMonPPBonus + SetMonMoveSlot: el nuevo con todos sus PP y sin Más PP.
-      moves = moves.map((m, i) => (i === replaced ? slot : m));
+      moves = moves.map((m, i) => (i === replaced ? { ...slot, pp: fullPp ? slot.pp : Math.min(slot.pp, m.pp) } : m));
     }
     this.session.player = Storage.replaceMonAt(this.session.requirePlayer(), loc, { ...mon, moves });
     if (config.audio.levelUp) void this.audio.playFanfare(config.audio.levelUp);

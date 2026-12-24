@@ -31,6 +31,7 @@ import {
   pokedexRatingIndex,
   pokedexSummary,
   pokerusAfterBattle,
+  pokerusRules,
   pokerusDaysPassed,
   timeOfDay,
   trainerStars,
@@ -164,7 +165,7 @@ describe('Evolución y amistad', () => {
 
   it('Pokérus: contagio tras el combate, se extiende a los vecinos y se cura con los días', () => {
     const always: RandomSource = { nextInt: () => 0, range: (min) => min, chance: () => true, nextUint32: () => 0 };
-    const rules = { enabled: true, infectionOdds: 3, spreadOdds: 21846, strainWeights: [0, 1] };
+    const rules = pokerusRules({});
     const party = [makePokemon('zigzagoon', 5), makePokemon('wurmple', 5), makePokemon('poochyena', 5)];
     const infected = pokerusAfterBattle(party, rules, always);
     expect(infected.map((m) => m.pokerus?.daysLeft ?? 0)).toEqual([2, 2, 0]);

@@ -56,3 +56,4 @@ export * from './tv/TvNews';
 export * from './frontier/Frontier';
 export * from './frontier/PyramidRandom';
 export * from './frontier/FrontierResults';
+export * from './pokemon/Relearner';

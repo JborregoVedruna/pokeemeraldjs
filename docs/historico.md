@@ -1275,3 +1275,9 @@ detalle, y lo que queda (menú de información del combate, Comandar: FASE 27), 
   no hacía nada desde la 1.18; ahora el mapa trae `item`), los argumentos de script separados con un espacio se leían como uno solo (varios
   `applymovement`), los tutores del Frente no enseñaban nada, los movimientos de Mew y el cartel, que ahora sale en cada cambio de mapa salvo en
   las zonas `quietSections`.
+- **Tanda 8 (ficha y movimientos)**: IV y EV (con nota o número, por separado o solo en las cajas), teratipo, recordar movimientos huevo, de MT y de
+  tutor, tipos que cambian, olvidar MO, MT reutilizables, objetos de evolución desde la mochila, reglas del Pokérus, sin datos de concurso y
+  dibujos, iconos y huellas de Game Boy Advance. Sin opción, porque faltaba o estaba mal: cambiar de sitio los movimientos en la ficha (con su
+  línea CANCELAR), la ventana STATUS en todas las páginas, el número de cintas, el Pokérus en la ficha y en el equipo (y que los huevos no lo
+  cojan solos), el icono de tipo de los huevos, seguir en el Recordador tras aprender uno desde la ficha, el tipo de Teraexplosión y Garrote
+  Liana en el menú de combate, la eficacia con los tipos de ahora, las MO no se pueden dar y cinco huellas que salían en el estilo antiguo.

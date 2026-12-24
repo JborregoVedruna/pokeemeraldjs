@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import { hasText, text as tr, type GameConfig, type PlayerStateData, type PokedexEntry, type PokedexListing, type PokedexMode, type PokedexOrder, type PokedexOrderTables, type PokedexSummary, type Species, type TimeOfDay } from '@pokejs/core';
+import { hasText, text as tr, type GameConfig, type PlayerStateData, type PokedexEntry, type PokedexListing, type PokedexMode, type PokedexOrder, type PokedexOrderTables, type PokedexSummary, type Species, type TimeOfDay, feature } from '@pokejs/core';
 import { TEXT_COLORS, type TextColors } from '../../gba/GbaText';
 import { everyFrame } from '../screenFx';
 import { dexSkin, pic, type DexSkin } from './dexLogic';
@@ -90,7 +90,7 @@ export const loadDex = async (ctx: MenuContext, images: readonly string[]): Prom
   await ctx.load(() => {
     if (!scene.cache.json.exists(DATA_KEY)) scene.load.json(DATA_KEY, ctx.asset('../data/pokedex_screen.json'));
     for (const n of images) if (!scene.textures.exists(`pokedex:${n}`)) scene.load.image(`pokedex:${n}`, ctx.asset(`pokedex/${n}.png`));
-    if (!scene.textures.exists('pokedex:footprints')) scene.load.spritesheet('pokedex:footprints', ctx.asset('pokedex/footprints.png'), { frameWidth: 16, frameHeight: 16 });
+    if (!scene.textures.exists('pokedex:footprints')) scene.load.spritesheet('pokedex:footprints', ctx.asset(feature(ctx.catalog, 'graphics.gbaFootprints') ? 'pokedex/footprints_gba.png' : 'pokedex/footprints.png'), { frameWidth: 16, frameHeight: 16 });
   });
   return scene.cache.json.get(DATA_KEY) as DexData;
 };

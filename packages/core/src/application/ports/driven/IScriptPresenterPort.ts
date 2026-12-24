@@ -349,12 +349,19 @@ export interface MoveRelearnerMove {
   readonly contest?: { readonly categoryName: string; readonly description: string; readonly appeal: number; readonly jam: number };
 }
 
+/** Lo que pasa al elegir (o -1, al salir): true cierra la pantalla; una vista nueva la vuelve a dibujar. */
+export type MoveRelearnerChoice = (index: number, ui: MoveLearnDialog) => Promise<boolean | MoveRelearnerView>;
+
 /** La pantalla del Recordador: a quién se enseña, qué tipo de movimientos y la lista. */
 export interface MoveRelearnerView {
   readonly monName: string;
   /** "level up move" (MoveRelearner_Text_LevelUpMoveLWR…), para "¿Qué … enseñar a X?". */
   readonly moveText: string;
   readonly moves: readonly MoveRelearnerMove[];
+  /** Se abre por la vista de concurso (desde esa página de la ficha), o sin ella. */
+  readonly contest?: 'first' | 'hidden';
+  /** SELECT cambia de tipo de movimientos: la lista siguiente, o null si no hay otra. */
+  readonly next?: () => Promise<MoveRelearnerView | null>;
 }
 
 /**
@@ -618,7 +625,7 @@ export interface IScriptPresenterPort {
    * la izquierda y los mensajes abajo. Cada vez que se elige un movimiento (índice) o se sale (-1), `onChoose`
    * recibe la interfaz de la pantalla (sus mensajes, el sí/no y la ficha para olvidar) y devuelve true para cerrarla.
    */
-  runMoveRelearner(view: MoveRelearnerView, onChoose: (index: number, ui: MoveLearnDialog) => Promise<boolean>): Promise<void>;
+  runMoveRelearner(view: MoveRelearnerView, onChoose: MoveRelearnerChoice): Promise<void>;
   /** El PC de adornos (decoration.c): el menú encima del mapa. */
   runDecorationMenu(controller: DecorationController): Promise<void>;
   /**

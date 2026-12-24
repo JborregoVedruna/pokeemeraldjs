@@ -1,3 +1,4 @@
+import { feature, type FeatureConfig } from '../config/Features';
 import type { Brand } from '../../shared/Brand';
 import type { AbilityId } from './Ability';
 import type { GrowthRate } from './GrowthRate';
@@ -142,6 +143,12 @@ export interface Species {
   readonly teachableMoves?: readonly MoveId[];
   readonly evolutions: readonly Evolution[];
   readonly sprites: SpeciesSprites;
+  /** Los dibujos de Game Boy Advance, si tiene (`graphics.gbaSprites`: con su sitio en combate y su animación; `graphics.gbaIcons`). */
+  readonly gba?: {
+    readonly sprites?: Pick<SpeciesSprites, 'front' | 'frontShiny' | 'back' | 'backShiny' | 'frontFrames'>;
+    readonly battlePic?: NonNullable<Species['battlePic']>;
+    readonly icon?: string;
+  };
   /** Grupos huevo (EGG_GROUP_* sin el prefijo, en minúsculas): `monster`, `water_1`, `ditto`, `no_eggs_discovered`… */
   readonly eggGroups?: readonly string[];
   /** Movimientos huevo (eggMoveLearnset): los que puede heredar de sus padres al criar. */
@@ -182,3 +189,22 @@ export interface SpeciesSprites {
    */
   readonly female?: Partial<Pick<SpeciesSprites, 'front' | 'frontShiny' | 'frontFrames' | 'back' | 'backShiny' | 'icon' | 'overworld' | 'overworldShiny'>>;
 }
+
+/** Una especie con los dibujos que piden las funciones opcionales. */
+export const speciesWith = (species: Species, features: FeatureConfig | undefined): Species => {
+  const { gba } = species;
+  const from = features ? { features } : {};
+  const sprites = gba?.sprites && feature(from, 'graphics.gbaSprites');
+  const icon = gba?.icon && feature(from, 'graphics.gbaIcons') ? gba.icon : null;
+  if (!sprites && !icon) return species;
+  const { female, ...own } = species.sprites;
+  // En el estilo de GBA, machos y hembras son iguales (P_GENDER_DIFFERENCES && !P_GBA_STYLE_SPECIES_GFX); en el mapa, no.
+  const differences = !female ? undefined : sprites
+    ? { ...(female.overworld ? { overworld: female.overworld } : {}), ...(female.overworldShiny ? { overworldShiny: female.overworldShiny } : {}), ...(female.icon && !icon ? { icon: female.icon } : {}) }
+    : icon ? { ...female, icon } : female;
+  return {
+    ...species,
+    ...(sprites && gba?.battlePic ? { battlePic: gba.battlePic } : {}),
+    sprites: { ...own, ...(sprites ? gba!.sprites : {}), ...(icon ? { icon } : {}), ...(differences ? { female: differences } : {}) } as SpeciesSprites,
+  };
+};

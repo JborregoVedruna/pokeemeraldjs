@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import { feature, type BattleCatalog } from '@pokejs/core';
+import { REGISTRY_KEYS } from '../constants';
 import { everyFrame } from '../menus/screenFx';
 import { monPoses, type MonPose } from './monPoses';
 
@@ -21,6 +23,8 @@ export interface SpeciesAnimation {
   readonly back?: string;
   /** En la ficha no va en espejo (por ejemplo, con un dibujo asimétrico). */
   readonly noFlip?: boolean;
+  /** Lo que cambia con los dibujos de Game Boy Advance. */
+  readonly gba?: Pick<SpeciesAnimation, 'front' | 'delay' | 'back' | 'noFlip'>;
 }
 export const MON_ANIMATIONS_KEY = 'battle:mon_animations';
 
@@ -96,8 +100,11 @@ export const animateMon = (scene: Phaser.Scene, sprite: Phaser.GameObjects.Sprit
 };
 
 /** La animación de una especie (BootScene carga el fichero). */
-export const speciesAnimation = (scene: Phaser.Scene, speciesId: string): SpeciesAnimation | undefined =>
-  (scene.cache.json.get(MON_ANIMATIONS_KEY) as MonAnimationData | undefined)?.species[speciesId];
+export const speciesAnimation = (scene: Phaser.Scene, speciesId: string): SpeciesAnimation | undefined => {
+  const own = (scene.cache.json.get(MON_ANIMATIONS_KEY) as MonAnimationData | undefined)?.species[speciesId];
+  const classic = own?.gba && feature(scene.registry.get(REGISTRY_KEYS.catalog) as BattleCatalog | undefined, 'graphics.gbaSprites');
+  return classic ? { ...own, ...own.gba } : own;
+};
 
 /** DoMonFrontSpriteAnimation y PokemonSummaryDoMonAnimation: la de frente de una especie, fuera del combate. */
 export const animateFront = (scene: Phaser.Scene, sprite: Phaser.GameObjects.Sprite, speciesId: string, mirrored = false): { stop(): void; done: Promise<void> } => {

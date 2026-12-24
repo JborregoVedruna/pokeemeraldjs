@@ -277,7 +277,7 @@ export const runStorage = async (ctx: MenuContext, c: StorageController): Promis
       const list = monsOf(box);
       // SUMMARY_MODE_BOX: la ficha sabe en qué hueco de la caja está cada uno (para el mote y el Recordador).
       const slots = c.boxMons(box).flatMap((m, slot) => (m ? [slot] : []));
-      await covered(() => runSummary(ctx, list, Math.max(0, list.findIndex((m) => m === mon)), undefined, summaryExtrasFor(ctx, (i) => (slots[i] === undefined ? null : { area: 'box', box, index: slots[i] }))));
+      await covered(() => runSummary(ctx, list, Math.max(0, list.findIndex((m) => m === mon)), undefined, summaryExtrasFor(ctx, (i) => (slots[i] === undefined ? null : { area: 'box', box, index: slots[i] }), true)));
       redraw();
       return;
     }

@@ -1,3 +1,5 @@
+import { feature } from '../../domain/config/Features';
+import type { GameConfig } from '../../domain/config/GameConfig';
 import { textPages } from '../../shared/Texts';
 import { MAX_MOVES, type PokemonData } from '../../domain/pokemon/PokemonInstance';
 import type { MoveId } from '../../domain/pokemon/Move';
@@ -41,6 +43,12 @@ export interface MoveLearnOptions {
   /** P_ASK_MOVE_CONFIRMATION: "¿Dejar de aprenderlo?" antes de renunciar. */
   readonly askStopConfirmation: boolean;
 }
+
+/** Lo que dice este juego de olvidar movimientos: los que no se pueden y si se pregunta antes de renunciar. */
+export const forgetRules = (config: GameConfig): Pick<MoveLearnOptions, 'unforgettable' | 'askStopConfirmation'> => ({
+  unforgettable: feature(config, 'moves.forgetHidden') ? [] : config.unforgettableMoves,
+  askStopConfirmation: feature(config, 'moves.confirmStop'),
+});
 
 const vars = (style: MoveLearnStyle, mon: string, move: string): Record<string, string> =>
   style === 'battle' ? { B_BUFF1: mon, B_BUFF2: move } : { STR_VAR_1: mon, STR_VAR_2: move };

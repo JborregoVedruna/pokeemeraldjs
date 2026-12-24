@@ -225,13 +225,14 @@ export const battleInterfaceExtractor: Extractor = {
     save('healthbox_opponent.png', sprite(ui('healthbox_singles_opponent.png')));
     // Sombras de los rivales (gEnemyMonShadowsSized_Gfx): cuatro tamaños de 64×8, con la paleta de los recuadros.
     save('enemy_shadows.png', sprite(ui('enemy_mon_shadows_sized.png')));
+    save('enemy_shadow_gba.png', sprite(ui('enemy_mon_shadow.png')));
     // Zona Safari (gHealthboxSafariGfx): "Safari Balls" y las que quedan en vez de los PS.
     save('healthbox_safari.png', sprite(ui('healthbox_safari.png')));
     // Dobles (gHealthboxDoublesPlayerGfx / OpponentGfx): dos sprites de 64×32 seguidos, sin PS en números ni EXP.
     save('healthbox_doubles_player.png', sprite(ui('healthbox_doubles_player.png')));
     save('healthbox_doubles_opponent.png', sprite(ui('healthbox_doubles_opponent.png')));
-    // Sustituto (gBattleAnimSpriteGfx_Substitute / SubstituteBack, P_GBA_STYLE_SPECIES_GFX = FALSE) con su paleta.
-    for (const [file, name] of [['substitute.png', 'substitute_front.png'], ['substitute_back.png', 'substitute_back.png']] as const) {
+    // Sustituto (gBattleAnimSpriteGfx_Substitute / SubstituteBack, y los suyos de Game Boy Advance) con su paleta.
+    for (const [file, name] of [['substitute.png', 'substitute_front.png'], ['substitute_back.png', 'substitute_back.png'], ['substitute_gba.png', 'substitute_front_gba.png'], ['substitute_back_gba.png', 'substitute_back_gba.png']] as const) {
       const path = join(root, 'graphics/battle_anims/sprites', file);
       if (!existsSync(path)) continue;
       const img = indexed(path);

@@ -3,7 +3,7 @@ import { runTrade } from '../menus/TradeScreen';
 import type { TradeView } from '@pokejs/core';
 import { runStarterChoose } from '../menus/StarterScreen';
 import Phaser from 'phaser';
-import type { BattleCatalog, BerryBlenderController, CreditsView, HallOfFamePcView, HallOfFameView, ContestController, ContestPainting, DecorationController, EasyChatRequest, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, GameApplication, MailView, IAudioPort, MartBuyController, MartSellController, StarterOption, StorageController } from '@pokejs/core';
+import type { BattleCatalog, BerryBlenderController, CreditsView, HallOfFamePcView, HallOfFameView, ContestController, ContestPainting, DecorationController, EasyChatRequest, ForgetMoveRequest, MoveRelearnerChoice, MoveRelearnerView, GameApplication, MailView, IAudioPort, MartBuyController, MartSellController, StarterOption, StorageController } from '@pokejs/core';
 import { QUIET_WEATHER, REGISTRY_KEYS, SCENE_KEYS } from '../constants';
 import { bindKeys } from '../input/KeyMap';
 import type { InputSource } from '../input/KeyboardInput';
@@ -78,7 +78,7 @@ export type MenuRequest =
   /** Leer una carta (mail.c). */
   | { readonly kind: 'readMail'; readonly view: MailView; readonly hasText?: boolean }
   /** La pantalla del Recordador de Movimientos (move_relearner.c). */
-  | { readonly kind: 'moveRelearner'; readonly view: MoveRelearnerView; readonly onChoose: (index: number, ui: MoveLearnDialog) => Promise<boolean> }
+  | { readonly kind: 'moveRelearner'; readonly view: MoveRelearnerView; readonly onChoose: MoveRelearnerChoice }
   /** El Estuche de Pokécubos (pokeblock.c): el Pokécubo elegido para usar o -1. */
   | { readonly kind: 'pokeblockCase'; readonly mode: PokeblockCaseMode }
   /** La licuadora de bayas (berry_blender.c). */
@@ -472,7 +472,7 @@ export const choosePokeblock = (game: Phaser.Game, mode: PokeblockCaseMode): Pro
 };
 
 /** El Recordador de Movimientos: dentro del menú abierto o como menú nuevo encima del mapa. */
-export const runMoveRelearner = (game: Phaser.Game, view: MoveRelearnerView, onChoose: (index: number, ui: MoveLearnDialog) => Promise<boolean>): Promise<void> => {
+export const runMoveRelearner = (game: Phaser.Game, view: MoveRelearnerView, onChoose: MoveRelearnerChoice): Promise<void> => {
   const manager = game.scene;
   if (manager.isActive(SCENE_KEYS.menu)) {
     const menu = manager.getScene(SCENE_KEYS.menu) as MenuScene;

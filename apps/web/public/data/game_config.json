@@ -1596,10 +1596,6 @@
     "accurateDuration": false,
     "trainerNames": "always"
   },
-  "summaryScreen": {
-    "rename": true,
-    "moveRelearner": true
-  },
   "breeding": {
     "pendingEggFlag": "FLAG_PENDING_DAYCARE_EGG",
     "eggCycleLength": 128,
@@ -1640,6 +1636,38 @@
     "rock_smash",
     "waterfall",
     "dive"
+  ],
+  "tutorMoves": [
+    "body_slam",
+    "counter",
+    "defense_curl",
+    "double_edge",
+    "dream_eater",
+    "dynamic_punch",
+    "endure",
+    "explosion",
+    "fire_punch",
+    "fury_cutter",
+    "ice_punch",
+    "icy_wind",
+    "mega_kick",
+    "mega_punch",
+    "metronome",
+    "mimic",
+    "mud_slap",
+    "psych_up",
+    "rock_slide",
+    "rollout",
+    "seismic_toss",
+    "sleep_talk",
+    "snore",
+    "soft_boiled",
+    "substitute",
+    "swagger",
+    "swift",
+    "swords_dance",
+    "thunder_punch",
+    "thunder_wave"
   ],
   "rematch": {
     "entries": [
@@ -3087,9 +3115,6 @@
     "pcSlots": 10,
     "easyChatType": 4
   },
-  "moveLearning": {
-    "askStopConfirmation": false
-  },
   "fieldMoves": {
     "FIELD_MOVE_CUT": {
       "move": "cut",
@@ -3484,29 +3509,6 @@
       "gameCorner": 2,
       "gameClearFlag": "FLAG_SYS_GAME_CLEAR"
     }
-  },
-  "pokerus": {
-    "enabled": true,
-    "infectionOdds": 3,
-    "spreadOdds": 21846,
-    "strainWeights": [
-      0,
-      31,
-      31,
-      31,
-      31,
-      31,
-      31,
-      31,
-      0,
-      1,
-      1,
-      1,
-      1,
-      1,
-      1,
-      1
-    ]
   },
   "bikes": {
     "items": {

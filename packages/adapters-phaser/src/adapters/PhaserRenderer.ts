@@ -5,7 +5,7 @@ import { EvolutionScene, openEvolution } from '../scenes/EvolutionScene';
 import type { WarpEffect, TradeView, EvolutionView, BattleTransitionView, DemoBattleStep, BardPerformance } from '@pokejs/core';
 import type { DomeTreeView, PokemonData } from '@pokejs/core';
 import type { TrainerHillRecordsView } from '../menus/TrainerHillRecordsScreen';
-import type { BallMachine, BerryBlenderController, CreditsView, HallOfFamePcView, HallOfFameView, ContestController, ContestPainting, DecorationController, DecorationSpotRequest, RotatingGateView, EasyChatRequest, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, MailView, FlyMapRequest, MartBuyController, MartSellController, StorageController, NamingRequest, StarterOption, FishingPlan, FishingResult, GameCornerView, RouletteGame, SlotMachineGame } from '@pokejs/core';
+import type { BallMachine, BerryBlenderController, CreditsView, HallOfFamePcView, HallOfFameView, ContestController, ContestPainting, DecorationController, DecorationSpotRequest, RotatingGateView, EasyChatRequest, ForgetMoveRequest, MoveRelearnerChoice, MoveRelearnerView, MailView, FlyMapRequest, MartBuyController, MartSellController, StorageController, NamingRequest, StarterOption, FishingPlan, FishingResult, GameCornerView, RouletteGame, SlotMachineGame } from '@pokejs/core';
 import Phaser from 'phaser';
 import type {
   ListRequest,
@@ -124,7 +124,7 @@ export class PhaserRenderer implements IRendererPort {
   }
 
   /** La ficha para olvidar un movimiento (dentro del menú abierto o como menú nuevo). */
-  runMoveRelearner(view: MoveRelearnerView, onChoose: (index: number, ui: MoveLearnDialog) => Promise<boolean>): Promise<void> {
+  runMoveRelearner(view: MoveRelearnerView, onChoose: MoveRelearnerChoice): Promise<void> {
     return runMoveRelearner(this.game, view, onChoose);
   }
 

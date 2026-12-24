@@ -126,7 +126,10 @@
           1
         ]
       ],
-      "back": "CONCAVE_ARC_SMALL"
+      "back": "CONCAVE_ARC_SMALL",
+      "gba": {
+        "front": "SWING_CONCAVE"
+      }
     },
     "wartortle": {
       "front": "SHRINK_GROW",
@@ -167,7 +170,10 @@
           20
         ]
       ],
-      "back": "SHAKE_GLOW_BLUE"
+      "back": "SHAKE_GLOW_BLUE",
+      "gba": {
+        "delay": 50
+      }
     },
     "caterpie": {
       "front": "SWING_CONCAVE",
@@ -277,7 +283,10 @@
           5
         ]
       ],
-      "back": "CONVEX_DOUBLE_ARC"
+      "back": "CONVEX_DOUBLE_ARC",
+      "gba": {
+        "front": "H_SLIDE_WOBBLE"
+      }
     },
     "weedle": {
       "front": "H_SLIDE_SLOW",
@@ -397,7 +406,10 @@
           10
         ]
       ],
-      "back": "H_VIBRATE"
+      "back": "H_VIBRATE",
+      "gba": {
+        "front": "H_VIBRATE"
+      }
     },
     "pidgey": {
       "front": "V_STRETCH",
@@ -415,7 +427,10 @@
           5
         ]
       ],
-      "back": "TRIANGLE_DOWN"
+      "back": "TRIANGLE_DOWN",
+      "gba": {
+        "front": "V_SLIDE_SLOW"
+      }
     },
     "pidgeotto": {
       "front": "V_STRETCH",
@@ -456,7 +471,10 @@
           10
         ]
       ],
-      "back": "TRIANGLE_DOWN"
+      "back": "TRIANGLE_DOWN",
+      "gba": {
+        "front": "FRONT_FLIP"
+      }
     },
     "rattata": {
       "front": "H_JUMPS",
@@ -478,7 +496,10 @@
           1
         ]
       ],
-      "back": "V_SHAKE_H_SLIDE"
+      "back": "V_SHAKE_H_SLIDE",
+      "gba": {
+        "front": "RAPID_H_HOPS"
+      }
     },
     "raticate": {
       "front": "BOUNCE_ROTATE_TO_SIDES_SMALL",
@@ -532,7 +553,10 @@
           5
         ]
       ],
-      "back": "V_SHAKE_H_SLIDE"
+      "back": "V_SHAKE_H_SLIDE",
+      "gba": {
+        "front": "FIGURE_8"
+      }
     },
     "spearow": {
       "front": "V_JUMPS_SMALL",
@@ -554,7 +578,10 @@
           1
         ]
       ],
-      "back": "TRIANGLE_DOWN"
+      "back": "TRIANGLE_DOWN",
+      "gba": {
+        "front": "RISING_WOBBLE"
+      }
     },
     "fearow": {
       "front": "FIGURE_8",
@@ -624,7 +651,10 @@
           8
         ]
       ],
-      "back": "TRIANGLE_DOWN"
+      "back": "TRIANGLE_DOWN",
+      "gba": {
+        "front": "H_STRETCH"
+      }
     },
     "arbok": {
       "front": "V_STRETCH",
@@ -691,7 +721,10 @@
           1
         ]
       ],
-      "back": "SHAKE_FLASH_YELLOW"
+      "back": "SHAKE_FLASH_YELLOW",
+      "gba": {
+        "delay": 0
+      }
     },
     "raichu": {
       "front": "GROW_VIBRATE",
@@ -717,7 +750,10 @@
           15
         ]
       ],
-      "back": "SHAKE_FLASH_YELLOW"
+      "back": "SHAKE_FLASH_YELLOW",
+      "gba": {
+        "front": "V_STRETCH"
+      }
     },
     "sandshrew": {
       "front": "SWING_CONCAVE_FAST_SHORT",
@@ -769,7 +805,10 @@
           10
         ]
       ],
-      "back": "CONCAVE_ARC_LARGE"
+      "back": "CONCAVE_ARC_LARGE",
+      "gba": {
+        "front": "V_STRETCH"
+      }
     },
     "nidoran_f": {
       "front": "V_SQUISH_AND_BOUNCE",
@@ -876,7 +915,10 @@
           5
         ]
       ],
-      "back": "JOLT_RIGHT"
+      "back": "JOLT_RIGHT",
+      "gba": {
+        "front": "SHRINK_GROW"
+      }
     },
     "nidoking": {
       "front": "H_SHAKE",
@@ -960,7 +1002,10 @@
         ]
       ],
       "back": "DIP_RIGHT_SIDE",
-      "noFlip": true
+      "noFlip": true,
+      "gba": {
+        "front": "BOUNCE_ROTATE_TO_SIDES_SMALL_SLOW"
+      }
     },
     "vulpix": {
       "front": "V_STRETCH",
@@ -1012,7 +1057,10 @@
           15
         ]
       ],
-      "back": "H_VIBRATE"
+      "back": "H_VIBRATE",
+      "gba": {
+        "front": "V_SHAKE"
+      }
     },
     "igglybuff": {
       "front": "SWING_CONCAVE_FAST",
@@ -1341,7 +1389,10 @@
           6
         ]
       ],
-      "back": "H_SLIDE"
+      "back": "H_SLIDE",
+      "gba": {
+        "front": "V_SQUISH_AND_BOUNCE"
+      }
     },
     "gloom": {
       "front": "V_SQUISH_AND_BOUNCE_SLOW",
@@ -1378,7 +1429,10 @@
           1
         ]
       ],
-      "back": "SHRINK_GROW_VIBRATE"
+      "back": "SHRINK_GROW_VIBRATE",
+      "gba": {
+        "front": "BOUNCE_ROTATE_TO_SIDES_SLOW"
+      }
     },
     "bellossom": {
       "front": "H_SLIDE_SLOW",
@@ -1448,7 +1502,10 @@
           5
         ]
       ],
-      "back": "CONVEX_DOUBLE_ARC"
+      "back": "CONVEX_DOUBLE_ARC",
+      "gba": {
+        "front": "SWING_CONCAVE"
+      }
     },
     "paras": {
       "front": "H_SLIDE_SLOW",
@@ -1908,7 +1965,10 @@
         ]
       ],
       "back": "CONCAVE_ARC_LARGE",
-      "noFlip": true
+      "noFlip": true,
+      "gba": {
+        "front": "BOUNCE_ROTATE_TO_SIDES_SMALL"
+      }
     },
     "annihilape": {
       "front": "V_SQUISH_AND_BOUNCE",
@@ -1943,7 +2003,10 @@
           10
         ]
       ],
-      "back": "JOLT_RIGHT"
+      "back": "JOLT_RIGHT",
+      "gba": {
+        "front": "BACK_AND_LUNGE"
+      }
     },
     "arcanine": {
       "front": "V_SHAKE",
@@ -1958,7 +2021,11 @@
           1
         ]
       ],
-      "back": "JOLT_RIGHT"
+      "back": "JOLT_RIGHT",
+      "gba": {
+        "front": "H_VIBRATE",
+        "delay": 40
+      }
     },
     "poliwag": {
       "front": "V_SQUISH_AND_BOUNCE",
@@ -2078,7 +2145,10 @@
           10
         ]
       ],
-      "back": "SHRINK_GROW_VIBRATE"
+      "back": "SHRINK_GROW_VIBRATE",
+      "gba": {
+        "front": "H_JUMPS"
+      }
     },
     "kadabra": {
       "front": "GROW_VIBRATE",
@@ -2115,7 +2185,10 @@
           15
         ]
       ],
-      "back": "GROW_STUTTER"
+      "back": "GROW_STUTTER",
+      "gba": {
+        "front": "V_STRETCH"
+      }
     },
     "machop": {
       "front": "V_STRETCH",
@@ -2141,7 +2214,10 @@
           10
         ]
       ],
-      "back": "JOLT_RIGHT"
+      "back": "JOLT_RIGHT",
+      "gba": {
+        "front": "V_SQUISH_AND_BOUNCE"
+      }
     },
     "machoke": {
       "front": "V_SHAKE",
@@ -2212,7 +2288,10 @@
           10
         ]
       ],
-      "back": "V_STRETCH"
+      "back": "V_STRETCH",
+      "gba": {
+        "front": "V_STRETCH"
+      }
     },
     "weepinbell": {
       "front": "SWING_CONVEX",
@@ -2335,7 +2414,10 @@
           8
         ]
       ],
-      "back": "H_SLIDE"
+      "back": "H_SLIDE",
+      "gba": {
+        "front": "V_SQUISH_AND_BOUNCE"
+      }
     },
     "geodude": {
       "front": "BOUNCE_ROTATE_TO_SIDES_SMALL",
@@ -2379,7 +2461,10 @@
           16
         ]
       ],
-      "back": "H_SHAKE"
+      "back": "H_SHAKE",
+      "gba": {
+        "front": "BOUNCE_ROTATE_TO_SIDES_SMALL"
+      }
     },
     "golem": {
       "front": "ROTATE_UP_SLAM_DOWN",
@@ -2420,7 +2505,11 @@
           5
         ]
       ],
-      "back": "SHAKE_GLOW_RED"
+      "back": "SHAKE_GLOW_RED",
+      "gba": {
+        "front": "GLOW_ORANGE",
+        "delay": 0
+      }
     },
     "rapidash": {
       "front": "H_SHAKE",
@@ -2438,7 +2527,10 @@
           10
         ]
       ],
-      "back": "JOLT_RIGHT"
+      "back": "JOLT_RIGHT",
+      "gba": {
+        "front": "CIRCULAR_VIBRATE"
+      }
     },
     "slowpoke": {
       "front": "V_SQUISH_AND_BOUNCE_SLOW",
@@ -2470,7 +2562,10 @@
           10
         ]
       ],
-      "back": "DIP_RIGHT_SIDE"
+      "back": "DIP_RIGHT_SIDE",
+      "gba": {
+        "front": "SWING_CONCAVE"
+      }
     },
     "slowking": {
       "front": "SHRINK_GROW",
@@ -2694,7 +2789,10 @@
         ]
       ],
       "back": "JOLT_RIGHT",
-      "noFlip": true
+      "noFlip": true,
+      "gba": {
+        "front": "LUNGE_GROW"
+      }
     },
     "seel": {
       "front": "H_SLIDE_SLOW",
@@ -2716,7 +2814,10 @@
           1
         ]
       ],
-      "back": "DIP_RIGHT_SIDE"
+      "back": "DIP_RIGHT_SIDE",
+      "gba": {
+        "front": "SWING_CONCAVE"
+      }
     },
     "dewgong": {
       "front": "V_SQUISH_AND_BOUNCE_SLOW",
@@ -2832,7 +2933,10 @@
           1
         ]
       ],
-      "back": "TRIANGLE_DOWN"
+      "back": "TRIANGLE_DOWN",
+      "gba": {
+        "front": "H_SLIDE_WOBBLE"
+      }
     },
     "gastly": {
       "front": "SHRINK_GROW",
@@ -2866,7 +2970,10 @@
           1
         ]
       ],
-      "back": "H_VIBRATE"
+      "back": "H_VIBRATE",
+      "gba": {
+        "front": "GLOW_BLACK"
+      }
     },
     "haunter": {
       "front": "FLICKER_INCREASING",
@@ -2925,7 +3032,10 @@
           30
         ]
       ],
-      "back": "V_SHAKE"
+      "back": "V_SHAKE",
+      "gba": {
+        "front": "RAPID_H_HOPS"
+      }
     },
     "steelix": {
       "front": "V_SHAKE",
@@ -2952,7 +3062,10 @@
           10
         ]
       ],
-      "back": "V_SHAKE"
+      "back": "V_SHAKE",
+      "gba": {
+        "front": "H_SHAKE"
+      }
     },
     "drowzee": {
       "front": "V_STRETCH",
@@ -2983,7 +3096,10 @@
           10
         ]
       ],
-      "back": "DIP_RIGHT_SIDE"
+      "back": "DIP_RIGHT_SIDE",
+      "gba": {
+        "front": "CIRCLE_C_CLOCKWISE_SLOW"
+      }
     },
     "hypno": {
       "front": "GROW_VIBRATE",
@@ -3048,7 +3164,10 @@
           8
         ]
       ],
-      "back": "V_SHAKE_H_SLIDE"
+      "back": "V_SHAKE_H_SLIDE",
+      "gba": {
+        "front": "H_SLIDE"
+      }
     },
     "kingler": {
       "front": "V_SHAKE_TWICE",
@@ -3064,7 +3183,11 @@
         ]
       ],
       "back": "V_SHAKE",
-      "noFlip": true
+      "noFlip": true,
+      "gba": {
+        "front": "ZIGZAG_SLOW",
+        "delay": 0
+      }
     },
     "voltorb": {
       "front": "SWING_CONCAVE",
@@ -3090,7 +3213,10 @@
           4
         ]
       ],
-      "back": "JOLT_RIGHT"
+      "back": "JOLT_RIGHT",
+      "gba": {
+        "front": "V_SQUISH_AND_BOUNCE"
+      }
     },
     "electrode": {
       "front": "SHRINK_GROW_VIBRATE_SLOW",
@@ -3112,7 +3238,10 @@
           1
         ]
       ],
-      "back": "JOLT_RIGHT"
+      "back": "JOLT_RIGHT",
+      "gba": {
+        "front": "V_SQUISH_AND_BOUNCE"
+      }
     },
     "exeggcute": {
       "front": "H_SLIDE_SLOW",
@@ -3198,7 +3327,11 @@
         ]
       ],
       "back": "JOLT_RIGHT",
-      "noFlip": true
+      "noFlip": true,
+      "gba": {
+        "front": "BOUNCE_ROTATE_TO_SIDES_SMALL",
+        "delay": 0
+      }
     },
     "marowak": {
       "front": "BOUNCE_ROTATE_TO_SIDES",
@@ -3243,7 +3376,10 @@
           20
         ]
       ],
-      "back": "TRIANGLE_DOWN"
+      "back": "TRIANGLE_DOWN",
+      "gba": {
+        "front": "H_STRETCH"
+      }
     },
     "hitmonlee": {
       "front": "H_JUMPS_V_STRETCH",
@@ -3261,7 +3397,10 @@
           1
         ]
       ],
-      "back": "H_SLIDE"
+      "back": "H_SLIDE",
+      "gba": {
+        "front": "H_STRETCH"
+      }
     },
     "hitmonchan": {
       "front": "GROW_VIBRATE",
@@ -3337,7 +3476,10 @@
           1
         ]
       ],
-      "back": "CIRCLE_COUNTERCLOCKWISE"
+      "back": "CIRCLE_COUNTERCLOCKWISE",
+      "gba": {
+        "front": "H_VIBRATE"
+      }
     },
     "lickitung": {
       "front": "V_STRETCH",
@@ -3351,7 +3493,10 @@
           15
         ]
       ],
-      "back": "H_SLIDE"
+      "back": "H_SLIDE",
+      "gba": {
+        "front": "V_SQUISH_AND_BOUNCE_SLOW"
+      }
     },
     "lickilicky": {
       "front": "V_SQUISH_AND_BOUNCE",
@@ -3419,7 +3564,10 @@
           10
         ]
       ],
-      "back": "GROW"
+      "back": "GROW",
+      "gba": {
+        "front": "SHRINK_GROW"
+      }
     },
     "weezing": {
       "front": "V_SLIDE",
@@ -3486,7 +3634,10 @@
           15
         ]
       ],
-      "back": "V_SHAKE_LOW"
+      "back": "V_SHAKE_LOW",
+      "gba": {
+        "front": "SHRINK_GROW"
+      }
     },
     "rhyperior": {
       "front": "V_SHAKE_TWICE",
@@ -3548,7 +3699,10 @@
           20
         ]
       ],
-      "back": "CONCAVE_ARC_SMALL"
+      "back": "CONCAVE_ARC_SMALL",
+      "gba": {
+        "front": "V_SQUISH_AND_BOUNCE_SLOW"
+      }
     },
     "blissey": {
       "front": "V_SQUISH_AND_BOUNCE",
@@ -3584,7 +3738,10 @@
           1
         ]
       ],
-      "back": "V_STRETCH"
+      "back": "V_STRETCH",
+      "gba": {
+        "front": "BOUNCE_ROTATE_TO_SIDES_SMALL"
+      }
     },
     "tangrowth": {
       "front": "H_STRETCH",
@@ -3666,7 +3823,10 @@
           10
         ]
       ],
-      "back": "DIP_RIGHT_SIDE"
+      "back": "DIP_RIGHT_SIDE",
+      "gba": {
+        "front": "TWIST"
+      }
     },
     "seadra": {
       "front": "V_SLIDE",
@@ -3760,7 +3920,10 @@
           10
         ]
       ],
-      "back": "CONVEX_DOUBLE_ARC"
+      "back": "CONVEX_DOUBLE_ARC",
+      "gba": {
+        "front": "SWING_CONVEX"
+      }
     },
     "seaking": {
       "front": "V_SLIDE_WOBBLE",
@@ -4047,7 +4210,10 @@
         ]
       ],
       "back": "SHAKE_FLASH_YELLOW",
-      "noFlip": true
+      "noFlip": true,
+      "gba": {
+        "front": "FLASH_YELLOW"
+      }
     },
     "electivire": {
       "front": "GLOW_YELLOW",
@@ -4143,7 +4309,10 @@
           10
         ]
       ],
-      "back": "V_SHAKE_LOW"
+      "back": "V_SHAKE_LOW",
+      "gba": {
+        "front": "GROW_VIBRATE"
+      }
     },
     "tauros": {
       "front": "V_SHAKE_TWICE",
@@ -4290,7 +4459,10 @@
           10
         ]
       ],
-      "back": "SHAKE_GLOW_BLUE"
+      "back": "SHAKE_GLOW_BLUE",
+      "gba": {
+        "front": "V_STRETCH"
+      }
     },
     "jolteon": {
       "front": "GROW_VIBRATE",
@@ -4304,7 +4476,10 @@
           15
         ]
       ],
-      "back": "SHAKE_FLASH_YELLOW"
+      "back": "SHAKE_FLASH_YELLOW",
+      "gba": {
+        "front": "V_SQUISH_AND_BOUNCE"
+      }
     },
     "flareon": {
       "front": "V_SHAKE",
@@ -4318,7 +4493,10 @@
           30
         ]
       ],
-      "back": "SHAKE_GLOW_RED"
+      "back": "SHAKE_GLOW_RED",
+      "gba": {
+        "front": "V_STRETCH"
+      }
     },
     "espeon": {
       "front": "GROW_VIBRATE",
@@ -4653,7 +4831,10 @@
           10
         ]
       ],
-      "back": "DIP_RIGHT_SIDE"
+      "back": "DIP_RIGHT_SIDE",
+      "gba": {
+        "front": "SWING_CONCAVE"
+      }
     },
     "articuno": {
       "front": "GROW_VIBRATE",
@@ -4871,7 +5052,10 @@
           10
         ]
       ],
-      "back": "TRIANGLE_DOWN"
+      "back": "TRIANGLE_DOWN",
+      "gba": {
+        "front": "V_SHAKE"
+      }
     },
     "dragonite": {
       "front": "V_SHAKE",
@@ -4889,7 +5073,10 @@
           10
         ]
       ],
-      "back": "V_SHAKE"
+      "back": "V_SHAKE",
+      "gba": {
+        "front": "V_SLIDE_SLOW"
+      }
     },
     "mewtwo": {
       "front": "GROW_VIBRATE",
@@ -4921,7 +5108,10 @@
           10
         ]
       ],
-      "back": "CONCAVE_ARC_SMALL"
+      "back": "CONCAVE_ARC_SMALL",
+      "gba": {
+        "front": "SWING_CONVEX"
+      }
     },
     "chikorita": {
       "front": "V_SQUISH_AND_BOUNCE",
@@ -4967,7 +5157,10 @@
           5
         ]
       ],
-      "back": "V_SHAKE"
+      "back": "V_SHAKE",
+      "gba": {
+        "front": "V_STRETCH"
+      }
     },
     "cyndaquil": {
       "front": "V_STRETCH",
@@ -4989,7 +5182,10 @@
           10
         ]
       ],
-      "back": "CONCAVE_ARC_SMALL"
+      "back": "CONCAVE_ARC_SMALL",
+      "gba": {
+        "front": "V_JUMPS_SMALL"
+      }
     },
     "quilava": {
       "front": "H_STRETCH",
@@ -5003,7 +5199,10 @@
           20
         ]
       ],
-      "back": "JOLT_RIGHT"
+      "back": "JOLT_RIGHT",
+      "gba": {
+        "front": "V_STRETCH"
+      }
     },
     "typhlosion": {
       "front": "V_SHAKE",
@@ -5234,7 +5433,10 @@
           25
         ]
       ],
-      "back": "CONVEX_DOUBLE_ARC"
+      "back": "CONVEX_DOUBLE_ARC",
+      "gba": {
+        "front": "V_SLIDE_SLOW"
+      }
     },
     "spinarak": {
       "front": "CIRCLE_C_CLOCKWISE_SLOW",
@@ -5365,7 +5567,10 @@
         ]
       ],
       "back": "DIP_RIGHT_SIDE",
-      "noFlip": true
+      "noFlip": true,
+      "gba": {
+        "front": "SWING_CONCAVE"
+      }
     },
     "togetic": {
       "front": "V_SQUISH_AND_BOUNCE",
@@ -5538,7 +5743,10 @@
           15
         ]
       ],
-      "back": "DIP_RIGHT_SIDE"
+      "back": "DIP_RIGHT_SIDE",
+      "gba": {
+        "front": "V_JUMPS_BIG"
+      }
     },
     "ampharos": {
       "front": "FLASH_YELLOW",
@@ -5636,7 +5844,10 @@
         ]
       ],
       "back": "DIP_RIGHT_SIDE",
-      "noFlip": true
+      "noFlip": true,
+      "gba": {
+        "front": "BOUNCE_ROTATE_TO_SIDES_SMALL_SLOW"
+      }
     },
     "bonsly": {
       "front": "BOUNCE_ROTATE_TO_SIDES",
@@ -5844,7 +6055,10 @@
           8
         ]
       ],
-      "back": "DIP_RIGHT_SIDE"
+      "back": "DIP_RIGHT_SIDE",
+      "gba": {
+        "front": "V_JUMPS_SMALL"
+      }
     },
     "sunflora": {
       "front": "V_SQUISH_AND_BOUNCE",
@@ -6286,7 +6500,10 @@
           15
         ]
       ],
-      "back": "V_STRETCH"
+      "back": "V_STRETCH",
+      "gba": {
+        "front": "DEEP_V_SQUISH_AND_BOUNCE"
+      }
     },
     "girafarig": {
       "front": "V_SQUISH_AND_BOUNCE",
@@ -6304,7 +6521,10 @@
           30
         ]
       ],
-      "back": "SHRINK_GROW_VIBRATE"
+      "back": "SHRINK_GROW_VIBRATE",
+      "gba": {
+        "front": "V_JUMPS_BIG"
+      }
     },
     "farigiraf": {
       "front": "V_SQUISH_AND_BOUNCE"
@@ -6540,7 +6760,10 @@
           15
         ]
       ],
-      "back": "JOLT_RIGHT"
+      "back": "JOLT_RIGHT",
+      "gba": {
+        "front": "LUNGE_GROW"
+      }
     },
     "sneasel": {
       "front": "H_JUMPS",
@@ -6571,7 +6794,10 @@
         ]
       ],
       "back": "TRIANGLE_DOWN",
-      "noFlip": true
+      "noFlip": true,
+      "gba": {
+        "front": "H_STRETCH"
+      }
     },
     "weavile": {
       "front": "H_VIBRATE",
@@ -6618,7 +6844,10 @@
           20
         ]
       ],
-      "back": "V_SHAKE"
+      "back": "V_SHAKE",
+      "gba": {
+        "front": "V_SHAKE"
+      }
     },
     "ursaluna": {
       "front": "V_SQUISH_AND_BOUNCE",
@@ -6799,7 +7028,10 @@
           30
         ]
       ],
-      "back": "H_SLIDE"
+      "back": "H_SLIDE",
+      "gba": {
+        "front": "V_JUMPS_SMALL"
+      }
     },
     "octillery": {
       "front": "V_STRETCH",
@@ -6837,7 +7069,10 @@
         ]
       ],
       "back": "TRIANGLE_DOWN",
-      "noFlip": true
+      "noFlip": true,
+      "gba": {
+        "front": "V_JUMPS_SMALL"
+      }
     },
     "mantyke": {
       "front": "TWIST_TWICE",
@@ -6881,7 +7116,10 @@
           40
         ]
       ],
-      "back": "H_SLIDE"
+      "back": "H_SLIDE",
+      "gba": {
+        "noFlip": true
+      }
     },
     "skarmory": {
       "front": "V_SHAKE",
@@ -6895,7 +7133,10 @@
           20
         ]
       ],
-      "back": "JOLT_RIGHT"
+      "back": "JOLT_RIGHT",
+      "gba": {
+        "front": "V_STRETCH"
+      }
     },
     "houndour": {
       "front": "V_STRETCH",
@@ -6975,7 +7216,10 @@
           10
         ]
       ],
-      "back": "V_SHAKE_LOW"
+      "back": "V_SHAKE_LOW",
+      "gba": {
+        "front": "V_SHAKE_TWICE"
+      }
     },
     "stantler": {
       "front": "V_SQUISH_AND_BOUNCE",
@@ -7015,7 +7259,10 @@
         ]
       ],
       "back": "H_SLIDE",
-      "noFlip": true
+      "noFlip": true,
+      "gba": {
+        "front": "H_JUMPS"
+      }
     },
     "miltank": {
       "front": "V_SQUISH_AND_BOUNCE_SLOW",
@@ -7047,7 +7294,10 @@
           10
         ]
       ],
-      "back": "SHAKE_FLASH_YELLOW"
+      "back": "SHAKE_FLASH_YELLOW",
+      "gba": {
+        "front": "FLASH_YELLOW"
+      }
     },
     "entei": {
       "front": "GROW_VIBRATE",
@@ -7111,7 +7361,10 @@
           10
         ]
       ],
-      "back": "V_SHAKE"
+      "back": "V_SHAKE",
+      "gba": {
+        "front": "V_SHAKE"
+      }
     },
     "tyranitar": {
       "front": "V_SHAKE",
@@ -7130,7 +7383,10 @@
           10
         ]
       ],
-      "back": "V_SHAKE_LOW"
+      "back": "V_SHAKE_LOW",
+      "gba": {
+        "front": "H_SHAKE"
+      }
     },
     "lugia": {
       "front": "GROW_IN_STAGES",
@@ -7221,7 +7477,10 @@
           30
         ]
       ],
-      "back": "SHAKE_GLOW_GREEN"
+      "back": "SHAKE_GLOW_GREEN",
+      "gba": {
+        "front": "RISING_WOBBLE"
+      }
     },
     "treecko": {
       "front": "V_SQUISH_AND_BOUNCE",
@@ -7325,7 +7584,10 @@
           10
         ]
       ],
-      "back": "CONCAVE_ARC_SMALL"
+      "back": "CONCAVE_ARC_SMALL",
+      "gba": {
+        "front": "H_STRETCH"
+      }
     },
     "combusken": {
       "front": "V_JUMPS_H_JUMPS",
@@ -7437,7 +7699,10 @@
           1
         ]
       ],
-      "back": "CONCAVE_ARC_SMALL"
+      "back": "CONCAVE_ARC_SMALL",
+      "gba": {
+        "front": "V_SLIDE"
+      }
     },
     "swampert": {
       "front": "H_SHAKE",
@@ -7463,7 +7728,10 @@
           7
         ]
       ],
-      "back": "SHAKE_GLOW_BLUE"
+      "back": "SHAKE_GLOW_BLUE",
+      "gba": {
+        "front": "V_JUMPS_BIG"
+      }
     },
     "poochyena": {
       "front": "V_SHAKE",
@@ -7865,7 +8133,10 @@
           10
         ]
       ],
-      "back": "DIP_RIGHT_SIDE"
+      "back": "DIP_RIGHT_SIDE",
+      "gba": {
+        "front": "BOUNCE_ROTATE_TO_SIDES"
+      }
     },
     "nuzleaf": {
       "front": "V_SQUISH_AND_BOUNCE",
@@ -8099,7 +8370,10 @@
           20
         ]
       ],
-      "back": "SHRINK_GROW_VIBRATE"
+      "back": "SHRINK_GROW_VIBRATE",
+      "gba": {
+        "front": "V_SQUISH_AND_BOUNCE"
+      }
     },
     "gallade": {
       "front": "H_VIBRATE",
@@ -8558,7 +8832,10 @@
           33
         ]
       ],
-      "back": "V_SHAKE"
+      "back": "V_SHAKE",
+      "gba": {
+        "front": "BOUNCE_ROTATE_TO_SIDES_SLOW"
+      }
     },
     "exploud": {
       "front": "V_SHAKE_TWICE",
@@ -8618,7 +8895,10 @@
           22
         ]
       ],
-      "back": "V_SHAKE_LOW"
+      "back": "V_SHAKE_LOW",
+      "gba": {
+        "front": "SWING_CONCAVE"
+      }
     },
     "hariyama": {
       "front": "ROTATE_UP_TO_SIDES",
@@ -8674,7 +8954,10 @@
           3
         ]
       ],
-      "back": "V_SHAKE_LOW"
+      "back": "V_SHAKE_LOW",
+      "gba": {
+        "front": "BOUNCE_ROTATE_TO_SIDES_SLOW"
+      }
     },
     "probopass": {
       "front": "V_SLIDE",
@@ -8996,7 +9279,10 @@
           10
         ]
       ],
-      "back": "CONCAVE_ARC_SMALL"
+      "back": "CONCAVE_ARC_SMALL",
+      "gba": {
+        "front": "V_SQUISH_AND_BOUNCE"
+      }
     },
     "minun": {
       "front": "V_JUMPS_H_JUMPS",
@@ -9022,7 +9308,10 @@
           10
         ]
       ],
-      "back": "CONCAVE_ARC_SMALL"
+      "back": "CONCAVE_ARC_SMALL",
+      "gba": {
+        "front": "CIRCULAR_STRETCH_TWICE"
+      }
     },
     "volbeat": {
       "front": "V_SQUISH_AND_BOUNCE",
@@ -9082,7 +9371,10 @@
           11
         ]
       ],
-      "back": "CONVEX_DOUBLE_ARC"
+      "back": "CONVEX_DOUBLE_ARC",
+      "gba": {
+        "front": "BOUNCE_ROTATE_TO_SIDES"
+      }
     },
     "budew": {
       "front": "V_SQUISH_AND_BOUNCE_SLOW",
@@ -9510,7 +9802,10 @@
         ]
       ],
       "back": "CIRCLE_COUNTERCLOCKWISE",
-      "noFlip": true
+      "noFlip": true,
+      "gba": {
+        "front": "H_JUMPS"
+      }
     },
     "trapinch": {
       "front": "V_SHAKE",
@@ -9714,7 +10009,10 @@
           10
         ]
       ],
-      "back": "CONVEX_DOUBLE_ARC"
+      "back": "CONVEX_DOUBLE_ARC",
+      "gba": {
+        "front": "V_SLIDE"
+      }
     },
     "altaria": {
       "front": "V_STRETCH",
@@ -9740,7 +10038,10 @@
           15
         ]
       ],
-      "back": "CONVEX_DOUBLE_ARC"
+      "back": "CONVEX_DOUBLE_ARC",
+      "gba": {
+        "front": "H_STRETCH"
+      }
     },
     "zangoose": {
       "front": "GROW_VIBRATE",
@@ -10296,7 +10597,10 @@
           15
         ]
       ],
-      "back": "SHAKE_GLOW_BLUE"
+      "back": "SHAKE_GLOW_BLUE",
+      "gba": {
+        "front": "GLOW_BLUE"
+      }
     },
     "castform": {
       "front": "H_SLIDE_WOBBLE",
@@ -10418,7 +10722,10 @@
         ]
       ],
       "back": "H_VIBRATE",
-      "noFlip": true
+      "noFlip": true,
+      "gba": {
+        "front": "SWING_CONVEX"
+      }
     },
     "duskull": {
       "front": "ZIGZAG_FAST",
@@ -10761,7 +11068,10 @@
           15
         ]
       ],
-      "back": "DIP_RIGHT_SIDE"
+      "back": "DIP_RIGHT_SIDE",
+      "gba": {
+        "front": "SPIN"
+      }
     },
     "sealeo": {
       "front": "V_STRETCH",
@@ -10969,7 +11279,10 @@
           15
         ]
       ],
-      "back": "V_SHAKE"
+      "back": "V_SHAKE",
+      "gba": {
+        "front": "V_SHAKE_TWICE"
+      }
     },
     "shelgon": {
       "front": "V_SLIDE",
@@ -11154,7 +11467,10 @@
           10
         ]
       ],
-      "back": "V_SHAKE"
+      "back": "V_SHAKE",
+      "gba": {
+        "front": "FOUR_PETAL"
+      }
     },
     "registeel": {
       "front": "GROW_VIBRATE",
@@ -11206,7 +11522,10 @@
           10
         ]
       ],
-      "back": "H_VIBRATE"
+      "back": "H_VIBRATE",
+      "gba": {
+        "front": "SWING_CONCAVE_FAST_SHORT"
+      }
     },
     "latios": {
       "front": "CIRCLE_C_CLOCKWISE_SLOW",
@@ -11232,7 +11551,10 @@
           10
         ]
       ],
-      "back": "H_VIBRATE"
+      "back": "H_VIBRATE",
+      "gba": {
+        "front": "V_SHAKE"
+      }
     },
     "kyogre": {
       "front": "SWING_CONCAVE_FAST_SHORT",
@@ -11358,7 +11680,10 @@
           10
         ]
       ],
-      "back": "CONVEX_DOUBLE_ARC"
+      "back": "CONVEX_DOUBLE_ARC",
+      "gba": {
+        "front": "SWING_CONVEX"
+      }
     },
     "deoxys": {
       "front": "GROW_VIBRATE",
@@ -11384,7 +11709,10 @@
           16
         ]
       ],
-      "back": "SHRINK_GROW_VIBRATE"
+      "back": "SHRINK_GROW_VIBRATE",
+      "gba": {
+        "front": "H_PIVOT"
+      }
     },
     "turtwig": {
       "front": "V_SQUISH_AND_BOUNCE",
@@ -22784,7 +23112,11 @@
           12
         ]
       ],
-      "back": "SHAKE_GLOW_RED"
+      "back": "SHAKE_GLOW_RED",
+      "gba": {
+        "front": "H_SLIDE_WOBBLE",
+        "back": "CONVEX_DOUBLE_ARC"
+      }
     },
     "castform_rainy": {
       "front": "SWING_CONVEX_FAST",
@@ -22810,7 +23142,11 @@
           11
         ]
       ],
-      "back": "SHRINK_GROW_VIBRATE"
+      "back": "SHRINK_GROW_VIBRATE",
+      "gba": {
+        "front": "H_SLIDE_WOBBLE",
+        "back": "CONVEX_DOUBLE_ARC"
+      }
     },
     "castform_snowy": {
       "front": "V_STRETCH",
@@ -22837,7 +23173,11 @@
         ]
       ],
       "back": "TRIANGLE_DOWN",
-      "noFlip": true
+      "noFlip": true,
+      "gba": {
+        "front": "H_SLIDE_WOBBLE",
+        "back": "CONVEX_DOUBLE_ARC"
+      }
     },
     "banette_mega": {
       "front": "V_SQUISH_AND_BOUNCE",
@@ -22915,7 +23255,11 @@
           16
         ]
       ],
-      "back": "TRIANGLE_DOWN"
+      "back": "TRIANGLE_DOWN",
+      "gba": {
+        "front": "H_PIVOT",
+        "back": "SHRINK_GROW_VIBRATE"
+      }
     },
     "deoxys_defense": {
       "front": "GROW_VIBRATE",
@@ -22941,7 +23285,11 @@
           16
         ]
       ],
-      "back": "TRIANGLE_DOWN"
+      "back": "TRIANGLE_DOWN",
+      "gba": {
+        "front": "H_PIVOT",
+        "back": "SHRINK_GROW_VIBRATE"
+      }
     },
     "deoxys_speed": {
       "front": "GROW_VIBRATE",
@@ -22968,7 +23316,11 @@
         ]
       ],
       "back": "TRIANGLE_DOWN",
-      "noFlip": true
+      "noFlip": true,
+      "gba": {
+        "front": "H_PIVOT",
+        "back": "SHRINK_GROW_VIBRATE"
+      }
     },
     "staraptor_mega": {
       "front": "V_SQUISH_AND_BOUNCE"

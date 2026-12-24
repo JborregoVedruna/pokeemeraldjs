@@ -221,7 +221,7 @@ export class MartFlow {
 
   /** Lo que necesita la pantalla de compra del original (Task_BuyMenu y siguientes de shop.c). */
   private buyController(stock: readonly Item[]): MartBuyController {
-    const important = (item: Item): boolean => item.pocket === 'key_items';
+    const important = (item: Item): boolean => item.pocket === 'key_items' || !!item.important;
     const soldOut = (item: Item): boolean => important(item) && this.player.inventory.quantityOf(item.id) > 0;
     return {
       // Se recalcula cada vez: un objeto importante pasa a AGOTADO al comprarlo.

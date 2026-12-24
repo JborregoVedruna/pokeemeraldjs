@@ -2,7 +2,7 @@ import type { RoamerService } from '../world/RoamerService';
 import { removePokeblock, safariPokeblockReaction } from '../../domain/pokeblock/Pokeblock';
 import { text, textPages } from '../../shared/Texts';
 import type { RandomSource } from '../../domain/services/RandomSource';
-import { pokerusAfterBattle } from '../../domain/pokemon/Pokerus';
+import { pokerusAfterBattle, pokerusRules } from '../../domain/pokemon/Pokerus';
 import { adjustFriendship } from '../../domain/pokemon/Friendship';
 import type { EvolutionService } from '../pokemon/EvolutionService';
 import { markCaught, markSeen, opponentsSentOut } from '../../domain/pokedex/Pokedex';
@@ -20,7 +20,7 @@ import type { IEventPublisherPort } from '../ports/driven/IEventPublisherPort';
 import type { IAudioPort } from '../ports/driven/IAudioPort';
 import type { IRendererPort } from '../ports/driven/IRendererPort';
 import { pokedexId, pokedexIds } from '../pokemon/pokedexIds';
-import { chooseMoveToReplace, learnedMoveText, type MoveLearnDialog } from '../pokemon/MoveLearnFlow';
+import { chooseMoveToReplace, learnedMoveText, type MoveLearnDialog, forgetRules } from '../pokemon/MoveLearnFlow';
 import type { MoveId } from '../../domain/pokemon/Move';
 
 export type BattleTurnInput =
@@ -176,9 +176,9 @@ export class ExecuteBattleTurnUseCase {
     };
     const slot = await chooseMoveToReplace(
       dialog,
-      { mon, moveId, unforgettable: config.unforgettableMoves },
+      { mon, moveId, unforgettable: forgetRules(config).unforgettable },
       { mon: name, move: move.name.toUpperCase(), known },
-      { style: 'battle', unforgettable: config.unforgettableMoves, askStopConfirmation: config.moveLearning?.askStopConfirmation ?? false },
+      { style: 'battle', ...forgetRules(config) },
     );
     if (slot === null) return state;
     const learned = this.engine.learnMove(state, uid, moveId, slot);
@@ -362,7 +362,7 @@ export class ExecuteBattleTurnUseCase {
     });
     // Pokérus: contagio y propagación al volver del combate.
     const config = await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG);
-    const infected = pokerusAfterBattle(withFriendship, config.pokerus, this.random);
+    const infected = pokerusAfterBattle(withFriendship, pokerusRules(config, this.session.player ?? undefined), this.random);
     // Derrota: (simplificado) el equipo se recupera por completo, como al volver a casa.
     let party = infected.map((p) => {
       const mon = PokemonInstance.create(p);

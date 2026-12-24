@@ -1,3 +1,4 @@
+import { tutorMoves } from '../lib/tutors';
 import type { FeatureId, RockSmashConfig } from '@pokejs/core';
 import { battleInfoConfig } from './battleInfo';
 import { extractFeatures } from './features';
@@ -122,8 +123,8 @@ export const gameConfigExtractor: Extractor = {
     }
     if (!fieldMoves['FIELD_MOVE_SURF']) warnings.push('No se encontraron los movimientos de campo en field_move.c');
     // Movimientos de las MO: no se pueden olvidar.
-    // CannotForgetMove: las MO no se olvidan salvo con P_CAN_FORGET_HIDDEN_MOVE.
-    const unforgettableMoves = source.number('P_CAN_FORGET_HIDDEN_MOVE') ? [] : [...source.read('src/data/items.h').matchAll(/\[ITEM_HM_(\w+)\]\s*=/g)].map((m) => (m[1] ?? '').toLowerCase());
+    // (CannotForgetMove; con `moves.forgetHidden` sí se pueden.)
+    const unforgettableMoves = [...source.read('src/data/items.h').matchAll(/\[ITEM_HM_(\w+)\]\s*=/g)].map((m) => (m[1] ?? '').toLowerCase());
 
     // Destinos de Vuelo (region_map.c): secciones de ciudad con flag de visitado y lugar de curación.
     const regionMapC = source.read('src/region_map.c');
@@ -477,9 +478,9 @@ export const gameConfigExtractor: Extractor = {
       shinyCharm: { item: 'shiny_charm', rolls: source.number('I_SHINY_CHARM_ADDITIONAL_ROLLS') },
       followers: followersConfig(source, indexMapIds(source.root), speciesIdOf(source)),
       battleInfo: battleInfoConfig(source),
-      summaryScreen: { rename: source.number('P_SUMMARY_SCREEN_RENAME') !== 0, moveRelearner: source.number('P_SUMMARY_SCREEN_MOVE_RELEARNER') !== 0 },
       breeding,
       unforgettableMoves,
+      tutorMoves: tutorMoves(source).map((m) => m.replace(/^MOVE_/, '').toLowerCase()),
       rematch: {
         ...rematchConfig(source),
         // GetGameProgressFlags (vs_seeker.c) y IsValidLocationForVsSeeker (item_use.c).
@@ -615,8 +616,6 @@ export const gameConfigExtractor: Extractor = {
         pcSlots: 10,
         easyChatType: Number(/#define\s+EASY_CHAT_TYPE_MAIL\s+(\d+)/.exec(source.read('include/constants/easy_chat.h'))?.[1] ?? 4),
       },
-      // P_ASK_MOVE_CONFIRMATION (include/config/pokemon.h): "¿Dejar de aprenderlo?" al decir que no.
-      moveLearning: { askStopConfirmation: source.number('P_ASK_MOVE_CONFIRMATION') !== 0 },
       fieldMoves,
       starters,
       // CB2_GiveStarter (battle_setup.c): ScriptGiveMon(starterMon, 5, …).
@@ -717,13 +716,6 @@ export const gameConfigExtractor: Extractor = {
           gameCorner: tvConst('POKENEWS_GAME_CORNER'),
           gameClearFlag: 'FLAG_SYS_GAME_CLEAR',
         },
-      },
-      // include/config/pokerus.h; cepas como en Esmeralda y la 4.ª generación (GetRandomPokerusStrain).
-      pokerus: {
-        enabled: source.number('P_POKERUS_ENABLED') !== 0,
-        infectionOdds: source.number('P_POKERUS_INFECTION_ODDS'),
-        spreadOdds: source.number('P_POKERUS_SPREAD_ODDS'),
-        strainWeights: [0, 31, 31, 31, 31, 31, 31, 31, 0, 1, 1, 1, 1, 1, 1, 1],
       },
       // Bicis: objetos (secondaryId MACH_BIKE/ACRO_BIKE) y el reto del Camino Bici (field_specials.c).
       bikes: {

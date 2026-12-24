@@ -1,3 +1,5 @@
+import type { PokemonType } from '../pokemon/PokemonType';
+import type { BattlerRef } from '../battle/BattleTypes';
 import type { CaptureContext } from '../mechanics/PokeBalls';
 import type { PokemonUid } from '../pokemon/PokemonInstance';
 import type { MoveId } from '../pokemon/Move';
@@ -90,6 +92,9 @@ export interface BattleEngine {
   learnMove(state: BattleState, uid: PokemonUid, moveId: MoveId, slot: number): Result<BattleTransition>;
   /** Fase awaiting_shift: el jugador cambia (partyIndex) o no (null) y el rival saca al suyo. */
   submitShift(state: BattleState, partyIndex: number | null): Result<BattleTransition>;
+  /** El tipo con el que golpearía ahora un movimiento y los tipos que tiene ahora un combatiente (para el menú). */
+  moveType(state: BattleState, user: BattlerRef, moveId: MoveId): PokemonType | null;
+  typesOf(state: BattleState, ref: BattlerRef): readonly PokemonType[];
   /** Plegaria Vital: revive con la mitad de los PS al debilitado elegido del jugador. */
   revive(state: BattleState, partyIndex: number): Result<BattleTransition>;
 }

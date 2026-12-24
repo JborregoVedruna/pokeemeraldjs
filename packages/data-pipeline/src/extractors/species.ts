@@ -1,3 +1,4 @@
+import { tutorMoves } from '../lib/tutors';
 import { hoennDexOrder, nationalDexCount } from '../lib/pokedex';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -29,11 +30,10 @@ interface RawSpecies {
 }
 
 /** gSpeciesInfo -> species.json (+ sprites indexados por especie). */
-/** MON_COORDS_SIZE(ancho, alto); con P_GBA_STYLE_SPECIES_GFX desactivado, el último de los dos. */
+/** MON_COORDS_SIZE(ancho, alto). */
 const picSize = (expr: string): readonly [number, number] => {
-  const all = [...expr.matchAll(/MON_COORDS_SIZE\(\s*(\d+)\s*,\s*(\d+)\s*\)/g)];
-  const last = all[all.length - 1];
-  return [Number(last?.[1] ?? 64), Number(last?.[2] ?? 64)];
+  const size = /MON_COORDS_SIZE\(\s*(\d+)\s*,\s*(\d+)\s*\)/.exec(expr);
+  return [Number(size?.[1] ?? 64), Number(size?.[2] ?? 64)];
 };
 
 /** SHADOW(x, y, tamaño) o NO_SHADOW. */
@@ -43,6 +43,9 @@ const shadowOf = (body: string): readonly [number, number, number] | null => {
   const size = ['S', 'M', 'L', 'XL_BATTLE_ONLY'].indexOf(m?.[3] ?? 'S');
   return [Number(m?.[1] ?? 0), Number(m?.[2] ?? 0), Math.max(0, size)];
 };
+
+/** Los `#define` que eligen los dibujos de Game Boy Advance. */
+const GBA_STYLES = ['P_GBA_STYLE_SPECIES_GFX', 'P_GBA_STYLE_SPECIES_ICONS', 'P_GBA_STYLE_SPECIES_FOOTPRINTS'] as const;
 
 export const speciesExtractor: Extractor = {
   name: 'species',
@@ -55,28 +58,31 @@ export const speciesExtractor: Extractor = {
     // Compatibilidad con MT/MO: all_learnables.json ∩ movimientos de las máquinas exportadas
     // (lo mismo que genera el build en teachable_learnsets.h).
     const machineMoves = new Set(exportedMachines(source.root).values());
-    // Movimientos de los tutores (data/scripts/move_tutors.inc): también se pueden enseñar.
-    // Como make_tutors.py: los de `move_tutor` en cualquier script y, en los que abren la elección de Pokémon de un tutor, los
-    // de VAR_0x8005 (los tutores del Frente Batalla).
-    const tutorFiles = [
-      ...readdirSync(join(source.root, 'data/scripts')).filter((f) => f.endsWith('.inc')).map((f) => `data/scripts/${f}`),
-      ...readdirSync(join(source.root, 'data/maps')).map((m) => `data/maps/${m}/scripts.inc`).filter((f) => existsSync(join(source.root, f))),
-    ];
-    for (const file of tutorFiles) {
-      const text = source.read(file);
-      for (const m of text.matchAll(/\bmove_tutor (MOVE_[A-Z_]+)/g)) machineMoves.add(m[1] ?? '');
-      if (/special ChooseMonForMoveTutor|chooseboxmon SELECT_PC_MON_MOVE_TUTOR/.test(text)) for (const m of text.matchAll(/setvar VAR_0x8005, (MOVE_[A-Z_]+)/g)) machineMoves.add(m[1] ?? '');
-    }
+    // Los de los tutores también se pueden enseñar.
+    for (const move of tutorMoves(source)) machineMoves.add(move);
     // make_teachables.py: casi todos aprenden los universales; ALL_TEACHABLES (Mew) los aprende todos menos los exclusivos y
     // TM_ILLITERATE, solo los de su lista.
     const special = JSON.parse(source.read('src/data/pokemon/special_movesets.json')) as { universalMoves: readonly string[]; signatureTeachables: readonly string[] };
     const learnables = JSON.parse(source.read('src/data/pokemon/all_learnables.json')) as Record<string, readonly string[]>;
-    const graphics = parseGraphicsTable(ctx);
+    // Los dibujos de siempre y, aparte, los de Game Boy Advance (P_GBA_STYLE_SPECIES_*): el motor elige (`graphics.*`).
+    const styles = (on: boolean): Map<string, string> => {
+      const saved = [...GBA_STYLES].map((name) => [name, source.defines.get(name)] as const);
+      for (const name of GBA_STYLES) source.defines.set(name, on ? 'TRUE' : 'FALSE');
+      try {
+        return parseGraphicsTable(ctx);
+      } finally {
+        for (const [name, value] of saved) if (value === undefined) source.defines.delete(name);
+          else source.defines.set(name, value);
+      }
+    };
+    const graphics = styles(false);
+    const gbaGraphics = styles(true);
 
     // Todas las familias: los encuentros de Hoenn piden especies de la 3.ª generación.
     const raw: RawSpecies[] = [];
     for (const file of readdirSync(join(source.root, SPECIES_DIR)).filter((f) => /_families\.h$/.test(f)).sort()) {
       const { text: plain, defines } = source.readWithDefines(`${SPECIES_DIR}/${file}`);
+      if (GBA_STYLES.some((name) => source.number(name) !== 0)) warnings.push(`${file}: con P_GBA_STYLE_* encendido no se leen los dibujos de las hembras; enciéndelo en el motor (graphics.gbaSprites)`);
       // Entradas escritas con macros del propio fichero ([SPECIES_UNOWN_B] = UNOWN_MISC_INFO(B, …)).
       const text = expandObjectEntries(expandFunctionMacros(plain, collectFunctionMacros(source.read(`${SPECIES_DIR}/${file}`))), defines);
       for (const entry of designatedEntries(text, 'SPECIES_[A-Z0-9_]+')) {
@@ -134,9 +140,10 @@ export const speciesExtractor: Extractor = {
 
     const species: Species[] = [];
     // Las animaciones en combate (pokemon_animation.c), en su propio fichero: solo las usa la presentación.
-    const monAnimations: Record<string, { front?: string; delay?: number; frames?: number[][]; back?: string; noFlip?: boolean }> = {};
+    const monAnimations: Record<string, { front?: string; delay?: number; frames?: number[][]; back?: string; noFlip?: boolean; gba?: { front?: string; delay?: number; back?: string; noFlip?: boolean } }> = {};
     for (const { constant, fields, defines, base, body } of selected) {
       const id = idOf(constant);
+      for (const name of GBA_STYLES) defines.set(name, 'FALSE');
       const resolve = (e: string): string => source.resolve(e, defines);
       const evaluate = (e: string): number => source.number(e, defines);
       const get = (name: string, fallback = '0'): string => fields.get(name) ?? fallback;
@@ -195,6 +202,24 @@ export const speciesExtractor: Extractor = {
       const withOverworld = overworldFemale ? { ...female, overworld: overworldFemale.overworld!, overworldShiny: overworldFemale.overworldShiny! } : female;
       if (withOverworld) (sprites as { female?: Species['sprites']['female'] }).female = withOverworld;
 
+      const gba = ((): NonNullable<Species['gba']> | undefined => {
+        const symbol = (name: string): string => resolve(get(name, ''));
+        const [front, back, palette, shinyPalette, icon] = ['frontPic', 'backPic', 'palette', 'shinyPalette', 'iconSprite'].map((n) => gbaGraphics.get(symbol(n)));
+        const styled = /_gba\.png$/.test(front ?? '') || /_gba\.png$/.test(back ?? '');
+        const drawn = styled ? exportSprites(ctx, id, { front, back, palette, shinyPalette, icon: undefined }, warnings, '_gba') : null;
+        const small = /_gba\.png$/.test(icon ?? '') ? exportIcon(ctx, id, icon!, 'icon_gba.png') : null;
+        if (!drawn && !small) return undefined;
+        const styledDefines = new Map(defines).set('P_GBA_STYLE_SPECIES_GFX', 'TRUE');
+        const field = (name: string): string => source.resolve(get(name, ''), styledDefines);
+        const n = (name: string): number => (fields.has(name) ? source.number(get(name), styledDefines) : 0);
+        return {
+          ...(drawn ? {
+            sprites: { front: drawn.front, frontShiny: drawn.frontShiny, back: drawn.back, backShiny: drawn.backShiny, frontFrames: drawn.frontFrames ?? 1 },
+            battlePic: { frontY: n('frontPicYOffset'), backY: n('backPicYOffset'), elevation: n('enemyMonElevation'), frontSize: picSize(field('frontPicSize')), backSize: picSize(field('backPicSize')), shadow: shadowOf(body) },
+          } : {}),
+          ...(small ? { icon: small } : {}),
+        };
+      })();
       const formInfo = (): Partial<Pick<Species, 'baseSpecies' | 'formKind' | 'forms' | 'formChanges'>> => {
         const changes = formChangeTables.get(resolve(get('formChangeTable', ''))) ?? [];
         const out: { baseSpecies?: SpeciesId; formKind?: SpeciesFormKind; forms?: SpeciesId[]; formChanges?: FormChange[] } = {};
@@ -250,14 +275,17 @@ export const speciesExtractor: Extractor = {
         // El tamaño de cada dibujo (de 8 en 8, para las animaciones) y la sombra del rival (B_ENEMY_MON_SHADOW_STYLE).
         battlePic: {
           frontY: num('frontPicYOffset'), backY: num('backPicYOffset'), elevation: num('enemyMonElevation'),
-          frontSize: picSize(get('frontPicSize', '')), backSize: picSize(get('backPicSize', '')), shadow: shadowOf(body),
+          frontSize: picSize(resolve(get('frontPicSize', ''))), backSize: picSize(resolve(get('backPicSize', ''))), shadow: shadowOf(body),
         },
+        ...(gba ? { gba } : {}),
         ...(eggGroups.length > 0 ? { eggGroups } : {}),
         ...(eggMoves.length > 0 ? { eggMoves: eggMoves.map((m) => MoveId(constToId(m, 'MOVE_'))) } : {}),
         ...formInfo(),
         ...(fields.has('forceTeraType') ? { forceTeraType: constToId(fields.get('forceTeraType') ?? '', 'TYPE_') } : {}),
       });
       state.exportedSpecies.add(id);
+      const gbaDefines = new Map(defines).set('P_GBA_STYLE_SPECIES_GFX', 'TRUE');
+      const gbaAnim = (name: string, prefix: string): string | undefined => new RegExp(`^${prefix}(\\w+)`).exec(source.resolve(get(name, ''), gbaDefines))?.[1];
       const frames = [...resolve(get('frontAnimFrames', '')).matchAll(/ANIMCMD_FRAME\(\s*(\d+)\s*,\s*(\d+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
       const frontAnim = /^ANIM_(\w+)/.exec(resolve(get('frontAnimId', '')))?.[1];
       const backAnim = /^BACK_ANIM_(\w+)/.exec(resolve(get('backAnimId', '')))?.[1];
@@ -267,8 +295,14 @@ export const speciesExtractor: Extractor = {
         ...(delay ? { delay } : {}),
         ...(frames.length > 0 ? { frames } : {}),
         ...(backAnim && backAnim !== 'NONE' ? { back: backAnim } : {}),
-        ...(isTrue(fields, 'noFlip') ? { noFlip: true } : {}),
+        ...(source.resolve(get('noFlip', 'FALSE'), defines) === 'TRUE' ? { noFlip: true } : {}),
       };
+      // Con los dibujos de Game Boy Advance, algunos se mueven de otra forma.
+      if (gba?.sprites) {
+        const other = { front: gbaAnim('frontAnimId', 'ANIM_'), back: gbaAnim('backAnimId', 'BACK_ANIM_'), delay: source.number(get('frontAnimDelay'), gbaDefines), noFlip: /TRUE|P_GBA_STYLE/.test(get('noFlip', 'FALSE')) };
+        const changed = { ...(other.front && other.front !== frontAnim ? { front: other.front } : {}), ...(other.back && other.back !== backAnim ? { back: other.back } : {}), ...(other.delay !== delay ? { delay: other.delay } : {}), ...(other.noFlip !== !!monAnimations[id]!.noFlip ? { noFlip: other.noFlip } : {}) };
+        if (Object.keys(changed).length > 0) monAnimations[id] = { ...monAnimations[id]!, gba: changed };
+      }
       const cry = resolve(get('cryId', ''));
       if (cry.startsWith('CRY_')) state.speciesCries.set(id, constToId(cry, 'CRY_'));
     }
@@ -479,7 +513,7 @@ const exportFemaleSprites = (ctx: ExtractContext, id: string, src: SpriteSources
 };
 
 /** Copia los PNG indexados aplicando la paleta normal/shiny e índice 0 transparente. */
-const exportSprites = (ctx: ExtractContext, id: string, src: SpriteSources, warnings: string[]): Species['sprites'] => {
+const exportSprites = (ctx: ExtractContext, id: string, src: SpriteSources, warnings: string[], suffix = ''): Species['sprites'] => {
   const root = ctx.source.root;
   const rel = (name: string): string => `pokemon/${id}/${name}`;
   const target = (name: string): string => join(ctx.assetsDir, rel(name));
@@ -492,13 +526,13 @@ const exportSprites = (ctx: ExtractContext, id: string, src: SpriteSources, warn
 
   // Regeneración por tandas (PIPELINE_RESUME=1): los sprites ya escritos se dejan como están y,
   // pasado PIPELINE_BUDGET_MS, el resto se deja para la siguiente pasada.
-  const rels = { front: rel('front.png'), frontShiny: rel('front_shiny.png'), back: rel('back.png'), backShiny: rel('back_shiny.png'), icon: rel('icon.png') };
+  const rels = { front: rel(`front${suffix}.png`), frontShiny: rel(`front_shiny${suffix}.png`), back: rel(`back${suffix}.png`), backShiny: rel(`back_shiny${suffix}.png`), icon: rel('icon.png') };
   if (process.env['PIPELINE_RESUME'] === '1') {
-    const done = existsSync(target('icon.png')) && existsSync(target('back_shiny.png')) && existsSync(target('front_shiny.png'));
+    const done = (suffix !== '' || existsSync(target('icon.png'))) && existsSync(target(`back_shiny${suffix}.png`)) && existsSync(target(`front_shiny${suffix}.png`));
     const outOfTime = Date.now() - SPRITE_START > Number(process.env['PIPELINE_BUDGET_MS'] ?? Infinity);
     if (done || outOfTime) {
       if (!done) warnings.push(`${id}: sprites pendientes (siguiente pasada)`);
-      const frontPng = done ? readFileSync(target('front.png')) : null;
+      const frontPng = done ? readFileSync(target(`front${suffix}.png`)) : null;
       return { ...rels, frontFrames: frontPng ? Math.max(1, Math.round(readHeader(readChunks(frontPng)).height / FRAME)) : 1 };
     }
   }
@@ -511,12 +545,12 @@ const exportSprites = (ctx: ExtractContext, id: string, src: SpriteSources, warn
 
   if (front && normal && shiny) {
     frontFrames = Math.max(1, Math.round(readHeader(readChunks(front)).height / FRAME));
-    writeBinary(target('front.png'), repalette(front, normal));
-    writeBinary(target('front_shiny.png'), repalette(front, shiny));
+    writeBinary(target(`front${suffix}.png`), repalette(front, normal));
+    writeBinary(target(`front_shiny${suffix}.png`), repalette(front, shiny));
   } else warnings.push(`${id}: sprite frontal o paletas no encontrados`);
   if (back && normal && shiny) {
-    writeBinary(target('back.png'), repalette(back, normal));
-    writeBinary(target('back_shiny.png'), repalette(back, shiny));
+    writeBinary(target(`back${suffix}.png`), repalette(back, normal));
+    writeBinary(target(`back_shiny${suffix}.png`), repalette(back, shiny));
   } else warnings.push(`${id}: sprite trasero no encontrado`);
   if (icon) {
     // Los iconos ya traen su paleta compartida embebida: solo marcamos la transparencia.
@@ -526,14 +560,14 @@ const exportSprites = (ctx: ExtractContext, id: string, src: SpriteSources, warn
       const colors = Array.from({ length: plte.data.length / 3 }, (_, i) => [plte.data[i * 3] ?? 0, plte.data[i * 3 + 1] ?? 0, plte.data[i * 3 + 2] ?? 0] as const);
       writeBinary(target('icon.png'), repalette(icon, colors));
     }
-  } else warnings.push(`${id}: icono no encontrado`);
+  } else if (!suffix) warnings.push(`${id}: icono no encontrado`);
 
   return {
-    front: rel('front.png'),
-    frontShiny: rel('front_shiny.png'),
+    front: rel(`front${suffix}.png`),
+    frontShiny: rel(`front_shiny${suffix}.png`),
     frontFrames,
-    back: rel('back.png'),
-    backShiny: rel('back_shiny.png'),
+    back: rel(`back${suffix}.png`),
+    backShiny: rel(`back_shiny${suffix}.png`),
     icon: rel('icon.png'),
   };
 };
@@ -586,6 +620,18 @@ const parseFormChangeTables = (ctx: ExtractContext, path: string, idOf: (c: stri
  * Gráficos del huevo (graphics/pokemon/egg, paleta gMonPalette_Egg): el sprite (2 fotogramas), las grietas de
  * la eclosión (4 fotogramas de 32×32, sEggHatchTiles), los trozos de cáscara (sEggShardTiles) y el icono.
  */
+/** Un icono suelto, con su propia paleta. */
+const exportIcon = (ctx: ExtractContext, id: string, path: string, name: string): string | null => {
+  const file = join(ctx.source.root, path);
+  if (!existsSync(file)) return null;
+  const png = readFileSync(file);
+  const plte = readChunks(png).find((c) => c.type === 'PLTE');
+  if (!plte) return null;
+  const colors = Array.from({ length: plte.data.length / 3 }, (_, i) => [plte.data[i * 3] ?? 0, plte.data[i * 3 + 1] ?? 0, plte.data[i * 3 + 2] ?? 0] as const);
+  writeBinary(join(ctx.assetsDir, 'pokemon', id, name), repalette(png, colors));
+  return `pokemon/${id}/${name}`;
+};
+
 const exportEggGraphics = (ctx: ExtractContext, warnings: string[]): void => {
   const dir = join(ctx.source.root, 'graphics/pokemon/egg');
   const palPath = join(dir, 'normal.pal');

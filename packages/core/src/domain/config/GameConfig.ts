@@ -9,7 +9,6 @@ import type { FishingRules } from '../world/Fishing';
 import type { MetatileChange } from '../world/WorldMap';
 import type { TimesOfDay } from '../world/TimeOfDay';
 import type { EasyChatRules } from '../easychat/EasyChat';
-import type { PokerusRules } from '../pokemon/Pokerus';
 import type { SlotMachineRules } from '../gamecorner/SlotMachine';
 import type { RouletteRules } from '../gamecorner/Roulette';
 import type { WallpaperRules } from '../storage/Wallpaper';
@@ -344,11 +343,6 @@ export interface GameConfig {
   readonly battleInfo?: import('../battle/BattleInfo').BattleInfoConfig;
   /** Los billetes que abren destinos del barco (acción `event_ticket.give`). */
   readonly eventTickets?: readonly import('../items/EventTicket').EventTicketConfig[];
-  /**
-   * Extras de la ficha (P_SUMMARY_SCREEN_RENAME / P_SUMMARY_SCREEN_MOVE_RELEARNER de pokemon_summary_screen.c): A en la
-   * página INFO cambia el mote (solo si el EO es el jugador) y START en las de movimientos abre el Recordador.
-   */
-  readonly summaryScreen?: { readonly rename: boolean; readonly moveRelearner: boolean };
   /** Los objetos que se usan con algo que hay delante. */
   readonly itemTargets?: readonly ItemTarget[];
   /** Crianza y guardería. */
@@ -409,13 +403,10 @@ export interface GameConfig {
     readonly ribbonGet?: string;
     readonly boxFullShown?: string;
   };
-  /** Movimientos que no se pueden olvidar al aprender otro (los de las MO). */
+  /** Los movimientos de las MO: no se pueden olvidar al aprender otro (salvo con `moves.forgetHidden`). */
   readonly unforgettableMoves: readonly string[];
-  /**
-   * Aprender un movimiento con cuatro ya sabidos: si al decir que no (o cancelar la ficha) se pregunta
-   * "¿Dejar de aprenderlo?" antes de renunciar (P_ASK_MOVE_CONFIRMATION).
-   */
-  readonly moveLearning?: { readonly askStopConfirmation: boolean };
+  /** Los movimientos que enseña algún tutor (gTutorMoves). */
+  readonly tutorMoves?: readonly string[];
   /** Movimientos de campo: movimiento que hay que conocer y flag que lo desbloquea (null = siempre). */
   readonly fieldMoves: Readonly<Record<string, { readonly move: string; readonly unlockFlag: string | null; /** Solo con esta función opcional encendida. */ readonly feature?: import('./Features').FeatureId }>>;
   /**
@@ -853,8 +844,6 @@ export interface GameConfig {
       readonly gameClearFlag: string;
     };
   };
-  /** Pokérus: contagio tras los combates y cepas. */
-  readonly pokerus: PokerusRules;
   /**
    * Bicis: objetos de cada una (SwapRegisteredBike) y el reto del Camino Bici (field_specials.c):
    * variables del récord y del estado, la entrada norte (no se reinicia el reto al salir por ella)
@@ -1114,7 +1103,6 @@ export const EMPTY_GAME_CONFIG: GameConfig = {
     playersHouse: { male: '', female: '' }, latiFlag: '', movieFlag: '', startFlag: '', watchFlag: '', momOrDadVar: 'VAR_TEMP_3',
     houseNews: { none: 0, lati: 1, movie: 2 }, screenOn: -1, screenOff: -1, mom: 'MOM', dad: 'DAD',
   },
-  pokerus: { enabled: false, infectionOdds: 0, spreadOdds: 0, strainWeights: [] },
   bikes: {
     items: { mach: 'mach_bike', acro: 'acro_bike' },
     cyclingRoad: {

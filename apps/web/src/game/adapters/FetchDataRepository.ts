@@ -3,6 +3,7 @@ import {
   DataNotFoundError,
   TypeChart,
   itemWith,
+  speciesWith,
   scriptsWith,
   WorldMap,
   type Ability,
@@ -36,6 +37,7 @@ import {
 export class FetchDataRepository implements IDataRepositoryPort {
   private readonly cache = new Map<string, Promise<unknown>>();
   private scripts: Promise<ScriptData> | null = null;
+  private species: Promise<ReadonlyMap<SpeciesId, Species>> | null = null;
   private items: Promise<ReadonlyMap<ItemId, Item>> | null = null;
 
   /** `features`: funciones opcionales que se cambian sobre las del juego (en desarrollo y en las pruebas). */
@@ -45,7 +47,8 @@ export class FetchDataRepository implements IDataRepositoryPort {
     return this.pick('species', await this.getAllSpecies(), id);
   }
   async getAllSpecies(): Promise<ReadonlyMap<SpeciesId, Species>> {
-    return this.indexed<SpeciesId, Species>('species.json');
+    this.species ??= Promise.all([this.indexed<SpeciesId, Species>('species.json'), this.getGameConfig().catch(() => null)]).then(([species, config]) => new Map([...species].map(([id, s]) => [id, speciesWith(s, config?.features)])));
+    return this.species;
   }
   async getMove(id: MoveId): Promise<Move> {
     return this.pick('move', await this.getAllMoves(), id);

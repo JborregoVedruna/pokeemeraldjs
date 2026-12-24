@@ -4,7 +4,7 @@ import { featureOn, type GameApplication, type MessageOptions } from '@pokejs/co
 import { setTextRules } from '../menus/settings';
 import { animateFront } from '../battle/MonAnimation';
 import Phaser from 'phaser';
-import type { BallMachine, ShatterEffect, DecorationController, DecorationSpotRequest, RotatingGateView, FallingSprite, ForgetMoveRequest, MoveLearnDialog, MoveRelearnerView, GameCornerView, MailView, RouletteGame, SlotMachineGame } from '@pokejs/core';
+import type { BallMachine, ShatterEffect, DecorationController, DecorationSpotRequest, RotatingGateView, FallingSprite, ForgetMoveRequest, MoveRelearnerChoice, MoveRelearnerView, GameCornerView, MailView, RouletteGame, SlotMachineGame } from '@pokejs/core';
 import { playRoulette, playSlotMachine, type GameCornerHost } from '../overworld/GameCorner';
 import { arriveWith, fieldMovePose, leaveWith, showMonBand, type PlayerFxHost } from '../overworld/PlayerFx';
 import { lookSpecies } from '../menus/ui';
@@ -1174,7 +1174,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     return chooseMoveToForget(this.game, request);
   }
 
-  runMoveRelearner(view: MoveRelearnerView, onChoose: (index: number, ui: MoveLearnDialog) => Promise<boolean>): Promise<void> {
+  runMoveRelearner(view: MoveRelearnerView, onChoose: MoveRelearnerChoice): Promise<void> {
     return runMoveRelearner(this.game, view, onChoose);
   }
 

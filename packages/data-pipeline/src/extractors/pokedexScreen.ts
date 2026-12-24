@@ -113,7 +113,7 @@ export const pokedexScreenExtractor: Extractor = {
     const colors = [...(/enum[^{]*\{([^}]*BODY_COLOR_RED[^}]*)\}/.exec(src('include/constants/pokemon.h'))?.[1] ?? '').matchAll(/BODY_COLOR_(\w+)/g)].map((m) => (m[1] ?? '').toLowerCase());
     const species: Record<number, { color: string; scale: number; y: number; trainerScale: number; trainerY: number }> = {};
     const prints: { number: number; file: string }[] = [];
-    const footprintFiles = new Map([...src('src/data/graphics/pokemon.h').matchAll(/gMonFootprint_(\w+)\[\]\s*=\s*INCGFX_U8\("([^"]+)"/g)].map((m) => [m[1] ?? '', m[2] ?? '']));
+    const footprintFiles = new Map([...src('src/data/graphics/pokemon.h').matchAll(/gMonFootprint_(\w+)\[\]\s*=\s*INCGFX_U8\("([^"]+)"/g)].filter((m) => !/_gba\./.test(m[2] ?? '')).map((m) => [m[1] ?? '', m[2] ?? '']));
     for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9]) {
       const text = src(`src/data/pokemon/species_info/gen_${n}_families.h`);
       // Primero los bloques de cada especie; luego las macros (UNOWN_MISC_INFO, ARCEUS_SPECIES_INFO…) de las que faltan.
@@ -129,18 +129,25 @@ export const pokedexScreenExtractor: Extractor = {
     }
     // Las huellas, en una hoja de 32 por fila: la especie n en la casilla n (DrawFootprint: color 2 de message_box.png).
     const max = Math.max(0, ...prints.map((p) => p.number));
-    const sheet = blank(32 * 16, (Math.floor(max / 32) + 1) * 16);
-    for (const { number, file: path } of prints) {
-      if (!existsSync(join(root, path))) continue;
-      const { header, pixels } = decodeIndexed(readFileSync(join(root, path)));
-      for (let y = 0; y < 16; y++)
-        for (let x = 0; x < 16; x++) {
-          const v = pixels[y * header.width + x] ?? 0;
-          const on = header.colorType === 0 ? v === 0 : v !== 0;
-          if (on) sheet.rgba.set([255, 255, 255, 255], ((Math.floor(number / 32) * 16 + y) * sheet.width + (number % 32) * 16 + x) * 4);
-        }
-    }
-    save('footprints', sheet);
+    // Y otra con las de Game Boy Advance (footprint_gba.png) de las que la tienen distinta.
+    const draw = (gba: boolean): RgbaImage => {
+      const sheet = blank(32 * 16, (Math.floor(max / 32) + 1) * 16);
+      for (const { number, file: normal } of prints) {
+        const styled = normal.replace('.png', '_gba.png');
+        const path = gba && existsSync(join(root, styled)) ? styled : normal;
+        if (!existsSync(join(root, path))) continue;
+        const { header, pixels } = decodeIndexed(readFileSync(join(root, path)));
+        for (let y = 0; y < 16; y++)
+          for (let x = 0; x < 16; x++) {
+            const v = pixels[y * header.width + x] ?? 0;
+            const on = header.colorType === 0 ? v === 0 : v !== 0;
+            if (on) sheet.rgba.set([255, 255, 255, 255], ((Math.floor(number / 32) * 16 + y) * sheet.width + (number % 32) * 16 + x) * 4);
+          }
+      }
+      return sheet;
+    };
+    save('footprints', draw(false));
+    save('footprints_gba', draw(true));
     const box = loadPalette(join(root, 'graphics/text_window/message_box.png'));
 
     // Dónde sale cada especie: `routes`, el mapa entero, y `spots` (cuevas y demás) con un círculo.

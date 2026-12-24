@@ -1114,8 +1114,9 @@ export class ScriptEngine {
         }
         case 'setstepcallback':
           return finish({ kind: 'step_callback', callback: String(a0) });
-        // El Recordador de Esmeralda solo enseña los de subir de nivel (MOVE_RELEARNER_LEVEL_UP_MOVES).
+        // Qué movimientos enseña el Recordador (MOVE_RELEARNER_*): los de subir de nivel, huevo, MT o tutor.
         case 'setmoverelearnerstate':
+          temps['MOVE_RELEARNER_STATE'] = typeof a0 === 'number' ? a0 : Math.max(0, ['LEVEL_UP', 'EGG', 'TM', 'TUTOR'].findIndex((k) => String(a0) === `MOVE_RELEARNER_${k}_MOVES`));
           continue;
         case 'setholewarp':
           return finish({ kind: 'hole_warp', mapConstant: String(a0) });

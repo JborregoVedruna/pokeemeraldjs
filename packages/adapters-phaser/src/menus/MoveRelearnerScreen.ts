@@ -1,4 +1,4 @@
-import type { MoveLearnDialog, MoveRelearnerView } from '@pokejs/core';
+import type { MoveLearnDialog, MoveRelearnerChoice, MoveRelearnerView } from '@pokejs/core';
 import { text as tr } from '@pokejs/core';
 import { measureText, wrapText } from '../gba/GbaFonts';
 import { GbaText, TEXT_COLORS } from '../gba/GbaText';
@@ -29,14 +29,16 @@ const ROW_H = 16;
  * la lista a la derecha (con CANCEL al final y flechas si no cabe) y los mensajes abajo con el sí/no a la derecha.
  * Izquierda/derecha (o L/R) cambia a la vista de concurso (CONTEST MOVES: categoría, APPEAL y JAM con sus corazones y
  * la descripción del efecto).
- * `onChoose` recibe el movimiento elegido (o -1) y la interfaz de la pantalla; devuelve true para cerrarla.
+ * Con `next`, SELECT cambia de tipo de movimientos. `onChoose` recibe el movimiento elegido (o -1) y la interfaz de la
+ * pantalla; devuelve true para cerrarla, o la lista nueva para seguir.
  */
 export const runMoveRelearnerScreen = async (
   ctx: MenuContext,
-  view: MoveRelearnerView,
-  onChoose: (index: number, ui: MoveLearnDialog) => Promise<boolean>,
+  initial: MoveRelearnerView,
+  onChoose: MoveRelearnerChoice,
 ): Promise<void> => {
   const { scene } = ctx;
+  let view = initial;
   const depth = MENU_DEPTH + 20;
   await ctx.load(() => {
     if (!scene.textures.exists('summary:category_icons')) scene.load.spritesheet('summary:category_icons', ctx.asset('summary/category_icons.png'), { frameWidth: 16, frameHeight: 16 });
@@ -91,14 +93,14 @@ export const runMoveRelearnerScreen = async (
     const k = i % 8;
     return add(scene.add.image(104 + (k % 4) * 8, (i < 8 ? 36 : 52) + Math.trunc(k / 4) * 8, 'summary:contest_hearts', i < 8 ? 0 : 2).setScrollFactor(0).setDepth(depth + 2).setVisible(false));
   });
-  let contestView = false;
+  let contestView = view.contest === 'first';
 
   // Lista (sMoveRelearnerMovesListTemplate).
-  const labels = [...view.moves.map((m) => m.name), tr('gText_Cancel')];
-  const visible = Math.min(ROWS, labels.length);
+  let labels: string[] = [];
+  let visible = 0;
   const lx = LIST.left * 8;
   const ly = LIST.top * 8;
-  const rows = Array.from({ length: visible }, (_, i) => txt(lx + 8, ly + 1 + i * ROW_H, '', 'normal'));
+  const rows = Array.from({ length: ROWS }, (_, i) => txt(lx + 8, ly + 1 + i * ROW_H, '', 'normal'));
   const arrow = txt(lx, ly + 1, tr('gText_SelectorArrow3'));
   const upArrow = new ScrollArrow(scene, 192, 8, 'up', depth + 3);
   const downArrow = new ScrollArrow(scene, 192, 104, 'down', depth + 3);
@@ -132,6 +134,14 @@ export const runMoveRelearnerScreen = async (
       if (i < 8) h.setFrame(i < appeal ? 1 : 0);
       else h.setFrame(i - 8 < jam ? 3 : 2);
     });
+  };
+  /** Una lista nueva (tras aprender uno o cambiar de tipo): desde arriba, o donde estaba si aún cabe. */
+  const load = (next: MoveRelearnerView, fromTop: boolean): void => {
+    view = next;
+    labels = [...view.moves.map((m) => m.name), tr('gText_Cancel')];
+    visible = Math.min(ROWS, labels.length);
+    index = fromTop ? 0 : Math.min(index, labels.length - 1);
+    top = fromTop ? 0 : Math.max(0, Math.min(top, labels.length - visible));
   };
   const render = (): void => {
     if (index < top) top = index;
@@ -202,6 +212,7 @@ export const runMoveRelearnerScreen = async (
     msgText.setText(wrapText('normal', tr('gText_TeachWhichMoveToPkmn', { STR_VAR_1: view.monName, STR_VAR_3: view.moveText }), MSG.width * 8));
   };
 
+  load(view, true);
   render();
   teachText();
   const fade = new ScreenFade(scene, BLACK, 1);
@@ -219,7 +230,14 @@ export const runMoveRelearnerScreen = async (
         index++;
         ctx.sound('select');
         render();
-      } else if (button === 'left' || button === 'right' || button === 'l' || button === 'r') {
+      } else if (button === 'select' && view.next) {
+        const next = await view.next();
+        ctx.audio?.playSound(next ? 'se_success' : 'se_failure');
+        if (!next) continue;
+        load(next, true);
+        render();
+        teachText();
+      } else if (view.contest !== 'hidden' && (button === 'left' || button === 'right' || button === 'l' || button === 'r')) {
         // Cambia entre la ventana de combate y la de concurso.
         ctx.sound('select');
         contestView = !contestView;
@@ -228,8 +246,9 @@ export const runMoveRelearnerScreen = async (
         ctx.sound('select');
         const cancel = button === 'b' || index === n - 1;
         setArrows(false);
-        const close = await onChoose(cancel ? -1 : index, ui);
-        if (close) break;
+        const result = await onChoose(cancel ? -1 : index, ui);
+        if (result === true) break;
+        if (result) load(result, false);
         render();
         teachText();
       }

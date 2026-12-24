@@ -1,3 +1,6 @@
+import type { Move } from '../../domain/pokemon/Move';
+import { RELEARN_KINDS, RELEARN_TEXTS, activeRelearnKinds, hasRelearnKinds, relearnableMoves, type RelearnKind } from '../../domain/pokemon/Relearner';
+import type { MoveRelearnerView } from '../ports/driven/IScriptPresenterPort';
 import { VsSeekerService } from '../world/VsSeekerService';
 import { DOWSING_SOUNDS, dowsingState, type DowsingState } from '../../domain/world/Dowsing';
 import { rockSmashItem, rockSmashResult } from '../../domain/world/RockSmash';
@@ -5011,7 +5014,7 @@ export class ScriptRunner {
   }
 
   /** Servicio de evolución (aprender movimientos con su aviso de olvidar), lo pone la aplicación. */
-  evolution: Pick<import('../pokemon/EvolutionService').EvolutionService, 'special'> & { learnMove(uid: PokemonUid, moveId: MoveId, style?: MoveLearnStyle, ui?: MoveLearnDialog): Promise<boolean> } | null = null;
+  evolution: Pick<import('../pokemon/EvolutionService').EvolutionService, 'special'> & { learnMove(uid: PokemonUid, moveId: MoveId, style?: MoveLearnStyle, ui?: MoveLearnDialog, fullPp?: boolean): Promise<boolean> } | null = null;
   private lastTrade: TradeView | null = null;
   /** Dónde acabó el último Pokémon regalado que fue al PC (SendMonToPC). */
   private lastBoxedMon: { box: number; index: number } | null = null;
@@ -5060,25 +5063,28 @@ export class ScriptRunner {
     return selected < 6 ? { area: 'party', index: selected } : null;
   }
 
-  /**
-   * GetRelearnerLevelUpMoves (P_PRE_EVO_MOVES y P_ENABLE_ALL_LEVEL_UP_MOVES a FALSE): los movimientos de subir de nivel
-   * de su especie hasta su nivel que no sabe, sin repetir, en el orden de la tabla.
-   */
+  /** Los movimientos de ese tipo que puede recordar el elegido (setmoverelearnerstate). */
   private async relearnableMoves(temps: Readonly<Record<string, number>>): Promise<MoveId[]> {
-    return this.relearnableAt(this.chosenLoc(temps));
+    const loc = this.chosenLoc(temps);
+    return loc ? this.relearnableAt(loc, RELEARN_KINDS[temps['MOVE_RELEARNER_STATE'] ?? 0] ?? 'level', true) : [];
   }
 
-  private async relearnableAt(loc: StorageLoc | null): Promise<MoveId[]> {
-    const mon = loc ? Storage.monAt(this.session.requirePlayer(), loc) : null;
-    if (!mon || mon.isEgg) return [];
-    const species = await this.repository.getSpecies(mon.speciesId).catch(() => null);
-    const out: MoveId[] = [];
-    for (const learn of species?.levelUpMoves ?? []) {
-      if (learn.level > mon.level) continue;
-      if (mon.moves.some((m) => m.moveId === learn.moveId) || out.includes(learn.moveId)) continue;
-      out.push(learn.moveId);
+  private async relearnableAt(loc: StorageLoc, kind: RelearnKind, script: boolean): Promise<MoveId[]> {
+    const player = this.session.requirePlayer();
+    const mon = Storage.monAt(player, loc);
+    if (!mon) return [];
+    const [config, species, items] = await Promise.all([this.gameConfig(), this.repository.getAllSpecies(), this.repository.getAllItems()]);
+    return relearnableMoves(kind, mon, { config, player, species, items, script });
+  }
+
+  /** El siguiente tipo, desde `from`, con algo que recordar (UpdateMoveRelearnerState). */
+  private async relearnKindFrom(loc: StorageLoc, from: number, count: number): Promise<RelearnKind | null> {
+    const active = activeRelearnKinds(await this.gameConfig(), this.session.requirePlayer());
+    for (let i = 0; i < count; i++) {
+      const kind = RELEARN_KINDS[(from + i) % RELEARN_KINDS.length]!;
+      if (active.includes(kind) && (await this.relearnableAt(loc, kind, false)).length > 0) return kind;
     }
-    return out;
+    return null;
   }
 
   /**
@@ -5087,7 +5093,7 @@ export class ScriptRunner {
    * pregunta "¿Dejar de enseñarle un movimiento nuevo?". Devuelve si ha aprendido alguno.
    */
   private async teachRelearnerMove(temps: Readonly<Record<string, number>>, messageOpen: boolean): Promise<boolean> {
-    return this.teachRelearnerAt(this.chosenLoc(temps), messageOpen);
+    return this.teachRelearnerAt(this.chosenLoc(temps), messageOpen, { kind: RELEARN_KINDS[temps['MOVE_RELEARNER_STATE'] ?? 0] ?? 'level', script: true });
   }
 
   /**
@@ -5096,12 +5102,12 @@ export class ScriptRunner {
    * tiene alguno que recordar.
    */
   async summaryOptions(loc: StorageLoc): Promise<{ readonly rename: boolean; readonly relearn: boolean }> {
-    const config = (await this.gameConfig()).summaryScreen;
+    const config = await this.gameConfig();
     const player = this.session.requirePlayer();
     const mon = Storage.monAt(player, loc);
-    if (!mon || !config) return { rename: false, relearn: false };
-    const rename = config.rename && !mon.isEgg && mon.originalTrainer?.id === player.data.trainerId;
-    const relearn = config.moveRelearner && !mon.isEgg && (await this.relearnableAt(loc)).length > 0;
+    if (!mon) return { rename: false, relearn: false };
+    const rename = feature(config, 'summary.rename') && !mon.isEgg && mon.originalTrainer?.id === player.data.trainerId;
+    const relearn = feature(config, 'relearner.inSummary') && !mon.isEgg && (await this.relearnKindFrom(loc, 0, RELEARN_KINDS.length)) !== null;
     return { rename, relearn };
   }
 
@@ -5111,53 +5117,95 @@ export class ScriptRunner {
     this.events.publish({ type: 'party.changed', party: this.session.requirePlayer().data.party });
   }
 
-  /** CB2_InitLearnMove desde la ficha (START en las páginas de movimientos). */
-  async relearnFromSummary(loc: StorageLoc): Promise<void> {
-    await this.teachRelearnerAt(loc, false);
+  /** SwapMonMoves y SwapBoxMonMoves: cambia de sitio dos movimientos, con sus PP y sus Más PP. */
+  swapMoves(loc: StorageLoc, a: number, b: number): void {
+    const player = this.session.requirePlayer();
+    const mon = Storage.monAt(player, loc);
+    const [one, two] = [mon?.moves[a], mon?.moves[b]];
+    if (!mon || !one || !two) return;
+    this.session.player = Storage.replaceMonAt(player, loc, { ...mon, moves: mon.moves.map((m, i) => (i === a ? two : i === b ? one : m)) });
     this.events.publish({ type: 'party.changed', party: this.session.requirePlayer().data.party });
   }
 
-  private async teachRelearnerAt(loc: StorageLoc | null, messageOpen: boolean): Promise<boolean> {
-    const mon = loc ? Storage.monAt(this.session.requirePlayer(), loc) : null;
-    if (!mon || !this.evolution) return false;
+  /** CB2_InitLearnMove desde la ficha (START en las páginas de movimientos). */
+  async relearnFromSummary(loc: StorageLoc, contest = false): Promise<void> {
+    const kind = await this.relearnKindFrom(loc, 0, RELEARN_KINDS.length);
+    if (kind) await this.teachRelearnerAt(loc, false, { kind, script: false, contest });
+    this.events.publish({ type: 'party.changed', party: this.session.requirePlayer().data.party });
+  }
+
+  /**
+   * Con `script` (un personaje), al aprender uno se cierra; en la ficha se sigue con los que quedan y SELECT cambia de tipo.
+   */
+  private async teachRelearnerAt(loc: StorageLoc | null, messageOpen: boolean, options: { readonly kind: RelearnKind; readonly script: boolean; readonly contest?: boolean }): Promise<boolean> {
+    if (!loc || !Storage.monAt(this.session.requirePlayer(), loc) || !this.evolution) return false;
     if (messageOpen) await this.presenter.closeMessage();
-    const evolution = this.evolution;
-    const name = mon.nickname ?? this.speciesName(mon.speciesId);
-    // CreateLearnableMovesList (sin ordenar: P_SORT_MOVES es FALSE) con los datos de la ventana de combate.
-    const moves = await this.relearnableAt(loc);
-    const data = await Promise.all(moves.map((id) => this.repository.getMove(id).catch(() => null)));
+    const { evolution } = this;
+    const { script } = options;
+    const config = await this.gameConfig();
     const contestEffects = (await this.contest.data())?.effects ?? {};
-    const view = {
-      monName: name,
-      moveText: textPages('MoveRelearner_Text_LevelUpMoveLWR').join(' '),
-      moves: data.map((m, i) => ({
-        name: m?.name ?? String(moves[i]),
-        typeName: m ? textPages(`gTypesInfo_${m.type.toUpperCase()}`).join(' ') : '',
-        category: m?.category ?? 'status',
-        pp: m?.pp ?? 0,
-        power: m?.power ?? 0,
-        accuracy: m?.accuracy ?? 0,
-        description: m?.description ?? '',
-        ...(m?.contest ? {
-          contest: {
-            categoryName: text(`contest.category.${m.contest.category}.name`),
-            description: text(`contest_effect.${m.contest.effect}`),
-            appeal: contestEffects[m.contest.effect]?.appeal ?? 0,
-            jam: contestEffects[m.contest.effect]?.jam ?? 0,
+    let { kind } = options;
+    let moves: MoveId[] = [];
+    let data: (Move | null)[] = [];
+    const current = (): PokemonData => Storage.monAt(this.session.requirePlayer(), loc)!;
+    const name = current().nickname ?? this.speciesName(current().speciesId);
+    // CreateLearnableMovesList, con los datos de la ventana de combate y de la de concurso.
+    const view = async (): Promise<MoveRelearnerView> => {
+      const list = await this.relearnableAt(loc, kind, script);
+      const pairs = await Promise.all(list.map(async (id) => [id, await this.repository.getMove(id).catch(() => null)] as const));
+      if (feature(config, 'relearner.sorted')) pairs.sort((a, b) => ((a[1]?.name ?? '') < (b[1]?.name ?? '') ? -1 : 1));
+      moves = pairs.map(([id]) => id);
+      data = pairs.map(([, m]) => m);
+      return {
+        monName: name,
+        moveText: textPages(RELEARN_TEXTS[script || hasRelearnKinds(config) ? kind : 'any']).join(' '),
+        ...(feature(config, 'contest.hideData') ? { contest: 'hidden' as const } : options.contest ? { contest: 'first' as const } : {}),
+        ...(!script && hasRelearnKinds(config) ? {
+          next: async () => {
+            const other = await this.relearnKindFrom(loc, RELEARN_KINDS.indexOf(kind) + 1, RELEARN_KINDS.length - 1);
+            if (!other) return null;
+            kind = other;
+            return view();
           },
         } : {}),
-      })),
+        moves: data.map((m, i) => ({
+          name: m?.name ?? String(moves[i]),
+          typeName: m ? textPages(`gTypesInfo_${m.type.toUpperCase()}`).join(' ') : '',
+          category: m?.category ?? 'status',
+          pp: m?.pp ?? 0,
+          power: m?.power ?? 0,
+          accuracy: m?.accuracy ?? 0,
+          description: m?.description ?? '',
+          ...(m?.contest ? {
+            contest: {
+              categoryName: text(`contest.category.${m.contest.category}.name`),
+              description: text(`contest_effect.${m.contest.effect}`),
+              appeal: contestEffects[m.contest.effect]?.appeal ?? 0,
+              jam: contestEffects[m.contest.effect]?.jam ?? 0,
+            },
+          } : {}),
+        })),
+      };
     };
     let learned = false;
     // Task_MoveRelearner_HandleInput: elegir uno pregunta "¿Enseñar X?" y sigue con LearnMove (en la ventana de la
     // pantalla); salir pregunta si renunciar. En modo script, al aprenderlo se cierra (VAR_RESULT = TRUE).
-    await this.presenter.runMoveRelearner(view, async (index, ui) => {
+    await this.presenter.runMoveRelearner(await view(), async (index, ui) => {
       const chosen = moves[index];
       const move = data[index];
-      if (index < 0 || !chosen || !move) return ui.ask(textPages('gText_MoveRelearnerGiveUp', { STR_VAR_1: name }));
-      if (!(await ui.ask(textPages('gText_MoveRelearnerTeachMoveConfirm', { STR_VAR_2: move.name })))) return false;
-      learned = await evolution.learnMove(mon.uid, chosen, 'box', ui);
-      return learned;
+      if (index < 0 || !chosen || !move) return ui.ask(textPages(script ? 'gText_MoveRelearnerGiveUp' : 'gText_MoveRelearnerStop', { STR_VAR_1: name }));
+      // ShouldConsumeTmItem: en la ficha, recordar uno de MT la gasta.
+      const machine = !script && kind === 'machine' && !feature(config, 'relearner.allMachines')
+        ? [...(await this.repository.getAllItems()).values()].find((i) => i.effect.kind === 'teach_move' && i.effect.moveId === chosen && !i.important) : undefined;
+      const vars = { STR_VAR_2: move.name, STR_VAR_3: machine?.name ?? '' };
+      if (!(await ui.ask(textPages(machine ? 'gText_MoveRelearnerTeachMoveConfirmUseTm' : 'gText_MoveRelearnerTeachMoveConfirm', vars)))) return false;
+      if (!(await evolution.learnMove(current().uid, chosen, 'box', ui, script || feature(config, 'relearner.fullPp')))) return false;
+      learned = true;
+      if (script) return true;
+      const player = this.session.requirePlayer();
+      const removed = machine ? player.inventory.remove(machine.pocket, machine.id) : null;
+      if (removed?.ok) this.session.player = player.withInventory(removed.value);
+      return view();
     });
     return learned;
   }

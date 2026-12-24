@@ -3,46 +3,7 @@ import { animMachine, pictureOf, playAnimation, type AnimBattler, type AnimLaunc
 import { GENERAL_ANIMS, HIDES_HEALTHBOXES, statChangeArg } from '../battle/anims/generalAnims';
 import { getOptions } from '../menus/settings';
 import Phaser from 'phaser';
-import {
-  type IAudioPort,
-  appearanceSpeciesId,
-  monSprites,
-  errorText,
-  text as tr,
-  textPages,
-  MAX_PARTY_SIZE,
-  PlayerState,
-  Storage,
-  type BattleInfoConfig,
-  type GameApplication,
-  expForLevel,
-  forcedMoveSlot,
-  isCommanding,
-  isTrappedIn,
-  moveBlockReason,
-  maxPp,
-  usableGimmick,
-  activeGimmickOf,
-  BattleDraft,
-  maxMoveFor,
-  zEffectOf,
-  zMoveFor,
-  zMovePower,
-  type BattleStat,
-  type GimmickKind,
-  type Move,
-  type BattleAction,
-  type BattleCatalog,
-  type BattlerRef,
-  type BattleState,
-  type BattleViewContext,
-  type DomainEvent,
-  type FormChangeAnim,
-  type IGameCommandBus,
-  type PokemonData,
-  type SideId,
-  type BattleAnim, type MajorStatusKind, type Weather,
-} from '@pokejs/core';
+import { type IAudioPort, appearanceSpeciesId, monSprites, errorText, text as tr, textPages, MAX_PARTY_SIZE, PlayerState, Storage, type BattleInfoConfig, type GameApplication, expForLevel, forcedMoveSlot, isCommanding, isTrappedIn, moveBlockReason, maxPp, usableGimmick, activeGimmickOf, BattleDraft, maxMoveFor, zEffectOf, zMoveFor, zMovePower, type BattleStat, type GimmickKind, type Move, type BattleAction, type BattleCatalog, type BattlerRef, type BattleState, type BattleViewContext, type DomainEvent, type FormChangeAnim, type IGameCommandBus, type PokemonData, type SideId, type BattleAnim, type MajorStatusKind, type Weather, ownMoveType, teraTypeOf, type PokemonType, feature } from '@pokejs/core';
 import { MON_ANIMATIONS_KEY, animateMon, type MonAnimationData } from '../battle/MonAnimation';
 import type { DemoBattleStep } from '@pokejs/core';
 import { introShade, playBattleIntro, playPartnerIntro, shinyStars, type IntroActor } from '../battle/BattleIntro';
@@ -148,6 +109,8 @@ const MOVE_TARGETS: Readonly<Record<string, string>> = {
 };
 const WEATHER_FLAG: Partial<Record<Weather, string>> = { rain: 'rain_normal', heavy_rain: 'rain_primal', sun: 'sun_normal', harsh_sun: 'sun_primal', sandstorm: 'sandstorm', hail: 'hail', snow: 'snow', fog: 'fog', strong_winds: 'strong_winds' };
 const SHADOWS_KEY = 'battle:enemy_shadows';
+/** Con los dibujos de Game Boy Advance, la única sombra: la de los que flotan. */
+const FLOATING_SHADOW_KEY = 'battle:enemy_shadow_gba';
 
 /** GetHPBarLevel: el color de la barra, de 48 píxeles. */
 const hpBarLevel = (mon: PokemonData): 'full' | 'green' | 'yellow' | 'red' | 'empty' => {
@@ -270,11 +233,13 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     }
     for (const name of BATTLE_IMAGES)
       if (!this.textures.exists(`battle:${name}`)) {
-        this.load.image(`battle:${name}`, `battle/${name}.png`);
+        // El muñeco del sustituto también tiene su dibujo de Game Boy Advance.
+        this.load.image(`battle:${name}`, `battle/${name}${name.startsWith('substitute_') && feature(this.registry.get(REGISTRY_KEYS.catalog) as BattleCatalog | undefined, 'graphics.gbaSprites') ? '_gba' : ''}.png`);
         pending++;
       }
     if (!this.textures.exists(SHADOWS_KEY)) {
       this.load.spritesheet(SHADOWS_KEY, 'battle/enemy_shadows.png', { frameWidth: 64, frameHeight: 8 });
+      this.load.image(FLOATING_SHADOW_KEY, 'battle/enemy_shadow_gba.png');
       pending++;
     }
     if (!this.textures.exists('summary:category_icons')) {
@@ -1099,7 +1064,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     const views: MoveSlotView[] = mon.moves.map((slot) => {
       const move = this.catalog?.moves.get(slot.moveId);
       const max = move ? maxPp(move, slot.ppUps ?? 0) : slot.pp;
-      return { name: move?.name ?? String(slot.moveId), pp: slot.pp, maxPp: max, type: move ? TYPE_LABEL[move.type] : '', effectiveness: this.effectivenessAgainst(slot.moveId, defaultTarget) };
+      return { name: move?.name ?? String(slot.moveId), pp: slot.pp, maxPp: max, type: move ? TYPE_LABEL[this.shownMoveType(ref, mon, move, false)] : '', effectiveness: this.effectivenessAgainst(ref, slot.moveId, defaultTarget) };
     });
     // La mecánica que puede usar (si el compañero no ha elegido ya la misma este turno): su botón y START.
     const usable = this.catalog ? usableGimmick(state, ref, this.catalog) : null;
@@ -1122,7 +1087,11 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       const move = base && this.catalog ? maxMoveFor(mon, base, this.catalog) : undefined;
       return move ? { ...view, name: move.name, type: TYPE_LABEL[move.type] } : view;
     });
-    const shownViews = (): MoveSlotView[] => (dynamaxed || (gimmick === 'dynamax' && selected) ? maxViews() : views);
+    const teraViews = (): MoveSlotView[] => views.map((view, i) => {
+      const move = this.catalog?.moves.get(mon.moves[i]!.moveId);
+      return move ? { ...view, type: TYPE_LABEL[this.shownMoveType(ref, mon, move, true)] } : view;
+    });
+    const shownViews = (): MoveSlotView[] => (dynamaxed || (gimmick === 'dynamax' && selected) ? maxViews() : gimmick === 'tera' && selected ? teraViews() : views);
     const hooks: MoveMenuHooks | null = gimmick ? {
       onStart: (index) => {
         if (gimmick === 'z_move' && !zMoves[index]) return null;
@@ -1273,12 +1242,22 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   }
 
   /** Eficacia del movimiento contra el objetivo (vacío si es de estado). */
-  private effectivenessAgainst(moveId: string, target: BattlerRef): string {
+  private effectivenessAgainst(user: BattlerRef, moveId: string, target: BattlerRef): string {
     const move = this.catalog?.moves.get(moveId);
-    const mon = this.state ? this.activeOf(this.state, target) : null;
-    if (!move || !mon || move.category === 'status' || !this.catalog) return '';
-    const types = this.catalog.species.get(mon.speciesId)?.types ?? [];
-    return effectivenessIcon(this.catalog.typeChart.effectiveness(move.type, types));
+    const { state } = this;
+    if (!move || !state || !this.activeOf(state, target) || move.category === 'status' || !this.catalog) return '';
+    const { type, against } = (this.registry.get(REGISTRY_KEYS.app) as GameApplication).queries.moveAgainst(state, user, move.id, target);
+    return effectivenessIcon(this.catalog.typeChart.effectiveness(type ?? move.type, against));
+  }
+
+  /** MoveSelectionDisplayMoveType: el tipo del menú; el de ahora solo en unos pocos, o en todos con `moves.dynamicTypes`. */
+  private shownMoveType(ref: BattlerRef, mon: PokemonData, move: Move, teraSelected: boolean): PokemonType {
+    const { state, catalog } = this;
+    if (!state || !catalog) return move.type;
+    if (move.effect.kind === 'tera_blast' && (teraSelected || activeGimmickOf(new BattleDraft(state), ref.side, mon.uid) === 'tera')) return teraTypeOf(mon, catalog);
+    if (move.effect.kind === 'tera_starstorm' && teraSelected && String(mon.speciesId) === 'terapagos_terastal') return 'stellar';
+    if (move.effect.kind === 'ivy_cudgel' || move.effect.kind === 'tera_starstorm') return ownMoveType(mon, move, catalog) ?? move.type;
+    return feature(catalog, 'moves.dynamicTypes') ? (this.registry.get(REGISTRY_KEYS.app) as GameApplication).queries.moveAgainst(state, ref, move.id, null).type ?? move.type : move.type;
   }
 
   /**
@@ -1319,7 +1298,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     let cursor = move.target === 'user_or_ally' ? 0 : Math.max(0, candidates.findIndex((r) => keyOf(r) === keyOf(fallback)));
     const refresh = (): void => {
       const target = candidates[cursor]!;
-      views[index] = { ...views[index]!, effectiveness: this.effectivenessAgainst(moveId, target) };
+      views[index] = { ...views[index]!, effectiveness: this.effectivenessAgainst(user, moveId, target) };
       this.windows?.showMoveDetail(views[index]!);
     };
     refresh();
@@ -1681,15 +1660,21 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       const key = keyOf({ side: 'opponent', slot });
       const sprite = this.sprites.get(key);
       const mon = this.onField.get(key);
-      const shadow = mon ? this.catalog?.species.get(this.looksLike(mon) as never)?.battlePic?.shadow : null;
+      const pic = mon ? this.catalog?.species.get(this.looksLike(mon) as never)?.battlePic : undefined;
+      const classic = feature(this.catalog, 'graphics.gbaSprites');
+      const shadow = classic ? (pic?.elevation ? ([0, 0, 0] as const) : null) : pic?.shadow;
       const old = this.shadows.get(slot);
       if (!sprite?.active || !sprite.visible || !shadow || sprite.texture.key.startsWith('battle:substitute') || sprite.scaleX !== 1 || sprite.alpha < 1) {
         old?.setVisible(false);
         continue;
       }
       const [x, y, size] = shadow;
-      const image = old?.active ? old : this.add.image(0, 0, SHADOWS_KEY).setDepth(0.5);
+      const image = old?.active ? old : this.add.image(0, 0, classic ? FLOATING_SHADOW_KEY : SHADOWS_KEY).setDepth(0.5);
       this.shadows.set(slot, image);
+      if (classic) {
+        image.setPosition(sprite.x, this.baseSpot({ side: 'opponent', slot }).y + 29).setVisible(true);
+        continue;
+      }
       const home = this.spotOf({ side: 'opponent', slot }, mon as PokemonData);
       image.setFrame(size).setPosition(sprite.x + x, home.y + y + 16).setVisible(true);
     }

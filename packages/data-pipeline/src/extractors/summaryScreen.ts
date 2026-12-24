@@ -44,7 +44,12 @@ export const summaryScreenExtractor: Extractor = {
     // como en el original, donde la página INFO queda en el fondo de atrás). En las de movimientos, el cuadro EFFECT
     // (casillas 0..9 × 13..19) solo sale al mirar un movimiento (sPowerAccSlidingWindow lo borra si no).
     for (const page of PAGES) {
-      const img = composeTilemap({ tiles: file('tiles.png'), map: file(`${page}.bin`), palette: ram, mapWidth: 32, widthTiles: 30, heightTiles: 20, transparentZero: page !== 'page_info' && page !== 'page_info_egg' });
+      // En las de INFO, la ventana STATUS va tapada con la casilla 1: solo sale si tiene un problema de estado.
+      const covered = Buffer.from(readFileSync(file(`${page}.bin`)));
+      if (page === 'page_info' || page === 'page_info_egg') for (const y of [18, 19]) for (let x = 0; x < 10; x++) covered.writeUInt16LE(1, (y * 32 + x) * 2);
+      const map = join(tmpdir(), `pokejs_summary_${page}.bin`);
+      writeFileSync(map, covered);
+      const img = composeTilemap({ tiles: file('tiles.png'), map, palette: ram, mapWidth: 32, widthTiles: 30, heightTiles: 20, transparentZero: page !== 'page_info' && page !== 'page_info_egg' });
       if (page === 'page_battle_moves' || page === 'page_contest_moves') {
         for (let y = 13 * 8; y < 20 * 8; y++) for (let x = 0; x < 10 * 8; x++) img.rgba[(y * img.width + x) * 4 + 3] = 0;
       }
@@ -60,6 +65,21 @@ export const summaryScreenExtractor: Extractor = {
       const palette = (map.readUInt16LE((0 * 32 + 11) * 2) >> 12) & 0xf;
       save('summary', `tabs_${page}.png`, renderTiles(sheet, [...tabTiles, ...tabTiles.map((t) => t + 0x10)], tabTiles.length, line(palette), true));
     }
+    // ChangeStatLabel (P_SUMMARY_SCREEN_IV_EV_TILESET): STATS, IVs o EVs en la página de habilidades.
+    if (existsSync(file('iv_ev_tiles.png'))) {
+      for (const [mode, tile, length] of [['stats', 169, 4], ['ivs', 221, 3], ['evs', 218, 3]] as const) {
+        const map = Buffer.from(readFileSync(file('page_skills.bin')));
+        const put = (x: number, t: number): void => void map.writeUInt16LE(t | 0x2000, (6 * 32 + x) * 2);
+        for (let i = 0; i < 4; i++) put(15 + i, 1241);
+        for (let i = 0; i < length; i++) put(12 + i, tile + i);
+        const tmp = join(tmpdir(), `pokejs_summary_skills_${mode}.bin`);
+        writeFileSync(tmp, map);
+        save('summary', `page_skills_${mode}.png`, composeTilemap({ tiles: file('iv_ev_tiles.png'), map: tmp, palette: ram, mapWidth: 32, widthTiles: 30, heightTiles: 20, transparentZero: true }));
+      }
+    }
+    // La ventana STATUS (sStatusSlidingWindow1) y el puntito de quien ya ha pasado el Pokérus (DrawPokerusCuredSymbol).
+    save('summary', 'status_window.png', composeTilemap({ tiles: file('tiles.png'), map: file('status_tilemap.bin'), palette: ram, mapWidth: 10, widthTiles: 10, heightTiles: 2 }));
+    save('summary', 'pokerus_cured.png', renderTiles(sheet, [0x2c], 1, line(0), true));
     save('summary', 'move_select.png', spriteRgba(file('move_select.png')));
     // Modo olvidar movimiento: la ventana de POTENCIA/PRECISIÓN que se desliza sobre la columna izquierda
     // (sPowerAccSlidingWindow: effect_battle.bin, 10×7 casillas en 0,13) y el quinto hueco de la lista
@@ -103,6 +123,8 @@ export const summaryScreenExtractor: Extractor = {
     for (const [type, png] of Object.entries(TYPE_FILES)) {
       const f = join(root, 'graphics/types', `${png}.png`);
       if (existsSync(f)) save('ui/types', `${type}.png`, spriteRgba(f, typePals[palOf(type) - 13] ?? typePals[0]));
+      const tera = join(root, 'graphics/types/tera', `${png}.png`);
+      if (existsSync(tera)) save('ui/types', `tera_${type}.png`, spriteRgba(tera, typePals[palOf(type) - 13] ?? typePals[0]));
     }
     for (const c of ['cool', 'beauty', 'cute', 'smart', 'tough']) {
       const f = join(root, 'graphics/types', `contest_${c}.png`);

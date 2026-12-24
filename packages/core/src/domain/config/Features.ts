@@ -174,6 +174,57 @@ export const FEATURES = {
   /** El Zahorí de Rubí Omega y Zafiro Alfa: se lleva puesto (con su flag) y avisa de los objetos escondidos al andar. */
   'dowsing.flag': flag(),
   'dowsing.sounds': onOff(true),
+  /** Las MT no se gastan, como las MO. */
+  'machines.reusable': onOff(),
+  /** Los objetos con los que evolucionan al intercambiarlos (Electrizador…) también se usan desde la mochila. */
+  'items.heldEvolution': onOff(),
+  /** Las MO se pueden olvidar. */
+  'moves.forgetHidden': onOff(),
+  /** "¿Dejar de aprenderlo?" antes de renunciar a un movimiento. */
+  'moves.confirmStop': onOff(),
+  /** En la ficha y en combate se ve el tipo que tiene ahora cada movimiento (Poder Oculto, Meteorobola…). */
+  'moves.dynamicTypes': onOff(),
+  /** Sin datos de concurso en la ficha ni al recordar movimientos. */
+  'contest.hideData': onOff(),
+  /** Recordar movimientos: también los huevo, los de MT y los de tutor. */
+  'relearner.all': onOff(),
+  'relearner.sorted': onOff(),
+  'relearner.preEvolution': onOff(),
+  'relearner.anyLevel': onOff(),
+  'relearner.machines': onOff(),
+  'relearner.allMachines': onOff(),
+  'relearner.eggFlag': flag(),
+  'relearner.tutorFlag': flag(),
+  'relearner.inSummary': onOff(true),
+  'relearner.fullPp': onOff(true),
+  /** La ficha de un Pokémon: cambiarle el mote, colores de la naturaleza, IV y EV (con A), y teratipo. */
+  'summary.rename': onOff(true),
+  'summary.natureColors': onOff(true),
+  'summary.ivEv': onOff(),
+  'summary.ivEvFlag': flag(),
+  'summary.ivEvBoxOnly': onOff(),
+  'summary.ivEvLabels': onOff(),
+  'summary.ivValues': onOff(),
+  'summary.ivOnly': onOff(),
+  'summary.evOnly': onOff(),
+  'summary.teraType': onOff(),
+  /** El Pokérus (pokerus.h). */
+  'pokerus.enabled': onOff(true),
+  'pokerus.infectionOdds': amount(3),
+  'pokerus.spreadOdds': amount(21846),
+  'pokerus.strains': choice('gen4', ['gen2', 'gen3', 'gen4']),
+  'pokerus.spreadBothSides': onOff(true),
+  'pokerus.spreadKeepsDays': onOff(true),
+  'pokerus.onlyWhenHealthy': onOff(true),
+  'pokerus.visibleOnEgg': onOff(),
+  'pokerus.infectEggs': onOff(),
+  'pokerus.flag': flag(),
+  'pokerus.herdImmunity': onOff(),
+  'pokerus.weakVariant': onOff(),
+  /** Los dibujos de los Pokémon de Game Boy Advance, sus iconos y sus huellas. */
+  'graphics.gbaSprites': onOff(),
+  'graphics.gbaIcons': onOff(),
+  'graphics.gbaFootprints': onOff(),
 } as const;
 
 export type FeatureId = keyof typeof FEATURES;

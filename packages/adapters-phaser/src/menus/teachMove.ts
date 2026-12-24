@@ -1,4 +1,4 @@
-import { chooseMoveToReplace, learnedMoveText, type MoveLearnDialog, type PokemonData } from '@pokejs/core';
+import { chooseMoveToReplace, learnedMoveText, type MoveLearnDialog, type PokemonData, forgetRules } from '@pokejs/core';
 import { runSummary } from './SummaryScreen';
 import { monName, type MenuContext } from './ui';
 
@@ -23,9 +23,9 @@ export const askMoveToForget = async (ctx: MenuContext, mon: PokemonData, moveId
   };
   return chooseMoveToReplace(
     dialog,
-    { mon, moveId: moveId as never, unforgettable: config.unforgettableMoves },
+    { mon, moveId: moveId as never, unforgettable: forgetRules(config).unforgettable },
     { mon: monName(ctx.catalog, mon), move: moveName(ctx, moveId), known: mon.moves.map((m) => moveName(ctx, String(m.moveId))) },
-    { style: 'party', unforgettable: config.unforgettableMoves, askStopConfirmation: config.moveLearning?.askStopConfirmation ?? false },
+    { style: 'party', ...forgetRules(config) },
   );
 };
 

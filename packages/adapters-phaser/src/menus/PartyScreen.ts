@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { errorText, fieldMovesOf, isMailItem, text as tr, type PokemonData } from '@pokejs/core';
+import { errorText, fieldMovesOf, isMailItem, text as tr, type PokemonData, pokerusShown } from '@pokejs/core';
 import { GLYPH_BASE } from '../gba/GbaFonts';
 import { GbaText, TEXT_COLORS, type TextColors } from '../gba/GbaText';
 import { GbaWindow, type WindowRect } from '../gba/GbaWindow';
@@ -182,7 +182,7 @@ export class PartyView {
       put(x0 + info.name[0], y0 + info.name[1], monName(catalog, p));
       if (tag) put(x0 + info.desc[0], y0 + info.desc[1], tag.label, colors, 'normal');
       if (!egg) {
-        const ailment = p.currentHp <= 0 ? 'fainted' : p.status.kind !== 'none' ? p.status.kind : null;
+        const ailment = p.currentHp <= 0 ? 'fainted' : p.status.kind !== 'none' ? p.status.kind : pokerusShown(p, catalog) === 'active' ? 'pokerus' : null;
         if (ailment && STATUS_FRAME[ailment] !== undefined) {
           o.push(scene.add.image(coords[4] ?? 0, coords[5] ?? 0, IMG('status_icons'), `f${STATUS_FRAME[ailment]}`).setDepth(depth + 4).setScrollFactor(0));
         } else put(x0 + info.level[0], y0 + info.level[1], `{LV}${p.level}`);

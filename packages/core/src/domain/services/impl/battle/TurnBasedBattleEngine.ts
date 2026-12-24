@@ -655,6 +655,17 @@ export class TurnBasedBattleEngine implements BattleEngine {
     return chosen;
   }
 
+  moveType(state: BattleState, user: BattlerRef, moveId: MoveId): PokemonType | null {
+    const move = this.catalog.moves.get(moveId);
+    return move ? this.moves.moveType(new BattleDraft(state), user, move) : null;
+  }
+
+  typesOf(state: BattleState, ref: BattlerRef): readonly PokemonType[] {
+    const draft = new BattleDraft(state);
+    const mon = draft.pokemon(ref);
+    return mon ? this.moves.typesOf(mon, draft, ref) : [];
+  }
+
   /** Cambio a mitad de turno (Ida y Vuelta, Relevo…): sale el elegido y, con Relevo, hereda lo que toca. */
   private switchMidTurn(draft: BattleDraft, ref: BattlerRef, uid: PokemonUid | null, batonPass: boolean, shedTail: boolean): void {
     if (!uid) return;

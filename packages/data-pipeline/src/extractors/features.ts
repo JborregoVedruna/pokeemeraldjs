@@ -3,9 +3,9 @@ import type { ExtractContext } from '../lib/Extractor';
 
 /**
  * De qué `#define` de include/config sale cada función opcional del motor. `choices`: el valor del motor de cada valor
- * del original (los que no están, el del catálogo).
+ * del original (los que no están, el del catálogo). `from` y `to`: encendida si su generación está entre esas dos.
  */
-type Rule = string | { readonly define: string; readonly choices: Readonly<Record<string, string>> };
+type Rule = string | { readonly define: string; readonly choices: Readonly<Record<string, string>> } | { readonly define: string; readonly from: string; readonly to?: string };
 /** Los GEN_* que cambian algo por generación. */
 const GENERATIONS = { GEN_3: 'gen3', GEN_4: 'gen4', GEN_5: 'gen5', GEN_6_XY: 'gen6xy', GEN_6_ORAS: 'gen6oras', GEN_7: 'gen7' } as const;
 export const FEATURE_DEFINES: Readonly<Record<FeatureId, Rule>> = {
@@ -120,6 +120,47 @@ export const FEATURE_DEFINES: Readonly<Record<FeatureId, Rule>> = {
   'vsSeeker.chargingFlag': 'I_VS_SEEKER_CHARGING',
   'dowsing.flag': 'I_ORAS_DOWSING_FLAG',
   'dowsing.sounds': 'I_ORAS_DOWSING_SOUNDS',
+  'machines.reusable': 'I_REUSABLE_TMS',
+  'items.heldEvolution': 'I_USE_EVO_HELD_ITEMS_FROM_BAG',
+  'moves.forgetHidden': 'P_CAN_FORGET_HIDDEN_MOVE',
+  'moves.confirmStop': 'P_ASK_MOVE_CONFIRMATION',
+  'moves.dynamicTypes': 'P_SHOW_DYNAMIC_TYPES',
+  'contest.hideData': 'C_HIDE_CONTEST_DATA',
+  'relearner.all': 'P_ENABLE_MOVE_RELEARNERS',
+  'relearner.sorted': 'P_SORT_MOVES',
+  'relearner.preEvolution': 'P_PRE_EVO_MOVES',
+  'relearner.anyLevel': 'P_ENABLE_ALL_LEVEL_UP_MOVES',
+  'relearner.machines': 'P_TM_MOVES_RELEARNER',
+  'relearner.allMachines': 'P_ENABLE_ALL_TM_MOVES',
+  'relearner.eggFlag': 'P_FLAG_EGG_MOVES',
+  'relearner.tutorFlag': 'P_FLAG_TUTOR_MOVES',
+  'relearner.inSummary': 'P_SUMMARY_SCREEN_MOVE_RELEARNER',
+  'relearner.fullPp': 'P_SUMMARY_MOVE_RELEARNER_FULL_PP',
+  'summary.rename': 'P_SUMMARY_SCREEN_RENAME',
+  'summary.natureColors': 'P_SUMMARY_SCREEN_NATURE_COLORS',
+  'summary.ivEv': 'P_SUMMARY_SCREEN_IV_EV_INFO',
+  'summary.ivEvFlag': 'P_FLAG_SUMMARY_SCREEN_IV_EV_INFO',
+  'summary.ivEvBoxOnly': 'P_SUMMARY_SCREEN_IV_EV_BOX_ONLY',
+  'summary.ivEvLabels': 'P_SUMMARY_SCREEN_IV_EV_TILESET',
+  'summary.ivValues': 'P_SUMMARY_SCREEN_IV_EV_VALUES',
+  'summary.ivOnly': 'P_SUMMARY_SCREEN_IV_ONLY',
+  'summary.evOnly': 'P_SUMMARY_SCREEN_EV_ONLY',
+  'summary.teraType': { define: 'P_SHOW_TERA_TYPE', from: 'GEN_9' },
+  'pokerus.enabled': 'P_POKERUS_ENABLED',
+  'pokerus.infectionOdds': 'P_POKERUS_INFECTION_ODDS',
+  'pokerus.spreadOdds': 'P_POKERUS_SPREAD_ODDS',
+  'pokerus.strains': { define: 'P_POKERUS_STRAIN_DISTRIBUTION', choices: { GEN_2: 'gen2', GEN_3: 'gen3' } },
+  'pokerus.spreadBothSides': { define: 'P_POKERUS_SPREAD_ADJACENCY', from: 'GEN_3' },
+  'pokerus.spreadKeepsDays': { define: 'P_POKERUS_SPREAD_DAYS_LEFT', from: 'GEN_3' },
+  'pokerus.onlyWhenHealthy': { define: 'P_POKERUS_INFECT_AGAIN', from: 'GEN_3' },
+  'pokerus.visibleOnEgg': { define: 'P_POKERUS_VISIBLE_ON_EGG', from: 'GEN_3', to: 'GEN_6' },
+  'pokerus.infectEggs': 'P_POKERUS_INFECT_EGG',
+  'pokerus.flag': 'P_POKERUS_FLAG_INFECTION',
+  'pokerus.herdImmunity': 'P_POKERUS_HERD_IMMUNITY',
+  'pokerus.weakVariant': 'P_POKERUS_WEAK_VARIANT',
+  'graphics.gbaSprites': 'P_GBA_STYLE_SPECIES_GFX',
+  'graphics.gbaIcons': 'P_GBA_STYLE_SPECIES_ICONS',
+  'graphics.gbaFootprints': 'P_GBA_STYLE_SPECIES_FOOTPRINTS',
 };
 
 /** El nombre de la flag o la variable que el juego ha puesto en un `#define` (0 = ninguna). */
@@ -140,6 +181,7 @@ export const extractFeatures = (source: ExtractContext['source']): FeatureConfig
     let value: unknown;
     if (spec.kind === 'flag') value = symbolOf(source, define);
     else if (spec.kind === 'var') value = symbolOf(source, define) ?? (number() || null);
+    else if (typeof rule !== 'string' && 'from' in rule) value = number() >= source.number(rule.from) && (!rule.to || number() <= source.number(rule.to));
     else if (typeof rule !== 'string') value = Object.entries(rule.choices).find(([name]) => (source.defines.get(define) ?? '').trim() === name || (source.defines.has(name) && source.number(name) === number()))?.[1] ?? spec.default;
     else value = spec.kind === 'switch' ? number() !== 0 : number();
     if (value !== spec.default) out[id] = value;

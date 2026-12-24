@@ -484,7 +484,7 @@ const runBagScreen = async (ctx: MenuContext, mode: Mode, remembered: { pocket: 
         // sContextMenuItems_FavorLady (DAR / SALIR), _QuizLady (CONFIRMAR / SALIR) y _Apprentice (MOSTRAR / SALIR); los
         // objetos importantes, solo SALIR.
         view.describe(item, tr('gText_Var1IsSelected', { STR_VAR_1: item.name }));
-        const allowed = item.pocket !== 'key_items';
+        const allowed = item.pocket !== 'key_items' && !item.important;
         const action = mode === 'favor_lady' ? tr('gMenuText_Give2') : mode === 'quiz_lady' ? tr('gMenuText_Confirm') : tr('bag.action.show');
         const labels = allowed ? [action, tr('gText_Cancel2')] : [tr('gText_Cancel2')];
         const picked = await runGbaMenu(ctx, labels, { left: 22, top: allowed ? 15 : 17, width: 7, height: labels.length * 2, depth: MENU_DEPTH + 30 });
@@ -496,7 +496,7 @@ const runBagScreen = async (ctx: MenuContext, mode: Mode, remembered: { pocket: 
         continue;
       }
       if (mode === 'give') {
-        if (item.pocket === 'key_items') {
+        if (item.pocket === 'key_items' || item.important) {
           await ctx.say(tr('bag.cant_be_held', { STR_VAR_1: item.name }));
           continue;
         }
@@ -538,6 +538,11 @@ const runBagScreen = async (ctx: MenuContext, mode: Mode, remembered: { pocket: 
       }
       if (action === 'check_tag') {
         await ctx.say(item.description);
+        continue;
+      }
+      // ItemMenu_Give: las MO y las MT reutilizables no se pueden llevar.
+      if (action === 'give' && item.important) {
+        await ctx.say(tr('bag.cant_be_held', { STR_VAR_1: item.name }));
         continue;
       }
       if (action === 'give') {

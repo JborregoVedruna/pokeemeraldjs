@@ -313,6 +313,8 @@ export const itemsExtractor: Extractor = {
         ...(withFeature.has(key) ? { descriptionWith: [withFeature.get(key)!] } : {}),
         icon: iconOf(constToId(key, 'ITEM_'), body),
         ...(source.number(f.get('importance') ?? '0') || f.get('notConsumed') === 'TRUE' ? { reusable: true } : {}),
+        ...(source.number(f.get('importance') ?? '0') ? { important: true } : {}),
+        ...(/\.fieldUseFunc\s*=\s*EVO_HELD_ITEM_FIELD_FUNC/.test(body) ? { heldEvolution: true } : {}),
         ...(f.get('holdEffect') && !isNoneConstant(f.get('holdEffect') ?? '') ? { holdEffect: constToId(f.get('holdEffect') ?? '', 'HOLD_EFFECT_') } : {}),
         ...(holdEffect === 'HOLD_EFFECT_POWER_ITEM' && STATS[f.get('secondaryId') ?? ''] ? { holdStat: STATS[f.get('secondaryId') ?? ''] } : {}),
         ...holdDetails(f.get('holdEffectParam'), f.get('secondaryId'), (v) => source.number(v, localDefines)),

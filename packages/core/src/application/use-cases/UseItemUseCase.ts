@@ -1,3 +1,4 @@
+import { forgetRules } from '../pokemon/MoveLearnFlow';
 import { otherAbility } from '../../domain/pokemon/AbilityItems';
 import { ok, err, domainError, type Result } from '../../shared/Result';
 import type { Item, ItemId, Pocket } from '../../domain/items/Item';
@@ -104,7 +105,7 @@ export class UseItemUseCase {
         this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG),
       ]);
       if (!canLearnByMachine(species, move.id)) return err(domainError('teach.incompatible', `${species.name} no puede aprender ${move.name}.`));
-      const taught = teachMove(target, move, input.forgetMoveIndex ?? null, config.unforgettableMoves);
+      const taught = teachMove(target, move, input.forgetMoveIndex ?? null, forgetRules(config).unforgettable);
       if (!taught.ok) return taught;
       let inventory = player.inventory;
       if (!item.reusable) {

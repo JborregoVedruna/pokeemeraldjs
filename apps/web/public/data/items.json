@@ -1888,6 +1888,7 @@
     "description": "Use to escape instantly from a cave or a dungeon.",
     "icon": "items/escape_rope.png",
     "reusable": true,
+    "important": true,
     "flingPower": 30
   },
   {
@@ -3459,6 +3460,7 @@
     },
     "description": "A strange scale held by Dragon- type Pokémon.",
     "icon": "items/dragon_scale.png",
+    "heldEvolution": true,
     "holdParam": 10,
     "flingPower": 30,
     "sortType": 15
@@ -3474,6 +3476,7 @@
     },
     "description": "A peculiar box made by Silph Co.",
     "icon": "items/upgrade.png",
+    "heldEvolution": true,
     "flingPower": 30,
     "sortType": 15
   },
@@ -3488,6 +3491,7 @@
     },
     "description": "A protective item. It is loved by a certain Pokémon.",
     "icon": "items/protector.png",
+    "heldEvolution": true,
     "flingPower": 80,
     "sortType": 15
   },
@@ -3502,6 +3506,7 @@
     },
     "description": "A box of electric energy loved by a certain Pokémon.",
     "icon": "items/electirizer.png",
+    "heldEvolution": true,
     "flingPower": 80,
     "sortType": 15
   },
@@ -3516,6 +3521,7 @@
     },
     "description": "A box of magma energy loved by a certain Pokémon.",
     "icon": "items/magmarizer.png",
+    "heldEvolution": true,
     "flingPower": 80,
     "sortType": 15
   },
@@ -3530,6 +3536,7 @@
     },
     "description": "A transparent device overflowing with dubious data.",
     "icon": "items/dubious_disc.png",
+    "heldEvolution": true,
     "flingPower": 50,
     "sortType": 15
   },
@@ -3544,6 +3551,7 @@
     },
     "description": "A cloth imbued with energy loved by a certain Pokémon.",
     "icon": "items/reaper_cloth.png",
+    "heldEvolution": true,
     "flingPower": 10,
     "sortType": 15
   },
@@ -3558,6 +3566,7 @@
     },
     "description": "A mysterious scale that makes certain Pokémon evolve.",
     "icon": "items/prism_scale.png",
+    "heldEvolution": true,
     "flingPower": 30,
     "sortType": 15
   },
@@ -3572,6 +3581,7 @@
     },
     "description": "A soft and sweet treat loved by a certain Pokémon.",
     "icon": "items/whipped_dream.png",
+    "heldEvolution": true,
     "flingPower": 80,
     "sortType": 15
   },
@@ -3586,6 +3596,7 @@
     },
     "description": "A sachet with perfumes loved by a certain Pokémon.",
     "icon": "items/sachet.png",
+    "heldEvolution": true,
     "flingPower": 80,
     "sortType": 15
   },
@@ -3600,6 +3611,7 @@
     },
     "description": "Makes certain species of Pokémon evolve.",
     "icon": "items/oval_stone.png",
+    "heldEvolution": true,
     "flingPower": 80,
     "sortType": 15
   },
@@ -6746,6 +6758,7 @@
     },
     "description": "A held item that boosts the Sp. Def of Clamperl.",
     "icon": "items/deep_sea_scale.png",
+    "heldEvolution": true,
     "holdEffect": "deep_sea_scale",
     "flingPower": 30,
     "sortType": 20
@@ -6762,6 +6775,7 @@
     },
     "description": "A held item that boosts the Sp. Atk of Clamperl.",
     "icon": "items/deep_sea_tooth.png",
+    "heldEvolution": true,
     "holdEffect": "deep_sea_tooth",
     "flingPower": 90,
     "sortType": 20
@@ -7456,6 +7470,7 @@
     },
     "description": "A held item that raises the power of Steel-type moves.",
     "icon": "items/metal_coat.png",
+    "heldEvolution": true,
     "holdEffect": "type_power",
     "holdParam": 20,
     "holdType": "steel",
@@ -7824,6 +7839,7 @@
     },
     "description": "A held item that may cause flinching when the foe is hit.",
     "icon": "items/kings_rock.png",
+    "heldEvolution": true,
     "holdEffect": "flinch",
     "holdParam": 10,
     "flingPower": 30,
@@ -8246,6 +8262,7 @@
     },
     "description": "A held item that improves the critical-hit rate.",
     "icon": "items/razor_claw.png",
+    "heldEvolution": true,
     "holdEffect": "scope_lens",
     "flingPower": 80,
     "sortType": 20
@@ -8261,6 +8278,7 @@
     },
     "description": "A held item that may cause flinching when the foe is hit.",
     "icon": "items/razor_fang.png",
+    "heldEvolution": true,
     "holdEffect": "flinch",
     "holdParam": 10,
     "flingPower": 30,
@@ -10721,6 +10739,7 @@
     "description": "Attacks the foe with sharp blades or claws.",
     "icon": "items/hm_cut.png",
     "reusable": true,
+    "important": true,
     "number": 1
   },
   {
@@ -10736,6 +10755,7 @@
     "description": "Flies up on the first turn, then attacks next turn.",
     "icon": "items/hm_fly.png",
     "reusable": true,
+    "important": true,
     "number": 2
   },
   {
@@ -10751,6 +10771,7 @@
     "description": "Creates a huge wave, then crashes it on all others.",
     "icon": "items/hm_surf.png",
     "reusable": true,
+    "important": true,
     "number": 3
   },
   {
@@ -10766,6 +10787,7 @@
     "description": "Builds enormous power, then slams the foe.",
     "icon": "items/hm_strength.png",
     "reusable": true,
+    "important": true,
     "number": 4
   },
   {
@@ -10781,6 +10803,7 @@
     "description": "Looses a powerful blast of light that lowers accuracy.",
     "icon": "items/hm_flash.png",
     "reusable": true,
+    "important": true,
     "number": 5
   },
   {
@@ -10796,6 +10819,7 @@
     "description": "A rock-crushingly tough attack that may lower Defense.",
     "icon": "items/hm_rock_smash.png",
     "reusable": true,
+    "important": true,
     "number": 6
   },
   {
@@ -10811,6 +10835,7 @@
     "description": "Attacks with power to climb waterfalls. May flinch.",
     "icon": "items/hm_waterfall.png",
     "reusable": true,
+    "important": true,
     "number": 7
   },
   {
@@ -10826,6 +10851,7 @@
     "description": "Dives underwater the 1st turn, then attacks next turn.",
     "icon": "items/hm_dive.png",
     "reusable": true,
+    "important": true,
     "number": 8
   },
   {
@@ -10839,7 +10865,8 @@
     },
     "description": "Increases the chance of finding Pokémon Eggs.",
     "icon": "items/oval_charm.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "shiny_charm",
@@ -10852,7 +10879,8 @@
     },
     "description": "Increases the chance of finding Shiny Pokémon.",
     "icon": "items/shiny_charm.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "catching_charm",
@@ -10865,7 +10893,8 @@
     },
     "description": "Increases the chance of getting a critical catch.",
     "icon": "items/catching_charm.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "exp_charm",
@@ -10878,7 +10907,8 @@
     },
     "description": "Increases the Exp. Points that Pokémon can get.",
     "icon": "items/exp_charm.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "rotom_catalog",
@@ -10891,7 +10921,8 @@
     },
     "description": "Use to have Rotom hop in and out of the devices listed.",
     "icon": "items/rotom_catalog.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "gracidea",
@@ -10904,7 +10935,8 @@
     },
     "description": "A flower given as an expression of gratitude.",
     "icon": "items/gracidea.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "reveal_glass",
@@ -10918,7 +10950,8 @@
     },
     "description": "Returns a Pokémon back to its original shape.",
     "icon": "items/reveal_glass.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "dna_splicers",
@@ -10932,7 +10965,8 @@
     },
     "description": "A splicer that fuses Kyurem and a certain Pokémon.",
     "icon": "items/dna_splicers.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "zygarde_cube",
@@ -10945,7 +10979,8 @@
     },
     "description": "An item to change Zygarde's forms.",
     "icon": "items/zygarde_cube.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "prison_bottle",
@@ -10958,7 +10993,8 @@
     },
     "description": "A bottle used to seal a certain Pokémon long ago.",
     "icon": "items/prison_bottle.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "n_solarizer",
@@ -10971,7 +11007,8 @@
     },
     "description": "Fuses or separates Necrozma and Solgaleo.",
     "icon": "items/n_solarizer.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "n_lunarizer",
@@ -10984,7 +11021,8 @@
     },
     "description": "Fuses or separates Necrozma and Lunala.",
     "icon": "items/n_lunarizer.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "reins_of_unity",
@@ -10998,7 +11036,8 @@
     },
     "description": "Unites or separates Calyrex and its steed.",
     "icon": "items/reins_of_unity.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "mega_ring",
@@ -11011,7 +11050,8 @@
     },
     "description": "Enables Pokémon with Mega Stones to Mega Evolve.",
     "icon": "items/mega_ring.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "z_power_ring",
@@ -11024,7 +11064,8 @@
     },
     "description": "A ring that enables Pokémon to use Z-Power.",
     "icon": "items/z_power_ring.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "dynamax_band",
@@ -11037,7 +11078,8 @@
     },
     "description": "Allows Pokémon to Dynamax when at a Power Spot.",
     "icon": "items/dynamax_band.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "bicycle",
@@ -11051,7 +11093,8 @@
     },
     "description": "A folding bicycle that is faster than the Running Shoes.",
     "icon": "items/bicycle.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "mach_bike",
@@ -11065,7 +11108,8 @@
     },
     "description": "A folding bicycle that doubles your speed or better.",
     "icon": "items/mach_bike.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "acro_bike",
@@ -11079,7 +11123,8 @@
     },
     "description": "A folding bicycle capable of jumps and wheelies.",
     "icon": "items/acro_bike.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "old_rod",
@@ -11093,7 +11138,8 @@
     },
     "description": "Use by any body of water to fish for wild Pokémon.",
     "icon": "items/old_rod.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "good_rod",
@@ -11107,7 +11153,8 @@
     },
     "description": "A decent fishing rod for catching wild Pokémon.",
     "icon": "items/good_rod.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "super_rod",
@@ -11121,7 +11168,8 @@
     },
     "description": "The best fishing rod for catching wild Pokémon.",
     "icon": "items/super_rod.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "dowsing_machine",
@@ -11134,7 +11182,8 @@
     },
     "description": "A device that signals an invisible item by sound.",
     "icon": "items/dowsing_machine.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "town_map",
@@ -11148,7 +11197,8 @@
     },
     "description": "Can be viewed anytime. Shows your present location.",
     "icon": "items/town_map.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "vs_seeker",
@@ -11161,7 +11211,8 @@
     },
     "description": "A rechargeable unit that flags battle- ready Trainers.",
     "icon": "items/vs_seeker.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "berry_pouch",
@@ -11175,7 +11226,8 @@
     },
     "description": "A convenient container that holds Berries.",
     "icon": "items/berry_pouch.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "pokemon_box_link",
@@ -11189,7 +11241,8 @@
     },
     "description": "Allows access to the Pokémon Storage System.",
     "icon": "items/pokemon_box_link.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "coin_case",
@@ -11203,7 +11256,8 @@
     },
     "description": "A case that holds up to 9,999 Coins.",
     "icon": "items/coin_case.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "powder_jar",
@@ -11217,7 +11271,8 @@
     },
     "description": "Stores Berry Powder made using a Berry Crusher.",
     "icon": "items/powder_jar.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "wailmer_pail",
@@ -11230,7 +11285,8 @@
     },
     "description": "A tool used for watering Berries and plants.",
     "icon": "items/wailmer_pail.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "poke_radar",
@@ -11243,7 +11299,8 @@
     },
     "description": "A tool that can search out Pokémon hiding in grass.",
     "icon": "items/poke_radar.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "pokeblock_case",
@@ -11256,7 +11313,8 @@
     },
     "description": "A case for holding {POKEBLOCK}s made with a Berry Blender.",
     "icon": "items/pokeblock_case.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "soot_sack",
@@ -11269,7 +11327,8 @@
     },
     "description": "A sack used to gather and hold volcanic ash.",
     "icon": "items/soot_sack.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "poke_flute",
@@ -11282,7 +11341,8 @@
     },
     "description": "A sweet-sounding flute that awakens Pokémon.",
     "icon": "items/poke_flute.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "fame_checker",
@@ -11295,7 +11355,8 @@
     },
     "description": "Stores information on famous people for instant recall.",
     "icon": "items/fame_checker.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "teachy_tv",
@@ -11308,7 +11369,8 @@
     },
     "description": "A TV set tuned to an advice program for Trainers.",
     "icon": "items/teachy_tv.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "ss_ticket",
@@ -11321,7 +11383,8 @@
     },
     "description": "The ticket required for sailing on a ferry.",
     "icon": "items/ss_ticket.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "eon_ticket",
@@ -11334,7 +11397,8 @@
     },
     "description": "The ticket for a ferry to a distant southern island.",
     "icon": "items/eon_ticket.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "mystic_ticket",
@@ -11347,7 +11411,8 @@
     },
     "description": "A ticket required to board the ship to Navel Rock.",
     "icon": "items/mystic_ticket.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "aurora_ticket",
@@ -11360,7 +11425,8 @@
     },
     "description": "A ticket required to board the ship to Birth Island.",
     "icon": "items/aurora_ticket.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "old_sea_map",
@@ -11373,7 +11439,8 @@
     },
     "description": "A faded sea chart that shows the way to a certain island.",
     "icon": "items/old_sea_map.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "letter",
@@ -11386,7 +11453,8 @@
     },
     "description": "A letter to Steven from the President of the Devon Corp.",
     "icon": "items/letter.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "devon_parts",
@@ -11400,7 +11468,8 @@
     },
     "description": "A package that contains Devon's machine parts.",
     "icon": "items/devon_parts.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "go_goggles",
@@ -11414,7 +11483,8 @@
     },
     "description": "Nifty goggles that protect eyes from desert sandstorms.",
     "icon": "items/go_goggles.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "devon_scope",
@@ -11427,7 +11497,8 @@
     },
     "description": "A device by Devon that signals any unseeable Pokémon.",
     "icon": "items/devon_scope.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "basement_key",
@@ -11440,7 +11511,8 @@
     },
     "description": "The key for New Mauville beneath Mauville City.",
     "icon": "items/basement_key.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "scanner",
@@ -11453,7 +11525,8 @@
     },
     "description": "A device found inside the Abandoned Ship.",
     "icon": "items/scanner.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "storage_key",
@@ -11466,7 +11539,8 @@
     },
     "description": "The key to the storage inside the Abandoned Ship.",
     "icon": "items/storage_key.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "key_to_room_1",
@@ -11480,7 +11554,8 @@
     },
     "description": "A key that opens a door inside the Abandoned Ship.",
     "icon": "items/key_to_room_1.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "key_to_room_2",
@@ -11494,7 +11569,8 @@
     },
     "description": "A key that opens a door inside the Abandoned Ship.",
     "icon": "items/key_to_room_2.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "key_to_room_4",
@@ -11508,7 +11584,8 @@
     },
     "description": "A key that opens a door inside the Abandoned Ship.",
     "icon": "items/key_to_room_4.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "key_to_room_6",
@@ -11522,7 +11599,8 @@
     },
     "description": "A key that opens a door inside the Abandoned Ship.",
     "icon": "items/key_to_room_6.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "meteorite",
@@ -11535,7 +11613,8 @@
     },
     "description": "A rock that allows a certain Pokémon to change Formes.",
     "icon": "items/meteorite.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "magma_emblem",
@@ -11548,7 +11627,8 @@
     },
     "description": "A medal-like item in the same shape as Team Magma's mark.",
     "icon": "items/magma_emblem.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "contest_pass",
@@ -11562,7 +11642,8 @@
     },
     "description": "The pass required for entering Pokémon Contests.",
     "icon": "items/contest_pass.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "parcel",
@@ -11575,7 +11656,8 @@
     },
     "description": "A parcel for Prof. Oak from a Pokémon Mart's clerk.",
     "icon": "items/parcel.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "secret_key",
@@ -11588,7 +11670,8 @@
     },
     "description": "The key to the Cinnabar Island Gym's entrance.",
     "icon": "items/secret_key.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "bike_voucher",
@@ -11601,7 +11684,8 @@
     },
     "description": "A voucher for obtaining a bicycle from the Bike Shop.",
     "icon": "items/bike_voucher.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "gold_teeth",
@@ -11615,7 +11699,8 @@
     },
     "description": "Gold dentures lost by the Safari Zone's Warden.",
     "icon": "items/gold_teeth.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "card_key",
@@ -11628,7 +11713,8 @@
     },
     "description": "A card-type door key used in Silph Co's office.",
     "icon": "items/card_key.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "lift_key",
@@ -11641,7 +11727,8 @@
     },
     "description": "An elevator key used in Team Rocket's Hideout.",
     "icon": "items/lift_key.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "silph_scope",
@@ -11654,7 +11741,8 @@
     },
     "description": "Silph Co's scope makes unseeable Pokémon visible.",
     "icon": "items/silph_scope.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "tri_pass",
@@ -11668,7 +11756,8 @@
     },
     "description": "A pass for ferries between One, Two, and Three Island.",
     "icon": "items/tri_pass.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "rainbow_pass",
@@ -11682,7 +11771,8 @@
     },
     "description": "For ferries serving Vermilion and the Sevii Islands.",
     "icon": "items/rainbow_pass.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "tea",
@@ -11696,7 +11786,8 @@
     },
     "description": "A thirst-quenching tea prepared by an old lady.",
     "icon": "items/tea.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "ruby",
@@ -11710,7 +11801,8 @@
     },
     "description": "An exquisite, red- glowing gem that symbolizes passion.",
     "icon": "items/ruby.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "sapphire",
@@ -11723,7 +11815,8 @@
     },
     "description": "A brilliant blue gem that symbolizes honesty.",
     "icon": "items/sapphire.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "ability_shield",
@@ -11913,6 +12006,7 @@
     "description": "A peculiar scroll that makes certain Pokémon evolve.",
     "icon": "items/scroll_of_darkness.png",
     "reusable": true,
+    "important": true,
     "sortType": 15
   },
   {
@@ -11928,6 +12022,7 @@
     "description": "A peculiar scroll that makes certain Pokémon evolve.",
     "icon": "items/scroll_of_waters.png",
     "reusable": true,
+    "important": true,
     "sortType": 15
   },
   {
@@ -11941,7 +12036,8 @@
     },
     "description": "When charged, it can cause Pokémon to Terastallize.",
     "icon": "items/tera_orb.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "tiny_bamboo_shoot",
@@ -12540,7 +12636,8 @@
     },
     "description": "Increases the number of Tera Shards from raids.",
     "icon": "items/glimmering_charm.png",
-    "reusable": true
+    "reusable": true,
+    "important": true
   },
   {
     "id": "metal_alloy",

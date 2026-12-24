@@ -1,3 +1,7 @@
+import type { MoveId } from '../domain/pokemon/Move';
+import type { PokemonType } from '../domain/pokemon/PokemonType';
+import type { BattlerRef } from '../domain/battle/BattleTypes';
+import type { BattleState } from '../domain/battle/BattleTypes';
 import { PlayClock } from './world/PlayClock';
 import type { DexNavService } from './dexnav/DexNavService';
 import { isOnBike } from '../domain/player/PlayerState';
@@ -96,6 +100,8 @@ export interface GameQueries {
   regionMap(): Promise<RegionMapData | null>;
   /** Habilidad por id (nombre y descripción para la ficha del Pokémon). */
   ability(id: string): Promise<Ability | null>;
+  /** En combate: el tipo con el que golpearía ahora un movimiento y la eficacia contra ese objetivo (null: de estado). */
+  moveAgainst(state: BattleState, user: BattlerRef, moveId: MoveId, target: BattlerRef | null): { readonly type: PokemonType | null; readonly against: readonly PokemonType[] };
 }
 
 export interface GameApplication {
@@ -117,7 +123,10 @@ export interface GameApplication {
   readonly summary: {
     options(loc: StorageLoc): Promise<{ readonly rename: boolean; readonly relearn: boolean }>;
     rename(loc: StorageLoc): Promise<void>;
-    relearn(loc: StorageLoc): Promise<void>;
+    /** Cambia de sitio dos movimientos. */
+    swapMoves(loc: StorageLoc, a: number, b: number): void;
+    /** `contest`: desde la página de concurso. */
+    relearn(loc: StorageLoc, contest?: boolean): Promise<void>;
   };
 }
 
@@ -568,6 +577,7 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
       return pending && mon && !mon.moves.some((m) => m.moveId === pending.moveId) ? String(pending.moveId) : null;
     },
     regionMap: () => ports.data.getRegionMap().catch(() => null),
+    moveAgainst: (state, user, moveId, target) => ({ type: services.battle.moveType(state, user, moveId), against: target ? services.battle.typesOf(state, target) : [] }),
     ability: (id) => ports.data.getAbility(AbilityId(id)).catch(() => null),
     player: () => session.player?.toJSON() ?? null,
     playTimeMs: () => {
@@ -579,5 +589,5 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
   const pokenav = new PokenavService(session, ports.data, ports.random, ports.events);
   const mail = new MailService(session, ports.data, ports.events);
   return { commands: bus, queries, session, events: ports.events, pokenav, mail, pokeblocks: new PokeblockService(session, ports.events), evolution, dexNav: scripts.dexNav,
-    summary: { options: (loc) => scripts.summaryOptions(loc), rename: (loc) => scripts.renameFromSummary(loc), relearn: (loc) => scripts.relearnFromSummary(loc) } };
+    summary: { options: (loc) => scripts.summaryOptions(loc), rename: (loc) => scripts.renameFromSummary(loc), swapMoves: (loc, a, b) => scripts.swapMoves(loc, a, b), relearn: (loc, contest) => scripts.relearnFromSummary(loc, contest) } };
 };

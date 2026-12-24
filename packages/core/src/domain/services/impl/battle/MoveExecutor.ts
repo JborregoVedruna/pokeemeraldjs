@@ -1,3 +1,4 @@
+import { abilityMoveType, ownMoveType, weatherBallType } from './MoveTypes';
 import { affectionHearts } from '../../../pokemon/Friendship';
 import type { ActiveBattler, BattlerRef, SideConditions, SideId } from '../../../battle/BattleTypes';
 import type { Weather } from '../../../battle/Weather';
@@ -22,7 +23,7 @@ import { Gimmicks, activeGimmick, withoutDynamax, zMovePower } from './Gimmicks'
 import { HeldItems } from './HeldItems';
 import { Abilities } from './Abilities';
 import { isCommanderActive, orderUpStat } from './Commander';
-import { basePowerOf, hiddenPowerType, isTwoTurnMove, rollMagnitude, rollPresent, SEMI_INVULNERABLE_HIT, TERRAIN_TYPE, type PowerContext } from './MoveEffects';
+import { basePowerOf, isTwoTurnMove, rollMagnitude, rollPresent, SEMI_INVULNERABLE_HIT, TERRAIN_TYPE, type PowerContext } from './MoveEffects';
 
 /** Claves de stats tal y como aparecen en moves.json -> BattleStat. */
 const STAT_KEYS: Readonly<Record<string, BattleStat>> = {
@@ -2861,20 +2862,8 @@ export class MoveExecutor {
       case 'weather_ball':
         type = weatherBallType(draft.weather.weather);
         break;
-      case 'hidden_power':
-        type = hiddenPowerType(user);
-        break;
-      case 'change_type_on_item': {
-        // Sentencia (tablas), Tecno Shock (discos), Multiataque (memorias).
-        const held = item(user.heldItemId);
-        if (held?.holdType && held.holdEffect === String(move.effect.params?.['holdEffect'] ?? '')) type = held.holdType as PokemonType;
-        break;
-      }
       case 'tera_blast':
         type = this.gimmicks.activeTera(draft, userRef) ?? type;
-        break;
-      case 'tera_starstorm':
-        if (String(user.speciesId) === 'terapagos_stellar') type = 'stellar';
         break;
       case 'revelation_dance':
         type = this.typesOf(user, draft, userRef)[0] ?? move.type;
@@ -2884,25 +2873,13 @@ export class MoveExecutor {
         if (gift) type = gift.type as PokemonType;
         break;
       }
-      // Formas que cambian el tipo: Garrote Liana (máscaras de Ogerpon), Furia Taurina (Tauros de Paldea) y
-      // Rueda Aural (Morpeko hambriento).
-      case 'ivy_cudgel':
-      case 'raging_bull':
-      case 'aura_wheel': {
-        const forms: Readonly<Record<string, PokemonType>> = {
-          ogerpon_wellspring: 'water', ogerpon_hearthflame: 'fire', ogerpon_cornerstone: 'rock',
-          tauros_paldea_combat: 'fighting', tauros_paldea_blaze: 'fire', tauros_paldea_aqua: 'water', morpeko_hangry: 'dark',
-        };
-        const form = Object.keys(forms).find((f) => String(user.speciesId).startsWith(f));
-        if (form) type = forms[form]!;
-        break;
-      }
       case 'terrain_pulse': {
         const terrain = this.terrain(draft);
         if (terrain && this.grounded(draft, userRef)) type = (TERRAIN_TYPE[terrain] ?? move.type) as PokemonType;
         break;
       }
       default:
+        type = ownMoveType(user, move, this.catalog) ?? type;
         break;
     }
     // Piel Celeste, Feérica, Helada, Eléctrica, Dragón, Normalidad y Voz Fluida.
@@ -2950,13 +2927,7 @@ export class MoveExecutor {
 
   /** Tipo que pone una habilidad al movimiento (Piel Celeste…), o null. */
   ateType(draft: BattleDraft, userRef: BattlerRef, move: Move, type: PokemonType): PokemonType | null {
-    if (move.special?.kind === 'z' && move.category !== 'status') return null;
-    const ability = this.abilityOf(draft, userRef);
-    const ate: Readonly<Record<string, PokemonType>> = { aerilate: 'flying', pixilate: 'fairy', refrigerate: 'ice', galvanize: 'electric', dragonize: 'dragon' };
-    if (ate[ability] && type === 'normal' && move.id !== 'struggle') return ate[ability]!;
-    if (ability === 'normalize' && move.id !== 'struggle' && !['hidden_power', 'weather_ball', 'natural_gift', 'judgment', 'techno_blast', 'multi_attack', 'terrain_pulse'].includes(move.effect.kind)) return 'normal';
-    if (ability === 'liquid_voice' && move.flags.sound) return 'water';
-    return null;
+    return abilityMoveType(this.abilityOf(draft, userRef), move, type);
   }
 
   /** Físico o especial según cuál haría más daño (Ataque frente a At. Esp.). */
@@ -3715,11 +3686,3 @@ export class MoveExecutor {
   }
 }
 
-/** Bola Clima: el tipo del clima. */
-const weatherBallType = (weather: Weather): PokemonType => {
-  if (weather === 'sun' || weather === 'harsh_sun') return 'fire';
-  if (weather === 'rain' || weather === 'heavy_rain') return 'water';
-  if (weather === 'sandstorm') return 'rock';
-  if (weather === 'hail' || weather === 'snow') return 'ice';
-  return 'normal';
-};

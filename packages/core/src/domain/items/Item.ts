@@ -87,13 +87,26 @@ export type ItemUsageContext = 'field' | 'battle' | 'both' | 'none';
 
 /** Un objeto con lo que cambian las funciones opcionales encendidas. */
 export const itemWith = (item: Item, features: FeatureConfig | undefined): Item => {
-  const variant = item.descriptionWith?.find((v) => feature(features ? { features } : {}, v.feature) === true);
-  return variant ? { ...item, description: variant.description } : item;
+  const from = features ? { features } : {};
+  const variant = item.descriptionWith?.find((v) => feature(from, v.feature) === true);
+  const machine = item.effect.kind === 'teach_move' && !item.reusable && feature(from, 'machines.reusable');
+  const evolves = item.heldEvolution && feature(from, 'items.heldEvolution');
+  if (!variant && !machine && !evolves) return item;
+  return {
+    ...item,
+    ...(variant ? { description: variant.description } : {}),
+    ...(machine ? { reusable: true, important: true } : {}),
+    ...(evolves ? { effect: { kind: 'evolution' as const }, usage: 'field' as const } : {}),
+  };
 };
 
 export interface Item {
   /** Las descripciones que cambian al encender una función opcional. */
   readonly descriptionWith?: readonly { readonly feature: FeatureId; readonly description: string }[];
+  /** Hace evolucionar al que lo lleva; con `items.heldEvolution`, también desde la mochila. */
+  readonly heldEvolution?: boolean;
+  /** Importante (importance): no se puede dar, tirar ni vender, y solo se tiene uno. */
+  readonly important?: boolean;
   readonly id: ItemId;
   readonly name: string;
   /** El nombre en plural (pluralName de items.h), si tiene uno propio. */
