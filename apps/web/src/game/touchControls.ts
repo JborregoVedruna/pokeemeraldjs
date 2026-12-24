@@ -1,4 +1,4 @@
-import { isFastForwardToggled, onFastForwardChange, toggleFastForward, type PadButton, type VirtualPad } from '@pokejs/adapters-phaser';
+import { isFastForwardToggled, onFastForwardChange, toggleFastForward, type PadButton, type VirtualPad } from '@pokejs/pokeengine';
 
 /**
  * Conecta los botones [data-pad] de la consola con el mando virtual.

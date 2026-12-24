@@ -1,9 +1,9 @@
-import type Phaser from 'phaser';
-import { rawText, text as tr, textPages } from '@pokejs/core';
+import type { Phaser } from '@pokejs/pokeengine';
+import { rawText, text as tr, textPages } from '@pokejs/pokeengine';
 import {
   BLACK, FRAME_MS, GbaText, MENU_DEPTH, ScreenFade, TEXT_COLORS, WHITE, destroyAll, disposables, everyFrame, image, loadImages, measureText, releaseFromBall, returnToBall, rgb, textureKey, tween, wait,
   type MenuContext, type NewGameProfile,
-} from '../index';
+} from '@pokejs/pokeengine';
 import type { FireRedData } from './FireRedData';
 
 type Oak = FireRedData['oak'];

@@ -1,22 +1,26 @@
-import type { GameDefinition } from '../index';
+import type { GameDefinition } from '@pokejs/pokeengine';
 import type { EmeraldIntroData } from './EmeraldIntroData';
 import { emeraldProfessor } from './EmeraldNewGame';
 import { emeraldTitle } from './EmeraldTitle';
 import { playTruckSequence } from './EmeraldTruck';
 
 /**
- * Pokémon Esmeralda hecho con el motor (core + adapters-phaser): todo lo propio de Esmeralda que se le pasa
- * al motor. Es el proyecto de ejemplo de cómo crear un juego; al acabar la migración será su propio paquete
- * (`pokeemerald`), por eso solo usa la API pública del motor (`../index`) y el motor nunca importa de aquí
- * (lo comprueba `test/architecture.test.ts`).
+ * Pokémon Esmeralda hecho con el motor: todo lo propio de Esmeralda que se le pasa. Es también el proyecto de ejemplo de cómo crear
+ * un juego: solo usa la API pública de `@pokejs/pokeengine`, y el motor nunca importa de aquí (lo comprueba
+ * `pokeengine/test/architecture.test.ts`).
  */
 export type { EmeraldIntroData } from './EmeraldIntroData';
+
+/** Los huecos de decoración de los dormitorios, vacíos al empezar (FLAG_DECORATION_1 a _14). */
+const EMPTY_DECORATIONS = Array.from({ length: 14 }, (_, i) => `FLAG_DECORATION_${i + 1}`);
 
 /** La definición de Esmeralda a partir de sus datos de presentación (`data/intro.json`). */
 export const emeraldGame = (intro: EmeraldIntroData): GameDefinition => ({
   title: emeraldTitle(intro),
   professor: emeraldProfessor(intro),
   ...(intro.starter ? { starterScreen: intro.starter } : {}),
+  // NewGameInitData y WarpToTruck: 3000 de dinero, la mochila vacía y en el camión de la mudanza. Desde ahí la historia la llevan los scripts.
+  start: { mapId: 'InsideOfTruck', position: { x: 2, y: 2 }, facing: 'down', money: 3000, flags: EMPTY_DECORATIONS },
   afterNewGame: (game) => playTruckSequence(game, intro.truck),
 });
 

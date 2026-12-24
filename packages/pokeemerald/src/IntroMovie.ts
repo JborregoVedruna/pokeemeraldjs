@@ -1,5 +1,5 @@
-import Phaser from 'phaser';
-import { FRAME_MS, MENU_DEPTH, textureKey, type MenuContext } from '../index';
+import { Phaser } from '@pokejs/pokeengine';
+import { FRAME_MS, MENU_DEPTH, textureKey, type MenuContext } from '@pokejs/pokeengine';
 import type { EmeraldIntroData } from './EmeraldIntroData';
 
 type Movie = NonNullable<EmeraldIntroData['movie']>;

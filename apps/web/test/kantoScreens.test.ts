@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { CARD_PHOTO_EGG, EMPTY_GAME_CONFIG, PlayerState, pokedexSummary, trainerStars } from '@pokejs/core';
-import { PRESSED, RESET, ScreenMachine, TIMEOUT, type ScreenSounds } from '../../../packages/adapters-phaser/src/gba/ScreenMachine';
-import { newScreen } from '../../../packages/adapters-phaser/src/gba/GbaPpu';
+import { PRESSED, RESET, ScreenMachine, TIMEOUT, type ScreenSounds } from '../../../packages/pokeengine/src/gba/ScreenMachine';
+import { newScreen } from '../../../packages/pokeengine/src/gba/GbaPpu';
 import { KANTO, hasKanto, readSave, startGame } from './harness';
 
 const file = (path: string): Buffer => readFileSync(new URL(`../public/firered/${path}`, import.meta.url));

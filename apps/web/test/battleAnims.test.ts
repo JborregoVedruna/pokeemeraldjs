@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inflateSync } from 'node:zlib';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { AnimMachine, newScreen, type AnimBattler, type AnimEngineMeta, type AnimLaunch, type AnimSetup, type AnimSounds } from '../../../packages/adapters-phaser/src/battle/anims/AnimMachine';
+import { AnimMachine, newScreen, type AnimBattler, type AnimEngineMeta, type AnimLaunch, type AnimSetup, type AnimSounds } from '../../../packages/pokeengine/src/battle/anims/AnimMachine';
 import { breathe } from './harness';
 
 const DIR = join(fileURLToPath(import.meta.url), '../../public/assets/battle_anims');

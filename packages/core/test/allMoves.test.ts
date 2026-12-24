@@ -4,7 +4,7 @@ import movesAll from '../../../apps/web/public/data/moves.json';
 import itemsAll from '../../../apps/web/public/data/items.json';
 import abilitiesAll from '../../../apps/web/public/data/abilities.json';
 import stringsAll from '../../../apps/web/public/data/strings-en.json';
-import battleTexts from '../../adapters-phaser/src/text/battle-en.json';
+import battleTexts from '../../pokeengine/src/text/battle-en.json';
 import {
   DefaultDamageCalculator, DefaultPokemonFactory, SeededRandom, TurnBasedBattleEngine, obedienceLevel,
   type BattleAction, type BattleCatalog, type BattleState, type BattlerRef, type DomainEvent, type GameConfig, type Item, type Move, type PokemonData, type RandomSource, type Species,

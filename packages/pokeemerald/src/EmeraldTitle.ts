@@ -1,6 +1,6 @@
-import Phaser from 'phaser';
-import type { MenuContext, ScreenFade, TitleSequence } from '../index';
-import { BLACK, MENU_DEPTH, WHITE, destroyAll, disposables, everyFrame, image, loadImages, textureKey, tween, waitOrPress, FRAME_MS } from '../index';
+import { Phaser } from '@pokejs/pokeengine';
+import type { MenuContext, ScreenFade, TitleSequence } from '@pokejs/pokeengine';
+import { BLACK, MENU_DEPTH, WHITE, destroyAll, disposables, everyFrame, image, loadImages, textureKey, tween, waitOrPress, FRAME_MS } from '@pokejs/pokeengine';
 import type { EmeraldIntroData } from './EmeraldIntroData';
 import { runExpansionIntro } from './ExpansionIntro';
 import { runIntroMovie } from './IntroMovie';

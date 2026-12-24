@@ -1,5 +1,5 @@
-import type { MenuContext, ScreenFade } from '../index';
-import { BLACK, MENU_DEPTH, animateFront, disposables, everyFrame, image, loadImages, shinyStars, textureKey } from '../index';
+import type { MenuContext, ScreenFade } from '@pokejs/pokeengine';
+import { BLACK, MENU_DEPTH, animateFront, disposables, everyFrame, image, loadImages, shinyStars, textureKey } from '@pokejs/pokeengine';
 import type { EmeraldIntroData } from './EmeraldIntroData';
 
 type ExpansionIntroData = NonNullable<EmeraldIntroData['expansionIntro']>;

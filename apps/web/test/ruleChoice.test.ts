@@ -3,8 +3,8 @@ import {
   type GenerationData,
 } from '@pokejs/core';
 import { describe, expect, it } from 'vitest';
-import { FetchDataRepository } from '../src/game/adapters/FetchDataRepository';
-import { loadDomainServices } from '../src/game/adapters/domainServices';
+import { FetchDataRepository } from '../../../packages/pokeengine/src/boot/FetchDataRepository';
+import { loadDomainServices } from '../../../packages/pokeengine/src/boot/domainServices';
 import { data, startGame } from './harness';
 
 describe('elegir las reglas de combate', () => {

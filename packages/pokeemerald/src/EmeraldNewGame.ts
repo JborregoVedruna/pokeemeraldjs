@@ -1,5 +1,5 @@
-import { text as tr } from '@pokejs/core';
-import type { ProfessorIntroData } from '../index';
+import { text as tr } from '@pokejs/pokeengine';
+import type { ProfessorIntroData } from '@pokejs/pokeengine';
 import type { EmeraldIntroData } from './EmeraldIntroData';
 
 /**

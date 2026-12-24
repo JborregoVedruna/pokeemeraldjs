@@ -16,11 +16,11 @@ import {
   type IRendererPort,
   type PokemonData,
 } from '@pokejs/core';
-import { FetchDataRepository } from '../src/game/adapters/FetchDataRepository';
-import { loadDomainServices } from '../src/game/adapters/domainServices';
+import { FetchDataRepository } from '../../../packages/pokeengine/src/boot/FetchDataRepository';
+import { loadDomainServices } from '../../../packages/pokeengine/src/boot/domainServices';
 
 const DATA = new URL('../public/data/', import.meta.url);
-const SAVES = new URL('../../../packages/adapters-phaser/saves/', import.meta.url);
+const SAVES = new URL('../../../packages/pokeemerald/saves/', import.meta.url);
 
 /** `fetch` que lee los JSON del disco: el repositorio es el mismo que usa la web. */
 globalThis.fetch = (async (url: string) => {

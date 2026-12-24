@@ -1,7 +1,7 @@
 import { MoveId, SeededRandom, SpeciesId, type BattleAction, type BattleState, type PokemonData } from '@pokejs/core';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { data } from './harness';
-import { loadDomainServices } from '../src/game/adapters/domainServices';
+import { loadDomainServices } from '../../../packages/pokeengine/src/boot/domainServices';
 
 const random = new SeededRandom(3);
 let engine: Awaited<ReturnType<typeof loadDomainServices>>['services']['battle'];

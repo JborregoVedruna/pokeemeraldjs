@@ -22,8 +22,8 @@ export interface GameDefinition {
   readonly professor?: ProfessorIntroData;
   /** La presentación entera de la partida nueva, si no es como la de `professor`. */
   readonly newGame?: (ctx: MenuContext) => Promise<NewGameProfile>;
-  /** Dónde empieza la partida nueva (id del mapa y casilla). */
-  readonly start?: { readonly mapId: string; readonly position: { readonly x: number; readonly y: number }; readonly facing: 'up' | 'down' | 'left' | 'right' };
+  /** Dónde y con qué empieza la partida nueva. Sin esto solo se pueden cargar partidas. */
+  readonly start?: NewGameStart;
   /** Los créditos del final, si no son los del motor. */
   readonly credits?: (ctx: MenuContext, view: CreditsView) => Promise<void>;
   /** Pantalla de elegir inicial (special ChooseStarter): fondo, Poké Balls y posiciones. */
@@ -38,6 +38,17 @@ export interface GameDefinition {
    * Puede usar `runOverworldCutscene`. Sin esto, el mapa se muestra sin más.
    */
   readonly afterNewGame?: (game: Phaser.Game) => Promise<void>;
+}
+
+/** Dónde y con qué empieza una partida nueva (NewGameInitData). */
+export interface NewGameStart {
+  readonly mapId: string;
+  readonly position: { readonly x: number; readonly y: number };
+  readonly facing: 'up' | 'down' | 'left' | 'right';
+  /** El dinero con el que empieza (por defecto, 0). */
+  readonly money?: number;
+  /** Las flags que ya están puestas, además de las de new_game.json. */
+  readonly flags?: readonly string[];
 }
 
 /**

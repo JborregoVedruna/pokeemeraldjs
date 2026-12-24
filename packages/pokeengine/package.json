@@ -1,13 +1,11 @@
 {
-  "name": "@pokejs/adapters-phaser",
+  "name": "@pokejs/pokeengine",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Adaptadores de presentación (render, audio, input) y escenas de Phaser 3.",
+  "description": "Motor para crear juegos de Pokémon con Phaser 3: mapas, combates, menús, sonido y arranque. No sabe de ningún juego.",
   "exports": {
-    ".": "./src/index.ts",
-    "./emerald": "./src/emerald/index.ts",
-    "./firered": "./src/firered/index.ts"
+    ".": "./src/index.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit",

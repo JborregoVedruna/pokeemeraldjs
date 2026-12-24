@@ -1,0 +1,19 @@
+{
+  "name": "@pokejs/pokefirered",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Pokémon Rojo Fuego hecho con pokeengine (de momento, lo justo para probar en Kanto).",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@pokejs/pokeengine": "*"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0"
+  }
+}

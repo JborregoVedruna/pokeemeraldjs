@@ -9,8 +9,10 @@
   },
   "workspaces": [
     "packages/core",
+    "packages/pokeengine",
+    "packages/pokeemerald",
+    "packages/pokefirered",
     "packages/data-pipeline",
-    "packages/adapters-phaser",
     "apps/web"
   ],
   "scripts": {

@@ -1,5 +1,5 @@
-import type Phaser from 'phaser';
-import { runOverworldCutscene, type OverworldCutscene } from '../index';
+import type { Phaser } from '@pokejs/pokeengine';
+import { runOverworldCutscene, type OverworldCutscene } from '@pokejs/pokeengine';
 import type { EmeraldIntroData } from './EmeraldIntroData';
 
 type Truck = EmeraldIntroData['truck'];
