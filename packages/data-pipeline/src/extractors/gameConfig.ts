@@ -443,6 +443,12 @@ export const gameConfigExtractor: Extractor = {
     const config: GameConfig = {
       features: extractFeatures(source),
       dexNav: dexNavConfig(source),
+      // ItemUseOutOfBattle_WailmerPail y _Berry: lo que se usa con algo que hay delante.
+      itemTargets: [
+        { item: 'wailmer_pail', facing: 'BattleFrontier_OutsideEast_EventScript_Sudowoodo', script: 'BattleFrontier_OutsideEast_EventScript_WaterSudowoodo' },
+        { item: 'wailmer_pail', facing: 'BerryTreeScript', soil: 'growing', script: 'BerryTree_EventScript_ItemUseWailmerPail' },
+        { pocket: 'berries', facing: 'BerryTreeScript', soil: 'empty', script: 'BerryTree_EventScript_ItemUsePlantBerry', consume: true },
+      ],
       visibleWild: visibleWildConfig(source),
       rareFishing: rareFishing(source),
       naturalEnemies: Object.fromEntries([...(/bool32 IsNaturalEnemy\([\s\S]*?\n\}/.exec(source.read('src/battle_util.c'))?.[0] ?? '').matchAll(/case (SPECIES_\w+):\s*return \(speciesTarget == (SPECIES_\w+)\)/g)].map((m) => [speciesIdOf(source)(m[1] ?? ''), speciesIdOf(source)(m[2] ?? '')])),
@@ -1414,8 +1420,7 @@ export const gameConfigExtractor: Extractor = {
           DoPCTurnOffEffect: { variable: 'VAR_0x8004', metatiles: pcScreen('Off') },
         },
         mapLocalIds: { GetMartEmployeeObjectEventId: martClerks },
-        // Sin cable, adaptador inalámbrico ni lector de tarjetas: siempre 0. El mantillo depende de OW_BERRY_MULCH_USAGE
-        // (si se activa, la mochila decide y no es una constante).
+        // Sin cable, adaptador inalámbrico ni lector de tarjetas: siempre 0.
         constantResults: {
           // rockSmashRNG: con OW_ROCK_SMASH_ITEMS en GEN_3 las rocas nunca dan objetos, siempre toca mirar el encuentro.
           rockSmashRNG: source.enumValues(source.read('include/constants/field_specials.h'), 'ROCK_SMASH_ENCOUNTER').get('ROCK_SMASH_ENCOUNTER') ?? 1,
@@ -1428,7 +1433,6 @@ export const gameConfigExtractor: Extractor = {
           ShouldDistributeEonTicket: 0,
           IsBadEggInParty: 0,
           DoesPartyHaveEnigmaBerry: 0,
-          ...(source.number('OW_BERRY_MULCH_USAGE') ? {} : { PlayerHasMulch: 0 }),
         },
         soundLoops: { LoopWingFlapSE: 'se_m_wing_attack' },
         notAtMap: { PlayerNotAtTrainerHillEntrance: 'TrainerHill_Entrance' },

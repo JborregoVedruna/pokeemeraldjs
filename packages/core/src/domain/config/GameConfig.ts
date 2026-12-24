@@ -309,6 +309,18 @@ export interface DemoBattleConfig {
   readonly transition: string;
 }
 
+/** Un objeto (o todos los de un bolsillo) que, mirando a quien tiene el script `facing`, lanza `script`. */
+export interface ItemTarget {
+  readonly item?: string;
+  readonly pocket?: string;
+  readonly facing: string;
+  /** En la tierra de las bayas: solo si no hay nada plantado, o solo si lo hay. */
+  readonly soil?: 'empty' | 'growing';
+  readonly script: string;
+  /** Se gasta al usarlo. */
+  readonly consume?: boolean;
+}
+
 export interface GameConfig {
   /** Las funciones opcionales que enciende el juego (catálogo en Features.ts); lo que falta, como en el catálogo. */
   readonly features?: import('./Features').FeatureConfig;
@@ -333,6 +345,8 @@ export interface GameConfig {
    * página INFO cambia el mote (solo si el EO es el jugador) y START en las de movimientos abre el Recordador.
    */
   readonly summaryScreen?: { readonly rename: boolean; readonly moveRelearner: boolean };
+  /** Los objetos que se usan con algo que hay delante. */
+  readonly itemTargets?: readonly ItemTarget[];
   /** Crianza y guardería. */
   readonly breeding?: BreedingConfig;
   /** Pokémon iniciales (SPECIES_*) en el orden en que se ofrecen, y su nivel. */

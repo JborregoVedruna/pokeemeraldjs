@@ -1,7 +1,8 @@
 import { ok, err, domainError, type Result } from '../../shared/Result';
 import { Inventory } from '../../domain/items/Inventory';
 import { ItemId } from '../../domain/items/Item';
-import { plantTree, type BerryTreeState } from '../../domain/berries/BerryTree';
+import { berryRules } from '../../domain/berries/BerryRules';
+import { berryFor, plantTree, type BerryTreeState } from '../../domain/berries/BerryTree';
 import { EMPTY_GAME_CONFIG } from '../../domain/config/GameConfig';
 import { PlayerState } from '../../domain/player/PlayerState';
 import type { PokemonFactory } from '../../domain/services/PokemonFactory';
@@ -76,10 +77,11 @@ export class NewGameUseCase {
     // Árboles de bayas iniciales (EventScript_ResetAllBerries): con bayas, sin crecer hasta que se vean.
     const berryData = await this.data.getBerries().catch(() => null);
     const config = await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG);
+    const rules = berryRules(config);
     const berryTrees: Record<string, BerryTreeState> = {};
     for (const t of berryData?.initialTrees ?? []) {
       const berry = berryData?.berries.find((b) => b.item === t.item);
-      if (berry) berryTrees[String(t.tree)] = plantTree(berry, t.stage, false, this.random);
+      if (berry) berryTrees[String(t.tree)] = plantTree(berryFor(berry, rules), t.stage, false, this.random, rules);
     }
 
     const player = PlayerState.fromJSON({

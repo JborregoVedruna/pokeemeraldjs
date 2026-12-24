@@ -82,6 +82,26 @@
       "tooDark": "EventScript_TooDark"
     }
   },
+  "itemTargets": [
+    {
+      "item": "wailmer_pail",
+      "facing": "BattleFrontier_OutsideEast_EventScript_Sudowoodo",
+      "script": "BattleFrontier_OutsideEast_EventScript_WaterSudowoodo"
+    },
+    {
+      "item": "wailmer_pail",
+      "facing": "BerryTreeScript",
+      "soil": "growing",
+      "script": "BerryTree_EventScript_ItemUseWailmerPail"
+    },
+    {
+      "pocket": "berries",
+      "facing": "BerryTreeScript",
+      "soil": "empty",
+      "script": "BerryTree_EventScript_ItemUsePlantBerry",
+      "consume": true
+    }
+  ],
   "visibleWild": {
     "localIds": [
       252,
@@ -21187,6 +21207,12 @@
       "DoWateringBerryTreeAnim": "berry.water_anim",
       "PlayerHasBerries": "berry.has_any",
       "CanWaterBerryPlot": "berry.can_water",
+      "PlayerHasMulch": "berry.has_mulch",
+      "Bag_ChooseMulch": "berry.choose_mulch",
+      "ObjectEventInteractionApplyMulch": "berry.apply_mulch",
+      "ObjectEventInteractionBerryHasWeed": "berry.has_weed",
+      "ObjectEventInteractionPullBerryWeed": "berry.pull_weed",
+      "ObjectEventInteractionBerryHasPests": "berry.has_pests",
       "HasEnoughBerryPowder": "berry_powder.has_enough",
       "TakeBerryPowder": "berry_powder.take",
       "DisplayBerryPowderVendorMenu": "berry_powder.show",
@@ -22389,8 +22415,7 @@
       "IsEnigmaBerryValid": 0,
       "ShouldDistributeEonTicket": 0,
       "IsBadEggInParty": 0,
-      "DoesPartyHaveEnigmaBerry": 0,
-      "PlayerHasMulch": 0
+      "DoesPartyHaveEnigmaBerry": 0
     },
     "soundLoops": {
       "LoopWingFlapSE": "se_m_wing_attack"

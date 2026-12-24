@@ -5,6 +5,7 @@ import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor'
 import { writeBinary, writeJson } from '../lib/io';
 import { parseJascPal } from '../lib/pal';
 import { decodeIndexed, encodeRgba, type Rgb } from '../lib/png';
+import { speciesIdOf } from './followers';
 
 const TREE_DIR = 'graphics/object_events/pics/berry_trees';
 const FRAME = { width: 16, height: 32 } as const;
@@ -13,6 +14,12 @@ const FRAMES = 9;
 
 /** Primer valor de GROWTH_DURATION / YIELD_RATE (OW_BERRY_GROWTH_RATE y OW_BERRY_YIELD_RATE = GEN_3). */
 const firstArg = (field: string | undefined): number => Number(/\(\s*(\d+)/.exec(field ?? '')?.[1] ?? field ?? 0);
+
+/** Los argumentos de GROWTH_DURATION (gen3, gen4, gen5, xy, oras, gen7) y YIELD_RATE (gen3, gen4, xy, oras). */
+const argsOf = (field: string | undefined): number[] => (/\(([^)]*)\)/.exec(field ?? '')?.[1] ?? '').split(',').map((v) => Number(v.trim())).filter((v) => Number.isFinite(v));
+const GROWTH = ['gen3', 'gen4', 'gen5', 'gen6xy', 'gen6oras', 'gen7'] as const;
+const YIELD = ['gen3', 'gen4', 'gen6xy', 'gen6oras'] as const;
+const colorOf = (token: string | undefined): string | undefined => token?.replace(/^BERRY_COLOR_/, '').toLowerCase();
 
 const stageOf = (token: string): number =>
   ({ BERRY_STAGE_NO_BERRY: 0, BERRY_STAGE_PLANTED: 1, BERRY_STAGE_SPROUTED: 2, BERRY_STAGE_TALLER: 3, BERRY_STAGE_FLOWERING: 4, BERRY_STAGE_BERRIES: 5 })[token] ?? 0;
@@ -97,12 +104,25 @@ export const berriesExtractor: Extractor = {
       for (let f = 0; f < 6; f++) put(3 + f, tree, f * 16, 16, 32, 3 + Math.floor(f / 2));
       const sprite = `berry_trees/${pic}.png`;
       writeBinary(join(ctx.assetsDir, sprite), encodeRgba(FRAME.width * FRAMES, FRAME.height, sheet));
+      const growth = argsOf(field('growthDuration'));
+      const [min, max] = [argsOf(field('minYield')), argsOf(field('maxYield'))];
+      // .color = OW_BERRY_COLORS == GEN_6_XY ? BERRY_COLOR_PURPLE : BERRY_COLOR_BLUE
+      const colors = [...(field('color') ?? '').matchAll(/BERRY_COLOR_\w+/g)].map((c) => colorOf(c[0]) ?? '');
+      const number = (name: string): number => Number(field(name) ?? 0) || 0;
       berries.push({
         item,
         name: name.toUpperCase(),
         minYield: firstArg(field('minYield')),
         maxYield: firstArg(field('maxYield')),
         growthHours: firstArg(field('growthDuration')),
+        ...(growth.length > 1 ? { growthByGeneration: Object.fromEntries(GROWTH.map((g, i) => [g, growth[i] ?? 0])) } : {}),
+        ...(min.length > 1 && max.length > 1 ? { yieldByGeneration: Object.fromEntries(YIELD.map((g, i) => [g, [min[i] ?? 0, max[i] ?? 0] as const])) } : {}),
+        drainRate: number('drainRate'),
+        waterBonus: number('waterBonus'),
+        weedsBonus: number('weedsBonus'),
+        pestsBonus: number('pestsBonus'),
+        ...(colors.length > 0 ? { color: colors.at(-1)! } : {}),
+        ...(colors.length > 1 ? { colorXy: colors[0]! } : {}),
         sprite,
         id: berryNumber,
         flavors: {
@@ -126,7 +146,14 @@ export const berriesExtractor: Extractor = {
       return tree !== undefined && item ? [{ tree, item, stage: stageOf(m[3] ?? '') }] : [];
     });
 
-    const data: BerryData = { berries, initialTrees };
+    // Mutaciones y plagas (están tras OW_BERRY_MUTATIONS y OW_BERRY_PESTS: se leen siempre y las enciende el motor).
+    const mutations = [...(/sBerryMutations\[\]\[3\]\s*=\s*\{([\s\S]*?)\n\};/.exec(berryC)?.[1] ?? '').matchAll(/\{(BERRY_ID_\w+),\s*(BERRY_ID_\w+),\s*(BERRY_ID_\w+)\}/g)]
+      .map((m) => [idToItem.get(m[1] ?? '') ?? '', idToItem.get(m[2] ?? '') ?? '', idToItem.get(m[3] ?? '') ?? ''] as const);
+    const pests = Object.fromEntries([...(/GetBerryPestSpecies\(u8 berryId\)\s*\{([\s\S]*?)\n\}/.exec(berryC)?.[1] ?? '').matchAll(/case (BERRY_COLOR_\w+):[\s\S]*?\? (SPECIES_\w+)/g)]
+      .map((m) => [colorOf(m[1]) ?? '', speciesIdOf(source)(m[2] ?? '')]));
+    if (mutations.length === 0 || Object.keys(pests).length === 0) warnings.push('Sin mutaciones o plagas de las bayas');
+
+    const data: BerryData = { berries, initialTrees, mutations, pests };
     writeJson(join(ctx.dataDir, 'berries.json'), data);
     outputs.push(join(ctx.dataDir, 'berries.json'));
     return { name: 'berries', outputs, count: berries.length, warnings };

@@ -83,6 +83,8 @@ export interface GameQueries {
   pyramidBag(): { readonly stacks: readonly { readonly itemId: string; readonly quantity: number }[]; readonly inside: boolean; readonly lvlMode: number };
   /** Configuración del juego (movimientos de campo, nombres…) para la interfaz. */
   gameConfig(): Promise<GameConfig>;
+  /** ¿Se puede usar este objeto con lo que hay delante del jugador? */
+  hasItemTarget(item: import('../domain/items/Item').Item): Promise<boolean>;
   /** El movimiento que quiere enseñar el último cambio de forma (null si no hay o ya lo sabe). */
   pendingFormMove(): Promise<string | null>;
   /** Mapa de la región (áreas de la Pokédex), o null si el juego no tiene. */
@@ -371,6 +373,14 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
   const handleUseItem = async (c: Extract<GameCommand, { type: 'item.use' }>): Promise<Result<void>> => {
     // Las cañas se usan mirando al agua y fuera del menú (como un movimiento de campo).
     const item = await ports.data.getItem(c.itemId).catch(() => null);
+    // La regadera y las bayas, mirando a la tierra o a la planta.
+    if (item && session.requirePlayer().inventory.quantityOf(c.itemId) > 0 && (await scripts.itemTarget(item))) {
+      if (session.openMenu) {
+        ports.events.publish({ type: 'menu.closed', menu: session.openMenu });
+        session.openMenu = null;
+      }
+      return scripts.useItemOnTarget(item);
+    }
     if (item?.effect.kind === 'fishing') {
       if (session.requirePlayer().inventory.quantityOf(c.itemId) <= 0) return err(domainError('item.not_owned', 'No tienes ese objeto.'));
       if (session.openMenu) {
@@ -523,6 +533,7 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     strings: () => ports.data.getStrings?.().catch(() => ({})) ?? Promise.resolve({}),
     namingScreen: () => ports.data.getNamingScreen?.().catch(() => null) ?? Promise.resolve(null),
     gameConfig: () => scripts.gameConfig(),
+    hasItemTarget: async (item) => (await scripts.itemTarget(item)) !== null,
     pyramidBag: () => scripts.pyramid.view(),
     pendingFormMove: async () => {
       const pending = session.pendingFormMove;

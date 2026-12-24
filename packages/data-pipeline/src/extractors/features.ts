@@ -6,6 +6,8 @@ import type { ExtractContext } from '../lib/Extractor';
  * del original (los que no están, el del catálogo).
  */
 type Rule = string | { readonly define: string; readonly choices: Readonly<Record<string, string>> };
+/** Los GEN_* que cambian algo por generación. */
+const GENERATIONS = { GEN_3: 'gen3', GEN_4: 'gen4', GEN_5: 'gen5', GEN_6_XY: 'gen6xy', GEN_6_ORAS: 'gen6oras', GEN_7: 'gen7' } as const;
 export const FEATURE_DEFINES: Readonly<Record<FeatureId, Rule>> = {
   'followers.enabled': 'OW_FOLLOWERS_ENABLED',
   'followers.bobbing': 'OW_FOLLOWERS_BOBBING',
@@ -74,6 +76,19 @@ export const FEATURE_DEFINES: Readonly<Record<FeatureId, Rule>> = {
   'pokedex.hideUnownedMethods': 'HGSS_HIDE_UNOWNED_EVOLUTION_METHODS',
   'pokedex.machinesByNumber': 'HGSS_SORT_TMS_BY_NUM',
   'pokedex.eggMovesForEvolutions': 'HGSS_SHOW_EGG_MOVES_FOR_EVOS',
+  'berries.mutations': 'OW_BERRY_MUTATIONS',
+  'berries.mutationChance': 'OW_BERRY_MUTATION_CHANCE',
+  'berries.moisture': 'OW_BERRY_MOISTURE',
+  'berries.alwaysWaterable': 'OW_BERRY_ALWAYS_WATERABLE',
+  'berries.drainRate': { define: 'OW_BERRY_DRAIN_RATE', choices: GENERATIONS },
+  'berries.mulch': 'OW_BERRY_MULCH_USAGE',
+  'berries.weeds': 'OW_BERRY_WEEDS',
+  'berries.pests': 'OW_BERRY_PESTS',
+  'berries.sixStages': 'OW_BERRY_SIX_STAGES',
+  'berries.immortal': 'OW_BERRY_IMMORTAL',
+  'berries.growthRate': { define: 'OW_BERRY_GROWTH_RATE', choices: GENERATIONS },
+  'berries.yieldRate': { define: 'OW_BERRY_YIELD_RATE', choices: GENERATIONS },
+  'berries.colors': { define: 'OW_BERRY_COLORS', choices: GENERATIONS },
 };
 
 /** El nombre de la flag o la variable que el juego ha puesto en un `#define` (0 = ninguna). */

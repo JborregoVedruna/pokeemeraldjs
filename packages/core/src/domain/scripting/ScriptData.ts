@@ -1,3 +1,4 @@
+import { feature, type FeatureConfig, type FeatureId } from '../config/Features';
 /** Formato serializado de los scripts de eventos (scripts.json, generado por el data-pipeline). */
 
 /** Argumento de un comando: número ya resuelto o nombre simbólico (VAR_*, FLAG_*, etiquetas…). */
@@ -33,7 +34,15 @@ export interface MapScripts {
   readonly onWarpInto: readonly MapScriptTableEntry[];
 }
 
+/** Los scripts con lo que cambian las funciones opcionales encendidas. */
+export const scriptsWith = (data: ScriptData, features: FeatureConfig | undefined): ScriptData => {
+  const on = (data.variants ?? []).filter((v) => feature({ ...(features ? { features } : {}) }, v.feature) === true);
+  return on.length > 0 ? { ...data, labels: Object.assign({}, data.labels, ...on.map((v) => v.labels)) as ScriptData['labels'] } : data;
+};
+
 export interface ScriptData {
+  /** Las etiquetas que cambian cuando una función opcional está encendida. */
+  readonly variants?: readonly { readonly feature: FeatureId; readonly labels: Readonly<Record<string, ScriptLabel>> }[];
   readonly labels: Readonly<Record<string, ScriptLabel>>;
   /** Clave: id de mapa (p. ej. "LittlerootTown"). */
   readonly mapScripts: Readonly<Record<string, MapScripts>>;

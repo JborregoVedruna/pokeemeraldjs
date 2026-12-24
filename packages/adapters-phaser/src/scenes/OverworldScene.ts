@@ -437,7 +437,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
 
   /**
    * Árbol de bayas: tierra (etapa 1), brote (2), árbol crecido (3), en flor (4)
-   * y con bayas (5); las etapas con dos fotogramas se mecen como en el original.
+   * y con bayas (5), más el tronco (6) y los capullos (7), que se ven como crecido; las etapas con dos fotogramas se mecen como en el original.
    */
   private berryTreeSprite(x: number, y: number, tree: { readonly item: string; readonly stage: number } | null): Phaser.GameObjects.Sprite {
     const sprite = this.add.sprite(x, y, ITEM_TEXTURE).setData('berryTree', true);
@@ -452,7 +452,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
       sprite.setVisible(false);
       return;
     }
-    const frames = tree.stage <= 1 ? [0] : tree.stage === 2 ? [1, 2] : tree.stage === 3 ? [3, 4] : tree.stage === 4 ? [5, 6] : [7, 8];
+    const frames = tree.stage <= 1 ? [0] : tree.stage === 2 ? [1, 2] : tree.stage === 3 || tree.stage > 5 ? [3, 4] : tree.stage === 4 ? [5, 6] : [7, 8];
     const anim = `${key}:${tree.stage}`;
     if (!this.anims.exists(anim)) {
       this.anims.create({ key: anim, frames: frames.map((frame) => ({ key, frame })), frameRate: 2, repeat: -1 });

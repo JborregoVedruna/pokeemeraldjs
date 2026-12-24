@@ -1263,3 +1263,8 @@ detalle, y lo que queda (menú de información del combate, Comandar: FASE 27), 
   y todos los movimientos), EVO (de quién sale, en qué evoluciona y cómo) y sus FORMAS, GRITO y TAMAÑO, con su tema oscuro. Mejorado
   sobre el original: las formas de Unown salen todas (allí, 13) y los textos largos de EVO no se pisan. En ÁREA, arriba y abajo cambian la hora si
   los encuentros dependen de ella; `pokedex_screen.json` lleva ahora las tablas por mapa (`wild`) en vez de las zonas de cada especie.
+- **Tanda 6 (bayas)**: mutaciones, humedad, abonos, malas hierbas, plagas (con su combate), seis etapas, plantas que no se
+  secan y las horas, cosechas y colores de cada generación. Distinto del original: con seis etapas la flor va detrás de los capullos (allí se
+  la salta y el árbol tarda menos) y echar a una plaga da su premio (allí nadie llama a esa función). Sin opción, porque faltaba o estaba
+  mal: plantar una baya hablando con la tierra no hacía nada (`VAR_ITEM_ID` no contaba como variable temporal), y usar desde la mochila la
+  regadera (también con el Sudowoodo del Frente) o una baya mirando a la tierra (`itemTargets`).

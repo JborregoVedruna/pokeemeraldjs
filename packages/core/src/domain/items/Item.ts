@@ -1,3 +1,4 @@
+import { feature, type FeatureConfig, type FeatureId } from '../config/Features';
 import type { Brand } from '../../shared/Brand';
 import type { MajorStatusKind } from '../pokemon/StatusCondition';
 
@@ -82,7 +83,15 @@ export type ItemEffect =
 
 export type ItemUsageContext = 'field' | 'battle' | 'both' | 'none';
 
+/** Un objeto con lo que cambian las funciones opcionales encendidas. */
+export const itemWith = (item: Item, features: FeatureConfig | undefined): Item => {
+  const variant = item.descriptionWith?.find((v) => feature(features ? { features } : {}, v.feature) === true);
+  return variant ? { ...item, description: variant.description } : item;
+};
+
 export interface Item {
+  /** Las descripciones que cambian al encender una función opcional. */
+  readonly descriptionWith?: readonly { readonly feature: FeatureId; readonly description: string }[];
   readonly id: ItemId;
   readonly name: string;
   /** El nombre en plural (pluralName de items.h), si tiene uno propio. */

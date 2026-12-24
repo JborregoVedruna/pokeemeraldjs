@@ -1,4 +1,27 @@
 {
+  "variants": [
+    {
+      "feature": "berries.sixStages",
+      "labels": {
+        "BerryTree_Text_BerryGrowthStage1": {
+          "kind": "text",
+          "text": "This is where you planted the\\n{STR_VAR_1}!"
+        },
+        "BerryTree_Text_BerryGrowthStage2": {
+          "kind": "text",
+          "text": "The {STR_VAR_1} is sprouting!"
+        },
+        "BerryTree_Text_BerryGrowthStage3": {
+          "kind": "text",
+          "text": "The {STR_VAR_1}'s seedling is growing well!"
+        },
+        "BerryTree_Text_BerryGrowthStage4": {
+          "kind": "text",
+          "text": "The {STR_VAR_1} tree is in bloom!"
+        }
+      }
+    }
+  ],
   "labels": {
     "Std_ReceivedItem": {
       "kind": "script",
@@ -7059,6 +7082,395 @@
     "Text_EggHatchHuh": {
       "kind": "text",
       "text": "Huh?"
+    },
+    "BerryTree_EventScript_ItemUsePlantBerry": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lockall",
+          "args": []
+        },
+        {
+          "op": "special",
+          "args": [
+            "ObjectEventInteractionGetBerryTreeData"
+          ]
+        },
+        {
+          "op": "call",
+          "args": [
+            "BerryTree_EventScript_PlantBerry"
+          ]
+        },
+        {
+          "op": "releaseall",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "BerryTree_EventScript_PlantBerry": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "special",
+          "args": [
+            "ObjectEventInteractionPlantBerryTree"
+          ]
+        },
+        {
+          "op": "incrementgamestat",
+          "args": [
+            3
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "IncrementDailyPlantedBerries"
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "ObjectEventInteractionGetBerryCountString"
+          ]
+        },
+        {
+          "op": "message",
+          "args": [
+            "BerryTree_Text_PlantedOneBerry"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "BerryTree_Text_PlantedOneBerry": {
+      "kind": "text",
+      "text": "{PLAYER} planted one {STR_VAR_1} in\\nthe soft, loamy soil."
+    },
+    "BerryTree_EventScript_ItemUseWailmerPail": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "special",
+          "args": [
+            "ObjectEventInteractionGetBerryTreeData"
+          ]
+        },
+        {
+          "op": "lockall",
+          "args": []
+        },
+        {
+          "op": "goto",
+          "args": [
+            "BerryTree_EventScript_WaterBerry"
+          ]
+        }
+      ]
+    },
+    "BerryTree_EventScript_WaterBerry": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "special",
+          "args": [
+            "ObjectEventInteractionGetBerryName"
+          ]
+        },
+        {
+          "op": "message",
+          "args": [
+            "BerryTree_Text_WateredTheBerry"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "special",
+          "args": [
+            "ObjectEventInteractionWaterBerryTree"
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "DoWateringBerryTreeAnim"
+          ]
+        },
+        {
+          "op": "message",
+          "args": [
+            "BerryTree_Text_PlantIsDelighted"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "releaseall",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "BerryTree_Text_PlantIsDelighted": {
+      "kind": "text",
+      "text": "The plant seems to be delighted."
+    },
+    "BerryTree_Text_WateredTheBerry": {
+      "kind": "text",
+      "text": "{PLAYER} watered the {STR_VAR_1}."
+    },
+    "BattleFrontier_OutsideEast_EventScript_WaterSudowoodo": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lock",
+          "args": []
+        },
+        {
+          "op": "faceplayer",
+          "args": []
+        },
+        {
+          "op": "special",
+          "args": [
+            "DoWateringBerryTreeAnim"
+          ]
+        },
+        {
+          "op": "waitse",
+          "args": []
+        },
+        {
+          "op": "playse",
+          "args": [
+            "SE_SUDOWOODO_SHAKE"
+          ]
+        },
+        {
+          "op": "applymovement",
+          "args": [
+            "LOCALID_FRONTIER_SUDOWOODO",
+            "BattleFrontier_OutsideEast_Movement_SudowoodoShake"
+          ]
+        },
+        {
+          "op": "waitmovement",
+          "args": [
+            0
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "gText_Sudowoodo_Attacked",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "closemessage",
+          "args": []
+        },
+        {
+          "op": "waitse",
+          "args": []
+        },
+        {
+          "op": "playmoncry",
+          "args": [
+            "SPECIES_SUDOWOODO",
+            2
+          ]
+        },
+        {
+          "op": "delay",
+          "args": [
+            40
+          ]
+        },
+        {
+          "op": "waitmoncry",
+          "args": []
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_LAST_TALKED",
+            "LOCALID_FRONTIER_SUDOWOODO"
+          ]
+        },
+        {
+          "op": "setwildbattle",
+          "args": [
+            "SPECIES_SUDOWOODO",
+            40
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_SYS_CTRL_OBJ_DELETE"
+          ]
+        },
+        {
+          "op": "dowildbattle",
+          "args": []
+        },
+        {
+          "op": "clearflag",
+          "args": [
+            "FLAG_SYS_CTRL_OBJ_DELETE"
+          ]
+        },
+        {
+          "op": "specialvar",
+          "args": [
+            "VAR_RESULT",
+            "GetBattleOutcome"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            1,
+            "BattleFrontier_OutsideEast_EventScript_DefeatedSudowoodo"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            4,
+            "BattleFrontier_OutsideEast_EventScript_DefeatedSudowoodo"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            5,
+            "BattleFrontier_OutsideEast_EventScript_DefeatedSudowoodo"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_DEFEATED_SUDOWOODO"
+          ]
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "BattleFrontier_OutsideEast_EventScript_DefeatedSudowoodo": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_DEFEATED_SUDOWOODO"
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "Common_EventScript_RemoveStaticPokemon"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "Common_EventScript_RemoveStaticPokemon": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "fadescreenswapbuffers",
+          "args": [
+            "FADE_TO_BLACK"
+          ]
+        },
+        {
+          "op": "removeobject",
+          "args": [
+            "VAR_LAST_TALKED"
+          ]
+        },
+        {
+          "op": "fadescreenswapbuffers",
+          "args": [
+            "FADE_FROM_BLACK"
+          ]
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "gText_Sudowoodo_Attacked": {
+      "kind": "text",
+      "text": "The weird tree doesn't like the\\nWAILMER PAIL!\\pThe weird tree attacked!"
+    },
+    "BattleFrontier_OutsideEast_Movement_SudowoodoShake": {
+      "kind": "movement",
+      "steps": [
+        "face_right",
+        "delay_8",
+        "face_down",
+        "delay_8",
+        "face_left",
+        "delay_8",
+        "face_down",
+        "delay_8",
+        "face_right",
+        "delay_8",
+        "face_down",
+        "delay_8",
+        "face_left",
+        "delay_8",
+        "face_down"
+      ]
     },
     "EventScript_TooDark": {
       "kind": "script",
@@ -35245,26 +35657,6 @@
           "op": "end",
           "args": []
         }
-      ]
-    },
-    "BattleFrontier_OutsideEast_Movement_SudowoodoShake": {
-      "kind": "movement",
-      "steps": [
-        "face_right",
-        "delay_8",
-        "face_down",
-        "delay_8",
-        "face_left",
-        "delay_8",
-        "face_down",
-        "delay_8",
-        "face_right",
-        "delay_8",
-        "face_down",
-        "delay_8",
-        "face_left",
-        "delay_8",
-        "face_down"
       ]
     },
     "BattleFrontier_OutsideEast_EventScript_Zigzagoon": {
@@ -108300,37 +108692,6 @@
           "args": [
             "Common_EventScript_RemoveStaticPokemon"
           ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "Common_EventScript_RemoveStaticPokemon": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "fadescreenswapbuffers",
-          "args": [
-            "FADE_TO_BLACK"
-          ]
-        },
-        {
-          "op": "removeobject",
-          "args": [
-            "VAR_LAST_TALKED"
-          ]
-        },
-        {
-          "op": "fadescreenswapbuffers",
-          "args": [
-            "FADE_FROM_BLACK"
-          ]
-        },
-        {
-          "op": "release",
-          "args": []
         },
         {
           "op": "end",
@@ -307267,6 +307628,14 @@
           ]
         },
         {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            1,
+            "BerryTree_EventScript_CheckBerryFullyGrown_Mutation"
+          ]
+        },
+        {
           "op": "msgbox",
           "args": [
             "BerryTree_Text_WantToPick",
@@ -307312,6 +307681,22 @@
             "VAR_0x8004",
             0,
             "BerryTree_EventScript_BerryPocketFull"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_0x8004",
+            2,
+            "BerryTree_EventScript_BerryPocketFull_Mutation"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_0x8004",
+            3,
+            "BerryTree_EventScript_PickBerry_Mutation"
           ]
         },
         {
@@ -307396,6 +307781,108 @@
       "kind": "text",
       "text": "{PLAYER} picked the {STR_VAR_2} {STR_VAR_1}."
     },
+    "BerryTree_EventScript_PickBerry_Mutation": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "special",
+          "args": [
+            "IncrementDailyPickedBerries"
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "ObjectEventInteractionRemoveBerryTree"
+          ]
+        },
+        {
+          "op": "message",
+          "args": [
+            "BerryTree_Text_PickedTheBerry_Mutation"
+          ]
+        },
+        {
+          "op": "playfanfare",
+          "args": [
+            "MUS_OBTAIN_BERRY"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitfanfare",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "message",
+          "args": [
+            "BerryTree_Text_PutAwayBerry_Mutation"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "BerryTree_Text_PutAwayBerry_Mutation": {
+      "kind": "text",
+      "text": "{PLAYER} put away the {STR_VAR_1}\\nand the {STR_VAR_3} in the BAG's\\lBERRIES POCKET.\\pThe soil returned to its soft and\\nloamy state."
+    },
+    "BerryTree_Text_PickedTheBerry_Mutation": {
+      "kind": "text",
+      "text": "{PLAYER} picked the {STR_VAR_2} {STR_VAR_1}\\nand the {STR_VAR_3}."
+    },
+    "BerryTree_EventScript_BerryPocketFull_Mutation": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "message",
+          "args": [
+            "BerryTree_Text_BerryPocketFull_Mutation"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "BerryTree_Text_BerryPocketFull_Mutation": {
+      "kind": "text",
+      "text": "The BAG's BERRIES POCKET is full.\\pThe {STR_VAR_1} and the\\n{STR_VAR_3} couldn't be taken."
+    },
     "BerryTree_EventScript_BerryPocketFull": {
       "kind": "script",
       "commands": [
@@ -307462,6 +307949,75 @@
       "kind": "text",
       "text": "You found {STR_VAR_2} {STR_VAR_1}!\\pDo you want to pick the\\n{STR_VAR_1}?"
     },
+    "BerryTree_EventScript_CheckBerryFullyGrown_Mutation": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "msgbox",
+          "args": [
+            "BerryTree_Text_WantToPick_Mutation",
+            "MSGBOX_YESNO"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            "YES",
+            "BerryTree_EventScript_PickBerry"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            "NO",
+            "BerryTree_EventScript_CancelPickingBerry_Mutation"
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "BerryTree_EventScript_CancelPickingBerry_Mutation"
+          ]
+        }
+      ]
+    },
+    "BerryTree_EventScript_CancelPickingBerry_Mutation": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "message",
+          "args": [
+            "BerryTree_Text_BerryLeftUnpicked_Mutation"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "BerryTree_Text_BerryLeftUnpicked_Mutation": {
+      "kind": "text",
+      "text": "{PLAYER} left the {STR_VAR_1}\\nand the {STR_VAR_3} unpicked."
+    },
+    "BerryTree_Text_WantToPick_Mutation": {
+      "kind": "text",
+      "text": "You found {STR_VAR_2} {STR_VAR_1}\\nand 1 {STR_VAR_3}!\\pDo you want to pick them?"
+    },
     "BerryTree_EventScript_CheckBerryStage4": {
       "kind": "script",
       "commands": [
@@ -307506,6 +308062,18 @@
     "BerryTree_EventScript_WantToWater": {
       "kind": "script",
       "commands": [
+        {
+          "op": "call",
+          "args": [
+            "BerryTree_EventScript_CheckForPests"
+          ]
+        },
+        {
+          "op": "call",
+          "args": [
+            "BerryTree_EventScript_CheckForWeed"
+          ]
+        },
         {
           "op": "checkitem",
           "args": [
@@ -307585,41 +308153,71 @@
         }
       ]
     },
-    "BerryTree_EventScript_WaterBerry": {
+    "BerryTree_Text_WantToWater": {
+      "kind": "text",
+      "text": "Want to water the {STR_VAR_1} with the\\nWAILMER PAIL?"
+    },
+    "BerryTree_EventScript_CheckForWeed": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "specialvar",
+          "args": [
+            "VAR_RESULT",
+            "ObjectEventInteractionBerryHasWeed"
+          ]
+        },
+        {
+          "op": "call_if_eq",
+          "args": [
+            "VAR_RESULT",
+            1,
+            "BerryTree_EventScript_WeedIsGrowing"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "BerryTree_EventScript_WeedIsGrowing": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "msgbox",
+          "args": [
+            "BerryTree_Text_WeedIsGrowing",
+            "MSGBOX_YESNO"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            "YES",
+            "BerryTree_EventScript_PullOutWeed"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "BerryTree_EventScript_PullOutWeed": {
       "kind": "script",
       "commands": [
         {
           "op": "special",
           "args": [
-            "ObjectEventInteractionGetBerryName"
+            "ObjectEventInteractionPullBerryWeed"
           ]
         },
         {
           "op": "message",
           "args": [
-            "BerryTree_Text_WateredTheBerry"
-          ]
-        },
-        {
-          "op": "waitmessage",
-          "args": []
-        },
-        {
-          "op": "special",
-          "args": [
-            "ObjectEventInteractionWaterBerryTree"
-          ]
-        },
-        {
-          "op": "special",
-          "args": [
-            "DoWateringBerryTreeAnim"
-          ]
-        },
-        {
-          "op": "message",
-          "args": [
-            "BerryTree_Text_PlantIsDelighted"
+            "BerryTree_Text_PulledOutTheWeed"
           ]
         },
         {
@@ -307631,26 +308229,73 @@
           "args": []
         },
         {
-          "op": "releaseall",
-          "args": []
-        },
-        {
-          "op": "end",
+          "op": "return",
           "args": []
         }
       ]
     },
-    "BerryTree_Text_PlantIsDelighted": {
+    "BerryTree_Text_PulledOutTheWeed": {
       "kind": "text",
-      "text": "The plant seems to be delighted."
+      "text": "{PLAYER} pulled out the weed!"
     },
-    "BerryTree_Text_WateredTheBerry": {
+    "BerryTree_Text_WeedIsGrowing": {
       "kind": "text",
-      "text": "{PLAYER} watered the {STR_VAR_1}."
+      "text": "A weed is growing here.\\nDo you want to pull it out?"
     },
-    "BerryTree_Text_WantToWater": {
+    "BerryTree_EventScript_CheckForPests": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "specialvar",
+          "args": [
+            "VAR_RESULT",
+            "ObjectEventInteractionBerryHasPests"
+          ]
+        },
+        {
+          "op": "call_if_eq",
+          "args": [
+            "VAR_RESULT",
+            1,
+            "BerryTree_EventScript_EncounterPests"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "BerryTree_EventScript_EncounterPests": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "message",
+          "args": [
+            "BerryTree_Text_APokemonAppeared"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "dowildbattle",
+          "args": []
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "BerryTree_Text_APokemonAppeared": {
       "kind": "text",
-      "text": "Want to water the {STR_VAR_1} with the\\nWAILMER PAIL?"
+      "text": "A Pokémon appeared!"
     },
     "BerryTree_Text_BerryGrowthStage4": {
       "kind": "text",
@@ -308000,33 +308645,9 @@
       "kind": "script",
       "commands": [
         {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "BerryTree_EventScript_WantToPlant": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "specialvar",
-          "args": [
-            "VAR_RESULT",
-            "PlayerHasMulch"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            1,
-            "BerryTree_EventScript_WantToPlantMulch"
-          ]
-        },
-        {
           "op": "msgbox",
           "args": [
-            "BerryTree_Text_WantToPlant",
+            "BerryTree_Text_WantToMulch",
             "MSGBOX_YESNO"
           ]
         },
@@ -308035,7 +308656,7 @@
           "args": [
             "VAR_RESULT",
             "YES",
-            "BerryTree_EventScript_ChooseBerryToPlant"
+            "BerryTree_EventScript_ChooseMulchToUse"
           ]
         },
         {
@@ -308062,6 +308683,57 @@
         {
           "op": "end",
           "args": []
+        }
+      ]
+    },
+    "BerryTree_EventScript_ChooseMulchToUse": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "fadescreen",
+          "args": [
+            "FADE_TO_BLACK"
+          ]
+        },
+        {
+          "op": "closemessage",
+          "args": []
+        },
+        {
+          "op": "special",
+          "args": [
+            "Bag_ChooseMulch"
+          ]
+        },
+        {
+          "op": "waitstate",
+          "args": []
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_ITEM_ID",
+            0,
+            "BerryTree_EventScript_CancelPlanting"
+          ]
+        },
+        {
+          "op": "removeitem",
+          "args": [
+            "VAR_ITEM_ID"
+          ]
+        },
+        {
+          "op": "call",
+          "args": [
+            "BerryTree_EventScript_UseMulch"
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "BerryTree_EventScript_ChooseBerryToPlant"
+          ]
         }
       ]
     },
@@ -308112,37 +308784,19 @@
         }
       ]
     },
-    "BerryTree_EventScript_PlantBerry": {
+    "BerryTree_EventScript_UseMulch": {
       "kind": "script",
       "commands": [
         {
           "op": "special",
           "args": [
-            "ObjectEventInteractionPlantBerryTree"
-          ]
-        },
-        {
-          "op": "incrementgamestat",
-          "args": [
-            3
-          ]
-        },
-        {
-          "op": "special",
-          "args": [
-            "IncrementDailyPlantedBerries"
-          ]
-        },
-        {
-          "op": "special",
-          "args": [
-            "ObjectEventInteractionGetBerryCountString"
+            "ObjectEventInteractionApplyMulch"
           ]
         },
         {
           "op": "message",
           "args": [
-            "BerryTree_Text_PlantedOneBerry"
+            "BerryTree_Text_ScatteredMulch"
           ]
         },
         {
@@ -308159,9 +308813,60 @@
         }
       ]
     },
-    "BerryTree_Text_PlantedOneBerry": {
+    "BerryTree_Text_ScatteredMulch": {
       "kind": "text",
-      "text": "{PLAYER} planted one {STR_VAR_1} in\\nthe soft, loamy soil."
+      "text": "{PLAYER} scattered the {STR_VAR_1}\\non the soft, loamy soil."
+    },
+    "BerryTree_Text_WantToMulch": {
+      "kind": "text",
+      "text": "It's soft, loamy soil.\\nPut down some fertilizer?"
+    },
+    "BerryTree_EventScript_WantToPlant": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "specialvar",
+          "args": [
+            "VAR_RESULT",
+            "PlayerHasMulch"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            1,
+            "BerryTree_EventScript_WantToPlantMulch"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "BerryTree_Text_WantToPlant",
+            "MSGBOX_YESNO"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            "YES",
+            "BerryTree_EventScript_ChooseBerryToPlant"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            "NO",
+            "BerryTree_EventScript_CancelPlanting"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
     },
     "BerryTree_Text_WantToPlant": {
       "kind": "text",
@@ -308171,9 +308876,62 @@
       "kind": "script",
       "commands": [
         {
+          "op": "message",
+          "args": [
+            "BerryTree_Text_ItsSoftLoamySoil"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "multichoice",
+          "args": [
+            0,
+            0,
+            "MULTI_BERRY_PLOT",
+            0
+          ]
+        },
+        {
+          "op": "switch",
+          "args": [
+            "VAR_RESULT"
+          ]
+        },
+        {
+          "op": "case",
+          "args": [
+            0,
+            "BerryTree_EventScript_ChooseMulchToUse"
+          ]
+        },
+        {
+          "op": "case",
+          "args": [
+            1,
+            "BerryTree_EventScript_ChooseBerryToPlant"
+          ]
+        },
+        {
+          "op": "case",
+          "args": [
+            2,
+            "BerryTree_EventScript_CancelPlanting"
+          ]
+        },
+        {
+          "op": "case",
+          "args": [
+            127,
+            "BerryTree_EventScript_CancelPlanting"
+          ]
+        },
+        {
           "op": "goto",
           "args": [
-            "BerryTree_EventScript_ChooseBerryToPlant"
+            "BerryTree_EventScript_ChooseMulchToUse"
           ]
         }
       ]
@@ -333702,9 +334460,15 @@
       "UNIQUE TAG MATCH",
       "EXPERT TAG MATCH",
       "EXIT"
+    ],
+    "MULTI_BERRY_PLOT": [
+      "FERTILIZE",
+      "PLANT BERRY",
+      "EXIT"
     ]
   },
   "constants": {
+    "SPECIES_SUDOWOODO": 185,
     "MOVE_SECRET_POWER": 290,
     "ITEM_LURE": 117,
     "ITEM_REPEL": 114,

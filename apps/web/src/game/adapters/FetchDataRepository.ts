@@ -2,6 +2,8 @@ import {
   type ContestJson,
   DataNotFoundError,
   TypeChart,
+  itemWith,
+  scriptsWith,
   WorldMap,
   type Ability,
   type AbilityId,
@@ -33,6 +35,8 @@ import {
 /** IDataRepositoryPort que lee los JSON generados por el data-pipeline (servidos en /data). */
 export class FetchDataRepository implements IDataRepositoryPort {
   private readonly cache = new Map<string, Promise<unknown>>();
+  private scripts: Promise<ScriptData> | null = null;
+  private items: Promise<ReadonlyMap<ItemId, Item>> | null = null;
 
   /** `features`: funciones opcionales que se cambian sobre las del juego (en desarrollo y en las pruebas). */
   constructor(private readonly baseUrl: string, private readonly features: FeatureConfig = {}) {}
@@ -59,7 +63,8 @@ export class FetchDataRepository implements IDataRepositoryPort {
     return this.pick('item', await this.getAllItems(), id);
   }
   async getAllItems(): Promise<ReadonlyMap<ItemId, Item>> {
-    return this.indexed<ItemId, Item>('items.json');
+    this.items ??= Promise.all([this.indexed<ItemId, Item>('items.json'), this.getGameConfig()]).then(([items, { features }]) => new Map([...items].map(([id, item]) => [id, itemWith(item, features)])));
+    return this.items;
   }
   async getTrainer(id: TrainerId): Promise<Trainer> {
     return this.pick('trainer', await this.indexed<TrainerId, Trainer>('trainers.json'), id);
@@ -117,7 +122,7 @@ export class FetchDataRepository implements IDataRepositoryPort {
     return this.json<MatchCallData>('match_call.json');
   }
   getScripts(): Promise<ScriptData> {
-    return this.json<ScriptData>('scripts.json');
+    return (this.scripts ??= Promise.all([this.json<ScriptData>('scripts.json'), this.getGameConfig()]).then(([data, config]) => scriptsWith(data, config.features)));
   }
   async getMap(id: MapId): Promise<WorldMap> {
     return new WorldMap(await this.json<WorldMapData>(`maps/${id}.json`));

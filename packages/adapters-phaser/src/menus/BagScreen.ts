@@ -561,6 +561,14 @@ const runBagScreen = async (ctx: MenuContext, mode: Mode, remembered: { pocket: 
         await view.load(allItems.filter((i) => !!i.icon));
         continue;
       }
+      // La regadera o una baya con lo que hay delante (ItemUseOutOfBattle_WailmerPail, ItemUseOutOfBattle_Berry).
+      if (mode === 'field' && (await ctx.app.queries.hasItemTarget(item))) {
+        view.clear();
+        const result = await ctx.inWorld(() => ctx.app.commands.dispatch({ type: 'item.use', itemId: item.id, targetUid: null }));
+        if (result.ok) return true;
+        await ctx.say(errorText(result.error));
+        continue;
+      }
       if (!usable) {
         await ctx.say(tr('error.item.cant_use'));
         continue;

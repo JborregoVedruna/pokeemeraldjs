@@ -2750,6 +2750,12 @@
       "kind": "none"
     },
     "description": "It appears to be unsuitable for the soil.",
+    "descriptionWith": [
+      {
+        "feature": "berries.mulch",
+        "description": "Speeds up Berry growth, but dries the soil faster."
+      }
+    ],
     "icon": "items/growth_mulch.png",
     "flingPower": 30,
     "sortType": 30
@@ -2765,6 +2771,12 @@
       "kind": "none"
     },
     "description": "It appears to be unsuitable for the soil.",
+    "descriptionWith": [
+      {
+        "feature": "berries.mulch",
+        "description": "Causes the soil to dry slower, but slows Berry growth."
+      }
+    ],
     "icon": "items/damp_mulch.png",
     "flingPower": 30,
     "sortType": 30
@@ -2780,6 +2792,12 @@
       "kind": "none"
     },
     "description": "It appears to be unsuitable for the soil.",
+    "descriptionWith": [
+      {
+        "feature": "berries.mulch",
+        "description": "Extends the time ripened Berries remain on plants."
+      }
+    ],
     "icon": "items/stable_mulch.png",
     "flingPower": 30,
     "sortType": 30
@@ -2795,6 +2813,12 @@
       "kind": "none"
     },
     "description": "It appears to be unsuitable for the soil.",
+    "descriptionWith": [
+      {
+        "feature": "berries.mulch",
+        "description": "Ups the times new plants grow where mature ones withered."
+      }
+    ],
     "icon": "items/gooey_mulch.png",
     "flingPower": 30,
     "sortType": 30
@@ -2810,6 +2834,12 @@
       "kind": "none"
     },
     "description": "It appears to be unsuitable for the soil.",
+    "descriptionWith": [
+      {
+        "feature": "berries.mulch",
+        "description": "A fertilizer for growing Berries that increases the harvest."
+      }
+    ],
     "icon": "items/rich_mulch.png",
     "flingPower": 30,
     "sortType": 30
@@ -2825,6 +2855,12 @@
       "kind": "none"
     },
     "description": "It appears to be unsuitable for the soil.",
+    "descriptionWith": [
+      {
+        "feature": "berries.mulch",
+        "description": "A fertilizer for growing Berries that causes mutations."
+      }
+    ],
     "icon": "items/surprise_mulch.png",
     "flingPower": 30,
     "sortType": 30
@@ -2840,6 +2876,12 @@
       "kind": "none"
     },
     "description": "It appears to be unsuitable for the soil.",
+    "descriptionWith": [
+      {
+        "feature": "berries.mulch",
+        "description": "Increases the Berry harvest that can be grown by watering."
+      }
+    ],
     "icon": "items/boost_mulch.png",
     "flingPower": 30,
     "sortType": 30
@@ -2855,6 +2897,12 @@
       "kind": "none"
     },
     "description": "It appears to be unsuitable for the soil.",
+    "descriptionWith": [
+      {
+        "feature": "berries.mulch",
+        "description": "A fertilizer with the effects of Rich, Boost, and Surprise Mulch."
+      }
+    ],
     "icon": "items/amaze_mulch.png",
     "flingPower": 30,
     "sortType": 30

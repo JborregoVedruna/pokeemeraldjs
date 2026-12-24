@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { BEHAVIOR_SCRIPTS, type MapScriptTableEntry, type MapScripts, type ScriptArg, type ScriptCommand, type ScriptData, type ScriptLabel } from '@pokejs/core';
+import { BEHAVIOR_SCRIPTS, type MapScriptTableEntry, type MapScripts, type ScriptArg, type ScriptCommand, type ScriptData, type ScriptLabel, type FeatureId } from '@pokejs/core';
 import { collectDefines, evalExpr, type Defines } from '../lib/c/preprocessor';
 import { objectEventGfxIds } from '../lib/objectEvents';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
@@ -24,6 +24,11 @@ const MOVEMENT_OP = /^(enter_pokeball|exit_pokeball|walk|face|jump|delay|slide|p
  * Solo exporta las etiquetas alcanzables desde los mapas exportados
  * (scripts de mapa, objetos, disparadores y carteles) y todo lo que ellas usan.
  */
+/** Los textos que cambian con una función opcional. */
+const SCRIPT_VARIANTS: readonly { readonly feature: FeatureId; readonly define: string; readonly file: string }[] = [
+  { feature: 'berries.sixStages', define: 'OW_BERRY_SIX_STAGES', file: 'data/scripts/berry_tree.inc' },
+];
+
 export const scriptsExtractor: Extractor = {
   name: 'scripts',
   async run(ctx: ExtractContext): Promise<ExtractReport> {
@@ -112,6 +117,10 @@ export const scriptsExtractor: Extractor = {
     for (const file of files) {
       for (const m of source.read(file).matchAll(/^\s*\.set\s+(\w+)\s*,\s*(\w+)\s*$/gm)) if (!defines.has(m[1] ?? '')) defines.set(m[1] ?? '', m[2] ?? '');
     }
+    // Lo que los scripts guardan tras un ajuste y no estorba apagado: entra siempre, y el motor decide si pasa.
+    for (const name of ['OW_BERRY_MUTATIONS', 'OW_BERRY_MULCH_USAGE', 'OW_BERRY_WEEDS', 'OW_BERRY_PESTS']) defines.set(name, 'TRUE');
+    // Y lo que cambia de texto: sale apagado, con la otra versión en `variants`.
+    for (const { define } of SCRIPT_VARIANTS) defines.set(define, 'FALSE');
     const raw = new Map<string, RawLabel>();
     for (const file of files) {
       for (const label of parseInc(source.read(file), defines)) {
@@ -162,6 +171,7 @@ export const scriptsExtractor: Extractor = {
         specials?: { continueAt?: Record<string, string> };
         visibleWild?: { script: string };
         dexNav?: { scripts: Record<string, string> };
+        itemTargets?: { script: string }[];
         followers?: { script: string; messages: Record<string, { script: string; list: { script?: string }[] }>; conditional: { script?: string }[] };
         frontier?: { partnerTexts?: Record<string, string[]>; pyramid?: { hintTexts?: string[][][] }; lounges?: { natureGirl?: Record<string, string> }; apprentice?: { texts?: Record<string, string[] | string[][]> } };
       } & { field?: { lapPuzzles?: { script: string }[] } };
@@ -179,6 +189,7 @@ export const scriptsExtractor: Extractor = {
       }
       if (config.visibleWild) roots.add(config.visibleWild.script);
       for (const label of Object.values(config.dexNav?.scripts ?? {})) roots.add(label);
+      for (const t of config.itemTargets ?? []) roots.add(t.script);
       if (config.breeding?.hatchScript) roots.add(config.breeding.hatchScript);
       for (const label of Object.values(config.safari?.scripts ?? {})) roots.add(label);
       // Los que lanza el motor desde C: la llegada del S.S. Tidal, la apertura de Regice y la vuelta al menú del PC.
@@ -321,7 +332,12 @@ export const scriptsExtractor: Extractor = {
       const n = known.get(m[0]);
       if (n !== undefined) constants[m[0]] = n;
     }
-    const data: ScriptData = { labels, mapScripts, multichoices, constants, stdScripts, textGroups };
+    const variants = SCRIPT_VARIANTS.map(({ feature, define, file }) => {
+      const on = parseInc(source.read(file), new Map(defines).set(define, 'TRUE'));
+      const changed = on.filter((l) => labels[l.name]?.kind === 'text' && JSON.stringify(l.lines) !== JSON.stringify(raw.get(l.name)?.lines));
+      return { feature, labels: Object.fromEntries(changed.map((l) => [l.name, toLabel(l, defines, raw, macros)])) };
+    });
+    const data: ScriptData = { variants, labels, mapScripts, multichoices, constants, stdScripts, textGroups };
     const out = join(ctx.dataDir, 'scripts.json');
     writeJson(out, data);
     const unknownOps = new Set<string>();

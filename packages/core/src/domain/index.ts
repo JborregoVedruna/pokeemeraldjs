@@ -15,6 +15,7 @@ export * as Storage from './storage/PokemonStorage';
 export * from './pokenav/MatchCall';
 export * from './pokenav/MonRanking';
 export * from './berries/BerryTree';
+export * from './berries/BerryRules';
 export * from './pokedex/Pokedex';
 export * from './pokedex/PokedexList';
 export * from './pokedex/DexDetails';

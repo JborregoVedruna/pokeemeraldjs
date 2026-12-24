@@ -114,6 +114,20 @@ export const FEATURES = {
   'pokedex.hideUnownedMethods': onOff(),
   'pokedex.machinesByNumber': onOff(),
   'pokedex.eggMovesForEvolutions': onOff(),
+  // ---- bayas (OW_BERRY_*)
+  'berries.mutations': onOff(),
+  'berries.mutationChance': amount(25),
+  'berries.moisture': onOff(),
+  'berries.alwaysWaterable': onOff(),
+  'berries.drainRate': choice('gen6oras', ['gen4', 'gen6xy', 'gen6oras']),
+  'berries.mulch': onOff(),
+  'berries.weeds': onOff(),
+  'berries.pests': onOff(),
+  'berries.sixStages': onOff(),
+  'berries.immortal': onOff(),
+  'berries.growthRate': choice('gen3', ['gen3', 'gen4', 'gen5', 'gen6xy', 'gen6oras', 'gen7']),
+  'berries.yieldRate': choice('gen3', ['gen3', 'gen4', 'gen5', 'gen6xy', 'gen6oras', 'gen7']),
+  'berries.colors': choice('gen6oras', ['gen6xy', 'gen6oras']),
 } as const;
 
 export type FeatureId = keyof typeof FEATURES;

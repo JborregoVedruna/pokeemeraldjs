@@ -137,7 +137,7 @@ export type ScriptEffect =
   /** Encuentro salvaje especial (romper una roca con Golpe Roca…); VAR_RESULT = 1 si hay combate. */
   | { readonly kind: 'wild_encounter'; readonly method: 'rock_smash' }
   /** Specials de los árboles de bayas: los resuelve la aplicación con el estado del árbol. */
-  | { readonly kind: 'berry_tree'; readonly action: BerryTreeAction }
+  | { readonly kind: 'berry_tree'; readonly action: BerryTreeAction; readonly resultVar?: string }
   /** PC de almacenamiento de Pokémon (ShowPokemonStorageSystemPC). */
   | { readonly kind: 'pokemon_storage' }
   /** PC del jugador: objetos y buzón; el de la habitación añade DECORACIÓN. */
@@ -369,7 +369,7 @@ export const isDaycareAction = (action: SpecialAction | undefined): action is Sp
 /** Acciones que solo se resuelven como consulta dentro del propio specialvar. */
 const SPECIALVAR_QUERIES: ReadonlySet<SpecialAction> = new Set<SpecialAction>([
   'pokedex.info', 'trainer_card.stars', 'pokedex.regional_complete', 'player.facing', 'party.has_starter',
-  'party.has_pokerus', 'berry.has_any', 'berry.can_water', 'trade.requested_species', 'trade.chosen_species',
+  'party.has_pokerus', 'berry.has_any', 'berry.can_water', 'berry.has_mulch', 'berry.has_weed', 'berry.has_pests', 'trade.requested_species', 'trade.chosen_species',
   'party.count', 'party.count_non_egg', 'party.count_alive', 'party.count_alive_except_0x8004', 'money.enough_for_0x8005',
 ]);
 
@@ -388,11 +388,14 @@ const FIELD_EFFECTS: Readonly<Record<string, FieldEffect>> = {
   FLDEFF_USE_DIVE: 'dive',
 };
 
-export type BerryTreeAction = 'data' | 'name' | 'count' | 'choose' | 'plant' | 'pick' | 'remove' | 'water' | 'water_anim';
+export type BerryTreeAction = 'data' | 'name' | 'count' | 'choose' | 'plant' | 'pick' | 'remove' | 'water' | 'water_anim'
+  | 'can_water' | 'has_mulch' | 'choose_mulch' | 'apply_mulch' | 'has_weed' | 'pull_weed' | 'has_pests';
 
 const BERRY_ACTIONS: Partial<Record<SpecialAction, BerryTreeAction>> = {
   'berry.data': 'data', 'berry.name': 'name', 'berry.count': 'count', 'berry.choose': 'choose', 'berry.plant': 'plant',
   'berry.pick': 'pick', 'berry.remove': 'remove', 'berry.water': 'water', 'berry.water_anim': 'water_anim',
+  'berry.can_water': 'can_water', 'berry.has_mulch': 'has_mulch', 'berry.choose_mulch': 'choose_mulch', 'berry.apply_mulch': 'apply_mulch',
+  'berry.has_weed': 'has_weed', 'berry.pull_weed': 'pull_weed', 'berry.has_pests': 'has_pests',
 };
 
 /** Casilla "delante" del jugador para los specials de PC: arriba, o en diagonal arriba si mira de lado. */
@@ -421,7 +424,7 @@ const fitsInBag = (player: PlayerState, itemId: ItemId, quantity: number): boole
 
 const itemIdOf = (arg: ScriptArg | undefined): ItemId => ItemId(String(arg ?? '').replace(/^ITEM_/, '').toLowerCase());
 /** Variables temporales: no se guardan en la partida. */
-const isTempVar = (name: string): boolean => /^VAR_(RESULT|0x8\w{3}|TEMP_\w+|FACING|SPECIAL_\w+|MON_BOX_ID|MON_BOX_POS)$/.test(name);
+const isTempVar = (name: string): boolean => /^VAR_(RESULT|0x8\w{3}|TEMP_\w+|FACING|ITEM_ID|SPECIAL_\w+|MON_BOX_ID|MON_BOX_POS)$/.test(name);
 
 /** PC_MON_CHOSEN (global.h): VAR_0x8004 cuando el Pokémon elegido está en el PC. */
 export const PC_MON_CHOSEN = 0xff;
@@ -498,7 +501,7 @@ export class ScriptEngine {
   }
 
   /** Resultados de un special resuelto fuera del intérprete (variables, STR_VAR y objeto elegido). */
-  patch(run: ScriptRun, patch: { readonly temps?: Readonly<Record<string, number>>; readonly strVars?: Readonly<Record<number, string>>; readonly selectedItem?: string | null }): ScriptRun {
+  patch(run: ScriptRun, patch: { readonly temps?: Readonly<Record<string, number>>; readonly strVars?: Readonly<Record<number, string>>; readonly selectedItem?: string | null; readonly scriptedWild?: NonNullable<ScriptRun['scriptedWild']> }): ScriptRun {
     const strVars = [...run.strVars];
     for (const [i, text] of Object.entries(patch.strVars ?? {})) strVars[Number(i)] = text;
     return {
@@ -506,6 +509,7 @@ export class ScriptEngine {
       temps: { ...run.temps, ...(patch.temps ?? {}) },
       strVars,
       ...(patch.selectedItem !== undefined ? { selectedItem: patch.selectedItem } : {}),
+      ...(patch.scriptedWild ? { scriptedWild: patch.scriptedWild } : {}),
     };
   }
 
@@ -814,7 +818,7 @@ export class ScriptEngine {
           }
           // Specials que solo consultan el estado (bayas); el resto devuelve 0.
           if (action1 === 'berry.has_any') setVar(a0, player.inventory.pocket('berries').length > 0 ? 1 : 0);
-          else if (action1 === 'berry.can_water') setVar(a0, 1);
+          else if (action1 && BERRY_ACTIONS[action1]) return finish({ kind: 'berry_tree', action: BERRY_ACTIONS[action1], resultVar: String(a0) });
           else setVar(a0, 0);
           continue;
         }

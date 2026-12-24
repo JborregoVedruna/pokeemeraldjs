@@ -6,6 +6,37 @@
       "minYield": 2,
       "maxYield": 3,
       "growthHours": 12,
+      "growthByGeneration": {
+        "gen3": 12,
+        "gen4": 12,
+        "gen5": 18,
+        "gen6xy": 24,
+        "gen6oras": 16,
+        "gen7": 24
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          2,
+          3
+        ],
+        "gen4": [
+          2,
+          5
+        ],
+        "gen6xy": [
+          4,
+          15
+        ],
+        "gen6oras": [
+          4,
+          20
+        ]
+      },
+      "drainRate": 15,
+      "waterBonus": 10,
+      "weedsBonus": 2,
+      "pestsBonus": 6,
+      "color": "red",
       "sprite": "berry_trees/cheri.png",
       "id": 1,
       "flavors": {
@@ -23,6 +54,38 @@
       "minYield": 2,
       "maxYield": 3,
       "growthHours": 12,
+      "growthByGeneration": {
+        "gen3": 12,
+        "gen4": 12,
+        "gen5": 18,
+        "gen6xy": 24,
+        "gen6oras": 16,
+        "gen7": 24
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          2,
+          3
+        ],
+        "gen4": [
+          2,
+          5
+        ],
+        "gen6xy": [
+          4,
+          15
+        ],
+        "gen6oras": [
+          4,
+          20
+        ]
+      },
+      "drainRate": 15,
+      "waterBonus": 10,
+      "weedsBonus": 2,
+      "pestsBonus": 6,
+      "color": "blue",
+      "colorXy": "purple",
       "sprite": "berry_trees/chesto.png",
       "id": 2,
       "flavors": {
@@ -40,6 +103,37 @@
       "minYield": 2,
       "maxYield": 3,
       "growthHours": 12,
+      "growthByGeneration": {
+        "gen3": 12,
+        "gen4": 12,
+        "gen5": 18,
+        "gen6xy": 24,
+        "gen6oras": 16,
+        "gen7": 24
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          2,
+          3
+        ],
+        "gen4": [
+          2,
+          5
+        ],
+        "gen6xy": [
+          4,
+          15
+        ],
+        "gen6oras": [
+          4,
+          20
+        ]
+      },
+      "drainRate": 15,
+      "waterBonus": 10,
+      "weedsBonus": 4,
+      "pestsBonus": 6,
+      "color": "pink",
       "sprite": "berry_trees/pecha.png",
       "id": 3,
       "flavors": {
@@ -57,6 +151,37 @@
       "minYield": 2,
       "maxYield": 3,
       "growthHours": 12,
+      "growthByGeneration": {
+        "gen3": 12,
+        "gen4": 12,
+        "gen5": 18,
+        "gen6xy": 24,
+        "gen6oras": 16,
+        "gen7": 24
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          2,
+          3
+        ],
+        "gen4": [
+          2,
+          5
+        ],
+        "gen6xy": [
+          4,
+          15
+        ],
+        "gen6oras": [
+          4,
+          20
+        ]
+      },
+      "drainRate": 15,
+      "waterBonus": 10,
+      "weedsBonus": 2,
+      "pestsBonus": 6,
+      "color": "green",
       "sprite": "berry_trees/rawst.png",
       "id": 4,
       "flavors": {
@@ -74,6 +199,37 @@
       "minYield": 2,
       "maxYield": 3,
       "growthHours": 12,
+      "growthByGeneration": {
+        "gen3": 12,
+        "gen4": 12,
+        "gen5": 18,
+        "gen6xy": 24,
+        "gen6oras": 16,
+        "gen7": 24
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          2,
+          3
+        ],
+        "gen4": [
+          2,
+          5
+        ],
+        "gen6xy": [
+          4,
+          15
+        ],
+        "gen6oras": [
+          4,
+          20
+        ]
+      },
+      "drainRate": 15,
+      "waterBonus": 10,
+      "weedsBonus": 2,
+      "pestsBonus": 6,
+      "color": "yellow",
       "sprite": "berry_trees/aspear.png",
       "id": 5,
       "flavors": {
@@ -91,6 +247,37 @@
       "minYield": 2,
       "maxYield": 3,
       "growthHours": 16,
+      "growthByGeneration": {
+        "gen3": 16,
+        "gen4": 16,
+        "gen5": 24,
+        "gen6xy": 24,
+        "gen6oras": 16,
+        "gen7": 24
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          2,
+          3
+        ],
+        "gen4": [
+          2,
+          5
+        ],
+        "gen6xy": [
+          2,
+          15
+        ],
+        "gen6oras": [
+          2,
+          22
+        ]
+      },
+      "drainRate": 15,
+      "waterBonus": 15,
+      "weedsBonus": 3,
+      "pestsBonus": 6,
+      "color": "red",
       "sprite": "berry_trees/leppa.png",
       "id": 6,
       "flavors": {
@@ -108,6 +295,37 @@
       "minYield": 2,
       "maxYield": 3,
       "growthHours": 12,
+      "growthByGeneration": {
+        "gen3": 12,
+        "gen4": 16,
+        "gen5": 24,
+        "gen6xy": 24,
+        "gen6oras": 16,
+        "gen7": 24
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          2,
+          3
+        ],
+        "gen4": [
+          2,
+          5
+        ],
+        "gen6xy": [
+          4,
+          15
+        ],
+        "gen6oras": [
+          4,
+          20
+        ]
+      },
+      "drainRate": 15,
+      "waterBonus": 10,
+      "weedsBonus": 4,
+      "pestsBonus": 6,
+      "color": "blue",
       "sprite": "berry_trees/oran.png",
       "id": 7,
       "flavors": {
@@ -125,6 +343,37 @@
       "minYield": 2,
       "maxYield": 3,
       "growthHours": 12,
+      "growthByGeneration": {
+        "gen3": 12,
+        "gen4": 16,
+        "gen5": 24,
+        "gen6xy": 24,
+        "gen6oras": 16,
+        "gen7": 24
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          2,
+          3
+        ],
+        "gen4": [
+          2,
+          5
+        ],
+        "gen6xy": [
+          4,
+          15
+        ],
+        "gen6oras": [
+          4,
+          20
+        ]
+      },
+      "drainRate": 15,
+      "waterBonus": 10,
+      "weedsBonus": 2,
+      "pestsBonus": 6,
+      "color": "pink",
       "sprite": "berry_trees/persim.png",
       "id": 8,
       "flavors": {
@@ -142,6 +391,37 @@
       "minYield": 1,
       "maxYield": 2,
       "growthHours": 48,
+      "growthByGeneration": {
+        "gen3": 48,
+        "gen4": 48,
+        "gen5": 72,
+        "gen6xy": 48,
+        "gen6oras": 32,
+        "gen7": 48
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          1,
+          2
+        ],
+        "gen4": [
+          2,
+          5
+        ],
+        "gen6xy": [
+          3,
+          20
+        ],
+        "gen6oras": [
+          2,
+          18
+        ]
+      },
+      "drainRate": 8,
+      "waterBonus": 12,
+      "weedsBonus": 1,
+      "pestsBonus": 6,
+      "color": "green",
       "sprite": "berry_trees/lum.png",
       "id": 9,
       "flavors": {
@@ -159,6 +439,37 @@
       "minYield": 2,
       "maxYield": 3,
       "growthHours": 24,
+      "growthByGeneration": {
+        "gen3": 24,
+        "gen4": 32,
+        "gen5": 48,
+        "gen6xy": 48,
+        "gen6oras": 32,
+        "gen7": 48
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          2,
+          3
+        ],
+        "gen4": [
+          2,
+          5
+        ],
+        "gen6xy": [
+          3,
+          20
+        ],
+        "gen6oras": [
+          3,
+          27
+        ]
+      },
+      "drainRate": 7,
+      "waterBonus": 12,
+      "weedsBonus": 1,
+      "pestsBonus": 6,
+      "color": "yellow",
       "sprite": "berry_trees/sitrus.png",
       "id": 10,
       "flavors": {
@@ -176,6 +487,37 @@
       "minYield": 2,
       "maxYield": 3,
       "growthHours": 24,
+      "growthByGeneration": {
+        "gen3": 24,
+        "gen4": 20,
+        "gen5": 30,
+        "gen6xy": 24,
+        "gen6oras": 16,
+        "gen7": 24
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          2,
+          3
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          3,
+          15
+        ],
+        "gen6oras": [
+          3,
+          15
+        ]
+      },
+      "drainRate": 10,
+      "waterBonus": 15,
+      "weedsBonus": 2,
+      "pestsBonus": 6,
+      "color": "red",
       "sprite": "berry_trees/figy.png",
       "id": 11,
       "flavors": {
@@ -193,6 +535,38 @@
       "minYield": 2,
       "maxYield": 3,
       "growthHours": 24,
+      "growthByGeneration": {
+        "gen3": 24,
+        "gen4": 20,
+        "gen5": 30,
+        "gen6xy": 24,
+        "gen6oras": 16,
+        "gen7": 24
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          2,
+          3
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          3,
+          15
+        ],
+        "gen6oras": [
+          3,
+          15
+        ]
+      },
+      "drainRate": 10,
+      "waterBonus": 15,
+      "weedsBonus": 2,
+      "pestsBonus": 6,
+      "color": "blue",
+      "colorXy": "purple",
       "sprite": "berry_trees/wiki.png",
       "id": 12,
       "flavors": {
@@ -210,6 +584,37 @@
       "minYield": 2,
       "maxYield": 3,
       "growthHours": 24,
+      "growthByGeneration": {
+        "gen3": 24,
+        "gen4": 20,
+        "gen5": 30,
+        "gen6xy": 24,
+        "gen6oras": 16,
+        "gen7": 24
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          2,
+          3
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          3,
+          15
+        ],
+        "gen6oras": [
+          3,
+          15
+        ]
+      },
+      "drainRate": 10,
+      "waterBonus": 15,
+      "weedsBonus": 2,
+      "pestsBonus": 6,
+      "color": "pink",
       "sprite": "berry_trees/mago.png",
       "id": 13,
       "flavors": {
@@ -227,6 +632,37 @@
       "minYield": 2,
       "maxYield": 3,
       "growthHours": 24,
+      "growthByGeneration": {
+        "gen3": 24,
+        "gen4": 20,
+        "gen5": 30,
+        "gen6xy": 24,
+        "gen6oras": 16,
+        "gen7": 24
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          2,
+          3
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          3,
+          15
+        ],
+        "gen6oras": [
+          3,
+          15
+        ]
+      },
+      "drainRate": 10,
+      "waterBonus": 15,
+      "weedsBonus": 2,
+      "pestsBonus": 6,
+      "color": "green",
       "sprite": "berry_trees/aguav.png",
       "id": 14,
       "flavors": {
@@ -244,6 +680,37 @@
       "minYield": 2,
       "maxYield": 3,
       "growthHours": 24,
+      "growthByGeneration": {
+        "gen3": 24,
+        "gen4": 20,
+        "gen5": 30,
+        "gen6xy": 24,
+        "gen6oras": 16,
+        "gen7": 24
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          2,
+          3
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          3,
+          15
+        ],
+        "gen6oras": [
+          3,
+          15
+        ]
+      },
+      "drainRate": 10,
+      "waterBonus": 15,
+      "weedsBonus": 2,
+      "pestsBonus": 6,
+      "color": "yellow",
       "sprite": "berry_trees/iapapa.png",
       "id": 15,
       "flavors": {
@@ -261,6 +728,37 @@
       "minYield": 3,
       "maxYield": 6,
       "growthHours": 4,
+      "growthByGeneration": {
+        "gen3": 4,
+        "gen4": 8,
+        "gen5": 12,
+        "gen6xy": 24,
+        "gen6oras": 16,
+        "gen7": 24
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          3,
+          6
+        ],
+        "gen4": [
+          2,
+          10
+        ],
+        "gen6xy": [
+          3,
+          15
+        ],
+        "gen6oras": [
+          4,
+          20
+        ]
+      },
+      "drainRate": 35,
+      "waterBonus": 10,
+      "weedsBonus": 2,
+      "pestsBonus": 6,
+      "color": "red",
       "sprite": "berry_trees/razz.png",
       "id": 16,
       "flavors": {
@@ -278,6 +776,38 @@
       "minYield": 3,
       "maxYield": 6,
       "growthHours": 4,
+      "growthByGeneration": {
+        "gen3": 4,
+        "gen4": 8,
+        "gen5": 12,
+        "gen6xy": 24,
+        "gen6oras": 16,
+        "gen7": 24
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          3,
+          6
+        ],
+        "gen4": [
+          2,
+          10
+        ],
+        "gen6xy": [
+          3,
+          15
+        ],
+        "gen6oras": [
+          4,
+          20
+        ]
+      },
+      "drainRate": 35,
+      "waterBonus": 10,
+      "weedsBonus": 2,
+      "pestsBonus": 6,
+      "color": "blue",
+      "colorXy": "purple",
       "sprite": "berry_trees/razz.png",
       "id": 17,
       "flavors": {
@@ -295,6 +825,37 @@
       "minYield": 3,
       "maxYield": 6,
       "growthHours": 4,
+      "growthByGeneration": {
+        "gen3": 4,
+        "gen4": 8,
+        "gen5": 12,
+        "gen6xy": 24,
+        "gen6oras": 16,
+        "gen7": 24
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          3,
+          6
+        ],
+        "gen4": [
+          2,
+          10
+        ],
+        "gen6xy": [
+          3,
+          15
+        ],
+        "gen6oras": [
+          4,
+          20
+        ]
+      },
+      "drainRate": 35,
+      "waterBonus": 10,
+      "weedsBonus": 2,
+      "pestsBonus": 6,
+      "color": "pink",
       "sprite": "berry_trees/mago.png",
       "id": 18,
       "flavors": {
@@ -312,6 +873,37 @@
       "minYield": 3,
       "maxYield": 6,
       "growthHours": 4,
+      "growthByGeneration": {
+        "gen3": 4,
+        "gen4": 8,
+        "gen5": 12,
+        "gen6xy": 24,
+        "gen6oras": 16,
+        "gen7": 24
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          3,
+          6
+        ],
+        "gen4": [
+          2,
+          10
+        ],
+        "gen6xy": [
+          3,
+          15
+        ],
+        "gen6oras": [
+          4,
+          20
+        ]
+      },
+      "drainRate": 35,
+      "waterBonus": 10,
+      "weedsBonus": 2,
+      "pestsBonus": 6,
+      "color": "green",
       "sprite": "berry_trees/wepear.png",
       "id": 19,
       "flavors": {
@@ -329,6 +921,37 @@
       "minYield": 3,
       "maxYield": 6,
       "growthHours": 4,
+      "growthByGeneration": {
+        "gen3": 4,
+        "gen4": 8,
+        "gen5": 12,
+        "gen6xy": 24,
+        "gen6oras": 16,
+        "gen7": 24
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          3,
+          6
+        ],
+        "gen4": [
+          2,
+          10
+        ],
+        "gen6xy": [
+          3,
+          15
+        ],
+        "gen6oras": [
+          4,
+          20
+        ]
+      },
+      "drainRate": 35,
+      "waterBonus": 10,
+      "weedsBonus": 2,
+      "pestsBonus": 6,
+      "color": "yellow",
       "sprite": "berry_trees/iapapa.png",
       "id": 20,
       "flavors": {
@@ -346,6 +969,37 @@
       "minYield": 2,
       "maxYield": 6,
       "growthHours": 12,
+      "growthByGeneration": {
+        "gen3": 12,
+        "gen4": 32,
+        "gen5": 48,
+        "gen6xy": 48,
+        "gen6oras": 32,
+        "gen7": 48
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          2,
+          6
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          1,
+          20
+        ],
+        "gen6oras": [
+          2,
+          26
+        ]
+      },
+      "drainRate": 8,
+      "waterBonus": 5,
+      "weedsBonus": 3,
+      "pestsBonus": 6,
+      "color": "red",
       "sprite": "berry_trees/pomeg.png",
       "id": 21,
       "flavors": {
@@ -363,6 +1017,37 @@
       "minYield": 2,
       "maxYield": 6,
       "growthHours": 12,
+      "growthByGeneration": {
+        "gen3": 12,
+        "gen4": 32,
+        "gen5": 48,
+        "gen6xy": 48,
+        "gen6oras": 32,
+        "gen7": 48
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          2,
+          6
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          1,
+          20
+        ],
+        "gen6oras": [
+          2,
+          26
+        ]
+      },
+      "drainRate": 8,
+      "waterBonus": 5,
+      "weedsBonus": 3,
+      "pestsBonus": 6,
+      "color": "blue",
       "sprite": "berry_trees/kelpsy.png",
       "id": 22,
       "flavors": {
@@ -380,6 +1065,38 @@
       "minYield": 2,
       "maxYield": 6,
       "growthHours": 12,
+      "growthByGeneration": {
+        "gen3": 12,
+        "gen4": 32,
+        "gen5": 48,
+        "gen6xy": 48,
+        "gen6oras": 32,
+        "gen7": 48
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          2,
+          6
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          1,
+          20
+        ],
+        "gen6oras": [
+          2,
+          26
+        ]
+      },
+      "drainRate": 8,
+      "waterBonus": 5,
+      "weedsBonus": 3,
+      "pestsBonus": 6,
+      "color": "pink",
+      "colorXy": "yellow",
       "sprite": "berry_trees/wepear.png",
       "id": 23,
       "flavors": {
@@ -397,6 +1114,37 @@
       "minYield": 2,
       "maxYield": 6,
       "growthHours": 12,
+      "growthByGeneration": {
+        "gen3": 12,
+        "gen4": 32,
+        "gen5": 48,
+        "gen6xy": 48,
+        "gen6oras": 32,
+        "gen7": 48
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          2,
+          6
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          1,
+          20
+        ],
+        "gen6oras": [
+          2,
+          26
+        ]
+      },
+      "drainRate": 8,
+      "waterBonus": 5,
+      "weedsBonus": 3,
+      "pestsBonus": 6,
+      "color": "green",
       "sprite": "berry_trees/hondew.png",
       "id": 24,
       "flavors": {
@@ -414,6 +1162,37 @@
       "minYield": 2,
       "maxYield": 6,
       "growthHours": 12,
+      "growthByGeneration": {
+        "gen3": 12,
+        "gen4": 32,
+        "gen5": 48,
+        "gen6xy": 48,
+        "gen6oras": 32,
+        "gen7": 48
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          2,
+          6
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          1,
+          20
+        ],
+        "gen6oras": [
+          2,
+          26
+        ]
+      },
+      "drainRate": 8,
+      "waterBonus": 5,
+      "weedsBonus": 3,
+      "pestsBonus": 6,
+      "color": "yellow",
       "sprite": "berry_trees/grepa.png",
       "id": 25,
       "flavors": {
@@ -431,6 +1210,37 @@
       "minYield": 2,
       "maxYield": 4,
       "growthHours": 24,
+      "growthByGeneration": {
+        "gen3": 24,
+        "gen4": 32,
+        "gen5": 48,
+        "gen6xy": 48,
+        "gen6oras": 32,
+        "gen7": 48
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          2,
+          4
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          1,
+          20
+        ],
+        "gen6oras": [
+          2,
+          26
+        ]
+      },
+      "drainRate": 8,
+      "waterBonus": 5,
+      "weedsBonus": 3,
+      "pestsBonus": 6,
+      "color": "red",
       "sprite": "berry_trees/tamato.png",
       "id": 26,
       "flavors": {
@@ -448,6 +1258,38 @@
       "minYield": 2,
       "maxYield": 4,
       "growthHours": 24,
+      "growthByGeneration": {
+        "gen3": 24,
+        "gen4": 24,
+        "gen5": 36,
+        "gen6xy": 24,
+        "gen6oras": 16,
+        "gen7": 24
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          2,
+          4
+        ],
+        "gen4": [
+          2,
+          10
+        ],
+        "gen6xy": [
+          3,
+          15
+        ],
+        "gen6oras": [
+          3,
+          15
+        ]
+      },
+      "drainRate": 10,
+      "waterBonus": 10,
+      "weedsBonus": 2,
+      "pestsBonus": 6,
+      "color": "blue",
+      "colorXy": "purple",
       "sprite": "berry_trees/cornn.png",
       "id": 27,
       "flavors": {
@@ -465,6 +1307,37 @@
       "minYield": 2,
       "maxYield": 4,
       "growthHours": 24,
+      "growthByGeneration": {
+        "gen3": 24,
+        "gen4": 24,
+        "gen5": 36,
+        "gen6xy": 24,
+        "gen6oras": 16,
+        "gen7": 24
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          2,
+          4
+        ],
+        "gen4": [
+          2,
+          10
+        ],
+        "gen6xy": [
+          3,
+          15
+        ],
+        "gen6oras": [
+          3,
+          15
+        ]
+      },
+      "drainRate": 10,
+      "waterBonus": 10,
+      "weedsBonus": 2,
+      "pestsBonus": 6,
+      "color": "pink",
       "sprite": "berry_trees/pomeg.png",
       "id": 28,
       "flavors": {
@@ -482,6 +1355,37 @@
       "minYield": 2,
       "maxYield": 4,
       "growthHours": 24,
+      "growthByGeneration": {
+        "gen3": 24,
+        "gen4": 24,
+        "gen5": 36,
+        "gen6xy": 24,
+        "gen6oras": 16,
+        "gen7": 24
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          2,
+          4
+        ],
+        "gen4": [
+          2,
+          10
+        ],
+        "gen6xy": [
+          3,
+          15
+        ],
+        "gen6oras": [
+          3,
+          15
+        ]
+      },
+      "drainRate": 10,
+      "waterBonus": 10,
+      "weedsBonus": 2,
+      "pestsBonus": 6,
+      "color": "green",
       "sprite": "berry_trees/rabuta.png",
       "id": 29,
       "flavors": {
@@ -499,6 +1403,37 @@
       "minYield": 2,
       "maxYield": 4,
       "growthHours": 24,
+      "growthByGeneration": {
+        "gen3": 24,
+        "gen4": 24,
+        "gen5": 36,
+        "gen6xy": 24,
+        "gen6oras": 16,
+        "gen7": 24
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          2,
+          4
+        ],
+        "gen4": [
+          2,
+          10
+        ],
+        "gen6xy": [
+          3,
+          15
+        ],
+        "gen6oras": [
+          3,
+          15
+        ]
+      },
+      "drainRate": 10,
+      "waterBonus": 10,
+      "weedsBonus": 2,
+      "pestsBonus": 6,
+      "color": "yellow",
       "sprite": "berry_trees/nomel.png",
       "id": 30,
       "flavors": {
@@ -516,6 +1451,38 @@
       "minYield": 1,
       "maxYield": 2,
       "growthHours": 72,
+      "growthByGeneration": {
+        "gen3": 72,
+        "gen4": 60,
+        "gen5": 90,
+        "gen6xy": 24,
+        "gen6oras": 16,
+        "gen7": 24
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          1,
+          2
+        ],
+        "gen4": [
+          2,
+          15
+        ],
+        "gen6xy": [
+          3,
+          15
+        ],
+        "gen6oras": [
+          3,
+          15
+        ]
+      },
+      "drainRate": 8,
+      "waterBonus": 10,
+      "weedsBonus": 2,
+      "pestsBonus": 6,
+      "color": "pink",
+      "colorXy": "red",
       "sprite": "berry_trees/spelon.png",
       "id": 31,
       "flavors": {
@@ -533,6 +1500,38 @@
       "minYield": 1,
       "maxYield": 2,
       "growthHours": 72,
+      "growthByGeneration": {
+        "gen3": 72,
+        "gen4": 60,
+        "gen5": 90,
+        "gen6xy": 24,
+        "gen6oras": 16,
+        "gen7": 24
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          1,
+          2
+        ],
+        "gen4": [
+          3,
+          15
+        ],
+        "gen6xy": [
+          3,
+          15
+        ],
+        "gen6oras": [
+          3,
+          15
+        ]
+      },
+      "drainRate": 8,
+      "waterBonus": 10,
+      "weedsBonus": 2,
+      "pestsBonus": 6,
+      "color": "blue",
+      "colorXy": "purple",
       "sprite": "berry_trees/pamtre.png",
       "id": 32,
       "flavors": {
@@ -550,6 +1549,38 @@
       "minYield": 1,
       "maxYield": 2,
       "growthHours": 72,
+      "growthByGeneration": {
+        "gen3": 72,
+        "gen4": 60,
+        "gen5": 90,
+        "gen6xy": 24,
+        "gen6oras": 16,
+        "gen7": 24
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          1,
+          2
+        ],
+        "gen4": [
+          2,
+          15
+        ],
+        "gen6xy": [
+          3,
+          15
+        ],
+        "gen6oras": [
+          3,
+          15
+        ]
+      },
+      "drainRate": 8,
+      "waterBonus": 10,
+      "weedsBonus": 2,
+      "pestsBonus": 6,
+      "color": "green",
+      "colorXy": "pink",
       "sprite": "berry_trees/rabuta.png",
       "id": 33,
       "flavors": {
@@ -567,6 +1598,37 @@
       "minYield": 1,
       "maxYield": 2,
       "growthHours": 72,
+      "growthByGeneration": {
+        "gen3": 72,
+        "gen4": 60,
+        "gen5": 90,
+        "gen6xy": 24,
+        "gen6oras": 16,
+        "gen7": 24
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          1,
+          2
+        ],
+        "gen4": [
+          3,
+          15
+        ],
+        "gen6xy": [
+          3,
+          15
+        ],
+        "gen6oras": [
+          3,
+          15
+        ]
+      },
+      "drainRate": 8,
+      "waterBonus": 10,
+      "weedsBonus": 2,
+      "pestsBonus": 6,
+      "color": "green",
       "sprite": "berry_trees/durin.png",
       "id": 34,
       "flavors": {
@@ -584,6 +1646,38 @@
       "minYield": 1,
       "maxYield": 2,
       "growthHours": 72,
+      "growthByGeneration": {
+        "gen3": 72,
+        "gen4": 60,
+        "gen5": 90,
+        "gen6xy": 24,
+        "gen6oras": 16,
+        "gen7": 24
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          1,
+          2
+        ],
+        "gen4": [
+          2,
+          15
+        ],
+        "gen6xy": [
+          3,
+          15
+        ],
+        "gen6oras": [
+          3,
+          15
+        ]
+      },
+      "drainRate": 8,
+      "waterBonus": 10,
+      "weedsBonus": 2,
+      "pestsBonus": 6,
+      "color": "blue",
+      "colorXy": "purple",
       "sprite": "berry_trees/hondew.png",
       "id": 35,
       "flavors": {
@@ -601,6 +1695,37 @@
       "minYield": 2,
       "maxYield": 5,
       "growthHours": 84,
+      "growthByGeneration": {
+        "gen3": 84,
+        "gen4": 72,
+        "gen5": 108,
+        "gen6xy": 48,
+        "gen6oras": 32,
+        "gen7": 48
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          2,
+          5
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          3,
+          20
+        ],
+        "gen6oras": [
+          2,
+          10
+        ]
+      },
+      "drainRate": 6,
+      "waterBonus": 10,
+      "weedsBonus": 1,
+      "pestsBonus": 4,
+      "color": "red",
       "sprite": "berry_trees/occa.png",
       "id": 36,
       "flavors": {
@@ -618,6 +1743,37 @@
       "minYield": 2,
       "maxYield": 5,
       "growthHours": 84,
+      "growthByGeneration": {
+        "gen3": 84,
+        "gen4": 72,
+        "gen5": 108,
+        "gen6xy": 48,
+        "gen6oras": 32,
+        "gen7": 48
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          2,
+          5
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          3,
+          20
+        ],
+        "gen6oras": [
+          2,
+          10
+        ]
+      },
+      "drainRate": 6,
+      "waterBonus": 10,
+      "weedsBonus": 1,
+      "pestsBonus": 4,
+      "color": "blue",
       "sprite": "berry_trees/cornn.png",
       "id": 37,
       "flavors": {
@@ -635,6 +1791,37 @@
       "minYield": 2,
       "maxYield": 5,
       "growthHours": 84,
+      "growthByGeneration": {
+        "gen3": 84,
+        "gen4": 72,
+        "gen5": 108,
+        "gen6xy": 48,
+        "gen6oras": 32,
+        "gen7": 48
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          2,
+          5
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          3,
+          20
+        ],
+        "gen6oras": [
+          2,
+          10
+        ]
+      },
+      "drainRate": 6,
+      "waterBonus": 10,
+      "weedsBonus": 1,
+      "pestsBonus": 4,
+      "color": "yellow",
       "sprite": "berry_trees/razz.png",
       "id": 38,
       "flavors": {
@@ -652,6 +1839,37 @@
       "minYield": 2,
       "maxYield": 5,
       "growthHours": 84,
+      "growthByGeneration": {
+        "gen3": 84,
+        "gen4": 72,
+        "gen5": 108,
+        "gen6xy": 48,
+        "gen6oras": 32,
+        "gen7": 48
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          2,
+          5
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          3,
+          20
+        ],
+        "gen6oras": [
+          2,
+          10
+        ]
+      },
+      "drainRate": 6,
+      "waterBonus": 10,
+      "weedsBonus": 1,
+      "pestsBonus": 4,
+      "color": "green",
       "sprite": "berry_trees/tamato.png",
       "id": 39,
       "flavors": {
@@ -669,6 +1887,37 @@
       "minYield": 2,
       "maxYield": 5,
       "growthHours": 84,
+      "growthByGeneration": {
+        "gen3": 84,
+        "gen4": 72,
+        "gen5": 108,
+        "gen6xy": 48,
+        "gen6oras": 32,
+        "gen7": 48
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          2,
+          5
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          3,
+          20
+        ],
+        "gen6oras": [
+          2,
+          10
+        ]
+      },
+      "drainRate": 6,
+      "waterBonus": 10,
+      "weedsBonus": 1,
+      "pestsBonus": 4,
+      "color": "blue",
       "sprite": "berry_trees/yache.png",
       "id": 40,
       "flavors": {
@@ -686,6 +1935,37 @@
       "minYield": 2,
       "maxYield": 5,
       "growthHours": 84,
+      "growthByGeneration": {
+        "gen3": 84,
+        "gen4": 72,
+        "gen5": 108,
+        "gen6xy": 48,
+        "gen6oras": 32,
+        "gen7": 48
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          2,
+          5
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          3,
+          20
+        ],
+        "gen6oras": [
+          2,
+          10
+        ]
+      },
+      "drainRate": 6,
+      "waterBonus": 10,
+      "weedsBonus": 1,
+      "pestsBonus": 4,
+      "color": "red",
       "sprite": "berry_trees/chople.png",
       "id": 41,
       "flavors": {
@@ -703,6 +1983,37 @@
       "minYield": 2,
       "maxYield": 5,
       "growthHours": 84,
+      "growthByGeneration": {
+        "gen3": 84,
+        "gen4": 72,
+        "gen5": 108,
+        "gen6xy": 48,
+        "gen6oras": 32,
+        "gen7": 48
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          2,
+          5
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          3,
+          20
+        ],
+        "gen6oras": [
+          2,
+          10
+        ]
+      },
+      "drainRate": 6,
+      "waterBonus": 10,
+      "weedsBonus": 1,
+      "pestsBonus": 4,
+      "color": "green",
       "sprite": "berry_trees/kebia.png",
       "id": 42,
       "flavors": {
@@ -720,6 +2031,37 @@
       "minYield": 2,
       "maxYield": 5,
       "growthHours": 84,
+      "growthByGeneration": {
+        "gen3": 84,
+        "gen4": 72,
+        "gen5": 108,
+        "gen6xy": 48,
+        "gen6oras": 32,
+        "gen7": 48
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          2,
+          5
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          3,
+          20
+        ],
+        "gen6oras": [
+          2,
+          10
+        ]
+      },
+      "drainRate": 6,
+      "waterBonus": 10,
+      "weedsBonus": 1,
+      "pestsBonus": 4,
+      "color": "yellow",
       "sprite": "berry_trees/shuca.png",
       "id": 43,
       "flavors": {
@@ -737,6 +2079,37 @@
       "minYield": 2,
       "maxYield": 5,
       "growthHours": 84,
+      "growthByGeneration": {
+        "gen3": 84,
+        "gen4": 72,
+        "gen5": 108,
+        "gen6xy": 48,
+        "gen6oras": 32,
+        "gen7": 48
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          2,
+          5
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          3,
+          20
+        ],
+        "gen6oras": [
+          2,
+          10
+        ]
+      },
+      "drainRate": 6,
+      "waterBonus": 10,
+      "weedsBonus": 1,
+      "pestsBonus": 4,
+      "color": "blue",
       "sprite": "berry_trees/rawst.png",
       "id": 44,
       "flavors": {
@@ -754,6 +2127,38 @@
       "minYield": 2,
       "maxYield": 5,
       "growthHours": 84,
+      "growthByGeneration": {
+        "gen3": 84,
+        "gen4": 72,
+        "gen5": 108,
+        "gen6xy": 48,
+        "gen6oras": 32,
+        "gen7": 48
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          2,
+          5
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          3,
+          20
+        ],
+        "gen6oras": [
+          2,
+          10
+        ]
+      },
+      "drainRate": 6,
+      "waterBonus": 10,
+      "weedsBonus": 1,
+      "pestsBonus": 4,
+      "color": "red",
+      "colorXy": "purple",
       "sprite": "berry_trees/payapa.png",
       "id": 45,
       "flavors": {
@@ -771,6 +2176,37 @@
       "minYield": 2,
       "maxYield": 5,
       "growthHours": 84,
+      "growthByGeneration": {
+        "gen3": 84,
+        "gen4": 72,
+        "gen5": 108,
+        "gen6xy": 48,
+        "gen6oras": 32,
+        "gen7": 48
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          2,
+          5
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          3,
+          20
+        ],
+        "gen6oras": [
+          2,
+          10
+        ]
+      },
+      "drainRate": 6,
+      "waterBonus": 10,
+      "weedsBonus": 1,
+      "pestsBonus": 4,
+      "color": "green",
       "sprite": "berry_trees/tanga.png",
       "id": 46,
       "flavors": {
@@ -788,6 +2224,37 @@
       "minYield": 2,
       "maxYield": 5,
       "growthHours": 84,
+      "growthByGeneration": {
+        "gen3": 84,
+        "gen4": 72,
+        "gen5": 108,
+        "gen6xy": 48,
+        "gen6oras": 32,
+        "gen7": 48
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          2,
+          5
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          3,
+          20
+        ],
+        "gen6oras": [
+          2,
+          10
+        ]
+      },
+      "drainRate": 6,
+      "waterBonus": 10,
+      "weedsBonus": 1,
+      "pestsBonus": 4,
+      "color": "yellow",
       "sprite": "berry_trees/lansat.png",
       "id": 47,
       "flavors": {
@@ -805,6 +2272,38 @@
       "minYield": 2,
       "maxYield": 5,
       "growthHours": 84,
+      "growthByGeneration": {
+        "gen3": 84,
+        "gen4": 72,
+        "gen5": 108,
+        "gen6xy": 48,
+        "gen6oras": 32,
+        "gen7": 48
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          2,
+          5
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          3,
+          20
+        ],
+        "gen6oras": [
+          2,
+          10
+        ]
+      },
+      "drainRate": 6,
+      "waterBonus": 10,
+      "weedsBonus": 1,
+      "pestsBonus": 4,
+      "color": "pink",
+      "colorXy": "purple",
       "sprite": "berry_trees/kasib.png",
       "id": 48,
       "flavors": {
@@ -822,6 +2321,37 @@
       "minYield": 2,
       "maxYield": 5,
       "growthHours": 84,
+      "growthByGeneration": {
+        "gen3": 84,
+        "gen4": 72,
+        "gen5": 108,
+        "gen6xy": 48,
+        "gen6oras": 32,
+        "gen7": 48
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          2,
+          5
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          3,
+          20
+        ],
+        "gen6oras": [
+          2,
+          10
+        ]
+      },
+      "drainRate": 6,
+      "waterBonus": 10,
+      "weedsBonus": 1,
+      "pestsBonus": 4,
+      "color": "red",
       "sprite": "berry_trees/haban.png",
       "id": 49,
       "flavors": {
@@ -839,6 +2369,38 @@
       "minYield": 2,
       "maxYield": 5,
       "growthHours": 84,
+      "growthByGeneration": {
+        "gen3": 84,
+        "gen4": 72,
+        "gen5": 108,
+        "gen6xy": 48,
+        "gen6oras": 32,
+        "gen7": 48
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          2,
+          5
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          3,
+          20
+        ],
+        "gen6oras": [
+          2,
+          10
+        ]
+      },
+      "drainRate": 6,
+      "waterBonus": 10,
+      "weedsBonus": 1,
+      "pestsBonus": 4,
+      "color": "pink",
+      "colorXy": "purple",
       "sprite": "berry_trees/colbur.png",
       "id": 50,
       "flavors": {
@@ -856,6 +2418,37 @@
       "minYield": 2,
       "maxYield": 5,
       "growthHours": 84,
+      "growthByGeneration": {
+        "gen3": 84,
+        "gen4": 72,
+        "gen5": 108,
+        "gen6xy": 48,
+        "gen6oras": 32,
+        "gen7": 48
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          2,
+          5
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          3,
+          20
+        ],
+        "gen6oras": [
+          2,
+          10
+        ]
+      },
+      "drainRate": 6,
+      "waterBonus": 10,
+      "weedsBonus": 1,
+      "pestsBonus": 4,
+      "color": "green",
       "sprite": "berry_trees/liechi.png",
       "id": 51,
       "flavors": {
@@ -873,6 +2466,37 @@
       "minYield": 2,
       "maxYield": 5,
       "growthHours": 84,
+      "growthByGeneration": {
+        "gen3": 84,
+        "gen4": 72,
+        "gen5": 108,
+        "gen6xy": 48,
+        "gen6oras": 32,
+        "gen7": 48
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          2,
+          5
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          3,
+          20
+        ],
+        "gen6oras": [
+          2,
+          10
+        ]
+      },
+      "drainRate": 6,
+      "waterBonus": 10,
+      "weedsBonus": 1,
+      "pestsBonus": 4,
+      "color": "yellow",
       "sprite": "berry_trees/grepa.png",
       "id": 52,
       "flavors": {
@@ -890,6 +2514,38 @@
       "minYield": 1,
       "maxYield": 2,
       "growthHours": 96,
+      "growthByGeneration": {
+        "gen3": 96,
+        "gen4": 96,
+        "gen5": 144,
+        "gen6xy": 96,
+        "gen6oras": 48,
+        "gen7": 72
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          1,
+          2
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          1,
+          10
+        ],
+        "gen6oras": [
+          2,
+          13
+        ]
+      },
+      "drainRate": 4,
+      "waterBonus": 2,
+      "weedsBonus": 0,
+      "pestsBonus": 2,
+      "color": "yellow",
+      "colorXy": "red",
       "sprite": "berry_trees/liechi.png",
       "id": 53,
       "flavors": {
@@ -907,6 +2563,38 @@
       "minYield": 1,
       "maxYield": 2,
       "growthHours": 96,
+      "growthByGeneration": {
+        "gen3": 96,
+        "gen4": 96,
+        "gen5": 144,
+        "gen6xy": 96,
+        "gen6oras": 48,
+        "gen7": 72
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          1,
+          2
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          1,
+          10
+        ],
+        "gen6oras": [
+          2,
+          13
+        ]
+      },
+      "drainRate": 4,
+      "waterBonus": 2,
+      "weedsBonus": 0,
+      "pestsBonus": 2,
+      "color": "blue",
+      "colorXy": "purple",
       "sprite": "berry_trees/hondew.png",
       "id": 54,
       "flavors": {
@@ -924,6 +2612,37 @@
       "minYield": 1,
       "maxYield": 2,
       "growthHours": 96,
+      "growthByGeneration": {
+        "gen3": 96,
+        "gen4": 96,
+        "gen5": 144,
+        "gen6xy": 96,
+        "gen6oras": 48,
+        "gen7": 72
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          1,
+          2
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          1,
+          10
+        ],
+        "gen6oras": [
+          2,
+          13
+        ]
+      },
+      "drainRate": 4,
+      "waterBonus": 2,
+      "weedsBonus": 0,
+      "pestsBonus": 2,
+      "color": "green",
       "sprite": "berry_trees/aguav.png",
       "id": 55,
       "flavors": {
@@ -941,6 +2660,37 @@
       "minYield": 1,
       "maxYield": 2,
       "growthHours": 96,
+      "growthByGeneration": {
+        "gen3": 96,
+        "gen4": 96,
+        "gen5": 144,
+        "gen6xy": 96,
+        "gen6oras": 48,
+        "gen7": 72
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          1,
+          2
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          1,
+          10
+        ],
+        "gen6oras": [
+          2,
+          13
+        ]
+      },
+      "drainRate": 4,
+      "waterBonus": 2,
+      "weedsBonus": 0,
+      "pestsBonus": 2,
+      "color": "pink",
       "sprite": "berry_trees/pomeg.png",
       "id": 56,
       "flavors": {
@@ -958,6 +2708,37 @@
       "minYield": 1,
       "maxYield": 2,
       "growthHours": 96,
+      "growthByGeneration": {
+        "gen3": 96,
+        "gen4": 96,
+        "gen5": 144,
+        "gen6xy": 96,
+        "gen6oras": 48,
+        "gen7": 72
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          1,
+          2
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          1,
+          10
+        ],
+        "gen6oras": [
+          2,
+          13
+        ]
+      },
+      "drainRate": 4,
+      "waterBonus": 2,
+      "weedsBonus": 0,
+      "pestsBonus": 2,
+      "color": "blue",
       "sprite": "berry_trees/grepa.png",
       "id": 57,
       "flavors": {
@@ -975,6 +2756,38 @@
       "minYield": 1,
       "maxYield": 2,
       "growthHours": 96,
+      "growthByGeneration": {
+        "gen3": 96,
+        "gen4": 96,
+        "gen5": 144,
+        "gen6xy": 120,
+        "gen6oras": 48,
+        "gen7": 72
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          1,
+          2
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          1,
+          5
+        ],
+        "gen6oras": [
+          1,
+          7
+        ]
+      },
+      "drainRate": 4,
+      "waterBonus": 1,
+      "weedsBonus": 0,
+      "pestsBonus": 1,
+      "color": "pink",
+      "colorXy": "red",
       "sprite": "berry_trees/lansat.png",
       "id": 58,
       "flavors": {
@@ -992,6 +2805,37 @@
       "minYield": 1,
       "maxYield": 2,
       "growthHours": 96,
+      "growthByGeneration": {
+        "gen3": 96,
+        "gen4": 96,
+        "gen5": 144,
+        "gen6xy": 120,
+        "gen6oras": 48,
+        "gen7": 72
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          1,
+          2
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          1,
+          5
+        ],
+        "gen6oras": [
+          1,
+          7
+        ]
+      },
+      "drainRate": 4,
+      "waterBonus": 1,
+      "weedsBonus": 0,
+      "pestsBonus": 1,
+      "color": "green",
       "sprite": "berry_trees/cornn.png",
       "id": 59,
       "flavors": {
@@ -1009,6 +2853,38 @@
       "minYield": 1,
       "maxYield": 2,
       "growthHours": 96,
+      "growthByGeneration": {
+        "gen3": 96,
+        "gen4": 96,
+        "gen5": 144,
+        "gen6xy": 72,
+        "gen6oras": 48,
+        "gen7": 72
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          1,
+          2
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          1,
+          5
+        ],
+        "gen6oras": [
+          1,
+          13
+        ]
+      },
+      "drainRate": 7,
+      "waterBonus": 2,
+      "weedsBonus": 0,
+      "pestsBonus": 0,
+      "color": "yellow",
+      "colorXy": "purple",
       "sprite": "berry_trees/durin.png",
       "id": 60,
       "flavors": {
@@ -1026,6 +2902,37 @@
       "minYield": 1,
       "maxYield": 2,
       "growthHours": 96,
+      "growthByGeneration": {
+        "gen3": 96,
+        "gen4": 96,
+        "gen5": 144,
+        "gen6xy": 72,
+        "gen6oras": 48,
+        "gen7": 72
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          1,
+          2
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          1,
+          5
+        ],
+        "gen6oras": [
+          1,
+          13
+        ]
+      },
+      "drainRate": 7,
+      "waterBonus": 2,
+      "weedsBonus": 0,
+      "pestsBonus": 0,
+      "color": "green",
       "sprite": "berry_trees/micle.png",
       "id": 61,
       "flavors": {
@@ -1043,6 +2950,37 @@
       "minYield": 1,
       "maxYield": 2,
       "growthHours": 96,
+      "growthByGeneration": {
+        "gen3": 96,
+        "gen4": 96,
+        "gen5": 144,
+        "gen6xy": 72,
+        "gen6oras": 48,
+        "gen7": 72
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          1,
+          2
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          1,
+          5
+        ],
+        "gen6oras": [
+          1,
+          13
+        ]
+      },
+      "drainRate": 7,
+      "waterBonus": 2,
+      "weedsBonus": 0,
+      "pestsBonus": 0,
+      "color": "red",
       "sprite": "berry_trees/custap.png",
       "id": 62,
       "flavors": {
@@ -1060,6 +2998,37 @@
       "minYield": 1,
       "maxYield": 2,
       "growthHours": 96,
+      "growthByGeneration": {
+        "gen3": 96,
+        "gen4": 96,
+        "gen5": 144,
+        "gen6xy": 72,
+        "gen6oras": 48,
+        "gen7": 72
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          1,
+          2
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          1,
+          5
+        ],
+        "gen6oras": [
+          1,
+          13
+        ]
+      },
+      "drainRate": 7,
+      "waterBonus": 2,
+      "weedsBonus": 0,
+      "pestsBonus": 0,
+      "color": "yellow",
       "sprite": "berry_trees/jaboca.png",
       "id": 63,
       "flavors": {
@@ -1077,6 +3046,37 @@
       "minYield": 1,
       "maxYield": 2,
       "growthHours": 96,
+      "growthByGeneration": {
+        "gen3": 96,
+        "gen4": 96,
+        "gen5": 144,
+        "gen6xy": 72,
+        "gen6oras": 48,
+        "gen7": 72
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          1,
+          2
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          1,
+          5
+        ],
+        "gen6oras": [
+          1,
+          13
+        ]
+      },
+      "drainRate": 7,
+      "waterBonus": 2,
+      "weedsBonus": 0,
+      "pestsBonus": 0,
+      "color": "blue",
       "sprite": "berry_trees/rowap.png",
       "id": 64,
       "flavors": {
@@ -1094,6 +3094,38 @@
       "minYield": 2,
       "maxYield": 5,
       "growthHours": 84,
+      "growthByGeneration": {
+        "gen3": 84,
+        "gen4": 72,
+        "gen5": 108,
+        "gen6xy": 48,
+        "gen6oras": 32,
+        "gen7": 48
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          2,
+          5
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          3,
+          20
+        ],
+        "gen6oras": [
+          2,
+          10
+        ]
+      },
+      "drainRate": 6,
+      "waterBonus": 10,
+      "weedsBonus": 1,
+      "pestsBonus": 4,
+      "color": "red",
+      "colorXy": "pink",
       "sprite": "berry_trees/roseli.png",
       "id": 65,
       "flavors": {
@@ -1111,6 +3143,38 @@
       "minYield": 1,
       "maxYield": 2,
       "growthHours": 96,
+      "growthByGeneration": {
+        "gen3": 96,
+        "gen4": 96,
+        "gen5": 144,
+        "gen6xy": 96,
+        "gen6oras": 48,
+        "gen7": 72
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          1,
+          2
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          1,
+          10
+        ],
+        "gen6oras": [
+          2,
+          13
+        ]
+      },
+      "drainRate": 7,
+      "waterBonus": 2,
+      "weedsBonus": 0,
+      "pestsBonus": 2,
+      "color": "pink",
+      "colorXy": "yellow",
       "sprite": "berry_trees/pecha.png",
       "id": 66,
       "flavors": {
@@ -1128,6 +3192,38 @@
       "minYield": 1,
       "maxYield": 2,
       "growthHours": 96,
+      "growthByGeneration": {
+        "gen3": 96,
+        "gen4": 96,
+        "gen5": 144,
+        "gen6xy": 96,
+        "gen6oras": 48,
+        "gen7": 72
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          1,
+          2
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          1,
+          10
+        ],
+        "gen6oras": [
+          2,
+          13
+        ]
+      },
+      "drainRate": 7,
+      "waterBonus": 2,
+      "weedsBonus": 0,
+      "pestsBonus": 2,
+      "color": "yellow",
+      "colorXy": "blue",
       "sprite": "berry_trees/occa.png",
       "id": 67,
       "flavors": {
@@ -1145,6 +3241,37 @@
       "minYield": 1,
       "maxYield": 2,
       "growthHours": 96,
+      "growthByGeneration": {
+        "gen3": 96,
+        "gen4": 96,
+        "gen5": 144,
+        "gen6xy": 72,
+        "gen6oras": 48,
+        "gen7": 72
+      },
+      "yieldByGeneration": {
+        "gen3": [
+          1,
+          2
+        ],
+        "gen4": [
+          1,
+          5
+        ],
+        "gen6xy": [
+          1,
+          5
+        ],
+        "gen6oras": [
+          1,
+          13
+        ]
+      },
+      "drainRate": 7,
+      "waterBonus": 2,
+      "weedsBonus": 0,
+      "pestsBonus": 0,
+      "color": "purple",
       "sprite": "berry_trees/durin.png",
       "id": 68,
       "flavors": {
@@ -1558,5 +3685,85 @@
       "item": "liechi_berry",
       "stage": 5
     }
-  ]
+  ],
+  "mutations": [
+    [
+      "iapapa_berry",
+      "mago_berry",
+      "pomeg_berry"
+    ],
+    [
+      "chesto_berry",
+      "persim_berry",
+      "kelpsy_berry"
+    ],
+    [
+      "oran_berry",
+      "pecha_berry",
+      "qualot_berry"
+    ],
+    [
+      "chesto_berry",
+      "persim_berry",
+      "kelpsy_berry"
+    ],
+    [
+      "aspear_berry",
+      "leppa_berry",
+      "hondew_berry"
+    ],
+    [
+      "aguav_berry",
+      "figy_berry",
+      "grepa_berry"
+    ],
+    [
+      "lum_berry",
+      "sitrus_berry",
+      "tamato_berry"
+    ],
+    [
+      "hondew_berry",
+      "yache_berry",
+      "liechi_berry"
+    ],
+    [
+      "qualot_berry",
+      "tanga_berry",
+      "ganlon_berry"
+    ],
+    [
+      "grepa_berry",
+      "roseli_berry",
+      "salac_berry"
+    ],
+    [
+      "pomeg_berry",
+      "kasib_berry",
+      "petaya_berry"
+    ],
+    [
+      "kelpsy_berry",
+      "wacan_berry",
+      "apicot_berry"
+    ],
+    [
+      "ganlon_berry",
+      "liechi_berry",
+      "kee_berry"
+    ],
+    [
+      "salac_berry",
+      "petaya_berry",
+      "maranga_berry"
+    ]
+  ],
+  "pests": {
+    "red": "ledyba",
+    "blue": "volbeat",
+    "purple": "illumise",
+    "green": "burmy",
+    "yellow": "combee",
+    "pink": "spewpa"
+  }
 }

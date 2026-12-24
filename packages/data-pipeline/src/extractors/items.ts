@@ -274,6 +274,11 @@ export const itemsExtractor: Extractor = {
       const power = Number(/\.naturalGiftPower\s*=\s*(\d+)/.exec(m[2] ?? '')?.[1] ?? 0);
       if (type && power > 0) naturalGift.set(`ITEM_${m[1]}_BERRY`, { type: type.toLowerCase(), power });
     }
+    // Descripciones que cambian al encender una función opcional (las de los abonos).
+    const withFeature = new Map<string, { feature: 'berries.mulch'; description: string }>();
+    for (const m of source.read('src/data/items.h').matchAll(/\[(ITEM_\w+)\] =\s*\{[^[]*?#if OW_BERRY_MULCH_USAGE == TRUE\s*\.description = COMPOUND_STRING\(([\s\S]*?)\),\s*#else/g)) {
+      withFeature.set(m[1] ?? '', { feature: 'berries.mulch', description: stringLiterals(m[2] ?? '').replace(/\n/g, ' ') });
+    }
     const tables = itemEffectTables(source.readPreprocessed('src/data/pokemon/item_effects.h'));
     for (const { key, body } of designatedEntries(text, 'ITEM_[A-Z0-9_]+')) {
       // Todos los objetos del juego: los reparten los scripts, las bolas del suelo, los salvajes, los entrenadores y los
@@ -303,6 +308,7 @@ export const itemsExtractor: Extractor = {
         usage: known.usage,
         effect: known.effect,
         description: stringLiterals(f.get('description') ?? '""').replace(/\n/g, ' '),
+        ...(withFeature.has(key) ? { descriptionWith: [withFeature.get(key)!] } : {}),
         icon: iconOf(constToId(key, 'ITEM_'), body),
         ...(source.number(f.get('importance') ?? '0') || f.get('notConsumed') === 'TRUE' ? { reusable: true } : {}),
         ...(f.get('holdEffect') && !isNoneConstant(f.get('holdEffect') ?? '') ? { holdEffect: constToId(f.get('holdEffect') ?? '', 'HOLD_EFFECT_') } : {}),

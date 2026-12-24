@@ -2188,6 +2188,36 @@ export class ScriptRunner {
     }
   }
 
+  /** Lo que se puede hacer con un objeto y lo que hay delante del jugador (ItemUseOutOfBattle_WailmerPail y _Berry). */
+  async itemTarget(item: Pick<Item, 'id' | 'pocket'>): Promise<{ readonly target: import('../../domain/config/GameConfig').ItemTarget; readonly localId: number } | null> {
+    const targets = (await this.gameConfig()).itemTargets?.filter((t) => (t.item ? t.item === String(item.id) : t.pocket === item.pocket)) ?? [];
+    if (targets.length === 0 || this.session.mode !== 'overworld') return null;
+    const player = this.session.requirePlayer();
+    const at = player.position.step(player.facing);
+    for (const [localId, o] of this.session.objects) {
+      if (!o.visible || o.x !== at.x || o.y !== at.y) continue;
+      const tree = o.event.berryTreeId === undefined ? undefined : player.data.berryTrees?.[String(o.event.berryTreeId)];
+      const soil = tree && tree.stage > 0 ? 'growing' : 'empty';
+      const target = targets.find((t) => t.facing === o.event.scriptId && (!t.soil || t.soil === soil));
+      if (target) return { target, localId };
+    }
+    return null;
+  }
+
+  /** Usa un objeto con lo que hay delante: lo gasta si toca y lanza su script. */
+  async useItemOnTarget(item: Item): Promise<Result<void>> {
+    const found = await this.itemTarget(item);
+    if (!found || this.running) return err(domainError('item.cant_use', 'Aquí no se puede usar.'));
+    const player = this.session.requirePlayer();
+    if (found.target.consume) {
+      const removed = player.inventory.remove(item.pocket, item.id, 1);
+      if (!removed.ok) return removed;
+      this.session.player = player.withInventory(removed.value);
+    }
+    await this.execute(found.target.script, found.localId, { silent: false }, `ITEM_${String(item.id).toUpperCase()}`);
+    return ok(undefined);
+  }
+
   async run(label: string, triggeredBy: number | null = null): Promise<void> {
     await this.execute(label, triggeredBy, { silent: false });
   }
@@ -3210,12 +3240,13 @@ export class ScriptRunner {
   /** Se están mirando las tablas ON_FRAME (checkFrameScripts ya sigue con las del mapa nuevo). */
   private inFrameCheck = false;
 
-  private async execute(label: string, triggeredBy: number | null, opts: { silent: boolean }): Promise<void> {
+  private async execute(label: string, triggeredBy: number | null, opts: { silent: boolean }, selectedItem?: string): Promise<void> {
     const engine = await this.engineReady();
     if (!engine.has(label)) return;
     const topLevel = !this.running && !this.inFrameCheck;
     const loadsBefore = this.mapLoads;
-    await this.loop(engine.start(label, triggeredBy, this.session.scriptTemps), opts, label);
+    const start = engine.start(label, triggeredBy, this.session.scriptTemps);
+    await this.loop(selectedItem ? { ...start, selectedItem } : start, opts, label);
     // Un script (de una coordenada, de un objeto…) que ha llevado a otro mapa: el ON_FRAME del nuevo se mira al acabar
     // (en el original corre en el siguiente fotograma; la sala del Pike empieza así tras su warpsilent).
     if (topLevel && this.mapLoads !== loadsBefore && !this.session.suspendedScript) await this.checkFrameScripts();
@@ -3724,8 +3755,8 @@ export class ScriptRunner {
       }
       case 'berry_tree': {
         await Promise.all(pendingMoves);
-        if (effect.action === 'choose' && !opts.silent) await this.ensureVisible();
-        return { ...same, run: await this.berries.handle(effect.action, run, await this.engineReady()) };
+        if ((effect.action === 'choose' || effect.action === 'choose_mulch') && !opts.silent) await this.ensureVisible();
+        return { ...same, run: await this.berries.handle(effect.action, run, await this.engineReady(), effect.resultVar) };
       }
       case 'pokemon_storage':
       case 'player_pc': {
