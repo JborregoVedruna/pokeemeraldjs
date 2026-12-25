@@ -1,4 +1,4 @@
-import { coachedHit, coachedNoCrit } from './Coach';
+import { noCrits, spared, surelyHits } from './Coach';
 import { CHAMPIONS, gen } from '../../../config/BattleRules';
 import { abilityMoveType, ownMoveType, weatherBallType } from './MoveTypes';
 import { affectionHearts } from '../../../pokemon/Friendship';
@@ -1515,7 +1515,7 @@ export class MoveExecutor {
     const target = draft.pokemon(targetRef)!;
     const sideConditions = draft.conditions[targetRef.side];
     const sides = this.calcSides(draft, userRef, targetRef, move);
-    const crit = coachedNoCrit(draft) ? 'never' : this.abilities.critStages(draft, userRef, targetRef);
+    const crit = noCrits(draft) ? 'never' : this.abilities.critStages(draft, userRef, targetRef);
     return {
       attacker: { pokemon: sides.attacker, types: this.typesOf(user, draft, userRef), stages: sides.attackerStages, abilityId: this.abilityOf(draft, userRef) },
       defender: { pokemon: sides.defender, types: foresight ? targetTypes.filter((t) => t !== 'ghost' || (move.type !== 'normal' && move.type !== 'fighting')) : targetTypes, stages: sides.defenderStages, abilityId: this.abilityOf(draft, targetRef) },
@@ -1847,7 +1847,7 @@ export class MoveExecutor {
       if (move.effect.kind === 'rapid_spin' && effect.kind === 'stat_plus' && gen(this.catalog, 'speedBuffingRapidSpin') < 8) continue;
       const chanceBased = effect.chance !== null && effect.chance < 100;
       if (sheerForce && (chanceBased || effect.params?.['sheerForceOverride'] === true)) continue;
-      if (cloak && chanceBased && effect.params?.['self'] !== true) continue;
+      if ((cloak || spared(draft, targetRef.side)) && chanceBased && effect.params?.['self'] !== true) continue;
       this.applySecondary(draft, userRef, targetRef, move, effect, dealt);
     }
     // Hedor: 10 % de hacer retroceder.
@@ -4123,7 +4123,7 @@ export class MoveExecutor {
   /** ¿Acierta? Tira la precisión con todo lo que la cambia (Cmd_accuracycheck). */
   private hits(draft: BattleDraft, userRef: BattlerRef, targetRef: BattlerRef, move: Move): boolean {
     if (!draft.pokemon(userRef) || !draft.pokemon(targetRef)) return false;
-    if (coachedHit(draft, userRef.side) && move.category !== 'status') return true;
+    if (surelyHits(draft, userRef.side, move.category !== 'status')) return true;
     const chance = this.hitChance(draft, userRef, targetRef, move);
     return chance === ALWAYS_HITS || this.random.nextInt(100) < chance;
   }

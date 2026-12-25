@@ -1,17 +1,18 @@
-import type { DomeTreeView, PokemonData, BringPickView, MiningController } from '@pokejs/core';
-import { runTrade } from '../menus/TradeScreen';
-import type { TradeView } from '@pokejs/core';
-import { runStarterChoose } from '../menus/StarterScreen';
 import Phaser from 'phaser';
+import { DemoStopped, textPages } from '@pokejs/core';
+import type { BringPickView, DemoScript, DomeTreeView, MiningController, PokemonData, TradeView } from '@pokejs/core';
+import { runTrade } from '../menus/TradeScreen';
+import { runStarterChoose } from '../menus/StarterScreen';
 import type { BattleCatalog, BerryBlenderController, CreditsView, HallOfFamePcView, HallOfFameView, ContestController, ContestPainting, DecorationController, EasyChatRequest, ForgetMoveRequest, MoveRelearnerChoice, MoveRelearnerView, GameApplication, MailView, IAudioPort, MartBuyController, MartSellController, StarterOption, StorageController } from '@pokejs/core';
 import { QUIET_WEATHER, REGISTRY_KEYS, SCENE_KEYS } from '../constants';
 import { bindKeys } from '../input/KeyMap';
+import { Autopilot, DemoEnded } from '../input/Autopilot';
 import { HeldRepeat } from '../input/HeldRepeat';
 import type { InputSource } from '../input/KeyboardInput';
 import type { PadButton, VirtualPad } from '../input/VirtualPad';
 import { DialogBox } from '../overworld/DialogBox';
 import { ButtonQueue } from '../menus/ButtonQueue';
-import { everyFrame } from '../menus/screenFx';
+import { Curtain, Dimmer, everyFrame } from '../menus/screenFx';
 import { runCaughtDexPage } from '../menus/PokedexScreen';
 import { runEasyChat } from '../menus/EasyChatScreen';
 import { chooseBall, chooseBattleItem, chooseLadyItem, newBagPosition, resetBagPosition, runMartSell, tossFromPyramidBag } from '../menus/BagScreen';
@@ -57,9 +58,9 @@ export type MenuRequest =
   | { readonly kind: 'starter'; readonly starters: readonly StarterOption[] }
   | { readonly kind: 'martBuy'; readonly controller: MartBuyController }
   | { readonly kind: 'martSell'; readonly controller: MartSellController }
-  | { readonly kind: 'battleParty'; readonly request: BattlePartyRequest }
-  /** `demo`: la abre un personaje que juega solo (Task_WallyTutorialBagMenu). */
-  | { readonly kind: 'battleBag'; readonly demo?: boolean; /** Solo el bolsillo de las bolas (CB2_ChooseBall). */ readonly balls?: boolean }
+  /** `demo`: la maneja quien lucha en un combate que se mira (Task_WallyTutorialBagMenu). */
+  | { readonly kind: 'battleParty'; readonly request: BattlePartyRequest; readonly demo?: DemoScript }
+  | { readonly kind: 'battleBag'; readonly demo?: DemoScript; /** Solo el bolsillo de las bolas (CB2_ChooseBall). */ readonly balls?: boolean }
   /** DisplayCaughtMonDexPage: la ficha de un recién capturado. */
   | { readonly kind: 'caughtDexPage'; readonly speciesId: string; readonly number: string; readonly shiny: boolean }
   /** La pantalla de nombre para un recién capturado; devuelve lo escrito. */
@@ -147,6 +148,9 @@ export interface MenuSceneData {
   readonly done: (result: unknown) => void;
 }
 
+/** Una pantalla que maneja otro: sus botones, quién los pulsa, si se le puede dejar con B y, cuando se está acabando, el telón que se cierra. */
+interface Demo { readonly queue: ButtonQueue; readonly pilot: Autopilot; readonly stoppable: boolean; curtain: Curtain | null }
+
 /** Mientras es true, el mapa no recibe botones (hay un menú encima). */
 export const MENU_BLOCKING_KEY = 'pokejs.menuBlocking';
 
@@ -174,6 +178,10 @@ export class MenuScene extends Phaser.Scene {
   private keys: ReturnType<typeof bindKeys> | null = null;
   private pad: VirtualPad | null = null;
   private suspended = false;
+  /** Lo que se hace en cuanto un combate tapa la pantalla (`inWorld` con la pantalla a la vista). */
+  private covered: (() => void) | null = null;
+  /** Quien maneja la pantalla, si no es el jugador. */
+  private demo: Demo | null = null;
 
   constructor() {
     super({ key: SCENE_KEYS.menu });
@@ -193,8 +201,10 @@ export class MenuScene extends Phaser.Scene {
     this.cameras.main.roundPixels = true;
     this.dialog = new DialogBox(this);
     const accept = (button: PadButton, source: InputSource): void => {
-      if (this.suspended || (this.request.kind === 'battleBag' && this.request.demo)) return;
-      if (this.dialog?.handle(button, source)) return;
+      if (this.suspended) return;
+      // Con otro a los mandos, B lo deja (si se puede) y lo demás solo sirve para leer.
+      if (this.demo?.stoppable && button === 'b') return void this.endDemo(this.demo, new DemoStopped());
+      if (this.dialog?.handle(button, source) || this.demo) return;
       this.queue.push(button);
     };
     this.keys = bindKeys(this, (b) => accept(b, 'keyboard'));
@@ -204,9 +214,12 @@ export class MenuScene extends Phaser.Scene {
     const held = (b: PadButton): boolean => !this.suspended && ((this.keys?.isDown(b) ?? false) || (this.pad?.isDown(b) ?? false));
     const repeats = new HeldRepeat(held, (b) => {
       this.dialog?.repeat(b);
-      this.queue.repeat(b);
+      if (!this.demo) this.queue.repeat(b);
     });
-    everyFrame(this, () => repeats.tick());
+    everyFrame(this, () => {
+      repeats.tick();
+      this.demo?.pilot.tick();
+    });
     const closeQueue = (this.registry.get(REGISTRY_KEYS.app) as GameApplication | undefined)?.commands.nest();
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       closeQueue?.();
@@ -240,19 +253,19 @@ export class MenuScene extends Phaser.Scene {
       audio,
       asset: (path) => path,
       load: (enqueue) => this.loadOnce(enqueue),
-      inWorld: async (fn) => {
+      inWorld: async (fn, covered) => {
         this.suspended = true;
-        this.registry.set(MENU_BLOCKING_KEY, false);
-        this.cameras.main.setVisible(false);
+        this.covered = covered ?? null;
+        if (!covered) this.standAside(true);
         this.game.events.emit(QUIET_WEATHER, false);
         try {
           return await fn();
         } finally {
-          if (this.scene.isActive()) this.game.events.emit(QUIET_WEATHER, true);
           this.suspended = false;
+          this.covered = null;
           if (this.scene.isActive()) {
-            this.cameras.main.setVisible(true);
-            this.registry.set(MENU_BLOCKING_KEY, true);
+            this.game.events.emit(QUIET_WEATHER, true);
+            this.standAside(false);
           }
         }
       },
@@ -261,11 +274,165 @@ export class MenuScene extends Phaser.Scene {
         dialog.close();
         return answer;
       },
+      demo: async (script, show) => {
+        try {
+          await this.piloting(script, show);
+          return true;
+        } catch (error) {
+          if (error instanceof DemoStopped || error instanceof DemoEnded) return error instanceof DemoEnded;
+          throw error;
+        }
+      },
       sound: (id) => {
         const map = { select: 'se_select', cancel: 'se_select', open: 'se_win_open', error: 'se_failure', save: 'se_save' } as const;
         audio?.playSound(map[id]);
       },
     };
+  }
+
+  /** Se aparta para que se vea lo que hay debajo, que se queda con los botones, o vuelve a taparlo. */
+  private standAside(away: boolean): void {
+    this.cameras.main.setVisible(!away);
+    this.registry.set(MENU_BLOCKING_KEY, !away);
+  }
+
+  /** Un combate empieza o acaba con esta pantalla aún a la vista: se aparta mientras dura. */
+  underBattle(on: boolean): void {
+    if (!this.covered) return;
+    this.standAside(on);
+    if (on) this.covered();
+  }
+
+  /** Enseña una pantalla que maneja otro, con su guion (`DemoStopped` si quien mira lo deja con B). */
+  private async piloting<T>(script: DemoScript, show: (ctx: MenuContext) => Promise<T>): Promise<T> {
+    const before = this.demo;
+    const queue = new ButtonQueue();
+    const ctx = this.context();
+    const light = new Dimmer(this);
+    const demo: Demo = (this.demo = {
+      queue, stoppable: script.stoppable ?? false, curtain: null,
+      pilot: new Autopilot(queue, script, { say: (key) => ctx.say(textPages(key).join('\n\n')), shade: (step) => light.set(step.shade, step.light), end: () => void this.endDemo(demo, new DemoEnded()) }),
+    });
+    try {
+      return await show({ ...ctx, input: queue, held: () => false });
+    } finally {
+      this.demo = before;
+      light.clear();
+      demo.curtain?.destroy();
+    }
+  }
+
+  /** Acaba con lo que enseña otro: todo se va a negro y la pantalla se cierra. */
+  private async endDemo(demo: Demo, reason: Error): Promise<void> {
+    if (demo.curtain) return;
+    demo.curtain = new Curtain(this.context());
+    this.dialog?.close();
+    await demo.curtain.close();
+    demo.queue.fail(reason);
+  }
+
+  /** ¿Está dormido, con el mapa o un combate a la vista? */
+  get asleep(): boolean {
+    return this.suspended;
+  }
+
+  /** Enseña la pantalla pedida con esos botones y ese sonido, y da su resultado. */
+  async show(ctx: MenuContext, request: MenuRequest): Promise<unknown> {
+    // Textos del original para la interfaz (una sola vez).
+    await loadGameStrings(ctx.app);
+    switch (request.kind) {
+      case 'start':
+        ctx.sound('open');
+        return runStartMenu(ctx, startCursor);
+      case 'pokenav':
+        return runPokenav(ctx, { tutorial: true });
+      case 'easychat':
+        return runEasyChat(ctx, request.request);
+      case 'title':
+        forgetPlaces();
+        return runTitle(ctx, this.definition().title);
+      case 'newgame': {
+        const { newGame, professor } = this.definition();
+        return (newGame ? newGame(ctx) : professor ? runProfessorIntro(ctx, professor) : defaultProfile());
+      }
+      case 'starter':
+        return runStarterChoose(ctx, request.starters, this.definition().starterScreen);
+      case 'martBuy':
+        return runShopBuy(ctx, request.controller);
+      case 'martSell':
+        return runMartSell(ctx, request.controller);
+      case 'battleParty':
+        return request.demo ? this.piloting(request.demo, (own) => choosePartyInBattle(own, request.request)) : choosePartyInBattle(ctx, request.request);
+      case 'caughtDexPage':
+        return runCaughtDexPage(ctx, request.speciesId, request.number, request.shiny);
+      case 'monName': {
+        const { maxLength, speciesId, speciesName, gender } = request;
+        return ctx.dialog.askText('', '', maxLength, { kind: 'mon', speciesId, speciesName, gender } as never);
+      }
+      case 'battleBag':
+        if (request.demo) return this.piloting(request.demo, (own) => chooseBattleItem(own, newBagPosition()));
+        return request.balls ? chooseBall(ctx) : chooseBattleItem(ctx);
+      case 'ladyBag':
+        return chooseLadyItem(ctx, request.mode);
+      case 'storage':
+        return runStorage(ctx, request.controller);
+      case 'decoration':
+        return runDecorationMenu(ctx, request.controller);
+      case 'forgetMove':
+        return forgetMoveScreen(ctx, request.request);
+      case 'multiParties':
+        return showMultiParties(ctx, request.own, request.partner, request.frames);
+      case 'chooseHalfParty':
+        return chooseHalfParty(ctx, request.max, request.rules?.min ?? 1, request.rules ?? {});
+      case 'domeTree':
+        return runDomeTree(ctx, request.view);
+      case 'mining':
+        return runMining(ctx, request.controller);
+      case 'bringPick':
+        return runBringPick(ctx, request.view);
+      case 'factorySelect':
+        return runFactorySelect(ctx, request.mons);
+      case 'factorySwap':
+        return runFactorySwap(ctx, request.party, request.enemies);
+      case 'saveGame':
+        return runSave(ctx, request.write);
+      case 'readMail':
+        return runReadMail(ctx, request.view, request.hasText ?? true);
+      case 'pyramidToss':
+        return tossFromPyramidBag(ctx);
+      case 'choosePartyMon':
+        return choosePartyMon(ctx, { prompt: gameText('gText_ChoosePokemon') });
+      case 'contest':
+        return runContestScreen(ctx, request.controller);
+      case 'contestPainting':
+        return runContestPainting(ctx, request.painting);
+      case 'storyScene':
+        return this.definition().scenes?.[request.id]?.(ctx, request.variant);
+      case 'hallOfFame':
+        return runHallOfFame(ctx, request.view, request.save);
+      case 'credits':
+        return (this.definition().credits ?? runCredits)(ctx, request.view);
+      case 'hallOfFamePC':
+        return runHallOfFamePC(ctx, request.view);
+      case 'trade':
+        return runTrade(ctx, request.view);
+      case 'diploma':
+        return runDiploma(ctx, request.view);
+      case 'trainerHillRecords':
+        return runTrainerHillRecords(ctx, request.view);
+      case 'contestResults':
+        return runContestResults(ctx, request.controller);
+      case 'berryBlender':
+        return runBerryBlenderScreen(ctx, request.controller);
+      case 'pokeblockCase':
+        return pokeblockCaseScreen(ctx, request.mode);
+      case 'registeredItem': {
+        const item = ctx.catalog.items.get(request.itemId as never);
+        return item ? useRegisteredItem(ctx, item) : undefined;
+      }
+      case 'moveRelearner':
+        return runMoveRelearnerScreen(ctx, request.view, request.onChoose);
+    }
   }
 
   /** Abre la pantalla pedida y, al cerrarse, da su resultado. */
@@ -275,150 +442,14 @@ export class MenuScene extends Phaser.Scene {
     // Las pantallas completas callan la lluvia (el menú START, cuando abre una).
     const covers = !['start', 'saveGame'].includes(this.request.kind);
     if (covers) this.game.events.emit(QUIET_WEATHER, true);
-    // Textos del original para la interfaz (una sola vez).
-    await loadGameStrings(ctx.app);
     try {
-      switch (this.request.kind) {
-        case 'start':
-          ctx.sound('open');
-          result = await runStartMenu(ctx, startCursor);
-          break;
-        case 'pokenav':
-          await runPokenav(ctx, { tutorial: true });
-          break;
-        case 'easychat':
-          result = await runEasyChat(ctx, this.request.request);
-          break;
-        case 'title':
-          forgetPlaces();
-          result = await runTitle(ctx, this.definition().title);
-          break;
-        case 'newgame': {
-          const { newGame, professor } = this.definition();
-          result = await (newGame ? newGame(ctx) : professor ? runProfessorIntro(ctx, professor) : defaultProfile());
-          break;
-        }
-        case 'starter':
-          result = await runStarterChoose(ctx, this.request.starters, this.definition().starterScreen);
-          break;
-        case 'martBuy':
-          await runShopBuy(ctx, this.request.controller);
-          break;
-        case 'martSell':
-          await runMartSell(ctx, this.request.controller);
-          break;
-        case 'battleParty':
-          result = await choosePartyInBattle(ctx, this.request.request);
-          break;
-        case 'caughtDexPage':
-          await runCaughtDexPage(ctx, this.request.speciesId, this.request.number, this.request.shiny);
-          break;
-        case 'monName': {
-          const { maxLength, speciesId, speciesName, gender } = this.request;
-          result = await ctx.dialog.askText('', '', maxLength, { kind: 'mon', speciesId, speciesName, gender } as never);
-          break;
-        }
-        case 'battleBag':
-          if (this.request.demo) {
-            // Cada 102 fotogramas: al bolsillo de las bolas, la bola y USAR.
-            (['right', 'a', 'a'] as const).forEach((b, i) => this.time.delayedCall(((i + 1) * 102 * 1000) / 60, () => this.queue.push(b)));
-            result = await chooseBattleItem(ctx, newBagPosition());
-          } else if (this.request.balls) result = await chooseBall(ctx);
-          else result = await chooseBattleItem(ctx);
-          break;
-        case 'ladyBag':
-          result = await chooseLadyItem(ctx, this.request.mode);
-          break;
-        case 'storage':
-          await runStorage(ctx, this.request.controller);
-          break;
-        case 'decoration':
-          await runDecorationMenu(ctx, this.request.controller);
-          break;
-        case 'forgetMove':
-          result = await forgetMoveScreen(ctx, this.request.request);
-          break;
-        case 'multiParties':
-          await showMultiParties(ctx, this.request.own, this.request.partner, this.request.frames);
-          break;
-        case 'chooseHalfParty':
-          result = await chooseHalfParty(ctx, this.request.max, this.request.rules?.min ?? 1, this.request.rules ?? {});
-          break;
-        case 'domeTree':
-          await runDomeTree(ctx, this.request.view);
-          break;
-        case 'mining':
-          await runMining(ctx, this.request.controller);
-          break;
-        case 'bringPick':
-          result = await runBringPick(ctx, this.request.view);
-          break;
-        case 'factorySelect':
-          result = await runFactorySelect(ctx, this.request.mons);
-          break;
-        case 'factorySwap':
-          result = await runFactorySwap(ctx, this.request.party, this.request.enemies);
-          break;
-        case 'saveGame':
-          result = await runSave(ctx, this.request.write);
-          break;
-        case 'readMail':
-          await runReadMail(ctx, this.request.view, this.request.hasText ?? true);
-          break;
-        case 'pyramidToss':
-          await tossFromPyramidBag(ctx);
-          break;
-        case 'choosePartyMon':
-          result = await choosePartyMon(ctx, { prompt: gameText('gText_ChoosePokemon') });
-          break;
-        case 'contest':
-          await runContestScreen(ctx, this.request.controller);
-          break;
-        case 'contestPainting':
-          await runContestPainting(ctx, this.request.painting);
-          break;
-        case 'storyScene':
-          await this.definition().scenes?.[this.request.id]?.(ctx, this.request.variant);
-          break;
-        case 'hallOfFame':
-          await runHallOfFame(ctx, this.request.view, this.request.save);
-          break;
-        case 'credits':
-          await (this.definition().credits ?? runCredits)(ctx, this.request.view);
-          break;
-        case 'hallOfFamePC':
-          await runHallOfFamePC(ctx, this.request.view);
-          break;
-        case 'trade':
-          await runTrade(ctx, this.request.view);
-          break;
-        case 'diploma':
-          await runDiploma(ctx, this.request.view);
-          break;
-        case 'trainerHillRecords':
-          await runTrainerHillRecords(ctx, this.request.view);
-          break;
-        case 'contestResults':
-          await runContestResults(ctx, this.request.controller);
-          break;
-        case 'berryBlender':
-          await runBerryBlenderScreen(ctx, this.request.controller);
-          break;
-        case 'pokeblockCase':
-          result = await pokeblockCaseScreen(ctx, this.request.mode);
-          break;
-        case 'registeredItem': {
-          const item = ctx.catalog.items.get(this.request.itemId as never);
-          if (item) await useRegisteredItem(ctx, item);
-          break;
-        }
-        case 'moveRelearner':
-          await runMoveRelearnerScreen(ctx, this.request.view, this.request.onChoose);
-          break;
-      }
+      result = await this.show(ctx, this.request);
     } catch (e) {
-      console.error('[menú]', e);
-      result = this.request.kind === 'easychat' ? null : this.request.kind === 'newgame' ? defaultProfile() : this.request.kind === 'title' ? { kind: 'new' } : this.request.kind === 'starter' ? 0 : this.request.kind === 'battleParty' ? -1 : this.request.kind === 'battleBag' ? null : this.request.kind === 'forgetMove' ? 4 : this.request.kind === 'chooseHalfParty' ? null : this.request.kind === 'factorySelect' ? [0, 1, 2] : this.request.kind === 'bringPick' ? Array.from({ length: this.request.view.pick }, (_, i) => i) : this.request.kind === 'factorySwap' ? null : undefined;
+      if (e instanceof DemoStopped) result = e;
+      else {
+        console.error('[menú]', e);
+        result = afterFailure(this.request);
+      }
     }
     if (this.request.kind === 'start') {
       const app = this.registry.get(REGISTRY_KEYS.app) as GameApplication;
@@ -479,59 +510,70 @@ export class MenuScene extends Phaser.Scene {
   }
 }
 
-/** Abre una pantalla de menú sobre lo que haya y resuelve con su resultado. */
-export const openMenu = <R extends MenuRequest>(game: Phaser.Game, request: R): Promise<MenuResult<R>> =>
-  new Promise((resolve) => {
+/** Con qué se sigue si una pantalla falla: lo mismo que si se hubiera cancelado. */
+const afterFailure = (request: MenuRequest): unknown => {
+  switch (request.kind) {
+    case 'easychat':
+    case 'battleBag':
+    case 'chooseHalfParty':
+    case 'factorySwap':
+      return null;
+    case 'newgame':
+      return defaultProfile();
+    case 'title':
+      return { kind: 'new' };
+    case 'starter':
+      return 0;
+    case 'battleParty':
+      return -1;
+    case 'forgetMove':
+      return 4;
+    case 'factorySelect':
+      return [0, 1, 2];
+    case 'bringPick':
+      return Array.from({ length: request.view.pick }, (_, i) => i);
+    default:
+      return undefined;
+  }
+};
+
+/** El menú que haya abierto, si hay. */
+const menuOf = (game: Phaser.Game): MenuScene | null =>
+  game.scene.isActive(SCENE_KEYS.menu) ? (game.scene.getScene(SCENE_KEYS.menu) as MenuScene) : null;
+
+/** Abre una pantalla dentro del menú que haya (la mochila, el equipo…) o, si no hay ninguno, como un menú nuevo encima del mapa o del combate. */
+const openInside = async <R extends MenuRequest>(game: Phaser.Game, request: R): Promise<MenuResult<R>> => {
+  const menu = menuOf(game);
+  return menu ? ((await menu.runNested((ctx) => menu.show(ctx, request))) as MenuResult<R>) : openMenu(game, request);
+};
+
+/**
+ * Abre una pantalla de menú sobre lo que haya y resuelve con su resultado. Si hay un menú dormido (el que ha abierto un combate para
+ * enseñarlo), la pantalla sale dentro de él. Falla con `DemoStopped` si la maneja otro y quien mira lo deja.
+ */
+export const openMenu = <R extends MenuRequest>(game: Phaser.Game, request: R): Promise<MenuResult<R>> => {
+  if (menuOf(game)?.asleep) return openInside(game, request);
+  return new Promise((resolve, reject) => {
     const manager = game.scene;
     if (manager.isActive(SCENE_KEYS.menu)) manager.stop(SCENE_KEYS.menu);
-    const data: MenuSceneData = { request, done: (r) => resolve(r as MenuResult<R>) };
+    const data: MenuSceneData = { request, done: (r) => (r instanceof DemoStopped ? reject(r) : resolve(r as MenuResult<R>)) };
     manager.run(SCENE_KEYS.menu, data);
     manager.bringToTop(SCENE_KEYS.menu);
   });
+};
 
 /** La ficha en modo olvidar movimiento del Pokémon pedido. */
 const forgetMoveScreen = (ctx: MenuContext, request: ForgetMoveRequest): Promise<number> =>
   runSummary(ctx, [request.mon], 0, { moveId: String(request.moveId), unforgettable: request.unforgettable });
 
-/**
- * ¿Qué movimiento olvidar? (IScriptPresenterPort.chooseMoveToForget): si ya hay un menú abierto (la mochila, el
- * equipo…), la ficha se abre dentro de él; si no, como un menú nuevo encima del mapa o del combate.
- */
-export const chooseMoveToForget = (game: Phaser.Game, request: ForgetMoveRequest): Promise<number> => {
-  const manager = game.scene;
-  if (manager.isActive(SCENE_KEYS.menu)) {
-    const menu = manager.getScene(SCENE_KEYS.menu) as MenuScene;
-    return menu.runNested((ctx) => forgetMoveScreen(ctx, request));
-  }
-  return openMenu(game, { kind: 'forgetMove', request });
-};
+/** ¿Qué movimiento olvidar? (IScriptPresenterPort.chooseMoveToForget). */
+export const chooseMoveToForget = (game: Phaser.Game, request: ForgetMoveRequest): Promise<number> => openInside(game, { kind: 'forgetMove', request });
 
-/** El Estuche de Pokécubos: dentro del menú abierto o como menú nuevo (combate safari, comedero). */
-export const choosePokeblock = (game: Phaser.Game, mode: PokeblockCaseMode): Promise<number> => {
-  const manager = game.scene;
-  if (manager.isActive(SCENE_KEYS.menu)) {
-    const menu = manager.getScene(SCENE_KEYS.menu) as MenuScene;
-    return menu.runNested((ctx) => pokeblockCaseScreen(ctx, mode));
-  }
-  return openMenu(game, { kind: 'pokeblockCase', mode });
-};
+/** El Estuche de Pokécubos (la mochila, el combate safari, el comedero). */
+export const choosePokeblock = (game: Phaser.Game, mode: PokeblockCaseMode): Promise<number> => openInside(game, { kind: 'pokeblockCase', mode });
 
-/** El Recordador de Movimientos: dentro del menú abierto o como menú nuevo encima del mapa. */
-export const runMoveRelearner = (game: Phaser.Game, view: MoveRelearnerView, onChoose: MoveRelearnerChoice): Promise<void> => {
-  const manager = game.scene;
-  if (manager.isActive(SCENE_KEYS.menu)) {
-    const menu = manager.getScene(SCENE_KEYS.menu) as MenuScene;
-    return menu.runNested((ctx) => runMoveRelearnerScreen(ctx, view, onChoose));
-  }
-  return openMenu(game, { kind: 'moveRelearner', view, onChoose });
-};
+/** El Recordador de Movimientos. */
+export const runMoveRelearner = (game: Phaser.Game, view: MoveRelearnerView, onChoose: MoveRelearnerChoice): Promise<void> => openInside(game, { kind: 'moveRelearner', view, onChoose });
 
-/** Leer una carta: dentro del menú abierto (el BUZÓN, la mochila) o como menú nuevo. */
-export const readMail = (game: Phaser.Game, view: MailView): Promise<void> => {
-  const manager = game.scene;
-  if (manager.isActive(SCENE_KEYS.menu)) {
-    const menu = manager.getScene(SCENE_KEYS.menu) as MenuScene;
-    return menu.runNested((ctx) => runReadMail(ctx, view));
-  }
-  return openMenu(game, { kind: 'readMail', view });
-};
+/** Leer una carta (el BUZÓN, la mochila). */
+export const readMail = (game: Phaser.Game, view: MailView): Promise<void> => openInside(game, { kind: 'readMail', view });

@@ -41,9 +41,13 @@ export class Buttons {
   private pressed: PadButton | null = null;
   private readonly heldFor = new Map<PadButton, number>();
   private stopped = false;
+  /** Por qué ya no hay botones (alguien ha cerrado la pantalla desde fuera). */
+  failure: unknown = null;
 
   constructor(private readonly ctx: MenuContext) {
-    void this.listen();
+    this.listen().catch((error: unknown) => {
+      this.failure = error;
+    });
   }
   /** Va guardando los botones que se pulsan. */
   private async listen(): Promise<void> {
@@ -85,9 +89,10 @@ export const runFrames = async <T>(ctx: MenuContext, step: (buttons: Buttons, fr
   let result: T | undefined;
   await everyFrame(ctx.scene, (f) => {
     buttons.tick();
-    result = step(buttons, f);
-    return result !== undefined;
+    result = buttons.failure ? undefined : step(buttons, f);
+    return result !== undefined || buttons.failure !== null;
   }).done;
   buttons.stop();
+  if (buttons.failure) throw buttons.failure;
   return result as T;
 };

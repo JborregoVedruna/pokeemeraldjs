@@ -195,7 +195,8 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
   scripts.trainerHill = new TrainerHillService(session, ports.data, () => {
     const base = session.player?.data.playTimeMs ?? 0;
     return session.playClockStartedAt === null ? base : base + Math.max(0, ports.clock.now() - session.playClockStartedAt);
-  });  scripts.trainerTower = new TrainerTowerService(session, ports.data, () => {
+  });
+  scripts.trainerTower = new TrainerTowerService(session, ports.data, () => {
     const base = session.player?.data.playTimeMs ?? 0;
     return session.playClockStartedAt === null ? base : base + Math.max(0, ports.clock.now() - session.playClockStartedAt);
   });

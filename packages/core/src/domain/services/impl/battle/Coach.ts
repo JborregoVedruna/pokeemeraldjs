@@ -35,9 +35,19 @@ export const coachAfter = (draft: BattleDraft, event: DomainEvent): void => {
   else if (event.type === 'battle.stat_changed' && event.delta < 0 && event.target.side === 'opponent') coachOnce(draft, 'stats');
 };
 
-/** ShouldSkipFRLGAccuracyCheck: hasta haber dicho las dos cosas, los ataques del jugador no fallan. */
-export const coachedHit = (draft: BattleDraft, side: string): boolean =>
-  coached(draft) && side === 'player' && (draft.fieldNum('coachSaid') & (COACH.damage | COACH.stats)) !== (COACH.damage | COACH.stats);
+/** Los que solo se miran: sin críticos (1) y, si además son exactos, sin fallos ni efectos por suerte en el rival (2). */
+export const DEMO_RULES = { watched: 1, exact: 2 } as const;
 
-/** IsCriticalHit: no hay críticos hasta que se ha hecho daño una vez. */
-export const coachedNoCrit = (draft: BattleDraft): boolean => coached(draft) && (draft.fieldNum('coachSaid') & COACH.damage) === 0;
+/**
+ * ¿Acierta siempre? En el combate guiado, los ataques del jugador hasta haber dicho las dos cosas; en una demostración exacta, todos
+ * (ShouldSkipFRLGAccuracyCheck).
+ */
+export const surelyHits = (draft: BattleDraft, side: string, damaging: boolean): boolean =>
+  draft.fieldNum('demo') === DEMO_RULES.exact
+  || (damaging && coached(draft) && side === 'player' && (draft.fieldNum('coachSaid') & (COACH.damage | COACH.stats)) !== (COACH.damage | COACH.stats));
+
+/** IsCriticalHit: no hay críticos hasta que se ha hecho daño una vez, ni en los combates que solo se miran. */
+export const noCrits = (draft: BattleDraft): boolean => draft.fieldNum('demo') > 0 || (coached(draft) && (draft.fieldNum('coachSaid') & COACH.damage) === 0);
+
+/** SetMoveEffect con BATTLE_TYPE_POKEDUDE: al rival no le sale nada que dependa de la suerte. */
+export const spared = (draft: BattleDraft, side: string): boolean => draft.fieldNum('demo') === DEMO_RULES.exact && side === 'opponent';

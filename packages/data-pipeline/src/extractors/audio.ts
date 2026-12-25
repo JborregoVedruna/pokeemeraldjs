@@ -104,6 +104,7 @@ export const audioExtractor: Extractor = {
       collect((config as { secretBases?: unknown }).secretBases);
       collect(config.specials.demoBattles);
       collect((config as { bagCases?: unknown }).bagCases);
+      collect((config as { lessons?: unknown }).lessons);
       // La música de los combates legendarios, la del Salón y lo demás del campo (teletransporte…).
       for (const key of ['audio', 'field', 'gameClear', 'breeding']) collect((config as unknown as Record<string, unknown>)[key]);
       collect((config as { rotatingGates?: unknown }).rotatingGates);

@@ -275,6 +275,18 @@ export class BattleWindows {
     });
   }
 
+  /** Lleva el cursor a esa opción, con su sonido (las flechas, o quien enseña un combate). */
+  steer(next: number): void {
+    const p = this.pending;
+    if (!p || next === this.index || next >= p.count) return;
+    this.index = next;
+    this.sound();
+    this.placeCursor();
+    if (p.kind !== 'move') return;
+    this.hooks?.onCursor(next);
+    this.drawDetail();
+  }
+
   /** Botones mientras hay un menú abierto; devuelve si se han usado. */
   handle(button: PadButton): boolean {
     const p = this.pending;
@@ -337,15 +349,7 @@ export class BattleWindows {
       }
       return true;
     }
-    if (next !== this.index && next < p.count) {
-      this.index = next;
-      this.sound();
-      this.placeCursor();
-      if (p.kind === 'move') {
-        this.hooks?.onCursor(next);
-        this.drawDetail();
-      }
-    }
+    this.steer(next);
     return true;
   }
 

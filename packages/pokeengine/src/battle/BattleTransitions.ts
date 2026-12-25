@@ -59,13 +59,13 @@ const snapshot = (game: Phaser.Game): Promise<Uint32Array> =>
     });
   });
 
-/** Lleva del mapa al combate con la animación pedida. */
-export const playBattleTransition = async (scene: Phaser.Scene, view: BattleTransitionView): Promise<void> => {
+/** Lleva al combate con la animación pedida. Devuelve lo que se queda pintado, que hay que quitar si la escena sigue. */
+export const playBattleTransition = async (scene: Phaser.Scene, view: BattleTransitionView): Promise<Phaser.GameObjects.Image | null> => {
   const effect = transitionOf(view.id);
   const gender = view.playerGender;
   await load(scene, layersOf(view.id).map((l) => `battle_transitions/${l}.png`), !scene.cache.json.exists(DATA_KEY));
   const data = scene.cache.json.get(DATA_KEY) as TransitionsData | undefined;
-  if (!data) return;
+  if (!data) return null;
   const people = view.id === 'mugshot' ? [...view.opponents.map((o) => o.sprite), data.mugshots.playerPic[gender], ...(view.partner ? [view.partner] : [])] : [];
   await load(scene, people, false);
   const pic = (path: string, place?: { x: number; y: number; scale: number }): MugshotPic[] => {
@@ -99,14 +99,14 @@ export const playBattleTransition = async (scene: Phaser.Scene, view: BattleTran
   });
   if (scene.textures.exists(TEXTURE)) scene.textures.remove(TEXTURE);
   const texture = scene.textures.createCanvas(TEXTURE, TW, TH);
-  if (!texture) return;
+  if (!texture) return null;
   const frame = new ImageData(new Uint8ClampedArray(canvas.out.buffer as ArrayBuffer), TW, TH);
   const paint = (): void => {
     texture.context.putImageData(frame, 0, 0);
     texture.refresh();
   };
   paint();
-  scene.add.image(0, 0, TEXTURE).setOrigin(0).setScrollFactor(0).setDepth(DEPTH);
+  const image = scene.add.image(0, 0, TEXTURE).setOrigin(0).setScrollFactor(0).setDepth(DEPTH);
   const intro = transitionIntro(canvas);
   const main = effect(canvas);
   await everyFrame(scene, () => {
@@ -115,4 +115,5 @@ export const playBattleTransition = async (scene: Phaser.Scene, view: BattleTran
     paint();
     return done;
   }).done;
+  return image;
 };

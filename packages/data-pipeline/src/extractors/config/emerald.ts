@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import type { GameConfig, MetatileChange } from '@pokejs/core';
 import { evalExpr } from '../../lib/c/preprocessor';
 import { readApprentice } from '../../lib/apprentice';
+import { tutorialCatch } from '../../lib/demoBattles';
 import { easyChatWordId } from '../../lib/easyChatWords';
 import type { ExtractContext } from '../../lib/Extractor';
 import { readLounges } from '../../lib/lounges';
@@ -1309,11 +1310,12 @@ const wallyTutorial = (source: ExtractContext['source']): GameConfig['specials']
   const setup = /void StartWallyTutorialBattle\(void\)\s*\{([\s\S]*?)\n\}/.exec(source.read('src/battle_setup.c'))?.[1] ?? '';
   const foe = /(SPECIES_\w+),\s*(\d+)/.exec(setup);
   const bag = [...(/void DoWallyTutorialBagMenu\(void\)\s*\{([\s\S]*?)\n\}/.exec(source.read('src/item_menu.c'))?.[1] ?? '').matchAll(/AddBagItem\((ITEM_\w+)/g)].map((m) => id(m[1], 'ITEM_'));
+  const catching = tutorialCatch(bag);
   return {
-    name: 'WALLY', gender: 'male', back: 'wally', prompt: 'gText_WhatWillWallyDo', caught: 'STRINGID_GOTCHAPKMNCAUGHTWALLY',
-    ally: { species: id(mine?.[1], 'SPECIES_'), level: Number(mine?.[2] ?? 7), moves: [...own.matchAll(/monData = (MOVE_(?!NONE)\w+)/g)].map((m) => id(m[1], 'MOVE_')) },
+    ...catching, name: 'WALLY', gender: 'male', back: 'wally', prompt: 'gText_WhatWillWallyDo', caught: 'STRINGID_GOTCHAPKMNCAUGHTWALLY',
+    party: [{ species: id(mine?.[1], 'SPECIES_'), level: Number(mine?.[2] ?? 7), moves: [...own.matchAll(/monData = (MOVE_(?!NONE)\w+)/g)].map((m) => id(m[1], 'MOVE_')) }],
     foe: { species: id(foe?.[1], 'SPECIES_'), level: Number(foe?.[2] ?? 5), gender: 'male' },
-    items: bag.filter((i) => !i.endsWith('_ball')), ball: bag.find((i) => i.endsWith('_ball')) ?? 'poke_ball',
-    attacks: 2, transition: id(/B_TRANSITION_\w+/.exec(setup)?.[0], 'B_TRANSITION_'),
+    turns: [{ kind: 'fight', move: 0 }, { kind: 'fight', move: 0 }, ...catching.turns],
+    returns: true, beforeThrow: 'STRINGID_YOUTHROWABALLNOWRIGHT', transition: id(/B_TRANSITION_\w+/.exec(setup)?.[0], 'B_TRANSITION_'),
   };
 };

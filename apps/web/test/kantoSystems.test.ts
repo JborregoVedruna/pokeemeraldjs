@@ -95,11 +95,12 @@ describe.skipIf(!hasKanto)('sistemas de Rojo Fuego', () => {
 
   it('el anciano enseña a capturar sin sacar a nadie', async () => {
     const steps: string[] = [];
-    const game = await inKanto('ViridianCity_Frlg', 21, 11, 'up', {}, { battleDemo: async (s) => void steps.push(`${s.kind}:${s.kind === 'catch' && s.alone ? 'solo' : ''}`) });
+    const game = await inKanto('ViridianCity_Frlg', 21, 11, 'up', {}, { battleDemo: async (s) => void steps.push(`${s.action.kind} ${s.state.sides.opponent.party[0]?.speciesId}`) });
     const load = await (game.app.scripts as unknown as { load(): Promise<{ labels: Record<string, unknown> }> }).load();
     load.labels['Prueba_Anciano'] = { kind: 'script', commands: [{ op: 'special', args: ['StartOldManTutorialBattle'] }, { op: 'waitstate', args: [] }, { op: 'end', args: [] }] };
     await game.app.scripts.run('Prueba_Anciano');
-    expect(steps).toEqual(['catch:solo']);
+    expect(steps).toEqual(['throw weedle']);
+    expect(game.events.some((e) => e.type === 'battle.pokemon_sent_out' && e.at.side === 'player')).toBe(false);
     expect(player(game).data.party.length).toBeGreaterThan(1);
   });
 

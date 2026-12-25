@@ -1,6 +1,7 @@
 import type { BattleTransitionView } from '../../../domain/battle/BattleTransition';
 import type { BattleEnvironment } from '../../../domain/battle/BattleEnvironment';
 import type { BattleState } from '../../../domain/battle/BattleTypes';
+import type { DemoAction, DemoComment, DemoWaits } from '../../../domain/battle/DemoBattle';
 import type { DomainEvent } from '../../../domain/events/DomainEvent';
 import type { PlayerState } from '../../../domain/player/PlayerState';
 import type { WorldMap } from '../../../domain/world/WorldMap';
@@ -18,13 +19,26 @@ export interface BattleViewContext {
   readonly playerGender?: 'male' | 'female';
   /** Otro personaje en su sitio (combates que solo se miran). */
   readonly playerBack?: string;
+  /** Se puede dejar con B y los textos siguen solos. */
+  readonly stoppable?: boolean;
+  /** Lo que se dice al usar un objeto, si no es «Has usado…» (con {B_LAST_ITEM}). */
+  readonly usedItem?: string;
 }
 
-/** Lo que hace solo quien lucha en un combate que se mira: elegir el ataque, o retirar al suyo y capturar al salvaje. */
-export type DemoBattleStep =
-  | { readonly kind: 'attack'; readonly state: BattleState; readonly prompt?: string }
-  /** `alone`: sin Pokémon propio, así que ya está él en escena. */
-  | { readonly kind: 'catch'; readonly state: BattleState; readonly ball: string; readonly name: string; readonly prompt?: string; readonly caught?: string; readonly beforeThrow?: string | null; readonly alone?: boolean };
+/** Un turno de quien lucha en un combate que se mira: elige solo y, si lanza la bola, captura al salvaje. */
+export interface DemoBattleStep {
+  readonly state: BattleState;
+  readonly action: DemoAction;
+  readonly name: string;
+  /** Lo que comenta antes de cada menú. */
+  readonly comments: Readonly<Partial<Record<'action' | 'move' | 'bag' | 'party', readonly DemoComment[]>>>;
+  readonly waits: DemoWaits;
+  readonly prompt?: string;
+  /** Lanza la bola volviendo él a escena, y lo que dice antes y al capturar. */
+  readonly returns?: boolean;
+  readonly beforeThrow?: string;
+  readonly caught?: string;
+}
 
 export type RenderMode = 'boot' | 'overworld' | 'battle' | 'menu';
 
@@ -42,7 +56,10 @@ export interface IRendererPort extends IScriptPresenterPort {
   /** ¿Hay un cuadro de texto o un menú delante? Entonces los personajes del mapa no se mueven (FreezeObjectEvents). */
   isWorldFrozen?(): boolean;
   battleTransition?(view: BattleTransitionView): Promise<void>;
+  /** Un turno de un combate que solo se mira. */
   battleDemo?(step: DemoBattleStep): Promise<void>;
+  /** Se cumple cuando quien mira pulsa B (y ya se ha fundido a negro). */
+  demoStopped?(): Promise<void>;
   showBattle(state: BattleState, context: BattleViewContext): Promise<void>;
   /** Estado autoritativo tras cada transición (menús: PP, equipo, objetos). */
   updateBattle(state: BattleState, context: BattleViewContext): Promise<void>;

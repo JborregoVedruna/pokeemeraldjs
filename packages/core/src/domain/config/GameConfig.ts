@@ -326,28 +326,6 @@ export interface PyramidWildMon {
   readonly moves: readonly string[];
 }
 
-/** Un combate que solo se mira: quién lucha, con qué, y contra quién. */
-export interface DemoBattleConfig {
-  readonly name: string;
-  readonly gender: 'male' | 'female';
-  /** Su dibujo de espaldas (TRAINER_PIC_*). */
-  readonly back: string;
-  /** El suyo; sin él, solo lanza la bola (el anciano de Kanto). */
-  readonly ally?: { readonly species: string; readonly level: number; readonly moves?: readonly string[]; readonly gender?: 'male' | 'female' };
-  /** Lo que sale al elegir ("¿Qué hará WALLY?") y lo que dice antes de lanzarla. */
-  readonly prompt?: string;
-  readonly beforeThrow?: string | null;
-  /** El texto al capturarlo (con {B_DEF_NAME}). */
-  readonly caught?: string;
-  readonly foe: { readonly species: string; readonly level: number; readonly moves?: readonly string[]; readonly gender?: 'male' | 'female' };
-  /** Su mochila: objetos y la bola que lanza. */
-  readonly items: readonly string[];
-  readonly ball: string;
-  /** Turnos de ataque antes de lanzarla. */
-  readonly attacks: number;
-  readonly transition: string;
-}
-
 /** Un objeto (o todos los de un bolsillo) que, mirando a quien tiene el script `facing`, lanza `script`. */
 export interface ItemTarget {
   readonly item?: string;
@@ -543,6 +521,8 @@ export interface GameConfig {
   readonly bagCases?: readonly import('../items/BagCases').BagCase[];
   /** El fichero de famosos (el Memorín, fame_checker.c). */
   readonly dossier?: import('../player/Dossier').DossierConfig;
+  /** El aparato que da lecciones (el Poké Tele, teachy_tv.c). */
+  readonly lessons?: import('./Lessons').LessonsConfig;
   /** La Torre Entrenador (trainer_tower.c). */
   readonly trainerTower?: {
     readonly lobbyMap: string;
@@ -1243,7 +1223,7 @@ export interface GameConfig {
      */
     readonly fallingSprites?: Readonly<Record<string, { readonly graphic: string; readonly x: number; readonly fromY: number; readonly toY: number; readonly pixelsPerFrame: number; readonly disintegratePixels: number; readonly disintegratePerFrame: number }>>;
     /** Combates que solo se miran (BATTLE_TYPE_CATCH_TUTORIAL): otro personaje captura a un salvaje. */
-    readonly demoBattles: Readonly<Record<string, DemoBattleConfig>>;
+    readonly demoBattles: Readonly<Record<string, import('../battle/DemoBattle').DemoBattleConfig>>;
     /** La escena de la historia que pone `scene.play`: su nombre en `GameDefinition.scenes`. */
     readonly storyScene?: string;
   };

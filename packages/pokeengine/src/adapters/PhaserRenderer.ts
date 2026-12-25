@@ -30,7 +30,7 @@ import { QUIET_WEATHER, REGISTRY_KEYS, SCENE_KEYS, type SceneKey } from '../cons
 import { BattleScene } from '../scenes/BattleScene';
 import { isEventPlayable } from '../scenes/EventPlayable';
 import { OverworldScene } from '../scenes/OverworldScene';
-import { chooseMoveToForget, choosePokeblock, openMenu, readMail, runMoveRelearner } from '../scenes/MenuScene';
+import { chooseMoveToForget, choosePokeblock, openMenu, readMail, runMoveRelearner, type MenuScene } from '../scenes/MenuScene';
 
 const MODE_SCENE: Readonly<Record<RenderMode, SceneKey>> = {
   boot: SCENE_KEYS.boot,
@@ -63,11 +63,25 @@ export class PhaserRenderer implements IRendererPort {
       this.overlay = null;
     }
     if (next === this.active) return;
+    // Un combate que ha lanzado una pantalla la tapa mientras dura.
+    if (this.active === SCENE_KEYS.battle) this.menu()?.underBattle(false);
     manager.stop(this.active);
     manager.start(next);
     this.active = next;
     await this.waitForCreate(next);
+    if (next === SCENE_KEYS.battle) this.menu()?.underBattle(true);
+    this.transition?.destroy();
+    this.transition = null;
   }
+
+  /** El menú, si está abierto. */
+  private menu(): MenuScene | null {
+    const scene = this.game.scene.getScene(SCENE_KEYS.menu);
+    return scene?.scene.isActive() ? (scene as MenuScene) : null;
+  }
+
+  /** Lo que dejó pintado la última transición, hasta que se cambia de escena. */
+  private transition: { destroy(): void } | null = null;
 
   /** Dibuja un mapa con el jugador en él. */
   async showMap(map: WorldMap, player: PlayerState): Promise<void> {
@@ -75,15 +89,22 @@ export class PhaserRenderer implements IRendererPort {
     await this.sceneAs(OverworldScene, SCENE_KEYS.overworld)?.showMap(map, player);
   }
 
-  /** La animación que lleva del mapa al combate. */
+  /** La animación que lleva al combate, sobre lo que se vea: el mapa o la pantalla que lo ha lanzado. */
   async battleTransition(view: BattleTransitionView): Promise<void> {
-    const scene = this.game.scene.getScene(this.active);
-    if (scene?.scene.isActive()) await playBattleTransition(scene, view);
+    const menu = this.menu();
+    const scene = menu?.cameras.main.visible ? menu : this.game.scene.getScene(this.active);
+    if (scene?.scene.isActive()) this.transition = await playBattleTransition(scene, view);
   }
 
   /** Un paso de un combate que solo se mira. */
   async battleDemo(step: DemoBattleStep): Promise<void> {
     await this.sceneAs(BattleScene, SCENE_KEYS.battle)?.battleDemo(step);
+  }
+
+  /** Espera a que quien mira un combate lo deje con B. */
+  async demoStopped(): Promise<void> {
+    await this.waitForCreate(SCENE_KEYS.battle);
+    await this.sceneAs(BattleScene, SCENE_KEYS.battle)?.demoStopped();
   }
 
   /** Abre la escena del combate con ese estado. */

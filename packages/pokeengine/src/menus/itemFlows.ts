@@ -2,6 +2,7 @@ import { errorText, featureOn, isMailItem, text as tr, textPages, type DomainErr
 import { MoneyBox } from '../overworld/MoneyBox';
 import { openCase } from './BagScreen';
 import { runDossier } from './DossierScreen';
+import { runLessons } from './LessonsScreen';
 import { runFormItem } from './FormItemScreen';
 import { runGbaMenu } from './GbaMenu';
 import { askYesNoOnMon } from './itemQuestions';
@@ -18,7 +19,7 @@ import { MENU_DEPTH, cryIfTransformed, monName, type MenuContext } from './ui';
 /** Objetos que se usan sin elegir Pokémon (y fuera del menú). */
 const NO_TARGET = new Set(['escape', 'fishing', 'bike', 'itemfinder', 'vs_seeker', 'honey', 'field_script']);
 /** Los que abren una pantalla propia. */
-const OPENS_SCREEN = new Set(['pokeblock_case', 'dossier', 'case']);
+const OPENS_SCREEN = new Set(['pokeblock_case', 'dossier', 'lessons', 'case']);
 /** Los que solo dicen algo, sin salir de la mochila. */
 const STAYS = new Set(['counter', 'encounter_flute', 'repel', 'lure', 'exp_share', 'poke_flute']);
 
@@ -206,6 +207,10 @@ export const useItem = async (ctx: MenuContext, item: Item, registered = false):
   }
   if (item.effect.kind === 'dossier') {
     await runDossier(ctx, registered);
+    return false;
+  }
+  if (item.effect.kind === 'lessons') {
+    await runLessons(ctx, registered);
     return false;
   }
   if (item.effect.kind === 'case') return (await openCase(ctx, item, 'field', { registered })) === true;

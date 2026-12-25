@@ -4,7 +4,7 @@ import { measureText } from '../gba/GbaFonts';
 import { GbaText, TEXT_COLORS, type TextColors } from '../gba/GbaText';
 import { GbaWindow } from '../gba/GbaWindow';
 import { ScrollArrow } from '../gba/ScrollArrow';
-import { runCase, type CaseMode } from './CaseScreen';
+import { runCase, type CaseMode, setAsideCasePlaces } from './CaseScreen';
 import { runGbaGridMenu, runGbaMenu, runYesNo } from './GbaMenu';
 import { giveItem, sellItem, useFromBag } from './itemFlows';
 import { ListCursor } from './ListCursor';
@@ -342,11 +342,11 @@ const sortPocket = async (ctx: MenuContext, view: BagView, pocket: keyof Invento
   view.showSideArrows(true);
 };
 
-/** Con qué se abre la mochila: por dónde iba, la tienda a la que se vende y el único bolsillo que se ve, sin poder cambiar. */
-interface BagOptions { readonly at?: BagPosition; readonly seller?: MartSellController; readonly only?: Pocket }
+/** Con qué se abre la mochila: por dónde iba, la tienda a la que se vende, el único bolsillo que se ve, sin poder cambiar, y si se cierra fundiendo a negro. */
+interface BagOptions { readonly at?: BagPosition; readonly seller?: MartSellController; readonly only?: Pocket; readonly fades?: boolean }
 
 /** Recorre la mochila; en modo `give` devuelve el objeto elegido para dar (o null). */
-const runBagScreen = async (ctx: MenuContext, mode: Mode, { at, seller, only }: BagOptions = {}): Promise<string | null | true> => {
+const runBagScreen = async (ctx: MenuContext, mode: Mode, { at, seller, only, fades }: BagOptions = {}): Promise<string | null | true> => {
   const { catalog } = ctx;
   // En la Pirámide (y al tirar cosas de su mochila), una lista única con sus huecos en vez de los bolsillos.
   const saved = ctx.app.queries.pyramidBag();
@@ -463,7 +463,10 @@ const runBagScreen = async (ctx: MenuContext, mode: Mode, { at, seller, only }: 
         ctx.sound('error');
         continue;
       }
-      if (picked < 0 || picked >= stacks.length) return null;
+      if (picked < 0 || picked >= stacks.length) {
+        if (fades) await leave();
+        return null;
+      }
       ctx.sound('select');
       const stack = stacks[picked];
       const item = items[picked];
@@ -594,6 +597,16 @@ export const openCase = async (ctx: MenuContext, item: Item, mode: CaseMode, opt
  * caña, repelente…).
  */
 export const runBag = async (ctx: MenuContext): Promise<boolean> => (await runBagScreen(ctx, 'field')) === true;
+
+/** La mochila en manos de quien la enseña (InitPokedudeBag): sin abrir todavía, ni ella ni sus estuches; las del jugador siguen por donde iban. */
+export const runDemoBag = async (ctx: MenuContext): Promise<void> => {
+  const restore = setAsideCasePlaces();
+  try {
+    await runBagScreen(ctx, 'field', { at: newBagPosition(), fades: true });
+  } finally {
+    restore();
+  }
+};
 
 /** Lo que devuelve la mochila cuando se abre para elegir: el id del objeto o null. */
 const chosenItem = (result: string | true | null): string | null => (typeof result === 'string' ? result : null);

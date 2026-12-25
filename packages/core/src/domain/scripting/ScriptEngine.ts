@@ -1,7 +1,7 @@
 import type { BringPickRequest } from '../battle/BringPick';
 import { fieldMoveExists } from '../world/FieldInteraction';
 import { feature, featureNumber } from '../config/Features';
-import type { DemoBattleConfig } from '../config/GameConfig';
+import type { DemoBattleConfig } from '../battle/DemoBattle';
 import { isPokeNewsActive } from '../tv/TvNews';
 import { feederAt, flavorRelation } from '../pokeblock/Pokeblock';
 import { isMiragePresent } from '../world/Mirage';

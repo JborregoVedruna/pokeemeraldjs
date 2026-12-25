@@ -8,7 +8,7 @@ import { getOptions } from '../menus/settings';
 import Phaser from 'phaser';
 import { type IAudioPort, appearanceSpeciesId, monSprites, errorText, text as tr, textPages, MAX_PARTY_SIZE, PlayerState, Storage, type BattleInfoConfig, type GameApplication, expForLevel, forcedMoveSlot, isCommanding, isTrappedIn, moveBlockReason, maxPp, usableGimmick, activeGimmickOf, BattleDraft, maxMoveFor, zEffectOf, zMoveFor, zMovePower, type BattleStat, type GimmickKind, type Move, type BattleAction, type BattleCatalog, type BattlerRef, type BattleState, type BattleViewContext, type DomainEvent, type FormChangeAnim, type IGameCommandBus, type PokemonData, type SideId, type BattleAnim, type MajorStatusKind, type Weather, ownMoveType, teraTypeOf, type PokemonType, LATEST_GENERATION, environmentValue, feature, gen } from '@pokejs/core';
 import { MON_ANIMATIONS_KEY, animateMon, type MonAnimationData } from '../battle/MonAnimation';
-import type { DemoBattleStep } from '@pokejs/core';
+import type { DemoBattleStep, DemoComment, DemoScript } from '@pokejs/core';
 import { introShade, playBattleIntro, playPartnerIntro, shinyStars, type IntroActor } from '../battle/BattleIntro';
 import { everyFrame, wait as frames } from '../menus/screenFx';
 import { BATTLE_IMAGES, BATTLE_UI_KEY, BattleHud, SafariHud, startBounce, type BattleInterfaceData, type TrainerBack } from '../battle/BattleHud';
@@ -197,6 +197,8 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     if (base) this.load.setBaseURL(base);
     this.ensureBallTexture();
     this.weatherIndicator = null;
+    this.demoStop = null;
+    this.text.reset();
 
     // En negro hasta que empieza la entrada en escena.
     this.curtain = this.add.rectangle(0, 0, 240, 160, 0).setOrigin(0).setDepth(DEPTH.ui + 60);
@@ -206,7 +208,8 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     const onButton = (button: PadButton): void => {
       // Con el equipo o la mochila abiertos, los botones son suyos.
       if (this.registry.get(MENU_BLOCKING_KEY) === true) return;
-      // En un combate que se mira, los menús van solos.
+      // En un combate que se mira, los menús van solos y B, si se puede, lo deja.
+      if (this.demoStop && button === 'b') return this.demoStop();
       if (this.demo && this.windows?.isChoosing) return;
       if (this.buttonHook) return this.buttonHook(button);
       if (button === 'start' && this.windows?.isChoosing && this.state?.format === 'double') return this.swapHpBarsWithText();
@@ -320,6 +323,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     this.context = context;
     this.hpNumbers = false;
     this.demo = context.playerBack !== undefined;
+    this.text.handsFree = context.stoppable ?? false;
     this.alreadySentOut.clear();
     this.dynamaxed.clear();
     this.teraTypes.clear();
@@ -493,53 +497,101 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     await frames(this, backs.length > 1 ? 24 : 31);
   }
 
+  /** Quien mira un combate pulsa B para dejarlo. */
+  private demoStop: (() => void) | null = null;
+
+  /** BattleMainCB2 con BATTLE_TYPE_POKEDUDE: al pulsar B se funde a negro y se acaba. */
+  async demoStopped(): Promise<void> {
+    await new Promise<void>((resolve) => {
+      this.demoStop = resolve;
+    });
+    this.demoStop = null;
+    const shade = this.add.rectangle(0, 0, 240, 160, 0).setOrigin(0).setDepth(DEPTH.ui + 70).setAlpha(0);
+    await this.tween({ targets: shade, alpha: 1, duration: (16 * 1000) / 60 });
+  }
+
   /**
-   * battle_controller_wally.c: quien lucha elige solo, con 64 fotogramas entre pulsación y pulsación; al final retira al
-   * suyo, vuelve a escena, busca la bola en la mochila y captura al salvaje (BattleScript_ActionWallyThrow).
+   * battle_controller_wally.c y battle_controller_pokedude.c: quien lucha elige solo, con el cursor a medio camino y la A al final; al
+   * lanzar la bola, busca en la mochila y captura al salvaje (BattleScript_ActionWallyThrow, _PokedudeThrowBall).
    */
   async battleDemo(step: DemoBattleStep): Promise<void> {
     const windows = this.windows;
     const ref: BattlerRef = { side: 'player', slot: 0 };
     this.state = step.state;
-    const mon = this.activeOf(step.state, ref);
-    if (!windows || (!mon && step.kind === 'attack')) return;
-    const press = async (delay: number, button: PadButton): Promise<void> => {
-      await frames(this, delay);
-      windows.handle(button);
+    const { action, comments, waits } = step;
+    if (!windows || (!this.activeOf(step.state, ref) && action.kind === 'fight')) return;
+    const speak = async (said: readonly DemoComment[] = []): Promise<void> => {
+      for (const { text = '', light } of said) await this.coach([{ key: text, ...(light ? { light: ref } : {}) }]);
     };
-    const menu = (): Promise<number> => windows.chooseAction(step.prompt ? tr(step.prompt) : '', 0);
-    if (step.kind === 'attack') {
-      const action = menu();
-      await press(64, 'a');
-      await action;
+    const point = async (index: number, wait: number): Promise<void> => {
+      await frames(this, wait >> 1);
+      windows.steer(index);
+      await frames(this, wait - (wait >> 1));
+      windows.handle('a');
+    };
+    if (action.kind === 'throw' && step.returns) await this.demoReturns(step, ref);
+    if (action.kind === 'throw' && step.beforeThrow) await this.say(tr(step.beforeThrow));
+    await speak(comments.action);
+    // LUCHA, MOCHILA o POKéMON.
+    const option = action.kind === 'fight' ? 0 : action.kind === 'switch' ? 2 : 1;
+    const mon = this.activeOf(step.state, ref);
+    const still = mon && !step.returns ? this.startSelectionBounce(ref) : () => undefined;
+    const choosing = windows.chooseAction(step.prompt ? tr(step.prompt) : tr('gText_WhatWillPkmnDo', { B_BUFF1: mon ? this.nameOfMon(mon) : '' }), this.actionCursor.get(ref.slot) ?? 0);
+    await point(option, option === 0 ? waits.fight : waits.open);
+    await choosing;
+    still();
+    this.actionCursor.set(ref.slot, option);
+    if (action.kind === 'fight') {
+      await speak(comments.move);
       const move = this.chooseMove(ref);
-      await press(80, 'a');
+      await point(action.move, waits.move);
       await move;
       return;
     }
-    if (!step.alone) await this.playEvent({ type: 'battle.pokemon_withdrawn', at: ref } as DomainEvent);
-    // El entrenador entra por la izquierda: 96 píxeles, dos por fotograma.
-    const ui = this.cache.json.get(BATTLE_UI_KEY) as BattleInterfaceData | undefined;
-    if (!step.alone) await this.createPlayerBacks(step.state, this.context ?? ({} as BattleViewContext), ui);
-    const back = step.alone ? undefined : this.playerBacks[0]?.sprite;
-    if (back) {
-      const { x } = back;
-      back.setX(x - 96);
-      await this.tween({ targets: back, x, duration: (48 * 1000) / 60 });
-    }
-    const before = step.beforeThrow === undefined ? 'STRINGID_YOUTHROWABALLNOWRIGHT' : step.beforeThrow;
-    if (before) await this.say(tr(before));
-    const action = menu();
-    await press(64, 'right');
-    await press(64, 'a');
-    await action;
     windows.setMessage('');
-    await openMenu(this.game, { kind: 'battleBag', demo: true });
-    const item = this.catalog?.items.get(step.ball as never)?.name ?? step.ball;
-    await this.say(tr('STRINGID_TRAINER1USEDITEM', { B_ATK_TRAINER_NAME_WITH_CLASS: step.name, B_LAST_ITEM: item }));
+    if (action.kind === 'switch') {
+      await speak(comments.party);
+      return this.demoParty(action.party, false);
+    }
+    await speak(comments.bag);
+    await openMenu(this.game, { kind: 'battleBag', demo: this.demoScript(action.bag) });
+    if (action.kind === 'item') return this.demoParty(action.party, true);
+    await this.demoThrow(step, action.ball);
+  }
+
+  /** El guion de una pantalla, que se puede dejar con B si el combate se puede. */
+  private demoScript(script: DemoScript): DemoScript {
+    return { ...script, stoppable: this.context?.stoppable ?? false };
+  }
+
+  /** El equipo, manejado por quien enseña: para sacar a otro o para darle un objeto a uno. */
+  private async demoParty(script: DemoScript, forItem: boolean): Promise<void> {
+    const side = this.state?.sides.player;
+    const active = side?.active[0]?.pokemonUid;
+    await openMenu(this.game, { kind: 'battleParty', demo: this.demoScript(script), request: { party: side?.party ?? [], activeUid: active ? String(active) : null, mustChoose: false, forItem } });
+  }
+
+  /** B_ACTION_WALLY_THROW: tras pensárselo un momento, retira al suyo y entra él por la izquierda: 96 píxeles, dos por fotograma. */
+  private async demoReturns(step: DemoBattleStep, ref: BattlerRef): Promise<void> {
+    void this.windows?.chooseAction(step.prompt ? tr(step.prompt) : '', this.actionCursor.get(ref.slot) ?? 0);
+    await frames(this, step.waits.fight);
+    this.windows?.cancel();
+    await this.playEvent({ type: 'battle.pokemon_withdrawn', at: ref } as DomainEvent);
+    await this.createPlayerBacks(step.state, this.context ?? ({} as BattleViewContext), this.cache.json.get(BATTLE_UI_KEY) as BattleInterfaceData | undefined);
+    const back = this.playerBacks[0]?.sprite;
+    if (!back) return;
+    const { x } = back;
+    back.setX(x - 96);
+    await this.tween({ targets: back, x, duration: (48 * 1000) / 60 });
+  }
+
+  /** Lanza la bola, que siempre lo captura. */
+  private async demoThrow(step: DemoBattleStep, ball: string): Promise<void> {
+    const item = this.catalog?.items.get(ball as never)?.name ?? ball;
+    await this.say(tr(this.context?.usedItem ?? 'STRINGID_TRAINER1USEDITEM', { B_ATK_TRAINER_NAME_WITH_CLASS: step.name, B_LAST_ITEM: item }));
     const foe: BattlerRef = { side: 'opponent', slot: 0 };
     const name = this.nameOf(foe);
-    await throwToCatch(await this.ballFx(step.ball), {
+    await throwToCatch(await this.ballFx(ball), {
       shakes: 3, success: true, critical: false, blocked: false, mon: this.sprites.get(keyOf(foe)) ?? null, spot: this.baseSpot(foe), depth: DEPTH.ui - 1,
     });
     this.hud(foe)?.hide();
@@ -908,7 +960,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       case 'item.used': {
         const item = this.catalog?.items.get(event.itemId);
         if (item?.effect.kind === 'poke_ball') return;
-        return this.say(tr('STRINGID_PLAYERUSEDITEM', { B_LAST_ITEM: item?.name ?? event.itemId }));
+        return this.say(tr(this.context?.usedItem ?? 'STRINGID_PLAYERUSEDITEM', { B_LAST_ITEM: item?.name ?? event.itemId }));
       }
       case 'battle.arena_judgment':
         this.arenaWindow?.destroy();
@@ -1223,7 +1275,8 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     try {
       for (;;) {
         const current = Math.min(this.moveCursor.get(ref.slot) ?? 0, views.length - 1);
-        const index = await this.windows.chooseMove(shownViews(), current, hooks, (i) => this.moveInfo(mon, i, dynamaxed || (gimmick === 'dynamax' && selected)));
+        const info = this.demo ? undefined : (i: number): MoveInfo | null => this.moveInfo(mon, i, dynamaxed || (gimmick === 'dynamax' && selected));
+        const index = await this.windows.chooseMove(shownViews(), current, hooks, info);
         if (index === SWAP_MOVES) {
           // B_MOVE_REARRANGEMENT_IN_BATTLE: se han cambiado dos de sitio (HandleMoveSwitching) y se vuelve a elegir.
           const [a, b] = this.windows.swapped;
@@ -1720,12 +1773,16 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     const shade = this.add.rectangle(0, 0, 240, 160, 0).setOrigin(0).setDepth(DEPTH.ui - 1).setAlpha(0);
     await this.tween({ targets: shade, alpha: 0.5, duration: 45 * (1000 / 60) });
     this.windows?.voiceover(true);
+    // Lo que se explica siempre espera a que se lea.
+    const { handsFree } = this.text;
+    this.text.handsFree = false;
     for (const line of lines) {
       const hud = line.light ? this.hud(line.light) : null;
       hud?.raise(true);
       await this.text.say(tr(line.key, { B_PLAYER_NAME: String(this.state?.field?.['playerName'] ?? ''), B_OPPONENT_MON1_NAME: this.nameOf({ side: 'opponent', slot: 0 }) }).split('\n\n'), 'press');
       hud?.raise(false);
     }
+    this.text.handsFree = handsFree;
     this.windows?.voiceover(false);
     await this.tween({ targets: shade, alpha: 0, duration: 45 * (1000 / 60) });
     shade.destroy();

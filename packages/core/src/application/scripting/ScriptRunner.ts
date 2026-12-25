@@ -21,7 +21,7 @@ import { rareFishingSpot } from '../../domain/world/RareFishing';
 import { outbreakEncounter } from '../../domain/tv/TvNews';
 import { FollowerService, type FollowedStep } from '../follower/FollowerService';
 import { pyramidBagFull } from '../../domain/frontier/Pyramid';
-import type { DemoBattleConfig } from '../../domain/config/GameConfig';
+import type { DemoBattleConfig } from '../../domain/battle/DemoBattle';
 import { closestHiddenItem, directionToHiddenItem } from '../../domain/world/HiddenItems';
 import { feature, featureOn, ALWAYS } from '../../domain/config/Features';
 import { directionTo } from '../../domain/world/Follower';
@@ -483,8 +483,8 @@ export class ScriptRunner {
     return surfMusic || bikeMusic || this.locationMusic(map, player);
   }
 
-  /** Los combates que solo se miran (DemoBattleUseCase; lo pone createGameApplication). */
-  demoBattle: ((demo: DemoBattleConfig) => Promise<void>) | null = null;
+  /** Los combates que solo se miran (DemoBattleUseCase; lo pone createGameApplication): `false` si se ha dejado a medias. */
+  demoBattle: ((demo: DemoBattleConfig) => Promise<boolean>) | null = null;
 
   /** `fadeMs`: la de antes se apaga primero (Overworld_ChangeMusicTo…); sin él, cambia en el acto (PlayNewMapMusic). */
   playMapMusic(fadeMs = 0): void {

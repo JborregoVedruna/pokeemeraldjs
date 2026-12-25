@@ -1,6 +1,6 @@
 import type { PadButton } from '../input/VirtualPad';
 import Phaser from 'phaser';
-import { appearanceSpeciesId, monSprites, hasText, registerTexts, text as tr, type BattleCatalog, type GameApplication, type IAudioPort, type PokemonData, type Species } from '@pokejs/core';
+import { appearanceSpeciesId, monSprites, hasText, registerTexts, text as tr, type BattleCatalog, type DemoScript, type GameApplication, type IAudioPort, type PokemonData, type Species } from '@pokejs/core';
 import { DEPTH, SCREEN_HEIGHT, SCREEN_WIDTH } from '../constants';
 import { GbaText, TEXT_COLORS, type GbaTextStyle } from '../gba/GbaText';
 import { getFrameType } from '../gba/GbaWindow';
@@ -45,8 +45,12 @@ export interface MenuContext {
   /**
    * Deja que el mundo (scripts, evoluciones, movimientos de campo) se vea y reciba los
    * botones mientras corre `fn`; el menú se oculta y vuelve al terminar.
+   * @param covered Con él, la pantalla se sigue viendo hasta que la tapa el combate que lanza `fn`, cuya transición sale sobre ella; entonces
+   * se le llama, y al acabar el combate la pantalla vuelve a salir como esté.
    */
-  inWorld<T>(fn: () => Promise<T>): Promise<T>;
+  inWorld<T>(fn: () => Promise<T>, covered?: () => void): Promise<T>;
+  /** Enseña una pantalla que maneja otro, con su guion; quien mira la puede dejar con B. Devuelve si se ha visto entera. */
+  demo(script: DemoScript, show: (ctx: MenuContext) => Promise<unknown>): Promise<boolean>;
   /** Mensaje en el cuadro del menú (espera A); con yesno devuelve la respuesta. */
   say(text: string, yesno?: boolean): Promise<boolean>;
   sound(id: 'select' | 'cancel' | 'open' | 'error' | 'save'): void;

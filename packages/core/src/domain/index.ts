@@ -21,6 +21,7 @@ export * from './pokedex/Pokedex';
 export * from './pokedex/PokedexList';
 export * from './pokedex/DexDetails';
 export * from './config/GameConfig';
+export * from './config/Lessons';
 export * from './config/BattleRules';
 export * from './config/Generations';
 export * from './config/RuleChoice';

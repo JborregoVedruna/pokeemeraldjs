@@ -72,6 +72,23 @@ const runIntervals = (): void => {
   for (const timer of [...intervals.values()]) if (clock >= timer.next) { timer.next = clock + timer.every; timer.fn(); }
 };
 Object.defineProperty(BaseAudioContext.prototype, 'currentTime', { configurable: true, get: () => clock / 1000 });
+/** Lo que suena, con la hora del juego a la que se acaba: de verdad no suena nada. */
+const sounding = new Map<AudioScheduledSourceNode, number>();
+const startSound = function start(this: AudioScheduledSourceNode, when = 0): void {
+  const { buffer, loop, detune } = this as Partial<AudioBufferSourceNode>;
+  const length = buffer && !loop ? (buffer.duration * 1000) / 2 ** ((detune?.value ?? 0) / 1200) : Infinity;
+  sounding.set(this, Math.max(when * 1000, clock) + length);
+};
+AudioScheduledSourceNode.prototype.start = startSound;
+AudioBufferSourceNode.prototype.start = startSound;
+AudioScheduledSourceNode.prototype.stop = function stop(this: AudioScheduledSourceNode, when = 0): void {
+  const end = sounding.get(this);
+  // A lo que ya se ha acabado no hay que pararlo.
+  if (end !== undefined) sounding.set(this, Math.min(end, Math.max(when * 1000, clock)));
+};
+const endSounds = (): void => {
+  for (const [node, end] of sounding) if (clock >= end) { sounding.delete(node); node.dispatchEvent(new Event('ended')); }
+};
 // Sin nadie que elija un fichero, es como si se cancelara.
 HTMLInputElement.prototype.click = function click(this: HTMLInputElement) { setTimeout(() => this.dispatchEvent(new Event('cancel'))); };
 
@@ -124,6 +141,7 @@ export const startStage = async (options: StageOptions = {}): Promise<Stage> => 
       time += 1000 / 60;
       clock += 1000 / 60;
       runIntervals();
+      endSounds();
       // Se dibuja uno de cada veinte: lo que tarda es dibujar.
       if (++drawn % 20 === 0) phaser.step(time, 1000 / 60);
       else phaser.headlessStep(time, 1000 / 60);

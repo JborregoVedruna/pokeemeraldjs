@@ -25029,28 +25029,68 @@
     "storyScene": "rayquaza",
     "demoBattles": {
       "StartWallyTutorialBattle": {
+        "bag": {
+          "items": [
+            {
+              "item": "potion",
+              "quantity": 1
+            }
+          ],
+          "poke_balls": [
+            {
+              "item": "poke_ball",
+              "quantity": 1
+            }
+          ]
+        },
+        "turns": [
+          {
+            "kind": "fight",
+            "move": 0
+          },
+          {
+            "kind": "fight",
+            "move": 0
+          },
+          {
+            "kind": "throw",
+            "ball": "poke_ball",
+            "bag": {
+              "every": 102,
+              "steps": [
+                "right",
+                "a",
+                "a"
+              ]
+            }
+          }
+        ],
+        "waits": {
+          "fight": 64,
+          "open": 128,
+          "move": 80
+        },
         "name": "WALLY",
         "gender": "male",
         "back": "wally",
         "prompt": "gText_WhatWillWallyDo",
         "caught": "STRINGID_GOTCHAPKMNCAUGHTWALLY",
-        "ally": {
-          "species": "zigzagoon",
-          "level": 7,
-          "moves": [
-            "tackle"
-          ]
-        },
+        "party": [
+          {
+            "species": "zigzagoon",
+            "level": 7,
+            "moves": [
+              "tackle"
+            ]
+          }
+        ],
         "foe": {
           "species": "ralts",
           "level": 5,
           "gender": "male"
         },
-        "items": [
-          "potion"
-        ],
-        "ball": "poke_ball",
-        "attacks": 2,
+        "returns": true,
+        "beforeThrow": "STRINGID_YOUTHROWABALLNOWRIGHT",
         "transition": "slice"
       }
     }

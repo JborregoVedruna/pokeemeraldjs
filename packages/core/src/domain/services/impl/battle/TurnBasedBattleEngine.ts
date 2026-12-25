@@ -1,4 +1,4 @@
-import { coached, coachOnce, coachStart } from './Coach';
+import { coached, coachOnce, coachStart, DEMO_RULES } from './Coach';
 import { CHAMPIONS, gen } from '../../../config/BattleRules';
 import { feature } from '../../../config/Features';
 import { err, ok, domainError, type Result } from '../../../../shared/Result';
@@ -216,6 +216,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     if (setup.ghost) draft.setField('ghost', setup.ghost === 'unknown' ? 1 : 2);
     if (setup.ghost) draft.setField('ghostName', opponentLeads[0]?.nickname ?? '');
     if (setup.coach) draft.setField('coach', JSON.stringify(setup.coach));
+    if (setup.demo) draft.setField('demo', DEMO_RULES[setup.demo]);
     // FORM_CHANGE_BEGIN_BATTLE / _BEGIN_WILD_ENCOUNTER, antes de que salgan (el combate empieza ya con esas formas).
     applyBeginBattleForms(draft, this.catalog, setup.kind === 'wild');
     draft.emit({ type: 'battle.started', battleId: state.id, state: draft.toState() });
@@ -375,7 +376,8 @@ export class TurnBasedBattleEngine implements BattleEngine {
     const roamer = draft.fieldNum('roamer') > 0;
     const opponentActions = draft.activeRefs('opponent')
       .filter((r) => (draft.pokemon(r)?.currentHp ?? 0) > 0 && !isCommanding(state, r))
-      .map((ref): BattleAction => (safari
+      // En los combates que solo se miran, el rival también sigue su guion.
+      .map((ref): BattleAction => actions.find((a) => a.actor.side === 'opponent' && a.actor.slot === ref.slot) ?? (safari
         ? this.random.nextInt(100) < draft.fieldNum('safariEscape') * 5 ? { kind: 'run', actor: ref } : { kind: 'safari_watch', actor: ref }
         : roamer && !isTrappedIn(state, ref, this.catalog) && !this.moves.abilities.trapsFoe(draft, ref)
           ? { kind: 'run', actor: ref }

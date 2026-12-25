@@ -1,15 +1,21 @@
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { FIRERED_ROOT } from '../src/config';
+import { FIRERED_ROOT, SOURCE_ROOT } from '../src/config';
 import { withRowPalette } from '../src/extractors/bagCases';
+import { lessonsExtractor } from '../src/extractors/lessons';
 import { caseStrings, discTypes, hmColors, originalBagCases, shadedRows } from '../src/lib/bagCases';
 import { cTexts, incTexts, joinLiterals } from '../src/lib/c/texts';
 import { windowTemplates } from '../src/lib/c/windows';
+import { plain, pokedudeBattles, tutorialCatch } from '../src/lib/demoBattles';
 import { dossierConfig, dossierPeople, dossierStrings } from '../src/lib/dossier';
+import { createState, type ExtractContext } from '../src/lib/Extractor';
 import { layered, type RgbaImage } from '../src/lib/gbaGraphics';
+import { lessonsConfig, lessonsStrings } from '../src/lib/lessons';
 import { OriginalSource } from '../src/lib/OriginalSource';
+import { decodeOwnRgba } from '../src/lib/png';
+import { SourceContext } from '../src/lib/SourceContext';
 
 const temp: string[] = [];
 afterAll(() => temp.forEach((dir) => rmSync(dir, { recursive: true, force: true })));
@@ -70,6 +76,55 @@ static const struct WindowTemplate sOne = {
     expect(() => shadedRows(sourceOf({ 'src/x.c': '' }), 'src/x.c')).toThrow('sin SetBgTilemapPalette');
     expect(caseStrings(sourceOf({ 'src/strings.c': 'const u8 gText_Close[] = _("CLOSE");' }))).toMatchObject({ 'case.close': 'CLOSE', 'case.exit': '' });
   });
+
+  it('una captura de tutorial: lo que lleva en la mochila y cómo llega a la bola', () => {
+    expect(tutorialCatch(['potion', 'ultra_ball'])).toEqual({
+      bag: { items: [{ item: 'potion', quantity: 1 }], poke_balls: [{ item: 'ultra_ball', quantity: 1 }] },
+      turns: [{ kind: 'throw', ball: 'ultra_ball', bag: { every: 102, steps: ['right', 'a', 'a'] } }], waits: { fight: 64, open: 128, move: 80 },
+    });
+    expect(tutorialCatch([]).bag).toEqual({ items: [], poke_balls: [{ item: 'poke_ball', quantity: 1 }] });
+    expect([plain('SPECIES_MR_MIME', 'SPECIES_'), plain(undefined, 'ITEM_')]).toEqual(['mr_mime', '']);
+  });
+
+  it('un combate que se mira: turnos, comentarios y lo que se queda sin decir', () => {
+    const script = { every: 1, steps: [] };
+    const menus = { item: { item: 'antidote', bag: script, party: script }, throw: { ball: 'poke_ball', bag: script }, party: script };
+    const code = (foe: string): string => `
+static const struct Info sParties_Battle[] = {
+    { .side = B_SIDE_PLAYER, .level = 15, .species = SPECIES_RATTATA, .moves = {MOVE_TACKLE, MOVE_BITE}, .nature = NATURE_LAX, .gender = MALE },
+    ${foe}
+    {0xFF}
+};
+static const struct Info *const sPokedudeBattlePartyPointers[] = { [TTVSCR_BATTLE] = sParties_Battle, };
+static const struct Input sAct_Battle[] = { { .cursorPos = {0, 0}, .delay = {64, 0} }, { .cursorPos = {1, 0}, .delay = {64, 0} }, { .cursorPos = {2, 0}, .delay = {64, 0} }, { .cursorPos = {4, 0} } };
+static const struct Input *const sInputScripts_ChooseAction[] = { [TTVSCR_BATTLE] = sAct_Battle, };
+static const struct Input sMove_Battle[] = { { .cursorPos = {1, 3}, .delay = {32, 0} }, { .cursorPos = {255, 0} } };
+static const struct Input *const sInputScripts_ChooseMove[] = { [TTVSCR_BATTLE] = sMove_Battle, };
+static const struct Text sText_Battle[] = {
+    { .btlcmd = CONTROLLER_CHOOSEACTION, .callback = PokedudeAction_PrintVoiceoverMessage },
+    { .btlcmd = CONTROLLER_PRINTSTRING, .stringid = STRINGID_USEDMOVE, .callback = PokedudeAction_PrintMessageWithHealthboxPals },
+    { .btlcmd = CONTROLLER_CHOOSEACTION, .callback = NULL },
+    { .btlcmd = CONTROLLER_NADA, .callback = PokedudeAction_PrintVoiceoverMessage },
+};
+static const struct Text *const sPokedudeTextScripts[] = { [TTVSCR_BATTLE] = sText_Battle, };
+static const u8 *const sWords[] = { Text_One, Text_Two, NULL };
+switch (x) { case TTVSCR_BATTLE: default: return sWords[0]; }`;
+    const battle = pokedudeBattles(code('{ .side = B_SIDE_OPPONENT, .level = 8, .species = SPECIES_PIDGEY, .moves = {MOVE_GUST}, .nature = NATURE_HARDY, .gender = FEMALE },'), menus, { items: [] }, (label) => `x.${label}`).get('battle');
+    expect(battle).toMatchObject({
+      party: [{ species: 'rattata', level: 15, moves: ['tackle', 'bite'], gender: 'male', nature: 'lax', ivs: 0 }], foe: { species: 'pidgey', gender: 'female' }, foeMoves: [3],
+      waits: { fight: 64, open: 64, move: 32 }, transition: 'white_bars_fade', exact: true, stoppable: true,
+    });
+    expect(battle?.turns.map((t) => t.kind)).toEqual(['fight', 'item', 'switch']);
+    expect(battle?.turns[0]).toEqual({ kind: 'fight', move: 1 });
+    expect(battle?.comments).toEqual([{ when: 'action', text: 'x.Text_One' }, { when: 'foe_move', text: 'x.Text_Two', light: true }, { when: 'action' }, { when: 'end', text: 'x.' }]);
+    expect(() => pokedudeBattles(code(''), menus, {}, String)).toThrow('sin rival');
+    expect(() => pokedudeBattles(code('').replace('sAct_Battle[]', 'sOtra[]'), menus, {}, String)).toThrow('Sin la tabla sAct_Battle');
+  });
+
+  it('sin el decompilado de Rojo Fuego no hay lecciones, y se avisa', async () => {
+    const report = await lessonsExtractor.run({ original: null } as unknown as ExtractContext);
+    expect(report).toMatchObject({ count: 0, outputs: [], warnings: [expect.stringContaining('POKEFIRERED_PATH')] });
+  });
 });
 
 describe.skipIf(!existsSync(join(FIRERED_ROOT, 'src/tm_case.c')))('lo que sale de pokefirered', () => {
@@ -100,4 +155,42 @@ describe.skipIf(!existsSync(join(FIRERED_ROOT, 'src/tm_case.c')))('lo que sale d
     expect(people.filter((p) => 'file' in p.picture).map((p) => p.id)).toEqual(['oak', 'daisy', 'bill', 'mrfuji']);
     expect(dossierConfig(original)).toMatchObject({ notes: 6, known: ['oak'], moved: { person: 'giovanni', after: 'blaine' } });
   });
+
+  it('las seis lecciones del Poké Tele: cuatro son combates y dos, de mochila', () => {
+    const { lessons, music } = lessonsConfig(original, new SourceContext(SOURCE_ROOT, 'firered'));
+    expect(lessons.map((l) => l.demo.kind)).toEqual(['battle', 'battle', 'battle', 'battle', 'bag', 'bag']);
+    expect(lessons.filter((l) => l.needs).map((l) => l.title)).toEqual(['lesson.tms.title', 'lesson.register.title']);
+    expect(music).toEqual({ list: 'mus_rg_teachy_tv_menu', lesson: 'mus_rg_follow_me' });
+    const battles = lessons.flatMap((l) => (l.demo.kind === 'battle' ? [l.demo.battle] : []));
+    expect(battles.map((b) => [...b.party, b.foe].map((m) => m.species))).toEqual([['rattata', 'pidgey'], ['rattata', 'oddish'], ['poliwag', 'butterfree', 'oddish'], ['butterfree', 'jigglypuff']]);
+    expect(battles.map((b) => b.turns.map((t) => t.kind))).toEqual([['fight'], ['fight', 'item', 'fight'], ['fight', 'switch', 'fight'], ['fight', 'fight', 'throw']]);
+    // Todo lo que se dice tiene su texto.
+    const strings = lessonsStrings(original);
+    expect(Object.entries(strings).filter(([, text]) => text.length === 0)).toEqual([]);
+    const said = battles.flatMap((b) => b.comments ?? []).flatMap((c) => (c.text === undefined ? [] : [c.text]));
+    expect(said.length).toBeGreaterThan(10);
+    expect(said.filter((key) => !(key in strings))).toEqual([]);
+    for (const lesson of lessons) {
+      expect([lesson.title, lesson.before, lesson.after].filter((key) => !(key in strings))).toEqual([]);
+      if (lesson.demo.kind === 'bag') expect(lesson.demo.script.steps.flatMap((s) => (typeof s === 'object' && 'say' in s && !(s.say in strings) ? [s.say] : []))).toEqual([]);
+    }
+    const bag = lessons[4]?.demo.kind === 'bag' ? lessons[4].demo.bag : {};
+    expect(bag.key_items?.map((i) => i.item)).toEqual(['teachy_tv', 'tm_case']);
+    expect(bag.tm_hm?.every((i) => i.item.startsWith('tm_') && !/^tm_?\d/.test(i.item))).toBe(true);
+  });
+
+  it('sus dibujos: el televisor, los carteles, el trozo de mapa, el presentador y la hierba', async () => {
+    const out = mkdtempSync(join(tmpdir(), 'pokejs-lessons-'));
+    temp.push(out);
+    const report = await lessonsExtractor.run({ source: new SourceContext(SOURCE_ROOT, 'firered'), original, dataDir: join(out, 'data'), assetsDir: join(out, 'assets'), state: createState(), log: () => undefined });
+    expect(report.warnings).toEqual([]);
+    const size = (name: string): number[] => {
+      const { width, height } = decodeOwnRgba(readFileSync(join(out, `assets/lessons/${name}.png`)));
+      return [width, height];
+    };
+    expect({ frame: size('frame'), title: size('title'), snow: size('snow'), field: size('field') }).toEqual({ frame: [240, 160], title: [240, 160], snow: [8, 8], field: [256, 144] });
+    const { grass } = JSON.parse(readFileSync(join(out, 'data/lessons.json'), 'utf8')) as { grass: string[] };
+    expect(grass).toHaveLength(9);
+    expect(grass.every((row) => /^[01]{16}$/.test(row))).toBe(true);
+  }, 60_000);
 });

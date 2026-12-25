@@ -24,8 +24,11 @@ export class TextPrinter {
   private perLetter = 0;
   private waiting = false;
 
-  /** @param arrow La flecha de «hay más» (`gba:down_arrow`). */
-  constructor(private readonly text: GbaText, private readonly arrow: Phaser.GameObjects.Image) {
+  /**
+   * @param arrow La flecha de «hay más» (`gba:down_arrow`).
+   * @param plain El color de lo que no dice el suyo.
+   */
+  constructor(private readonly text: GbaText, private readonly arrow: Phaser.GameObjects.Image, private readonly plain: TextColors = TEXT_COLORS.dark) {
     arrow.setVisible(false);
   }
 
@@ -41,7 +44,7 @@ export class TextPrinter {
   start(pages: readonly StyledPage[], perLetter: number = framesPerChar()): void {
     this.queue = pages.flatMap((page) => {
       const lines = page.text.split('\n');
-      const colors = (page.color ? NAMED[page.color] : undefined) ?? TEXT_COLORS.dark;
+      const colors = (page.color ? NAMED[page.color] : undefined) ?? this.plain;
       return Array.from({ length: Math.max(1, lines.length - 1) }, (_, k) => ({ text: lines.slice(k, k + 2).join('\n'), from: k === 0 ? 0 : (lines[k] ?? '').length + 1, colors }));
     });
     this.perLetter = perLetter;
@@ -81,7 +84,7 @@ export class TextPrinter {
     this.frame = 0;
     this.letters = now?.from ?? 0;
     this.arrow.setVisible(false);
-    this.text.setColors(now?.colors ?? TEXT_COLORS.dark).setText(now?.text.slice(0, this.letters) ?? '');
+    this.text.setColors(now?.colors ?? this.plain).setText(now?.text.slice(0, this.letters) ?? '');
   }
 
   /** Pone la flecha detrás de la última letra. */

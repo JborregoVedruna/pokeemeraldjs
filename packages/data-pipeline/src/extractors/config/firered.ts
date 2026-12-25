@@ -1,6 +1,7 @@
 import { EMPTY_GAME_CONFIG, type GameConfig } from '@pokejs/core';
 import { originalBagCases } from '../../lib/bagCases';
 import { dossierConfig } from '../../lib/dossier';
+import { lessonsConfig } from '../../lib/lessons';
 import type { OriginalSource } from '../../lib/OriginalSource';
 import { EMERALD_SPECIAL_ACTIONS } from '../emeraldSpecials';
 import { eventIslandsField, eventTickets } from '../eventIslands';
@@ -85,6 +86,7 @@ export const fireRedConfig = (tools: ConfigTools): GameConfig => {
     ghosts: kanto.ghosts, coach: kanto.coach, sideServices: kanto.sideServices, fanClub: kanto.fanClub, trainerTower: kanto.trainerTower, ferry: kanto.ferry, departingShip: kanto.departingShip,
     elevator: { ...common.elevator, ...kanto.elevator },
     dossier: dossierConfig(original),
+    lessons: lessonsConfig(original, source),
     bagCases: originalBagCases(original),
     starters,
     vars: { starterMon: 'VAR_STARTER_MON', pcBoxToSendMon: 'VAR_PC_BOX_TO_SEND_MON', transferredSpecies: 'VAR_TEMP_1' },

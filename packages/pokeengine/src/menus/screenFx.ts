@@ -124,6 +124,31 @@ export class Curtain {
   }
 }
 
+/** La pantalla a oscuras salvo un trozo: para señalar algo mientras se explica. */
+export class Dimmer {
+  private shades: Phaser.GameObjects.Rectangle[] = [];
+  private amount = 0;
+  constructor(private readonly scene: Phaser.Scene) {}
+  /** La oscurece tanto (de 0 a 1), menos lo que haya en `light`. */
+  set(amount: number, light?: { readonly x: number; readonly y: number; readonly width: number; readonly height: number }): void {
+    this.clear();
+    const { x, y, width, height } = light ?? { x: 0, y: 0, width: 0, height: 0 };
+    const around: readonly (readonly [number, number, number, number])[] = light
+      ? [[0, 0, 240, y], [0, y, x, height], [x + width, y, 240 - x - width, height], [0, y + height, 240, 160 - y - height]]
+      : [[0, 0, 240, 160]];
+    for (const [left, top, w, h] of around.filter(([, , w, h]) => w > 0 && h > 0)) {
+      const shade = this.scene.add.rectangle(left, top, w, h, BLACK).setOrigin(0).setScrollFactor(0).setDepth(FADE_DEPTH - 1).setAlpha(this.amount);
+      this.shades.push(shade);
+      if (this.amount !== amount) this.scene.tweens.add({ targets: shade, alpha: amount, duration: 16 * FRAME_MS });
+    }
+    this.amount = amount;
+  }
+  /** Quita la sombra. */
+  clear(): void {
+    for (const s of this.shades.splice(0)) s.destroy();
+  }
+}
+
 /** Lo que gira en cada fotograma, en 256 partes de vuelta: AFFINEANIMCMD_FRAME(0, 0, ±2, n). */
 const WOBBLE = [...Array<number>(2).fill(-2), ...Array<number>(4).fill(2), ...Array<number>(4).fill(-2), ...Array<number>(2).fill(2)];
 

@@ -4,15 +4,26 @@ import type { BattleWindows } from './BattleWindows';
 /** Cómo acaba una página: sigue sola tras una pausa (o con A), espera al botón ({PAUSE_UNTIL_PRESS}, "\\p") o se queda escrita. */
 export type PageEnd = 'auto' | 'press' | 'keep';
 
+/** Lo que espera el texto antes de seguir solo (TextPrinterWaitAutoMode). */
+const AUTO_SCROLL = 49;
+
 /** Escribe letra a letra en el cuadro del combate; lo usan el combate y la escena de evolución. */
 export class BattleText {
   private next: (() => void) | null = null;
+  /** Sin nadie a los botones (gTextFlags.autoScroll): también siguen solas las páginas que esperarían a A. */
+  handsFree = false;
 
   constructor(private readonly scene: Phaser.Scene, private readonly windows: () => BattleWindows | null, /** Lo que esperan los textos, sobre 16 (B_WAIT_TIME_MULTIPLIER). */ private readonly waitTime: () => number = () => 16) {}
 
   /** A o B: termina de escribir la página o pasa a la siguiente. */
   advance(): void {
     this.next?.();
+  }
+
+  /** Olvida lo que se estuviera diciendo en el combate anterior, si se dejó a medias. */
+  reset(): void {
+    this.next = null;
+    this.handsFree = false;
   }
 
   /** Lo que no cabe en las dos líneas del cuadro pasa a otra página. */
@@ -56,6 +67,7 @@ export class BattleText {
         if (end === 'keep') return finish();
         // Los mensajes del combate siguen solos tras una pausa (B_WAIT_TIME_LONG), o al pulsar A.
         if (end === 'auto') hold = scene.time.delayedCall((1000 * this.waitTime()) / 16, finish);
+        else if (this.handsFree) hold = scene.time.delayedCall((AUTO_SCROLL * 1000) / 60, finish);
         this.next = finish;
       };
       const timer = scene.time.addEvent({

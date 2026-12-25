@@ -2,6 +2,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import type { GameConfig } from '@pokejs/core';
 import { INITIAL_SCOPE } from '../config';
+import { tutorialCatch } from '../lib/demoBattles';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { PaletteRam, composeTilemap, crop, loadPalette, spriteRgba, type RgbaImage } from '../lib/gbaGraphics';
 import { writeBinary } from '../lib/io';
@@ -97,7 +98,7 @@ const services = (source: Source, folders: ReadonlyMap<string, string>, text: st
   return {
     oldMan: {
       name: 'The old man', gender: 'male', back: 'old_man', foe: { species: lower(oldMan?.[1] ?? '', 'SPECIES_'), level: Number(oldMan?.[2] ?? 5), gender: 'male' },
-      items: ['potion'], ball: 'poke_ball', attacks: 0, transition: 'slice', prompt: coach('gText_WhatWillOldManDo'), beforeThrow: null,
+      party: [], ...tutorialCatch(['potion', 'poke_ball']), transition: 'slice', prompt: coach('gText_WhatWillOldManDo'),
     },
     ghosts: {
       maps: [...tower.matchAll(/MAP_NUM\((MAP_\w+)\)/g)].map((m) => folders.get(m[1] ?? '') ?? '').filter((m, i, all) => m !== '' && all.indexOf(m) === i),

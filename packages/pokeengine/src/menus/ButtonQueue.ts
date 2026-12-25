@@ -6,15 +6,20 @@ import type { PadButton } from '../input/VirtualPad';
  * original: no se acumulan pulsaciones viejas).
  */
 export class ButtonQueue {
-  private waiting: ((button: PadButton) => void) | null = null;
+  private pending: { readonly resolve: (button: PadButton) => void; readonly reject: (error: Error) => void } | null = null;
   private repeats = false;
+  private failure: Error | null = null;
+
+  /** ¿Hay alguien esperando un botón? */
+  get waiting(): boolean {
+    return this.pending !== null;
+  }
 
   /** Da un botón a quien lo espera; si nadie espera, se pierde. */
   push(button: PadButton): void {
-    const resolve = this.waiting;
-    if (!resolve) return;
-    this.waiting = null;
-    resolve(button);
+    const { pending } = this;
+    this.pending = null;
+    pending?.resolve(button);
   }
 
   /** Una dirección que se mantiene pulsada: solo para quien espera también repeticiones. */
@@ -35,16 +40,25 @@ export class ButtonQueue {
   /** Espera el siguiente botón que valga. */
   private async wait(repeats: boolean, accept?: readonly PadButton[]): Promise<PadButton> {
     for (;;) {
-      const button = await new Promise<PadButton>((resolve) => {
+      if (this.failure) throw this.failure;
+      const button = await new Promise<PadButton>((resolve, reject) => {
         this.repeats = repeats;
-        this.waiting = resolve;
+        this.pending = { resolve, reject };
       });
       if (!accept || accept.includes(button)) return button;
     }
   }
 
+  /** Quien espera un botón recibe ese error, y también quien lo pida después: así se cierra una pantalla desde fuera. */
+  fail(error: Error): void {
+    this.failure = error;
+    const { pending } = this;
+    this.pending = null;
+    pending?.reject(error);
+  }
+
   /** Cancela la espera actual (al cerrar el menú). */
   cancel(): void {
-    this.waiting = null;
+    this.pending = null;
   }
 }

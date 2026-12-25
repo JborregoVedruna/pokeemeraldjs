@@ -52,6 +52,8 @@ export interface BattleSetup {
   readonly ghost?: 'unknown' | 'unveiled';
   /** BATTLE_TYPE_FIRST_BATTLE con el profesor al lado: lo que va diciendo. */
   readonly coach?: CoachTexts;
+  /** Un combate que solo se mira: sin críticos y, si es exacto, sin fallos ni efectos por suerte en el rival. */
+  readonly demo?: 'watched' | 'exact';
   /** BATTLE_TYPE_ROAMER (Latios/Latias errantes): con AI_Roaming, el salvaje huye en su turno salvo que esté atrapado. */
   readonly roamer?: boolean;
   /** Combate de instalación (BATTLE_TYPE_TRAINER_HILL / FRONTIER): sin experiencia (BattleTypeAllowsExp). */
@@ -108,7 +110,7 @@ export interface BattleEngine {
   /** Acciones que puede elegir el combatiente indicado en la fase actual. */
   legalActions(state: BattleState, actor: BattleAction['actor']): readonly BattleAction[];
   /**
-   * Registra las acciones del jugador; la IA elige las del rival y,
+   * Registra las acciones del jugador; la IA elige las del rival (menos las que se den hechas, en los combates que solo se miran) y,
    * cuando están todas, se resuelve el turno completo.
    */
   submitActions(state: BattleState, actions: readonly BattleAction[]): Result<BattleTransition>;

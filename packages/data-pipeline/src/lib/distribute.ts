@@ -11,7 +11,7 @@ const GAME_OWNED: readonly RegExp[] = [
   // Los dibujos de su región.
   /^data\/(map_popup|pokenav_screens)\.json$/, /^assets\/pokenav\/(map|city_)/, /^assets\/(cable_car|fly_map|frontier_pass)\//,
   // Sus aparatos.
-  /^data\/dossier\.json$/, /^assets\/dossier\//, /^assets\/cases\//,
+  /^data\/(dossier|lessons)\.json$/, /^assets\/(dossier|cases|lessons)\//,
 ];
 
 /** El catálogo de Pokémon: solo lo puede tener el motor (`CATALOG` de pokeengine/files/layers.mjs). */

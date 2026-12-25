@@ -15,7 +15,7 @@ const keyItems = (player: PlayerState | null): string[] => (player?.inventory.po
 
 describe('los estuches (AddBagItem)', () => {
   it('con lo primero de su bolsillo se tiene también el estuche, una sola vez', () => {
-    const player = makePlayer();
+    const player = makePlayer({ x: 1, y: 1 }, 'down');
     expect(withBagCases(player, [TUBE, POUCH])).toBe(player);
     const one = withBagCases(holding(player, 'tm_hm', 'tm_focus_punch'), [TUBE, POUCH]);
     expect(keyItems(one)).toEqual(['tm_case']);
@@ -23,7 +23,7 @@ describe('los estuches (AddBagItem)', () => {
   });
 
   it('el que lleva flag la pone', () => {
-    const player = withBagCases(holding(makePlayer(), 'berries', 'oran_berry'), [TUBE, POUCH]);
+    const player = withBagCases(holding(makePlayer({ x: 1, y: 1 }, 'down'), 'berries', 'oran_berry'), [TUBE, POUCH]);
     expect([keyItems(player), player.hasFlag('FLAG_SYS_GOT_BERRY_POUCH')]).toEqual([['berry_pouch'], true]);
     expect(withBagCases(player, [TUBE, POUCH])).toBe(player);
   });
@@ -32,7 +32,7 @@ describe('los estuches (AddBagItem)', () => {
     const session = new GameSession();
     session.bagCases = [TUBE, POUCH];
     expect(session.player).toBeNull();
-    session.player = holding(makePlayer(), 'berries', 'oran_berry');
+    session.player = holding(makePlayer({ x: 1, y: 1 }, 'down'), 'berries', 'oran_berry');
     expect(keyItems(session.player)).toEqual(['berry_pouch']);
     // Sin tocar lo que lleva, no se mira.
     const before = session.requirePlayer();
@@ -40,7 +40,7 @@ describe('los estuches (AddBagItem)', () => {
     expect(keyItems(session.player)).toEqual(['berry_pouch']);
     // Si los estuches se saben con la partida ya puesta, se dan entonces.
     const late = new GameSession();
-    late.player = holding(makePlayer(), 'tm_hm', 'tm_focus_punch');
+    late.player = holding(makePlayer({ x: 1, y: 1 }, 'down'), 'tm_hm', 'tm_focus_punch');
     expect(keyItems(late.player)).toEqual([]);
     late.bagCases = [TUBE];
     expect(keyItems(late.player)).toEqual(['tm_case']);

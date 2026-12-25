@@ -48,6 +48,15 @@ const NAME = '\u0001';
 const places = new Map<string, { top: number; line: number }>();
 /** ResetTMCaseCursorPos, BerryPouch_CursorResetToTop: al volver a la portada se olvida. */
 export const resetCasePlaces = (): void => places.clear();
+/** Los deja como sin abrir mientras los usa otro (Pokedude_InitTMCase). Devuelve cómo ponerlos donde estaban. */
+export const setAsideCasePlaces = (): (() => void) => {
+  const own = [...places];
+  places.clear();
+  return () => {
+    places.clear();
+    for (const [id, place] of own) places.set(id, place);
+  };
+};
 
 /** Una fila: el objeto (ninguno en la última, la de cerrar), su número en letra pequeña, su nombre y cuántos hay. */
 interface Row { readonly item: Item | null; readonly number: string; readonly name: string; readonly quantity: number }
