@@ -96,13 +96,23 @@ HTMLInputElement.prototype.click = function click(this: HTMLInputElement) { setT
 const own = Math.random().toString(36).slice(2);
 const openDatabase = indexedDB.open.bind(indexedDB);
 indexedDB.open = (name, version) => openDatabase(`${name}-${own}`, version);
-/** Lo que se está leyendo con `fetch` ahora mismo. */
+/** Lo que se está leyendo de la red o descifrando ahora mismo: va a su ritmo y el juego lo espera. */
 let fetching = 0;
+const waited = async <T>(work: Promise<T>): Promise<T> => {
+  fetching++;
+  try { return await work; } finally { fetching--; }
+};
 const realFetch = window.fetch.bind(window);
 window.fetch = async (...args) => {
-  fetching++;
-  try { return await realFetch(...args); } finally { fetching--; }
+  const response = await waited(realFetch(...args));
+  for (const how of ['json', 'text', 'arrayBuffer', 'blob'] as const) {
+    const read = response[how].bind(response) as () => Promise<never>;
+    response[how] = () => waited(read());
+  }
+  return response;
 };
+const realDecode = BaseAudioContext.prototype.decodeAudioData;
+BaseAudioContext.prototype.decodeAudioData = function decode(this: BaseAudioContext, ...args) { return waited(realDecode.apply(this, args)); };
 
 const nextTask = (): Promise<void> => new Promise((resolve) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); resolve(); }; c.port2.postMessage(0); });
 
@@ -126,16 +136,20 @@ export const startStage = async (options: StageOptions = {}): Promise<Stage> => 
   let stage: RunningGame | null = null;
   let time = 0;
   let drawn = 0;
+  /** El juego ha vuelto al título (al acabar los créditos). */
+  let over = false;
   const running = runGame({
     parent, pad, baseUrl: options.firered ? '/firered/' : '/', game: options.game ?? (options.firered ? loadFireRedGame : loadEmeraldGame),
     ...(options.features ? { features: options.features } : {}), ...(save !== undefined ? { save } : {}),
-    onReset: () => undefined,
+    onReset: () => (over = true),
     onReady: (ready) => { stage = ready; ready.phaser.loop.stop(); time = performance.now(); playing++; },
   });
   running.catch((e: unknown) => errors.push(String(e)));
   while (!stage && errors.length === 0) await new Promise((r) => setTimeout(r, 10));
   if (!stage) throw new Error(errors.join('\n'));
   const { app, phaser } = stage as RunningGame;
+  // Con muchos ficheros, Phaser pide los siguientes en el fotograma de después: solo se espera a los que ya están en camino.
+  const loading = (): boolean => phaser.scene.getScenes(true).some(({ load }) => load.isLoading() && load.inflight.size + load.queue.size > 0);
   const run = async (count: number): Promise<void> => {
     for (let i = 0; i < count; i++) {
       time += 1000 / 60;
@@ -147,7 +161,7 @@ export const startStage = async (options: StageOptions = {}): Promise<Stage> => 
       else phaser.headlessStep(time, 1000 / 60);
       await nextTask();
       // Lo que se carga por la red va con su propio reloj: el juego espera.
-      for (let n = 0; n < 40 && (fetching > 0 || phaser.scene.getScenes(true).some((x) => x.load.isLoading())); n++) await new Promise((r) => setTimeout(r, 2));
+      for (let n = 0; n < 5000 && (fetching > 0 || loading()); n++) await new Promise((r) => setTimeout(r, 2));
     }
   };
   const until = async (what: string, test: () => unknown, limit = 6000): Promise<void> => {
@@ -188,9 +202,10 @@ export const startStage = async (options: StageOptions = {}): Promise<Stage> => 
     }
   };
   const backToMap = async (): Promise<void> => {
-    const free = (): boolean => app.session.mode === 'overworld' && !phaser.scene.isActive('MenuScene') && !phaser.scene.isActive('EvolutionScene') && !(app.commands as { busy?: boolean }).busy;
+    const free = (): boolean => over || (app.session.mode === 'overworld' && !phaser.scene.isActive('MenuScene') && !phaser.scene.isActive('EvolutionScene') && !(app.commands as { busy?: boolean }).busy);
     let last = '';
     let same = 0;
+    let state = 1;
     for (let i = 0; i < 6000; i++) {
       if (free()) {
         await run(30);
@@ -199,9 +214,10 @@ export const startStage = async (options: StageOptions = {}): Promise<Stage> => 
       const seen = texts().join('|');
       same = seen === last ? same + 1 : 0;
       last = seen;
-      // En un combate se ataca; en lo demás, B cierra. Si no cambia nada, A, START (el teclado de nombres), otra opción o esperar.
-      if (app.session.mode === 'battle') await press(same % 9 === 8 ? 'b' : same % 9 === 7 ? 'down' : 'a');
-      else await press(same < 4 ? 'b' : (['a', 'start', 'a', 'down', 'b'] as const)[(same - 4) % 5]!);
+      state = (Math.imul(state, 1103515245) + 24691) >>> 0;
+      // En un combate se ataca y, en lo demás, B cierra; de vez en cuando, otro botón: así se sale de un menú que siempre lleva al mismo sitio.
+      const buttons = app.session.mode === 'battle' ? (['a', 'a', 'a', 'a', 'down', 'a', 'up', 'b'] as const) : (['b', 'b', 'b', 'a', 'b', 'start', 'b', 'down'] as const);
+      await press(buttons[(state >>> 16) % buttons.length]!);
       if (seen === '' || same > 6) await run(60);
     }
     throw new Error(`No se puede volver al mapa. En pantalla: ${texts().join(' / ')}`);

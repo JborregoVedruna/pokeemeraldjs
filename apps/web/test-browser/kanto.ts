@@ -12,6 +12,7 @@ export const kantoStage = async (inventory: Readonly<Record<string, readonly Sta
     ...options,
   });
   await s.run(60);
+  await s.until('se puede andar', () => !(s.app.commands as { busy?: boolean }).busy);
   return s;
 };
 
