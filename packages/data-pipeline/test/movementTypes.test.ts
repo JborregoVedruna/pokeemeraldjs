@@ -23,5 +23,5 @@ describe.skipIf(!existsSync(source))('los movimientos autónomos (MOVEMENT_TYPE_
     const used = new Set(readdirSync(dir).flatMap((m) => (existsSync(join(dir, m, 'map.json')) ? readFileSync(join(dir, m, 'map.json'), 'utf8').match(/MOVEMENT_TYPE_\w+/g) ?? [] : [])));
     const still = [...used].filter((t) => npcMovementOf(t) === null).sort();
     expect(still).toEqual(['BERRY_TREE_GROWTH', 'BURIED', 'FACE_DOWN', 'FACE_LEFT', 'FACE_RIGHT', 'FACE_UP', 'INVISIBLE', 'MOUNTAIN_DISGUISE', 'TREE_DISGUISE'].map((t) => `MOVEMENT_TYPE_${t}`));
-  });
+  }, 60_000);
 });

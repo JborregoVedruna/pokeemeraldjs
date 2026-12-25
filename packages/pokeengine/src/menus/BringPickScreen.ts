@@ -166,7 +166,7 @@ export const runBringPick = async (ctx: MenuContext, view: BringPickView): Promi
   draw();
   await fade.to(BLACK, 0, 16);
   for (;;) {
-    const button = await ctx.input.next(['up', 'down', 'left', 'right', 'a', 'start', 'select']);
+    const button = await ctx.input.nextRepeating(['up', 'down', 'left', 'right', 'a', 'start', 'select']);
     if (button === 'start') {
       if (ready()) break;
       continue;

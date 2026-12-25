@@ -99,7 +99,7 @@ export const runShopBuy = async (ctx: MenuContext, c: MartBuyController): Promis
   await fade(scene, 0, cover);
   try {
     for (;;) {
-      const b = await ctx.input.next();
+      const b = await ctx.input.nextRepeating();
       if (b === 'up' || b === 'down') {
         const next = Math.max(0, Math.min(total - 1, index + (b === 'up' ? -1 : 1)));
         if (next === index) continue;

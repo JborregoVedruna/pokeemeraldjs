@@ -6,11 +6,6 @@ export interface TextContext {
 }
 
 /**
- * Convierte un texto de pokeemerald en páginas legibles:
- * {PLAYER}, {RIVAL} y {STR_VAR_n} se sustituyen; \n y \l son saltos de línea;
- * \p empieza página nueva; el resto de códigos ({COLOR …}, {PAUSE …}) se eliminan.
- */
-/**
  * Glifos especiales del charmap del original ({LV}, {PK}, flechas, botones…): se dejan como código y los dibuja
  * la fuente del juego.
  */
@@ -19,7 +14,14 @@ const GLYPH_CODE = /^\{(LV|LV_2|PK|MN|PKMN|ID|NO|PP|POKEBLOCK|UP_ARROW|DOWN_ARRO
 /** Los glifos ya los entiende la fuente del juego: se dejan tal cual (se conserva por compatibilidad). */
 export const expandGlyphs = (raw: string): string => raw;
 
-/** Las páginas de un texto de script, con los nombres y las variables ya puestos (StringExpandPlaceholders). */
+/** ¿Acaba esperando a que se pulse, con la flecha de que sigue más texto (`\\p`)? */
+export const endsAsking = (raw: string): boolean => /\\p\s*$/.test(raw);
+
+/**
+ * Las páginas de un texto de script, con los nombres y las variables ya puestos (StringExpandPlaceholders):
+ * {PLAYER}, {RIVAL} y {STR_VAR_n} se sustituyen; \n y \l son saltos de línea; \p empieza página nueva; el resto de
+ * códigos ({COLOR …}, {PAUSE …}) se quitan.
+ */
 export const formatScriptText = (raw: string, ctx: TextContext): string[] => {
   const replaced = expandGlyphs(raw)
     .replace(/\{PLAYER\}/g, ctx.playerName)

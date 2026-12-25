@@ -31,6 +31,39 @@ describe('GameCommandBus', () => {
     expect((await bus.dispatch({ type: 'game.save', slot: 'y' })).ok).toBe(true);
   });
 
+  it('las órdenes de una pantalla no esperan a la que la abrió', async () => {
+    const bus = new GameCommandBus();
+    const log: string[] = [];
+    // Un guion que enseña una pantalla y no sigue hasta que se cierra.
+    bus.register('player.interact', async () => {
+      const close = bus.nest();
+      expect((await bus.dispatch({ type: 'game.save', slot: 'dentro' })).ok).toBe(true);
+      void bus.dispatch({ type: 'game.load', slot: 'a medias' });
+      close();
+      close();
+      log.push('cerrada');
+      return ok(undefined);
+    });
+    bus.register('game.save', async (c) => {
+      log.push(c.slot);
+      return ok(undefined);
+    });
+    bus.register('game.load', async (c) => {
+      await new Promise((r) => setTimeout(r, 10));
+      log.push(c.slot);
+      return ok(undefined);
+    });
+    const opened = bus.dispatch({ type: 'player.interact' });
+    const queued = bus.dispatch({ type: 'game.save', slot: 'en cola' });
+    await opened;
+    expect(bus.busy).toBe(true);
+    await queued;
+    // Lo que quedó a medias al cerrarla va antes que lo que llega después.
+    await bus.dispatch({ type: 'game.save', slot: 'después' });
+    expect(log).toEqual(['dentro', 'cerrada', 'en cola', 'a medias', 'después']);
+    expect(bus.busy).toBe(false);
+  });
+
   it('un comando sin manejador se rechaza', async () => {
     const r = await new GameCommandBus().dispatch({ type: 'ui.cancel' });
     expect(r.ok).toBe(false);

@@ -53,7 +53,9 @@ import {
 } from '@pokejs/core';
 import { DEPTH, QUIET_WEATHER, REGISTRY_KEYS, RUN_STEP_MS, SCENE_KEYS, SCREEN_HEIGHT, SCREEN_WIDTH, TILE_SIZE, TURN_MS, WALK_STEP_MS } from '../constants';
 import { CHARACTER_FRAME, NPC_PALETTES, PLAYER_PALETTE, characterFrame, ensureCharacterTexture, ensureItemTexture, ensureSurfBlobTexture, ensureBikeTexture } from '../graphics/CharacterSprites';
+import { HeldRepeat } from '../input/HeldRepeat';
 import { KeyboardInput } from '../input/KeyboardInput';
+import { everyFrame } from '../menus/screenFx';
 import { GrassFx, type FieldEffectSheet } from '../overworld/GrassFx';
 import { GROUND_DEPTH, GroundFx } from '../overworld/GroundFx';
 import type { Tracks } from '../overworld/groundEffects';
@@ -221,6 +223,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     // Con un menú abierto encima, el mapa no recibe botones.
     if (bus) this.keyboard = new KeyboardInput(this, bus, pad, (button, source) => this.menuBlocking() || dialog.handle(button, source), (message) => void this.showMessage([message], { ask: 'none' }).then(() => this.closeMessage()));
     this.bus = bus ?? null;
+    const repeats = new HeldRepeat((b) => this.keyboard?.isDown(b) ?? false, (b) => void (this.menuBlocking() || dialog.repeat(b)));
+    everyFrame(this, () => repeats.tick());
   }
 
   /** ¿Hay un menú del juego encima (y no está dejando paso al mundo)? */

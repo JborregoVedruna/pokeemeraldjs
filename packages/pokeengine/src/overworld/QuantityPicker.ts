@@ -6,6 +6,7 @@ import { GbaText, TEXT_COLORS } from '../gba/GbaText';
 import { GbaWindow } from '../gba/GbaWindow';
 import { moneyString } from '../gba/MoneyText';
 import type { PadButton } from '../input/VirtualPad';
+import { stepQuantity } from '../menus/quantity';
 
 /** MAX_ITEM_DIGITS de pokeemerald-expansion (MAX_BAG_ITEM_CAPACITY 999). */
 const DIGITS = 3;
@@ -45,14 +46,8 @@ export class QuantityPicker {
 
   /** Atiende un botón: de uno en uno o de diez en diez. */
   handle(button: PadButton): void {
-    const max = Math.max(1, this.request.max);
-    if (button === 'up') this.value = this.value >= max ? 1 : this.value + 1;
-    else if (button === 'down') this.value = this.value <= 1 ? max : this.value - 1;
-    else if (button === 'right') this.value = Math.min(max, this.value + 10);
-    else if (button === 'left') this.value = Math.max(1, this.value - 10);
-    else if (button === 'a') return this.finish(this.value);
-    else if (button === 'b') return this.finish(0);
-    else return;
+    if (button === 'a' || button === 'b') return this.finish(button === 'a' ? this.value : 0);
+    this.value = stepQuantity(this.value, Math.max(1, this.request.max), button);
     this.render();
   }
 

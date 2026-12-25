@@ -142,7 +142,7 @@ export interface GameApplication {
 
 /** Composition root del hexágono: conecta puertos, servicios y casos de uso. */
 /** Efectos de los objetos clave que se usan en una pantalla. */
-const ON_SCREEN: ReadonlySet<string> = new Set(['pokeblock_case', 'form_change', 'form_menu', 'fusion', 'poke_flute', 'evolution']);
+const ON_SCREEN: ReadonlySet<string> = new Set(['pokeblock_case', 'form_change', 'form_menu', 'fusion', 'poke_flute', 'evolution', 'dossier', 'lessons', 'case']);
 
 /**
  * Monta el juego: junta los puertos (pantalla, sonido, datos, guardado…) con los servicios del dominio y registra las
@@ -172,6 +172,7 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     const map = session.effectiveMap();
     return services.overworld.rollEncounter(session.requirePlayer(), map, first.method, ports.random, { guaranteed: true, context: { time: session.encounterTime } });
   };
+  void ports.data.getGameConfig().then((config) => (session.bagCases = config.bagCases ?? []), () => undefined);
   scripts.bringPick = new BringPickUseCase(session, ports.data, services.battle, ports.renderer, ports.audio, startTrainerBattle);
   startTrainerBattle.followerPartner = () => scripts.followers.battlePartner();
   startWildBattle.partner = async () => {
@@ -426,63 +427,48 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
   bus.register('battle.catch', async (c) => done(await battleTurn.execute({ kind: 'catch', itemId: c.itemId })));
   bus.register('battle.swap_moves', async (c) => done(await battleTurn.swapMoves(c.slot, c.a, c.b)));
   bus.register('battle.shift', async (c) => done(await battleTurn.execute({ kind: 'shift', partyIndex: c.partyIndex })));
+  /** Cierra el menú que haya abierto: lo que se hace pasa en el mundo. */
+  const closeMenu = (): void => {
+    if (!session.openMenu) return;
+    ports.events.publish({ type: 'menu.closed', menu: session.openMenu });
+    session.openMenu = null;
+  };
   const handleUseItem = async (c: Extract<GameCommand, { type: 'item.use' }>): Promise<Result<void>> => {
     // Las cañas se usan mirando al agua y fuera del menú (como un movimiento de campo).
     const item = await ports.data.getItem(c.itemId).catch(() => null);
     // La regadera y las bayas, mirando a la tierra o a la planta.
     if (item && session.requirePlayer().inventory.quantityOf(c.itemId) > 0 && (await scripts.itemTarget(item))) {
-      if (session.openMenu) {
-        ports.events.publish({ type: 'menu.closed', menu: session.openMenu });
-        session.openMenu = null;
-      }
+      closeMenu();
       return scripts.useItemOnTarget(item);
     }
     if (item?.effect.kind === 'fishing') {
       if (session.requirePlayer().inventory.quantityOf(c.itemId) <= 0) return err(domainError('item.not_owned', 'No tienes ese objeto.'));
-      if (session.openMenu) {
-        ports.events.publish({ type: 'menu.closed', menu: session.openMenu });
-        session.openMenu = null;
-      }
+      closeMenu();
       return scripts.useRod(item.effect.rod);
     }
     if (item?.effect.kind === 'bike') {
       if (session.requirePlayer().inventory.quantityOf(c.itemId) <= 0) return err(domainError('item.not_owned', 'No tienes ese objeto.'));
-      if (session.openMenu) {
-        ports.events.publish({ type: 'menu.closed', menu: session.openMenu });
-        session.openMenu = null;
-      }
+      closeMenu();
       return scripts.useBike(item.effect.bike);
     }
     if (item?.effect.kind === 'exp_share') return scripts.toggleExpShare(session.openMenu === null);
     if (item?.effect.kind === 'vs_seeker') {
       if (session.requirePlayer().inventory.quantityOf(c.itemId) <= 0) return err(domainError('item.not_owned', 'No tienes ese objeto.'));
-      if (session.openMenu) {
-        ports.events.publish({ type: 'menu.closed', menu: session.openMenu });
-        session.openMenu = null;
-      }
+      closeMenu();
       return scripts.vsSeeker.use();
     }
     if (item?.effect.kind === 'itemfinder') {
       if (session.requirePlayer().inventory.quantityOf(c.itemId) <= 0) return err(domainError('item.not_owned', 'No tienes ese objeto.'));
-      if (session.openMenu) {
-        ports.events.publish({ type: 'menu.closed', menu: session.openMenu });
-        session.openMenu = null;
-      }
+      closeMenu();
       return scripts.useItemfinder();
     }
     if (item?.effect.kind === 'honey' || item?.effect.kind === 'field_script') {
       if (session.requirePlayer().inventory.quantityOf(c.itemId) <= 0) return err(domainError('item.not_owned', 'No tienes ese objeto.'));
-      if (session.openMenu) {
-        ports.events.publish({ type: 'menu.closed', menu: session.openMenu });
-        session.openMenu = null;
-      }
+      closeMenu();
       return scripts.useFieldItem(item);
     }
     if (item?.effect.kind === 'escape') {
-      if (session.openMenu) {
-        ports.events.publish({ type: 'menu.closed', menu: session.openMenu });
-        session.openMenu = null;
-      }
+      closeMenu();
       return scripts.useEscapeRope(item.id, item.name, item.pocket, item.reusable ?? false);
     }
     return useItem.execute({ itemId: c.itemId, targetUid: c.targetUid, forgetMoveIndex: c.forgetMoveIndex ?? null, moveIndex: c.moveIndex ?? null, secondUid: c.secondUid ?? null, choice: c.choice ?? null });
@@ -559,18 +545,12 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
   bus.register('game.load', async (c) => done(await loadGame.execute(c.slot)));
   // Volar desde el mapa del POKéNAV (OW_FLAG_POKE_RIDER).
   bus.register('map.fly', async (c) => {
-    if (session.openMenu) {
-      ports.events.publish({ type: 'menu.closed', menu: session.openMenu });
-      session.openMenu = null;
-    }
+    closeMenu();
     return scripts.flyToSection(c.section);
   });
   bus.register('party.field_move', async (c) => {
     // Se usa fuera del menú: lo cierra primero (como al elegirlo en el original).
-    if (session.openMenu) {
-      ports.events.publish({ type: 'menu.closed', menu: session.openMenu });
-      session.openMenu = null;
-    }
+    closeMenu();
     return scripts.useFieldMove(c.partyIndex, c.fieldMove, c.targetIndex ?? null);
   });
   bus.register('ui.open_menu', async (c) => {

@@ -79,9 +79,75 @@ export class ScreenFade {
   set(color: number, alpha: number): void {
     this.rect.setFillStyle(color, 1).setAlpha(alpha);
   }
+  /** Lo cambia de capa. */
+  setDepth(depth: number): void {
+    this.rect.setDepth(depth);
+  }
   /** Lo quita. */
   destroy(): void {
     this.rect.destroy();
+  }
+}
+
+/**
+ * El telón negro con el que se pasa de una pantalla a otra (ItemMenu_StartFadeToExitCallback): se cierra sobre lo que hay, se queda detrás
+ * mientras está la otra y se abre sobre lo de antes, dibujado de nuevo.
+ */
+export class Curtain {
+  private readonly fade: ScreenFade;
+  /** @param closed Ya está cerrado: lo que se dibuje saldrá desde el negro. */
+  constructor(ctx: MenuContext, closed = false) {
+    this.fade = new ScreenFade(ctx.scene, BLACK, closed ? 1 : 0);
+  }
+  /** Todo se va a negro. */
+  close(): Promise<void> {
+    this.front();
+    return this.fade.to(BLACK, 1);
+  }
+  /** Se pone detrás de la pantalla que se abre. */
+  back(): void {
+    this.fade.setDepth(MENU_DEPTH - 1);
+  }
+  /** Tapa lo que se está volviendo a dibujar. */
+  front(): void {
+    this.fade.setDepth(FADE_DEPTH);
+  }
+  /** Se abre y se quita. */
+  async open(): Promise<void> {
+    this.front();
+    await this.fade.to(BLACK, 0);
+    this.destroy();
+  }
+  /** Lo quita sin más. */
+  destroy(): void {
+    this.fade.destroy();
+  }
+}
+
+/** Lo que gira en cada fotograma, en 256 partes de vuelta: AFFINEANIMCMD_FRAME(0, 0, ±2, n). */
+const WOBBLE = [...Array<number>(2).fill(-2), ...Array<number>(4).fill(2), ...Array<number>(4).fill(-2), ...Array<number>(2).fill(2)];
+
+/** Un dibujo que se balancea (ShakeBagSprite, SpriteCB_ShakePokeblockCase): pedirlo otra vez mientras se mueve no lo reinicia. */
+export class Wobble {
+  private running: { stop(): void } | null = null;
+  constructor(private readonly scene: Phaser.Scene, private readonly sprite: Phaser.GameObjects.Image) {}
+  /** Lo balancea una vez. */
+  start(): void {
+    if (this.running) return;
+    let angle = 0;
+    this.running = everyFrame(this.scene, (f) => {
+      angle += WOBBLE[f] ?? 0;
+      this.sprite.setRotation((-angle * Math.PI * 2) / 256);
+      if (f < WOBBLE.length) return false;
+      this.sprite.setRotation(0);
+      this.running = null;
+      return true;
+    });
+  }
+  /** Lo deja como esté: su dibujo se va a quitar. */
+  stop(): void {
+    this.running?.stop();
+    this.running = null;
   }
 }
 

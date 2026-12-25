@@ -56,9 +56,9 @@ describe('objetos', () => {
       await breathe();
     }
     expect(badTexts(game.said)).toEqual([]);
-    // Los que piden otro sitio: la cuerda huida (en una cueva), las cañas (mirando al agua), el Buscapelea (con entrenadores cerca) y
-    // el estuche (que es una pantalla); el Bloque de Turba, luna llena.
-    const PLACE = ['escape_rope', 'old_rod', 'good_rod', 'super_rod', 'vs_seeker', 'pokeblock_case', 'peat_block'];
+    // Los que piden otro sitio: la cuerda huida (en una cueva), las cañas (mirando al agua) y el Buscapelea (con entrenadores cerca); los
+    // que son una pantalla; el Bloque de Turba, luna llena.
+    const PLACE = ['escape_rope', 'old_rod', 'good_rod', 'super_rod', 'vs_seeker', 'pokeblock_case', 'tm_case', 'berry_pouch', 'fame_checker', 'teachy_tv', 'peat_block'];
     expect(useless.filter((u) => !PLACE.includes(u.split(' ')[0] ?? ''))).toEqual([]);
   }, 120_000);
 });

@@ -687,6 +687,8 @@ export class ScriptRunner {
         return (await this.engineReady()).patch(run, { temps: { [resultVar ?? 'VAR_RESULT']: lobby ? 0 : 1 } });
       }
       case 'pokedex.mark_seen':
+      case 'dossier.unlock_note':
+      case 'dossier.set_look':
       case 'pokedex.is_national':
       case 'party.has_species':
       case 'party.has_own_species':

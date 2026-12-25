@@ -154,7 +154,7 @@ const items = async (ctx: MenuContext, controller: DecorationController, mode: M
     let chosen: number | null = null;
     try {
       for (;;) {
-        const button = await ctx.input.next();
+        const button = await ctx.input.nextRepeating();
         const n = rows.length;
         if (button === 'up' && index > 0) {
           index--;

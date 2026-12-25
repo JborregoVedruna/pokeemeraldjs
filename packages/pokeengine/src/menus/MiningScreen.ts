@@ -109,7 +109,7 @@ export const runMining = async (ctx: MenuContext, c: MiningController): Promise<
   const fade = new ScreenFade(scene, BLACK, 1);
   await fade.to(BLACK, 0);
   // MINING_USE_DEFAULT_MESSAGE_BOX: sus textos, con el cuadro propio de la minería.
-  if (c.ownMessageBox) ctx.dialog.setSkin(key('message_box'));
+  if (c.ownMessageBox) ctx.dialog.setSkin({ sheet: key('message_box') });
   await ctx.say(tr('mining.start', { count: game.items.length }));
   while (!game.collapsed && !game.complete) {
     await runFrames<true>(ctx, (b) => {

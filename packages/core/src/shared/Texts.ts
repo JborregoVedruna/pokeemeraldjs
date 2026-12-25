@@ -65,8 +65,11 @@ type Vars = Readonly<Record<string, string | number>>;
 export const textPages = (key: string, vars: Vars = {}): string[] => pagesOf(key, vars, false);
 
 /** Las páginas de un texto con sus variables puestas. `clears`: separa también donde el original borra el cuadro. */
-const pagesOf = (key: string, vars: Vars, clears: boolean): string[] => {
-  const raw = (lookup(key) ?? key)
+const pagesOf = (key: string, vars: Vars, clears: boolean): string[] => clean(lookup(key) ?? key, vars, clears);
+
+/** Un texto tal como está en el fichero, ya con sus variables, sin sus códigos y en páginas. */
+const clean = (source: string, vars: Vars, clears: boolean): string[] => {
+  const raw = source
     .replace(/\{([A-Za-z][A-Za-z0-9_]*)\}/g, (m, name: string) => (vars[name] !== undefined ? String(vars[name]) : m))
     .replace(/\{([A-Z][A-Z0-9_]*)(?: [^}]*)?\}/g, (m, name: string) => (((GLYPH_CODES.has(name) || name.startsWith('EMOJI_')) && !m.includes(' ')) || (clears && /^\{CLEAR(_TO)? \d+\}$/.test(m)) ? m : ''))
     .replace(/\\[nl]/g, '\n')
@@ -83,6 +86,18 @@ const pagesOf = (key: string, vars: Vars, clears: boolean): string[] => {
  * que se dibujan de una vez ({CLEAR n}, {CLEAR_TO n}); en los cuadros de diálogo (`textPages`), que van letra a letra, no.
  */
 export const text = (key: string, vars: Vars = {}): string => pagesOf(key, vars, true).join('\n');
+
+/** Una página con el color en que va ({COLOR BLUE}: su nombre en el original), o `null` si no lo dice. */
+export interface StyledPage { readonly text: string; readonly color: string | null }
+
+/** Como `textPages`, pero con el color de cada página, que vale para las siguientes hasta que cambie. */
+export const styledPages = (key: string, vars: Vars = {}): StyledPage[] => {
+  let color: string | null = null;
+  return (lookup(key) ?? key).split('\\p').flatMap((page) => {
+    color = /\{COLOR (\w+)\}/.exec(page)?.[1] ?? color;
+    return clean(page, vars, false).map((text) => ({ text, color }));
+  });
+};
 
 /** Varias claves seguidas (p. ej. las opciones de un menú). */
 export const texts = (keys: readonly string[]): string[] => keys.map((key) => text(key));

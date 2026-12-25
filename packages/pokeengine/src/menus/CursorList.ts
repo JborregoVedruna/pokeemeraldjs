@@ -68,7 +68,7 @@ export const pickFromList = async (ctx: MenuContext, labels: readonly string[], 
   render();
   try {
     for (;;) {
-      const button = await ctx.input.next();
+      const button = await ctx.input.nextRepeating();
       const n = labels.length;
       if (button === 'up' && n > 0) {
         index = (index - 1 + n) % n;

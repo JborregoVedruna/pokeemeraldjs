@@ -408,5 +408,11 @@
   "rules.name.updatedMoveFlags": "UPDATED MOVE FLAGS",
   "rules.name.sketchBans": "SKETCH BANS",
   "rules.name.updatedTypeMatchups": "TYPE MATCHUPS",
-  "rules.name.updatedAbilityData": "UPDATED ABILITY DATA"
+  "rules.name.updatedAbilityData": "UPDATED ABILITY DATA",
+  "case.close": "CLOSE",
+  "case.exit": "EXIT",
+  "case.open": "OPEN",
+  "case.toss_how_many": "Toss out how many\n{STR_VAR_1}(s)?",
+  "case.toss_confirm": "Throw away {STR_VAR_2} of\nthis item?",
+  "case.tossed": "Threw away {STR_VAR_2}\n{STR_VAR_1}(s)."
 }

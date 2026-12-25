@@ -29,6 +29,11 @@ const EFFECTS: Readonly<Record<string, { effect: ItemEffect; usage: ItemUsageCon
   ITEM_RAWST_BERRY: { effect: { kind: 'cure_status', statuses: ['burn'] }, usage: 'both' },
   ITEM_ASPEAR_BERRY: { effect: { kind: 'cure_status', statuses: ['freeze', 'frostbite'] }, usage: 'both' },
   ITEM_LUM_BERRY: { effect: { kind: 'cure_status', statuses: 'all' }, usage: 'both' },
+  // Los de Kanto que expansion no hace (su fieldUseFunc es ItemUseOutOfBattle_CannotUse); el Saco Bayas, también en combate.
+  ITEM_FAME_CHECKER: { effect: { kind: 'dossier' }, usage: 'field' },
+  ITEM_TEACHY_TV: { effect: { kind: 'lessons' }, usage: 'field' },
+  ITEM_TM_CASE: { effect: { kind: 'case', pocket: 'tm_hm' }, usage: 'field' },
+  ITEM_BERRY_POUCH: { effect: { kind: 'case', pocket: 'berries' }, usage: 'both' },
   // Regalo de las tiendas al comprar 10 Balls.
   ITEM_PREMIER_BALL: { effect: { kind: 'poke_ball', catchMultiplier: 1 }, usage: 'battle' },
   ITEM_POTION: { effect: { kind: 'heal_hp', amount: 20 }, usage: 'both' },
@@ -288,7 +293,7 @@ export const itemsExtractor: Extractor = {
       // Todos los objetos del juego: los reparten los scripts, las bolas del suelo, los salvajes, los entrenadores y los
       // premios. Fuera, los huecos sin nombre (ITEM_NONE y las MT que no existen).
       const machine = machines.get(key);
-      if (key === 'ITEM_NONE' || (/^ITEM_[TH]M/.test(key) && !machine)) continue;
+      if (key === 'ITEM_NONE' || (/^ITEM_[TH]M(?!_CASE)/.test(key) && !machine)) continue;
       const fieldEffect = fieldUseEffect(body, source, tables);
       const holdEffect = /\.holdEffect\s*=\s*(\w+)/.exec(body)?.[1] ?? '';
       // Todas las Poké Balls (EFFECT_ITEM_THROW_BALL); lo que hace cada una está en ballModifier de core.

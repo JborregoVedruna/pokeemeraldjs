@@ -11245,14 +11245,30 @@
     "important": true
   },
   {
+    "id": "tm_case",
+    "name": "TM Case",
+    "pocket": "key_items",
+    "price": 0,
+    "usage": "field",
+    "effect": {
+      "kind": "case",
+      "pocket": "tm_hm"
+    },
+    "description": "A convenient case that holds TMs and HMs.",
+    "icon": "items/tm_case.png",
+    "reusable": true,
+    "important": true
+  },
+  {
     "id": "berry_pouch",
     "name": "Berry Pouch",
     "pluralName": "Berry Pouches",
     "pocket": "key_items",
     "price": 0,
-    "usage": "none",
+    "usage": "both",
     "effect": {
-      "kind": "none"
+      "kind": "case",
+      "pocket": "berries"
     },
     "description": "A convenient container that holds Berries.",
     "icon": "items/berry_pouch.png",
@@ -11379,9 +11395,9 @@
     "name": "Fame Checker",
     "pocket": "key_items",
     "price": 0,
-    "usage": "none",
+    "usage": "field",
     "effect": {
-      "kind": "none"
+      "kind": "dossier"
     },
     "description": "Stores information on famous people for instant recall.",
     "icon": "items/fame_checker.png",
@@ -11393,9 +11409,9 @@
     "name": "Teachy TV",
     "pocket": "key_items",
     "price": 0,
-    "usage": "none",
+    "usage": "field",
     "effect": {
-      "kind": "none"
+      "kind": "lessons"
     },
     "description": "A TV set tuned to an advice program for Trainers.",
     "icon": "items/teachy_tv.png",

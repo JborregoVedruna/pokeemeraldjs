@@ -1,6 +1,6 @@
 import { animateFront } from '../battle/MonAnimation';
 import Phaser from 'phaser';
-import { formatScriptText, text as tr } from '@pokejs/core';
+import { endsAsking, formatScriptText, text as tr } from '@pokejs/core';
 import { GbaText } from '../gba/GbaText';
 import { GbaWindow } from '../gba/GbaWindow';
 import { BLACK, FRAME_MS, ScreenFade, WHITE, disposables, image, loadImages, tween, wait } from './screenFx';
@@ -88,7 +88,7 @@ export const runProfessorIntro = async (ctx: MenuContext, data: ProfessorIntroDa
     tween(scene, { targets: spot, alpha: lit ? 1 : 0, delay: 8 * FRAME_MS, duration: 8 * (delay + 1) * FRAME_MS });
   const slidePlatform = (x: number): Promise<void> => tween(scene, { targets: spot, x, duration: (Math.abs(x - spot.x) / 2) * FRAME_MS });
   const say = async (raw: string, name: string, options: { wait?: boolean; ask?: 'none' | 'yesno' } = {}): Promise<boolean> =>
-    ctx.dialog.show(formatScriptText(raw, { playerName: name, rivalName: '', strVars: [] }), options.ask ?? 'none', options.wait ?? true);
+    ctx.dialog.show(formatScriptText(raw, { playerName: name, rivalName: '', strVars: [] }), options.ask ?? 'none', options.wait ?? true, undefined, endsAsking(raw));
   const { texts } = data;
 
   ctx.audio?.playMusic(data.music);
@@ -104,7 +104,7 @@ export const runProfessorIntro = async (ctx: MenuContext, data: ProfessorIntroDa
     const demoShown = say(texts.thisIsAPokemon, '', { wait: false });
     if (demo && data.demoSpecies) await releaseFromBall(ctx, demo, data.demoSpecies);
     await demoShown;
-    await ctx.dialog.waitForButton();
+    await ctx.dialog.waitForButton(endsAsking(texts.thisIsAPokemon));
     await say(texts.mainSpeech, '');
     await say(texts.andYouAre, '', { wait: false });
     // El profesor y el Pokémon se van; la plataforma se apaga y se desplaza a la derecha.
@@ -130,7 +130,7 @@ export const runProfessorIntro = async (ctx: MenuContext, data: ProfessorIntroDa
       const character = data.characters[chosen] ?? first;
       ctx.sound('select');
       await say(texts.whatsYourName, '', { wait: false });
-      await ctx.dialog.waitForButton();
+      await ctx.dialog.waitForButton(endsAsking(texts.whatsYourName));
       ctx.dialog.close();
       await fade.to(BLACK, 1);
       // Nombre si se deja vacío: uno de los propuestos al azar, como el original

@@ -7,6 +7,7 @@ import type { PadButton } from '../input/VirtualPad';
  */
 export class ButtonQueue {
   private waiting: ((button: PadButton) => void) | null = null;
+  private repeats = false;
 
   /** Da un botón a quien lo espera; si nadie espera, se pierde. */
   push(button: PadButton): void {
@@ -16,10 +17,26 @@ export class ButtonQueue {
     resolve(button);
   }
 
-  /** Siguiente pulsación (de entre `accept` si se indica). */
-  async next(accept?: readonly PadButton[]): Promise<PadButton> {
+  /** Una dirección que se mantiene pulsada: solo para quien espera también repeticiones. */
+  repeat(button: PadButton): void {
+    if (this.repeats) this.push(button);
+  }
+
+  /** Siguiente pulsación (de entre `accept` si se indica): JOY_NEW. */
+  next(accept?: readonly PadButton[]): Promise<PadButton> {
+    return this.wait(false, accept);
+  }
+
+  /** Como `next`, pero una dirección mantenida cuenta otra vez cada poco: JOY_REPEAT, el de las listas. */
+  nextRepeating(accept?: readonly PadButton[]): Promise<PadButton> {
+    return this.wait(true, accept);
+  }
+
+  /** Espera el siguiente botón que valga. */
+  private async wait(repeats: boolean, accept?: readonly PadButton[]): Promise<PadButton> {
     for (;;) {
       const button = await new Promise<PadButton>((resolve) => {
+        this.repeats = repeats;
         this.waiting = resolve;
       });
       if (!accept || accept.includes(button)) return button;

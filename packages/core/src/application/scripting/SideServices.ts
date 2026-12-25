@@ -2,6 +2,7 @@ import type { GameConfig } from '../../domain/config/GameConfig';
 import { adjustFriendship } from '../../domain/pokemon/Friendship';
 import type { PokemonData } from '../../domain/pokemon/PokemonInstance';
 import type { Species } from '../../domain/pokemon/Species';
+import { setDossierLook, unlockDossierNote } from '../../domain/player/Dossier';
 import { CARD_PHOTO_EGG } from '../../domain/player/TrainerCard';
 import { markSeen, pokedexSummary } from '../../domain/pokedex/Pokedex';
 import type { GameSession } from '../session/GameSession';
@@ -36,6 +37,13 @@ export class SideServices {
       case 'pokedex.mark_seen': {
         const id = await this.speciesOf(value('VAR_0x8004'));
         if (id) this.session.player = markSeen(player, [id]);
+        return null;
+      }
+      case 'dossier.unlock_note':
+      case 'dossier.set_look': {
+        // De quién es (VAR_0x8004) y qué nota o cómo se la ve ahora (VAR_0x8005).
+        const change = action === 'dossier.unlock_note' ? unlockDossierNote : setDossierLook;
+        if (config.dossier) this.session.player = change(player, config.dossier, value('VAR_0x8004'), value('VAR_0x8005'));
         return null;
       }
       case 'pokedex.is_national':

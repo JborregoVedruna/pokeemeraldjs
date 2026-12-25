@@ -4,6 +4,8 @@ import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor'
 import { writeJson } from '../lib/io';
 import { battleInfoStrings } from './battleInfo';
 import { cTexts } from '../lib/c/texts';
+import { caseStrings } from '../lib/bagCases';
+import { dossierStrings } from '../lib/dossier';
 
 /**
  * Textos sueltos del original -> strings-en.json, por símbolo. Es el fichero de idioma de los textos del
@@ -328,6 +330,9 @@ export const stringsExtractor: Extractor = {
       for (const [id, name] of Object.entries(pockets)) strings[`gStdStrings_${stdNums.get(id) ?? ''}`] = own.get(name) ?? '';
       // Los que expansion no tiene (o puso sin nombre), con el suyo.
       for (const [name, text] of own) strings[name] ??= text;
+      Object.assign(strings, dossierStrings(ctx.original), caseStrings(ctx.original));
+      // La cruceta entera se llama {DPAD_NONE} en expansion.
+      for (const [name, text] of Object.entries(strings)) if (text.includes('{DPAD_ANY}')) strings[name] = text.replaceAll('{DPAD_ANY}', '{DPAD_NONE}');
     }
     Object.assign(strings, battleInfoStrings(ctx.source));
     const out = join(ctx.dataDir, 'strings-en.json');

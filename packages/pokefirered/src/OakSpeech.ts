@@ -1,5 +1,5 @@
 import type { Phaser } from '@pokejs/pokeengine';
-import { rawText, text as tr, textPages } from '@pokejs/pokeengine';
+import { endsAsking, rawText, text as tr, textPages } from '@pokejs/pokeengine';
 import {
   BLACK, FRAME_MS, GbaText, MENU_DEPTH, ScreenFade, TEXT_COLORS, WHITE, destroyAll, disposables, everyFrame, image, loadImages, measureText, releaseFromBall, returnToBall, rgb, textureKey, tween, wait,
   type MenuContext, type NewGameProfile,
@@ -152,9 +152,10 @@ const runSpeech = async (ctx: MenuContext, data: Oak): Promise<NewGameProfile> =
   const pic = add(image(ctx, data.pics.oak, 88, 16, PIC));
   let player = '';
   let rival = '';
-  // Los textos que acaban en \p esperan a que se pulse.
+  // Los textos que acaban en \p esperan, con la flecha, a que se pulse.
   const say = (key: string): Promise<boolean> => {
-    return ctx.dialog.show(textPages(key, { PLAYER: player, RIVAL: rival }), 'none', rawText(key)?.endsWith('\\p') ?? true);
+    const asks = endsAsking(rawText(key) ?? '');
+    return ctx.dialog.show(textPages(key, { PLAYER: player, RIVAL: rival }), 'none', asks, undefined, asks);
   };
   // Task_SlowFadeIn y Task_SlowFadeOut: la foto se mezcla con el fondo, y la plataforma se va o vuelve de golpe a la mitad.
   const leave = async (): Promise<void> => {

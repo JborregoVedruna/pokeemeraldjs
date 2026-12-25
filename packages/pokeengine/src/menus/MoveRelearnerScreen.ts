@@ -219,7 +219,7 @@ export const runMoveRelearnerScreen = async (
   try {
     await fade.to(BLACK, 0);
     for (;;) {
-      const button = await ctx.input.next();
+      const button = await ctx.input.nextRepeating();
       const n = labels.length;
       // ListMenu_ProcessInput: arriba/abajo sin dar la vuelta.
       if (button === 'up' && index > 0) {

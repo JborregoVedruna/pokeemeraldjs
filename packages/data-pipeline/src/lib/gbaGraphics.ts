@@ -152,3 +152,15 @@ export const hstack = (images: readonly RgbaImage[]): RgbaImage => {
   }
   return { width, height, rgba };
 };
+
+/** Fondos del mismo tamaño, uno encima de otro: lo transparente deja ver el de debajo y, al final, ese color (el 0 de la paleta) o nada. */
+export const layered = (images: readonly RgbaImage[], backdrop?: Rgb): RgbaImage => {
+  const { width, height } = images[0] ?? { width: 0, height: 0 };
+  const rgba = new Uint8Array(width * height * 4);
+  for (let i = 0; i < rgba.length; i += 4) {
+    const top = images.findLast((img) => (img.rgba[i + 3] ?? 0) > 0);
+    if (top) rgba.set(top.rgba.subarray(i, i + 4), i);
+    else if (backdrop) rgba.set([...backdrop, 255], i);
+  }
+  return { width, height, rgba };
+};

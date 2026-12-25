@@ -308,7 +308,7 @@ export const runStorage = async (ctx: MenuContext, c: StorageController): Promis
     draw();
     try {
       for (;;) {
-        const b = await ctx.input.next();
+        const b = await ctx.input.nextRepeating();
         if (b === 'left' || b === 'right') {
           box = (box + (b === 'left' ? c.boxCount - 1 : 1)) % c.boxCount;
           ctx.sound('select');
@@ -577,7 +577,7 @@ export const runStorage = async (ctx: MenuContext, c: StorageController): Promis
   message('');
   try {
     for (;;) {
-      const b = await ctx.input.next();
+      const b = await ctx.input.nextRepeating();
       if (area) {
         moveGroup(b);
         continue;

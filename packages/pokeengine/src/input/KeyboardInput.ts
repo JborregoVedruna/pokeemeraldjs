@@ -44,7 +44,7 @@ export class KeyboardInput {
     const direction = this.heldDirection() ?? this.pendingDirection;
     if (direction) {
       this.pendingDirection = null;
-      void this.bus.dispatch({ type: 'player.move', direction, running: this.isRunning(), ...(this.keys?.isDown('a') || this.pad?.isDown('a') ? { creep: true } : {}) });
+      void this.bus.dispatch({ type: 'player.move', direction, running: this.isRunning(), ...(this.isDown('a') ? { creep: true } : {}) });
       return;
     }
     const button = this.pendingButton;
@@ -73,16 +73,18 @@ export class KeyboardInput {
     }
   }
 
+  /** ¿Está pulsado ese botón, en el teclado o en el mando? */
+  isDown(button: PadButton): boolean {
+    return (this.keys?.isDown(button) ?? false) || (this.pad?.isDown(button) ?? false);
+  }
+
   /** Correr: B mantenido (teclado o mando), como en el original. */
   isRunning(): boolean {
-    return (this.keys?.isDown('b') ?? false) || (this.keys?.isRunHeld() ?? false) || (this.pad?.isDown('b') ?? false);
+    return this.isDown('b') || (this.keys?.isRunHeld() ?? false);
   }
 
   /** La dirección que se mantiene pulsada ahora (teclado o mando). */
   heldDirection(): Direction | null {
-    for (const d of DIRECTIONS) {
-      if (this.keys?.isDown(d) || this.pad?.isDown(d)) return d;
-    }
-    return null;
+    return DIRECTIONS.find((d) => this.isDown(d)) ?? null;
   }
 }

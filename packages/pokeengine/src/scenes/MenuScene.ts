@@ -6,13 +6,17 @@ import Phaser from 'phaser';
 import type { BattleCatalog, BerryBlenderController, CreditsView, HallOfFamePcView, HallOfFameView, ContestController, ContestPainting, DecorationController, EasyChatRequest, ForgetMoveRequest, MoveRelearnerChoice, MoveRelearnerView, GameApplication, MailView, IAudioPort, MartBuyController, MartSellController, StarterOption, StorageController } from '@pokejs/core';
 import { QUIET_WEATHER, REGISTRY_KEYS, SCENE_KEYS } from '../constants';
 import { bindKeys } from '../input/KeyMap';
+import { HeldRepeat } from '../input/HeldRepeat';
 import type { InputSource } from '../input/KeyboardInput';
 import type { PadButton, VirtualPad } from '../input/VirtualPad';
 import { DialogBox } from '../overworld/DialogBox';
 import { ButtonQueue } from '../menus/ButtonQueue';
+import { everyFrame } from '../menus/screenFx';
 import { runCaughtDexPage } from '../menus/PokedexScreen';
 import { runEasyChat } from '../menus/EasyChatScreen';
-import { chooseBall, chooseBattleItem, chooseLadyItem, runMartSell, tossFromPyramidBag, useItem } from '../menus/BagScreen';
+import { chooseBall, chooseBattleItem, chooseLadyItem, newBagPosition, resetBagPosition, runMartSell, tossFromPyramidBag } from '../menus/BagScreen';
+import { resetCasePlaces } from '../menus/CaseScreen';
+import { useRegisteredItem } from '../menus/itemFlows';
 import { runMining } from '../menus/MiningScreen';
 import { runBringPick } from '../menus/BringPickScreen';
 import { runFactorySelect, runFactorySwap } from '../menus/FactoryScreen';
@@ -30,7 +34,7 @@ import { gameText, loadGameStrings, type MenuContext } from '../menus/ui';
 import { runSummary } from '../menus/SummaryScreen';
 import { runReadMail } from '../menus/MailScreen';
 import { runMoveRelearnerScreen } from '../menus/MoveRelearnerScreen';
-import { pokeblockCaseScreen, type PokeblockCaseMode } from '../menus/PokeblockCaseScreen';
+import { pokeblockCaseScreen, resetPokeblockCaseScroll, type PokeblockCaseMode } from '../menus/PokeblockCaseScreen';
 import { runBerryBlenderScreen } from '../menus/BerryBlenderScreen';
 import { runContestScreen } from '../menus/ContestScreen';
 import { runContestResults } from '../menus/ContestResultsScreen';
@@ -148,8 +152,13 @@ export const MENU_BLOCKING_KEY = 'pokejs.menuBlocking';
 
 /** Recuerdo del cursor del menú START entre aperturas. */
 const startCursor = { index: 0 };
-/** Recuerdo del bolsillo y del cursor de la mochila en combate. */
-const battleBagCursor = { pocket: 0, index: [0, 0, 0, 0, 0], top: [0, 0, 0, 0, 0] };
+/** ResetMenuAndMonGlobals: en la portada se olvida por dónde iban los menús. */
+const forgetPlaces = (): void => {
+  startCursor.index = 0;
+  resetBagPosition();
+  resetCasePlaces();
+  resetPokeblockCaseScroll();
+};
 
 /**
  * Menús dentro del canvas (como en el original): menú START, equipo, mochila, Pokédex,
@@ -192,7 +201,15 @@ export class MenuScene extends Phaser.Scene {
     const pad = this.registry.get(REGISTRY_KEYS.pad) as VirtualPad | undefined;
     this.pad = pad ?? null;
     const stopPad = pad?.onPress((b) => accept(b, 'pad'));
+    const held = (b: PadButton): boolean => !this.suspended && ((this.keys?.isDown(b) ?? false) || (this.pad?.isDown(b) ?? false));
+    const repeats = new HeldRepeat(held, (b) => {
+      this.dialog?.repeat(b);
+      this.queue.repeat(b);
+    });
+    everyFrame(this, () => repeats.tick());
+    const closeQueue = (this.registry.get(REGISTRY_KEYS.app) as GameApplication | undefined)?.commands.nest();
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      closeQueue?.();
       stopPad?.();
       this.queue.cancel();
       this.registry.set(MENU_BLOCKING_KEY, false);
@@ -273,6 +290,7 @@ export class MenuScene extends Phaser.Scene {
           result = await runEasyChat(ctx, this.request.request);
           break;
         case 'title':
+          forgetPlaces();
           result = await runTitle(ctx, this.definition().title);
           break;
         case 'newgame': {
@@ -304,9 +322,9 @@ export class MenuScene extends Phaser.Scene {
           if (this.request.demo) {
             // Cada 102 fotogramas: al bolsillo de las bolas, la bola y USAR.
             (['right', 'a', 'a'] as const).forEach((b, i) => this.time.delayedCall(((i + 1) * 102 * 1000) / 60, () => this.queue.push(b)));
-            result = await chooseBattleItem(ctx, { pocket: 0, index: [0, 0, 0, 0, 0], top: [0, 0, 0, 0, 0] });
+            result = await chooseBattleItem(ctx, newBagPosition());
           } else if (this.request.balls) result = await chooseBall(ctx);
-          else result = await chooseBattleItem(ctx, battleBagCursor);
+          else result = await chooseBattleItem(ctx);
           break;
         case 'ladyBag':
           result = await chooseLadyItem(ctx, this.request.mode);
@@ -391,7 +409,7 @@ export class MenuScene extends Phaser.Scene {
           break;
         case 'registeredItem': {
           const item = ctx.catalog.items.get(this.request.itemId as never);
-          if (item) await useItem(ctx, item);
+          if (item) await useRegisteredItem(ctx, item);
           break;
         }
         case 'moveRelearner':

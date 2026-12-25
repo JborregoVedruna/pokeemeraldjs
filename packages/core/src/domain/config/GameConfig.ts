@@ -539,6 +539,10 @@ export interface GameConfig {
     readonly starterMoves?: readonly { readonly species: string; readonly move: string; readonly flag: string }[];
     readonly slotMachines?: readonly number[];
   };
+  /** Los bolsillos que se abren con un objeto clave en vez de salir en la mochila (tm_case.c y berry_pouch.c). */
+  readonly bagCases?: readonly import('../items/BagCases').BagCase[];
+  /** El fichero de famosos (el Memorín, fame_checker.c). */
+  readonly dossier?: import('../player/Dossier').DossierConfig;
   /** La Torre Entrenador (trainer_tower.c). */
   readonly trainerTower?: {
     readonly lobbyMap: string;

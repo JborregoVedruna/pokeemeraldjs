@@ -5,9 +5,10 @@ import { GLYPH_BASE } from '../gba/GbaFonts';
 import { GbaText, TEXT_COLORS, type TextColors } from '../gba/GbaText';
 import { GbaWindow, type WindowRect } from '../gba/GbaWindow';
 import { chooseItemToGive } from './BagScreen';
+import { giveTo } from './itemFlows';
 import { runGbaMenu } from './GbaMenu';
 import { runSummary, summaryExtrasFor } from './SummaryScreen';
-import { giveMailTo, mailMenu } from './mailFlows';
+import { mailMenu } from './mailFlows';
 import { MENU_DEPTH, cryIfTransformed, destroyAll, lookSpecies, monName, textureKey, type MenuContext } from './ui';
 
 /** Lo que exporta el pipeline en data/party_menu.json (colores de las cajas). */
@@ -27,6 +28,9 @@ const IMAGES = [
     ['normal', 'selected', 'fainted', 'fainted_selected', 'switching', 'switching_selected', 'partner'].map((st) => `${s}_${st}`),
   ),
 ];
+
+/** La ventana de los avisos (WIN_MSG). */
+const MESSAGE_WINDOW: WindowRect = { left: 1, top: 15, width: 28, height: 4 };
 
 /** sSinglePartyMenuWindowTemplate: la caja grande (1,3) y las cinco anchas (12, 1+3k). */
 const SLOT_WINDOWS: readonly WindowRect[] = [
@@ -170,6 +174,8 @@ export class PartyView {
   draw(party: readonly (PokemonData | null)[], tags: readonly ({ label: string; ok: boolean } | null)[] = []): void {
     const { scene, catalog } = this.ctx;
     this.clear();
+    // DisplayPartyMenuMessage: los avisos salen en una ventana como las demás.
+    this.ctx.dialog.setSkin({ window: MESSAGE_WINDOW });
     this.party = party;
     this.hideHp = party.map((_, i) => !!tags[i]);
     const o = this.objects;
@@ -426,6 +432,7 @@ export class PartyView {
 
   /** Quita todo lo dibujado. */
   clear(): void {
+    this.ctx.dialog.setSkin(null);
     this.timer?.remove();
     this.timer = null;
     destroyAll(this.message);
@@ -522,7 +529,7 @@ export const choosePartyMon = async (ctx: MenuContext, choice: PartyChoice, init
 export const pickSlot = async (ctx: MenuContext, view: PartyView, party: readonly PokemonData[], initial: number, tags: readonly (PartyTag | null)[] = []): Promise<number> => {
   let index = initial;
   for (;;) {
-    const button = await ctx.input.next();
+    const button = await ctx.input.nextRepeating();
     if (button === 'b') {
       ctx.sound('cancel');
       return -1;
@@ -554,6 +561,8 @@ export const runParty = async (ctx: MenuContext, _options: { readonly mode: 'fie
   const config = await ctx.app.queries.gameConfig();
   let index = 0;
   let swapping: number | null = null;
+  /** Vuelve a salir el menú del mismo Pokémon sin tener que elegirlo (Task_TryCreateSelectionWindow). */
+  let reopen = false;
   const redraw = async (): Promise<readonly PokemonData[]> => {
     const party = ctx.app.queries.player()?.party ?? [];
     await loadIcons(ctx, party);
@@ -567,7 +576,7 @@ export const runParty = async (ctx: MenuContext, _options: { readonly mode: 'fie
     let party = await redraw();
     for (;;) {
       if (party.length === 0) return false;
-      const button = await ctx.input.next();
+      const button = reopen ? 'a' : await ctx.input.nextRepeating();
       if (button === 'b') {
         ctx.sound('cancel');
         if (swapping !== null) {
@@ -586,7 +595,8 @@ export const runParty = async (ctx: MenuContext, _options: { readonly mode: 'fie
         }
         continue;
       }
-      ctx.sound('select');
+      if (!reopen) ctx.sound('select');
+      reopen = false;
       if (index === 6) {
         if (swapping !== null) {
           swapping = null;
@@ -636,6 +646,7 @@ export const runParty = async (ctx: MenuContext, _options: { readonly mode: 'fie
         view.clear();
         index = await runSummary(ctx, party, index, undefined, summaryExtrasFor(ctx, (i) => ({ area: 'party', index: i })));
         party = await redraw();
+        reopen = true;
         continue;
       }
       if (action.kind === 'switch') {
@@ -646,8 +657,10 @@ export const runParty = async (ctx: MenuContext, _options: { readonly mode: 'fie
       }
       if (action.kind === 'item') {
         // Con una carta, el menú es CARTA (LEER / QUITAR) en vez de OBJETO.
-        if (isMailItem(config.mail, mon.heldItemId)) await mailMenu(ctx, index, mon, (text) => view.showMessage(text, 20));
-        else await heldItemMenu(ctx, view, index, mon);
+        const stage: PartyStage = { hide: () => view.clear(), show: async () => void (await redraw()) };
+        reopen = isMailItem(config.mail, mon.heldItemId)
+          ? await mailMenu(ctx, index, mon, (text) => view.showMessage(text, 20), stage)
+          : await heldItemMenu(ctx, view, index, mon, stage);
         party = await redraw();
         continue;
       }
@@ -705,7 +718,7 @@ export const choosePartyInBattle = async (ctx: MenuContext, request: BattleParty
   redraw();
   try {
     for (;;) {
-      const button = await ctx.input.next();
+      const button = await ctx.input.nextRepeating();
       if (button === 'b') {
         if (request.mustChoose) continue;
         ctx.sound('cancel');
@@ -784,30 +797,27 @@ export const choosePartyInBattle = async (ctx: MenuContext, request: BattleParty
   }
 };
 
-/** OBJETO: DAR / QUITAR / SALIR (sItemGiveTakeWindowTemplate 23,11 de 6×8). */
-const heldItemMenu = async (ctx: MenuContext, view: PartyView, index: number, mon: PokemonData): Promise<void> => {
+/** OBJETO: DAR / QUITAR / SALIR (sItemGiveTakeWindowTemplate 23,11 de 6×8). Devuelve true si vuelve a salir el menú del Pokémon. */
+const heldItemMenu = async (ctx: MenuContext, view: PartyView, index: number, mon: PokemonData, stage: PartyStage): Promise<boolean> => {
   view.showMessage(tr('gText_DoWhatWithItem'), 20);
   const picked = await runGbaMenu(ctx, [tr('gMenuText_Give'), tr('party.take'), tr('gText_Cancel2')], { left: 23, top: 13, width: 6, height: 6, depth: MENU_DEPTH + 30 });
   const name = monName(ctx.catalog, mon);
   if (picked === 0) {
-    view.clear();
-    const itemId = await chooseItemToGive(ctx);
-    if (!itemId) return;
-    if (isMailItem((await ctx.app.queries.gameConfig()).mail, itemId)) return void (await giveMailTo(ctx, index, itemId));
-    const previous = mon.heldItemId;
-    const result = await ctx.app.commands.dispatch({ type: 'party.give_item', partyIndex: index, itemId });
-    cryIfTransformed(ctx, mon);
-    if (!result.ok) return void (await ctx.say(errorText(result.error)));
-    const item = ctx.catalog.items.get(itemId)?.name ?? itemId;
-    const old = previous ? ctx.catalog.items.get(previous)?.name ?? previous : null;
-    await ctx.say(old ? tr('gText_SwitchedPkmnItem', { STR_VAR_1: item, STR_VAR_2: old }) : tr('gText_PkmnWasGivenItem', { STR_VAR_1: name, STR_VAR_2: item }));
-  } else if (picked === 1) {
-    if (!mon.heldItemId) return void (await ctx.say(tr('gText_PkmnNotHolding', { STR_VAR_1: name })));
-    const held = ctx.catalog.items.get(mon.heldItemId)?.name ?? mon.heldItemId;
-    const result = await ctx.app.commands.dispatch({ type: 'party.take_item', partyIndex: index });
-    cryIfTransformed(ctx, mon);
-    await ctx.say(result.ok ? tr('gText_ReceivedItemFromPkmn', { STR_VAR_1: name, STR_VAR_2: held }) : errorText(result.error));
+    stage.hide();
+    const item = ctx.catalog.items.get((await chooseItemToGive(ctx)) as never);
+    await stage.show();
+    return !item || !(await giveTo(ctx, index, item, stage));
   }
+  if (picked !== 1) return true;
+  if (!mon.heldItemId) {
+    await ctx.say(tr('gText_PkmnNotHolding', { STR_VAR_1: name }));
+    return false;
+  }
+  const held = ctx.catalog.items.get(mon.heldItemId)?.name ?? mon.heldItemId;
+  const result = await ctx.app.commands.dispatch({ type: 'party.take_item', partyIndex: index });
+  cryIfTransformed(ctx, mon);
+  await ctx.say(result.ok ? tr('gText_ReceivedItemFromPkmn', { STR_VAR_1: name, STR_VAR_2: held }) : errorText(result.error));
+  return false;
 };
 
 /** Reglas de elegir del Frente Batalla: quién puede entrar y que no se repitan especies ni objetos. */
@@ -854,7 +864,7 @@ export const chooseHalfParty = async (ctx: MenuContext, max = 3, min = 1, rules:
   redraw();
   try {
     for (;;) {
-      const button = await ctx.input.next();
+      const button = await ctx.input.nextRepeating();
       if (button === 'b' || (button === 'a' && index === 7)) {
         ctx.sound('cancel');
         return null;

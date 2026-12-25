@@ -34,7 +34,7 @@ export const SPECIAL_ACTIONS = [
   // ---- servicios de otros juegos: Torre Entrenador, fantasma, tutores, guardería de uno, encargos…
   'trainer_tower.call', 'battle.ghost', 'party.choose_for_tutor', 'party.choose_for_daycare', 'trainer_tower.outside_lobby',
   'daycare.single_has', 'daycare.single_store', 'daycare.single_levels', 'daycare.single_cost', 'daycare.single_take',
-  'pokedex.mark_seen', 'pokedex.is_national', 'party.has_species', 'party.has_own_species', 'mon.massage', 'request.sample', 'trophies.update', 'starter_move.offer', 'starter_move.learned', 'slots.random_machine', 'starter.species', 'trainer_card.brags', 'pokedex.count',
+  'pokedex.mark_seen', 'dossier.unlock_note', 'dossier.set_look', 'pokedex.is_national', 'party.has_species', 'party.has_own_species', 'mon.massage', 'request.sample', 'trophies.update', 'starter_move.offer', 'starter_move.learned', 'slots.random_machine', 'starter.species', 'trainer_card.brags', 'pokedex.count',
   // ---- mapas de otros juegos: cubos, teletransportador, barcos, bici y agua a la fuerza
   'trash_cans.set', 'teleporter.housing', 'teleporter.cable', 'elevator.current_floor', 'elevator.menu_position', 'ferry.number', 'ferry.left_of_sailor', 'ferry.sail', 'cruise_ship.depart', 'exhibit.open', 'exhibit.close', 'player.mount_bike', 'player.start_surfing', 'player.stop_surfing', 'player.fall',
   // ---- menú de destinos del barco (specials.travelMenu), la flecha del cartel en braille (VAR_0x8004 y VAR_0x8005: su sitio;

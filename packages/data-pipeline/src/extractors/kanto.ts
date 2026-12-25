@@ -17,6 +17,9 @@ export const FIRERED_SPECIAL_ACTIONS: GameConfig['specials']['actions'] = {
   AnimateTeleporterCable: 'teleporter.cable',
   SetIcefallCaveCrackedIceMetatiles: 'thin_ice.restore',
   ForcePlayerOntoBike: 'player.mount_bike',
+  // ---- el Memorín
+  SetFlavorTextFlagFromSpecialVars: 'dossier.unlock_note',
+  UpdatePickStateFromSpecialVar8005: 'dossier.set_look',
   ForcePlayerToStartSurfing: 'player.start_surfing',
   SeafoamIslandsB4F_CurrentDumpsPlayerOnLand: 'player.stop_surfing',
   ShakeScreen: 'camera.shake',

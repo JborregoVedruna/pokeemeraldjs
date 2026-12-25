@@ -99,7 +99,7 @@ export const runEasyChat = async (ctx: MenuContext, request: EasyChatRequest): P
   draw();
   try {
     for (;;) {
-      const b = await ctx.input.next();
+      const b = await ctx.input.nextRepeating();
       const total = words.length + buttons.length;
       if (b === 'b') {
         if (await ctx.say(tr('easy_chat.quit_confirm'), true)) return null;

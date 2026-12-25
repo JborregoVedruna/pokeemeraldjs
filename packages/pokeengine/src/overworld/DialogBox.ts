@@ -12,12 +12,12 @@ import { QuantityPicker } from './QuantityPicker';
 import { autoScrollFrames, framesPerChar } from '../menus/settings';
 import { measureText, nameBoxColors, wrapText } from '../gba/GbaFonts';
 import { GbaText, TEXT_COLORS } from '../gba/GbaText';
-import { GbaWindow } from '../gba/GbaWindow';
+import { GbaWindow, type WindowRect } from '../gba/GbaWindow';
 
-/** Ventana del cuadro de diálogo (sStandardTextBox_WindowTemplates: 2,15 de 27×4 casillas). */
-/** La ventana del cuadro de diálogo, en casillas de 8×8. */
-export const WINDOW = { left: 2, top: 15, width: 27, height: 4 } as const;
-const BOX = { x: WINDOW.left * 8, y: WINDOW.top * 8, width: WINDOW.width * 8, height: WINDOW.height * 8 } as const;
+/** La ventana del cuadro de diálogo, en casillas de 8×8 (sStandardTextBox_WindowTemplates: 2,15 de 27×4). */
+export const WINDOW: WindowRect = { left: 2, top: 15, width: 27, height: 4 };
+/** Otras formas del cuadro: con otra hoja de casillas dispuesta igual o, en su sitio, una ventana como las de los menús. */
+export type DialogSkin = { readonly sheet: string } | { readonly window: WindowRect };
 /** sDownArrowYCoords: la flecha de "sigue" sube y baja. */
 export const ARROW_Y = [0, 1, 2, 1] as const;
 /** Caracteres escritos por cada tic de la máquina de escribir (~60 por segundo). */
@@ -31,6 +31,7 @@ const TICK_MS = 1000 / 60;
  */
 export class DialogBox {
   private box: GbaWindow;
+  private rect: WindowRect = WINDOW;
   private readonly text: GbaText;
   private readonly arrow: Phaser.GameObjects.Image;
   private typing: { full: string; shown: number; timer: Phaser.Time.TimerEvent; resolve: () => void } | null = null;
@@ -42,24 +43,25 @@ export class DialogBox {
   private readonly coins: MoneyBox;
   private readonly battlePoints: MoneyBox;
   private readonly powder: MoneyBox;
-  /** Pantalla completa (mapa de Hoenn) que se cierra con A o B. */
   /** Pantalla que se queda con los botones mientras está abierta (escena de evolución…). */
   capture: ((button: PadButton) => boolean) | null = null;
   /**
-   * Cambia el marco del cuadro por otro con la misma disposición de casillas, o vuelve al del juego (`null`).
-   * @param key La textura de su hoja (7 casillas de ancho, como graphics/text_window/message_box.png).
+   * Cambia la forma del cuadro o vuelve a la del juego (`null`).
+   * @param skin La textura de otra hoja (7 casillas de ancho, como graphics/text_window/message_box.png) o la ventana de menú que lo sustituye.
    */
-  setSkin(key: string | null): void {
+  setSkin(skin: DialogSkin | null): void {
     const visible = this.box.visible;
     this.box.destroy();
-    this.box = new GbaWindow(this.scene, WINDOW, { frame: 'dialog', depth: DEPTH.ui, ...(key ? { skin: key } : {}) }).setVisible(visible);
+    this.rect = skin && 'window' in skin ? skin.window : WINDOW;
+    this.box = new GbaWindow(this.scene, this.rect, { depth: DEPTH.ui, ...(skin && 'window' in skin ? {} : { frame: 'dialog' as const, ...(skin ? { skin: skin.sheet } : {}) }) }).setVisible(visible);
+    this.text.setPosition(this.rect.left * 8, this.rect.top * 8 + 1);
   }
   private overlay: { objects: Phaser.GameObjects.GameObject[]; resolve: () => void } | null = null;
 
   constructor(private readonly scene: Phaser.Scene) {
     this.box = new GbaWindow(scene, WINDOW, { frame: 'dialog', depth: DEPTH.ui }).setVisible(false);
     // Por encima de los marcos de cartel, que se dibujan sobre este cuadro.
-    this.text = new GbaText(scene, BOX.x, BOX.y + 1, '', { font: 'normal', colors: TEXT_COLORS.dark, wrapWidth: BOX.width })
+    this.text = new GbaText(scene, WINDOW.left * 8, WINDOW.top * 8 + 1, '', { font: 'normal', colors: TEXT_COLORS.dark })
       .setScrollFactor(0)
       .setDepth(DEPTH.ui + 1)
       .setVisible(false);
@@ -92,7 +94,6 @@ export class DialogBox {
     return this.box.visible || this.dialogMenu !== null || this.nameEntry !== null || this.list !== null || this.quantity !== null || this.overlay !== null;
   }
 
-  /** Recibe una pulsación. Devuelve true si la ha consumido. */
   /** Hay un texto fijo de `showInstant` (no espera botones: los deja pasar al menú). */
   private instant = false;
 
@@ -144,6 +145,11 @@ export class DialogBox {
     return true;
   }
 
+  /** Una dirección que se mantiene pulsada: mueve las listas, las cantidades y las letras. */
+  repeat(button: PadButton): void {
+    if (this.nameEntry ?? this.list ?? this.quantity) this.handle(button);
+  }
+
   private leaveSign: (() => void) | null = null;
 
   /** Un cartel: con su marco y, si el jugador se va, devuelve false (los primeros seis fotogramas no cuentan). */
@@ -160,8 +166,11 @@ export class DialogBox {
   /** Los marcos de cartel a la vista: se quitan al cerrar el cuadro. */
   private signs: GbaWindow[] = [];
 
-  /** Escribe las páginas una a una esperando A; con `yesno` pregunta en la última y devuelve la respuesta. */
-  async show(pages: readonly string[], ask: 'none' | 'yesno', waitForButton = true, speaker?: string): Promise<boolean> {
+  /**
+   * Escribe las páginas una a una esperando A; con `yesno` pregunta en la última y devuelve la respuesta.
+   * @param more Sigue más texto detrás: la última página también espera con la flecha (los textos que acaban en `\\p`).
+   */
+  async show(pages: readonly string[], ask: 'none' | 'yesno', waitForButton = true, speaker?: string, more = false): Promise<boolean> {
     this.instant = false;
     this.open();
     this.showSpeaker(speaker);
@@ -178,7 +187,8 @@ export class DialogBox {
         if (last && !waitForButton) return true;
         // Con el avance automático, lo que no es el final pasa solo (TextPrinterWaitAutoMode).
         const auto = last ? null : autoScrollFrames();
-        await (auto === null ? this.waitForA() : Promise.race([this.waitForA(), this.after(auto)]));
+        const pressed = this.waitForA(!last || more);
+        await (auto === null ? pressed : Promise.race([pressed, this.after(auto)]));
         this.waitingA = null;
         this.arrow.setVisible(false);
       }
@@ -216,7 +226,7 @@ export class DialogBox {
 
   /** Líneas que ocupa un texto en el cuadro (respeta los saltos y parte las que no caben). */
   private wrap(page: string): string[] {
-    return wrapText('normal', page, BOX.width).split('\n').map((l) => l.replace(/\s+$/, '')).filter((l, i, all) => l.length > 0 || i < all.length - 1);
+    return wrapText('normal', page, this.rect.width * 8).split('\n').map((l) => l.replace(/\s+$/, '')).filter((l, i, all) => l.length > 0 || i < all.length - 1);
   }
 
   /**
@@ -521,18 +531,17 @@ export class DialogBox {
     this.passThrough = on;
   }
 
-  /** Espera A o B con el texto ya escrito (sin cerrar el cuadro). */
-  waitForButton(): Promise<void> {
-    return this.waitForA();
+  /** Espera A o B con el texto ya escrito (sin cerrar el cuadro). `more`: sigue más texto detrás. */
+  waitForButton(more = false): Promise<void> {
+    return this.waitForA(more);
   }
 
-  /** Espera a A, con la flecha al final del texto. */
-  private waitForA(): Promise<void> {
-    // Al final de la última línea escrita.
+  /** Espera a A; si queda texto, con la flecha al final de la última línea escrita (TextPrinterWaitWithDownArrow). */
+  private waitForA(more: boolean): Promise<void> {
     const lines = this.text.text.split('\n');
     const last = lines[lines.length - 1] ?? '';
-    this.arrow.setPosition(BOX.x + measureText('normal', last), BOX.y + 1 + (lines.length - 1) * 16);
-    this.arrow.setVisible(true);
+    this.arrow.setPosition(this.text.x + measureText('normal', last), this.text.y + (lines.length - 1) * 16);
+    this.arrow.setVisible(more);
     return new Promise((resolve) => {
       this.waitingA = resolve;
     });

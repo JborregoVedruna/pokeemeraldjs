@@ -56,6 +56,8 @@ import { mailExtractor } from './mail';
 import { battleAnimsExtractor } from './battleAnims';
 import { battleInfoExtractor } from './battleInfo';
 import { cableCarExtractor } from './cableCar';
+import { bagCasesExtractor } from './bagCases';
+import { dossierExtractor } from './dossier';
 import { contestExtractor } from './contest';
 import { weatherExtractor } from './weather';
 
@@ -113,6 +115,8 @@ export const EXTRACTORS: readonly Extractor[] = [
   flyMapExtractor,
   mailExtractor,
   cableCarExtractor,
+  dossierExtractor,
+  bagCasesExtractor,
   weatherExtractor,
   // Después de los movimientos y antes del audio (sus efectos de sonido).
   battleAnimsExtractor,

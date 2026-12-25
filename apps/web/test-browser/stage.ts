@@ -14,6 +14,8 @@ export interface Stage extends RunningGame {
   press(...buttons: PadButton[]): Promise<void>;
   /** Todo lo escrito en la pantalla. */
   texts(): string[];
+  /** Lo mismo, con dónde está cada texto: de lo que está más al fondo a lo que está encima. */
+  labels(): readonly Label[];
   /** Juega al azar (con semilla) esos fotogramas, con los botones que se digan. */
   explore(frames: number, seed?: number, buttons?: readonly PadButton[]): Promise<void>;
   /** Cierra menús, textos y combates hasta volver al mapa. */
@@ -22,6 +24,9 @@ export interface Stage extends RunningGame {
   finish<T>(what: string, promise: Promise<T>, frames?: number): Promise<T>;
   destroy(): void;
 }
+
+/** Un texto de la pantalla. */
+export interface Label { readonly text: string; readonly x: number; readonly y: number }
 
 const saves = import.meta.glob('../../../packages/pokeemerald/saves/*.json', { import: 'default' });
 export const saveNames = Object.keys(saves).map((f) => f.split('/').pop()!.replace('.json', '')).sort();
@@ -134,10 +139,16 @@ export const startStage = async (options: StageOptions = {}): Promise<Stage> => 
     }
     throw new Error(`No ha pasado: ${what}. En pantalla: ${texts().join(' / ')}. Errores: ${errors.join('\n')}`);
   };
-  const texts = (): string[] => phaser.scene.getScenes(true).flatMap((scene) => {
-    const read = (list: readonly unknown[]): string[] => list.flatMap((o) => (o instanceof GbaText ? (o.visible ? [o.text] : []) : (o as { list?: unknown[] }).list ? read((o as { list: unknown[] }).list) : []));
-    return read(scene.children.list);
-  }).filter(Boolean);
+  const labels = (): readonly Label[] => phaser.scene.getScenes(true).flatMap((scene) => {
+    const read = (list: readonly unknown[], depth: number): (Label & { readonly depth: number })[] => list.flatMap((o) => {
+      const { visible, list: inner, depth: own } = o as { visible?: boolean; list?: unknown[]; depth: number };
+      if (visible === false) return [];
+      if (o instanceof GbaText) return o.text ? [{ text: o.text, x: o.x, y: o.y, depth: depth + own }] : [];
+      return inner ? read(inner, depth + own) : [];
+    });
+    return scene.cameras.main.visible ? read(scene.children.list, 0).sort((a, b) => a.depth - b.depth) : [];
+  });
+  const texts = (): string[] => labels().map((l) => l.text);
   const press = async (...buttons: PadButton[]): Promise<void> => {
     for (const b of buttons) { pad.press(b); await run(3); pad.release(b); await run(6); }
   };
@@ -184,7 +195,7 @@ export const startStage = async (options: StageOptions = {}): Promise<Stage> => 
     await until(what, () => done, limit);
     return value;
   };
-  const out: Stage = { app, phaser, pad, errors, run, until, press, texts, explore, backToMap, finish, destroy: () => { playing--; console.error = original; phaser.destroy(true); parent.remove(); } };
+  const out: Stage = { app, phaser, pad, errors, run, until, press, texts, labels, explore, backToMap, finish, destroy: () => { playing--; console.error = original; phaser.destroy(true); parent.remove(); } };
   if (save !== undefined) await until('empieza la partida', () => app.session.currentMap && phaser.scene.isActive('OverworldScene'));
   return out;
 };

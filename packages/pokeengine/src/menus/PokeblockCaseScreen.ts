@@ -4,7 +4,8 @@ import { GbaText, TEXT_COLORS } from '../gba/GbaText';
 import { GbaWindow } from '../gba/GbaWindow';
 import { ScrollArrow } from '../gba/ScrollArrow';
 import { runGbaMenu, runYesNo } from './GbaMenu';
-import { BLACK, ScreenFade, everyFrame, image, loadImages, wait, waitOrPress } from './screenFx';
+import { ListCursor } from './ListCursor';
+import { BLACK, ScreenFade, Wobble, image, loadImages, wait, waitOrPress } from './screenFx';
 import { framesPerChar } from './settings';
 import { MENU_DEPTH, destroyAll, textureKey, type MenuContext } from './ui';
 import { runUsePokeblock } from './UsePokeblockScreen';
@@ -75,22 +76,7 @@ export const runPokeblockCase = async (ctx: MenuContext, mode: PokeblockCaseMode
   add(image(ctx, `${DIR}/menu_bg.png`, 0, 0, depth));
   // El estuche (CreatePokeblockCaseSprite(56, 64)): se agita al mover el cursor (sAffineAnim_PokeblockCaseShake).
   const caseSprite = add(scene.add.image(56, 64, textureKey(`${DIR}/case.png`)).setScrollFactor(0).setDepth(depth + 1));
-  const shakeState: { current: { stop(): void } | null } = { current: null };
-  const shake = (): void => {
-    shakeState.current?.stop();
-    // AFFINEANIMCMD_FRAME(0, 0, ±2, n): -2 durante 2 imágenes, +2 durante 4, -2 durante 4 y +2 durante 2 (256 = 360°).
-    const steps = [...Array(2).fill(-2), ...Array(4).fill(2), ...Array(4).fill(-2), ...Array(2).fill(2)] as number[];
-    let angle = 0;
-    shakeState.current = everyFrame(scene, (f) => {
-      if (f >= steps.length) {
-        caseSprite.setRotation(0);
-        return true;
-      }
-      angle += steps[f] ?? 0;
-      caseSprite.setRotation((-angle * Math.PI * 2) / 256);
-      return false;
-    });
-  };
+  const wobble = new Wobble(scene, caseSprite);
 
   // Título (el nombre del estuche centrado en 0x48 px) y los sabores.
   const title = ctx.catalog.items.get('pokeblock_case' as never)?.name ?? '';
@@ -121,70 +107,42 @@ export const runPokeblockCase = async (ctx: MenuContext, mode: PokeblockCaseMode
     add(scene.add.image(i * 16 + 128, 0, 'pokeblock:swap_line', i === 0 ? 0 : 1).setScrollFactor(0).setDepth(depth + 3).setVisible(false)),
   );
 
+  /** Los Pokécubos y, al final, guardar el estuche. */
   let blocks = options.pokeblocks();
-  let itemsNo = blocks.length + 1;
-  let maxShowed = Math.min(MAX_MENU_ITEMS, itemsNo);
-  let { selectedRow: row, scrollOffset: scroll } = saved;
-  /** SetMenuItemsCountAndMaxShowed + LimitMenuScrollAndRow (y SetInitialScroll al abrir). */
-  const recount = (initial: boolean): void => {
+  const list = new ListCursor(blocks.length + 1, MAX_MENU_ITEMS, saved.scrollOffset, saved.selectedRow);
+  /** SetMenuItemsCountAndMaxShowed y LimitMenuScrollAndRow: tras tirar uno, moverlo o darlo. */
+  const recount = (): void => {
     blocks = options.pokeblocks();
-    itemsNo = blocks.length + 1;
-    maxShowed = Math.min(MAX_MENU_ITEMS, itemsNo);
-    if (scroll !== 0 && scroll + maxShowed > itemsNo) scroll = itemsNo - maxShowed;
-    if (scroll + row >= itemsNo) row = itemsNo - 1 - scroll;
-    if (row < 0) row = 0;
-    if (initial && row > Math.floor(MAX_MENU_ITEMS / 2)) {
-      for (let i = 0; i < row - Math.floor(MAX_MENU_ITEMS / 2) && scroll + maxShowed !== itemsNo; i++) {
-        row--;
-        scroll++;
-      }
-    }
+    list.resize(blocks.length + 1);
   };
-  recount(true);
 
   const label = (b: Pokeblock): string => tr(`gPokeblockNames_${b.color}`);
   /** DrawPokeblockInfo: los sabores que tiene y su suavidad (nada en "Stow CASE."). */
   const drawInfo = (): void => {
-    const block = blocks[scroll + row];
+    const block = blocks[list.index];
     icons.forEach((icon, i) => icon.setTexture(textureKey(`${DIR}/${block && (flavorValues(block)[i] ?? 0) > 0 ? `flavor_${i}` : 'flavor_none'}.png`)));
     feel.setText(block ? String(pokeblockFeel(block)).padStart(2, ' ') : '');
   };
   const render = (swapFrom: number | null = null): void => {
     for (let i = 0; i < MAX_MENU_ITEMS; i++) {
-      const index = scroll + i;
-      const block = i < maxShowed ? blocks[index] : undefined;
-      names[i]!.setText(i < maxShowed ? (block ? label(block) : index === itemsNo - 1 ? tr('pokeblock.sText_StowCase') : '') : '');
+      const index = list.scroll + i;
+      const block = i < list.shown ? blocks[index] : undefined;
+      names[i]!.setText(block ? label(block) : i < list.shown && index === blocks.length ? tr('pokeblock.sText_StowCase') : '');
       levels[i]!.setText(block ? tr('pokeblock.sText_LvVar1', { STR_VAR_1: String(pokeblockLevel(block)) }) : '');
     }
-    blue.setY((row * 2 + 1) * 8).setVisible(swapFrom === null);
-    const swapRow = swapFrom === null ? -1 : swapFrom - scroll;
-    red.setVisible(swapRow >= 0 && swapRow < maxShowed).setY((swapRow * 2 + 1) * 8);
-    upArrow.sprite.setVisible(scroll > 0);
-    downArrow.sprite.setVisible(scroll + maxShowed < itemsNo);
+    blue.setY((list.row * 2 + 1) * 8).setVisible(swapFrom === null);
+    const swapRow = swapFrom === null ? -1 : swapFrom - list.scroll;
+    red.setVisible(swapRow >= 0 && swapRow < list.shown).setY((swapRow * 2 + 1) * 8);
+    upArrow.sprite.setVisible(list.above);
+    downArrow.sprite.setVisible(list.below);
     if (swapFrom === null) drawInfo();
   };
 
-  /** ListMenuChangeSelection: el cursor baja hasta la fila 3 (sube hasta la 4) y luego se mueve la lista. */
-  const step = (down: boolean): boolean => {
-    if (down) {
-      const mid = maxShowed === 1 ? 0 : maxShowed - (Math.floor(maxShowed / 2) + (maxShowed % 2)) - 1;
-      if (scroll + row === itemsNo - 1) return false;
-      if (row < mid || scroll === itemsNo - maxShowed) row++;
-      else scroll++;
-      return true;
-    }
-    const mid = maxShowed === 1 ? 0 : Math.floor(maxShowed / 2) + (maxShowed % 2);
-    if (scroll + row === 0) return false;
-    if (row > mid || scroll === 0) row--;
-    else scroll--;
-    return true;
-  };
   /** Mueve con las flechas (y página con izquierda/derecha: LIST_MULTIPLE_SCROLL_DPAD). */
   const moveCursor = (button: string): boolean => {
-    let moved = false;
-    if (button === 'up' || button === 'down') moved = step(button === 'down');
-    else if (button === 'left' || button === 'right') for (let i = 0; i < maxShowed; i++) moved = step(button === 'right') || moved;
-    return moved;
+    if (button === 'up' || button === 'down') return list.move(button === 'down');
+    if (button === 'left' || button === 'right') return list.page(button === 'right');
+    return false;
   };
 
   const msgText = txt(WIN_TOSS_MSG.left * 8, WIN_TOSS_MSG.top * 8 + 1, '', 'normal', depth + 12);
@@ -215,7 +173,7 @@ export const runPokeblockCase = async (ctx: MenuContext, mode: PokeblockCaseMode
         await ctx.input.next(['a', 'b']);
         ctx.sound('select');
         await options.toss(index);
-        recount(false);
+        recount();
       }
     } finally {
       box.destroy();
@@ -234,28 +192,28 @@ export const runPokeblockCase = async (ctx: MenuContext, mode: PokeblockCaseMode
   try {
     await fade.to(BLACK, 0);
     for (;;) {
-      const button = await ctx.input.next();
-      if (button === 'select' && scroll + row !== itemsNo - 1) {
+      const button = await ctx.input.nextRepeating();
+      if (button === 'select' && list.index < blocks.length) {
         // SELECT: elegir el que se mueve (resaltado rojo) y adónde (la línea de intercambio).
         ctx.sound('select');
-        const from = scroll + row;
+        const from = list.index;
         for (;;) {
           render(from);
-          swapLine.forEach((s) => s.setY(row * 16 + 8 + 1).setVisible(true));
-          const b = await ctx.input.next();
+          swapLine.forEach((s) => s.setY(list.row * 16 + 8 + 1).setVisible(true));
+          const b = await ctx.input.nextRepeating();
           if (moveCursor(b)) {
             ctx.sound('select');
-            shake();
+            wobble.start();
             continue;
           }
           if (b === 'select' || b === 'a' || b === 'b') {
             ctx.sound('select');
-            const to = scroll + row;
+            const to = list.index;
             swapLine.forEach((s) => s.setVisible(false));
             // UpdatePokeblockSwapMenu: con B no se mueve; si se suelta encima o justo debajo, tampoco.
             if (b !== 'b' && from !== to && from !== to - 1) await options.move(from, to);
-            if (from < to) row = Math.max(0, row - 1);
-            recount(false);
+            if (from < to) list.move(false);
+            recount();
             break;
           }
         }
@@ -264,18 +222,18 @@ export const runPokeblockCase = async (ctx: MenuContext, mode: PokeblockCaseMode
       }
       if (moveCursor(button)) {
         ctx.sound('select');
-        shake();
+        wobble.start();
         render();
         continue;
       }
-      if (button === 'b' || (button === 'a' && scroll + row === itemsNo - 1)) {
+      if (button === 'b' || (button === 'a' && list.index === blocks.length)) {
         // LIST_CANCEL o "Stow CASE.": se cierra sin elegir.
         ctx.sound('select');
         break;
       }
       if (button !== 'a') continue;
       ctx.sound('select');
-      const index = scroll + row;
+      const index = list.index;
       upArrow.sprite.setVisible(false);
       downArrow.sprite.setVisible(false);
       const tall = actions.length === 3;
@@ -295,7 +253,7 @@ export const runPokeblockCase = async (ctx: MenuContext, mode: PokeblockCaseMode
           fade.set(BLACK, 1);
           toggle(true);
           swapLine.forEach((s) => s.setVisible(false));
-          recount(false);
+          recount();
           render();
           await fade.to(BLACK, 0);
         }
@@ -305,12 +263,12 @@ export const runPokeblockCase = async (ctx: MenuContext, mode: PokeblockCaseMode
       }
       render();
     }
-    saved.selectedRow = row;
-    saved.scrollOffset = scroll;
+    saved.selectedRow = list.row;
+    saved.scrollOffset = list.scroll;
     await fade.to(BLACK, 1);
     await wait(scene, 1);
   } finally {
-    shakeState.current?.stop();
+    wobble.stop();
     fade.destroy();
     destroyAll(objects);
   }

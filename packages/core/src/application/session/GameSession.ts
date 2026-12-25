@@ -5,6 +5,7 @@ import type { BattleSummary } from '../../domain/tv/Interviewers';
 import type { BattleState } from '../../domain/battle/BattleTypes';
 import { battleBackdrop, battleEnvironment, type BattleEnvironmentInput, type BattlePlace } from '../../domain/battle/BattleEnvironment';
 import type { GameMenu } from '../../domain/events/DomainEvent';
+import { withBagCases, type BagCase } from '../../domain/items/BagCases';
 import type { PlayerState } from '../../domain/player/PlayerState';
 import type { ScriptRun, TrainerBattleAfter } from '../../domain/scripting/ScriptEngine';
 import type { Direction } from '../../domain/world/Direction';
@@ -53,7 +54,8 @@ export class GameSession {
   /** La hora del mundo cuando corre jugando (PlayClock): la que era y a qué hora de verdad. */
   worldClock: { readonly at: number; readonly real: number } | null = null;
   mode: SessionMode = 'title';
-  player: PlayerState | null = null;
+  private current: PlayerState | null = null;
+  private cases: readonly BagCase[] = [];
   currentMap: WorldMap | null = null;
   battle: BattleState | null = null;
   openMenu: GameMenu | null = null;
@@ -139,6 +141,20 @@ export class GameSession {
   /** MATCH CALL (match_call.c: sMatchCallState): pasos hasta la próxima llamada y minuto desde el que se puede llamar. */
   matchCallSteps = 0;
   matchCallMinutes: number | null = null;
+
+  /** El jugador, o null si aún no hay partida. Al cambiar lo que lleva, se le dan los estuches que le tocan. */
+  get player(): PlayerState | null {
+    return this.current;
+  }
+  /** Cambia al jugador. */
+  set player(player: PlayerState | null) {
+    this.current = player && player.data.inventory !== this.current?.data.inventory ? withBagCases(player, this.cases) : player;
+  }
+  /** Los estuches del juego (GameConfig.bagCases): se dan solos al guardar algo en su bolsillo. */
+  set bagCases(cases: readonly BagCase[]) {
+    this.cases = cases;
+    if (this.current) this.current = withBagCases(this.current, cases);
+  }
 
   /** El jugador. Falla si no hay partida. */
   requirePlayer(): PlayerState {

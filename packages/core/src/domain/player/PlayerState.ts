@@ -215,6 +215,8 @@ export interface PlayerStateData {
   readonly rematch?: RematchState;
   /** La batería del Buscapelea y su búsqueda. */
   readonly vsSeeker?: { readonly battery: number; readonly searching: number | null };
+  /** Lo que sabe de los famosos (`GameConfig.dossier`), por persona. */
+  readonly dossier?: Readonly<Record<string, import('./Dossier').DossierEntry>>;
   /** Lleva puesto el Zahorí (`dowsing.flag`). */
   readonly dowsing?: boolean;
   /** Objetos conseguidos alguna vez, si su descripción sale solo la primera (`items.showDescription`). */

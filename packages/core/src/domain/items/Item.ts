@@ -85,6 +85,12 @@ export type ItemEffect =
   | { readonly kind: 'fusion' }
   /** Enciende y apaga la experiencia para todo el equipo (`expShare.keyItem`). */
   | { readonly kind: 'exp_share' }
+  /** El Memorín (FieldUseFunc_FameChecker): lo que se sabe de los famosos. */
+  | { readonly kind: 'dossier' }
+  /** El Poké Tele (FieldUseFunc_TeachyTv): sus lecciones. */
+  | { readonly kind: 'lessons' }
+  /** El Tubo MT-MO y el Saco Bayas (FieldUseFunc_TmCase, FieldUseFunc_BerryPouch): lo que hay en ese bolsillo, en su propia pantalla. */
+  | { readonly kind: 'case'; readonly pocket: 'tm_hm' | 'berries' }
   | { readonly kind: 'none' };
 
 export type ItemUsageContext = 'field' | 'battle' | 'both' | 'none';
