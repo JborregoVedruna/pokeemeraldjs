@@ -141,7 +141,7 @@ describe('dar, vender y los objetos que se usan fuera del menú', () => {
     await s.until('la tienda', () => s.texts().includes('SELL'), 900);
     await pick(s, 'SELL');
     await s.until('la mochila', () => s.texts().includes('CLOSE BAG'), 300);
-    await s.run(30);
+    await pocket(s, 'ITEMS');
     await until('se cobra', () => left('items') < 5);
     expect(data().money).toBe(money + (await item('potion')).price / 4 * (5 - left('items')));
     let out = false;

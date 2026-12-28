@@ -40,6 +40,8 @@ export class ListMenu {
     if (!request.readOnly && (request.cancellable ?? true)) this.rows.push({ label: tr('gText_Cancel2'), value: '', description: '', disabled: false, exit: true });
     this.index = Math.max(0, Math.min(request.initial ?? 0, this.rows.length - 1));
     this.visible = Math.min(request.window?.rows ?? VISIBLE_ROWS, this.rows.length);
+    // Si se abre por una fila que no cabe, la lista ya sale bajada hasta ella.
+    this.top = Math.max(0, this.index - this.visible + 1);
     const titleRows = request.title ? 1 : 0;
     // Ancho según el texto más largo (sin pasar de la pantalla).
     const widest = Math.max(0, ...this.rows.map((r) => measureText('normal', r.label) + (r.value ? measureText('normal', r.value) + 8 : 0)), request.title ? measureText('normal', request.title) : 0);
