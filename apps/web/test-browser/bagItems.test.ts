@@ -12,9 +12,10 @@ const POCKETS = { items: 'ITEMS', key_items: 'KEY ITEMS', berries: 'BERRIES', tm
 const carrying = (pocketId: keyof typeof POCKETS, itemId: string, mon: object = {}) => at('04-rustboro', {
   player: (p) => ({ ...p, party: (p.party as object[]).map((m) => ({ ...m, ...mon })), inventory: { items: [], poke_balls: [], tm_hm: [], berries: [], key_items: [], [pocketId]: [{ itemId, quantity: 5 }] } }),
 });
+const item = (id: string): Promise<{ name: string; price: number }> => (s.app.scripts as unknown as { repository: { getItem(id: string): Promise<{ name: string; price: number }> } }).repository.getItem(id);
 /** Lo usa desde la mochila y sigue con A, unas cuantas veces, hasta volver al mapa. */
 const use = async (pocketId: keyof typeof POCKETS, itemId: string, buttons: readonly ('a' | 'b' | 'down')[] = ['a']): Promise<ReadonlySet<string>> => {
-  const name = (await (s.app.scripts as unknown as { repository: { getItem(id: string): Promise<{ name: string }> } }).repository.getItem(itemId)).name;
+  const name = (await item(itemId)).name;
   await openMenu(s, 'BAG', 'CLOSE BAG');
   await pocket(s, POCKETS[pocketId]);
   const row = s.texts().find((t) => t === name || t.endsWith(name)) ?? name;
@@ -73,5 +74,79 @@ describe('usar un objeto desde la mochila', () => {
     expect(data().party.some((m) => m.moves.some((v) => String(v.moveId) === 'ice_beam'))).toBe(true);
     await s.backToMap();
     expect(s.errors).toEqual([]);
+  });
+});
+
+describe('dar, vender y los objetos que se usan fuera del menú', () => {
+  /** Abre la mochila por un objeto y pulsa esa fila de su menú. */
+  const open = async (pocketId: keyof typeof POCKETS, row: string): Promise<void> => {
+    await openMenu(s, 'BAG', 'CLOSE BAG');
+    await pocket(s, POCKETS[pocketId]);
+    await s.press('a');
+    await s.run(30);
+    await pick(s, row);
+    await s.run(60);
+  };
+  /** Sigue con A hasta que se cumpla. */
+  const until = async (what: string, done: () => boolean): Promise<void> => {
+    const seen: string[] = [];
+    for (let i = 0; !done(); i++) {
+      if (i > 40) throw new Error(`No pasa: ${what}. ${seen.join(' || ')}`);
+      seen.push(s.texts().join(' / '));
+      await s.press('a');
+      await s.run(50);
+    }
+  };
+
+  it('dar un objeto a quien ya lleva otro: se cambian', async () => {
+    s = await carrying('items', 'leftovers', { heldItemId: 'potion' });
+    await open('items', 'GIVE');
+    await until('lo lleva', () => String(data().party[0]!.heldItemId) === 'leftovers');
+    expect(data().inventory.items.map((i) => [String(i.itemId), i.quantity])).toEqual(expect.arrayContaining([['leftovers', 4], ['potion', 1]]));
+    await s.backToMap();
+    expect(s.errors).toEqual([]);
+  });
+
+  it('a quien lleva una carta no se le da nada', async () => {
+    s = await carrying('items', 'leftovers', { heldItemId: 'orange_mail', mail: { itemId: 'orange_mail', words: Array(9).fill(512), author: 'ANA', authorId: 1, species: 'mudkip' } });
+    await open('items', 'GIVE');
+    const read = new Set<string>();
+    for (let i = 0; i < 6; i++) { await s.press('a'); await s.run(50); s.texts().forEach((t) => read.add(t)); }
+    expect([...read].join(' ')).toMatch(/MAIL must be removed/i);
+    await s.backToMap();
+    expect([String(data().party[0]!.heldItemId), left('items')]).toEqual(['orange_mail', 5]);
+    expect(s.errors).toEqual([]);
+  });
+
+  it.each([['dowsing_machine', 'key_items'], ['old_rod', 'key_items'], ['mach_bike', 'key_items'], ['vs_seeker', 'key_items'], ['honey', 'items'], ['escape_rope', 'items'], ['coin_case', 'key_items'], ['pokeblock_case', 'key_items'], ['exp_share', 'items'], ['poke_flute', 'key_items']] as const)('%s se usa y se sigue jugando', async (itemId, pocketId) => {
+    s = await carrying(pocketId, itemId);
+    const { party } = data();
+    await open(pocketId, 'USE');
+    const read = new Set(s.texts());
+    for (let i = 0; i < 10; i++) { await s.press(i % 3 === 2 ? 'b' : 'a'); await s.run(60); s.texts().forEach((t) => read.add(t)); }
+    // Sin combate ni menú a medias: se puede volver a andar.
+    for (let i = 0; i < 40 && s.app.session.battle; i++) { await s.press('a', 'down', 'right', 'a'); await s.run(60); }
+    await s.backToMap();
+    expect(data().party.map((m) => m.uid)).toEqual(party.map((m) => m.uid));
+    if (itemId === 'mach_bike') expect(data().movementMode).toMatch(/bike/);
+    else expect(read.size).toBeGreaterThan(0);
+    expect(s.errors).toEqual([]);
+  });
+
+  it('en la tienda se vende uno: se pide cuántos y se cobra un cuarto (I_SELL_VALUE_FRACTION)', async () => {
+    s = await carrying('items', 'potion');
+    const { money } = data();
+    const { orders } = await import('./play');
+    const work = orders(s, ['pokemart', 'FallarborTown_Mart_Pokemart']);
+    await s.until('la tienda', () => s.texts().includes('SELL'), 900);
+    await pick(s, 'SELL');
+    await s.until('la mochila', () => s.texts().includes('CLOSE BAG'), 300);
+    await s.run(30);
+    await until('se cobra', () => left('items') < 5);
+    expect(data().money).toBe(money + (await item('potion')).price / 4 * (5 - left('items')));
+    let out = false;
+    void work.then(() => (out = true));
+    for (let i = 0; i < 60 && !out; i++) { await s.press('b'); await s.run(30); }
+    expect([out, s.errors]).toEqual([true, []]);
   });
 });

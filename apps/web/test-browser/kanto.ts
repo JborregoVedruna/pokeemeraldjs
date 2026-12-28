@@ -36,7 +36,16 @@ export const pick = async (s: Stage, row: string, text?: string): Promise<void> 
   const last = (t: string): number => s.labels().findLast((l) => l.text === t)?.y ?? NaN;
   for (let i = 0; i < 60; i++) {
     const gap = last(row) - last('▶');
-    if (gap === 0) return go(s, ['a'], text);
+    if (gap === 0) {
+      // Los menús de dos columnas (USE | GIVE): si la flecha se mueve de lado, hay que estar en la suya.
+      const column = (t: string): number => s.labels().findLast((l) => l.text === t)?.x ?? NaN;
+      const aside = column(row) - column('▶');
+      if (aside < 32 && aside > 0) return go(s, ['a'], text);
+      const from = column('▶');
+      await go(s, [aside > 0 ? 'right' : 'left']);
+      if (column('▶') === from) return go(s, ['a'], text);
+      continue;
+    }
     // Las listas recuerdan por dónde iban: si no se ve, se busca hacia arriba y luego hacia abajo.
     await go(s, [(Number.isNaN(gap) ? i >= 20 : gap > 0) ? 'down' : 'up']);
   }
