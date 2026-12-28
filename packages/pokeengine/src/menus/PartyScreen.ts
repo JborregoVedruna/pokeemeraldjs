@@ -373,9 +373,9 @@ export class PartyView {
     const { scene } = this.ctx;
     const layers = this.icons.filter((i) => slots.includes(i.slot)).map((icon, n) => {
       const key = `party_mosaic_${n}`;
-      if (scene.textures.exists(key)) scene.textures.remove(key);
+      for (const old of [key, `${key}_src`]) if (scene.textures.exists(old)) scene.textures.remove(old);
       const texture = scene.textures.createCanvas(key, 32, 32)!;
-      const source = scene.textures.createCanvas(`${key}_src`, 32, 32) ?? (scene.textures.get(`${key}_src`) as Phaser.Textures.CanvasTexture);
+      const source = scene.textures.createCanvas(`${key}_src`, 32, 32)!;
       const image = scene.add.image(0, 0, key).setDepth(icon.sprite.depth).setScrollFactor(0);
       icon.sprite.setAlpha(0);
       return { icon, texture, source, image };

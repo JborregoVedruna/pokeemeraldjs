@@ -1357,3 +1357,14 @@ detalle, y lo que queda (menú de información del combate, Comandar: FASE 27), 
   llegaban a la mochila (los guiones las nombran por su número: `machineNumbers`); «ITEMS POCKET POCKET»; no salía la ventana del Pokémon
   (`showmonpic`); y el rival del primer combate usaba su IA normal.
 - **Ranuras por juego** (`GameDefinition.saves`): los dos juegos compartían las tres ranuras y guardar en uno habría pisado las del otro.
+
+## Pruebas al azar, de navegador y del Frente entero (2026-12-28)
+
+- **Pruebas nuevas**: los dos juegos jugados al azar con semilla (`randomAnswers*`, `screens.ts`), todas las habilidades y los efectos de
+  concurso, los movimientos Z y Dinamax, la IA con cada movimiento, un reto entero en cada recinto del Frente y las Carpas (`frontierRuns`),
+  la tele, los adornos, el PC, la guardería y los personajes que cambian de papel. En Chromium, las pantallas que abren los guiones, el título,
+  los menús, las escenas del mapa, los objetos de la mochila y lo que pone la página.
+- **Fallos que salieron y se arreglaron**: la Carpa de Slateport no dejaba elegir los Pokémon de alquiler ni combatir (desde la división en
+  motor y juegos); la tragaperras se quedaba colgada al querer salir; los mapas de pared de Kanto y el manual de las Deportivas no tenían
+  texto; el programa de la Torre no decía nada en la tele (`sTVBravoTrainerBattleTowerTextGroup` salía vacío); soltar un grupo del PC en un
+  hueco más pequeño podía perder Pokémon.
