@@ -2622,11 +2622,11 @@ export class ScriptRunner {
       }
       case 'contest.show_mon_pic': {
         const c = who(temps['VAR_0x8006'] ?? 0);
-        if (c && !silent) await this.presenter.showContestMonPic?.(c.species);
+        if (c && !silent) await this.presenter.showMonPic?.({ species: c.species, left: 10, top: 3 });
         break;
       }
       case 'contest.hide_mon_pic':
-        if (!silent) await this.presenter.hideContestMonPic?.();
+        if (!silent) await this.presenter.hideMonPic?.();
         break;
       case 'contest.is_wireless':
       case 'contest.multiplayer_id':
@@ -4077,6 +4077,10 @@ export class ScriptRunner {
         const outcome = await this.cyclingRoad(effect.action);
         return { ...same, run: engine.patch(run, outcome) };
       }
+      case 'mon_pic':
+        if (opts.silent) return same;
+        await (effect.pic ? this.presenter.showMonPic?.(effect.pic) : this.presenter.hideMonPic?.());
+        return same;
       case 'step_callback':
         this.session.stepCallback = effect.callback;
         this.bridgeStep = null;

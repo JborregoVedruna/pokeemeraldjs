@@ -353,4 +353,26 @@ describe('ScriptEngine', () => {
     expect(current.hasFlag('FLAG_BAD')).toBe(false);
     expect(current.hasFlag('FLAG_GOOD')).toBe(true);
   });
+
+  it('dar y enseñar un Pokémon: también cuando la especie está en una variable, por su número', () => {
+    const kanto = new ScriptEngine({
+      labels: { Pick: { kind: 'script', commands: [
+        { op: 'setvar', args: ['VAR_TEMP_2', 7] }, { op: 'showmonpic', args: ['VAR_TEMP_2', 10, 3] }, { op: 'hidemonpic', args: [] },
+        { op: 'givemon', args: ['VAR_TEMP_2', 5] }, { op: 'giveegg', args: ['VAR_TEMP_2'] }, { op: 'showmonpic', args: ['SPECIES_LAPRAS', 1, 2] }, { op: 'end', args: [] },
+      ] } },
+      mapScripts: {}, constants: { SPECIES_SQUIRTLE: 7 },
+    }, TEST_BASE_CONFIG);
+    let run = kanto.start('Pick');
+    const effects: (ScriptEffect | null)[] = [];
+    for (let i = 0; i < 10 && !run.done; i++) {
+      const step = kanto.next(run, env(player()));
+      run = step.run;
+      if (step.effect) effects.push(step.effect);
+    }
+    expect(effects.slice(0, 5)).toEqual([
+      { kind: 'mon_pic', pic: { species: 'squirtle', left: 10, top: 3 } }, { kind: 'mon_pic', pic: null },
+      { kind: 'give_mon', species: 'SPECIES_SQUIRTLE', level: 5 }, { kind: 'give_mon', species: 'SPECIES_SQUIRTLE', level: 0, egg: true },
+      { kind: 'mon_pic', pic: { species: 'lapras', left: 1, top: 2 } },
+    ]);
+  });
 });

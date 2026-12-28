@@ -25,8 +25,5 @@ pnpm-debug.log*
 .DS_Store
 .idea/
 
-# datos de Rojo Fuego para pruebas (npm run data:extract:firered)
-packages/pokefirered/public/
-
 # cobertura de los tests
 coverage/

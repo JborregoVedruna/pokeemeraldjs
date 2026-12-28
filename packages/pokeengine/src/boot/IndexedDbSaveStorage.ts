@@ -32,9 +32,13 @@ const summarize = ({ slot, data }: StoredSave): SaveSlotSummary => ({
 export class IndexedDbSaveStorage implements ISaveStoragePort {
   private constructor(private readonly db: IDBDatabase) {}
 
-  /** Abre la base de datos y la crea si no existe. `factory`: la del navegador, salvo en las pruebas. */
-  static async open(factory: IDBFactory = indexedDB): Promise<IndexedDbSaveStorage> {
-    const req = factory.open(DB_NAME, VERSION);
+  /**
+   * Abre la base de datos y la crea si no existe.
+   * @param game El juego del que son las partidas (`GameDefinition.saves`): cada uno tiene la suya. Vacío, la de siempre.
+   * @param factory La del navegador, salvo en las pruebas.
+   */
+  static async open(game = '', factory: IDBFactory = indexedDB): Promise<IndexedDbSaveStorage> {
+    const req = factory.open(game ? `${DB_NAME}.${game}` : DB_NAME, VERSION);
     req.onupgradeneeded = () => {
       if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE, { keyPath: 'slot' });
     };
@@ -69,13 +73,13 @@ export class IndexedDbSaveStorage implements ISaveStoragePort {
   }
 }
 
-/** IndexedDB si está disponible (y funciona); si no, LocalStorage. */
-export const openSaveStorage = async (): Promise<ISaveStoragePort> => {
+/** Las partidas de un juego (`GameDefinition.saves`): en IndexedDB si está disponible y funciona; si no, en LocalStorage. */
+export const openSaveStorage = async (game = ''): Promise<ISaveStoragePort> => {
   try {
-    if (typeof indexedDB !== 'undefined') return await IndexedDbSaveStorage.open();
+    if (typeof indexedDB !== 'undefined') return await IndexedDbSaveStorage.open(game);
   } catch (error: unknown) {
     console.warn('[pokejs] IndexedDB no disponible, se usa LocalStorage', error);
   }
   const { LocalStorageSaveStorage } = await import('./LocalStorageSaveStorage');
-  return new LocalStorageSaveStorage();
+  return new LocalStorageSaveStorage(game);
 };

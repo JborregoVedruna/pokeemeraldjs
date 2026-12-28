@@ -14,6 +14,7 @@ import { createState, type ExtractContext } from '../src/lib/Extractor';
 import { layered, type RgbaImage } from '../src/lib/gbaGraphics';
 import { helpConfig, helpData, helpStrings, startMenuNotes } from '../src/lib/help';
 import { lessonsConfig, lessonsStrings } from '../src/lib/lessons';
+import { machineNumbers } from '../src/lib/machines';
 import { OriginalSource } from '../src/lib/OriginalSource';
 import { withAdditions } from '../src/lib/originalScripts';
 import { recapConfig, recapStrings } from '../src/lib/recap';
@@ -42,6 +43,11 @@ describe('leer el C y los guiones de pokefirered', () => {
     expect([...c]).toEqual([['gText_A', 'Hi\nthere'], ['sText_B', 'BC']]);
     const inc = incTexts('gText_One::\n\t.string "Hello\\n"\n\t.string "you$"\n\ngText_Two: @ comentario\n\t.string "Bye$"\nNoText::\n\tmsgbox gText_One\n');
     expect([...inc]).toEqual([['gText_One', 'Hello\nyou'], ['gText_Two', 'Bye']]);
+  });
+
+  it('las MT y MO por su número, como las nombran los guiones de Kanto', () => {
+    const { root } = sourceOf({ 'include/constants/tms_hms.h': '#define FOREACH_TM(F) \\\n    F(FOCUS_PUNCH) \\\n    F(DIG)\n\n#define FOREACH_HM(F) \\\n    F(CUT)\n' });
+    expect([...machineNumbers(root)]).toEqual([['ITEM_TM01', 'ITEM_TM_FOCUS_PUNCH'], ['ITEM_TM02', 'ITEM_TM_DIG'], ['ITEM_HM01', 'ITEM_HM_CUT']]);
   });
 
   it('a un guion se le añaden líneas delante o detrás de otra, y si no está, se dice', () => {

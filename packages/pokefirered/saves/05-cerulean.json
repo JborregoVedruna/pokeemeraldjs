@@ -1,0 +1,1455 @@
+{
+ "version": 1,
+ "savedAt": "2026-12-23T12:00:02.540Z",
+ "player": {
+  "name": "Leo",
+  "gender": "male",
+  "rivalName": "BLUE",
+  "trainerId": 3429664110,
+  "location": {
+   "mapId": "CeruleanCity_Frlg",
+   "position": {
+    "x": 23,
+    "y": 10
+   },
+   "facing": "up"
+  },
+  "movementMode": "walk",
+  "party": [
+   {
+    "uid": "swampert-8212d5de-670b21f",
+    "speciesId": "swampert",
+    "nickname": null,
+    "level": 100,
+    "experience": 1059860,
+    "personality": 2182272478,
+    "nature": "adamant",
+    "gender": "male",
+    "shiny": false,
+    "abilityId": "torrent",
+    "ivs": {
+     "hp": 3,
+     "attack": 27,
+     "defense": 23,
+     "speed": 30,
+     "spAttack": 3,
+     "spDefense": 21
+    },
+    "evs": {
+     "hp": 0,
+     "attack": 0,
+     "defense": 0,
+     "speed": 0,
+     "spAttack": 0,
+     "spDefense": 0
+    },
+    "stats": {
+     "hp": 313,
+     "attack": 277,
+     "defense": 208,
+     "speed": 155,
+     "spAttack": 160,
+     "spDefense": 206
+    },
+    "currentHp": 313,
+    "status": {
+     "kind": "none"
+    },
+    "moves": [
+     {
+      "moveId": "muddy_water",
+      "pp": 10,
+      "ppUps": 0
+     },
+     {
+      "moveId": "surf",
+      "pp": 15,
+      "ppUps": 0
+     },
+     {
+      "moveId": "dive",
+      "pp": 10,
+      "ppUps": 0
+     },
+     {
+      "moveId": "secret_power",
+      "pp": 20,
+      "ppUps": 0
+     }
+    ],
+    "heldItemId": null,
+    "friendship": 50,
+    "originalTrainer": {
+     "name": "Leo",
+     "id": 3429664110
+    },
+    "caughtBall": "poke_ball",
+    "met": {
+     "level": 100,
+     "mapSection": null
+    }
+   },
+   {
+    "uid": "golem-b73ba9a6-3d4ead07",
+    "speciesId": "golem",
+    "nickname": null,
+    "level": 100,
+    "experience": 1059860,
+    "personality": 3074140582,
+    "nature": "relaxed",
+    "gender": "male",
+    "shiny": false,
+    "abilityId": "rock_head",
+    "ivs": {
+     "hp": 28,
+     "attack": 16,
+     "defense": 4,
+     "speed": 20,
+     "spAttack": 22,
+     "spDefense": 4
+    },
+    "evs": {
+     "hp": 0,
+     "attack": 0,
+     "defense": 0,
+     "speed": 0,
+     "spAttack": 0,
+     "spDefense": 0
+    },
+    "stats": {
+     "hp": 298,
+     "attack": 261,
+     "defense": 295,
+     "speed": 103,
+     "spAttack": 137,
+     "spDefense": 139
+    },
+    "currentHp": 298,
+    "status": {
+     "kind": "none"
+    },
+    "moves": [
+     {
+      "moveId": "earthquake",
+      "pp": 10,
+      "ppUps": 0
+     },
+     {
+      "moveId": "double_edge",
+      "pp": 15,
+      "ppUps": 0
+     },
+     {
+      "moveId": "stone_edge",
+      "pp": 5,
+      "ppUps": 0
+     }
+    ],
+    "heldItemId": null,
+    "friendship": 50,
+    "originalTrainer": {
+     "name": "Leo",
+     "id": 3429664110
+    },
+    "caughtBall": "poke_ball",
+    "met": {
+     "level": 100,
+     "mapSection": null
+    }
+   },
+   {
+    "uid": "starmie-ada22e6e-dfc41cef",
+    "speciesId": "starmie",
+    "nickname": null,
+    "level": 100,
+    "experience": 1250000,
+    "personality": 2913087086,
+    "nature": "hasty",
+    "gender": "genderless",
+    "shiny": false,
+    "abilityId": "illuminate",
+    "ivs": {
+     "hp": 7,
+     "attack": 13,
+     "defense": 10,
+     "speed": 18,
+     "spAttack": 4,
+     "spDefense": 27
+    },
+    "evs": {
+     "hp": 0,
+     "attack": 0,
+     "defense": 0,
+     "speed": 0,
+     "spAttack": 0,
+     "spDefense": 0
+    },
+    "stats": {
+     "hp": 237,
+     "attack": 168,
+     "defense": 166,
+     "speed": 278,
+     "spAttack": 209,
+     "spDefense": 202
+    },
+    "currentHp": 237,
+    "status": {
+     "kind": "none"
+    },
+    "moves": [
+     {
+      "moveId": "waterfall",
+      "pp": 15,
+      "ppUps": 0
+     },
+     {
+      "moveId": "harden",
+      "pp": 30,
+      "ppUps": 0
+     },
+     {
+      "moveId": "water_gun",
+      "pp": 25,
+      "ppUps": 0
+     },
+     {
+      "moveId": "confuse_ray",
+      "pp": 10,
+      "ppUps": 0
+     }
+    ],
+    "heldItemId": null,
+    "friendship": 50,
+    "originalTrainer": {
+     "name": "Leo",
+     "id": 3429664110
+    },
+    "caughtBall": "poke_ball",
+    "met": {
+     "level": 100,
+     "mapSection": null
+    }
+   }
+  ],
+  "boxes": [],
+  "pcItems": [
+   {
+    "itemId": "potion",
+    "quantity": 1
+   }
+  ],
+  "berryTrees": {
+   "1": {
+    "item": "pecha_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "2": {
+    "item": "oran_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "4": {
+    "item": "oran_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "5": {
+    "item": "cheri_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "6": {
+    "item": "leppa_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 960,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "7": {
+    "item": "cheri_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "8": {
+    "item": "cheri_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "10": {
+    "item": "leppa_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 960,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "11": {
+    "item": "oran_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "13": {
+    "item": "pecha_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "14": {
+    "item": "qualot_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "15": {
+    "item": "pomeg_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "16": {
+    "item": "nanab_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 240,
+    "berryYield": 3,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "17": {
+    "item": "nanab_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 240,
+    "berryYield": 3,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "18": {
+    "item": "nanab_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 240,
+    "berryYield": 3,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "19": {
+    "item": "razz_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 240,
+    "berryYield": 3,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "20": {
+    "item": "razz_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 240,
+    "berryYield": 3,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "21": {
+    "item": "rawst_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "22": {
+    "item": "pecha_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "23": {
+    "item": "pecha_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "24": {
+    "item": "rawst_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "25": {
+    "item": "pinap_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 240,
+    "berryYield": 3,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "26": {
+    "item": "chesto_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "27": {
+    "item": "wepear_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 240,
+    "berryYield": 3,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "28": {
+    "item": "wepear_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 240,
+    "berryYield": 3,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "29": {
+    "item": "wepear_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 240,
+    "berryYield": 3,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "30": {
+    "item": "pomeg_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "31": {
+    "item": "sitrus_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 1440,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "33": {
+    "item": "sitrus_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 1440,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "34": {
+    "item": "pomeg_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "35": {
+    "item": "pomeg_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "36": {
+    "item": "pomeg_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "37": {
+    "item": "aspear_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "38": {
+    "item": "aspear_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "39": {
+    "item": "aspear_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "40": {
+    "item": "pecha_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "41": {
+    "item": "pecha_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "42": {
+    "item": "pecha_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "43": {
+    "item": "razz_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 240,
+    "berryYield": 3,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "44": {
+    "item": "nanab_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 240,
+    "berryYield": 3,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "45": {
+    "item": "pinap_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 240,
+    "berryYield": 3,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "46": {
+    "item": "wepear_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 240,
+    "berryYield": 3,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "47": {
+    "item": "persim_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "48": {
+    "item": "aspear_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "49": {
+    "item": "rawst_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "50": {
+    "item": "chesto_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "52": {
+    "item": "nanab_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 240,
+    "berryYield": 3,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "53": {
+    "item": "nanab_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 240,
+    "berryYield": 3,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "55": {
+    "item": "bluk_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 240,
+    "berryYield": 3,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "56": {
+    "item": "bluk_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 240,
+    "berryYield": 3,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "58": {
+    "item": "pomeg_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "59": {
+    "item": "pomeg_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "60": {
+    "item": "grepa_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "61": {
+    "item": "grepa_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "62": {
+    "item": "leppa_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 960,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "64": {
+    "item": "leppa_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 960,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "65": {
+    "item": "grepa_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "66": {
+    "item": "chesto_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "67": {
+    "item": "pinap_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 240,
+    "berryYield": 3,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "68": {
+    "item": "persim_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "69": {
+    "item": "kelpsy_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "70": {
+    "item": "kelpsy_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "71": {
+    "item": "kelpsy_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "72": {
+    "item": "grepa_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "73": {
+    "item": "qualot_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "74": {
+    "item": "qualot_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "76": {
+    "item": "cheri_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "77": {
+    "item": "persim_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "78": {
+    "item": "persim_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "79": {
+    "item": "qualot_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "80": {
+    "item": "oran_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "81": {
+    "item": "oran_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "82": {
+    "item": "liechi_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 5760,
+    "berryYield": 1,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "83": {
+    "item": "hondew_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "84": {
+    "item": "hondew_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "85": {
+    "item": "sitrus_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 1440,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "86": {
+    "item": "leppa_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 960,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "87": {
+    "item": "pecha_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "88": {
+    "item": "sitrus_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 1440,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   },
+   "89": {
+    "item": "rawst_berry",
+    "stage": 5,
+    "minutesUntilNextStage": 720,
+    "berryYield": 2,
+    "watered": 0,
+    "regrowthCount": 0,
+    "stopGrowth": true
+   }
+  },
+  "berryClockMs": 1798027200010,
+  "inventory": {
+   "items": [
+    {
+     "itemId": "dome_fossil",
+     "quantity": 1
+    }
+   ],
+   "poke_balls": [
+    {
+     "itemId": "poke_ball",
+     "quantity": 5
+    }
+   ],
+   "tm_hm": [
+    {
+     "itemId": "tm_rock_tomb",
+     "quantity": 1
+    }
+   ],
+   "berries": [],
+   "key_items": [
+    {
+     "itemId": "town_map",
+     "quantity": 1
+    },
+    {
+     "itemId": "teachy_tv",
+     "quantity": 1
+    },
+    {
+     "itemId": "tm_case",
+     "quantity": 1
+    }
+   ]
+  },
+  "money": 4912,
+  "flags": [
+   "FLAG_HIDE_OAK_IN_PALLET_TOWN",
+   "FLAG_HIDE_BILL_HUMAN_SEA_COTTAGE",
+   "FLAG_HIDE_POKEHOUSE_FUJI",
+   "FLAG_HIDE_LIFT_KEY",
+   "FLAG_HIDE_SILPH_SCOPE",
+   "FLAG_HIDE_CERULEAN_RIVAL",
+   "FLAG_HIDE_SS_ANNE_RIVAL",
+   "FLAG_HIDE_VERMILION_CITY_OAKS_AIDE",
+   "FLAG_HIDE_SAFFRON_CIVILIANS",
+   "FLAG_HIDE_ROUTE_22_RIVAL",
+   "FLAG_HIDE_OAK_IN_CHAMP_ROOM",
+   "FLAG_HIDE_CREDITS_RIVAL",
+   "FLAG_HIDE_CREDITS_OAK",
+   "FLAG_HIDE_CINNABAR_BILL",
+   "FLAG_HIDE_CINNABAR_SEAGALLOP",
+   "FLAG_HIDE_CINNABAR_POKECENTER_BILL",
+   "FLAG_HIDE_LORELEI_IN_HER_HOUSE",
+   "FLAG_HIDE_SAFFRON_FAN_CLUB_BLACKBELT",
+   "FLAG_HIDE_SAFFRON_FAN_CLUB_ROCKER",
+   "FLAG_HIDE_SAFFRON_FAN_CLUB_WOMAN",
+   "FLAG_HIDE_SAFFRON_FAN_CLUB_BEAUTY",
+   "FLAG_HIDE_TWO_ISLAND_GAME_CORNER_LOSTELLE",
+   "FLAG_HIDE_TWO_ISLAND_GAME_CORNER_BIKER",
+   "FLAG_HIDE_TWO_ISLAND_WOMAN",
+   "FLAG_HIDE_TWO_ISLAND_BEAUTY",
+   "FLAG_HIDE_TWO_ISLAND_SUPER_NERD",
+   "FLAG_HIDE_LOSTELLE_IN_HER_HOME",
+   "FLAG_HIDE_THREE_ISLAND_LONE_BIKER",
+   "FLAG_HIDE_FOUR_ISLAND_RIVAL",
+   "FLAG_HIDE_DOTTED_HOLE_SCIENTIST",
+   "FLAG_HIDE_RESORT_GORGEOUS_SELPHY",
+   "FLAG_HIDE_RESORT_GORGEOUS_INSIDE_SELPHY",
+   "FLAG_HIDE_SELPHYS_BUTLER",
+   "FLAG_HIDE_DEOXYS",
+   "FLAG_HIDE_LORELEI_HOUSE_MEOWTH_DOLL",
+   "FLAG_HIDE_LORELEI_HOUSE_CHANSEY_DOLL",
+   "FLAG_HIDE_LORELEIS_HOUSE_NIDORAN_F_DOLL",
+   "FLAG_HIDE_LORELEI_HOUSE_JIGGLYPUFF_DOLL",
+   "FLAG_HIDE_LORELEIS_HOUSE_NIDORAN_M_DOLL",
+   "FLAG_HIDE_LORELEIS_HOUSE_FEAROW_DOLL",
+   "FLAG_HIDE_LORELEIS_HOUSE_PIDGEOT_DOLL",
+   "FLAG_HIDE_LORELEIS_HOUSE_LAPRAS_DOLL",
+   "FLAG_HIDE_POSTGAME_GOSSIPERS",
+   "FLAG_HIDE_FAME_CHECKER_ERIKA_JOURNALS",
+   "FLAG_HIDE_FAME_CHECKER_KOGA_JOURNAL",
+   "FLAG_HIDE_FAME_CHECKER_LT_SURGE_JOURNAL",
+   "FLAG_HIDE_SAFFRON_CITY_POKECENTER_SABRINA_JOURNALS",
+   "FLAG_WORLD_MAP_PALLET_TOWN",
+   "FLAG_VISITED_OAKS_LAB",
+   "FLAG_HIDE_BULBASAUR_BALL",
+   "FLAG_SYS_POKEMON_GET",
+   "FLAG_PALLET_LADY_NOT_BLOCKING_SIGN",
+   "FLAG_HIDE_CHARMANDER_BALL",
+   "FLAG_DEFEATED_TRAINER_RIVAL_OAKS_LAB_CHARMANDER",
+   "FLAG_HIDE_RIVAL_IN_LAB",
+   "FLAG_BEAT_RIVAL_IN_OAKS_LAB",
+   "FLAG_HIDE_POKEDEX",
+   "FLAG_SYS_POKEDEX_GET",
+   "FLAG_HIDE_TOWN_MAP",
+   "FLAG_WORLD_MAP_VIRIDIAN_CITY",
+   "FLAG_DEFEATED_TRAINER_RIVAL_ROUTE22_EARLY_CHARMANDER",
+   "FLAG_DEFEATED_TRAINER_LEADER_BROCK",
+   "FLAG_DEFEATED_BROCK",
+   "FLAG_BADGE01_GET",
+   "FLAG_HIDE_PEWTER_CITY_GYM_GUIDE",
+   "FLAG_DEFEATED_TRAINER_CAMPER_LIAM",
+   "FLAG_GOT_TM39_FROM_BROCK",
+   "FLAG_WORLD_MAP_PEWTER_CITY",
+   "FLAG_HIDE_PEWTER_CITY_RUNNING_SHOES_GUY",
+   "FLAG_SYS_B_DASH",
+   "FLAG_DEFEATED_TRAINER_SUPER_NERD_MIGUEL",
+   "FLAG_HIDE_DOME_FOSSIL",
+   "FLAG_HIDE_HELIX_FOSSIL",
+   "FLAG_GOT_DOME_FOSSIL",
+   "FLAG_GOT_FOSSIL_FROM_MT_MOON",
+   "FLAG_WORLD_MAP_CERULEAN_CITY"
+  ],
+  "vars": {
+   "VAR_MAP_SCENE_PALLET_TOWN_PLAYERS_HOUSE_2F": 1,
+   "VAR_MASSAGE_COOLDOWN_STEP_COUNTER": 6,
+   "VAR_MAP_SCENE_PALLET_TOWN_PROFESSOR_OAKS_LAB": 6,
+   "VAR_MAP_SCENE_PALLET_TOWN_OAK": 1,
+   "VAR_STARTER_MON": 0,
+   "VAR_MAP_SCENE_VIRIDIAN_CITY_MART": 2,
+   "VAR_MAP_SCENE_POKEMON_CENTER_TEALA": 1,
+   "VAR_MAP_SCENE_VIRIDIAN_CITY_OLD_MAN": 2,
+   "VAR_MAP_SCENE_PALLET_TOWN_RIVALS_HOUSE": 2,
+   "VAR_MAP_SCENE_ROUTE22": 2,
+   "VAR_OBJ_GFX_ID_0": 263,
+   "VAR_MAP_SCENE_PEWTER_CITY": 2,
+   "VAR_MAP_SCENE_PEWTER_CITY_MUSEUM_1F": 0,
+   "VAR_LAST_TALKED": 3,
+   "VAR_MAP_SCENE_MT_MOON_B2F": 1
+  },
+  "pokedex": {
+   "seen": [
+    "bulbasaur",
+    "charmander",
+    "pidgey",
+    "geodude",
+    "onix",
+    "grimer",
+    "voltorb",
+    "koffing"
+   ],
+   "caught": [
+    "bulbasaur"
+   ]
+  },
+  "badges": [
+   "badge1"
+  ],
+  "repelStepsLeft": 0,
+  "playTimeMs": 2350,
+  "clockStartDay": 20810,
+  "lastDailyUpdate": 20810,
+  "respawn": "HEAL_LOCATION_PALLET_TOWN",
+  "stats": {
+   "steps": 6,
+   "total_battles": 4,
+   "trainer_battles": 4
+  },
+  "dossier": {
+   "oak": {
+    "look": "color",
+    "notes": 2
+   },
+   "daisy": {
+    "look": "color",
+    "notes": 0
+   },
+   "brock": {
+    "look": "color",
+    "notes": 2
+   }
+  },
+  "recap": [
+   {
+    "stage": {
+     "map": "ViridianCity_Frlg",
+     "at": {
+      "x": 20,
+      "y": 8
+     },
+     "facing": "right",
+     "mode": "walk",
+     "actors": [
+      {
+       "id": 1,
+       "x": 8,
+       "y": 26,
+       "facing": "down"
+      },
+      {
+       "id": 2,
+       "x": 11,
+       "y": 24,
+       "facing": "down"
+      },
+      {
+       "id": 3,
+       "x": 34,
+       "y": 11,
+       "facing": "up"
+      },
+      {
+       "id": 4,
+       "x": 21,
+       "y": 8,
+       "facing": "left"
+      },
+      {
+       "id": 5,
+       "x": 20,
+       "y": 12,
+       "facing": "up"
+      },
+      {
+       "id": 6,
+       "x": 33,
+       "y": 26,
+       "facing": "up"
+      },
+      {
+       "id": 7,
+       "x": 16,
+       "y": 22,
+       "facing": "down"
+      },
+      {
+       "id": 8,
+       "x": 18,
+       "y": 5,
+       "facing": "down"
+      },
+      {
+       "id": 9,
+       "x": 17,
+       "y": 5,
+       "facing": "down"
+      }
+     ],
+     "weather": "sunny"
+    },
+    "steps": [
+     {
+      "kind": "line",
+      "line": {
+       "key": "gText_QuestLog_ObtainedItemInLocation",
+       "vars": {
+        "PLAYER": "Leo",
+        "STR_VAR_1": {
+         "of": "map",
+         "id": "ViridianCity_Frlg"
+        },
+        "STR_VAR_2": {
+         "of": "item",
+         "id": "teachy_tv"
+        }
+       }
+      },
+      "after": 1
+     }
+    ]
+   },
+   {
+    "stage": {
+     "map": "Route22_Frlg",
+     "at": {
+      "x": 33,
+      "y": 5
+     },
+     "facing": "left",
+     "mode": "walk",
+     "actors": [
+      {
+       "id": 1,
+       "x": 32,
+       "y": 5,
+       "facing": "right"
+      }
+     ],
+     "weather": "sunny"
+    },
+    "steps": [
+     {
+      "kind": "line",
+      "line": {
+       "key": "gText_QuestLog_TookOnTrainersMonWithMonAndWon",
+       "vars": {
+        "DYNAMIC_0": {
+         "of": "map",
+         "id": "Route22_Frlg"
+        },
+        "DYNAMIC_1": "BLUE",
+        "DYNAMIC_2": {
+         "of": "species",
+         "id": ""
+        },
+        "DYNAMIC_3": {
+         "of": "species",
+         "id": "swampert"
+        },
+        "DYNAMIC_4": {
+         "of": "text",
+         "id": "gText_QuestLog_Handily"
+        }
+       }
+      },
+      "after": 1
+     }
+    ]
+   },
+   {
+    "stage": {
+     "map": "PewterCity_Gym_Frlg",
+     "at": {
+      "x": 6,
+      "y": 6
+     },
+     "facing": "up",
+     "mode": "walk",
+     "actors": [
+      {
+       "id": 1,
+       "x": 6,
+       "y": 5,
+       "facing": "down"
+      },
+      {
+       "id": 2,
+       "x": 3,
+       "y": 8,
+       "facing": "right"
+      },
+      {
+       "id": 3,
+       "x": 7,
+       "y": 12,
+       "facing": "down"
+      }
+     ]
+    },
+    "steps": [
+     {
+      "kind": "line",
+      "line": {
+       "key": "gText_QuestLog_TookOnGymLeadersMonWithMonAndWon",
+       "vars": {
+        "DYNAMIC_0": {
+         "of": "map",
+         "id": "PewterCity_Gym_Frlg"
+        },
+        "DYNAMIC_1": "BROCK",
+        "DYNAMIC_2": {
+         "of": "species",
+         "id": ""
+        },
+        "DYNAMIC_3": {
+         "of": "species",
+         "id": "swampert"
+        },
+        "DYNAMIC_4": {
+         "of": "text",
+         "id": "gText_QuestLog_Somehow"
+        }
+       }
+      },
+      "after": 1
+     }
+    ]
+   },
+   {
+    "stage": {
+     "map": "MtMoon_B2F_Frlg",
+     "at": {
+      "x": 13,
+      "y": 8
+     },
+     "facing": "up",
+     "mode": "walk",
+     "actors": [
+      {
+       "id": 2,
+       "x": 14,
+       "y": 7,
+       "facing": "down"
+      },
+      {
+       "id": 3,
+       "x": 13,
+       "y": 11,
+       "facing": "right"
+      },
+      {
+       "id": 4,
+       "x": 37,
+       "y": 21,
+       "facing": "down"
+      },
+      {
+       "id": 5,
+       "x": 12,
+       "y": 20,
+       "facing": "down"
+      },
+      {
+       "id": 6,
+       "x": 35,
+       "y": 12,
+       "facing": "up"
+      },
+      {
+       "id": 7,
+       "x": 18,
+       "y": 27,
+       "facing": "down"
+      },
+      {
+       "id": 8,
+       "x": 30,
+       "y": 26,
+       "facing": "down"
+      },
+      {
+       "id": 9,
+       "x": 35,
+       "y": 5,
+       "facing": "down"
+      },
+      {
+       "id": 10,
+       "x": 24,
+       "y": 6,
+       "facing": "down"
+      },
+      {
+       "id": 11,
+       "x": 3,
+       "y": 11,
+       "facing": "down"
+      }
+     ]
+    },
+    "steps": [
+     {
+      "kind": "line",
+      "line": {
+       "key": "gText_QuestLog_ObtainedItemInLocation",
+       "vars": {
+        "PLAYER": "Leo",
+        "STR_VAR_1": {
+         "of": "map",
+         "id": "MtMoon_B2F_Frlg"
+        },
+        "STR_VAR_2": {
+         "of": "item",
+         "id": "dome_fossil"
+        }
+       }
+      },
+      "after": 1
+     },
+     {
+      "kind": "object",
+      "target": 3,
+      "steps": [
+       {
+        "kind": "walk",
+        "direction": "right",
+        "speed": "normal"
+       },
+       {
+        "kind": "walk",
+        "direction": "up",
+        "speed": "normal"
+       },
+       {
+        "kind": "walk",
+        "direction": "up",
+        "speed": "normal"
+       },
+       {
+        "kind": "walk",
+        "direction": "up",
+        "speed": "normal"
+       }
+      ],
+      "after": 1
+     }
+    ]
+   }
+  ]
+ }
+}

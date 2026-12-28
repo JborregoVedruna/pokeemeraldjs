@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { badTexts, saveNames, startGame } from './harness';
+import { badTexts, hasKanto, KANTO, kantoSaveNames, saveNames, startGame } from './harness';
 
 /** Todas las partidas de prueba: se cargan, se juega un poco y se guardan. */
 describe('partidas de prueba', () => {
-  it.each(saveNames)('%s se carga, se juega y se guarda', async (name) => {
-    const game = await startGame(name);
+  it.each([...saveNames, ...(hasKanto ? kantoSaveNames : [])])('%s se carga, se juega y se guarda', async (name) => {
+    const game = await startGame(name, {}, 7, {}, name.startsWith('kanto/') ? KANTO : '');
     const { app } = game;
     expect(app.queries.player()?.party.length).toBeGreaterThan(0);
     await game.send({ type: 'player.interact' });
@@ -17,7 +17,7 @@ describe('partidas de prueba', () => {
     const before = app.queries.player();
     expect(await game.send({ type: 'game.save', slot: 'otra' })).toBe(true);
     const saved = await app.queries.exportSave('otra');
-    // Lo guardado es JSON: nada se pierde al escribirlo.
-    expect(JSON.parse(JSON.stringify(saved?.player))).toEqual(JSON.parse(JSON.stringify({ ...before, playTimeMs: saved?.player.playTimeMs })));
+    // Lo guardado es JSON: nada se pierde al escribirlo (el resumen de la aventura se cierra al guardar).
+    expect(JSON.parse(JSON.stringify(saved?.player))).toEqual(JSON.parse(JSON.stringify({ ...before, playTimeMs: saved?.player.playTimeMs, recap: saved?.player.recap })));
   });
 });

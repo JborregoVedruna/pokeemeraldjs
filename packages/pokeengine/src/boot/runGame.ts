@@ -7,7 +7,7 @@ import { createPhaserGame } from '../createPhaserGame';
 import type { GameDefinition, NewGameStart } from '../game/GameDefinition';
 import { VirtualPad } from '../input/VirtualPad';
 import type { NewGameProfile } from '../menus/TitleScreen';
-import { setLastSlot } from '../menus/settings';
+import { setLastSlot, useSlotsOf } from '../menus/settings';
 import { openMenu } from '../scenes/MenuScene';
 import { holdOverworldBlack, runOverworldCutscene } from '../scenes/OverworldScene';
 import { audioProxy } from './audioProxy';
@@ -78,14 +78,15 @@ export const runGame = async (options: RunGameOptions): Promise<RunningGame> => 
   let audio: IAudioPort | null = null;
   const data = new FetchDataRepository(`${baseUrl}data/`, options.features ?? {});
   const random = createBrowserRandom();
-  const [{ services, catalog }, storage, strings] = await Promise.all([loadDomainServices(data, random), openSaveStorage(), data.getStrings().catch(() => ({}))]);
+  const game = typeof options.game === 'function' ? await options.game(`${baseUrl}data/`) : options.game;
+  useSlotsOf(game.saves);
+  const [{ services, catalog }, storage, strings] = await Promise.all([loadDomainServices(data, random), openSaveStorage(game.saves), data.getStrings().catch(() => ({}))]);
   // Los textos del juego (strings-en.json); los del motor ya vienen en core-en.json, ui-en.json y battle-en.json.
   registerTexts('en', strings);
   const app = createGameApplication(
     { renderer: rendererProxy(() => renderer, onReset), audio: audioProxy(() => audio), data, storage, events, random, clock: new SystemClock() },
     services,
   );
-  const game = typeof options.game === 'function' ? await options.game(`${baseUrl}data/`) : options.game;
   const phaser = await createPhaserGame({ parent, assetsBaseUrl: `${baseUrl}assets`, commandBus: app.commands, catalog, pad, app, game });
   renderer = phaser.renderer;
   audio = phaser.audio;

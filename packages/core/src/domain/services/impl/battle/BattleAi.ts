@@ -1,3 +1,4 @@
+import { coached } from './Coach';
 import { matchupPoints } from '../../../battle/BringPick';
 import type { BattleAction, BattlerRef } from '../../../battle/BattleTypes';
 import type { Move } from '../../../pokemon/Move';
@@ -97,6 +98,8 @@ export class BattleAi {
 
   /** Las banderas de quien lleva a ese combatiente, con las que van incluidas en otras (GetAiFlags). */
   private flagsOf(draft: BattleDraft, actor: BattlerRef): Set<TrainerAiFlag> {
+    // AI_FLAG_FIRST_BATTLE: en el combate que guía el profesor, el rival ataca al azar.
+    if (coached(draft) && actor.side === 'opponent') return new Set();
     const side = draft.side(actor.side);
     const trainer = side.owners && actor.slot === 1 ? side.trainerB : side.trainer;
     const flags = new Set<TrainerAiFlag>(trainer?.aiFlags ?? (actor.side === 'player' && draft.fieldNum('aiPlays') > 0 ? BASIC : draft.kind === 'wild' && actor.side === 'opponent' ? this.wildFlags(draft) : []));

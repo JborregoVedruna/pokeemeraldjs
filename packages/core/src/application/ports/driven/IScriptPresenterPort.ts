@@ -516,9 +516,9 @@ export interface IScriptPresenterPort {
   runContest?(controller: ContestController): Promise<void>;
   /** La pantalla de resultados (contest_util.c: ShowContestResults). */
   showContestResults?(controller: ContestController): Promise<void>;
-  /** ShowContestEntryMonPic / HideContestEntryMonPic: el Pokémon que sale al escenario, en su ventana. */
-  showContestMonPic?(speciesId: string): Promise<void>;
-  hideContestMonPic?(): Promise<void>;
+  /** ScriptMenu_ShowPokemonPic y ShowContestEntryMonPic: un Pokémon de frente en una ventana de 8×8 casillas. */
+  showMonPic?(view: { readonly species: string; readonly left: number; readonly top: number }): Promise<void>;
+  hideMonPic?(): Promise<void>;
   /** OpenMuseumFossilPic: el dibujo de una exposición en una ventana de 8×8 casillas; cuál es lo sabe el juego (`GameDefinition.exhibits`). */
   showExhibit?(view: { /** La especie del cuadro (`kabutops`). */ readonly id: string; readonly left: number; readonly top: number }): Promise<void>;
   hideExhibit?(): Promise<void>;

@@ -223,6 +223,8 @@ export type ScriptEffect =
   | { readonly kind: 'roulette'; readonly table: number; readonly specialRate: boolean }
   /** setstepcallback STEP_CB_*: lo que pasa en cada paso en este mapa (suelo agrietado…). */
   | { readonly kind: 'step_callback'; readonly callback: string }
+  /** showmonpic / hidemonpic: enseña enmarcado un Pokémon (con la ventana en esa casilla), o lo quita. */
+  | { readonly kind: 'mon_pic'; readonly pic: { readonly species: string; readonly left: number; readonly top: number } | null }
   /** setholewarp: a dónde se cae por los agujeros; warphole: caer (map null = el de setholewarp). */
   | { readonly kind: 'hole_warp'; readonly mapConstant: string }
   | { readonly kind: 'warp_hole'; readonly mapConstant: string | null }
@@ -1180,11 +1182,11 @@ export class ScriptEngine {
           return finish({ kind: 'warp_hole', mapConstant: a0 === 'MAP_UNDEFINED' || a0 === undefined ? null : String(a0) });
         case 'givemon':
           temps['VAR_RESULT'] = 0;
-          return finish({ kind: 'give_mon', species: String(a0), level: value(a1) });
+          return finish({ kind: 'give_mon', species: String(named('SPECIES_', a0)), level: value(a1) });
         // giveegg (ScriptGiveEgg): un huevo de esa especie.
         case 'giveegg':
           temps['VAR_RESULT'] = 0;
-          return finish({ kind: 'give_mon', species: String(a0), level: 0, egg: true });
+          return finish({ kind: 'give_mon', species: String(named('SPECIES_', a0)), level: 0, egg: true });
         case 'giveitem':
           temps['VAR_RESULT'] = 1;
           return finish({ kind: 'give_item', item: String(itemArg(a0)), quantity: Math.max(1, value(a1) || 1) });
@@ -2204,8 +2206,11 @@ export class ScriptEngine {
         case 'incrementgamestat':
           if (typeof a0 === 'string') player = player.incrementStat(a0.replace(/^GAME_STAT_/, '').toLowerCase());
           continue;
+        // ScriptMenu_ShowPokemonPic / HidePokemonPic: el Pokémon en su ventana.
         case 'showmonpic':
+          return finish({ kind: 'mon_pic', pic: { species: String(named('SPECIES_', a0)).replace(/^SPECIES_/, '').toLowerCase(), left: value(a1), top: value(a2) } });
         case 'hidemonpic':
+          return finish({ kind: 'mon_pic', pic: null });
         case 'hideplayer':
         // ScrCmd_erasebox: "Nopped in Emerald"; textcolor solo cambia el color en Rojo Fuego/Verde Hoja.
         case 'erasebox':

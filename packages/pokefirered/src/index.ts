@@ -19,8 +19,12 @@ const CREDITS_COLORS = { 1: { fg: 0xffffff, shadow: 0x626262 }, 5: { fg: 0xffbd7
 /** Los huecos de decoración de los dormitorios, vacíos al empezar (FLAG_DECORATION_1 a _14). */
 const EMPTY_DECORATIONS = Array.from({ length: 14 }, (_, i) => `FLAG_DECORATION_${i + 1}`);
 
+/** Con qué nombre se guardan sus partidas: las suyas, aparte de las de Esmeralda. */
+const SAVES = 'firered';
+
 /** La definición de Rojo Fuego a partir de sus datos de presentación (`data/firered.json`). */
 export const fireRedGame = (data: FireRedData): GameDefinition => ({
+  saves: SAVES,
   title: {
     intro: async (ctx, fade) => {
       fade.set(BLACK, 0);
@@ -48,9 +52,9 @@ export const fireRedGame = (data: FireRedData): GameDefinition => ({
 export const loadFireRedGame = async (dataBaseUrl: string): Promise<GameDefinition> => {
   try {
     const response = await fetch(`${dataBaseUrl}firered.json`);
-    if (!response.ok) return {};
+    if (!response.ok) return { saves: SAVES };
     return fireRedGame((await response.json()) as FireRedData);
   } catch {
-    return {};
+    return { saves: SAVES };
   }
 };

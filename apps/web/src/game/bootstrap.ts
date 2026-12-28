@@ -27,15 +27,23 @@ const placedAt = (save: unknown, params: URLSearchParams): unknown => {
   return { ...rest, player: { ...player, movementMode: params.get('mode') ?? 'walk', location: { mapId, position: { x: Number(x), y: Number(y) }, facing: facing ?? 'down' } } };
 };
 
-/** Desarrollo: la partida de prueba de ?save=<nombre> (packages/pokeemerald/saves), si se pide y existe. */
-const devSave = async (params: URLSearchParams): Promise<unknown> => {
-  const files = import.meta.glob('../../../../packages/pokeemerald/saves/*.json', { import: 'default' });
-  Object.assign(window, { pokejsSaves: Object.keys(files).map((f) => f.replace(/^.*\/(.*)\.json$/, '$1')) });
+/**
+ * Desarrollo: la partida de prueba de ?save=<nombre> (packages/<juego>/saves), si se pide y existe. En Rojo Fuego valen también las de
+ * Esmeralda, con `at` para ponerlas en Kanto.
+ */
+const devSave = async (params: URLSearchParams, fireRed: boolean): Promise<unknown> => {
+  const files = {
+    ...import.meta.glob('../../../../packages/pokeemerald/saves/*.json', { import: 'default' }),
+    ...(fireRed ? import.meta.glob('../../../../packages/pokefirered/saves/*.json', { import: 'default' }) : {}),
+  };
+  const nameOf = (file: string): string => file.replace(/^.*\/(.*)\.json$/, '$1');
+  const own = Object.keys(files).filter((f) => f.includes('/pokefirered/') === fireRed);
+  Object.assign(window, { pokejsSaves: own.map(nameOf) });
   const name = params.get('save');
   if (!name) return undefined;
-  const loader = Object.entries(files).find(([f]) => f.endsWith(`/${name}.json`))?.[1];
-  if (loader) return placedAt(await loader(), params);
-  console.error(`[pokejs] No existe la partida de pruebas "${name}". Hay: ${Object.keys(files).join(', ')}`);
+  const file = [...own, ...Object.keys(files)].find((f) => nameOf(f) === name);
+  if (file) return placedAt(await files[file]!(), params);
+  console.error(`[pokejs] No existe la partida de pruebas "${name}". Hay: ${own.map(nameOf).join(', ')}`);
   return undefined;
 };
 
@@ -52,16 +60,18 @@ const exposeToConsole = ({ app, phaser, pad }: RunningGame): void => {
  */
 export const bootstrap = async (root: HTMLElement, baseUrl: string): Promise<GameApplication> => {
   const params = new URLSearchParams(DEV_MODE ? location.search : '');
-  // Desarrollo: ?game=firered juega con lo extraído como Rojo Fuego (npm run data:extract:firered, en packages/pokefirered/public).
-  const fireRed = params.get('game') === 'firered';
+  // ?game=firered, también en la web publicada: Rojo Fuego.
+  const fireRed = new URLSearchParams(location.search).get('game') === 'firered';
   const pad = new VirtualPad();
   bindTouchControls(document, pad);
-  const save = DEV_MODE ? await devSave(params) : undefined;
+  const save = DEV_MODE ? await devSave(params, fireRed) : undefined;
   const { app } = await runGame({
     parent: root,
     baseUrl: fireRed ? `${baseUrl}firered/` : baseUrl,
     game: fireRed ? loadFireRedGame : loadEmeraldGame,
     pad,
+    // Al volver a empezar se sigue en el mismo juego (y sin la partida de pruebas).
+    onReset: () => location.assign(fireRed ? `${location.pathname}?game=firered` : location.pathname),
     ...(DEV_MODE ? { features: devFeatures(params), onReady: exposeToConsole } : {}),
     ...(save !== undefined ? { save } : {}),
   });

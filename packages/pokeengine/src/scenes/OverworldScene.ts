@@ -1094,15 +1094,15 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
   private framedPicture: { destroy(): void }[] = [];
 
   /**
-   * OpenMuseumFossilPic: una imagen dentro de una ventana de 8×8 casillas con el marco normal, sobre el mapa. Se queda hasta
+   * OpenMuseumFossilPic y ScriptMenu_ShowPokemonPic: una imagen dentro de una ventana de 8×8 casillas con el marco normal, sobre el mapa. Se queda hasta
    * `hideFramedPicture`.
-   * @param picture `sprite`: la dirección de la imagen (64×64); `left` y `top`: la casilla de la ventana.
+   * @param picture `sprite`: la dirección de la imagen (64×64, o una tira de fotogramas de ese tamaño, de la que se ve el primero); `left` y `top`: la casilla de la ventana.
    */
   async showFramedPicture(picture: { readonly sprite: string; readonly left: number; readonly top: number }): Promise<void> {
     await this.hideFramedPicture();
     const key = `asset:${picture.sprite}`;
     if (!this.textures.exists(key)) {
-      this.load.image(key, picture.sprite);
+      this.load.spritesheet(key, picture.sprite, { frameWidth: 64, frameHeight: 64 });
       await new Promise<void>((resolve) => {
         this.load.once(Phaser.Loader.Events.COMPLETE, () => resolve());
         this.load.start();
@@ -1112,7 +1112,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     // La ventana, en (x, y) + 1 casilla (CreateWindowFromRect), y el dibujo en su centro: (x·8 + 40, y·8 + 40).
     this.framedPicture = [
       new GbaWindow(this, { left: picture.left + 1, top: picture.top + 1, width: 8, height: 8 }, { depth }),
-      this.add.image(picture.left * 8 + 40, picture.top * 8 + 40, key).setScrollFactor(0).setDepth(depth + 1),
+      this.add.image(picture.left * 8 + 40, picture.top * 8 + 40, key, 0).setScrollFactor(0).setDepth(depth + 1),
     ];
   }
 
@@ -1120,34 +1120,6 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
   async hideFramedPicture(): Promise<void> {
     for (const o of this.framedPicture) o.destroy();
     this.framedPicture = [];
-  }
-
-  /** ShowContestEntryMonPic: el Pokémon en su ventana (10,3 de 8×8 casillas), con su grito. */
-  private contestPic: { destroy(): void }[] = [];
-  /** Enseña enmarcado el dibujo de un Pokémon. */
-  async showContestMonPic(speciesId: string): Promise<void> {
-    await this.hideContestMonPic();
-    const catalog = this.registry.get(REGISTRY_KEYS.catalog) as BattleCatalog | undefined;
-    const front = catalog?.species.get(speciesId as never)?.sprites.front;
-    const depth = DEPTH.ui - 40;
-    const box = new GbaWindow(this, { left: 10, top: 3, width: 8, height: 8 }, { depth });
-    this.contestPic.push(box);
-    if (front) {
-      const key = `asset:${front}`;
-      if (!this.textures.exists(key)) {
-        this.load.spritesheet(key, front, { frameWidth: 64, frameHeight: 64 });
-        await new Promise<void>((resolve) => {
-          this.load.once(Phaser.Loader.Events.COMPLETE, () => resolve());
-          this.load.start();
-        });
-      }
-      this.contestPic.push(this.add.image(11 * 8 + 32, 3 * 8 + 40, key, 0).setScrollFactor(0).setDepth(depth + 1));
-    }
-  }
-  /** Quita el dibujo del Pokémon. */
-  async hideContestMonPic(): Promise<void> {
-    for (const o of this.contestPic) o.destroy();
-    this.contestPic = [];
   }
 
   /** Espera a que se pulse A o B (waitbuttonpress). */

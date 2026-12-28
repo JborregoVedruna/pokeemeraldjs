@@ -40,3 +40,16 @@ describe('el museo', () => {
     expect(s.errors).toEqual([]);
   });
 });
+
+describe('el laboratorio de Oak', () => {
+  it('el inicial sale en su ventana mientras se pregunta, y se quita', async () => {
+    s = await kantoStage({}, { party: [], vars: { VAR_MAP_SCENE_PALLET_TOWN_PROFESSOR_OAKS_LAB: 2 } }, { at: ['PalletTown_ProfessorOaksLab_Frlg', 9, 5, 'up'] });
+    const pictures = (): number => s.phaser.scene.getScene('OverworldScene').children.list.filter((o) => /front/.test((o as Phaser.GameObjects.Image).texture?.key ?? '')).length;
+    await go(s, ['a']);
+    await s.until('sale el Pokémon', () => pictures() === 1);
+    for (let i = 0; i < 40 && s.app.session.requirePlayer().data.party.length === 0; i++) await go(s, ['a']);
+    expect(s.app.session.requirePlayer().data.party.map((m) => String(m.speciesId))).toEqual(['squirtle']);
+    expect(pictures()).toBe(0);
+    expect(s.errors).toEqual([]);
+  });
+});

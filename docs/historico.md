@@ -1344,3 +1344,16 @@ detalle, y lo que queda (menú de información del combate, Comandar: FASE 27), 
   Extrayendo desde cero salió un fallo de orden: los muñecos y cojines del mapa dependían de los adornos de una pasada anterior.
 - **JSDoc** en las 1698 clases, métodos y funciones que no lo tenían.
 - **Pruebas que lo vigilan**: `architecture`, `names`, `jsdoc` (motor) y `distribute` (extractor).
+
+## Rojo Fuego (2026-12-28)
+
+- **Contenido**: 417 mapas de Kanto y las Islas Sete, extraídos de `pokeemerald-expansion` leída como Rojo Fuego (`IS_FRLG`). Los exclusivos de
+  Verde Hoja comparten hueco al 50 %. Buscapelea, errantes, fondos de combate y músicas: función del motor con los datos de cada juego.
+- **Sacado de `pret/pokefirered`** (en expansion no funciona): Memorín, Poké Tele, Tubo MT-MO, Saco Bayas, ayuda con L y R, resumen de la
+  aventura y los cuadros de los fósiles.
+- **Pruebas**: `kantoStory.test.ts` juega la historia en 46 capítulos, de Oak al Almacén Rocket, y escribe las 21 partidas de prueba; `world`
+  habla con todos, lee cada cartel y pisa cada disparador también en Kanto.
+- **Fallos que salieron jugándola**: elegir el inicial reventaba (`givemon` con la especie en una variable); las MT y MO que regalan no
+  llegaban a la mochila (los guiones las nombran por su número: `machineNumbers`); «ITEMS POCKET POCKET»; no salía la ventana del Pokémon
+  (`showmonpic`); y el rival del primer combate usaba su IA normal.
+- **Ranuras por juego** (`GameDefinition.saves`): los dos juegos compartían las tres ranuras y guardar en uno habría pisado las del otro.

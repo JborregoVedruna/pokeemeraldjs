@@ -1,19 +1,22 @@
 import type { ISaveStoragePort, SaveData, SaveSlotSummary } from '@pokejs/core';
 
-const PREFIX = 'pokejs.save.';
-
 /** ISaveStoragePort sobre LocalStorage. (Se podrá cambiar por IndexedDB sin tocar el núcleo.) */
 export class LocalStorageSaveStorage implements ISaveStoragePort {
-  constructor(private readonly storage: Storage = window.localStorage) {}
+  private readonly prefix: string;
+
+  /** `game`: el juego del que son las partidas (`GameDefinition.saves`); vacío, las de siempre. */
+  constructor(game = '', private readonly storage: Storage = window.localStorage) {
+    this.prefix = game ? `pokejs.${game}.save.` : 'pokejs.save.';
+  }
 
   /** Guarda la partida en esa ranura. */
   async save(slot: string, data: SaveData): Promise<void> {
-    this.storage.setItem(PREFIX + slot, JSON.stringify(data));
+    this.storage.setItem(this.prefix + slot, JSON.stringify(data));
   }
 
   /** La partida de esa ranura, o `null`. */
   async load(slot: string): Promise<SaveData | null> {
-    const raw = this.storage.getItem(PREFIX + slot);
+    const raw = this.storage.getItem(this.prefix + slot);
     return raw ? (JSON.parse(raw) as SaveData) : null;
   }
 
@@ -22,11 +25,11 @@ export class LocalStorageSaveStorage implements ISaveStoragePort {
     const out: SaveSlotSummary[] = [];
     for (let i = 0; i < this.storage.length; i++) {
       const key = this.storage.key(i);
-      if (!key?.startsWith(PREFIX)) continue;
-      const data = await this.load(key.slice(PREFIX.length));
+      if (!key?.startsWith(this.prefix)) continue;
+      const data = await this.load(key.slice(this.prefix.length));
       if (!data) continue;
       out.push({
-        slot: key.slice(PREFIX.length),
+        slot: key.slice(this.prefix.length),
         savedAt: data.savedAt,
         playerName: data.player.name,
         playTimeMs: data.player.playTimeMs,
@@ -41,6 +44,6 @@ export class LocalStorageSaveStorage implements ISaveStoragePort {
 
   /** Vacía esa ranura. */
   async delete(slot: string): Promise<void> {
-    this.storage.removeItem(PREFIX + slot);
+    this.storage.removeItem(this.prefix + slot);
   }
 }

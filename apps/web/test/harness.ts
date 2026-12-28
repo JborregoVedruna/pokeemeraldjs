@@ -26,7 +26,9 @@ import { loadDomainServices } from '../../../packages/pokeengine/src/boot/domain
 const publicOf = (name: string): string => fileURLToPath(new URL(`../../../packages/${name}/public`, import.meta.url));
 /** Lo de cada juego, por su `public`; lo común lo pone el motor. */
 const GAMES = { emerald: publicOf('pokeemerald'), firered: publicOf('pokefirered') };
-const SAVES = new URL('../../../packages/pokeemerald/saves/', import.meta.url);
+const savesOf = (name: string): URL => new URL(`../../../packages/${name}/saves/`, import.meta.url);
+const SAVES = savesOf('pokeemerald');
+const KANTO_SAVES = savesOf('pokefirered');
 
 /** `fetch` que lee los JSON del disco: el repositorio es el mismo que usa la web. */
 globalThis.fetch = (async (url: string) => {
@@ -43,9 +45,11 @@ globalThis.fetch = (async (url: string) => {
 /** Un solo repositorio para todas las partidas: los datos se leen una vez. */
 export const data = new FetchDataRepository('');
 export const saveNames = readdirSync(SAVES).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)).sort();
+/** Las de Rojo Fuego llevan delante `kanto/`. */
+export const kantoSaveNames = readdirSync(KANTO_SAVES).filter((f) => f.endsWith('.json')).map((f) => `kanto/${f.slice(0, -5)}`).sort();
 const saves = new Map<string, string>();
 export const readSave = (name: string): unknown => {
-  const text = saves.get(name) ?? readFileSync(new URL(`${name}.json`, SAVES), 'utf8');
+  const text = saves.get(name) ?? readFileSync(name.startsWith('kanto/') ? new URL(`${name.slice(6)}.json`, KANTO_SAVES) : new URL(`${name}.json`, SAVES), 'utf8');
   saves.set(name, text);
   return JSON.parse(text);
 };
@@ -245,6 +249,8 @@ export const startGame = async (save: string | null, answers: Answers = {}, seed
           if (!(await dispatch({ type: 'battle.submit_actions', actions: own }))) throw new Error('No se acepta la acción');
           continue;
         }
+        // Contra lo que no se puede atacar (el fantasma sin el Scope Silph), se huye.
+        if (turn > 60 && battle.canEscape && (await dispatch({ type: 'battle.submit_actions', actions: [{ kind: 'run', actor: { side: 'player', slot: 0 } }] }))) continue;
         const actors = battle.sides.player.active.flatMap((active, slot) => {
           const mon = battle.sides.player.party.find((p) => p.uid === active?.pokemonUid);
           return mon && mon.currentHp > 0 && active?.vol?.['semi'] !== 'STATE_COMMANDER' ? [{ mon, actor: { side: 'player', slot } as const }] : [];

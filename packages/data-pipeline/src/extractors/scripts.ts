@@ -6,6 +6,7 @@ import { collectDefines, evalExpr, type Defines } from '../lib/c/preprocessor';
 import { objectEventGfxIds } from '../lib/objectEvents';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { writeJson } from '../lib/io';
+import { machineNumbers } from '../lib/machines';
 import { baseForm, itemAliases } from '../lib/names';
 import { helpContexts, KANTO_ADDITIONS, kantoOriginalScripts, withAdditions } from '../lib/originalScripts';
 import { INITIAL_SCOPE, SOURCE_PATHS } from '../config';
@@ -267,7 +268,9 @@ export const scriptsExtractor: Extractor = {
 
     // MAP_* -> id de mapa (nombre de carpeta), para que los warps de scripts usen los mismos ids.
     const mapIds = indexMapIds(source.root);
-    const toMapId = (arg: ScriptArg): ScriptArg => (typeof arg === 'string' && arg.startsWith('MAP_') ? (mapIds.get(arg) ?? arg) : arg);
+    // Los objetos, con el nombre que tienen en el catálogo: Kanto usa los antiguos y las MT por su número (ITEM_TM39).
+    const itemNames = new Map([...itemAliases(source.read('include/constants/items.h')), ...machineNumbers(source.root)]);
+    const currentName = (arg: ScriptArg): ScriptArg => (typeof arg !== 'string' ? arg : arg.startsWith('MAP_') ? (mapIds.get(arg) ?? arg) : (itemNames.get(arg) ?? arg));
 
     // 3) Cierre: seguir cualquier argumento que sea el nombre de otra etiqueta.
     const labels: Record<string, ScriptLabel> = {};
@@ -291,7 +294,7 @@ export const scriptsExtractor: Extractor = {
               const at = comparisonArg(c.op);
               return {
                 op: GENERIC_OPS[c.op] ?? c.op,
-                args: c.args.map((a, i) => (i === at && typeof a === 'string' && comparisonEnums.has(a) ? (comparisonEnums.get(a) ?? a) : toMapId(a))),
+                args: c.args.map((a, i) => (i === at && typeof a === 'string' && comparisonEnums.has(a) ? (comparisonEnums.get(a) ?? a) : currentName(a))),
               };
             }),
           }
@@ -351,9 +354,9 @@ export const scriptsExtractor: Extractor = {
       }
     }
     // Los que llegan ya como número por una macro (setitemandprice ITEM_SCOPE_LENS, 64 del servicio de canje): todos los
-    // ITEM_/DECOR_ que aparecen en el texto de los scripts, para que el motor sepa su nombre.
+    // ITEM_/DECOR_/SPECIES_ (el inicial del laboratorio) que aparecen en el texto de los scripts, para que el motor sepa su nombre.
     for (const file of files) {
-      for (const m of source.read(file).matchAll(/\b(?:ITEM|DECOR)_[A-Z0-9_]+\b/g)) {
+      for (const m of source.read(file).matchAll(/\b(?:ITEM|DECOR|SPECIES)_[A-Z0-9_]+\b/g)) {
         const n = known.get(m[0]);
         if (n !== undefined && !(m[0] in constants)) constants[m[0]] = n;
       }

@@ -13,6 +13,11 @@ import type { StarterScreenData } from '../menus/StarterScreen';
  * Todo es opcional: sin nada, el juego arranca directamente en el menú principal.
  */
 export interface GameDefinition {
+  /**
+   * El nombre con el que se guardan sus partidas, para que dos juegos servidos en la misma web no compartan ranuras. Sin él, las de
+   * siempre.
+   */
+  readonly saves?: string;
   /** Arranque hasta el menú principal. */
   readonly title?: TitleSequence;
   /**

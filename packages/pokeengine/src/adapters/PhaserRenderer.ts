@@ -2,7 +2,7 @@ import type { MessageOptions, BringPickView, MiningController } from '@pokejs/co
 import type { DexNavSearchView } from '@pokejs/core';
 import { playBattleTransition } from '../battle/BattleTransitions';
 import { EvolutionScene, openEvolution } from '../scenes/EvolutionScene';
-import type { WarpEffect, TradeView, EvolutionView, BattleTransitionView, DemoBattleStep, BardPerformance } from '@pokejs/core';
+import type { BattleCatalog, WarpEffect, TradeView, EvolutionView, BattleTransitionView, DemoBattleStep, BardPerformance } from '@pokejs/core';
 import type { DomeTreeView, PokemonData } from '@pokejs/core';
 import type { TrainerHillRecordsView } from '../menus/TrainerHillRecordsScreen';
 import type { BallMachine, BerryBlenderController, CreditsView, HallOfFamePcView, HallOfFameView, ContestController, ContestPainting, DecorationController, DecorationSpotRequest, RotatingGateView, EasyChatRequest, ForgetMoveRequest, MoveRelearnerChoice, MoveRelearnerView, MailView, FlyMapRequest, MartBuyController, MartSellController, StorageController, NamingRequest, StarterOption, FishingPlan, FishingResult, GameCornerView, RouletteGame, SlotMachineGame } from '@pokejs/core';
@@ -211,9 +211,11 @@ export class PhaserRenderer implements IRendererPort {
   async showContestResults(controller: ContestController): Promise<void> {
     await openMenu(this.game, { kind: 'contestResults', controller });
   }
-  /** ShowContestEntryMonPic: el Pokémon en una ventana sobre el mapa. */
-  async showContestMonPic(speciesId: string): Promise<void> {
-    await this.overworld()?.showContestMonPic(speciesId);
+  /** ScriptMenu_ShowPokemonPic y ShowContestEntryMonPic: el Pokémon en una ventana sobre el mapa. */
+  async showMonPic(view: { readonly species: string; readonly left: number; readonly top: number }): Promise<void> {
+    const catalog = this.game.registry.get(REGISTRY_KEYS.catalog) as BattleCatalog | undefined;
+    const sprite = catalog?.species.get(view.species as never)?.sprites.front;
+    if (sprite) await this.overworld()?.showFramedPicture({ sprite, left: view.left, top: view.top });
   }
   /** Enseña enmarcado uno de los dibujos del juego (`GameDefinition.exhibits`). */
   async showExhibit(view: { readonly id: string; readonly left: number; readonly top: number }): Promise<void> {
@@ -226,9 +228,9 @@ export class PhaserRenderer implements IRendererPort {
   async hideExhibit(): Promise<void> {
     await this.overworld()?.hideFramedPicture();
   }
-  /** Quita el dibujo del Pokémon del concurso. */
-  async hideContestMonPic(): Promise<void> {
-    await this.overworld()?.hideContestMonPic();
+  /** Quita el Pokémon de la ventana. */
+  async hideMonPic(): Promise<void> {
+    await this.overworld()?.hideFramedPicture();
   }
 
   /** DoBerryBlending: la licuadora como menú encima del mapa. */

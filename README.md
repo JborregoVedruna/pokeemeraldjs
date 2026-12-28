@@ -87,7 +87,7 @@ leen TypeScript directamente.
 | `packages/core` | Reglas del juego y casos de uso. TypeScript puro | nada | navegador, Node y tests |
 | `packages/pokeengine` | **El motor**: dibuja, anima, suena, lee el teclado, guarda y arranca, con Phaser 3. Trae el catálogo de Pokémon y los gráficos y sonidos comunes. No sabe de ningún juego | core, phaser | navegador |
 | `packages/pokeemerald` | **Esmeralda**, hecho con el motor: lo suyo, sus mapas, su historia y sus partidas de prueba | pokeengine | navegador |
-| `packages/pokefirered` | Lo de Rojo Fuego que ya está hecho (portada, presentación y créditos) | pokeengine | navegador |
+| `packages/pokefirered` | **Rojo Fuego**, hecho con el mismo motor: sus 417 mapas de Kanto y las Islas Sete, su historia y sus partidas de prueba | pokeengine | navegador |
 | `packages/data-pipeline` | Convierte `pokeemerald-expansion` en JSON, PNG y audio | core (solo tipos) | Node, en tu máquina |
 | `apps/web` | Página Astro + Tailwind: sirve el juego y pone el mando táctil | pokeengine y los juegos | navegador |
 
@@ -376,6 +376,7 @@ Lo que un juego le pasa al motor (`pokeengine/src/game/GameDefinition.ts`); todo
 |---|---|---|
 | `title.intro` / `title.screen` / `title.mainMenuBackground` | bucle de arranque: intro → título → menú principal (CONTINUAR, NUEVA PARTIDA, OPCIONES); si el título acaba sin pulsar, vuelve a la intro | copyright, película (`IntroMovie.ts`) y título con Rayquaza (`EmeraldTitle.ts`) |
 | `professor` (`ProfessorIntroData`) | `runProfessorIntro`: el profesor, el Pokémon de muestra, la pregunta de personaje (cualquier número de opciones), el nombre y la confirmación | Birch, Lotad, BRENDAN y MAY con sus dibujos y nombres, y los textos (`EmeraldNewGame.ts`) |
+| `saves` | el nombre con el que se guardan sus partidas, para que dos juegos de la misma web no compartan ranuras | no lo usa: las de siempre (Rojo Fuego sí: `firered`) |
 | `newGame` | la presentación entera, si no es como la de `professor` | no lo usa (Rojo Fuego sí: la de Oak) |
 | `start` (`NewGameStart`) | dónde empieza la partida, con cuánto dinero y qué flags | dentro del camión, con 3000 |
 | `starterScreen` (`StarterScreenData`) | pantalla de elegir inicial (`ChooseStarter`) | la mochila de Birch |
@@ -456,10 +457,11 @@ npm run typecheck        # tsc --noEmit en cada paquete + astro check
 npm test                 # Vitest: tests de todos los paquetes
 npm run test:coverage    # lo mismo, con la cobertura de cada paquete
 npm run data:extract     # pipeline (FASE 2); --verify comprueba rutas del repo original
-npm run data:extract:firered  # lo mismo, leído como Rojo Fuego (ver "Probar Rojo Fuego")
+npm run data:extract:firered  # lo mismo, leído como Rojo Fuego (ver "Rojo Fuego")
 ```
 
-`POKEEMERALD_PATH` permite apuntar a otra copia de pokeemerald-expansion.
+`POKEEMERALD_PATH` permite apuntar a otra copia de pokeemerald-expansion, y `POKEFIRERED_PATH`, a la de `pret/pokefirered` (solo para Rojo
+Fuego: de ahí sale lo que falta en expansion).
 
 ## Teclado y opciones
 
@@ -889,13 +891,22 @@ Las que cambian datos (`updatedMoveData`, `updatedMoveTypes`, `updatedMoveFlags`
 
 </details>
 
-### Probar Rojo Fuego
+## Rojo Fuego
 
-`npm run data:extract:firered` lee el mismo decompilado como Rojo Fuego y saca unos pocos mapas de Kanto en
-`packages/pokefirered/public` (no se publican). Con `npm run dev`:
+Se juega añadiendo `?game=firered` a la dirección, también en la web publicada. Tiene sus propias ranuras de guardado: no toca las partidas de
+Esmeralda. Es solo Rojo Fuego; los Pokémon que solo salen en Verde Hoja están en el mismo sitio, al 50 % con el de Rojo Fuego.
+
+Sus datos salen de `npm run data:extract:firered`, que lee `pokeemerald-expansion` como Rojo Fuego y los deja en `packages/pokefirered/public`.
+**Expansion manda**; del decompilado original (`pret/pokefirered`, en la carpeta hermana `pokefirered`) sale solo lo que falta en ella: el
+Memorín, el Poké Tele, el Tubo MT-MO, el Saco Bayas, la ayuda con L y R, el resumen de la aventura al continuar y los cuadros de los fósiles
+del museo. Los textos van en ficheros `-en.json`, y lo que hace cada función, en el motor, sin saber de qué juego es.
+
+En desarrollo:
 
 - `?game=firered`: desde la portada, con la presentación de Oak;
-- `?game=firered&save=05-gym-roxanne&at=VermilionCity_Frlg,24,10,down`: con una partida de prueba, en un mapa y una casilla
+- `?game=firered&save=03-gym-brock`: con una de sus partidas de prueba ([índice](packages/pokefirered/saves/README.md)); valen también las de
+  Esmeralda con `at`;
+- `?game=firered&save=03-gym-brock&at=VermilionCity_Frlg,24,10,down`: en otro mapa y otra casilla
   (`&mode=surf` para empezar en el agua). `at` vale también en Esmeralda.
 
 ## Histórico

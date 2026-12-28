@@ -22,3 +22,12 @@ export const exportedMachines = (root: string): Map<string, string> => {
   }
   return out;
 };
+
+/** Las MT y MO por su número: ITEM_TM39 -> ITEM_TM_ROCK_TOMB (así las nombran los guiones de Kanto). */
+export const machineNumbers = (root: string): Map<string, string> => {
+  const seen = { TM: 0, HM: 0 };
+  return new Map([...exportedMachines(root).keys()].map((item) => {
+    const kind = isHm(item) ? 'HM' : 'TM';
+    return [`ITEM_${kind}${String(++seen[kind]).padStart(2, '0')}`, item];
+  }));
+};

@@ -89,12 +89,17 @@ export const onOptionsChange = (fn: (o: GameOptions) => void): (() => void) => {
 
 /** Ranuras de guardado y la última usada (la que se ofrece primero). */
 export const SAVE_SLOTS = ['ranura-1', 'ranura-2', 'ranura-3'] as const;
-const LAST_SLOT_KEY = 'pokejs.lastSlot';
+let lastSlotKey = 'pokejs.lastSlot';
+
+/** Dice de qué juego son las ranuras (`GameDefinition.saves`): cada uno recuerda la última suya. */
+export const useSlotsOf = (game = ''): void => {
+  lastSlotKey = game ? `pokejs.${game}.lastSlot` : 'pokejs.lastSlot';
+};
 
 /** La última ranura en la que se jugó, o `null`. */
 export const getLastSlot = (): string | null => {
   try {
-    return globalThis.localStorage?.getItem(LAST_SLOT_KEY) ?? null;
+    return globalThis.localStorage?.getItem(lastSlotKey) ?? null;
   } catch {
     return null;
   }
@@ -103,7 +108,7 @@ export const getLastSlot = (): string | null => {
 /** Recuerda la última ranura en la que se jugó. */
 export const setLastSlot = (slot: string): void => {
   try {
-    globalThis.localStorage?.setItem(LAST_SLOT_KEY, slot);
+    globalThis.localStorage?.setItem(lastSlotKey, slot);
   } catch {
     /* sin almacenamiento persistente */
   }

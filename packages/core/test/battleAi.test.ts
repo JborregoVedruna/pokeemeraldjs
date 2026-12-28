@@ -53,6 +53,12 @@ describe('IA por puntuaciones', () => {
     expect(only(choices([withAbility(idle('geodude'), 'sturdy')], [foe], ['check_bad_move']))).toEqual(['quick_attack']);
   });
 
+  it('en el combate que guía el profesor, el rival ataca al azar aunque tenga banderas', () => {
+    const foe = makePokemon('pikachu', 50, ['thunder_shock', 'quick_attack']);
+    const guided = (state: BattleState): BattleState => ({ ...state, field: { ...state.field, coach: JSON.stringify({ start: ['a', 'b', 'c'], damage: 'd', stats: 's', hp: 'h' }) } });
+    expect(only(choices([withAbility(idle('geodude'), 'sturdy')], [foe], ['check_bad_move'], guided))).toEqual(['quick_attack', 'thunder_shock']);
+  });
+
   it('no paraliza a quien ya tiene un estado ni a un Eléctrico', () => {
     const foe = makePokemon('snorlax', 30, ['thunder_wave', 'tackle']);
     const poisoned = { ...idle(), status: { kind: 'poison' as const } };
