@@ -64,9 +64,11 @@ export const runStartMenu = async (ctx: MenuContext, remembered: { index: number
     }
     // La explicación de cada opción, si el juego las tiene.
     const notes = config.startMenuNotes;
-    const note = notes ? new MenuNote(ctx.scene, MENU_DEPTH + 10) : null;
+    const note = notes ? new MenuNote(ctx.scene, MENU_DEPTH + 8) : null;
+    // Con la barra debajo, el menú va más prieto para no pisarla (CreateStartMenuWindow: 2·n − 1 de alto y filas de 15).
+    const layout = note ? { height: entries.length * 2 - 1, textTop: 1, rowHeight: 15 } : { height: entries.length * 2 + 2, textTop: 9 };
     const picked = await runGbaMenu(ctx, labels, {
-      left: 22, top: 1, width: 7, height: entries.length * 2 + 2, textTop: 9, wrap: true, startCloses: true,
+      left: 22, top: 1, width: 7, ...layout, wrap: true, startCloses: true,
       initial: Math.min(remembered.index, labels.length - 1), depth: MENU_DEPTH + 10,
       onMove: (index) => {
         const key = notes?.[entries[index] ?? ''];

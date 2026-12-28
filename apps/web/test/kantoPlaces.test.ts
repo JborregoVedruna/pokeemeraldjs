@@ -26,7 +26,7 @@ describe.skipIf(!hasKanto)('lo de cada sitio de Kanto', () => {
   it('el PC: el menú de siempre y, con la Pokédex, el del PROF. OAK', async () => {
     const { game, menus } = await inKanto(CENTER, { flags: [] }, [text('gText_LogOff')]);
     await game.app.scripts.run('EventScript_PC');
-    expect(menus).toEqual([[text('gText_SomeonesPC'), text('gText_PlayersPC').replace('{PLAYER}', game.app.session.requirePlayer().data.name), text('gText_LogOff')]]);
+    expect(menus).toEqual([[text('gText_SomeonesPC'), `${game.app.session.requirePlayer().data.name}'s PC`, text('gText_LogOff')]]);
     const full = await inKanto(CENTER, { flags: ['FLAG_SYS_PC_LANETTE', 'FLAG_SYS_POKEDEX_GET', 'FLAG_SYS_GAME_CLEAR'] }, [text('gText_LogOff')]);
     await full.game.app.scripts.run('EventScript_PC');
     expect(full.menus[0]?.filter((_, i) => i !== 1)).toEqual(['gText_BillsPc', 'gText_ProfOakSPc', 'gText_HallOfFame', 'gText_LogOff'].map((k) => text(k)));

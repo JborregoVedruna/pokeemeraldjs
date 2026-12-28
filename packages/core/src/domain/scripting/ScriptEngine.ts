@@ -1208,7 +1208,7 @@ export class ScriptEngine {
                   (!o.item || player.inventory.quantityOf(o.item as never) > 0) && (!o.whenVar || value(o.whenVar.name) === o.whenVar.value),
               );
               for (const o of shown) if (o.setFlag) player = player.setFlag(o.setFlag);
-              const options = shown.map((o) => (o.text.startsWith('gText_') ? gameText(o.text) : o.text).replace(/\{PLAYER\}/g, player.data.name));
+              const options = shown.map((o) => (o.text.startsWith('gText_') ? gameText(o.text, { PLAYER: player.data.name }) : o.text.replace(/\{PLAYER\}/g, player.data.name)));
               const values = shown.some((o) => o.value !== undefined) ? shown.map((o, i) => o.value ?? i) : undefined;
               const initial = menu.initial < 0 ? options.length - 1 : menu.initial;
               return finish({ kind: 'multichoice', options, cancellable: true, initial, ...(values ? { values } : {}) });
