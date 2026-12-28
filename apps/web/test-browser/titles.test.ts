@@ -19,7 +19,8 @@ describe.each([['Esmeralda', false], ['Rojo Fuego', true]] as const)('el princip
     expect(s.errors).toEqual([]);
     expect(s.phaser.scene.isActive('MenuScene')).toBe(true);
     expect(has('NEW GAME')).toBe(false);
-  });
+    // Midiendo la cobertura, la de Rojo Fuego (compilada) va mucho más despacio.
+  }, 1_200_000);
 
   it('partida nueva: la presentación, el nombre y al mapa; guardada, sale CONTINUE y se puede seguir', async () => {
     s = await startStage({ firered });

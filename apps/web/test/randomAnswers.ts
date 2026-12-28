@@ -12,7 +12,7 @@ const RICH = { money: 999999, coins: 5000 };
 const NEEDS_CHALLENGE = /^BattleFrontier_BattleFactory(?:PreBattle|Battle)Room$|Dome(?:PreBattle|Battle)Room$/;
 
 /** Contesta a todo al azar, siempre con algo que la pantalla de verdad podría devolver. */
-const randomAnswers = (seed: number, asked: { times: number }): Answers => {
+export const randomAnswers = (seed: number, asked: { times: number }): Answers => {
   const random = new SeededRandom(seed);
   const below = (n: number): number => (n > 0 ? random.nextInt(n) : -1);
   // Quien no sale nunca de un menú acaba saliendo.
@@ -27,7 +27,12 @@ const randomAnswers = (seed: number, asked: { times: number }): Answers => {
     choosePartyMon: async () => (random.nextInt(6) === 0 ? -1 : below(3)),
     chooseMoveToForget: async () => random.nextInt(5),
     chooseBagItem: async () => (random.nextInt(4) === 0 ? null : (['oran_berry', 'potion', 'poke_ball', 'orange_mail'][below(4)] as never)),
-    choosePokeblock: async () => -1,
+    choosePokeblock: async (blocks) => (random.nextInt(4) === 0 ? -1 : below(blocks.length)),
+    composeEasyChat: async ({ words, groups }) => {
+      if (random.nextInt(5) === 0) return null;
+      const list = groups.flatMap((g) => g.words);
+      return words.map(() => list[below(list.length)]!.word);
+    },
     battleAsk: async () => random.nextInt(2) === 0,
     askText: async (_prompt, { initial }) => (random.nextInt(2) === 0 ? 'AZAR' : initial),
     factorySelect: async () => [below(2), 2 + below(2), 4 + below(2)],

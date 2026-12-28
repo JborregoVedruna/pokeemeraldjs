@@ -57,7 +57,7 @@ describe('el Casino', () => {
     let turns = 0;
     await playThrough(s, 'la ruleta', orders(s, ['setvar', 'VAR_0x8004', 1], ['special', 'PlayRoulette']), (texts) => {
       turns++;
-      if (texts.some((t) => t.includes('Keep playing?'))) return turns > 250 ? 'b' : 'a';
+      if (texts.includes('YES')) return turns > 250 ? 'b' : 'a';
       return (['a', 'right', 'a', 'down', 'a'] as const)[turns % 5]!;
     });
     // Cada bola cuesta o da fichas.

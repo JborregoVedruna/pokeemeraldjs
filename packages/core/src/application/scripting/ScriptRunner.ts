@@ -1468,7 +1468,7 @@ export class ScriptRunner {
           ? await this.tower.call(frontier, run.temps, BATTLE_OUTCOME[this.session.lastBattleOutcome ?? ''] ?? 0)
           : action === 'palace.call' || action === 'arena.call'
             ? await (action === 'palace.call' ? this.facilities.palace(frontier, run.temps, itemNumber) : this.facilities.arena(frontier, run.temps, itemNumber))
-            : (action === 'tent.factory' ? await this.factoryRentals.tentCall(frontier, 'tent', run.temps['VAR_0x8004'] ?? 0) : null)
+            : (action === 'tent.factory' ? await this.factoryRentals.tentCall(frontier, 'factory', run.temps['VAR_0x8004'] ?? 0) : null)
               ?? await this.facilities.tent(frontier, action.replace(/^tent\./, ''), run.temps, itemNumber);
         if ('screen' in out && (out as FactoryCallResult).screen) return this.afterFactory(engine, run, frontier, out as FactoryCallResult, silent);
         if (out.givePrize) {
