@@ -1,0 +1,354 @@
+/** Saca HeartGold del decompilado y lo deja en `packages/pokeheartgold/public`, con aspecto de GBA. */
+import { itemsByNumber } from './itemVars';
+import type { GameConfig, HealLocation, WorldMapData } from '@pokejs/core';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import type { CharacterSpriteIndex } from '../extractors/characters';
+import { distribute, filesIn } from '../lib/distribute';
+import { decodeIndexed, decodeOwnRgba, encodeRgba } from '../lib/png';
+import { mergeBank, samplesOf, songNames, type SoundBank } from './audio';
+import { extractCharacters, type Picture } from './characters';
+import { healScripts, visitScripts, weekScripts } from './common';
+import { gameConfig } from './config';
+import { dexAreas, dexLayout } from './dex';
+import { readEncounters } from './encounters';
+import { Pickups, type EventFile } from './events';
+import { frameOf, isOutside, reachable, type Frame } from './frame';
+import texts from './game-en.json';
+import { itemId, readMachines, speciesId } from './ids';
+import { extractItems, type ItemEntry } from './items';
+import { eventFile, extractMap } from './maps';
+import type { Place } from './matrix';
+import { Messages, fitText } from './messages';
+import { bounds, cut } from './pictures';
+import { starterTable, titlePictures } from './presentation';
+import { ScriptRefs } from './refs';
+import { healLocations, readSpawns, regionMap, regionPictures, regionalDex } from './region';
+import { Scenery } from './scenery';
+import { buildScripts, type AnyLabel, type ScriptFile } from './scripts';
+import { shopScripts } from './shops';
+import { SoundArchive, extractSoundtrack } from './sound';
+import { HeartGoldSource } from './source';
+import { TRADE_BANK, readTrades } from './trades';
+import { CLASS_NAME_BANK, extractTrainers } from './trainers';
+import { UNKNOWN_TEXT, flagName } from './translate';
+import { HeartGoldWorld } from './world';
+
+/** De dónde se lee y dónde se escribe. */
+export interface HeartGoldDirs {
+  /** El decompilado (pret/pokeheartgold). */
+  readonly source: string;
+  readonly out: string;
+  readonly engine: string;
+  /** El juego del que salen los guiones comunes y lo que HeartGold no tiene en GBA. */
+  readonly base: string;
+  /** El juego del que salen los dibujos de la presentación que ya son de GBA (el foco del profesor y las Poké Balls del inicial). */
+  readonly intro: string;
+  readonly game: string;
+}
+
+/** Los bancos de texto de los nombres. */
+const BANKS = { items: '0222', sections: '0279', oak: '0219' } as const;
+/** Las carpetas de la base que valen tal cual. */
+const SHARED_ASSETS = /^assets\/(battle|field_effects|field_props|fly_map|hall_of_fame|trainer_card|characters)\/(?!index\.json)/;
+const SHARED_DATA = ['battle_transitions', 'battle_setting', 'contest', 'hall_of_fame', 'match_call', 'pokedex_screen', 'trainer_card', 'map_popup'];
+/** Dónde van las Poké Balls del inicial, de izquierda a derecha. */
+const STARTER_SPOTS = [[60, 64], [120, 88], [180, 64]] as const;
+const MOM = 'obj_T20R0201_gsmama';
+const INTRO_ASSETS = ['birch_bg', 'birch_platform', 'starter_balls', 'starter_circle'];
+const START = { mapId: 'NewBarkPlayerHouse2F', x: 6, y: 6, facing: 'down' } as const;
+/** Cuánto se le añade por abajo a Oak, que se pinta centrado. */
+const OAK_RAISE = 26;
+
+/** Los guiones comunes que el motor llama por su nombre, según la casilla que se mira. */
+const ENGINE_SCRIPTS = [
+  'Common_EventScript_ShowPokemartSign', 'Common_EventScript_ShowPokemonCenterSign', 'Common_EventScript_OutOfCenterPartyHeal',
+  ...['Blueprint', 'BookShelf', 'EmptyTrashCan', 'PC', 'PictureBookShelf', 'PokemonCenterBookShelf', 'Questionnaire', 'RegionMap', 'RunningShoesManual', 'ShopShelf', 'TV', 'Vase'].map((n) => `EventScript_${n}`),
+];
+
+const TEXTS: Readonly<Record<string, string>> = texts;
+/** Lee un JSON. */
+const json = <T>(path: string): T => JSON.parse(readFileSync(path, 'utf8')) as T;
+
+/** Todo lo que hace falta leído una sola vez. */
+class HeartGoldExtraction {
+  private readonly source: HeartGoldSource;
+  private readonly world: HeartGoldWorld;
+  private readonly refs: ScriptRefs;
+  private readonly messages: Messages;
+  private readonly machines: ReadonlyMap<string, string>;
+  private readonly pickups: Pickups;
+  private readonly glyphs: ReadonlyMap<string, number>;
+  private readonly sections: ReadonlyMap<string, string>;
+  private warnings = 0;
+
+  constructor(private readonly dirs: HeartGoldDirs, private readonly log: (message: string) => void) {
+    this.source = new HeartGoldSource(dirs.source);
+    this.world = new HeartGoldWorld(this.source);
+    this.refs = new ScriptRefs(this.source);
+    this.messages = new Messages(this.source);
+    this.machines = readMachines(this.source);
+    this.pickups = new Pickups(this.source, this.machines);
+    const ui = json<{ charmap: Record<string, number>; fonts: { normal: { widths: number[] } } }>(join(dirs.engine, 'data/ui.json'));
+    this.glyphs = new Map(Object.entries(ui.charmap).map(([c, i]) => [c, ui.fonts.normal.widths[i] ?? 6]));
+    const names = this.messages.bank(BANKS.sections);
+    this.sections = new Map([...this.source.constants('include/constants/map_sections.h')].filter(([n]) => n.startsWith('MAPSEC_')).map(([n, i]) => [n, (names[i] ?? '').toUpperCase()]));
+  }
+
+  /** Apunta algo que no se ha podido sacar. */
+  private warn(message: string): void {
+    this.warnings++;
+    this.log(`  aviso: ${message}`);
+  }
+
+  /** Escribe un fichero de la salida, con su carpeta. */
+  private write(path: string, data: Buffer | string): void {
+    const target = join(this.dirs.out, path);
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, data);
+  }
+
+  /** Escribe un JSON de `data/`. */
+  private save(name: string, data: unknown): void {
+    this.write(`data/${name}.json`, JSON.stringify(data));
+  }
+
+  /** Escribe unos dibujos. */
+  private pictures(pictures: readonly Picture[]): void {
+    for (const { path, png } of pictures) this.write(`assets/${path}`, png);
+  }
+
+  /** Un JSON del juego del que se parte. */
+  private base<T>(name: string): T {
+    return json<T>(join(this.dirs.base, `data/${name}.json`));
+  }
+
+  /** Los eventos de un mapa del original; vacío si no tiene. */
+  private events(constant: string): EventFile {
+    const header = this.world.byConstant.get(constant);
+    return header ? this.source.json<EventFile>(eventFile(header)) : {};
+  }
+
+  /** El marco de un sitio: qué casillas se ven y se pisan. */
+  private frame(place: Place): Frame {
+    const header = this.world.byNumber.get(place.header);
+    const file = header ? this.events(header.constant) : {};
+    return frameOf(this.world, place, isOutside(this.world, place) ? new Set() : reachable(this.world, place, [...(file.warps ?? []), ...(file.objects ?? [])]));
+  }
+
+  /** Los mapas, o una parte (`n` de cada `of`), para sacarlos a la vez en varios procesos. */
+  maps(n: number, of: number, only: string | null = null): void {
+    const context = {
+      world: this.world, scenery: new Scenery(this.world), refs: this.refs, pickups: this.pickups, encounters: readEncounters(this.source), sections: this.sections,
+      music: (name: string) => (name.startsWith('SEQ_') ? name.toLowerCase() : null), warn: (m: string) => this.warn(m),
+    };
+    const places = [...this.world.places.values()].filter((place, i) => i % of === n && (only === null || place.name === only));
+    for (const place of places) {
+      const { data, tiled, sheet } = extractMap(context, place);
+      this.save(`maps/${place.name}`, data);
+      this.write(`assets/maps/${place.name}.tmj`, JSON.stringify(tiled));
+      this.write(`assets/tilesets/${place.name}.png`, encodeRgba(sheet.width, sheet.height, sheet.rgba));
+    }
+    this.log(`[maps] ${places.length} mapas`);
+  }
+
+  /** Todo menos los mapas, que ya tienen que estar sacados. */
+  rest(): void {
+    const { source, world, dirs } = this;
+    const mapsDir = join(dirs.out, 'data/maps');
+    const maps = existsSync(mapsDir) ? readdirSync(mapsDir).map((file) => json<WorldMapData>(join(mapsDir, file))) : [];
+    if (maps.length < world.places.size) this.warn(`solo hay ${maps.length} mapas de ${world.places.size}`);
+
+    // Lo de la base que vale igual.
+    for (const path of filesIn(dirs.base)) if (SHARED_ASSETS.test(path)) this.write(path, readFileSync(join(dirs.base, path)));
+    for (const name of SHARED_DATA) this.save(name, this.base(name));
+
+    const engineItems = json<ItemEntry[]>(join(dirs.engine, 'data/items.json'));
+    const moves = new Map(json<{ id: string; name: string }[]>(join(dirs.engine, 'data/moves.json')).map((m) => [m.id, m.name]));
+    const { items, pictures: icons } = extractItems({ source, machines: this.machines, engine: engineItems, names: this.messages.bank(BANKS.items), moveName: (id) => moves.get(id) ?? id });
+    this.save('items', items);
+    this.pictures(icons);
+    const itemIds = new Set(items.map((i) => i.id));
+    const hasItem = (id: string): boolean => itemIds.has(id);
+    this.log(`[items] ${items.length} objetos`);
+
+    const used = new Set(maps.flatMap((m) => m.events.flatMap((e) => ('graphicsId' in e && typeof e.graphicsId === 'string' ? [e.graphicsId] : []))));
+    const characters = extractCharacters(source, json<CharacterSpriteIndex>(join(dirs.base, 'assets/characters/index.json')), used, (m) => this.warn(m));
+    this.pictures(characters.pictures);
+    this.write('assets/characters/index.json', JSON.stringify(characters.index));
+    this.log(`[characters] ${characters.pictures.length} dibujos`);
+
+    const fit = (raw: string): string => fitText(raw, this.glyphs);
+    const people = extractTrainers({ source, machines: this.machines, classNames: this.messages.bank(CLASS_NAME_BANK), fit, hasItem });
+    this.save('trainers', people.trainers);
+    this.save('battle_partners', people.partners);
+    this.pictures(people.pictures);
+    this.log(`[trainers] ${people.trainers.length} entrenadores`);
+
+    const heals = this.region(maps);
+    const config = this.config(heals);
+    this.scripts(maps, heals, people.labels, hasItem, characters.numbers, config);
+    this.screens(characters.pictures);
+    this.sound();
+    this.log(`Listo (${this.warnings} avisos).`);
+  }
+
+  /** El mapa de la región, los sitios donde se despierta y la Pokédex. */
+  private region(maps: readonly WorldMapData[]): HealLocation[] {
+    const { source, world } = this;
+    const places = new Map([...world.places.values()].map((p) => [world.byNumber.get(p.header)?.constant ?? '', p]));
+    const heals = healLocations(world, readSpawns(source).filter((s) => places.has(s.inside) && places.has(s.outside)), (c) => this.events(c), (c) => this.frame(places.get(c) as Place));
+    this.save('heal_locations', heals);
+    const region = regionMap(world, this.sections, { johto: TEXTS['region.johto'] ?? '', kanto: TEXTS['region.kanto'] ?? '' });
+    this.save('region_map', region);
+    this.pictures(regionPictures(source, decodeIndexed));
+    const national = new Map([...source.constants('include/constants/species.h')].filter(([n, i]) => n.startsWith('SPECIES_') && i > 0 && i <= 493).map(([n, i]) => [i, speciesId(n)]));
+    this.save('regional_dex', regionalDex(source.narc('poketool/johtozukan.narc')[0] ?? Buffer.alloc(0), national));
+    this.save('pokedex_screen', { ...this.base<Record<string, unknown>>('pokedex_screen'), wild: dexAreas(maps), landmarks: {}, layout: dexLayout(region) });
+    return heals;
+  }
+
+  /** `game_config.json`, los textos del juego y lo demás que solo cambia un poco. */
+  private config(heals: readonly HealLocation[]): GameConfig {
+    const { source, world } = this;
+    const itemNames = new Map([...itemsByNumber(source)].map(([n, name]) => [n, itemId(name, this.machines)]));
+    const national = new Map([...source.constants('include/constants/species.h')].filter(([n]) => n.startsWith('SPECIES_')).reverse().map(([n, i]) => [i, speciesId(n)]));
+    const dex = json<Record<string, number>>(join(this.dirs.out, 'data/regional_dex.json'));
+    const config = gameConfig(this.base<GameConfig>('game_config'), {
+      source, spawns: readSpawns(source).filter((s) => heals.some((h) => h.id === `HEAL_LOCATION_${s.outside.replace('MAP_', '')}`)),
+      place: (constant) => {
+        const section = world.byConstant.get(constant)?.fields['mapsec'] ?? '';
+        return { name: this.sections.get(section) ?? '', section };
+      },
+      sections: [...this.sections.keys()], trades: readTrades(source, this.messages.bank(TRADE_BANK), national, itemNames), dexSize: Math.max(...Object.values(dex)),
+    });
+    this.save('game_config', config);
+    const own = Object.entries(TEXTS).filter(([k]) => k.startsWith('strings.')).map(([k, v]) => [k.slice(8), v] as const);
+    this.save('strings-en', { ...this.base<Record<string, string>>('strings-en'), ...Object.fromEntries(own) });
+
+    this.save('new_game', { flags: [...source.text('files/fielddata/script/scr_seq/scr_seq_0149.s').matchAll(/\bSetFlag (\w+)/g)].map((m) => flagName(m[1] ?? '')) });
+    this.save('battle_setting', { ...this.base<Record<string, unknown>>('battle_setting'), playerBacks: { male: 'ethan', female: 'lyra' } });
+    const interfaceData = json<Record<string, unknown> & { trainerBacks: Record<string, unknown> }>(join(this.dirs.engine, 'data/battle_interface.json'));
+    const back = (id: string): unknown => ({ image: `trainer_back_${id}`, idle: 0, throw: [[1, 20], [0, 1]] });
+    this.save('battle_interface', { ...interfaceData, trainerBacks: { ...interfaceData.trainerBacks, ...Object.fromEntries(['ethan', 'lyra', 'silver', 'lance'].map((id) => [id, back(id)])) } });
+    const transitions = this.base<Record<string, unknown> & { mugshots: Record<string, unknown> }>('battle_transitions');
+    this.save('battle_transitions', { ...transitions, mugshots: { ...transitions.mugshots, playerPic: { male: 'trainers/ethan.png', female: 'trainers/lyra.png' } } });
+    const popup = this.base<Record<string, unknown>>('map_popup');
+    this.save('map_popup', { ...popup, sections: Object.fromEntries([...this.sections.keys()].map((id) => [id, /_CITY$/.test(id) ? 'brick' : /_(CAVE|TUNNEL|ROAD|ISLANDS|PATH|TOMB|MOUNTAIN)$/.test(id) ? 'stone' : 'wood'])) });
+    return config;
+  }
+
+  /** Los guiones. */
+  private scripts(extracted: readonly WorldMapData[], heals: readonly HealLocation[], trainers: Readonly<Record<string, AnyLabel>>, hasItem: (id: string) => boolean, sprites: ReadonlyMap<string, number>, config: GameConfig): void {
+    const { source, world, refs, messages, machines, pickups, glyphs } = this;
+    const base = this.base<ScriptFile>('scripts');
+    const standard = (name: string): string => refs.resolve(name)?.label ?? name;
+    const maps = [...world.places.values()].flatMap((place) => {
+      const header = world.byNumber.get(place.header);
+      const { x, z } = this.frame(place);
+      const people = extracted.find((m) => m.name === place.name)?.events ?? [];
+      return header ? [{ name: place.name, header, origin: { x, z }, places: new Map(people.flatMap((e) => ('localIdName' in e && e.localIdName ? [[e.localIdName, e.at] as const] : []))) }] : [];
+    });
+    const missing = new Map<string, number>();
+    const own: Record<string, AnyLabel> = { ...trainers, ...shopScripts(source, machines, hasItem, { mart: standard('std_pokemart'), special: standard('std_special_mart') }), ...healScripts(base.labels, standard('std_nurse_joy'), MOM), ...weekScripts(), [UNKNOWN_TEXT]: { kind: 'text', text: '…' } };
+    // De la base, lo que nombran la configuración y los mapas, y lo que llama el motor por su nombre.
+    const events = extracted.flatMap((m) => m.events.flatMap((e) => ('scriptId' in e && e.scriptId ? [String(e.scriptId)] : [])));
+    const named = [...JSON.stringify(config).matchAll(/"(\w+)"/g)].map((m) => m[1] ?? '');
+    const roots = [...new Set([...ENGINE_SCRIPTS, ...events, ...named])].filter((n) => n in base.labels);
+    const file = buildScripts({ source, refs, messages, machines, pickups, maps, base, roots, own, glyphs, missing: (op) => missing.set(op, (missing.get(op) ?? 0) + 1) }, sprites);
+    const visits = visitScripts(heals, file.mapScripts, extracted);
+    this.save('scripts', { ...file, labels: { ...file.labels, ...visits.labels }, mapScripts: visits.mapScripts });
+    this.log(`[scripts] ${Object.keys(file.labels).length} marcas; ${missing.size} órdenes sin traducir: ${[...missing].sort((a, b) => b[1] - a[1]).slice(0, 20).map(([op, n]) => `${op} (${n})`).join(', ')}`);
+  }
+
+  /** La portada, la bienvenida de Oak y la mesa del inicial. */
+  private screens(characters: readonly Picture[]): void {
+    const { source } = this;
+    this.pictures(titlePictures(source, decodeIndexed));
+    for (const name of INTRO_ASSETS) this.write(`assets/intro/${name.replace('birch', 'professor')}.png`, readFileSync(join(this.dirs.intro, `assets/intro/${name}.png`)));
+    // Los retratos de DS son del doble de alto: Oak es el de Rojo Fuego (con sitio debajo para que pise el foco), y los protagonistas, los de los combates.
+    const oakPicture = decodeOwnRgba(readFileSync(join(this.dirs.base, 'assets/oak/oak.png')));
+    const raised = cut(oakPicture, 0, 0, oakPicture.width, oakPicture.height + OAK_RAISE);
+    this.pictures([{ path: 'intro/oak.png', png: encodeRgba(raised.width, raised.height, raised.rgba) }, { path: 'intro/starter_table.png', png: starterTable(STARTER_SPOTS) }]);
+    // Las cabezas del mapa.
+    for (const [gender, id] of [['male', 'hero'], ['female', 'heroine']] as const) {
+      const sheet = characters.find((c) => c.path === `characters/${id}.png`);
+      if (!sheet) continue;
+      const frame = cut(decodeOwnRgba(sheet.png), 0, 0, 32, 32);
+      const box = bounds(frame);
+      const head = cut(frame, box ? Math.round((box.left + box.right + 1) / 2) - 8 : 8, box?.top ?? 0, 16, 16);
+      this.pictures([{ path: `ui/region_map_${gender}.png`, png: encodeRgba(16, 16, head.rgba) }]);
+    }
+    const oak = this.messages.bank(BANKS.oak);
+    const say = (i: number, from = 0, to?: number): string => fitText((oak[i] ?? '').replace(/\{STRVAR_1 3, 0, 0\}/g, '{PLAYER}').replace(/\{YESNO \d+\}/g, '').trim().split('\\r').slice(from, to).join('\\r'), this.glyphs);
+    this.save('heartgold', {
+      title: { logo: 'intro/title_logo.png', glow: 'intro/title_glow.png', mon: 'pokemon/ho_oh/front.png', music: 'seq_gs_pokemon_theme', texts: { version: TEXTS['title.version'], pressStart: TEXTS['title.pressStart'] } },
+      mainMenuBackground: [120, 56, 40],
+      oak: {
+        music: 'seq_gs_starting2', background: 'intro/professor_bg.png', platform: 'intro/professor_platform.png', portrait: 'intro/oak.png', species: 'marill', characters: { male: 'trainers/ethan.png', female: 'trainers/lyra.png' },
+        names: { male: (TEXTS['names.male'] ?? '').split('|'), female: (TEXTS['names.female'] ?? '').split('|') },
+        texts: { welcome: say(6), thisIsAPokemon: say(34), mainSpeech: say(35), andYouAre: say(36), chooseCharacter: say(37), whatsYourName: say(40), soItsPlayer: say(41), yourePlayer: say(43, 0, 1), areYouReady: say(43, 1) },
+      },
+      starter: { background: 'intro/starter_table.png', texts: { inTrouble: TEXTS['starter.inTrouble'], confirm: TEXTS['starter.confirm'] }, balls: 'intro/starter_balls.png', circle: 'intro/starter_circle.png', ballCoords: STARTER_SPOTS, cursorCoords: STARTER_SPOTS.map(([x, y]) => [x, y - 32]), labelCoords: [[0, 9], [16, 10], [8, 4]], monPosition: [120, 64] },
+      start: START,
+    });
+  }
+
+  /** La música y los efectos que se nombran en los datos. */
+  private sound(): void {
+    const { dirs } = this;
+    const data = filesIn(join(dirs.out, 'data')).filter((f) => !/^(match_call|contest|strings-en|items)\.json$/.test(f)).map((f) => readFileSync(join(dirs.out, 'data', f), 'utf8')).join('\n');
+    const { own, shared } = songNames(data);
+    const archive = new SoundArchive(readFileSync(join(dirs.source, 'files/data/sound/gs_sound_data.sdat')));
+    const track = extractSoundtrack(archive, own, (name) => this.warn(`sin canción ${name}`));
+    for (const song of track.songs) this.write(`assets/audio/songs/${song.id}.json`, JSON.stringify(song));
+    for (const { name, wav } of track.waves) this.write(`assets/audio/samples/${name}.wav`, wav);
+    // De la base, solo lo que se oye: lo suyo que no tiene el motor.
+    const base = json<SoundBank>(join(dirs.base, 'assets/audio/bank.json'));
+    const audio = join(dirs.base, 'assets/audio');
+    const extra = filesIn(join(audio, 'songs')).map((f) => f.replace(/\.json$/, ''));
+    const kept = extra.filter((id) => shared.includes(id));
+    const groups = kept.map((id) => json<{ voicegroup: string }>(join(audio, `songs/${id}.json`)).voicegroup);
+    for (const id of kept) this.write(`assets/audio/songs/${id}.json`, readFileSync(join(audio, `songs/${id}.json`)));
+    for (const sample of samplesOf(base, groups)) {
+      const file = join(audio, `samples/${sample}.wav`);
+      if (existsSync(file)) this.write(`assets/audio/samples/${sample}.wav`, readFileSync(file));
+    }
+    const gone = new Set(extra.filter((id) => !kept.includes(id)));
+    this.write('assets/audio/bank.json', JSON.stringify(mergeBank(base, track, base.songs.filter((id) => !gone.has(id)))));
+    this.log(`[sound] ${track.songs.length} canciones y ${track.waves.length} muestras; de la base, ${kept.length}`);
+  }
+}
+
+/**
+ * Saca HeartGold. Sin nada, entero; `--part=n/m`, solo una parte de los mapas (para sacarlos en varios procesos a la vez); `--map=Nombre`, solo ese mapa, y `--rest`, todo
+ * lo demás con los mapas ya sacados, que es cuando se reparte.
+ * @returns El código de salida.
+ */
+export const extractHeartGold = (args: readonly string[], log: (message: string) => void, dirs: HeartGoldDirs): number => {
+  log(`pokeheartgold: ${dirs.source}`);
+  for (const [name, dir, file] of [['pokeheartgold (POKEHEARTGOLD_PATH)', dirs.source, 'src'], ['Rojo Fuego (npm run data:extract:firered)', dirs.base, 'data/scripts.json']] as const) {
+    if (existsSync(join(dir, file))) continue;
+    log(`No está ${name} en ${dir}.`);
+    return 1;
+  }
+  const part = /^--part=(\d+)\/(\d+)$/.exec(args.find((a) => a.startsWith('--part=')) ?? '');
+  const rest = args.includes('--rest');
+  if (args.every((a) => !/^--(part|rest|map)/.test(a))) rmSync(dirs.out, { recursive: true, force: true });
+  const extraction = new HeartGoldExtraction(dirs, log);
+  const only = args.find((a) => a.startsWith('--map='))?.slice('--map='.length) ?? null;
+  if (only) {
+    extraction.maps(0, 1, only);
+    return 0;
+  }
+  if (part) {
+    extraction.maps(Number(part[1]) - 1, Number(part[2]));
+    return 0;
+  }
+  if (!rest) extraction.maps(0, 1);
+  extraction.rest();
+  const shared = distribute({ from: dirs.out, engine: dirs.engine, game: dirs.game, reference: false, complete: true, own: (path) => path.startsWith('assets/pokejs/') });
+  for (const w of shared.warnings) log(`  aviso: ${w}`);
+  log(`Repartido en ${dirs.game}: ${shared.written} ficheros cambiados y ${shared.removed} borrados.`);
+  return 0;
+};

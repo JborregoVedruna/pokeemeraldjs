@@ -12,9 +12,9 @@ const keep = async (what: string, button: 'a' | 'start', test: () => boolean, ma
 };
 const has = (text: string): boolean => s.texts().some((t) => t.includes(text));
 
-describe.each([['Esmeralda', false], ['Rojo Fuego', true]] as const)('el principio de %s', (_, firered) => {
+describe.each([['Esmeralda', {}], ['Rojo Fuego', { firered: true }], ['HeartGold', { heartgold: true }]] as const)('el principio de %s', (_, game) => {
   it('la película entera, la portada y otra vez la película si nadie pulsa nada', async () => {
-    s = await startStage({ firered });
+    s = await startStage(game);
     await s.run(14_000);
     expect(s.errors).toEqual([]);
     expect(s.phaser.scene.isActive('MenuScene')).toBe(true);
@@ -23,7 +23,7 @@ describe.each([['Esmeralda', false], ['Rojo Fuego', true]] as const)('el princip
   }, 1_200_000);
 
   it('partida nueva: la presentación, el nombre y al mapa; guardada, sale CONTINUE y se puede seguir', async () => {
-    s = await startStage({ firered });
+    s = await startStage(game);
     await keep('el menú principal', 'start', () => has('NEW GAME'));
     // Las opciones también se abren desde aquí.
     await s.run(60);
@@ -41,7 +41,7 @@ describe.each([['Esmeralda', false], ['Rojo Fuego', true]] as const)('el princip
     await s.finish('guardar', s.app.commands.dispatch({ type: 'game.save', slot: 'slot2' }));
     s.destroy();
 
-    s = await startStage({ firered });
+    s = await startStage(game);
     await keep('el menú principal', 'start', () => has('CONTINUE'));
     expect(s.texts()).toContain(data.name);
     await s.run(60);

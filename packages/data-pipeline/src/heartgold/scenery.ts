@@ -1,0 +1,102 @@
+import { LAND_SIZE, UNITS, groundUnder } from './land';
+import { NO_LAND, type Place } from './matrix';
+import { readModel, type Material, type Model } from './model';
+import { emptyView, project, type Placed, type View } from './project';
+import { texturesOf, type Texture, type TextureSet } from './textures';
+import type { HeartGoldWorld } from './world';
+
+/** Cuánto sube en pantalla cada unidad de altura. */
+const RISE = 0.75;
+/** Adornos que no son del mapa sino efectos que se mueven por encima (viento, luces, sombras de los árboles). */
+const EFFECTS = /^(wind|dmybox|time_anime|snap_camera)|kokage|light$/;
+
+/** Dibuja los mapas de HeartGold como los vería un juego de GBA. */
+export class Scenery {
+  private readonly models = new Map<string, { model: Model; own: TextureSet | null }>();
+  private readonly sets = new Map<string, TextureSet | null>();
+  private readonly painted = new Map<TextureSet, Map<string, Texture | null>>();
+
+  constructor(private readonly world: HeartGoldWorld) {}
+
+  /** Lo que se ve de un mapa, y a qué fila de casillas pertenece lo que se ve en cada punto. */
+  draw(place: Place): View {
+    const placed = this.placed(place);
+    const [width, height] = [place.columns * LAND_SIZE * UNITS, place.rows * LAND_SIZE * UNITS];
+    const view = project(emptyView(width, height), placed, RISE);
+    // Las rendijas que deja subir cada cosa por su lado se tapan con lo que hay justo ahí visto desde arriba.
+    const flat = project(emptyView(width, height), placed, 0);
+    for (let i = 0; i < width * height; i++) {
+      if (view.rgba[i * 4 + 3] !== 0 || flat.rgba[i * 4 + 3] === 0) continue;
+      view.rgba.set(flat.rgba.subarray(i * 4, i * 4 + 4), i * 4);
+      view.depth[i] = flat.depth[i] ?? 0;
+    }
+    return view;
+  }
+
+  /** El terreno y los edificios del mapa y de los trozos de alrededor, que pueden asomar dentro. */
+  private placed(place: Place): Placed[] {
+    const { world } = this;
+    const header = world.byNumber.get(place.header);
+    const matrix = world.matrix(place.matrix);
+    const area = world.source.narc('a/0/4/2')[Number(header?.fields['areaDataBank'] ?? 0)] ?? Buffer.alloc(8);
+    const [buildingSet, landSet] = [this.set('a/0/7/0', area.readUInt16LE(0)), this.set('a/0/4/4', area.readUInt16LE(2))];
+    const archive = area[6] === 0 ? 'a/1/4/8' : 'a/0/4/0';
+    const out: Placed[] = [];
+    for (let row = place.row - 1; row <= place.row + place.rows; row++) for (let column = place.column - 1; column <= place.column + place.columns; column++) {
+      if (row < 0 || column < 0 || row >= matrix.height || column >= matrix.width) continue;
+      const id = matrix.lands[row * matrix.width + column] ?? NO_LAND;
+      if (id === NO_LAND || (matrix.headers !== null && !world.byNumber.has(matrix.headers[row * matrix.width + column] ?? 0))) continue;
+      const land = world.land(id);
+      const half = (LAND_SIZE * UNITS) / 2;
+      const [ox, oz] = [(column - place.column) * LAND_SIZE * UNITS + half, (row - place.row) * LAND_SIZE * UNITS + half];
+      const ground = (x: number, y: number, z: number): number => groundUnder(land.plates, x - ox, y, z - oz) ?? y;
+      const terrain = this.model(`land/${id}`, () => land.model);
+      if (terrain) out.push({ model: terrain.model, at: [ox, 0, oz], scale: [1, 1, 1], paint: this.painter(terrain.own, landSet), ground });
+      for (const b of land.buildings) {
+        const building = this.model(`${archive}/${b.id}`, () => world.source.narc(archive)[b.id]);
+        if (!building || EFFECTS.test(building.model.name)) continue;
+        const at = [ox + b.at[0], b.at[1], oz + b.at[2]] as const;
+        const base = ground(...at);
+        out.push({ model: building.model, at, scale: b.scale, paint: this.painter(building.own, buildingSet), ground: () => base });
+      }
+    }
+    return out;
+  }
+
+  /** Un modelo con sus texturas propias, si las lleva. */
+  private model(key: string, file: () => Buffer | undefined): { model: Model; own: TextureSet | null } | null {
+    const known = this.models.get(key);
+    if (known) return known;
+    const data = file();
+    if (!data || data.toString('latin1', 0, 4) !== 'BMD0') return null;
+    const entry = { model: readModel(data), own: texturesOf(data) };
+    this.models.set(key, entry);
+    return entry;
+  }
+
+  /** Un juego de texturas del cartucho. */
+  private set(archive: string, index: number): TextureSet | null {
+    const key = `${archive}/${index}`;
+    if (!this.sets.has(key)) {
+      const file = this.world.source.narc(archive)[index];
+      this.sets.set(key, file && file.toString('latin1', 0, 4) === 'BTX0' ? texturesOf(file) : null);
+    }
+    return this.sets.get(key) ?? null;
+  }
+
+  /** Cómo se pinta cada material: con las texturas del modelo o, si no las lleva, con las de la zona. */
+  private painter(...sets: readonly (TextureSet | null)[]): (material: Material) => Texture | null {
+    return ({ texture, palette }) => {
+      if (!texture) return null;
+      for (const set of sets) {
+        if (!set?.textures.has(texture)) continue;
+        let done = this.painted.get(set);
+        if (!done) this.painted.set(set, (done = new Map()));
+        const key = `${texture}|${palette}`;
+        if (!done.has(key)) done.set(key, set.paint(texture, palette));
+        return done.get(key) ?? null;
+      }
+      return null;
+    };
+  }
+}

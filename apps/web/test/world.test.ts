@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import type { MapEvent, MapId, WorldMapData } from '@pokejs/core';
 import { describe, expect, it } from 'vitest';
 import { breathe, badTexts, dataWith, startGame } from './harness';
@@ -25,7 +25,7 @@ describe.each(WORLDS)('el mundo de $game', ({ game: folder, base, saves, things 
       Object.values(value).forEach(visit);
     };
     visit(read(`${folder}/public/data/trainers.json`));
-    if (base) visit(read(`${folder}/public/data/trainer_tower.json`));
+    if (existsSync(new URL(`../../../packages/${folder}/public/data/trainer_tower.json`, import.meta.url))) visit(read(`${folder}/public/data/trainer_tower.json`));
     expect(mons).toBeGreaterThan(1000);
     expect([...wrong]).toEqual([]);
   });

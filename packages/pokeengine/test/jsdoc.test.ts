@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 /** Cada clase, método y función del proyecto lleva encima un comentario JSDoc que dice qué hace. */
 const ROOT = join(__dirname, '..', '..', '..');
-const DIRS = ['packages/core/src', 'packages/pokeengine/src', 'packages/pokeengine/files', 'packages/pokeemerald/src', 'packages/pokefirered/src', 'packages/data-pipeline/src', 'apps/web/src'];
+const DIRS = ['packages/core/src', 'packages/pokeengine/src', 'packages/pokeengine/files', 'packages/pokeemerald/src', 'packages/pokefirered/src', 'packages/pokeheartgold/src', 'packages/data-pipeline/src', 'apps/web/src'];
 
 const files = (dir: string): string[] => readdirSync(dir).flatMap((name) => {
   const path = join(dir, name);

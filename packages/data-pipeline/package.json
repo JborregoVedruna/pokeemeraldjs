@@ -6,6 +6,7 @@
   "description": "Extractores que leen pokeemerald-expansion y generan JSON/Tiled para el motor.",
   "scripts": {
     "extract": "tsx src/cli.ts",
+    "extract:heartgold": "tsx src/heartgold/cli.ts",
     "verify-source": "tsx src/cli.ts --verify",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "validate": "tsx src/validate.ts",

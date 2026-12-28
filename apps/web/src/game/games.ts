@@ -1,7 +1,7 @@
 /** Un juego de los que se pueden elegir en la portada de la web. */
 export interface WebGame {
   /** Cómo se pide en la dirección: ?game=<id>. */
-  readonly id: 'emerald' | 'firered';
+  readonly id: 'emerald' | 'firered' | 'heartgold';
   /** Dónde están sus ficheros, desde la raíz de la web. */
   readonly path: string;
   /** El Pokémon de su tarjeta (carpeta de `assets/pokemon`). */
@@ -14,6 +14,7 @@ export interface WebGame {
 export const GAMES: readonly WebGame[] = [
   { id: 'emerald', path: '', cover: 'rayquaza', color: '#1f9d63' },
   { id: 'firered', path: 'firered/', cover: 'charizard', color: '#d9482b' },
+  { id: 'heartgold', path: 'heartgold/', cover: 'ho_oh', color: '#c9962b' },
 ];
 
 /** La dirección (solo la parte de la pregunta) con la que se abre un juego. */

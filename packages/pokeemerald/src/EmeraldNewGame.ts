@@ -14,9 +14,10 @@ export const emeraldProfessor = (intro: EmeraldIntroData): ProfessorIntroData =>
     platform: b.platform,
     professor: b.birch,
     demoSpecies: b.lotad.replace(/^SPECIES_/, '').toLowerCase(),
+    // Los textos del juego se cargan después que esto: se piden al enseñarlos.
     characters: [
-      { gender: 'male', label: tr('gText_Boy'), sprite: b.players.male, presetNames: b.presetNames.male },
-      { gender: 'female', label: tr('gText_Girl'), sprite: b.players.female, presetNames: b.presetNames.female },
+      { gender: 'male', get label() { return tr('gText_Boy'); }, sprite: b.players.male, presetNames: b.presetNames.male },
+      { gender: 'female', get label() { return tr('gText_Girl'); }, sprite: b.players.female, presetNames: b.presetNames.female },
     ],
     texts: {
       welcome: b.texts.welcome,

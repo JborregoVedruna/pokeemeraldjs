@@ -88,17 +88,18 @@ leen TypeScript directamente.
 | `packages/pokeengine` | **El motor**: dibuja, anima, suena, lee el teclado, guarda y arranca, con Phaser 3. Trae el catálogo de Pokémon y los gráficos y sonidos comunes. No sabe de ningún juego | core, phaser | navegador |
 | `packages/pokeemerald` | **Esmeralda**, hecho con el motor: lo suyo, sus mapas, su historia y sus partidas de prueba | pokeengine | navegador |
 | `packages/pokefirered` | **Rojo Fuego**, hecho con el mismo motor: sus 417 mapas de Kanto y las Islas Sete, su historia y sus partidas de prueba | pokeengine | navegador |
-| `packages/data-pipeline` | Convierte `pokeemerald-expansion` en JSON, PNG y audio | core (solo tipos) | Node, en tu máquina |
+| `packages/pokeheartgold` | **HeartGold**, el de Nintendo DS hecho con el mismo motor y con aspecto de GBA: sus 518 mapas de Johto y Kanto, su historia y sus partidas de prueba | pokeengine | navegador |
+| `packages/data-pipeline` | Convierte `pokeemerald-expansion` (y HeartGold) en JSON, PNG y audio | core (solo tipos) | Node, en tu máquina |
 | `apps/web` | Página Astro + Tailwind: sirve el juego y pone el mando táctil | pokeengine y los juegos | navegador |
 
 Las flechas de dependencia van siempre hacia abajo, nunca al revés:
 
 ```
-              apps/web
-             /        \
-   pokeemerald        pokefirered
-             \        /
-             pokeengine
+                 apps/web
+             /      |       \
+  pokeemerald  pokefirered  pokeheartgold
+             \      |       /
+                pokeengine
                  |
    data-pipeline ─▶ core
 ```
@@ -458,10 +459,11 @@ npm test                 # Vitest: tests de todos los paquetes
 npm run test:coverage    # lo mismo, con la cobertura de cada paquete
 npm run data:extract     # pipeline (FASE 2); --verify comprueba rutas del repo original
 npm run data:extract:firered  # lo mismo, leído como Rojo Fuego (ver "Rojo Fuego")
+npm run data:extract:heartgold  # HeartGold, de su propio decompilado (ver "HeartGold")
 ```
 
 `POKEEMERALD_PATH` permite apuntar a otra copia de pokeemerald-expansion, y `POKEFIRERED_PATH`, a la de `pret/pokefirered` (solo para Rojo
-Fuego: de ahí sale lo que falta en expansion).
+Fuego: de ahí sale lo que falta en expansion). `POKEHEARTGOLD_PATH`, a la de `pret/pokeheartgold`.
 
 ## Teclado y opciones
 
@@ -908,6 +910,70 @@ En desarrollo:
   Esmeralda con `at`;
 - `?game=firered&save=03-gym-brock&at=VermilionCity_Frlg,24,10,down`: en otro mapa y otra casilla
   (`&mode=surf` para empezar en el agua). `at` vale también en Esmeralda.
+
+## HeartGold
+
+Se elige en la portada de la web o se abre con `?game=heartgold`; tiene sus propias ranuras de guardado. Es el juego de Nintendo DS **hecho como
+uno de GBA**, no una copia: una sola pantalla de 240×160, casillas de 16×16, los menús, los combates y el sonido del motor. Ante la duda
+entre cómo lo hace la DS y cómo lo haría la GBA, siempre GBA.
+
+La historia se juega entera: Johto, los Rocket, el Alto Mando, el S.S. Aqua, Kanto y Rojo (`apps/web/test/johtoStory.test.ts`, 99 capítulos).
+
+**De dónde sale.** `npm run data:extract:heartgold` lee la carpeta hermana `pokeheartgold` y escribe en `packages/data-pipeline/out/heartgold` y
+después en `packages/pokeheartgold/public`. No hace falta para jugar: lo generado está en el repo.
+
+| Del original | Qué se hace con ello |
+|---|---|
+| Mapas en 3D | se dibujan vistos desde arriba, sin perspectiva, con los colores de la GBA, y se parten en casillas de 16×16 |
+| Personajes | sus dibujos, reducidos a la hoja de personajes del motor |
+| Guiones | se traducen a las órdenes de guion del motor; lo que no tiene equivalente se omite |
+| Música y efectos | las secuencias y los instrumentos de la DS, en el formato del sintetizador del motor |
+| Entrenadores, encuentros, tiendas, intercambios, objetos | sus datos, con los Pokémon, ataques y habilidades del catálogo del motor |
+| Menús, combates, objetos comunes | los de Rojo Fuego y los del motor |
+
+La extracción entera es larga; con dos procesos a la vez va mejor:
+
+```bash
+npm run data:extract:heartgold                      # todo
+npm run data:extract:heartgold -- --part=1/2        # solo los mapas, una de cada dos partes
+npm run data:extract:heartgold -- --rest            # todo menos los mapas, y lo reparte
+npm run data:extract:heartgold -- --map=NewBark     # un solo mapa
+```
+
+En desarrollo, `?game=heartgold&save=01-new-bark` empieza en una de sus partidas de prueba ([índice](packages/pokeheartgold/saves/README.md)), y
+con `&at=<Mapa>,x,y[,dirección]`, en otro sitio.
+
+### Dudas por resolver
+
+Lo que se dejó apuntado mientras se hacía. Nada de esto se ha tocado en el motor ni en `core`, para no afectar a los otros dos juegos.
+
+**Necesitaría algo nuevo en el motor:**
+
+1. **MT y tutores**: el catálogo no sabe quién aprende los ataques de cuarta generación por MT (Respiro, Onda Certera, Fuego Fatuo, Garra Umbría,
+   Roca Afilada, Ida y Vuelta, Trampa Rocas…). La MT existe, pero ningún Pokémon la puede usar. ¿Se amplía el catálogo?
+2. **Torbellino, Treparrocas y Golpe Cabeza** fuera del combate: no hay acción de mapa para ellos.
+3. **16 medallas**: la ficha de entrenador y la cuenta de medallas son de 8. Las de Kanto se consiguen y valen para la historia, pero no se ven.
+4. **Día de la semana y hora en los guiones**: no hay orden para preguntar el día de verdad. Hoy cada partida empieza en lunes y cuenta desde ahí.
+5. **Cinco huecos de texto o más**: el motor tiene 3 (`STR_VAR_1` a `3`) y la DS usa más; se reparten entre los tres.
+6. **Dónde está un personaje** y otras preguntas del guion sobre el mapa: se resuelven con variables en los datos, no siempre igual que el original.
+7. **Agua sin movimiento** y puentes por los que se pasa por debajo: el agua es un dibujo fijo y el puente se dibuja siempre encima.
+8. **Música de combate de Kanto**: el motor tiene una sola música de combate salvaje por juego.
+9. **Nombre del protagonista**: en la pantalla de escribir el nombre, su dibujo sale cortado (la pantalla espera 16 de ancho y el de Johto mide 32).
+
+**¿Se hacen, y cómo, en estilo GBA?**
+
+10. Pokéathlon (y su tienda y récords), Voltorb Flip y el Casino, concurso de captura de bichos, minijuegos táctiles.
+11. Pokégear: radio, agenda y revanchas por teléfono, y fotos. Las llamadas de la historia sí salen, en la ventana de llamadas de GBA.
+12. Bonguris y Pokéwalker, sellos de las Poké Ball, muebles de casa.
+13. Frente Batalla de HeartGold y Zona Safari personalizable.
+14. Tren magneto, cinemáticas de Ho-Oh, Lugia y los demás legendarios, película de introducción y mecanismos en 3D (la cascada de Aníbal, por ejemplo,
+    funciona pero no se ve moverse).
+15. El banco de mamá: se le puede decir que guarde dinero, pero no lo guarda.
+16. Traje del Team Rocket: se cuenta en la historia, pero el protagonista no cambia de ropa.
+17. Wi-Fi y Salón Unión (FASE MULTIJUGADOR).
+
+**Detalles que no casan del todo:** las barreras de los controles de paso no tienen dibujo; el recuento de Oak no excluye a los singulares; el área de la
+Pokédex solo enseña Johto; la posición de las bolas y del monitor al curar es la de Rojo Fuego.
 
 ## Histórico
 

@@ -25,16 +25,18 @@ import { loadDomainServices } from '../../../packages/pokeengine/src/boot/domain
 /** La carpeta `public` de un paquete. */
 const publicOf = (name: string): string => fileURLToPath(new URL(`../../../packages/${name}/public`, import.meta.url));
 /** Lo de cada juego, por su `public`; lo común lo pone el motor. */
-const GAMES = { emerald: publicOf('pokeemerald'), firered: publicOf('pokefirered') };
+const GAMES = { emerald: publicOf('pokeemerald'), firered: publicOf('pokefirered'), heartgold: publicOf('pokeheartgold') };
 const savesOf = (name: string): URL => new URL(`../../../packages/${name}/saves/`, import.meta.url);
 const SAVES = savesOf('pokeemerald');
 const KANTO_SAVES = savesOf('pokefirered');
+const JOHTO_SAVES = savesOf('pokeheartgold');
 
 /** `fetch` que lee los JSON del disco: el repositorio es el mismo que usa la web. */
 globalThis.fetch = (async (url: string) => {
   try {
     const path = String(url);
-    const file = path.startsWith(KANTO) ? layeredFile(GAMES.firered, `data/${path.slice(KANTO.length)}`) : layeredFile(GAMES.emerald, `data/${path}`);
+    const [game, rest] = path.startsWith(KANTO) ? [GAMES.firered, path.slice(KANTO.length)] : path.startsWith(JOHTO) ? [GAMES.heartgold, path.slice(JOHTO.length)] : [GAMES.emerald, path];
+    const file = layeredFile(game, `data/${rest}`);
     const body = readFileSync(file ?? '', 'utf8');
     return { ok: true, json: async () => JSON.parse(body) as unknown };
   } catch {
@@ -47,9 +49,11 @@ export const data = new FetchDataRepository('');
 export const saveNames = readdirSync(SAVES).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)).sort();
 /** Las de Rojo Fuego llevan delante `kanto/`. */
 export const kantoSaveNames = readdirSync(KANTO_SAVES).filter((f) => f.endsWith('.json')).map((f) => `kanto/${f.slice(0, -5)}`).sort();
+/** Las de HeartGold llevan delante `johto/`. */
+export const johtoSaveNames = readdirSync(JOHTO_SAVES).filter((f) => f.endsWith('.json')).map((f) => `johto/${f.slice(0, -5)}`).sort();
 const saves = new Map<string, string>();
 export const readSave = (name: string): unknown => {
-  const text = saves.get(name) ?? readFileSync(name.startsWith('kanto/') ? new URL(`${name.slice(6)}.json`, KANTO_SAVES) : new URL(`${name}.json`, SAVES), 'utf8');
+  const text = saves.get(name) ?? readFileSync(name.startsWith('kanto/') ? new URL(`${name.slice(6)}.json`, KANTO_SAVES) : name.startsWith('johto/') ? new URL(`${name.slice(6)}.json`, JOHTO_SAVES) : new URL(`${name}.json`, SAVES), 'utf8');
   saves.set(name, text);
   return JSON.parse(text);
 };
@@ -145,6 +149,9 @@ const MAX_CALLS = 20_000;
 /** Lo extraído como Rojo Fuego (npm run data:extract:firered), si está: no se publica con Esmeralda. */
 export const KANTO = 'firered/data/';
 export const hasKanto = existsSync(join(GAMES.firered, 'data/game_config.json'));
+/** Lo extraído de HeartGold (npm run data:extract:heartgold), si está. */
+export const JOHTO = 'heartgold/data/';
+export const hasJohto = existsSync(join(GAMES.heartgold, 'data/game_config.json'));
 
 /** Las mismas partidas con funciones opcionales encendidas (`features`). */
 const repositories = new Map<string, FetchDataRepository>([['{}', data]]);

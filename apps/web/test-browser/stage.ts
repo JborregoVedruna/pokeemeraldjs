@@ -1,6 +1,7 @@
 import { EMPTY_GAME_CONFIG, GbaText, VirtualPad, getOptions, runGame, setOptions, type BattleState, type FeatureConfig, type GameDefinition, type PadButton, type RunningGame } from '@pokejs/pokeengine';
 import { loadEmeraldGame } from '@pokejs/pokeemerald';
 import { loadFireRedGame } from '@pokejs/pokefirered';
+import { loadHeartGoldGame } from '@pokejs/pokeheartgold';
 
 /** El juego entero en el navegador, con su pantalla de verdad y el tiempo en manos de la prueba. */
 export interface Stage extends RunningGame {
@@ -44,6 +45,8 @@ export interface StageOptions {
   readonly at?: readonly [mapId: string, x: number, y: number, facing?: string];
   readonly features?: FeatureConfig;
   readonly firered?: boolean;
+  /** Con HeartGold. */
+  readonly heartgold?: boolean;
   readonly game?: GameDefinition;
 }
 void EMPTY_GAME_CONFIG;
@@ -157,7 +160,7 @@ export const startStage = async (options: StageOptions = {}): Promise<Stage> => 
   /** El juego ha vuelto al título (al acabar los créditos). */
   let over = false;
   const running = runGame({
-    parent, pad, baseUrl: options.firered ? '/firered/' : '/', game: options.game ?? (options.firered ? loadFireRedGame : loadEmeraldGame),
+    parent, pad, baseUrl: options.heartgold ? '/heartgold/' : options.firered ? '/firered/' : '/', game: options.game ?? (options.heartgold ? loadHeartGoldGame : options.firered ? loadFireRedGame : loadEmeraldGame),
     ...(options.features ? { features: options.features } : {}), ...(save !== undefined ? { save } : {}),
     onReset: () => (over = true),
     onReady: (ready) => { stage = ready; ready.phaser.loop.stop(); time = performance.now(); playing++; },

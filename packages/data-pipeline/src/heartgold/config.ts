@@ -1,0 +1,123 @@
+/** La configuración de HeartGold (`game_config.json`): la del juego de base, con lo suyo encima y sin lo que es solo de Kanto. */
+import type { GameConfig, InGameTrade, RoamersConfig } from '@pokejs/core';
+import { visitedFlag } from './common';
+import { mapName } from './names';
+import { healId, type Spawn } from './region';
+import type { HeartGoldSource } from './source';
+import { ROAMER_VAR, WEEK, badgeFlag, SHINY_FLAG } from './translate';
+
+/** Las canciones de HeartGold, con el nombre que tienen en el juego. */
+export const songId = (name: string): string => name.toLowerCase();
+
+/** Con qué medalla se puede usar cada movimiento fuera de un combate (`sFieldMoveBadges`). Destello, sin ninguna. */
+const FIELD_BADGES: Readonly<Record<string, string | null>> = {
+  FIELD_MOVE_ROCK_SMASH: 'BADGE_ZEPHYR', FIELD_MOVE_CUT: 'BADGE_HIVE', FIELD_MOVE_STRENGTH: 'BADGE_PLAIN', FIELD_MOVE_SURF: 'BADGE_FOG', FIELD_MOVE_FLY: 'BADGE_STORM',
+  FIELD_MOVE_WATERFALL: 'BADGE_RISING', FIELD_MOVE_ROCK_CLIMB: 'BADGE_EARTH', FIELD_MOVE_FLASH: null,
+};
+
+/** El tipo de cada gimnasio, por su ciudad (lo que comenta el Pokémon que acompaña). */
+const GYMS: Readonly<Record<string, string>> = {
+  MAPSEC_VIOLET_CITY: 'flying', MAPSEC_AZALEA_TOWN: 'bug', MAPSEC_GOLDENROD_CITY: 'normal', MAPSEC_ECRUTEAK_CITY: 'ghost', MAPSEC_CIANWOOD_CITY: 'fighting', MAPSEC_OLIVINE_CITY: 'steel',
+  MAPSEC_MAHOGANY_TOWN: 'ice', MAPSEC_BLACKTHORN_CITY: 'dragon', MAPSEC_PEWTER_CITY: 'rock', MAPSEC_CERULEAN_CITY: 'water', MAPSEC_VERMILION_CITY: 'electric', MAPSEC_CELADON_CITY: 'grass',
+  MAPSEC_FUCHSIA_CITY: 'poison', MAPSEC_SAFFRON_CITY: 'psychic', MAPSEC_SEAFOAM_ISLANDS: 'fire', MAPSEC_VIRIDIAN_CITY: 'normal',
+};
+
+/** Hasta qué nivel conviene llegar con cada medalla (para la función opcional que lo limita): el del Pokémon más fuerte del líder siguiente. */
+const CAPS = [13, 17, 19, 25, 31, 35, 34, 41] as const;
+
+/** Lo que solo tiene Rojo Fuego. */
+const KANTO_ONLY = ['coach', 'sideServices', 'dossier', 'lessons', 'help', 'recap', 'trainerTower', 'ferry', 'departingShip', 'fanClub', 'ghosts', 'bagCases'] as const;
+
+/** Los Pokémon que corren por el mapa y qué rutas tocan con cuáles (field_roamer.c). */
+export const readRoamers = (source: HeartGoldSource): RoamersConfig => {
+  const text = source.text('src/field_roamer.c');
+  const block = (name: string): string => new RegExp(`${name}\\[ROAMER_LOC_COUNT\\] = \\{([\\s\\S]*?)\\n\\};`).exec(text)?.[1] ?? '';
+  const maps = [...block('sRoamerLocations').matchAll(/MAP_\w+/g)].map((m) => mapName(m[0]));
+  const byCode = new Map(maps.map((m) => [m.replace('Route', ''), m]));
+  const near = [...block('sRoamerAdjacencyTable').matchAll(/\{\s*\d+,\s*\{([^}]*)\}/g)].map((m) => [...(m[1] ?? '').matchAll(/ROAMER_LOC_R(\d+)/g)].flatMap((r) => byCode.get(r[1] ?? '') ?? []));
+  const mon = (species: string, level: number, is: number): RoamersConfig['candidates'][number] => ({ species, level, when: { variable: ROAMER_VAR, is } } as RoamersConfig['candidates'][number]);
+  return { candidates: [mon('raikou', 40, 0), mon('entei', 40, 1), mon('latias', 35, 2), mon('latios', 35, 3)], locationSets: maps.map((map, i) => [map, ...(near[i] ?? [])]), encounterOdds: 4, otherSetOdds: 16, max: 4 };
+};
+
+/** El piso de cada mapa por el que se entra en un ascensor (`MapNumToFloorNo`). */
+export const elevatorFloors = (source: HeartGoldSource): Readonly<Record<string, number>> => {
+  const body = /int MapNumToFloorNo\(int mapId\) \{([\s\S]*?)\n\}/.exec(source.text('src/field/script_menu.c'))?.[1] ?? '';
+  return Object.fromEntries([...body.matchAll(/case (MAP_\w+):\s*return (\d+);/g)].map((m) => [mapName(m[1] ?? ''), Number(m[2])]));
+};
+
+export interface ConfigParts {
+  readonly source: HeartGoldSource;
+  readonly spawns: readonly Spawn[];
+  /** El nombre y la zona de cada mapa, por su constante. */
+  readonly place: (constant: string) => { readonly name: string; readonly section: string };
+  readonly sections: readonly string[];
+  readonly trades: readonly InGameTrade[];
+  readonly dexSize: number;
+}
+
+/** Una configuración de la que se sacan campos sueltos. */
+type Loose = Record<string, unknown> & GameConfig;
+
+/** La configuración entera. `base`: la del juego del que se parte. */
+export const gameConfig = (base: GameConfig, { source, spawns, place, sections, trades, dexSize }: ConfigParts): GameConfig => {
+  const home = healId(spawns[0] ?? { outside: 'MAP_NEW_BARK' });
+  const rest = Object.fromEntries(Object.entries(base).filter(([key]) => !(KANTO_ONLY as readonly string[]).includes(key))) as Loose;
+  const { specials, field, followers, fieldMoves, rematch } = base as Loose;
+  return {
+    ...rest,
+    starters: ['SPECIES_CHIKORITA', 'SPECIES_CYNDAQUIL', 'SPECIES_TOTODILE'],
+    rivalName: { male: 'SILVER', female: 'SILVER' },
+    playerHome: { male: home, female: home },
+    newGamePcItems: [],
+    audio: {
+      ...base.audio, wildBattle: 'seq_gs_vs_norapoke',
+      legendaryBattle: {
+        default: 'seq_gs_vs_norapoke',
+        bySpecies: { raikou: 'seq_gs_vs_raikou', entei: 'seq_gs_vs_entei', suicune: 'seq_gs_vs_suicune', ho_oh: 'seq_gs_vs_houou', lugia: 'seq_gs_vs_lugia', groudon: 'seq_gs_vs_kodai', kyogre: 'seq_gs_vs_kodai', rayquaza: 'seq_gs_vs_kodai' },
+      },
+      wildVictory: 'seq_gs_win2', trainerVictory: 'seq_gs_win1', caught: 'seq_gs_win2', caughtIntro: 'seq_me_pokeget', obtainItem: 'seq_me_item', heal: 'seq_me_asa',
+      evolutionIntro: 'seq_gs_shinka', evolution: 'seq_gs_shinka', evolved: 'seq_me_shinkaome', levelUp: 'seq_me_lvup',
+    } as unknown as GameConfig['audio'],
+    // La ficha y la portada cuentan ocho: las de Johto.
+    flags: { ...base.flags, badges: Array.from({ length: 8 }, (_, i) => badgeFlag(String(i))) },
+    fieldMoves: Object.fromEntries(Object.entries(fieldMoves).map(([id, move]) => [id, id in FIELD_BADGES ? { ...move, unlockFlag: FIELD_BADGES[id] ? badgeFlag(FIELD_BADGES[id]) : null } : { ...move, ...(id === 'FIELD_MOVE_DIVE' ? { unlockFlag: null } : {}) }])) as GameConfig['fieldMoves'],
+    trainerCard: { starFlags: ['FLAG_SYS_GAME_CLEAR'], nationalStar: true } as GameConfig['trainerCard'],
+    playerPics: { male: 'trainers/ethan.png', female: 'trainers/lyra.png' },
+    inGameTrades: trades,
+    region: 'REGION_JOHTO',
+    // De 4 a 10, la mañana; hasta las 20, el día; después, la noche.
+    timesOfDay: { morning: [4, 10], day: [10, 19], evening: [19, 20], night: [20, 4] } as GameConfig['timesOfDay'],
+    field: {
+      ...field,
+      behaviorScripts: Object.fromEntries(Object.entries(field.behaviorScripts ?? {}).filter(([, b]) => !b.script.startsWith('CableClub_'))),
+      surfMusic: 'seq_gs_naminori', bikeMusic: 'seq_gs_bicycle',
+      flyDestinations: spawns.filter((s) => s.fly).map((s) => ({ name: place(s.outside).name, section: place(s.outside).section, visitedFlag: visitedFlag(healId(s)), healLocation: healId(s) })),
+      ownMusicSections: [], whiteout: { cutscene: field.whiteout?.cutscene }, fieldMovePuzzles: [], stepPuzzles: [], flaggedIce: undefined, trashCans: undefined, teleporter: undefined, escalator: undefined,
+    } as unknown as GameConfig['field'],
+    regionalDexSize: dexSize,
+    pokedex: { ...base.pokedex, regionalName: 'JOHTO', regionalSize: dexSize },
+    specials: {
+      ...specials, actions: { ...specials.actions, [WEEK.left]: 'weekly_gift.days_left', [WEEK.begin]: 'weekly_gift.set_received' }, weeklyGiftDayVar: WEEK.start,
+      // Encender el PC cambia una casilla del suelo, que aquí va dibujado en el mapa.
+      ignored: [...specials.ignored ?? [], 'DoPCTurnOnEffect', 'DoPCTurnOffEffect'], frontMetatile: {}, mapLocalIds: {}, demoBattles: {}, tileCycles: {}, flagSpecials: {}, travelMenu: undefined,
+      continueAt: { AccessHallOfFamePC: 'EventScript_PCMainMenu' },
+    } as unknown as GameConfig['specials'],
+    // El Pokémon que va el primero acompaña al jugador, como en HeartGold.
+    features: { ...(base.features ?? {}), 'mapPreview.enabled': false, 'followers.enabled': true, 'shiny.alwaysFlag': SHINY_FLAG } as GameConfig['features'],
+    mapPreviews: [],
+    followers: { ...followers, gymMusic: ['seq_gs_gym'], gymTypes: GYMS, mapSections: sections, conditional: (followers?.conditional ?? []).filter((c) => !JSON.stringify(c).includes('"map_section"')) } as GameConfig['followers'],
+    caps: {
+      level: [...CAPS.map((value, i) => ({ flag: badgeFlag(String(i)), value })), { flag: 'FLAG_IS_CHAMPION', value: 50 }], evs: base.caps?.evs ?? [],
+    } as GameConfig['caps'],
+    rematch: { ...rematch, entries: [], seeker: undefined } as unknown as GameConfig['rematch'],
+    elevator: base.elevator ? { ...base.elevator, floorOfMap: elevatorFloors(source), menuPositionOfMap: {} } : undefined,
+    roamers: readRoamers(source),
+    eventTickets: [],
+    playerGraphics: { standing: { male: 'hero', female: 'heroine' }, decorating: { male: 'hero', female: 'heroine' } },
+    battleScenes: { scenes: { ...base.battleScenes?.scenes, will: 'lorelei', koga: 'agatha', bruno: 'bruno', karen: 'agatha', lance: 'lance' }, legendaries: [], maps: {} } as GameConfig['battleScenes'],
+    gameClear: {
+      ...base.gameClear, continueAt: { male: home, female: home }, music: 'seq_gs_e_dendouiri',
+      then: { map: mapName('MAP_NEW_BARK_PLAYER_HOUSE_2F'), x: 6, y: 6, vars: {}, flags: [] },
+    } as unknown as GameConfig['gameClear'],
+  } as GameConfig;
+};

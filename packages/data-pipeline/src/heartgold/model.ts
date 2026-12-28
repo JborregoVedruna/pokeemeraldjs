@@ -1,0 +1,231 @@
+import { readDictionary } from './narc';
+
+/** Un vértice: dónde está (en unidades del modelo; 16 por casilla) y qué punto de la textura le toca. */
+export interface Vertex {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly s: number;
+  readonly t: number;
+  /** El color con que se tiñe, de 0 a 1. */
+  readonly tint: readonly [number, number, number];
+}
+
+/** Lo que hace falta de un material para pintarlo. */
+export interface Material {
+  readonly name: string;
+  readonly texture: string | null;
+  readonly palette: string | null;
+  /** De 0 a 1. */
+  readonly alpha: number;
+  readonly repeatS: boolean;
+  readonly repeatT: boolean;
+  readonly flipS: boolean;
+  readonly flipT: boolean;
+  readonly scaleS: number;
+  readonly scaleT: number;
+}
+
+/** Un triángulo con su material. */
+export interface Triangle {
+  readonly material: Material;
+  readonly points: readonly [Vertex, Vertex, Vertex];
+}
+
+/** Un modelo: su nombre y sus triángulos, ya colocados. */
+export interface Model {
+  readonly name: string;
+  readonly triangles: readonly Triangle[];
+}
+
+/** Una matriz de 3×4 por filas: giro y escala, y el traslado al final de cada una. */
+type Matrix = readonly number[];
+const IDENTITY: Matrix = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0];
+
+/** `a` por `b`: primero se aplica `b`. */
+const multiply = (a: Matrix, b: Matrix): Matrix => {
+  const out: number[] = [];
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
+    let sum = c === 3 ? (a[r * 4 + 3] ?? 0) : 0;
+    for (let k = 0; k < 3; k++) sum += (a[r * 4 + k] ?? 0) * (b[k * 4 + c] ?? 0);
+    out.push(sum);
+  }
+  return out;
+};
+
+/** El punto transformado por la matriz. */
+const apply = (m: Matrix, x: number, y: number, z: number): readonly [number, number, number] => {
+  const row = (r: number): number => (m[r * 4] ?? 0) * x + (m[r * 4 + 1] ?? 0) * y + (m[r * 4 + 2] ?? 0) * z + (m[r * 4 + 3] ?? 0);
+  return [row(0), row(1), row(2)];
+};
+
+/** Un número de coma fija de 32 bits (12 de decimales). */
+const fx32 = (data: Buffer, at: number): number => data.readInt32LE(at) / 4096;
+/** El de 16 bits. */
+const fx16 = (data: Buffer, at: number): number => data.readInt16LE(at) / 4096;
+
+/** La matriz de un nodo (NNSG3dResNodeData). */
+const nodeMatrix = (data: Buffer, start: number): Matrix => {
+  const flag = data.readUInt16LE(start);
+  const m00 = fx16(data, start + 2);
+  let at = start + 4;
+  let move = [0, 0, 0];
+  if (!(flag & 1)) {
+    move = [0, 4, 8].map((o) => fx32(data, at + o));
+    at += 12;
+  }
+  // Por columnas, como las guarda la consola.
+  let turn = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+  if (!(flag & 2)) {
+    if (flag & 8) {
+      const [a, b] = [fx16(data, at), fx16(data, at + 2)];
+      at += 4;
+      const pivot = (flag >> 4) & 15;
+      const [row, column] = [Math.floor(pivot / 3), pivot % 3];
+      const rows = [0, 1, 2].filter((v) => v !== row);
+      const columns = [0, 1, 2].filter((v) => v !== column);
+      turn = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+      const set = (r: number, c: number, v: number): void => void (turn[r * 3 + c] = v);
+      set(row, column, flag & 0x100 ? -1 : 1);
+      set(rows[0] ?? 0, columns[0] ?? 0, a);
+      set(rows[0] ?? 0, columns[1] ?? 0, b);
+      set(rows[1] ?? 0, columns[0] ?? 0, flag & 0x200 ? -b : b);
+      set(rows[1] ?? 0, columns[1] ?? 0, flag & 0x400 ? -a : a);
+    } else {
+      turn = [m00, ...Array.from({ length: 8 }, (_, i) => fx16(data, at + i * 2))];
+      at += 16;
+    }
+  }
+  const scale = flag & 4 ? [1, 1, 1] : [0, 4, 8].map((o) => fx32(data, at + o));
+  const out: number[] = [];
+  for (let r = 0; r < 3; r++) out.push(...[0, 1, 2].map((c) => (turn[c * 3 + r] ?? 0) * (scale[c] ?? 1)), move[r] ?? 0);
+  return out;
+};
+
+/** Los materiales del modelo, con la textura y la paleta que se les ata por nombre. */
+const readMaterials = (data: Buffer, set: number): Material[] => {
+  const bound = (at: number): Map<number, string> => {
+    const out = new Map<number, string>();
+    for (const e of readDictionary(data, at)) {
+      const list = set + data.readUInt16LE(e.at);
+      for (let i = 0; i < (data[e.at + 2] ?? 0); i++) out.set(data[list + i] ?? 0, e.name);
+    }
+    return out;
+  };
+  const textures = bound(set + data.readUInt16LE(set));
+  const palettes = bound(set + data.readUInt16LE(set + 2));
+  return readDictionary(data, set + 4).map((e, i) => {
+    const at = set + data.readUInt32LE(e.at);
+    const param = data.readUInt32LE(at + 0x14);
+    const flag = data.readUInt16LE(at + 0x1e);
+    const scaled = (flag & 1) !== 0 && (flag & 2) === 0;
+    return {
+      name: e.name, texture: textures.get(i) ?? null, palette: palettes.get(i) ?? null,
+      alpha: ((data.readUInt32LE(at + 0x0c) >> 16) & 31) / 31,
+      repeatS: (param & 0x10000) !== 0, repeatT: (param & 0x20000) !== 0, flipS: (param & 0x40000) !== 0, flipT: (param & 0x80000) !== 0,
+      scaleS: scaled ? fx32(data, at + 0x2c) : 1, scaleT: scaled ? fx32(data, at + 0x30) : 1,
+    };
+  });
+};
+
+/** Cuántos parámetros lleva cada orden de la tarjeta gráfica que no se usa aquí. */
+const PARAMETERS: Readonly<Record<number, number>> = {
+  0x10: 1, 0x12: 1, 0x13: 1, 0x14: 1, 0x16: 16, 0x17: 12, 0x18: 16, 0x19: 12, 0x1a: 9, 0x1b: 3, 0x1c: 3, 0x20: 1, 0x21: 1, 0x22: 1, 0x23: 2, 0x24: 1,
+  0x25: 1, 0x26: 1, 0x27: 1, 0x28: 1, 0x29: 1, 0x2a: 1, 0x2b: 1, 0x30: 1, 0x31: 1, 0x32: 1, 0x33: 1, 0x34: 32, 0x40: 1,
+};
+
+/** Los vértices de una figura, ya en triángulos, según su lista de órdenes. */
+const readShape = (data: Buffer, start: number, length: number, initial: Matrix, stack: ReadonlyMap<number, Matrix>, scale: number, material: Material): Triangle[] => {
+  const out: Triangle[] = [];
+  let matrix = initial;
+  let [x, y, z, s, t] = [0, 0, 0, 0, 0];
+  let tint: readonly [number, number, number] = [1, 1, 1];
+  let kind = 0;
+  let run: Vertex[] = [];
+  const triangle = (a?: Vertex, b?: Vertex, c?: Vertex): void => {
+    if (a && b && c) out.push({ material, points: [a, b, c] });
+  };
+  const vertex = (): void => {
+    const [px, py, pz] = apply(matrix, x * scale, y * scale, z * scale);
+    run.push({ x: px, y: py, z: pz, s: s * material.scaleS, t: t * material.scaleT, tint });
+    const n = run.length;
+    if (kind === 0 && n === 3) (triangle(run[0], run[1], run[2]), (run = []));
+    else if (kind === 1 && n === 4) (triangle(run[0], run[1], run[2]), triangle(run[0], run[2], run[3]), (run = []));
+    else if (kind === 2 && n >= 3) triangle(run[n - 3], run[n - 2], run[n - 1]);
+    else if (kind === 3 && n >= 4 && n % 2 === 0) (triangle(run[n - 4], run[n - 3], run[n - 2]), triangle(run[n - 3], run[n - 1], run[n - 2]));
+  };
+  for (let at = start; at < start + length;) {
+    const packed = at;
+    at += 4;
+    for (let i = 0; i < 4; i++) {
+      const command = data[packed + i] ?? 0;
+      const p = at;
+      at += 4 * (PARAMETERS[command] ?? 0);
+      const low = (o = 0): number => fx16(data, p + o);
+      const ten = (shift: number): number => ((data.readUInt32LE(p) >>> shift) << 22) >> 22;
+      if (command === 0x14) matrix = stack.get(data.readUInt32LE(p) & 31) ?? matrix;
+      else if (command === 0x20) {
+        const c = data.readUInt16LE(p);
+        tint = [(c & 31) / 31, ((c >> 5) & 31) / 31, ((c >> 10) & 31) / 31];
+      } else if (command === 0x21) tint = [1, 1, 1];
+      else if (command === 0x22) [s, t] = [data.readInt16LE(p) / 16, data.readInt16LE(p + 2) / 16];
+      else if (command === 0x23) ([x, y, z] = [low(), low(2), low(4)], vertex());
+      else if (command === 0x24) ([x, y, z] = [ten(0) / 64, ten(10) / 64, ten(20) / 64], vertex());
+      else if (command === 0x25) ([x, y] = [low(), low(2)], vertex());
+      else if (command === 0x26) ([x, z] = [low(), low(2)], vertex());
+      else if (command === 0x27) ([y, z] = [low(), low(2)], vertex());
+      else if (command === 0x28) ([x, y, z] = [x + ten(0) / 4096, y + ten(10) / 4096, z + ten(20) / 4096], vertex());
+      else if (command === 0x40) (kind = data.readUInt32LE(p) & 3, (run = []));
+    }
+  }
+  return out;
+};
+
+/** Cuántos bytes lleva detrás cada orden de dibujo del modelo (SBC). */
+const SBC_LENGTH: Readonly<Record<number, number>> = { 2: 2, 3: 1, 4: 1, 5: 1, 6: 3, 7: 1, 8: 1, 0x0a: 8, 0x0c: 2, 0x0d: 2 };
+
+/** Lee el primer modelo de un BMD0. */
+export const readModel = (data: Buffer): Model => {
+  const block = data.readUInt32LE(0x10);
+  const [entry] = readDictionary(data, block + 8);
+  if (!entry) throw new Error('el BMD0 no lleva ningún modelo');
+  const base = block + data.readUInt32LE(entry.at);
+  const [sbc, materialSet, shapeSet] = [4, 8, 12].map((o) => base + data.readUInt32LE(base + o)) as [number, number, number];
+  const scale = fx32(data, base + 0x1c);
+  const nodes = readDictionary(data, base + 0x40).map((e) => nodeMatrix(data, base + 0x40 + data.readUInt32LE(e.at)));
+  const materials = readMaterials(data, materialSet);
+  const shapes = readDictionary(data, shapeSet).map((e) => shapeSet + data.readUInt32LE(e.at));
+  const triangles: Triangle[] = [];
+  const stack = new Map<number, Matrix>();
+  const world = new Map<number, Matrix>();
+  let current = IDENTITY;
+  let visible = true;
+  let grown = 1;
+  let material = materials[0];
+  for (let at = sbc; ;) {
+    const code = data[at++] ?? 1;
+    const command = code & 31;
+    const [a, b] = [data[at] ?? 0, data[at + 1] ?? 0];
+    if (command === 1) break;
+    let length = command === 9 ? 2 + b * 3 : (SBC_LENGTH[command] ?? 0);
+    if (command === 6 || command === 7 || command === 8) {
+      const [store, restore] = [(code & 0x20) !== 0, (code & 0x40) !== 0];
+      if (command === 6) {
+        const parent = restore ? (stack.get(data[at + 3 + (store ? 1 : 0)] ?? 0) ?? current) : (world.get(b) ?? current);
+        current = a === b ? (nodes[a] ?? IDENTITY) : multiply(parent, nodes[a] ?? IDENTITY);
+        world.set(a, current);
+        if (store) stack.set(data[at + 3] ?? 0, current);
+      }
+      length += (store ? 1 : 0) + (restore ? 1 : 0);
+    } else if (command === 2) visible = (b & 1) !== 0;
+    else if (command === 3) current = stack.get(a) ?? current;
+    else if (command === 4) material = materials[a];
+    else if (command === 0x0b) grown = code & 0x20 ? 1 : scale;
+    else if (command === 5 && visible && material) {
+      const shape = shapes[a] ?? 0;
+      triangles.push(...readShape(data, shape + data.readUInt32LE(shape + 8), data.readUInt32LE(shape + 12), current, stack, grown, material));
+    }
+    at += length;
+  }
+  return { name: entry.name, triangles };
+};

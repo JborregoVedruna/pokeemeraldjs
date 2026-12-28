@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { badTexts, hasKanto, KANTO, kantoSaveNames, saveNames, startGame } from './harness';
+import { badTexts, hasJohto, hasKanto, JOHTO, johtoSaveNames, KANTO, kantoSaveNames, saveNames, startGame } from './harness';
 
 /** Todas las partidas de prueba: se cargan, se juega un poco y se guardan. */
 describe('partidas de prueba', () => {
-  it.each([...saveNames, ...(hasKanto ? kantoSaveNames : [])])('%s se carga, se juega y se guarda', async (name) => {
-    const game = await startGame(name, {}, 7, {}, name.startsWith('kanto/') ? KANTO : '');
+  it.each([...saveNames, ...(hasKanto ? kantoSaveNames : []), ...(hasJohto ? johtoSaveNames : [])])('%s se carga, se juega y se guarda', async (name) => {
+    const game = await startGame(name, {}, 7, {}, name.startsWith('kanto/') ? KANTO : name.startsWith('johto/') ? JOHTO : '');
     const { app } = game;
     expect(app.queries.player()?.party.length).toBeGreaterThan(0);
     await game.send({ type: 'player.interact' });

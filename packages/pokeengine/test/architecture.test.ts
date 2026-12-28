@@ -23,7 +23,7 @@ describe('arquitectura', () => {
   it('core no importa Phaser, Astro ni el motor, ni usa el DOM', () => {
     const bad = tsFiles(join(ROOT, 'core', 'src')).flatMap((f) => {
       const source = readFileSync(f, 'utf8');
-      const imports = importsOf(f).filter((i) => /^(phaser|astro)|@pokejs\/(pokeengine|pokeemerald|pokefirered|web)/.test(i));
+      const imports = importsOf(f).filter((i) => /^(phaser|astro)|@pokejs\/(pokeengine|pokeemerald|pokefirered|pokeheartgold|web)/.test(i));
       const dom = /\b(window|document|localStorage)\./.test(source) ? ['DOM'] : [];
       return [...imports, ...dom].map((x) => `${rel(f)}: ${x}`);
     });
@@ -38,10 +38,10 @@ describe('arquitectura', () => {
   });
 
   it('el motor no nombra a ninguno de los juegos en sus imports ni en sus carpetas', () => {
-    expect(tsFiles(join(ROOT, 'pokeengine', 'src')).map(rel).filter((f) => /emerald|firered/i.test(f))).toEqual([]);
+    expect(tsFiles(join(ROOT, 'pokeengine', 'src')).map(rel).filter((f) => /emerald|firered|heartgold/i.test(f))).toEqual([]);
   });
 
-  it.each(['pokeemerald', 'pokefirered'])('%s solo depende del motor', (game) => {
+  it.each(['pokeemerald', 'pokefirered', 'pokeheartgold'])('%s solo depende del motor', (game) => {
     const bad = tsFiles(join(ROOT, game, 'src')).flatMap((f) => importsOf(f).filter((i) => i !== '@pokejs/pokeengine' && !i.startsWith('./')).map((i) => `${rel(f)}: ${i}`));
     expect(bad).toEqual([]);
     const { dependencies } = JSON.parse(readFileSync(join(ROOT, game, 'package.json'), 'utf8')) as { dependencies: Record<string, string> };

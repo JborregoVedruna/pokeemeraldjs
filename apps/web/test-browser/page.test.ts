@@ -63,12 +63,13 @@ describe('la dirección de la página', () => {
     return started.at(-1)!;
   };
 
-  it('con game=emerald, Esmeralda; con game=firered, Rojo Fuego y sus ficheros', async () => {
+  it('con game=emerald, Esmeralda; con game=firered o game=heartgold, el suyo y sus ficheros', async () => {
     const emerald = await open('game=emerald');
     expect([emerald.baseUrl, emerald.save]).toEqual(['/', undefined]);
     const { loadEmeraldGame } = await import('@pokejs/pokeemerald');
     expect(emerald.game).toBe(loadEmeraldGame);
     expect((await open('game=firered')).baseUrl).toBe('/firered/');
+    expect((await open('game=heartgold')).baseUrl).toBe('/heartgold/');
   });
 
   it('la partida de pruebas, dónde y con qué funciones', async () => {
@@ -103,7 +104,7 @@ describe('la dirección de la página', () => {
 });
 
 describe('la portada', () => {
-  const HTML = '<nav data-game-picker hidden><a href="?game=emerald" data-game="emerald">E</a><a href="?game=firered" data-game="firered">F</a></nav><div data-game-screen hidden><div data-game-root></div><div data-load-error hidden></div></div>';
+  const HTML = '<nav data-game-picker hidden><a href="?game=emerald" data-game="emerald">E</a><a href="?game=firered" data-game="firered">F</a><a href="?game=heartgold" data-game="heartgold">H</a></nav><div data-game-screen hidden><div data-game-root></div><div data-load-error hidden></div></div>';
   const hidden = (root: HTMLElement): boolean[] => ['game-picker', 'game-screen', 'load-error'].map((n) => root.querySelector(`[data-${n}]`)!.hasAttribute('hidden'));
 
   it('la dirección dice qué juego; si no lo dice (o no existe), se elige', async () => {
@@ -123,7 +124,7 @@ describe('la portada', () => {
     const marked = (): string | undefined => (document.activeElement as HTMLElement).dataset['game'];
     const read = [marked()];
     for (const key of ['ArrowRight', 'ArrowRight', 'ArrowLeft', 'ArrowDown', 'x']) { window.dispatchEvent(new KeyboardEvent('keydown', { key, cancelable: true })); read.push(marked()); }
-    expect(read).toEqual(['emerald', 'firered', 'emerald', 'firered', 'emerald', 'emerald']);
+    expect(read).toEqual(['emerald', 'firered', 'heartgold', 'firered', 'heartgold', 'heartgold']);
     root.remove();
   });
 

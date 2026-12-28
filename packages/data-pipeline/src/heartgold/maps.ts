@@ -1,0 +1,152 @@
+/** Un mapa de HeartGold entero, tal como lo lee el motor: su JSON, sus capas de Tiled y su hoja de casillas. */
+import type { EncounterTable, MapConnection, MapId, MapTile, TileBehavior, WorldMapData } from '@pokejs/core';
+import { BEHAVIORS, elevationOf } from './behaviors';
+import { eventConstants } from './scripts';
+import { eventsOf, type EventFile, type Pickups } from './events';
+import { frameOf, isOutside, reachable, type Frame } from './frame';
+import type { MapHeader } from './headers';
+import { LAND_SIZE, UNITS } from './land';
+import type { Place } from './matrix';
+import { mapName } from './names';
+import type { ScriptRefs } from './refs';
+import type { Scenery } from './scenery';
+import { MetatileBook, SHEET_COLUMNS, splitTile } from './tiles';
+import type { HeartGoldWorld, Side } from './world';
+
+/** Comportamientos que ya sacan del mapa por sí solos; en una salida con otro, se sale al pisarla. */
+const LEAVES: ReadonlySet<TileBehavior> = new Set<TileBehavior>(['door', 'arrow_warp', 'warp_pad', 'stairs_up_left', 'stairs_up_right']);
+
+const SIDES: readonly Side[] = ['up', 'down', 'left', 'right'];
+
+const MAP_TYPES: Readonly<Record<string, string>> = {
+  MAP_TYPE_INTERIOR: 'indoor', MAP_TYPE_CAVE: 'underground', MAP_TYPE_ROUTE: 'route', MAP_TYPE_CITY_TOWN: 'town', MAP_TYPE_UNDERGROUND: 'underground',
+};
+
+/** El tiempo de cada mapa (`weather` de la cabecera) en el motor. */
+const WEATHER: Readonly<Record<string, string>> = { 1: 'rain', 5: 'snow' };
+/** El `weather` de las cuevas a oscuras, que piden Destello. */
+const DARK = '11';
+
+/** Los fondos de combate que no se deducen de la casilla: los de la Liga. */
+const BATTLE_SCENES: ReadonlySet<string> = new Set(['BATTLE_BG_WILL', 'BATTLE_BG_KOGA', 'BATTLE_BG_BRUNO', 'BATTLE_BG_KAREN', 'BATTLE_BG_LANCE']);
+
+/** Lo que hace falta de todo el juego para sacar un mapa. */
+export interface MapContext {
+  readonly world: HeartGoldWorld;
+  readonly scenery: Scenery;
+  readonly refs: ScriptRefs;
+  readonly pickups: Pickups;
+  readonly encounters: ReadonlyMap<string, readonly EncounterTable[]>;
+  /** El nombre de cada zona (`MAPSEC_*`). */
+  readonly sections: ReadonlyMap<string, string>;
+  /** El nombre de una música del original en el juego. */
+  readonly music: (constant: string) => string | null;
+  readonly warn: (message: string) => void;
+}
+
+/** Un mapa sacado. */
+export interface ExtractedMap {
+  readonly data: WorldMapData;
+  readonly tiled: unknown;
+  readonly sheet: ReturnType<MetatileBook['sheet']>;
+}
+
+/** El fichero de eventos de una cabecera. */
+export const eventFile = (header: MapHeader): string => `files/fielddata/eventdata/zone_event/${(header.fields['eventsBank'] ?? '').replace(/^NARC_zone_event_/, '').replace(/_bin$/, '')}.json`;
+
+/** Las casillas de un mapa: si se pasa, su altura y qué hace. Dentro, solo se pasa por lo que se puede alcanzar (`open`). En una puerta se entra aunque el original la tenga cerrada. */
+const tilesOf = (world: HeartGoldWorld, place: Place, frame: Frame, exits: ReadonlySet<string>, open: ReadonlySet<string> | null): MapTile[] => {
+  const matrix = world.matrix(place.matrix);
+  return Array.from({ length: frame.width * frame.height }, (_, i) => {
+    const [x, z] = [frame.x + (i % frame.width), frame.z + Math.floor(i / frame.width)];
+    const tile = world.tile(matrix, x, z);
+    const own = BEHAVIORS[tile?.behavior ?? 0] ?? 'normal';
+    const exit = exits.has(`${x},${z}`);
+    const blocked = !exit && ((tile?.blocked ?? true) || (open !== null && open.size > 0 && !open.has(`${x},${z}`)));
+    const behavior = exit && !LEAVES.has(own) ? 'warp_pad' : own;
+    return { collision: blocked ? 1 : 0, elevation: elevationOf(tile?.behavior ?? 0, blocked), behavior } as MapTile;
+  });
+};
+
+/** Lo que se ve más allá del mapa: fuera, el trozo de 2×2 cerrado que más se repite en la orilla (árboles, rocas o agua); dentro, negro. */
+export const borderOf = (tiles: readonly MapTile[], ids: readonly number[], width: number, height: number, outside: boolean): number[] => {
+  if (!outside) return [0, 0, 0, 0];
+  const seen = new Map<string, number>();
+  const RING = 4;
+  for (let y = 0; y + 1 < height; y += 2) for (let x = 0; x + 1 < width; x += 2) {
+    if (x >= RING && y >= RING && x < width - RING && y < height - RING) continue;
+    const four = [y * width + x, y * width + x + 1, (y + 1) * width + x, (y + 1) * width + x + 1];
+    if (four.some((i) => tiles[i]?.collision === 0)) continue;
+    const key = four.map((i) => ids[i] ?? 0).join(',');
+    if (key !== '0,0,0,0') seen.set(key, (seen.get(key) ?? 0) + 1);
+  }
+  const most = [...seen].sort((a, b) => b[1] - a[1])[0];
+  return most ? most[0].split(',').map(Number) : [0, 0, 0, 0];
+};
+
+/** El mapa de Tiled: sus dos capas y la hoja. */
+const tiledOf = (id: string, frame: Frame, ids: readonly number[], book: MetatileBook, sheet: ReturnType<MetatileBook['sheet']>): unknown => {
+  const layer = (n: number, name: string, data: readonly number[]): unknown => ({ id: n, name, type: 'tilelayer', width: frame.width, height: frame.height, x: 0, y: 0, opacity: 1, visible: true, data });
+  return {
+    type: 'map', version: '1.10', tiledversion: '1.10.2', orientation: 'orthogonal', renderorder: 'right-down', infinite: false,
+    width: frame.width, height: frame.height, tilewidth: UNITS, tileheight: UNITS, nextlayerid: 4, nextobjectid: 1, properties: [{ name: 'mapId', type: 'string', value: id }],
+    layers: [
+      layer(1, 'below', ids.map((m) => m * 2 + 1)),
+      layer(2, 'above', ids.map((m) => (book.covers(m) ? m * 2 + 2 : 0))),
+      { id: 3, name: 'events', type: 'objectgroup', draworder: 'topdown', x: 0, y: 0, opacity: 1, visible: true, objects: [] },
+    ],
+    tilesets: [{
+      firstgid: 1, name: id, image: `../tilesets/${id}.png`, imagewidth: sheet.width, imageheight: sheet.height, tilewidth: UNITS, tileheight: UNITS,
+      tilecount: sheet.count, columns: SHEET_COLUMNS, margin: 0, spacing: 0,
+    }],
+  };
+};
+
+/** Saca el mapa de `place`. */
+export const extractMap = (context: MapContext, place: Place): ExtractedMap => {
+  const { world, scenery, refs, pickups, warn } = context;
+  const header = world.byNumber.get(place.header);
+  if (!header) throw new Error(`${place.name}: no tiene cabecera`);
+  const { fields } = header;
+  const outside = isOutside(world, place);
+  const file = world.source.json<EventFile>(eventFile(header));
+  const open = outside ? null : reachable(world, place, [...(file.warps ?? []), ...(file.objects ?? [])]);
+  const frame = frameOf(world, place, open ?? new Set());
+  const warps = (file.warps ?? []).map((w) => {
+    const target = world.byConstant.get(w.header);
+    const dynamic = w.anchor === 256 || !target || !world.places.has(target.number);
+    return { x: w.x, z: w.z, destinationMap: (dynamic ? 'MAP_DYNAMIC' : mapName(w.header)) as MapId, destinationWarpId: dynamic ? 0 : w.anchor };
+  });
+  const tiles = tilesOf(world, place, frame, new Set(warps.map((w) => `${w.x},${w.z}`)), open);
+
+  const view = scenery.draw(place);
+  const [left, top] = [frame.x - place.column * LAND_SIZE, frame.z - place.row * LAND_SIZE];
+  const walkable = (column: number, row: number): boolean => tiles[(row - top) * frame.width + column - left]?.collision === 0 && column >= left && column < left + frame.width;
+  const book = new MetatileBook();
+  const ids = tiles.map((_, i) => {
+    const { below, above } = splitTile(view, left + (i % frame.width), top + Math.floor(i / frame.width), walkable);
+    return book.add(below, above);
+  });
+  const sheet = book.sheet();
+
+  const connections = !outside ? [] : SIDES.flatMap((direction): MapConnection[] => {
+    const next = world.neighbours(place, direction)[0];
+    return next ? [{ direction, mapId: next.place.name as MapId, offset: next.offset }] : [];
+  });
+  const section = fields['mapsec'] ?? '';
+  const mapType = MAP_TYPES[fields['mapType'] ?? ''] ?? 'indoor';
+  const scene = fields['battleBg'] ?? '';
+  const data: WorldMapData = {
+    id: place.name as MapId, name: place.name, width: frame.width, height: frame.height, tiles,
+    warps: warps.map((w) => ({ at: { x: w.x - frame.x, y: w.z - frame.z }, destinationMap: w.destinationMap, destinationWarpId: w.destinationWarpId })),
+    connections, encounters: context.encounters.get((fields['wildEncounterBank'] ?? '').replace(/^ENCDATA_/, '')) ?? [],
+    events: eventsOf(file, frame, refs, pickups, (m) => warn(`${place.name}: ${m}`), eventConstants(world.source, /zone_event\/\d+_(\w+)\.json$/.exec(eventFile(header))?.[1] ?? '')),
+    music: context.music(fields['dayMusicId'] ?? ''), metatileIds: ids, border: borderOf(tiles, ids, frame.width, frame.height, outside),
+    regionName: context.sections.get(section) ?? null, showMapName: mapType !== 'indoor', regionMapSection: section, mapType,
+    ...(BATTLE_SCENES.has(scene) ? { battleScene: scene.replace(/^BATTLE_BG_/, '').toLowerCase() } : {}),
+    allowCycling: fields['bikeAllowed'] === 'TRUE', allowRunning: true, allowEscaping: fields['escapeRopeAllowed'] === 'TRUE',
+    weather: WEATHER[fields['weather'] ?? ''] ?? 'none', ...(fields['weather'] === DARK ? { requiresFlash: true } : {}),
+    tiledAsset: `maps/${place.name}.tmj`,
+  };
+  return { data, tiled: tiledOf(place.name, frame, ids, book, sheet), sheet };
+};

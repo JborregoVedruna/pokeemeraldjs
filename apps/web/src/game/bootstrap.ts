@@ -3,12 +3,13 @@ import { FEATURES, parseFeatures, type FeatureConfig, type GameApplication } fro
 import { VirtualPad, getOptions, runGame, setOptions, type RunningGame } from '@pokejs/pokeengine';
 import { loadEmeraldGame } from '@pokejs/pokeemerald';
 import { loadFireRedGame } from '@pokejs/pokefirered';
+import { loadHeartGoldGame } from '@pokejs/pokeheartgold';
 import { DEV_MODE } from './devMode';
 import { gameLink, type WebGame } from './games';
 import { bindTouchControls } from './touchControls';
 
 /** Cómo se carga cada juego de la portada. */
-const LOADERS = { emerald: loadEmeraldGame, firered: loadFireRedGame } as const;
+const LOADERS = { emerald: loadEmeraldGame, firered: loadFireRedGame, heartgold: loadHeartGoldGame } as const;
 
 /** Desarrollo: ?features=followers.enabled,wild.doubleChance=50 enciende funciones opcionales (pokejsFeatures, el catálogo). */
 const devFeatures = (params: URLSearchParams): FeatureConfig => {
@@ -27,16 +28,17 @@ const placedAt = (save: unknown, params: URLSearchParams): unknown => {
 };
 
 /**
- * Desarrollo: la partida de prueba de ?save=<nombre> (packages/<juego>/saves), si se pide y existe. En Rojo Fuego valen también las de
- * Esmeralda, con `at` para ponerlas en Kanto.
+ * Desarrollo: la partida de prueba de ?save=<nombre> (packages/<juego>/saves), si se pide y existe. En los demás juegos valen también
+ * las de Esmeralda, con `at` para ponerlas en uno de sus mapas.
  */
-const devSave = async (params: URLSearchParams, fireRed: boolean): Promise<unknown> => {
+const devSave = async (params: URLSearchParams, game: WebGame['id']): Promise<unknown> => {
   const files = {
     ...import.meta.glob('../../../../packages/pokeemerald/saves/*.json', { import: 'default' }),
-    ...(fireRed ? import.meta.glob('../../../../packages/pokefirered/saves/*.json', { import: 'default' }) : {}),
+    ...(game === 'firered' ? import.meta.glob('../../../../packages/pokefirered/saves/*.json', { import: 'default' }) : {}),
+    ...(game === 'heartgold' ? import.meta.glob('../../../../packages/pokeheartgold/saves/*.json', { import: 'default' }) : {}),
   };
   const nameOf = (file: string): string => file.replace(/^.*\/(.*)\.json$/, '$1');
-  const own = Object.keys(files).filter((f) => f.includes('/pokefirered/') === fireRed);
+  const own = Object.keys(files).filter((f) => f.includes(`/poke${game}/`));
   Object.assign(window, { pokejsSaves: own.map(nameOf) });
   const name = params.get('save');
   if (!name) return undefined;
@@ -62,7 +64,7 @@ export const bootstrap = async (root: HTMLElement, baseUrl: string, game: WebGam
   const params = new URLSearchParams(DEV_MODE ? location.search : '');
   const pad = new VirtualPad();
   bindTouchControls(document, pad);
-  const save = DEV_MODE ? await devSave(params, game.id === 'firered') : undefined;
+  const save = DEV_MODE ? await devSave(params, game.id) : undefined;
   const { app } = await runGame({
     parent: root,
     baseUrl: `${baseUrl}${game.path}`,

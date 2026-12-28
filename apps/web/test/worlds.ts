@@ -1,11 +1,12 @@
 import type { Direction, WorldMapData } from '@pokejs/core';
-import { hasKanto, KANTO } from './harness';
+import { hasJohto, hasKanto, JOHTO, KANTO } from './harness';
 
 /** Cada juego, con una partida recién empezada y otra con el juego terminado. */
 export const WORLDS = [
   { game: 'pokeemerald', base: '', saves: ['01-littleroot', '22d-hall-of-fame-pc'], things: 3500 },
   { game: 'pokefirered', base: KANTO, saves: ['kanto/01-pallet', 'kanto/19-champion'], things: 2500 },
-].filter(({ base }) => !base || hasKanto);
+  { game: 'pokeheartgold', base: JOHTO, saves: ['johto/01-new-bark', 'johto/29-red'], things: 2500 },
+].filter(({ base }) => !base || (base === KANTO ? hasKanto : hasJohto));
 
 const SIDES: readonly (readonly [Direction, number, number])[] = [['up', 0, 1], ['down', 0, -1], ['left', 1, 0], ['right', -1, 0]];
 

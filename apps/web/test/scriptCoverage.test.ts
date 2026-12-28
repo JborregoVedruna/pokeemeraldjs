@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ScriptCommand, ScriptEngine, ScriptRun } from '@pokejs/core';
-import { KANTO, hasKanto, startGame } from './harness';
+import { JOHTO, KANTO, hasJohto, hasKanto, startGame } from './harness';
 
 /**
  * Todo lo que piden los scripts extraídos sabe hacerlo el intérprete: cada orden distinta se ejecuta una vez, con los
@@ -14,10 +14,10 @@ const NATIVE_KNOWN = [
   'SetFollowerNPCSurfSpriteAfterDive', 'FollowerNPC_WarpSetEnd',
 ];
 
-describe.each([['Esmeralda', '', true], ['Rojo Fuego', KANTO, hasKanto]] as const)('los scripts de %s', (_name, base, there) => {
+describe.each([['Esmeralda', '', '', true], ['Rojo Fuego', KANTO, 'PalletTown_Frlg', hasKanto], ['HeartGold', JOHTO, 'NewBark', hasJohto]] as const)('los scripts de %s', (_name, base, town, there) => {
   it.skipIf(!there)('no piden ninguna orden que no se trate', async () => {
     const game = await startGame(base ? null : '08-slateport', {}, 7, {}, base);
-    if (base) await game.moveTo('05-gym-roxanne', { mapId: 'PalletTown_Frlg', position: { x: 6, y: 8 }, facing: 'down' });
+    if (base) await game.moveTo('05-gym-roxanne', { mapId: town, position: { x: 6, y: 8 }, facing: 'down' });
     const runner = game.app.scripts as unknown as { load(): Promise<{ labels: Record<string, { kind: string; commands?: ScriptCommand[] }>; textGroups?: Record<string, readonly string[]> }>; engineReady(): Promise<ScriptEngine> };
     const { labels } = await runner.load();
     const engine = await runner.engineReady();

@@ -29,11 +29,15 @@ const OPPOSITE = { up: 'down', down: 'up', left: 'right', right: 'left' } as con
 const party = (id: number): readonly PokemonData[] =>
   (readSave('26c-elite-four') as { player: { party: PokemonData[] } }).player.party.map((m) => ({ ...m, originalTrainer: { name: 'Leo', id } }));
 
-/** Empieza una partida nueva de Rojo Fuego en el cuarto del protagonista. */
-export const beginJourney = async (answers: Answers = {}): Promise<Journey> => {
-  let game = await startGame(null, answers, 7, {}, KANTO);
+/** Dónde empieza cada juego. */
+const KANTO_START = { base: KANTO, mapId: 'PalletTown_PlayersHouse_2F_Frlg', position: { x: 6, y: 6 }, facing: 'up', rivalName: 'BLUE' } as const;
+export type JourneyStart = { readonly base: string; readonly mapId: string; readonly position: { readonly x: number; readonly y: number }; readonly facing: Spot['facing']; readonly rivalName: string };
+
+/** Empieza una partida nueva en el cuarto del protagonista; si no se dice otra cosa, de Rojo Fuego. */
+export const beginJourney = async (answers: Answers = {}, start: JourneyStart = KANTO_START): Promise<Journey> => {
+  let game = await startGame(null, answers, 7, {}, start.base);
   const player = () => game.app.session.requirePlayer();
-  await game.send({ type: 'game.new', options: { playerName: 'Leo', rivalName: 'BLUE', gender: 'male', mapId: MapId('PalletTown_PlayersHouse_2F_Frlg'), position: { x: 6, y: 6 }, facing: 'up', starter: null, money: 3000 } });
+  await game.send({ type: 'game.new', options: { playerName: 'Leo', rivalName: start.rivalName, gender: 'male', mapId: MapId(start.mapId), position: start.position, facing: start.facing, starter: null, money: 3000 } });
   const load = async (data: unknown): Promise<void> => {
     await game.send({ type: 'game.import_save', slot: SLOT, data });
     if (!(await game.send({ type: 'game.load', slot: SLOT }))) throw new Error('No se carga la partida');
@@ -79,7 +83,7 @@ export const beginJourney = async (answers: Answers = {}): Promise<Journey> => {
     },
     afterCredits: async () => {
       const saved = await game.app.queries.exportSave(SLOT);
-      game = await startGame(null, answers, 7, {}, KANTO);
+      game = await startGame(null, answers, 7, {}, start.base);
       await load(saved);
     },
   };

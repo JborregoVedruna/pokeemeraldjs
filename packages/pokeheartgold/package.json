@@ -1,0 +1,19 @@
+{
+  "name": "@pokejs/pokeheartgold",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Pokémon HeartGold hecho con pokeengine, con el aspecto de un juego de GBA.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@pokejs/pokeengine": "*"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0"
+  }
+}

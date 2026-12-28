@@ -9,7 +9,7 @@ const publicOf = (name: string): string => fileURLToPath(new URL(`../../packages
 export default defineProject({
   root: fileURLToPath(new URL('.', import.meta.url)),
   // Los datos y gráficos de los juegos, servidos como en la web.
-  plugins: [{ name: 'pokejs-games', configureServer: (server) => serveGames(server, [{ path: '', dir: publicOf('pokeemerald') }, { path: 'firered/', dir: publicOf('pokefirered') }]) }],
+  plugins: [{ name: 'pokejs-games', configureServer: (server) => serveGames(server, [{ path: '', dir: publicOf('pokeemerald') }, { path: 'firered/', dir: publicOf('pokefirered') }, { path: 'heartgold/', dir: publicOf('pokeheartgold') }]) }],
   publicDir: false,
   server: { fs: { allow: ['../..'] } },
   optimizeDeps: { include: ['phaser'] },

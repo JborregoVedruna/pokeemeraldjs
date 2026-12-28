@@ -1,0 +1,709 @@
+/**
+ * Pasa los guiones de HeartGold a las órdenes del motor. Lo que el motor no sabe hacer se deja fuera y se apunta (`missing`), para saber qué falta;
+ * si la orden dejaba un resultado, vale 0.
+ */
+import type { DexRating } from './ratings';
+import type { ScriptArg, ScriptCommand } from '@pokejs/core';
+import { movementType } from './events';
+import { innerLabel, namedScript, textLabel, type ScriptRefs } from './refs';
+import { isMovement, stepsOf } from './movements';
+import type { RawBank, RawBlock, RawCommand } from './scriptSource';
+
+/** Una marca ya traducida. */
+export type Label = { readonly kind: 'script'; readonly commands: readonly ScriptCommand[] } | { readonly kind: 'movement'; readonly steps: readonly string[] };
+
+/** Las coordenadas de los guiones cuentan desde la esquina de la matriz, y las del motor desde la del mapa. */
+export interface Origin {
+  readonly x: number;
+  readonly z: number;
+}
+
+/** Lo que necesita de fuera un banco para traducirse. */
+export interface TranslateContext {
+  readonly refs: ScriptRefs;
+  /** El banco de textos del mapa (o del guion común). */
+  readonly messages: string;
+  readonly origin: Origin;
+  /** El número de cada persona (`obj_T20_gsrivel` → 1), para las variables que la nombran. */
+  readonly people: ReadonlyMap<string, number>;
+  /** Dónde está cada persona al entrar en el mapa, y los números con nombre propio de sus guiones (`event_*.h`). */
+  readonly places: ReadonlyMap<string, { readonly x: number; readonly y: number }>;
+  readonly constants: ReadonlyMap<string, number>;
+  readonly item: (constant: string) => string;
+  readonly species: (constant: string) => string;
+  readonly move: (constant: string) => string;
+  /** El nombre de otro mapa y su esquina, o `null` si no se saca. */
+  readonly map: (constant: string) => { readonly name: string; readonly origin: Origin } | null;
+  /** El texto de un banco: para las opciones de los menús, que van sueltas. */
+  readonly message: (bank: string, index: number) => string;
+  readonly missing: (op: string) => void;
+  /** Lo que opina el profesor de la Pokédex de la región y de la entera. */
+  readonly ratings: readonly DexRating[];
+}
+
+/** Lo que sale de un banco. */
+export interface Translated {
+  readonly labels: Readonly<Record<string, Label>>;
+  readonly multichoices: Readonly<Record<string, readonly string[]>>;
+  /** Lo que hay que hacer al entrar en el mapa para saber por dónde anda quien se mueve (ver `follow`). */
+  readonly onEnter: readonly ScriptCommand[];
+}
+
+/** Variables que solo usa la traducción: para no perder VAR_RESULT cuando el original no la toca. */
+const KEEP = 'VAR_0x8010';
+const PICK = 'VAR_0x8011';
+/** Los capturados que se están valorando. */
+const RATED = 'VAR_0x8015';
+const LOCAL_X = 'VAR_0x8012';
+const LOCAL_Y = 'VAR_0x8013';
+/** El intercambio que se está haciendo. */
+const TRADE = 'VAR_0x8014';
+/** El Pokémon con el que se empezó (Save_VarsFlags_SetStarter). */
+const STARTER = 'VAR_STARTER_SPECIES';
+/** Lo que devuelve un menú al salir con B: 0xFFFE en HeartGold, 127 en el motor. */
+const CANCELLED = { theirs: 65534, engine: 127 } as const;
+
+/** Los textos sueltos de los menús de sí o no y demás (MenuInitStdGmm). */
+const STANDARD_MENU_BANK = '0191';
+/** En ese banco, los nombres de los pisos de unos grandes almacenes. */
+const FLOORS = { first: 116, basement: 122 } as const;
+/** El texto que se pone en un hueco que no se sabe rellenar. */
+export const UNKNOWN_TEXT = 'Text_Unknown';
+/** `gScriptStdMsgBanks`: los bancos que se piden con GetStdMsgNaix. */
+export const STANDARD_BANKS: readonly string[] = ['0752', '0211', '0030', '0435'];
+
+const FACINGS: Readonly<Record<string, string>> = { DIR_NORTH: 'DIR_NORTH', DIR_SOUTH: 'DIR_SOUTH', DIR_WEST: 'DIR_WEST', DIR_EAST: 'DIR_EAST', 0: 'DIR_NORTH', 1: 'DIR_SOUTH', 2: 'DIR_WEST', 3: 'DIR_EAST' };
+const COMPARE: Readonly<Record<string, string>> = { Eq: 'eq', Ne: 'ne', Lt: 'lt', Le: 'le', Gt: 'gt', Ge: 'ge' };
+
+/** Las variables del original en las del motor. */
+export const variableName = (name: string): string => {
+  if (name === 'VAR_SPECIAL_RESULT') return 'VAR_RESULT';
+  if (name === 'VAR_SPECIAL_LAST_TALKED') return 'VAR_LAST_TALKED';
+  const special = /^VAR_SPECIAL_x(80[0-9A-F]{2})$/i.exec(name)?.[1];
+  if (special) return `VAR_0x${special}`;
+  const temp = /^VAR_TEMP_x40([0-9A-F]{2})$/i.exec(name)?.[1];
+  if (temp) return `VAR_TEMP_${temp.replace(/^0/, '')}`;
+  const gfx = /^VAR_OBJ_(\d+)$/.exec(name)?.[1];
+  return gfx ? `VAR_OBJ_GFX_ID_${Number(gfx).toString(16).toUpperCase()}` : name;
+};
+
+/** Las banderas del original en las del motor: las de un solo mapa llevan el prefijo de las que se borran al salir; las medallas, su número. */
+export const flagName = (name: string): string => (name === 'FLAG_GAME_CLEAR' ? 'FLAG_SYS_GAME_CLEAR' : name.replace(/^FLAG_MAPTEMP_/, 'FLAG_TEMP_'));
+
+const BADGES = ['ZEPHYR', 'HIVE', 'PLAIN', 'FOG', 'STORM', 'MINERAL', 'GLACIER', 'RISING', 'BOULDER', 'CASCADE', 'THUNDER', 'RAINBOW', 'SOUL', 'MARSH', 'VOLCANO', 'EARTH'] as const;
+/** La bandera de una medalla: las ocho de Johto y después las ocho de Kanto. */
+export const badgeFlag = (badge: string): string => {
+  const n = /^\d+$/.test(badge) ? Number(badge) : BADGES.indexOf(badge.replace(/^BADGE_/, '') as (typeof BADGES)[number]);
+  return `FLAG_BADGE${String(n + 1).padStart(2, '0')}_GET`;
+};
+
+/** El guion que dice qué día de la semana es y la variable donde lo deja (0, domingo). */
+export const WEEK = { script: 'Script_Weekday', today: 'VAR_WEEKDAY', start: 'VAR_WEEK_START', left: 'WeekDaysLeft', begin: 'WeekBegin' } as const;
+/** La variable que dice a qué errante se suelta: 0, Raikou; 1, Entei; 2, Latias; 3, Latios. */
+export const ROAMER_VAR = 'VAR_ROAMER_RELEASED';
+
+/** Lo que suena al valorar la Pokédex. */
+const RATING_FANFARE = 'SEQ_ME_HYOUKA1';
+
+/** La bandera que hace variocolor al salvaje que salga (`shiny.alwaysFlag`). */
+export const SHINY_FLAG = 'FLAG_SHINY_ENCOUNTER';
+
+/** El texto con el que pierde un entrenador, y el compañero de un combate por parejas. */
+export const defeatText = (trainer: string | undefined): string => `Text_Defeat_${(trainer ?? '').replace(/^TRAINER_/, '')}`;
+/** El compañero de un combate doble, por la constante de su entrenador. */
+export const partnerOf = (trainer: string | undefined): string => `PARTNER_${(trainer ?? '').replace(/^TRAINER_/, '')}`;
+
+/** Lo que se mueve quien da estos pasos. */
+export const displacement = (steps: readonly string[]): { readonly x: number; readonly y: number } => {
+  let [x, y] = [0, 0];
+  for (const step of steps) {
+    const m = /^(?:walk|player_run|jump)(?:_(?:slow|fast|faster|fastest|2))?_(up|down|left|right)$/.exec(step);
+    const n = step.startsWith('jump_2') ? 2 : 1;
+    if (m?.[1] === 'left' || m?.[1] === 'right') x += m[1] === 'left' ? -n : n;
+    if (m?.[1] === 'up' || m?.[1] === 'down') y += m[1] === 'up' ? -n : n;
+  }
+  return { x, y };
+};
+
+/** Una orden de guion del motor. */
+const cmd = (op: string, ...args: ScriptArg[]): ScriptCommand => ({ op, args }) as ScriptCommand;
+/** Órdenes tras las que no se sigue con lo de debajo. */
+const ENDS: ReadonlySet<string> = new Set(['End', 'Return', 'GoTo', 'RestartCurrentScript']);
+
+/** Guiones comunes que hace el motor a su manera. */
+const STANDARD: Readonly<Record<string, readonly ScriptCommand[]>> = {
+  std_give_item_verbose: [cmd('giveitem', 'VAR_0x8004', 'VAR_0x8005')],
+  std_obtain_item_verbose: [cmd('giveitem', 'VAR_0x8004', 'VAR_0x8005')],
+  std_receive_accessory: [], std_receive_background: [], std_signpost: [],
+};
+
+/** Las llamadas de la historia (gPhoneCallScriptDef): el banco del texto y cuál es para él y para ella. */
+const CALLS: Readonly<Record<string, readonly (readonly [bank: string, male: number, female: number])[]>> = {
+  PHONE_CONTACT_PROF__ELM: [['0716', 33, 34], ['0716', 35, 36], ['0716', 37, 38], ['0716', 39, 40], ['0716', 41, 42]],
+  PHONE_CONTACT_PROF__OAK: [['0666', 12, 12]],
+  PHONE_CONTACT_BAOBA: [['0667', 2, 3]],
+};
+/** La de mamá (GearPhoneCall_Mother). */
+const MOM_CALL = { bank: '0664', ask: 22, yes: 25, no: 26, savings: 'FLAG_SYS_MOMS_SAVINGS', talked: 'FLAG_TALKED_TO_MOM_AFTER_NAMING_RIVAL' } as const;
+
+/** El trozo que hace desaparecer al Pokémon quieto con el que se ha combatido. */
+const AFTER = '_AfterBattle';
+/**
+ * Tras combatir con un Pokémon quieto, el original vuelve a cargar el mapa y su guion de carga lo quita (FLAG_ENGAGING_STATIC_POKEMON). El
+ * motor no lo recarga: esos trozos se copian aparte, acabando en vuelta en vez de en fin, y se llaman al acabar el combate.
+ */
+export const afterStatic = (blocks: readonly RawBlock[]): RawBlock[] => {
+  const first = blocks.flatMap((b) => b.commands).find((c) => c.op === 'GoToIfSet' && c.args[0] === 'FLAG_ENGAGING_STATIC_POKEMON')?.args[1];
+  if (!first) return [];
+  const byName = new Map(blocks.map((b, i) => [b.name, i] as const));
+  const found = new Map<string, RawBlock>();
+  const queue = [first];
+  for (let name = queue.pop(); name !== undefined; name = queue.pop()) {
+    const index = byName.get(name);
+    const block = index === undefined ? undefined : blocks[index];
+    if (index === undefined || !block || found.has(name)) continue;
+    const renamed = (arg: string): string => (byName.has(arg) ? (arg === first ? AFTER : `${AFTER}${arg}`) : arg);
+    const commands = block.commands.map((c) => (c.op === 'End' ? { op: 'Return', args: [] } : { op: c.op, args: c.args.map(renamed) }));
+    queue.push(...block.commands.flatMap((c) => c.args.filter((arg) => byName.has(arg))));
+    // El que sigue por el de debajo lo dice, porque las copias van en otro orden.
+    const below = blocks[index + 1]?.name;
+    if (!commands.some((c) => ENDS.has(c.op)) && below) {
+      commands.push({ op: 'GoTo', args: [renamed(below)] });
+      queue.push(below);
+    }
+    found.set(name, { name: renamed(name), commands });
+  }
+  return [...found.values()];
+};
+
+/** Traduce un banco. */
+class BankTranslator {
+  readonly labels: Record<string, Label> = {};
+  readonly multichoices: Record<string, readonly string[]> = {};
+  private readonly code: string;
+  private readonly names: ReadonlySet<string>;
+  /** Los textos que puede decir la última valoración de la Pokédex. */
+  private rated: readonly number[] = [];
+  /** Lo último que se comparó, el banco de textos ajeno y el menú que se está montando. */
+  private compared: readonly [ScriptArg, ScriptArg] = ['VAR_RESULT', 0];
+  private external = STANDARD_BANKS[0] ?? '';
+  private menu: { readonly result: string; readonly bank: string; readonly cancel: boolean; readonly items: { text: string; value: number }[] } | null = null;
+  private extra = 0;
+  /** De quién hay que saber la casilla (GetPersonCoords): el motor no la dice, así que se lleva en dos variables. */
+  private readonly followed: ReadonlySet<string>;
+
+  private readonly bank: RawBank;
+
+  constructor(bank: RawBank, private readonly context: TranslateContext) {
+    this.bank = { ...bank, blocks: [...bank.blocks, ...afterStatic(bank.blocks)] };
+    this.code = bank.code;
+    this.names = new Set(this.bank.blocks.map((b) => b.name));
+    this.followed = new Set(bank.blocks.flatMap((b) => b.commands.flatMap((c) => (c.op === 'GetPersonCoords' ? [this.nameOf(c.args[0])] : [])).filter((name) => context.places.has(name))));
+  }
+
+  /** Traduce el banco entero. */
+  run(): Translated {
+    this.bank.blocks.forEach((block, i) => {
+      const name = this.label(block.name);
+      if (isMovement(block.commands)) {
+        this.labels[name] = { kind: 'movement', steps: stepsOf(block.commands, (op) => this.context.missing(op)) };
+        return;
+      }
+      const commands: ScriptCommand[] = [];
+      for (const raw of block.commands) {
+        commands.push(...this.command(raw));
+        if (ENDS.has(raw.op)) break;
+      }
+      const next = this.bank.blocks[i + 1];
+      if (!ENDS.has(block.commands.find((c) => ENDS.has(c.op))?.op ?? '')) commands.push(next ? cmd('goto', this.label(next.name)) : cmd('end'));
+      this.labels[name] = { kind: 'script', commands };
+    });
+    const onEnter = [...this.followed].flatMap((name) => {
+      const at = this.context.places.get(name);
+      return at ? [cmd('setvar', this.place(name, 'X'), at.x), cmd('setvar', this.place(name, 'Y'), at.y)] : [];
+    });
+    return { labels: this.labels, multichoices: this.multichoices, onEnter };
+  }
+
+  /** El nombre de alguien del mapa, aunque se le cite por su número (que en DS empieza en 0). */
+  private nameOf(arg: string | undefined): string {
+    const text = (arg ?? '').trim();
+    return /^\d+$/.test(text) ? ([...this.context.people].find(([, n]) => n === Number(text) + 1)?.[0] ?? text) : text;
+  }
+
+  /** La variable que lleva la columna o la fila de alguien. */
+  private place(name: string, axis: 'X' | 'Y'): string {
+    return `VAR_PLACE_${name.replace(/^obj_/, '').toUpperCase()}_${axis}`;
+  }
+
+  /** Apunta lo que se ha movido alguien de quien hay que saber la casilla. */
+  private follow(who: string | undefined, movement: string): ScriptCommand[] {
+    const name = this.nameOf(who);
+    const steps = this.bank.blocks.find((b) => b.name === movement)?.commands;
+    if (!this.followed.has(name) || !steps) return [];
+    const { x, y } = displacement(stepsOf(steps, () => undefined));
+    const add = (axis: 'X' | 'Y', n: number): ScriptCommand[] => (n === 0 ? [] : [cmd(n > 0 ? 'addvar' : 'subvar', this.place(name, axis), Math.abs(n))]);
+    return [...add('X', x), ...add('Y', y)];
+  }
+
+  /** El nombre en el juego de una marca de este fichero. */
+  private label(name: string): string {
+    const script = /^scr_seq_([A-Za-z\d]+)_(\w+)$/.exec(name);
+    return script ? namedScript(script[1] ?? '', script[2] ?? '') : innerLabel(this.code, name);
+  }
+
+  /** El guion al que se salta: uno de este fichero o uno común. */
+  private target(name: string): string {
+    return this.names.has(name) ? this.label(name) : (this.context.refs.resolve(name)?.label ?? innerLabel(this.code, name));
+  }
+
+  /** Un valor: un número, una variable o una constante, con los nombres del motor. */
+  private value(arg: string | undefined): ScriptArg {
+    const text = (arg ?? '0').trim();
+    if (/^-?\d+$/.test(text) || /^0x[\da-f]+$/i.test(text)) return Number(text);
+    if (text.startsWith('VAR_')) return variableName(text);
+    if (text.startsWith('obj_')) return this.person(text, true);
+    if (text.startsWith('ITEM_')) return `ITEM_${this.context.item(text).toUpperCase()}`;
+    if (text.startsWith('SPECIES_')) return `SPECIES_${this.context.species(text).toUpperCase()}`;
+    if (text.startsWith('MOVE_')) return `MOVE_${this.context.move(text).toUpperCase()}`;
+    const known = this.context.constants.get(text);
+    if (known !== undefined) return known;
+    if (text === 'TRUE' || text === 'FALSE') return text === 'TRUE' ? 1 : 0;
+    // Las direcciones se cuentan de otra forma en DS (arriba, abajo, izquierda, derecha desde 0).
+    if (/^DIR_/.test(text)) return ['DIR_NORTH', 'DIR_SOUTH', 'DIR_WEST', 'DIR_EAST'].indexOf(text);
+    if (text.startsWith('msg_')) return Number(/_(\d{5})$/.exec(text)?.[1] ?? 0);
+    return text.startsWith('MAP_') ? (this.context.map(text)?.name ?? text) : text;
+  }
+
+  /** Alguien del mapa: por su nombre donde el motor pide una persona, o por su número (`asNumber`) si va a una variable. */
+  private person(arg: string | undefined, asNumber = false): ScriptArg {
+    const text = (arg ?? '').trim();
+    if (text === 'obj_player') return 255;
+    if (text === 'obj_partner_poke') return 254;
+    if (/^\d+$/.test(text)) return Number(text) >= 240 ? Number(text) : Number(text) + 1;
+    if (text.startsWith('VAR_')) return variableName(text);
+    return asNumber ? (this.context.people.get(text) ?? 0) : text;
+  }
+
+  /** El texto que nombra una orden: `msg_0543_T20R0101_00007` o su número en el banco del mapa. */
+  private text(arg: string | undefined, bank = this.context.messages): string {
+    const named = /^msg_(\d{4})(?:_\w+?)?_(\d{5})$/.exec((arg ?? '').trim());
+    return named ? textLabel(named[1] ?? '', Number(named[2])) : textLabel(bank, Number(arg) || 0);
+  }
+
+  /** Deja en `to` lo que `commands` ponen en VAR_RESULT, sin tocar VAR_RESULT si no era ahí. */
+  private into(to: string | undefined, ...commands: ScriptCommand[]): ScriptCommand[] {
+    const variable = variableName(to ?? 'VAR_RESULT');
+    if (variable === 'VAR_RESULT') return commands;
+    return [cmd('copyvar', KEEP, 'VAR_RESULT'), ...commands, cmd('copyvar', variable, 'VAR_RESULT'), cmd('copyvar', 'VAR_RESULT', KEEP)];
+  }
+
+  /** Un guion de ayuda, que sale de partir una orden en varias. */
+  private helper(...commands: ScriptCommand[]): string {
+    const name = `Script_${this.code}_Extra${this.extra++}`;
+    this.labels[name] = { kind: 'script', commands: [...commands, cmd('return')] };
+    return name;
+  }
+
+  /** `variable` = 1 si la bandera está puesta. */
+  private flagInto(flag: string, to: string | undefined): ScriptCommand[] {
+    const variable = variableName(to ?? 'VAR_RESULT');
+    return [cmd('setvar', variable, 0), cmd('call_if_set', flag, this.helper(cmd('setvar', variable, 1)))];
+  }
+
+  /** Una coordenada del original en la del mapa: si va en una variable, se le resta aparte. */
+  private local(arg: string | undefined, origin: number, into: string): { readonly before: ScriptCommand[]; readonly value: ScriptArg } {
+    const value = this.value(arg);
+    if (typeof value === 'number') return { before: [], value: value - origin };
+    return { before: [cmd('copyvar', into, value), cmd('subvar', into, origin)], value: into };
+  }
+
+  /** Mueve a alguien a una casilla del original y, si se le sigue la pista, apunta dónde queda. */
+  private position(op: string, who: ScriptArg, x: string | undefined, z: string | undefined): ScriptCommand[] {
+    const [px, py] = [this.local(x, this.context.origin.x, LOCAL_X), this.local(z, this.context.origin.z, LOCAL_Y)];
+    const name = typeof who === 'string' ? who : '';
+    const moved = this.followed.has(name) ? [cmd('copyvar', this.place(name, 'X'), px.value), cmd('copyvar', this.place(name, 'Y'), py.value)] : [];
+    return [...px.before, ...py.before, cmd(op, who, px.value, py.value), ...moved];
+  }
+
+  /** Enseña un texto y espera a que acabe. */
+  private message(label: string): ScriptCommand[] {
+    return [cmd('message', label), cmd('waitmessage')];
+  }
+
+  /** Una llamada de la historia: sale en la ventana de llamadas de GBA. La de mamá además pregunta si guarda dinero. */
+  private phoneCall(contact: string, index: number): ScriptCommand[] {
+    const name = cmd('bufferstring', 'STR_VAR_1', '{PLAYER}');
+    if (contact === 'PHONE_CONTACT_MOTHER') {
+      const [yes, no] = [this.helper(...this.message(textLabel(MOM_CALL.bank, MOM_CALL.yes)), cmd('setflag', MOM_CALL.savings)), this.helper(...this.message(textLabel(MOM_CALL.bank, MOM_CALL.no)), cmd('clearflag', MOM_CALL.savings))];
+      return [
+        name, ...this.message(textLabel(MOM_CALL.bank, MOM_CALL.ask)), cmd('setflag', MOM_CALL.talked), ...this.into(PICK, cmd('yesnobox', 20, 8)),
+        cmd('call_if_eq', PICK, 1, yes), cmd('call_if_eq', PICK, 0, no), cmd('waitbuttonpress'), cmd('closemessage'),
+      ];
+    }
+    const call = CALLS[contact]?.[index];
+    if (!call) return [];
+    const [bank, male, female] = call;
+    return [name, ...this.into(PICK, cmd('checkplayergender')), ...[male, female].map((n, i) => cmd('call_if_eq', PICK, i, this.helper(cmd('pokenavcall', textLabel(bank, n)))))];
+  }
+
+  /** Menús: las opciones se apuntan y salen todas juntas al abrirlo. */
+  private openMenu(args: readonly string[], bank: string): ScriptCommand[] {
+    this.menu = { result: variableName(args[4] ?? 'VAR_SPECIAL_RESULT'), bank, cancel: this.value(args[3]) !== 0, items: [] };
+    return [];
+  }
+
+  /** Abre el menú apuntado y deja en su variable el valor de lo elegido. */
+  private runMenu(): ScriptCommand[] {
+    const { menu } = this;
+    if (!menu) return [];
+    this.menu = null;
+    const id = `MULTI_${this.code}_${Object.keys(this.multichoices).length}`;
+    // El motor enseña las opciones tal cual: un hueco se quedaría a la vista.
+    this.multichoices[id] = menu.items.map((i) => i.text.replace(/\{STR_VAR_\d\}/g, '…'));
+    const values = menu.items.map((item, i) => ({ from: i, to: item.value })).filter((v) => v.from !== v.to);
+    if (menu.cancel) values.push({ from: CANCELLED.engine, to: CANCELLED.theirs });
+    const ask = cmd('multichoice', 0, 0, id, menu.cancel ? 0 : 1);
+    if (values.length === 0) return this.into(menu.result, ask);
+    return [...this.into(PICK, ask), cmd('copyvar', menu.result, PICK), ...values.map((v) => cmd('call_if_eq', PICK, v.from, this.helper(cmd('setvar', menu.result, v.to))))];
+  }
+
+  /** Cómo ha acabado el combate, con los números del original (`values`); los que no estén valen `other` o, si no se dice, igual que en el motor. */
+  private outcome(to: string | undefined, values: Readonly<Record<number, number>>, other?: number): ScriptCommand[] {
+    const variable = variableName(to ?? 'VAR_RESULT');
+    return [
+      ...this.into(PICK, cmd('specialvar', 'VAR_RESULT', 'GetBattleOutcome')), other === undefined ? cmd('copyvar', variable, PICK) : cmd('setvar', variable, other),
+      ...Object.entries(values).map(([ours, theirs]) => cmd('call_if_eq', PICK, Number(ours), this.helper(cmd('setvar', variable, theirs)))),
+    ];
+  }
+
+  /** Cuántos se han visto (`field` 0) o capturado (1) de la región (`dex` 0) o de todos (1). El motor lo cuenta en las variables de los `special`. */
+  private dexCount(dex: number, field: number, to: string | undefined): ScriptCommand[] {
+    const used = [['VAR_0x8004', PICK], ['VAR_0x8005', LOCAL_X], ['VAR_0x8006', LOCAL_Y]] as const;
+    return [
+      ...used.map(([from, keep]) => cmd('copyvar', keep, from)), cmd('setvar', 'VAR_0x8004', dex), cmd('specialvar', KEEP, 'ScriptGetPokedexInfo'),
+      cmd('copyvar', KEEP, field === 0 ? 'VAR_0x8005' : 'VAR_0x8006'), ...used.map(([from, keep]) => cmd('copyvar', from, keep)), cmd('copyvar', variableName(to ?? 'VAR_RESULT'), KEEP),
+    ];
+  }
+
+  /** Lo que opina el profesor (GetDexEvalResult): deja en `to` el número del texto. */
+  private rate(dex: number, to: string | undefined): ScriptCommand[] {
+    const rating = this.context.ratings[dex];
+    if (!rating) return [];
+    const variable = variableName(to ?? 'VAR_RESULT');
+    const { male, female } = rating.complete;
+    this.rated = [...rating.upTo.map(([, message]) => message), male, female];
+    return [
+      ...this.dexCount(dex, 1, RATED), ...this.into(PICK, cmd('checkplayergender')), cmd('setvar', variable, male), cmd('call_if_eq', PICK, 1, this.helper(cmd('setvar', variable, female))),
+      ...[...rating.upTo].reverse().map(([count, message]) => cmd('call_if_le', RATED, count, this.helper(cmd('setvar', variable, message)))),
+    ];
+  }
+
+  /** Si se ha ganado el combate (CheckBattleWon). */
+  private battleResult(to: string | undefined): ScriptCommand[] {
+    // Si se pierde, el motor ya lleva al jugador al Centro Pokémon: aquí solo se llega ganando.
+    return [cmd('setvar', variableName(to ?? 'VAR_RESULT'), 1)];
+  }
+
+  /** Llama a un guion común (`CallStd`). */
+  private standard(name: string): ScriptCommand[] {
+    const own = STANDARD[name];
+    if (own) return [...own];
+    const ref = this.context.refs.resolve(name);
+    return ref ? [cmd('call', ref.label)] : [];
+  }
+
+  /** Una orden del original. */
+  private command({ op, args }: RawCommand): ScriptCommand[] {
+    const [a, b, c, d, e] = args;
+    const v = (arg: string | undefined): ScriptArg => this.value(arg);
+    const slot = (arg: string | undefined): string => `STR_VAR_${(Number(arg) % 3) + 1}`;
+    const branch = /^(GoTo|Call)If(Eq|Ne|Lt|Le|Gt|Ge)$/.exec(op);
+    if (branch) return [cmd(`${branch[1] === 'GoTo' ? 'goto' : 'call'}_if_${COMPARE[branch[2] ?? '']}`, ...this.compared, this.target(a ?? ''))];
+    switch (op) {
+      case 'End': return [cmd('end')];
+      case 'Return': case 'RestartCurrentScript': return [cmd('return')];
+      case 'GoTo': return [cmd('goto', this.target(a ?? ''))];
+      case 'Call': return [cmd('call', this.target(a ?? ''))];
+      case 'CallStd': return this.standard(a ?? '');
+      case 'GoToIf': case 'CallIf': return [cmd(`${op === 'GoToIf' ? 'goto' : 'call'}_if_${a}`, ...this.compared, this.target(b ?? ''))];
+      case 'Compare': case 'CompareVarToValue': case 'CompareVarToVar': this.compared = [v(a), v(b)]; return [];
+      case 'Switch': return [cmd('copyvar', 'VAR_0x8008', v(a))];
+      case 'Case': return [cmd('goto_if_eq', 'VAR_0x8008', v(a), this.target(b ?? ''))];
+      case 'GoToIfSet': case 'GoToIfUnset': case 'CallIfSet': case 'CallIfUnset':
+        return [cmd(`${op.startsWith('GoTo') ? 'goto' : 'call'}_if_${op.endsWith('Unset') ? 'unset' : 'set'}`, flagName(a ?? ''), this.target(b ?? ''))];
+      case 'GoToIfDefeated': case 'GoToIfNotDefeated': case 'CallIfDefeated': case 'CallIfNotDefeated':
+        return [cmd(`${op.startsWith('GoTo') ? 'goto' : 'call'}_if_${op.endsWith('NotDefeated') ? 'not_defeated' : 'defeated'}`, a ?? '', this.target(b ?? ''))];
+      case 'SetVar': return [cmd('setvar', variableName(a ?? ''), v(b))];
+      case 'CopyVar': case 'SetOrCopyVar': return [cmd('copyvar', variableName(a ?? ''), v(b))];
+      case 'AddVar': return [cmd('addvar', variableName(a ?? ''), v(b))];
+      case 'SubVar': return [cmd('subvar', variableName(a ?? ''), v(b))];
+      case 'SetFlag': return [cmd('setflag', flagName(a ?? ''))];
+      case 'ClearFlag': return [cmd('clearflag', flagName(a ?? ''))];
+      case 'CheckFlag': return this.flagInto(flagName(a ?? ''), b);
+      case 'SetTrainerFlag': return [cmd('settrainerflag', a ?? '')];
+      case 'ClearTrainerFlag': return [cmd('cleartrainerflag', a ?? '')];
+      case 'Random': return this.into(a, cmd('random', v(b)));
+      case 'Wait': case 'WaitButtonOrDelay': return [cmd('delay', v(a))];
+
+      // Textos.
+      case 'NPCMsg': case 'NonNPCMsg': case 'NPCMsgAutoScrollInLink': return this.message(this.text(a));
+      // El texto que dice una variable solo se sabe si es una valoración de la Pokédex.
+      case 'NPCMsgVar': case 'NonNPCMsgVar': return /^msg_|^\d+$/.test(a ?? '') ? this.message(this.text(a)) : this.rated.map((n) => cmd('call_if_eq', variableName(a ?? ''), n, this.helper(...this.message(this.text(String(n))))));
+      case 'SimpleNPCMsg':
+        return [cmd('playse', 'SE_SELECT'), cmd('lockall'), cmd('faceplayer'), ...this.message(this.text(a)), cmd('waitbuttonpress'), cmd('closemessage'), cmd('releaseall')];
+      case 'GenderMsgBox':
+        return [
+          cmd('copyvar', KEEP, 'VAR_RESULT'), cmd('checkplayergender'), cmd('copyvar', PICK, 'VAR_RESULT'), cmd('copyvar', 'VAR_RESULT', KEEP),
+          cmd('call_if_eq', PICK, 0, this.helper(...this.message(this.text(a)))), cmd('call_if_eq', PICK, 1, this.helper(...this.message(this.text(b)))),
+        ];
+      case 'TrainerTipsEx': case 'TrainerTips': case 'DirectionSignpostEx': case 'DirectionSignpost':
+        return [cmd('lockall'), cmd('msgbox', this.text(op === 'DirectionSignpostEx' ? c : op === 'DirectionSignpost' ? a : op === 'TrainerTips' ? a : b), 'MSGBOX_DEFAULT'), cmd('releaseall')];
+      case 'GetStdMsgNaix': this.external = STANDARD_BANKS[Number(a)] ?? this.external; return [];
+      case 'MsgBoxExtern': case 'NonNPCMsgExtern': return this.message(textLabel(this.external, Number(b) || 0));
+      case 'WaitButton': case 'WaitABPress': case 'WaitButtonOrWalkAway': return [cmd('waitbuttonpress')];
+      case 'CloseMsg': return [cmd('closemessage')];
+      case 'GetMenuChoice': case 'YesNo': {
+        // En DS, sí es 0 y no es 1; en el motor, al revés.
+        const to = variableName(a ?? 'VAR_SPECIAL_RESULT');
+        return [...this.into(PICK, cmd('yesnobox', 20, 8)), cmd('setvar', to, 1), cmd('subvar', to, PICK)];
+      }
+      case 'PhoneCall': return this.phoneCall(a ?? '', Number(c) || 0);
+      case 'MenuInit': case 'MultichoiceInit': return this.openMenu(args, this.context.messages);
+      case 'MenuInitStdGmm': case 'MultichoiceInitStdGmm': return this.openMenu(args, STANDARD_MENU_BANK);
+      case 'MenuItemAdd': case 'MultichoiceItemAdd': {
+        const { menu } = this;
+        const named = /^msg_(\d{4})(?:_\w+?)?_(\d{5})$/.exec(a ?? '');
+        const value = v(op === 'MenuItemAdd' ? c : b);
+        menu?.items.push({ text: this.context.message(named?.[1] ?? menu.bank, Number(named?.[2] ?? a) || 0), value: typeof value === 'number' ? value : menu.items.length });
+        return [];
+      }
+      case 'MenuExec': case 'MultichoiceExec': return this.runMenu();
+
+      // Gente.
+      case 'LockAll': return [cmd('lockall')];
+      case 'ReleaseAll': return [cmd('releaseall')];
+      case 'Lock': case 'Release': return [];
+      case 'FacePlayer': return [cmd('faceplayer')];
+      case 'ApplyMovement': return this.person(a) === 254 ? [] : [cmd('applymovement', this.person(a), this.label(b ?? '')), ...this.follow(a, b ?? '')];
+      case 'WaitMovement': return [cmd('waitmovement', 0)];
+      case 'HidePerson': return [cmd('removeobject', this.person(a))];
+      case 'ShowPerson': return [cmd('addobject', this.person(a))];
+      case 'MakeObjectInvisible': case 'MakeObjectVisible': {
+        // Los `stop` ya son invisibles; en el motor, esconderlos los quitaría del todo y dejarían de cerrar el paso y de atender.
+        if (/_stop(_\d+)?$/.test(a ?? '')) return [];
+        const label = `Script_${this.code}_${op === 'MakeObjectVisible' ? 'Appear' : 'Vanish'}`;
+        this.labels[label] = { kind: 'movement', steps: [op === 'MakeObjectVisible' ? 'set_visible' : 'set_invisible'] };
+        return this.person(a) === 254 ? [] : [cmd('applymovement', this.person(a), label), cmd('waitmovement', 0)];
+      }
+      case 'MovePersonFacing':
+        return [...this.position('setobjectxyperm', this.person(a), b, d), ...this.position('setobjectxy', this.person(a), b, d), ...(FACINGS[e ?? ''] ? [cmd('turnobject', this.person(a), FACINGS[e ?? ''] ?? '')] : [])];
+      case 'MovePerson': return [...this.position('setobjectxyperm', this.person(a), b, c), ...this.position('setobjectxy', this.person(a), b, c)];
+      case 'SetObjectFacing': return [cmd('turnobject', this.person(a), FACINGS[b ?? ''] ?? 'DIR_SOUTH')];
+      case 'GetPersonCoords': {
+        const name = this.nameOf(a);
+        const [x, z] = [variableName(b ?? ''), variableName(c ?? '')];
+        // Quien no es del mapa es el Pokémon que sigue al jugador, que va pegado a él.
+        const read = this.followed.has(name) ? [cmd('copyvar', x, this.place(name, 'X')), cmd('copyvar', z, this.place(name, 'Y'))] : [cmd('getplayerxy', x, z)];
+        return [...read, cmd('addvar', x, this.context.origin.x), cmd('addvar', z, this.context.origin.z)];
+      }
+      case 'GetPlayerCoords': {
+        const [x, z] = [variableName(a ?? ''), variableName(b ?? '')];
+        return [cmd('getplayerxy', x, z), cmd('addvar', x, this.context.origin.x), cmd('addvar', z, this.context.origin.z)];
+      }
+      case 'GetPlayerFacing':
+        // El motor cuenta abajo 1, arriba 2, izquierda 3 y derecha 4; el original, arriba 0, abajo 1, izquierda 2 y derecha 3.
+        return [
+          ...this.into(PICK, cmd('specialvar', 'VAR_RESULT', 'GetPlayerFacingDirection')),
+          ...[1, 0, 2, 3].map((theirs, i) => cmd('call_if_eq', PICK, i + 1, this.helper(cmd('setvar', variableName(a ?? ''), theirs)))),
+        ];
+      case 'GetPlayerGender': return this.into(a, cmd('checkplayergender'));
+      case 'GetFriendSprite': {
+        const to = variableName(a ?? '');
+        return [...this.into(PICK, cmd('checkplayergender')), cmd('call_if_eq', PICK, 0, this.helper(cmd('setvar', to, 'SPRITE_HEROINE'))), cmd('call_if_eq', PICK, 1, this.helper(cmd('setvar', to, 'SPRITE_HERO')))];
+      }
+
+      // Pantalla y sonido.
+      case 'FadeScreen': return [cmd('fadescreen', `FADE_${Number(c) === 0 ? 'TO' : 'FROM'}_${/WHITE/.test(d ?? '') ? 'WHITE' : 'BLACK'}`)];
+      case 'ScreenShake': case 'ElevatorAnim': return [cmd('setvar', 'VAR_0x8004', 0), cmd('setvar', 'VAR_0x8005', 2), cmd('setvar', 'VAR_0x8006', 8), cmd('setvar', 'VAR_0x8007', 4), cmd('special', 'ShakeCamera'), cmd('waitstate')];
+      // Los ascensores: por qué piso se ha entrado y el viaje, que aquí solo se nota en que tiembla.
+      case 'GetDynamicWarpFloorNo': return [cmd('special', 'GetElevatorFloor'), cmd('copyvar', variableName(a ?? ''), 'VAR_ELEVATOR_FLOOR')];
+      case 'PlaySE': return [cmd('playse', a === 'SEQ_SE_DP_SELECT' ? 'SE_SELECT' : (a ?? ''))];
+      case 'WaitSE': return [cmd('waitse')];
+      case 'PlayFanfare': return [cmd('playfanfare', (a ?? '').startsWith('VAR_') ? RATING_FANFARE : a ?? '')];
+      case 'WaitFanfare': return [cmd('waitfanfare')];
+      case 'PlayCry': return [cmd('playmoncry', v(a), 0)];
+      case 'WaitCry': return [cmd('waitmoncry')];
+      case 'PlayBGM': case 'TempBGM': return [cmd('playbgm', a ?? '', 0)];
+      case 'StopBGM': return [cmd('fadeoutbgm', 0)];
+      case 'FadeOutBGM': return [cmd('fadeoutbgm', 1)];
+      case 'ResetBGM': case 'FadeInBGM': return [cmd('fadedefaultbgm')];
+
+      // Ir a otro sitio.
+      case 'Warp': case 'SetDynamicWarp': {
+        const map = this.context.map(a ?? '');
+        if (!map) return [];
+        const [x, y] = [this.local(c, map.origin.x, LOCAL_X), this.local(d, map.origin.z, LOCAL_Y)];
+        return [...x.before, ...y.before, cmd(op === 'Warp' ? 'warpsilent' : 'setdynamicwarp', map.name, x.value, y.value)];
+      }
+
+      // Bolsa y dinero.
+      case 'GiveItemNoCheck': return [cmd('giveitem', v(a), v(b))];
+      // Deja apuntado el objeto para el guion común que lo da después.
+      case 'GoToIfNoItemSpace': case 'GoToIfNoItemSpace2':
+        return [cmd('copyvar', 'VAR_0x8004', v(a)), cmd('copyvar', 'VAR_0x8005', v(b)), cmd('checkitemspace', v(a), v(b)), cmd('goto_if_eq', 'VAR_RESULT', 0, this.target(c ?? ''))];
+      case 'TakeItemNoCheck': return [cmd('removeitem', v(a), v(b))];
+      case 'GiveItem': return this.into(c, cmd('additem', v(a), v(b)));
+      case 'TakeItem': return this.into(c, cmd('removeitem', v(a), v(b)));
+      case 'HasItem': return this.into(c, cmd('checkitem', v(a), v(b)));
+      case 'HasSpaceForItem': return this.into(c, cmd('checkitemspace', v(a), v(b)));
+      case 'HasEnoughMoneyImmediate': case 'HasEnoughMoneyVar': return this.into(a, cmd('checkmoney', v(b)));
+      case 'SubMoneyImmediate': case 'SubMoneyVar': return [cmd('removemoney', v(a))];
+      case 'AddMoney': return [cmd('addmoney', v(a))];
+      case 'ShowMoneyBox': return [cmd('showmoneybox', 0, 0)];
+      case 'HideMoneyBox': return [cmd('hidemoneybox')];
+      case 'UpdateMoneyBox': return [cmd('updatemoneybox')];
+      case 'GetCoinAmount': return this.into(a, cmd('checkcoins', 'VAR_RESULT'));
+      case 'GiveCoins': return [cmd('addcoins', v(a))];
+      case 'TakeCoins': return [cmd('removecoins', v(a))];
+
+      // Medallas y teléfono: el teléfono no existe en GBA, pero la historia pregunta a quién se tiene apuntado.
+      case 'CheckBadge': return this.flagInto(badgeFlag(a ?? ''), b);
+      case 'GiveBadge': return [cmd('setflag', badgeFlag(a ?? ''))];
+      case 'RegisterGearNumber': return [cmd('setflag', `FLAG_${a}`)];
+      case 'CheckRegisteredPhoneNumber': return this.flagInto(`FLAG_${a}`, b);
+
+      // Equipo.
+      case 'GiveMon': return this.into(args[5], cmd('givemon', v(a), v(b), ...(c && c !== '0' && c !== 'ITEM_NONE' ? [v(c)] : [])));
+      case 'GiveEgg': case 'GiveTogepiEgg': return [cmd('giveegg', op === 'GiveEgg' ? v(a) : 'SPECIES_TOGEPI')];
+      case 'HealParty': return [cmd('special', 'HealPlayerParty')];
+      case 'PokeCenAnim': return [cmd('dofieldeffect', 'FLDEFF_POKECENTER_HEAL'), cmd('waitfieldeffect', 'FLDEFF_POKECENTER_HEAL')];
+      case 'GetPartyCount': return this.into(a, cmd('getpartysize'));
+      case 'PartyCountNotEgg': return this.into(a, cmd('specialvar', 'VAR_RESULT', 'CountPartyNonEggMons'));
+      case 'CountAliveMons': return this.into(a, cmd('specialvar', 'VAR_RESULT', 'CountPartyAliveNonEggMons'));
+      case 'GetPartyLeadAlive': case 'GetFollowPokePartyIndex': return [cmd('setvar', variableName(a ?? ''), 0)];
+      case 'GetPartyMonSpecies':
+        return this.keeping(v(a), ...this.into(b, cmd('specialvar', 'VAR_RESULT', 'ScriptGetPartyMonSpecies')));
+      case 'NicknameInput': return [...this.keeping(v(a), cmd('special', 'ChangePokemonNickname'), cmd('waitstate')), cmd('setvar', variableName(b ?? ''), 0)];
+      case 'ChooseStarter': return [cmd('special', 'ChooseStarter'), cmd('waitstate')];
+      case 'SetStarterChoice': return [cmd('copyvar', STARTER, v(a))];
+      case 'GetStarterChoice': return [cmd('copyvar', variableName(a ?? ''), STARTER)];
+      case 'PartyHasPokerus': return this.into(a, cmd('specialvar', 'VAR_RESULT', 'IsPokerusInParty'));
+      case 'MonGetFriendship': return this.into(a, cmd('specialvar', 'VAR_RESULT', 'GetLeadMonFriendship'));
+      case 'PartySelectUI': return [cmd('special', 'ChoosePartyMon'), cmd('waitstate'), cmd('copyvar', PICK, 'VAR_0x8004')];
+      case 'GetPartySelection': return [cmd('copyvar', variableName(a ?? ''), PICK), cmd('call_if_eq', PICK, 6, this.helper(cmd('setvar', variableName(a ?? ''), 255)))];
+      case 'GetPartySlotWithMove': return this.into(a, cmd('checkpartymove', v(b)));
+      case 'CheckMonSeen': return [cmd('setvar', variableName(b ?? ''), 0)];
+
+      // Combates.
+      case 'TrainerBattle': return [cmd('trainerbattle_no_intro', v(a), defeatText(a))];
+      case 'CheckBattleWon': return this.battleResult(a);
+      case 'WhiteOut': return [cmd('end')];
+      case 'WildBattle': {
+        const fight = [cmd('setwildbattle', v(a), v(b)), cmd('dowildbattle'), ...(this.names.has(AFTER) ? [cmd('call', this.label(AFTER))] : [])];
+        // El tercero dice si es variocolor (el Gyarados rojo).
+        return v(c) === 1 ? [cmd('setflag', SHINY_FLAG), ...fight, cmd('clearflag', SHINY_FLAG)] : fight;
+      }
+      case 'RocketTrapBattle': return [cmd('setwildbattle', v(a), v(b)), cmd('dowildbattle')];
+      // El original cuenta capturado 4 y huir 5; el motor, capturado 7 y huir 4 o 5.
+      case 'GetStaticEncounterOutcome': return this.outcome(a, { 4: 5, 7: 4 });
+      // Valen 0 si se le ha vencido o capturado (el segundo, solo capturado) y 1 si no.
+      case 'StaticWildWonOrCaughtCheck': return this.outcome(a, { 1: 0, 7: 0 }, 1);
+      case 'LatiCaughtCheck': return this.outcome(a, { 7: 0 }, 1);
+      // La cascada del gimnasio se corta en el acto: aquí no se ve la manivela.
+      case 'CianwoodGymTurnWinch': return [cmd('setvar', variableName(a ?? ''), 1)];
+
+      // Lo que se mete en los textos.
+      case 'BufferPlayersName': return [cmd('bufferstring', slot(a), '{PLAYER}')];
+      case 'BufferRivalsName': return [cmd('bufferstring', slot(a), '{RIVAL}')];
+      case 'BufferFriendsName': return [cmd('bufferstring', slot(a), '{FRIEND}')];
+      case 'BufferItemName': case 'BufferItemNameIndef': case 'BufferItemNamePlural': return [cmd('bufferitemname', slot(a), v(b))];
+      case 'BufferMoveName': case 'BufferTMHMMoveName': return [cmd('buffermovename', slot(a), v(b))];
+      case 'BufferSpeciesName': case 'BufferSpeciesNameIndef': return [cmd('bufferspeciesname', slot(a), v(b))];
+      case 'BufferPartyMonNick': return [cmd('bufferpartymonnick', slot(a), v(b))];
+      case 'BufferMonSpeciesName': case 'BufferPartyMonSpeciesNameIndef':
+        return [cmd('copyvar', KEEP, 'VAR_RESULT'), ...this.keeping(v(b), cmd('specialvar', 'VAR_RESULT', 'ScriptGetPartyMonSpecies')), cmd('bufferspeciesname', slot(a), 'VAR_RESULT'), cmd('copyvar', 'VAR_RESULT', KEEP)];
+      case 'BufferInt': case 'BufferIntEx': case 'BufferVarNumber': return [cmd('buffernumberstring', slot(a), v(b))];
+      case 'BufferPocketName': return [cmd('bufferstring', slot(a), 'BAG')];
+
+      case 'BufferDeptStoreFloorNo': return [cmd('bufferstring', slot(a), textLabel(STANDARD_MENU_BANK, Number(b) === 0 ? FLOORS.basement : FLOORS.first + Number(b) - 1))];
+      case 'BufferTypeName': return [cmd('buffernumberstring', slot(a), v(b))];
+
+      // Lo que en GBA se hace de otra manera o no puede cambiar.
+      case 'GetItemQuantity': return [...this.into(b, cmd('checkitem', v(a), 1))];
+      case 'PlayerHasSpecies': return this.keeping(v(b), ...this.into(a, cmd('specialvar', 'VAR_RESULT', 'DoesPlayerPartyContainSpecies')));
+      case 'PartyHasSpecies': return this.keeping(v(a), ...this.into(b, cmd('specialvar', 'VAR_RESULT', 'DoesPlayerPartyContainSpecies')));
+      case 'MonHasMove': return [...this.into(PICK, cmd('checkpartymove', v(b))), cmd('setvar', variableName(a ?? ''), 1), cmd('call_if_eq', PICK, 6, this.helper(cmd('setvar', variableName(a ?? ''), 0)))];
+      case 'LoadNPCTrade': return [cmd('setvar', TRADE, v(a))];
+      case 'NPCTradeGetReqSpecies': return [cmd('copyvar', 'VAR_0x8005', TRADE), ...this.into(a, cmd('specialvar', 'VAR_RESULT', 'GetInGameTradeSpeciesInfo'))];
+      case 'NPCTradeExec': return [cmd('copyvar', 'VAR_0x8004', v(a)), cmd('copyvar', 'VAR_0x8005', TRADE), cmd('special', 'CreateInGameTradePokemon'), cmd('special', 'DoInGameTradeScene'), cmd('waitstate')];
+      case 'NPCTradeEnd': return [];
+      case 'CountPCEmptySpace': return this.into(a, cmd('specialvar', 'VAR_RESULT', 'ScriptCheckFreePokemonStorageSpace'));
+      case 'MonGetNature': return [cmd('setvar', variableName(a ?? ''), 0)];
+      case 'SetObjectFacingAndUpdateDraw': return [cmd('turnobject', this.person(a), FACINGS[b ?? ''] ?? 'DIR_SOUTH')];
+      case 'ChangeObjectMovement': case 'SetObjectMovementType': return [cmd('setobjectmovementtype', this.person(a), movementType(Number(b) || 0))];
+      case 'SpinObject': return [];
+      case 'GetCurrentTimeOfDay': return [cmd('setvar', variableName(a ?? ''), 1)];
+      case 'GetCurrentHour': return [cmd('setvar', variableName(a ?? ''), 12)];
+      case 'GetPlayerState': return [cmd('setvar', variableName(a ?? ''), 0)];
+      case 'NameRival': return [cmd('setvar', variableName(a ?? ''), 0)];
+      case 'GiveRunningShoes': return [cmd('setflag', 'FLAG_SYS_B_DASH')];
+      case 'GivePokedex': return [cmd('setflag', 'FLAG_SYS_POKEDEX_GET')];
+      case 'EncounterMusic': case 'TrainerMessage': return [];
+      case 'SaveGameNormal': return this.into(a, cmd('special', 'SaveGame'), cmd('waitstate'));
+      case 'PlayHideoutAlarm': return [cmd('playse', 'SE_PIN')];
+      case 'ShowPokemonPicWindow': return [cmd('showmonpic', v(a), 10, 3)];
+      case 'ClosePokemonPicWindow': return [cmd('hidemonpic')];
+      case 'MultiBattle': return [cmd('multi_2_vs_2', v(b), defeatText(b), v(c), defeatText(c), partnerOf(a))];
+      case 'ShipVoyage': {
+        const map = this.context.map(c ?? '');
+        return map ? this.command({ op: 'Warp', args: [c ?? '', '0', d ?? '0', e ?? '0', '0'] }) : [];
+      }
+      case 'Surf': return [cmd('goto', 'EventScript_UseSurf')];
+      case 'Waterfall': return [cmd('goto', 'EventScript_UseWaterfall')];
+      case 'RockClimb': return [cmd('goto', 'EventScript_UseRockClimb')];
+      // El motor no dice qué día es: se llevan los de la semana del juego (weekScripts de common.ts).
+      case 'GetWeekday': return [cmd('call', WEEK.script), cmd('copyvar', variableName(a ?? ''), WEEK.today)];
+      case 'CreateRoamer': return [cmd('setvar', ROAMER_VAR, Number(a)), cmd('special', 'InitRoamer')];
+      // El motor hace seguidos el Salón de la Fama, los créditos y el guardado, así que va al final, cuando el guion ya lo ha dejado todo listo.
+      case 'HOFCredits': return [cmd('special', 'EnterHallOfFame'), cmd('waitstate')];
+      case 'MonAddFriendship': case 'MonSubtractFriendship': return [];
+      case 'CheckBankBalance': return [cmd('setvar', variableName(a ?? ''), 0)];
+      case 'BankOrWalletIsFull': return [cmd('setvar', variableName(b ?? ''), 0)];
+      case 'GetGameVersion': return [cmd('setvar', variableName(a ?? ''), 7)];
+      case 'StrengthFlagAction': return Number(a) === 1 ? [cmd('setflag', 'FLAG_SYS_USE_STRENGTH')] : Number(a) === 0 ? [cmd('clearflag', 'FLAG_SYS_USE_STRENGTH')] : this.flagInto('FLAG_SYS_USE_STRENGTH', b);
+      // Lo que se ha visto y capturado, de la región o de todo.
+      case 'CountJohtoDexSeen': return this.dexCount(0, 0, a);
+      case 'CountJohtoDexOwned': return this.dexCount(0, 1, a);
+      case 'CountNationalDexSeen': return this.dexCount(1, 0, a);
+      case 'CountNationalDexOwned': return this.dexCount(1, 1, a);
+      case 'CheckJohtoDexComplete': return this.into(a, cmd('specialvar', 'VAR_RESULT', 'HasAllHoennMons'));
+      case 'CheckNationalDexComplete': return this.into(a, cmd('specialvar', 'VAR_RESULT', 'HasAllMons'));
+      case 'GetDexEvalResult': return this.rate(Number(a), b);
+      case 'NatDexFlagAction': return Number(a) === 1 ? [cmd('special', 'EnableNationalPokedex')] : this.into(b, cmd('specialvar', 'VAR_RESULT', 'IsNationalPokedexEnabled'));
+      case 'SetSpecialSpawnWarp': return [];
+      default: return this.unknown(op, args);
+    }
+  }
+
+  /** Con el hueco del equipo en VAR_0x8004, como lo piden los `special`, sin perder lo que hubiera. */
+  private keeping(slot: ScriptArg, ...commands: ScriptCommand[]): ScriptCommand[] {
+    return [cmd('copyvar', LOCAL_X, 'VAR_0x8004'), cmd('copyvar', 'VAR_0x8004', slot), ...commands, cmd('copyvar', 'VAR_0x8004', LOCAL_X)];
+  }
+
+  /** Lo que el motor no hace. Las que no se ven (esperas y preparativos de la pantalla de DS) se quitan sin más. */
+  private unknown(op: string, args: readonly string[]): ScriptCommand[] {
+    if (SILENT.test(op)) return [];
+    this.context.missing(op);
+    // Un hueco que no se sabe rellenar no se enseña vacío.
+    if (op.startsWith('Buffer')) return /^\d+$/.test(args[0] ?? '') ? [cmd('bufferstring', `STR_VAR_${(Number(args[0]) % 3) + 1}`, UNKNOWN_TEXT)] : [];
+    const result = args.at(-1);
+    return result && /^VAR_(SPECIAL_RESULT|SPECIAL_x|TEMP_)/.test(result) ? [cmd('setvar', variableName(result), 0)] : [];
+  }
+}
+
+/** Órdenes que en GBA no hacen falta: la pantalla de abajo, el Pokémon que sigue al jugador (que lo lleva el motor) y preparar o soltar cosas de DS. */
+const SILENT = /^(TouchscreenMenu(Show|Hide)|(Toggle|Wait)?FollowingPokemonMovement|FollowMon\w*|SetFollowMonInhibitState|SwapPlayerAndFollowMonPositions|WaitFade|RestoreOverworld|LeaveOverworld|NopVar490|Noop|Dummy\w*|DebugWatch|HoldMsg|ScrDef\w*|(Set|Wait)Signpost\w*|DoorAnimation\w*|StopSE|AddSpecialGameStat2?|IncGameStat|CheckFieldHeapFreeSize|SetSavedBottomScreenApp|(Add|Remove)WaitingIcon|ReopenStartMenuOnEnd|OpenMsg|ElevatorCurFloorBox|(Create|Remove)CameraTarget|SetPhoneCallTrigger|UnsetPhoneCallTrigger|ClearPhoneRematchSeeking|SetAvatarBits|UpdateAvatarState)$/;
+
+/** Los guiones, movimientos y menús de un banco, con los nombres del juego. */
+export const translateBank = (bank: RawBank, context: TranslateContext): Translated => new BankTranslator(bank, context).run();

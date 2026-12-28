@@ -1372,3 +1372,15 @@ detalle, y lo que queda (menú de información del combate, Comandar: FASE 27), 
   no cabe (la caja 13 del PC), que no enseñaban la fila marcada.
 - **Portada de la web**: se elige entre Esmeralda y Rojo Fuego (`GamePicker.astro`, `games.ts`, `openPage.ts`), con ratón, toque o flechas. El motor
   se descarga al elegir. Al reiniciarse, se sigue en el mismo juego; con «atrás» se vuelve a la portada. Sus textos, en `web-en.json`.
+
+## HeartGold, primera tanda (2026-12-28)
+
+- **Extractor propio** (`data-pipeline/src/heartgold/`): lee los formatos de Nintendo DS (NARC, modelos y texturas de Nitro, matrices de mapas,
+  SDAT) y los datos del decompilado. Los 518 mapas en 3D se dibujan desde arriba y se parten en casillas de 16×16; los guiones se
+  traducen a las órdenes del motor, y la música, a su sintetizador. Sin tocar `core` ni `pokeengine`.
+- **Juego**: portada con Ho-Oh, bienvenida de Oak, chico o chica, iniciales de Johto, 16 gimnasios, Alto Mando, S.S. Aqua, Kanto y Rojo. Parejas de
+  entrenadores en combate doble, ascensores, errantes, intercambios y tiendas que crecen con las medallas.
+- **Pruebas**: `johtoStory` (99 capítulos, escribe las partidas), `johtoPlaces`, y `world`, `saves` y `scriptCoverage` también en Johto; el extractor,
+  con un HeartGold en miniatura inventado.
+- **También en Esmeralda**: al empezar partida, las opciones de chico y chica salían a veces con la clave del texto.
+- Lo que queda y las dudas, en el `README.md` («HeartGold»).

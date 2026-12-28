@@ -20,8 +20,8 @@ export default defineConfig({
   // Sin la barra de herramientas de desarrollo de Astro: se veía abajo, sobre la pantalla del juego
   // (sobre todo con la pantalla en negro).
   devToolbar: { enabled: false },
-  // Los datos y gráficos de cada juego, sobre los comunes del motor. Rojo Fuego, con ?game=firered.
-  integrations: [gameFiles([{ path: '', dir: publicOf('pokeemerald') }, { path: 'firered/', dir: publicOf('pokefirered') }])],
+  // Los datos y gráficos de cada juego, sobre los comunes del motor. Rojo Fuego, con ?game=firered, y HeartGold, con ?game=heartgold.
+  integrations: [gameFiles([{ path: '', dir: publicOf('pokeemerald') }, { path: 'firered/', dir: publicOf('pokefirered') }, { path: 'heartgold/', dir: publicOf('pokeheartgold') }])],
   vite: {
     plugins: [tailwindcss()],
   },

@@ -12,6 +12,7 @@
     "packages/pokeengine",
     "packages/pokeemerald",
     "packages/pokefirered",
+    "packages/pokeheartgold",
     "packages/data-pipeline",
     "apps/web"
   ],
@@ -25,6 +26,7 @@
     "test:coverage": "vitest run --config vitest.all.config.ts --coverage",
     "data:extract": "npm run extract -w @pokejs/data-pipeline",
     "data:extract:firered": "npm run extract -w @pokejs/data-pipeline -- --version=firered",
+    "data:extract:heartgold": "npm run extract:heartgold -w @pokejs/data-pipeline --",
     "test:watch": "vitest"
   },
   "devDependencies": {
