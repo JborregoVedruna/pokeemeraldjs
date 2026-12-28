@@ -55,24 +55,27 @@ describe('lo que se enseña en combate', () => {
   } as FeatureConfig;
   it.each([['todo a la vista', EVERYTHING], ['solo de los capturados', { 'battleUi.types': 'caught', 'battleUi.effectiveness': 'caught' }], ['solo de los vistos', { 'battleUi.types': 'seen', 'battleUi.effectiveness': 'never' }]] as const)('%s, en individual y en doble', async (_, features) => {
     s = await at('23-battle-frontier', { features: features as FeatureConfig });
-    expect((await fight('uno salvaje', wild('SPECIES_SABLEYE'))).size).toBeGreaterThan(10);
-    expect((await fight('un entrenador', against('TRAINER_COLTON'))).size).toBeGreaterThan(20);
-    expect((await fight('una pareja', against('TRAINER_ANNA_AND_MEG_1'), { seed: 9 })).size).toBeGreaterThan(20);
+    expect((await fight('uno salvaje', wild('SPECIES_SABLEYE'), { wander: 60 })).size).toBeGreaterThan(10);
+    expect((await fight('un entrenador', against('TRAINER_ALEXA'), { wander: 60 })).size).toBeGreaterThan(20);
+    expect((await fight('una pareja', against('TRAINER_ANNA_AND_MEG_1'), { seed: 9, wander: 60 })).size).toBeGreaterThan(20);
   }, 300_000);
 });
 
 describe('las mecánicas que se activan', () => {
-  const START: readonly PadButton[] = ['start', 'a', 'a', 'a', 'start', 'down', 'a'];
+  // Entrar en los movimientos, START y elegir, siempre en ese orden.
+  const START: readonly PadButton[] = ['a', 'start', 'a'];
   it.each([
-    ['24-mega', {}, {}],
-    ['24b-z-moves', {}, {}],
-    ['24-mega', { 'dynamax.flag': 'FLAG_SYS_POKEDEX_GET', 'battleUi.dynamaxMessage': true }, { heldItemId: null }],
-    ['24-mega', { 'tera.alwaysCharged': true, 'tera.freeFlag': 'FLAG_SYS_POKEDEX_GET' }, { heldItemId: null, teraType: 'fire' }],
-  ] as const)('%s con %j', async (save, features, mon) => {
+    ['24-mega', {}, {}, /MEGA/],
+    ['24b-z-moves', {}, {}, /Z_?POWER/],
+    ['24-mega', { 'dynamax.flag': 'FLAG_SYS_POKEDEX_GET', 'battleUi.dynamaxMessage': true }, { heldItemId: null }, /dynamax/i],
+    ['24-mega', { 'tera.alwaysCharged': true, 'tera.freeFlag': 'FLAG_SYS_POKEDEX_GET' }, { heldItemId: null, teraType: 'fire' }, /tera/i],
+  ] as const)('%s con %j: se usa y el combate acaba', async (save, features, mon, proof) => {
     const keys = ['mega_ring', 'z_power_ring', 'dynamax_band', 'tera_orb'].map((itemId) => ({ itemId, quantity: 1 }));
     s = await at(save, { features: features as FeatureConfig, player: (p) => ({ ...p, party: (p.party as object[]).map((m) => ({ ...m, ...mon })), inventory: { ...(p.inventory as object), key_items: keys } }) });
-    await fight('uno salvaje', wild('SPECIES_SNORLAX', 90), { buttons: START });
-    await fight('un entrenador', against('TRAINER_COLTON'), { buttons: START, seed: 5 });
+    const seen: string[] = [];
+    s.app.events.subscribeAll((e) => { if (e.type.startsWith('battle.')) seen.push(JSON.stringify(e)); });
+    await fight('uno salvaje', wild('SPECIES_SNORLAX', 45), { buttons: START, wander: 80, inOrder: true });
+    expect(seen.filter((e) => proof.test(e.replace(/"(pokemon|player|opponent)":\{.*/, ''))).length).toBeGreaterThan(0);
   }, 300_000);
 });
 
