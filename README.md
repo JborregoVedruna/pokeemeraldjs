@@ -893,7 +893,7 @@ Las que cambian datos (`updatedMoveData`, `updatedMoveTypes`, `updatedMoveFlags`
 
 ## Rojo Fuego
 
-Se juega añadiendo `?game=firered` a la dirección, también en la web publicada. Tiene sus propias ranuras de guardado: no toca las partidas de
+Se elige en la portada de la web, junto a Esmeralda, o se abre directamente con `?game=firered` (`?game=emerald` para Esmeralda). Tiene sus propias ranuras de guardado: no toca las partidas de
 Esmeralda. Es solo Rojo Fuego; los Pokémon que solo salen en Verde Hoja están en el mismo sitio, al 50 % con el de Rojo Fuego.
 
 Sus datos salen de `npm run data:extract:firered`, que lee `pokeemerald-expansion` como Rojo Fuego y los deja en `packages/pokefirered/public`.

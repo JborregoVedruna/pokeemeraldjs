@@ -1,0 +1,34 @@
+---
+/** Portada: una tarjeta por juego. Son enlaces normales, así que «atrás» en el navegador vuelve aquí. */
+import { GAMES, gameLink } from '../game/games';
+import texts from '../text/web-en.json';
+---
+
+<nav data-game-picker hidden aria-labelledby="picker-title" class="absolute inset-0 overflow-y-auto bg-neutral-950">
+  <div class="flex min-h-full flex-col items-center justify-center gap-6 p-6 sm:gap-[min(2.5rem,4vh)] sm:p-[min(1.5rem,3vh)]">
+    <h1 id="picker-title" class="text-center text-2xl font-bold tracking-wide sm:text-4xl">{texts['picker.title']}</h1>
+    <ul class="flex w-full max-w-3xl flex-col gap-4 sm:flex-row sm:gap-8">
+      {GAMES.map((g) => (
+        <li class="flex-1">
+          <a
+            href={gameLink(g.id)}
+            data-game={g.id}
+            style={`--game: ${g.color}`}
+            class="group flex items-center gap-4 rounded-2xl border-4 border-(--game) bg-(--game)/20 p-4 outline-none transition-colors hover:bg-(--game)/50 focus-visible:bg-(--game)/50 focus-visible:ring-4 focus-visible:ring-white sm:flex-col sm:p-[min(2rem,3vh)] sm:text-center"
+          >
+            {/* El dibujo de frente trae dos fotogramas, uno debajo de otro: se ve el primero. */}
+            <span
+              aria-hidden="true"
+              class="block size-24 shrink-0 bg-top bg-no-repeat [image-rendering:pixelated] sm:size-[min(12rem,36vh)]"
+              style={`background-image: url(${import.meta.env.BASE_URL}assets/pokemon/${g.cover}/front.png); background-size: 100% auto`}
+            />
+            <span>
+              <span class="block text-xl font-bold sm:text-2xl">{texts[`picker.${g.id}.name`]}</span>
+              <span class="block text-neutral-300">{texts[`picker.${g.id}.region`]}</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</nav>

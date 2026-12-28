@@ -1,29 +1,30 @@
 ---
+import GamePicker from '../components/GamePicker.astro';
 import Layout from '../layouts/Layout.astro';
 import TouchControls from '../components/TouchControls.astro';
+import texts from '../text/web-en.json';
 ---
 
-<Layout title="pokejs">
-  <!-- Solo la pantalla del juego, a toda la ventana. Todo lo demás (título, menús…) va dentro. -->
+<Layout title={texts['page.title']}>
   <main class="fixed inset-0 overflow-hidden bg-black">
-    <div id="game" class="absolute inset-0" data-game-root></div>
-    <TouchControls />
-    <!-- Solo si no se pueden cargar los datos del juego (sin conexión…): si no, la pantalla se quedaría en negro. -->
-    <div data-load-error hidden class="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center">
-      <p>The game could not be loaded. Check your connection and try again.</p>
-      <button type="button" class="rounded border border-neutral-400 px-4 py-2" onclick="location.reload()">Try again</button>
+    <!-- La portada, para elegir juego: sale si la dirección no dice cuál. -->
+    <GamePicker />
+    <!-- Solo la pantalla del juego, a toda la ventana. Todo lo demás (título, menús…) va dentro. -->
+    <div data-game-screen hidden class="absolute inset-0">
+      <div id="game" class="absolute inset-0" data-game-root></div>
+      <TouchControls />
+      <!-- Solo si no se pueden cargar los datos del juego (sin conexión…): si no, la pantalla se quedaría en negro. -->
+      <div data-load-error hidden class="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center">
+        <p>{texts['error.load']}</p>
+        <button type="button" class="rounded border border-neutral-400 px-4 py-2" onclick="location.reload()">{texts['error.retry']}</button>
+      </div>
     </div>
   </main>
 
   <script>
-    import { bootstrap } from '../game/bootstrap';
+    import { DEV_MODE } from '../game/devMode';
+    import { openPage } from '../game/openPage';
 
-    const root = document.querySelector<HTMLElement>('[data-game-root]');
-    if (root) {
-      bootstrap(root, import.meta.env.BASE_URL).catch((error: unknown) => {
-        console.error('[pokejs] No se pudo cargar el juego:', error);
-        document.querySelector<HTMLElement>('[data-load-error]')?.removeAttribute('hidden');
-      });
-    }
+    void openPage(document, location.search, import.meta.env.BASE_URL, DEV_MODE);
   </script>
 </Layout>

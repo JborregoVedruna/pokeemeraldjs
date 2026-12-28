@@ -58,12 +58,13 @@ describe('la dirección de la página', () => {
   const open = async (query: string): Promise<RunGameOptions> => {
     history.replaceState(null, '', `${location.pathname}?${query}`);
     const { bootstrap } = await import('../src/game/bootstrap');
-    expect(await bootstrap(document.createElement('div'), '/')).toEqual({ id: 'app' });
+    const { GAMES, requestedGame } = await import('../src/game/games');
+    expect(await bootstrap(document.createElement('div'), '/', requestedGame(location.search, true) ?? GAMES[0]!)).toEqual({ id: 'app' });
     return started.at(-1)!;
   };
 
-  it('sin nada, Esmeralda; con game=firered, Rojo Fuego y sus ficheros', async () => {
-    const emerald = await open('');
+  it('con game=emerald, Esmeralda; con game=firered, Rojo Fuego y sus ficheros', async () => {
+    const emerald = await open('game=emerald');
     expect([emerald.baseUrl, emerald.save]).toEqual(['/', undefined]);
     const { loadEmeraldGame } = await import('@pokejs/pokeemerald');
     expect(emerald.game).toBe(loadEmeraldGame);
@@ -98,5 +99,50 @@ describe('la dirección de la página', () => {
     expect(debug).toHaveBeenCalledWith('[evento]', 'player.moved', { type: 'player.moved' });
     expect(window).toMatchObject({ pokejsGame: 1, pokejsPad: 2 });
     debug.mockRestore();
+  });
+});
+
+describe('la portada', () => {
+  const HTML = '<nav data-game-picker hidden><a href="?game=emerald" data-game="emerald">E</a><a href="?game=firered" data-game="firered">F</a></nav><div data-game-screen hidden><div data-game-root></div><div data-load-error hidden></div></div>';
+  const hidden = (root: HTMLElement): boolean[] => ['game-picker', 'game-screen', 'load-error'].map((n) => root.querySelector(`[data-${n}]`)!.hasAttribute('hidden'));
+
+  it('la dirección dice qué juego; si no lo dice (o no existe), se elige', async () => {
+    const { requestedGame } = await import('../src/game/games');
+    const asked = (search: string, dev = true): string | undefined => requestedGame(search, dev)?.id;
+    expect([asked('?game=emerald'), asked('?game=firered', false), asked(''), asked('?game=otro&save=x')]).toEqual(['emerald', 'firered', undefined, undefined]);
+    // Los enlaces de pruebas de siempre, de Esmeralda; publicado sin modo desarrollo, la portada.
+    expect([asked('?save=05-gym-roxanne'), asked('?features=x'), asked('?save=05-gym-roxanne', false)]).toEqual(['emerald', 'emerald', undefined]);
+  });
+
+  it('sin juego sale la portada, con el primero marcado, y las flechas pasan de uno a otro', async () => {
+    const { openPage } = await import('../src/game/openPage');
+    const root = page(HTML);
+    const before = started.length;
+    await openPage(root, '', '/', true);
+    expect([hidden(root), started.length]).toEqual([[false, true, true], before]);
+    const marked = (): string | undefined => (document.activeElement as HTMLElement).dataset['game'];
+    const read = [marked()];
+    for (const key of ['ArrowRight', 'ArrowRight', 'ArrowLeft', 'ArrowDown', 'x']) { window.dispatchEvent(new KeyboardEvent('keydown', { key, cancelable: true })); read.push(marked()); }
+    expect(read).toEqual(['emerald', 'firered', 'emerald', 'firered', 'emerald', 'emerald']);
+    root.remove();
+  });
+
+  it('con juego se abre ese, al reiniciarse sigue en él y, si no carga, se dice', async () => {
+    const { openPage } = await import('../src/game/openPage');
+    const root = page(HTML);
+    await openPage(root, '?game=firered', '/', true);
+    expect([hidden(root), started.at(-1)!.baseUrl]).toEqual([[true, false, true], '/firered/']);
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(started, 'push').mockImplementation(() => { throw new Error('sin conexión'); });
+    await openPage(root, '?game=emerald', '/', true);
+    expect([hidden(root), errors.mock.calls.length]).toEqual([[true, false, false], 1]);
+    vi.restoreAllMocks();
+    root.remove();
+  });
+
+  it('cada juego tiene su nombre y su región en los textos', async () => {
+    const { GAMES } = await import('../src/game/games');
+    const texts = (await import('../src/text/web-en.json')).default as Record<string, string>;
+    for (const g of GAMES) expect([g.id, !!texts[`picker.${g.id}.name`], !!texts[`picker.${g.id}.region`]]).toEqual([g.id, true, true]);
   });
 });

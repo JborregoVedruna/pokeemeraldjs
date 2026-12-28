@@ -3,13 +3,12 @@ import { FEATURES, parseFeatures, type FeatureConfig, type GameApplication } fro
 import { VirtualPad, getOptions, runGame, setOptions, type RunningGame } from '@pokejs/pokeengine';
 import { loadEmeraldGame } from '@pokejs/pokeemerald';
 import { loadFireRedGame } from '@pokejs/pokefirered';
+import { DEV_MODE } from './devMode';
+import { gameLink, type WebGame } from './games';
 import { bindTouchControls } from './touchControls';
 
-/**
- * Modo desarrollo (PUBLIC_DEV_MODE en apps/web/.env o en el despliegue): ?save=<nombre> carga las partidas de prueba y
- * la consola tiene acceso a la partida (window.pokejs…). Sin la variable, el de Vite (npm run dev).
- */
-const DEV_MODE = import.meta.env.PUBLIC_DEV_MODE !== undefined ? import.meta.env.PUBLIC_DEV_MODE === 'true' : import.meta.env.DEV;
+/** Cómo se carga cada juego de la portada. */
+const LOADERS = { emerald: loadEmeraldGame, firered: loadFireRedGame } as const;
 
 /** Desarrollo: ?features=followers.enabled,wild.doubleChance=50 enciende funciones opcionales (pokejsFeatures, el catálogo). */
 const devFeatures = (params: URLSearchParams): FeatureConfig => {
@@ -54,24 +53,23 @@ const exposeToConsole = ({ app, phaser, pad }: RunningGame): void => {
 };
 
 /**
- * Lo único que hace la web: elegir el juego y servirlo, con sus botones táctiles. Todo lo demás lo hace el motor (`runGame`).
+ * Pone en marcha el juego elegido, con sus botones táctiles. Todo lo demás lo hace el motor (`runGame`).
  * @param root El elemento donde va la pantalla.
  * @param baseUrl La raíz de la web, con barra final.
+ * @param game El juego elegido.
  */
-export const bootstrap = async (root: HTMLElement, baseUrl: string): Promise<GameApplication> => {
+export const bootstrap = async (root: HTMLElement, baseUrl: string, game: WebGame): Promise<GameApplication> => {
   const params = new URLSearchParams(DEV_MODE ? location.search : '');
-  // ?game=firered, también en la web publicada: Rojo Fuego.
-  const fireRed = new URLSearchParams(location.search).get('game') === 'firered';
   const pad = new VirtualPad();
   bindTouchControls(document, pad);
-  const save = DEV_MODE ? await devSave(params, fireRed) : undefined;
+  const save = DEV_MODE ? await devSave(params, game.id === 'firered') : undefined;
   const { app } = await runGame({
     parent: root,
-    baseUrl: fireRed ? `${baseUrl}firered/` : baseUrl,
-    game: fireRed ? loadFireRedGame : loadEmeraldGame,
+    baseUrl: `${baseUrl}${game.path}`,
+    game: LOADERS[game.id],
     pad,
     // Al volver a empezar se sigue en el mismo juego (y sin la partida de pruebas).
-    onReset: () => location.assign(fireRed ? `${location.pathname}?game=firered` : location.pathname),
+    onReset: () => location.assign(`${location.pathname}${gameLink(game.id)}`),
     ...(DEV_MODE ? { features: devFeatures(params), onReady: exposeToConsole } : {}),
     ...(save !== undefined ? { save } : {}),
   });

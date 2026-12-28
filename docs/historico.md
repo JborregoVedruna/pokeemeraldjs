@@ -1368,3 +1368,7 @@ detalle, y lo que queda (menú de información del combate, Comandar: FASE 27), 
   motor y juegos); la tragaperras se quedaba colgada al querer salir; los mapas de pared de Kanto y el manual de las Deportivas no tenían
   texto; el programa de la Torre no decía nada en la tele (`sTVBravoTrainerBattleTowerTextGroup` salía vacío); soltar un grupo del PC en un
   hueco más pequeño podía perder Pokémon.
+- **También se arregló**: el dibujo en bloques al cambiar de forma dos veces seguidas en el equipo, y las listas largas que se abren por una fila que
+  no cabe (la caja 13 del PC), que no enseñaban la fila marcada.
+- **Portada de la web**: se elige entre Esmeralda y Rojo Fuego (`GamePicker.astro`, `games.ts`, `openPage.ts`), con ratón, toque o flechas. El motor
+  se descarga al elegir. Al reiniciarse, se sigue en el mismo juego; con «atrás» se vuelve a la portada. Sus textos, en `web-en.json`.
