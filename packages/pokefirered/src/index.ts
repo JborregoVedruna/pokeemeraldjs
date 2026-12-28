@@ -36,6 +36,7 @@ export const fireRedGame = (data: FireRedData): GameDefinition => ({
     mainMenuBackground: data.mainMenuBackground,
   },
   newGame: (ctx) => runOakSpeech(ctx, data.oak),
+  ...(data.exhibits ? { exhibits: data.exhibits } : {}),
   start: { mapId: data.start.mapId, position: { x: data.start.x, y: data.start.y }, facing: data.start.facing, money: 3000, flags: EMPTY_DECORATIONS },
   // Con la fuente de 14 de alto, como en Rojo Fuego: con la de Esmeralda no caben los seis renglones en la banda.
   credits: async (ctx, view) => {

@@ -6,7 +6,7 @@ import { animMachine, pictureOf, playAnimation, type AnimBattler, type AnimLaunc
 import { GENERAL_ANIMS, HIDES_HEALTHBOXES, statChangeArg } from '../battle/anims/generalAnims';
 import { getOptions } from '../menus/settings';
 import Phaser from 'phaser';
-import { type IAudioPort, appearanceSpeciesId, monSprites, errorText, text as tr, textPages, MAX_PARTY_SIZE, PlayerState, Storage, type BattleInfoConfig, type GameApplication, expForLevel, forcedMoveSlot, isCommanding, isTrappedIn, moveBlockReason, maxPp, usableGimmick, activeGimmickOf, BattleDraft, maxMoveFor, zEffectOf, zMoveFor, zMovePower, type BattleStat, type GimmickKind, type Move, type BattleAction, type BattleCatalog, type BattlerRef, type BattleState, type BattleViewContext, type DomainEvent, type FormChangeAnim, type IGameCommandBus, type PokemonData, type SideId, type BattleAnim, type MajorStatusKind, type Weather, ownMoveType, teraTypeOf, type PokemonType, LATEST_GENERATION, environmentValue, feature, gen } from '@pokejs/core';
+import { type IAudioPort, appearanceSpeciesId, battleItemWorks, monSprites, errorText, text as tr, textPages, MAX_PARTY_SIZE, PlayerState, Storage, type BattleInfoConfig, type GameApplication, expForLevel, forcedMoveSlot, isCommanding, isTrappedIn, moveBlockReason, maxPp, usableGimmick, activeGimmickOf, BattleDraft, maxMoveFor, zEffectOf, zMoveFor, zMovePower, type BattleStat, type GimmickKind, type Move, type BattleAction, type BattleCatalog, type BattlerRef, type BattleState, type BattleViewContext, type DomainEvent, type FormChangeAnim, type IGameCommandBus, type PokemonData, type SideId, type BattleAnim, type MajorStatusKind, type Weather, ownMoveType, teraTypeOf, type PokemonType, LATEST_GENERATION, environmentValue, feature, gen } from '@pokejs/core';
 import { MON_ANIMATIONS_KEY, animateMon, type MonAnimationData } from '../battle/MonAnimation';
 import type { DemoBattleStep, DemoComment, DemoScript } from '@pokejs/core';
 import { introShade, playBattleIntro, playPartnerIntro, shinyStars, type IntroActor } from '../battle/BattleIntro';
@@ -1563,6 +1563,19 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
 
   /** La mochila del original en modo combate (ITEMMENULOCATION_BATTLE). */
   private async chooseItem(ref: BattlerRef): Promise<BattleAction | null> {
+    for (;;) {
+      const action = await this.pickItem(ref);
+      const item = action?.kind === 'item' ? this.catalog?.items.get(action.itemId) : undefined;
+      if (!action || action.kind !== 'item' || !item || item.effect.kind === 'poke_ball' || !this.state) return action;
+      const { targetPartyIndex, moveIndex } = action;
+      if (battleItemWorks(this.state, item, { slot: ref.slot, targetPartyIndex, ...(moveIndex !== undefined ? { moveIndex } : {}) }, this.catalog ?? undefined)) return action;
+      // No haría nada: se dice y se vuelve a la mochila.
+      await this.say(tr('gText_WontHaveEffect'));
+    }
+  }
+
+  /** Lo que se elige en la mochila y, si hace falta, en quién. */
+  private async pickItem(ref: BattlerRef): Promise<BattleAction | null> {
     const itemId = await openMenu(this.game, { kind: 'battleBag' });
     const item = itemId ? this.catalog?.items.get(itemId as never) : undefined;
     if (!item) return null;

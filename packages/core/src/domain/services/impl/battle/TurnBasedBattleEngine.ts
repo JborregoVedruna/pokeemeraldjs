@@ -84,6 +84,18 @@ const itemHasEffect = (effect: Item['effect'], target: PokemonData, moveIndex?: 
       return false;
   }
 };
+
+/**
+ * ¿Serviría de algo ese objeto ahora? (CannotUseItemsInBattle). Las Poké Balls van aparte.
+ * @param use `slot`: quién lo usa; `targetPartyIndex`: en quién (`null`, en él); `moveIndex`: en qué movimiento.
+ */
+export const battleItemWorks = (state: BattleState, item: Pick<Item, 'effect'>, use: { readonly slot: number; readonly targetPartyIndex: number | null; readonly moveIndex?: number }, catalog?: BattleCatalog): boolean => {
+  const { active, party } = state.sides.player;
+  const target = use.targetPartyIndex !== null ? party[use.targetPartyIndex] : party.find((p) => p.uid === active[use.slot]?.pokemonUid);
+  if (!target || (item.effect.kind === 'battle_escape' && state.kind !== 'wild')) return false;
+  // La confusión y el enamoramiento solo los tiene el que está en el campo.
+  return itemHasEffect(item.effect, target, use.moveIndex, catalog, active.find((b) => b?.pokemonUid === target.uid)?.vol);
+};
 const OPPONENT: BattlerRef = { side: 'opponent', slot: 0 };
 
 /**
@@ -945,15 +957,9 @@ export class TurnBasedBattleEngine implements BattleEngine {
       // B_SEMI_INVULNERABLE_CATCH: desde la 4.ª no se le puede lanzar una bola mientras está bajo tierra o en el aire.
       if (item.effect.kind === 'poke_ball' && hidden && gen(this.catalog, 'semiInvulnerableCatch') >= 4) return err(domainError('battle.cannot_catch_hidden', 'No hay ningún Pokémon a la vista'));
       if (item.effect.kind === 'poke_ball' && Number(state.field?.['noCatching'] ?? 0) > 0) return err(domainError('battle.cannot_catch', 'Ahora no se pueden usar Poké Balls'));
-      if (item.effect.kind !== 'poke_ball') {
-        const activeUid = state.sides.player.active[action.actor.slot]?.pokemonUid;
-        const target = action.targetPartyIndex !== null
-          ? state.sides.player.party[action.targetPartyIndex]
-          : state.sides.player.party.find((p) => p.uid === activeUid);
-        // La confusión y el enamoramiento solo los tiene el que está en el campo.
-        const vol = state.sides.player.active.find((b) => b && b.pokemonUid === target?.uid)?.vol;
-        if (!target || !itemHasEffect(item.effect, target, action.moveIndex, this.catalog, vol)) return err(domainError('battle.item_no_effect', 'No tendría ningún efecto.'));
-        if (item.effect.kind === 'battle_escape' && state.kind !== 'wild') return err(domainError('battle.item_no_effect', 'No tendría ningún efecto.'));
+      const { targetPartyIndex, moveIndex } = action;
+      if (item.effect.kind !== 'poke_ball' && !battleItemWorks(state, item, { slot: action.actor.slot, targetPartyIndex, ...(moveIndex !== undefined ? { moveIndex } : {}) }, this.catalog)) {
+        return err(domainError('battle.item_no_effect', 'No tendría ningún efecto.'));
       }
       return ok(undefined);
     }

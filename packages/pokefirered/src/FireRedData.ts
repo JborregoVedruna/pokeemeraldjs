@@ -16,5 +16,7 @@ export interface FireRedData {
     readonly names: Readonly<Record<'male' | 'female' | 'rival', readonly string[]>>;
     readonly music: Readonly<Record<'guide' | 'intro' | 'exit' | 'speech', string>>;
   };
+  /** Los cuadros que se enseñan al mirarlos (los fósiles del museo). */
+  readonly exhibits?: Readonly<Record<string, string>>;
   readonly start: { readonly mapId: string; readonly x: number; readonly y: number; readonly facing: 'up' | 'down' | 'left' | 'right' };
 }

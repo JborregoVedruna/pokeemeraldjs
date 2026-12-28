@@ -74,6 +74,15 @@ export const fireRedExtractor: Extractor = {
       writeBinary(out, encodeRgba(img.width, img.height, img.rgba));
       outputs.push(out);
     }
+    // Los cuadros de fósiles del museo: expansion tiene sus guiones, pero no los dibujos.
+    const exhibits: Record<string, string> = {};
+    for (const id of ctx.original ? ['kabutops', 'aerodactyl'] : []) {
+      const img = spriteRgba(ctx.original!.path(`graphics/script_menu/${id}_fossil.png`));
+      const out = join(ctx.assetsDir, 'exhibits', `${id}.png`);
+      writeBinary(out, encodeRgba(img.width, img.height, img.rgba));
+      outputs.push(out);
+      exhibits[id] = `exhibits/${id}.png`;
+    }
     const file = join(ctx.dataDir, 'firered.json');
     writeJson(file, {
       mainMenuBackground: loadPalette(join(root, 'graphics/interface/main_menu_bg.pal'))[0] ?? [0, 0, 0],
@@ -86,6 +95,7 @@ export const fireRedExtractor: Extractor = {
         names: { male: names('sMaleNameChoices'), female: names('sFemaleNameChoices'), rival: names('sRivalNameChoices') },
         music: { guide: 'mus_rg_new_game_instruct', intro: 'mus_rg_new_game_intro', exit: 'mus_rg_new_game_exit', speech: 'mus_rg_route24' },
       },
+      exhibits,
       // WarpToTruck: en su cuarto.
       start: { mapId: 'PalletTown_PlayersHouse_2F_Frlg', x: 6, y: 6, facing: 'up' },
     });

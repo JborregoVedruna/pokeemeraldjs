@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildEngine, type CompiledEngine, type MachineMeta } from './engine';
 
@@ -58,6 +58,3 @@ export const buildFrlgScreensEngine = (root: string): Omit<CompiledEngine, 'meta
   });
   return { ...engine, meta: { ...engine.meta, texts } };
 };
-
-/** ¿Trae el decompilado las pantallas de Rojo Fuego? */
-export const hasFrlgScreens = (root: string): boolean => existsSync(join(root, 'src/credits_frlg.c'));

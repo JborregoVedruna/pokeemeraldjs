@@ -4,6 +4,7 @@ import {
   ItemId,
   SeededRandom,
   TurnBasedBattleEngine,
+  battleItemWorks,
   experienceGain,
   type BattleAction,
   type BattleSetup,
@@ -192,6 +193,20 @@ describe('BattleEngine: fin del combate', () => {
     expect(t.state.outcome).toEqual({ kind: 'caught', pokemonUid: wild.uid });
     expect(t.state.sides.opponent.party[0]!.caughtBall).toBe('poke_ball');
     expect(types(t.events)).toContain('battle.capture_attempted');
+  });
+
+  it('qué objetos servirían de algo: según a quién, y el Muñeco Poké solo con salvajes', () => {
+    const { state } = engineWith().start(wildSetup([makePokemon('charmander', 20, ['scratch'], { currentHp: 5 }), makePokemon('pikachu', 20)], [makePokemon('magikarp', 5, ['splash'])]));
+    const works = (effect: object, targetPartyIndex: number | null, more: object = {}, s = state): boolean => battleItemWorks(s, { effect } as never, { slot: 0, targetPartyIndex, ...more }, CATALOG);
+    const potion = { kind: 'heal_hp', amount: 20 };
+    expect([null, 0, 1, 5].map((i) => works(potion, i))).toEqual([true, true, false, false]);
+    expect(works({ kind: 'revive' }, 0)).toBe(false);
+    expect(works({ kind: 'battle_escape' }, null)).toBe(true);
+    expect(works({ kind: 'battle_escape' }, null, {}, { ...state, kind: 'trainer' })).toBe(false);
+    const { player } = state.sides;
+    const confused = { ...state, sides: { ...state.sides, player: { ...player, active: player.active.map((b) => b && { ...b, vol: { ...b.vol, confusion: 3 } }) } } } as typeof state;
+    // La confusión, solo la del que está en el campo.
+    expect([0, 1].map((i) => works({ kind: 'cure_volatile', what: 'confusion' }, i, {}, confused))).toEqual([true, false]);
   });
 
   it('una Poción sobre un Pokémon con los PS al máximo no se permite (no se gasta)', () => {

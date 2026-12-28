@@ -13,7 +13,7 @@ const GAME_OWNED: readonly RegExp[] = [
   // Los sitios donde combate y quién sale de espaldas.
   /^data\/battle_setting\.json$/, /^assets\/battle\/env_(?!terrain_)/,
   // Sus aparatos.
-  /^data\/(dossier|lessons|help)\.json$/, /^assets\/(dossier|cases|lessons)\//,
+  /^data\/(dossier|lessons|help)\.json$/, /^assets\/(dossier|cases|lessons|exhibits)\//,
 ];
 
 /** El catálogo de Pokémon: solo lo puede tener el motor (`CATALOG` de pokeengine/files/layers.mjs). */

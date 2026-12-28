@@ -274,7 +274,8 @@ export const scriptsExtractor: Extractor = {
     const queue = [...roots];
     while (queue.length > 0) {
       const name = queue.pop() ?? '';
-      if (labels[name]) continue;
+      // NULL no es ningún guion: es no tener.
+      if (labels[name] || name === 'NULL') continue;
       // En algún mapa de Kanto, expansion cambió el nombre de la etiqueta pero no donde se usa.
       const label = raw.get(name) ?? (kanto ? raw.get(name.replace(/_(On[A-Z]\w*)$/, '_Frlg_$1')) : undefined);
       if (!label) {
@@ -312,6 +313,7 @@ export const scriptsExtractor: Extractor = {
     // Valores de las constantes de objetos, especies, movimientos y adornos que usan los scripts:
     // se guardan en variables (setvar VAR_0x8004, ITEM_LETTER) y luego se leen por su número.
     const constants: Record<string, number> = {};
+    const COMPARING = /^(goto|call)_if_(eq|ne|lt|le|gt|ge)$|^compare$|^case$|^setvar$/;
     // Los objetos, especies y movimientos son enum con valor explícito; los adornos, #define.
     const known = new Map<string, number>();
     for (const file of ['include/constants/items.h', 'include/constants/species.h', 'include/constants/moves.h', 'include/constants/decorations.h']) {
@@ -332,8 +334,10 @@ export const scriptsExtractor: Extractor = {
     }
     // Gráficos de los objetos (OBJ_EVENT_GFX_*, enum sin valores): para VAR_OBJ_GFX_ID_n (rival…).
     objectEventGfxIds(source.read('include/constants/event_objects.h')).forEach((name, i) => known.set(name, i));
-    // Las músicas que se comparan (Std_ReceivedItem).
-    if (source.version === 'firered') for (const m of source.read('include/constants/songs.h').matchAll(/#define\s+(MUS_LEVEL_UP|MUS_RG_OBTAIN_KEY_ITEM)\s+(\d+)/g)) constants[m[1] ?? ''] = Number(m[2]);
+    // Las músicas que se comparan (Std_ReceivedItem), los sonidos y los combates que se dejan en una variable.
+    const compared = new Set(Object.values(labels).flatMap((l) => (l.kind === 'script' ? l.commands.flatMap((c) => (COMPARING.test(c.op) ? c.args : [])) : [])));
+    for (const file of ['include/constants/songs.h', 'include/constants/battle_frontier.h'])
+      for (const m of source.read(file).matchAll(/#define\s+((?:MUS|SE|SPECIAL_BATTLE)_\w+)\s+(\d+)/g)) if (compared.has(m[1] ?? '')) constants[m[1] ?? ''] = Number(m[2]);
     // Lo que dan los servicios de Kanto no lo nombra ningún guion.
     if (source.version === 'firered') for (const name of KANTO_CONSTANTS) if (known.has(name)) constants[name] = known.get(name)!;
     for (const label of Object.values(labels)) {
@@ -407,9 +411,9 @@ export const scriptsExtractor: Extractor = {
     for (const l of Object.values(labels)) {
       if (l.kind !== 'script') continue;
       for (const c of l.commands) {
-        if (!/^(goto|call)_if_(eq|ne|lt|le|gt|ge)$|^compare$|^case$|^setvar$/.test(c.op)) continue;
+        if (!COMPARING.test(c.op)) continue;
         const v = c.op === 'case' ? c.args[0] : c.args[1];
-        if (typeof v === 'string' && /^[A-Z][A-Z0-9_]+$/.test(v) && !resolvedByEngine.test(v) && !(v in labels)) unresolved.add(v);
+        if (typeof v === 'string' && /^[A-Z][A-Z0-9_]+$/.test(v) && !resolvedByEngine.test(v) && !(v in labels) && !(v in constants)) unresolved.add(v);
       }
     }
     if (unresolved.size > 0) warnings.push(`Constantes sin resolver en comparaciones: ${[...unresolved].sort().join(', ')}`);

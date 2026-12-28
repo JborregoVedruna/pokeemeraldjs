@@ -1,20 +1,18 @@
 import { fileURLToPath } from 'node:url';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { SPECIAL_ACTIONS, type GameConfig } from '@pokejs/core';
 import { layeredFile } from '../../pokeengine/files/layers.mjs';
 
-const EMERALD = fileURLToPath(new URL('../../pokeemerald/public', import.meta.url));
+const publicOf = (game: string): string => fileURLToPath(new URL(`../../${game}/public`, import.meta.url));
 
 /**
  * Cobertura de los `special` de los scripts exportados (CLAUDE.md, sección 4; docs/historico.md, FASE 15 tanda 5): cada `special` /
  * `specialvar` tiene una acción del motor, está en una de las tablas de datos de GameConfig.specials (o en las
  * de RotatingNpc / TrendyPhrase), se ignora a propósito, o está aquí abajo como pendiente de su fase.
- * Regla: los `special` nuevos se añaden con una acción genérica en core y su nombre en emeraldSpecials.ts.
+ * Regla: los `special` nuevos se añaden con una acción genérica en core y su nombre en la tabla del juego (emeraldSpecials.ts, kanto.ts).
  */
-const PENDING: Readonly<Record<string, readonly string[]>> = {
-  // FASE 21, por tandas (se van quitando al hacerlas).
-  // Latios/Latias errantes, el tiempo anormal (Groudon/Kyogre), el S.S. Tidal y el diploma.
+const EMERALD_PENDING: Readonly<Record<string, readonly string[]>> = {
   // Cable, Salón Unión, mezcla de registros y Regalo Misterioso.
   'FASE MULTIJUGADOR': [
     // La Torre Batalla múltiple por cable (FASE 23).
@@ -41,16 +39,33 @@ const PENDING: Readonly<Record<string, readonly string[]>> = {
     'SetChampionSaveWarp',
   ],
 };
+/** Los de Rojo Fuego: solo lo que necesita a otro jugador. */
+const FIRERED_PENDING: typeof EMERALD_PENDING = {
+  'FASE MULTIJUGADOR': [
+    // El Club de Cable, el Salón Unión, la mezcla de registros y el Regalo Misterioso.
+    'CloseLink', 'ColosseumPlayerSpotTriggered', 'DoCableClubWarp', 'LoadPlayerBag', 'PlayerEnteredTradeSeat', 'RunUnionRoom', 'Script_ClearHeldMovement', 'Script_FacePlayer',
+    'Script_ResetUnionRoomTrade', 'SetCableClubWarp', 'ShowWirelessCommunicationScreen', 'TryBattleLinkup', 'TryBecomeLinkLeader', 'TryJoinLinkGroup', 'TryRecordMixLinkup',
+    'TryTradeLinkup', 'ValidateMixingGameLanguage', 'ValidateSavedWonderCard',
+    // El entrenador del e-Reader (Isla Séptima).
+    'BufferEReaderTrainerName', 'CopyEReaderTrainerGreeting', 'DoSpecialTrainerBattle', 'SetEReaderTrainerGfxId', 'ValidateEReaderTrainer',
+    // Los minijuegos inalámbricos de la Isla Segunda.
+    'ChooseMonForWirelessMinigame', 'IsDodrioInParty', 'IsPokemonJumpSpeciesInParty',
+  ],
+};
+/** Cada juego con sus datos, si están extraídos. */
+const GAMES = [
+  { game: 'pokeemerald', pending: EMERALD_PENDING }, { game: 'pokefirered', pending: FIRERED_PENDING },
+].filter(({ game }) => existsSync(`${publicOf(game)}/data/scripts.json`));
 
-const read = <T>(name: string): T => JSON.parse(readFileSync(layeredFile(EMERALD, `data/${name}`)!, 'utf8')) as T;
+const read = <T>(game: string, name: string): T => JSON.parse(readFileSync(layeredFile(publicOf(game), `data/${name}`)!, 'utf8')) as T;
 
 interface ScriptsJson {
   readonly labels: Readonly<Record<string, { readonly kind: string; readonly commands?: readonly { readonly op: string; readonly args: readonly unknown[] }[] }>>;
 }
 
-describe('cobertura de los special de los scripts', () => {
-  const config = read<GameConfig>('game_config.json');
-  const scripts = read<ScriptsJson>('scripts.json');
+describe.each(GAMES)('cobertura de los special de los scripts de $game', ({ game, pending: waiting }) => {
+  const config = read<GameConfig>(game, 'game_config.json');
+  const scripts = read<ScriptsJson>(game, 'scripts.json');
   const used = new Set<string>();
   for (const label of Object.values(scripts.labels)) {
     for (const cmd of label.commands ?? []) {
@@ -62,10 +77,10 @@ describe('cobertura de los special de los scripts', () => {
   const tables: readonly Readonly<Record<string, unknown>>[] = [
     sp.actions, sp.genderedStrings, sp.menus, sp.metatileTables, sp.metatileRemaps, sp.frontMetatile, sp.conditionals,
     sp.mapLocalIds, sp.constantResults ?? {}, sp.hourFlags ?? {}, sp.sizeRecords ?? {}, sp.recordBoards ?? {}, sp.flagSpecials ?? {}, sp.partyOrder ?? {}, sp.notAtMap ?? {}, sp.respawnResets, sp.demoBattles,
-    sp.randomFlags ?? {}, sp.weatherCycles ?? {}, sp.partyHasType ?? {}, sp.dynamicWarpVars ?? {}, sp.cameraShakes ?? {}, sp.objectDescents ?? {}, sp.fallingSprites ?? {}, sp.soundLoops ?? {},
+    sp.randomFlags ?? {}, sp.weatherCycles ?? {}, sp.partyHasType ?? {}, sp.dynamicWarpVars ?? {}, sp.cameraShakes ?? {}, sp.objectDescents ?? {}, sp.fallingSprites ?? {}, sp.soundLoops ?? {}, sp.tileCycles ?? {},
     config.rotatingNpc.specials, config.easyChat.trendyPhrase.specials,
   ];
-  const pending = new Set(Object.values(PENDING).flat());
+  const pending = new Set(Object.values(waiting).flat());
   const handled = (name: string): boolean => sp.ignored.includes(name) || tables.some((t) => Object.hasOwn(t, name));
 
   it('todo special tiene acción, tabla, está ignorado o pendiente de su fase', () => {
@@ -89,9 +104,9 @@ describe('cobertura de los special de los scripts', () => {
   });
 });
 
-describe('menús multichoice de los scripts', () => {
+describe.each(GAMES)('menús multichoice de los scripts de $game', ({ game }) => {
   it('todo multichoice de los scripts exportados tiene su menú (MULTI_* por nombre)', () => {
-    const scripts = read<{ labels: Record<string, { kind: string; commands?: { op: string; args: unknown[] }[] }>; multichoices: Record<string, string[]> }>('scripts.json');
+    const scripts = read<{ labels: Record<string, { kind: string; commands?: { op: string; args: unknown[] }[] }>; multichoices: Record<string, string[]> }>(game, 'scripts.json');
     const used = new Set<unknown>();
     for (const l of Object.values(scripts.labels)) for (const c of l.commands ?? []) if (c.op.startsWith('multichoice')) used.add(c.args[2]);
     const missing = [...used].filter((m) => typeof m !== 'string' || !scripts.multichoices[m]);
