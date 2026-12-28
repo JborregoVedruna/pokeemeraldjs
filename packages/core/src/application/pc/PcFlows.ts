@@ -10,6 +10,7 @@ import type { MoveId } from '../../domain/pokemon/Move';
 import type { Species, SpeciesId } from '../../domain/pokemon/Species';
 import { fusionRole, type FusionRule } from '../../domain/pokemon/Fusion';
 import type { HelpPlace } from '../../domain/config/Help';
+import type { RecapService } from '../recap/RecapService';
 import type { GameSession } from '../session/GameSession';
 import type { IAudioPort } from '../ports/driven/IAudioPort';
 import type { IDataRepositoryPort } from '../ports/driven/IDataRepositoryPort';
@@ -31,7 +32,14 @@ interface PcDeps {
   readonly wallpapers?: WallpaperRules;
   /** El PC de adornos de la habitación (decoration.c, DoPlayerRoomDecorationMenu); sin él, el juego no tiene adornos. */
   readonly decorationMenu?: () => Promise<void>;
+  /** Lo que se cuenta al continuar la partida. */
+  readonly recap?: Pick<RecapService, 'movedMon' | 'movedGroup' | 'movedItem' | 'gaveItem' | 'tookItem'>;
 }
+
+/** La caja de un sitio del almacén; `null`, el equipo. */
+const boxOf = (spot: StorageSpot): number | null => ('box' in spot ? spot.box : null);
+/** ¿Es el mismo sitio? */
+const sameSpot = (a: StorageSpot, b: StorageSpot): boolean => boxOf(a) === boxOf(b) && a.index === b.index;
 
 /** Utilidades comunes a los dos PC: mensajes, nombres y guardar cambios. */
 abstract class PcFlow {
@@ -181,7 +189,8 @@ export class PokemonStorageFlow extends PcFlow {
   private controller(mode: StorageMode): StorageController {
     let held: { mon: PokemonData; from: StorageSpot } | null = null;
     let group: readonly (PokemonData | null)[] | null = null;
-    const rules = this.deps.wallpapers;
+    let groupFrom = 0;
+    const { recap, wallpapers: rules } = this.deps;
     const done = (messages: string[] = []): StorageResult => ({ ok: true, messages });
     const fail = (message: string): StorageResult => ({ ok: false, messages: [message] });
     const errorOf = (code: string): string =>
@@ -201,9 +210,11 @@ export class PokemonStorageFlow extends PcFlow {
       party: () => this.player.data.party,
       holding: () => held?.mon ?? null,
       withdraw: async (box, index) => {
+        const mon = Storage.monAtSlot(this.player, box, index);
         const result = Storage.withdraw(this.player, box, index);
         if (!result.ok) return fail(errorOf(result.error.code));
         this.commit(result.value);
+        if (mon) recap?.movedMon(mon, box, null);
         return done();
       },
       store: async (partyIndex, box) => {
@@ -211,6 +222,7 @@ export class PokemonStorageFlow extends PcFlow {
         const result = Storage.deposit(this.player, partyIndex, box);
         if (!result.ok) return fail(errorOf(result.error.code));
         this.commit(result.value);
+        if (mon) recap?.movedMon(mon, null, box);
         return done(mon ? [t('storage.was_deposited', { name: await this.nameOf(mon) })] : []);
       },
       pickUp: async (spot) => {
@@ -222,16 +234,20 @@ export class PokemonStorageFlow extends PcFlow {
       },
       place: async (spot) => {
         if (!held) return fail('');
+        const { mon, from } = held;
         const result = Storage.putMon(this.player, held.mon, spot);
         if (!result.ok) return fail(errorOf(result.error.code));
         this.commit(result.value.player);
-        held = result.value.swapped ? { mon: result.value.swapped, from: spot } : null;
+        const { swapped } = result.value;
+        held = swapped ? { mon: swapped, from: spot } : null;
+        if (swapped || !sameSpot(from, spot)) recap?.movedMon(mon, boxOf(from), boxOf(spot), swapped);
         return done();
       },
       grabArea: (area) => {
         const taken = Storage.takeArea(this.player, Storage.currentBox(this.player), area);
         this.commit(taken.player);
         group = taken.mons;
+        groupFrom = Storage.currentBox(this.player);
       },
       heldArea: () => group,
       placeArea: (area) => {
@@ -239,6 +255,7 @@ export class PokemonStorageFlow extends PcFlow {
         if (!placed?.ok) return false;
         this.commit(placed.value);
         group = null;
+        recap?.movedGroup(groupFrom, Storage.currentBox(this.player));
         return true;
       },
       release: async (spot) => {
@@ -271,6 +288,7 @@ export class PokemonStorageFlow extends PcFlow {
         const added = this.player.inventory.add(item.pocket, item.id, 1);
         if (!added.ok) return fail(t('storage.bag_full'));
         this.commit(Storage.setHeldItemAt(this.player.withInventory(added.value), spot, null));
+        recap?.tookItem(mon, String(item.id));
         return done([t('storage.placed_in_bag')]);
       },
       giveItem: async (spot, itemId) => {
@@ -290,6 +308,7 @@ export class PokemonStorageFlow extends PcFlow {
           }
         }
         this.commit(Storage.setHeldItemAt(player, spot, item.id));
+        recap?.gaveItem(mon, String(item.id), mon.heldItemId ?? null, 'pc');
         return done([t('storage.item_is_held', { item: item.name })]);
       },
       wallpaperThemes: () => {
@@ -632,6 +651,7 @@ export class PlayerPcFlow extends PcFlow {
         if (!result.ok) await this.say(t('player_pc.sText_NoRoomInBag'));
         else {
           this.commit(result.value);
+          this.deps.recap?.movedItem(String(entry.item.id), false);
           await this.say(t('player_pc.sText_WithdrawXItems', { STR_VAR_1: entry.item.name, STR_VAR_2: quantity }));
         }
       } else {
@@ -674,6 +694,7 @@ export class PlayerPcFlow extends PcFlow {
       if (!result.ok) await this.say(t('item_menu.sText_NoRoomForItems'));
       else {
         this.commit(result.value);
+        this.deps.recap?.movedItem(String(item.id), true);
         await this.say(t('item_menu.sText_DepositedVar2Var1s', { STR_VAR_1: item.name, STR_VAR_2: quantity }));
       }
     }

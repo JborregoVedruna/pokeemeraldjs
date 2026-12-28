@@ -180,6 +180,8 @@ export const startGame = async (save: string | null, answers: Answers = {}, seed
   const missing = new Set(['then', 'runMartBuy', 'runMartSell', 'runPokemonStorage']);
   const renderer = new Proxy({}, {
     get: (_t, name) => {
+      // Esta contesta en el momento, sin esperas.
+      if (name === 'openRecap') return chosen[name];
       if (typeof name !== 'string' || (missing.has(name) && !chosen[name])) return undefined;
       return async (...args: unknown[]) => {
         calls.push(name);

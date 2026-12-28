@@ -2,6 +2,8 @@ import { EMPTY_GAME_CONFIG, type GameConfig } from '@pokejs/core';
 import { originalBagCases } from '../../lib/bagCases';
 import { dossierConfig } from '../../lib/dossier';
 import { helpConfig, startMenuNotes } from '../../lib/help';
+import { recapConfig } from '../../lib/recap';
+import { itemAliases } from '../../lib/names';
 import { lessonsConfig } from '../../lib/lessons';
 import type { OriginalSource } from '../../lib/OriginalSource';
 import { EMERALD_SPECIAL_ACTIONS } from '../emeraldSpecials';
@@ -92,6 +94,7 @@ export const fireRedConfig = (tools: ConfigTools): GameConfig => {
     dossier: dossierConfig(original),
     lessons: lessonsConfig(original, source),
     help: helpConfig(original),
+    recap: recapConfig(original, folder, itemAliases(source.read('include/constants/items.h'))),
     startMenuNotes: startMenuNotes(original),
     bagCases: originalBagCases(original),
     starters,

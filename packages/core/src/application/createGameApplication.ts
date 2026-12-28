@@ -52,6 +52,8 @@ import type { SaveData, SaveSlotSummary } from './ports/driven/ISaveStoragePort'
 import type { PlayerStateData } from '../domain/player/PlayerState';
 import { SaveGameUseCase } from './use-cases/SaveGameUseCase';
 import { RoamerService } from './world/RoamerService';
+import { RecapPlayer } from './recap/RecapPlayer';
+import { RecapService } from './recap/RecapService';
 import { TrainerHillService } from './trainerhill/TrainerHillService';
 import { outbreakEncounter } from '../domain/tv/TvNews';
 import { UpdateWorldUseCase } from './use-cases/UpdateWorldUseCase';
@@ -148,8 +150,11 @@ const ON_SCREEN: ReadonlySet<string> = new Set(['pokeblock_case', 'form_change',
  * Monta el juego: junta los puertos (pantalla, sonido, datos, guardado…) con los servicios del dominio y registra las
  * órdenes. Es lo único que un anfitrión necesita para jugar.
  */
-export const createGameApplication = (ports: DrivenPorts, services: DomainServices): GameApplication => {
+export const createGameApplication = (driven: DrivenPorts, services: DomainServices): GameApplication => {
   const session = new GameSession();
+  // Lo que se cuenta al continuar la partida: ve pasar lo que se enseña en el mapa.
+  const recap = new RecapService(session, driven.data, driven.clock);
+  const ports: DrivenPorts = { ...driven, renderer: recap.tap(driven.renderer) };
   const bus = new GameCommandBus();
   /** La hora del mundo: la del dispositivo o, si el juego lo pide, la que ha corrido jugando. */
   const worldClock = new PlayClock(ports.clock, session, ports.data);
@@ -190,6 +195,10 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
   // Los errantes (roamer.c): se mueven al cambiar de mapa y se actualizan al acabar su combate.
   const roamers = new RoamerService(session, ports.data, ports.random, services.pokemonFactory);
   scripts.roamers = roamers;
+  scripts.recap = recap;
+  ports.events.subscribe('map.changed', (e) => recap.changedMap(String(e.from), String(e.to)));
+  ports.events.subscribe('battle.ended', (e) => session.battle && recap.battleEnded(session.battle, e.outcome.kind));
+  ports.events.subscribe('game.new_game', () => recap.reset());
   ports.events.subscribe('map.changed', (e) => void roamers.onMapChanged(String(e.to), e.via));
   // La Colina Entrenador: su reloj corre con el tiempo de juego.
   scripts.trainerHill = new TrainerHillService(session, ports.data, () => {
@@ -204,18 +213,19 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
   scripts.saveGame = async () => {
     if (session.saveSlot) await saveGame.execute(session.saveSlot);
   };
-  const battleTurn = new ExecuteBattleTurnUseCase(session, services.battle, ports.data, ports.events, ports.renderer, ports.audio, (outcome) =>
-    scripts.afterBattle(outcome), evolution, ports.random,
-  );
+  const battleTurn = new ExecuteBattleTurnUseCase(session, services.battle, ports.data, ports.events, ports.renderer, ports.audio, async (outcome) => {
+    await recap.backFromBattle();
+    await scripts.afterBattle(outcome);
+  }, evolution, ports.random);
   battleTurn.roamers = roamers;
   battleTurn.afterWildBattle = () => scripts.afterWildBattle();
   const useItem = new UseItemUseCase(session, ports.data, ports.events, evolution, worldClock);
-  const saveGame = new SaveGameUseCase(session, ports.storage, ports.clock, ports.events);
+  const saveGame = new SaveGameUseCase(session, ports.storage, ports.clock, ports.events, recap);
   const newGame = new NewGameUseCase(session, ports.data, services.pokemonFactory, ports.random, ports.events, ports.renderer, ports.clock, scripts);
   const reorderParty = new ReorderPartyUseCase(session, ports.events);
   const heldItems = new HeldItemUseCase(session, ports.data, ports.events);
   const saves = new ManageSavesUseCase(ports.storage, ports.events);
-  const loadGame = new LoadGameUseCase(session, ports.storage, ports.data, ports.events, ports.renderer, ports.clock, scripts);
+  const loadGame = new LoadGameUseCase(session, ports.storage, ports.data, ports.events, ports.renderer, ports.clock, scripts, { service: recap, player: new RecapPlayer(driven.renderer, ports.data) });
 
   const done = (r: Result<unknown>): Result<void> => (r.ok ? ok(undefined) : r);
 
@@ -412,13 +422,22 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     return ok(undefined);
   });
   bus.register('game.new', async (c) => done(await newGame.execute(c.options)));
-  bus.register('party.reorder', async (c) => reorderParty.execute(c.from, c.to));
+  bus.register('party.reorder', async (c) => {
+    const { [c.from]: moved, [c.to]: other } = session.requirePlayer().data.party;
+    const r = reorderParty.execute(c.from, c.to);
+    if (r.ok && moved && other && moved !== other) recap.reordered(moved, other);
+    return r;
+  });
   bus.register('party.give_item', async (c) => {
+    const mon = session.requirePlayer().data.party[c.partyIndex];
     const r = await heldItems.give(c.partyIndex, c.itemId);
+    if (r.ok && mon) recap.gaveItem(mon, c.itemId, r.value.previous, session.openMenu === 'bag' ? 'bag' : 'party');
     return r.ok ? ok(undefined) : r;
   });
   bus.register('party.take_item', async (c) => {
+    const mon = session.requirePlayer().data.party[c.partyIndex];
     const r = await heldItems.take(c.partyIndex);
+    if (r.ok && mon) recap.tookItem(mon, r.value.item);
     return r.ok ? ok(undefined) : r;
   });
   bus.register('game.delete_save', async (c) => saves.delete(c.slot));
@@ -434,7 +453,7 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
     ports.events.publish({ type: 'menu.closed', menu: session.openMenu });
     session.openMenu = null;
   };
-  const handleUseItem = async (c: Extract<GameCommand, { type: 'item.use' }>): Promise<Result<void>> => {
+  const useItemNow = async (c: Extract<GameCommand, { type: 'item.use' }>): Promise<Result<void>> => {
     // Las cañas se usan mirando al agua y fuera del menú (como un movimiento de campo).
     const item = await ports.data.getItem(c.itemId).catch(() => null);
     // La regadera y las bayas, mirando a la tierra o a la planta.
@@ -473,6 +492,15 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
       return scripts.useEscapeRope(item.id, item.name, item.pocket, item.reusable ?? false);
     }
     return useItem.execute({ itemId: c.itemId, targetUid: c.targetUid, forgetMoveIndex: c.forgetMoveIndex ?? null, moveIndex: c.moveIndex ?? null, secondUid: c.secondUid ?? null, choice: c.choice ?? null });
+  };
+  /** Usa un objeto y lo apunta para contarlo al continuar. */
+  const handleUseItem = async (c: Extract<GameCommand, { type: 'item.use' }>): Promise<Result<void>> => {
+    const item = await ports.data.getItem(c.itemId).catch(() => null);
+    if (item?.effect.kind === 'escape') return recap.during(() => useItemNow(c), (from) => recap.usedItem(item, undefined, undefined, from));
+    const target = session.requirePlayer().data.party.find((p) => p.uid === c.targetUid);
+    const result = await useItemNow(c);
+    if (result.ok && item) recap.usedItem(item, target, target && target.moves.length >= 4 ? target.moves[c.forgetMoveIndex ?? -1]?.moveId : undefined);
+    return result;
   };
   bus.register('item.use', handleUseItem);
   bus.register('party.form_move', async (c) => {
@@ -552,7 +580,10 @@ export const createGameApplication = (ports: DrivenPorts, services: DomainServic
   bus.register('party.field_move', async (c) => {
     // Se usa fuera del menú: lo cierra primero (como al elegirlo en el original).
     closeMenu();
-    return scripts.useFieldMove(c.partyIndex, c.fieldMove, c.targetIndex ?? null);
+    const mon = session.requirePlayer().data.party[c.partyIndex];
+    return recap.during(() => scripts.useFieldMove(c.partyIndex, c.fieldMove, c.targetIndex ?? null), (from) => {
+      if (mon) recap.usedFieldMove(mon, c.fieldMove, from);
+    });
   });
   bus.register('ui.open_menu', async (c) => {
     session.openMenu = c.menu;

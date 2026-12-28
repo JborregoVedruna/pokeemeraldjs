@@ -14,6 +14,7 @@ export const SCENE_KEYS = {
   menu: 'MenuScene',
   evolution: 'EvolutionScene',
   help: 'HelpScene',
+  recap: 'RecapScene',
 } as const;
 export type SceneKey = (typeof SCENE_KEYS)[keyof typeof SCENE_KEYS];
 

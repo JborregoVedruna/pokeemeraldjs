@@ -417,6 +417,9 @@ el `public/` del juego.
 | Transición que no existe | desenfoque (`blur`) | `GameConfig.battleTransitions`; `team_<nombre>` teje `battle_transitions/team_<nombre>.png` |
 | Color del retrato de un rival importante | `purple` | `mugshot.color` del entrenador |
 | Fondo de la entrada de los menús, de la Pokédex, de la mochila… | `assets/{bag,pokedex,party_menu,summary,storage,…}` | los mismos ficheros |
+| Ayuda con L/R | fondo azul y barras negras (`COLORS` de `help/HelpScene.ts`) | en el código del motor; los textos y sitios, `help.json` |
+| Barra que explica cada opción de START | franjas azules y letra blanca (`STRIPES` de `overworld/MenuNote.ts`) | sale solo con `GameConfig.startMenuNotes` |
+| Resumen de la aventura al continuar | mapa en gris, bandas `0x415a6a` y letra blanca de 14 de alto (`COLORS` y `LETTERS` de `overworld/RecapScene.ts`) | sale solo con `GameConfig.recap` |
 | Bola con la que sale un Pokémon | `poke_ball` | la bola con la que se capturó |
 
 **Métodos con opciones visuales** (lo que hacen si no se les pasa):

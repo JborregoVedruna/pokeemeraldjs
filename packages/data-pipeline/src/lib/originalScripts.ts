@@ -38,7 +38,7 @@ export const kantoOriginalScripts = (original: OriginalSource): readonly Origina
 /** Las órdenes que ponen el contexto de la ayuda. */
 const helpPlace = (context: string): readonly string[] => [`setvar VAR_0x8004, HELPCONTEXT_${context}`, 'special Script_SetHelpContext'];
 
-/** Lo que se añade a los guiones de expansion para llegar al PC del PROF. OAK y para que la ayuda sepa dónde se está. */
+/** Lo que se añade a los guiones de expansion para llegar al PC del PROF. OAK y para que la ayuda y el resumen sepan qué pasa. */
 export const KANTO_ADDITIONS: readonly ScriptAddition[] = [
   { label: 'EventScript_PC', after: 'lockall', lines: ['goto_if_set FLAG_SYS_PC_STORAGE_DISABLED, EventScript_PCDisabled', ...helpPlace('PC')] },
   { label: 'EventScript_AccessPC', after: 'switch VAR_RESULT', lines: [`case ${OAK_PC}, EventScript_AccessProfOaksPC`] },
@@ -47,6 +47,8 @@ export const KANTO_ADDITIONS: readonly ScriptAddition[] = [
   { label: 'EventScript_PalletTown_PlayersHouse_2F_TurnOnPC', after: 'lockall', lines: helpPlace('BEDROOM_PC') },
   { label: 'EventScript_PalletTown_PlayersHouse_2F_ShutDownPC', before: 'releaseall', lines: ['special SetHelpContextForMap'] },
   { label: 'PokedexRating_EventScript_Rate', before: 'specialvar VAR_RESULT, GetFrlgPokedexCount', lines: ['setvar VAR_0x8004, HELPCONTEXT_PC_MISC', 'special BackupHelpContext', 'special Script_SetHelpContext', 'setvar VAR_0x8004, 0'] },
+  // El resumen de la aventura cuenta que se ha curado al equipo.
+  { label: 'EventScript_PkmnCenterNurse_TakeAndHealPkmn_Frlg', after: 'special HealPlayerParty', lines: ['special SetUsedPkmnCenterQuestLogEvent'] },
   { label: 'PokedexRating_EventScript_EndRating', before: 'return', lines: ['special RestoreHelpContext'] },
 ];
 

@@ -86,6 +86,7 @@ import { countStepPuzzle, STEP_PUZZLE_RESULTS, touchStepPuzzle } from '../../dom
 import { HIDE_AND_SEEK_FOUND, hideAndSeekMove, nextHideAndSeekStep, type HideAndSeekConfig } from '../../domain/world/HideAndSeek';
 import type { TilePositionData } from '../../domain/world/TilePosition';
 import type { RoamerService } from '../world/RoamerService';
+import type { RecapService } from '../recap/RecapService';
 import type { TrainerHillService } from '../trainerhill/TrainerHillService';
 import { FrontierService } from '../frontier/FrontierService';
 import { BattleTowerService, TOWER_PARTNER, type TowerCallResult } from '../frontier/BattleTowerService';
@@ -488,6 +489,7 @@ export class ScriptRunner {
 
   /** `fadeMs`: la de antes se apaga primero (Overworld_ChangeMusicTo…); sin él, cambia en el acto (PlayNewMapMusic). */
   playMapMusic(fadeMs = 0): void {
+    if (this.session.recapping) return;
     const music = this.mapMusic();
     if (music) this.audio.playMusic(music, { fadeMs });
     else this.audio.stopMusic(fadeMs || 500);
@@ -687,6 +689,9 @@ export class ScriptRunner {
         const lobby = config.trainerTower?.lobbyMap === String(this.session.currentMap?.id ?? '');
         return (await this.engineReady()).patch(run, { temps: { [resultVar ?? 'VAR_RESULT']: lobby ? 0 : 1 } });
       }
+      case 'recap.rest':
+        this.recap?.rested();
+        return run;
       case 'help.set':
         this.session.helpPlace = config.help?.scriptPlaces[run.temps['VAR_0x8004'] ?? 0] ?? null;
         return run;
@@ -2737,6 +2742,8 @@ export class ScriptRunner {
     this.session.player = player;
   }
 
+  /** Lo que se cuenta al continuar la partida (lo pone createGameApplication). */
+  recap: RecapService | null = null;
   /** El combate en curso es el del fantasma de un guion. */
   private ghostBattle = false;
   /** El entrenador que ya está hecho para el próximo combate (la Torre Entrenador). */
@@ -4260,6 +4267,7 @@ export class ScriptRunner {
         const { formItems, wallpapers, secretBases } = await this.gameConfig();
         const deps = {
           species: await this.repository.getAllSpecies(), fusions: formItems?.fusions ?? [], session: this.session, repository: this.repository, presenter: this.presenter, audio: this.audio, events: this.events, wallpapers,
+          ...(this.recap ? { recap: this.recap } : {}),
           ...(secretBases ? { decorationMenu: () => this.secretBases.openDecorationMenu(true) } : {}),
         };
         if (effect.kind === 'pokemon_storage') await new PokemonStorageFlow(deps).run();
@@ -4285,13 +4293,14 @@ export class ScriptRunner {
         await Promise.all(pendingMoves);
         if (opts.silent) return same;
         await this.ensureVisible();
-        const mart = new MartFlow(this.session, this.repository, this.presenter, this.audio, this.events);
+        const mart = new MartFlow(this.session, this.repository, this.presenter, this.audio, this.events, this.recap);
         if (effect.decor) await mart.runDecorations(effect.items, effect.decor);
         else {
           // Las rebajas: con la noticia en su día y, según el juego, solo en un sitio o hablando con alguien.
           const news = (await this.gameConfig()).tv.pokeNews;
           const talked = run.triggeredBy !== null ? this.session.objects.get(run.triggeredBy)?.event.localIdName ?? null : null;
           await mart.run(effect.items, !!news && this.tv.pokeNewsActive(news.sale, talked));
+          this.recap?.leftShop();
         }
         return same;
       }
@@ -5108,6 +5117,7 @@ export class ScriptRunner {
     if (added.ok) {
       this.session.player = player.withInventory(added.value);
       this.events.publish({ type: 'inventory.changed', itemId: item.id, quantity: added.value.quantityOf(item.id), inventory: added.value.toJSON() });
+      this.recap?.obtained(String(item.id));
     }
     return item;
   }
@@ -6071,6 +6081,7 @@ export class ScriptRunner {
     if (!gc) return;
     const player = this.session.requirePlayer();
     const game = new SlotMachineGame(gc.slots, machine, player.data.coins ?? 0, config.maxCoins, this.random);
+    this.recap?.playedSlots();
     await this.presenter.playSlotMachine(game, this.gameCornerView());
     let next = this.session.requirePlayer().with({ coins: game.coins });
     if (gc.dailySlotsVar) next = next.setVar(gc.dailySlotsVar, Math.min(0xffff, next.getVar(gc.dailySlotsVar) + game.spins));

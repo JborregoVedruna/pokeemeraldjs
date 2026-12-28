@@ -43,6 +43,8 @@ export * from './battle/BattleInfo';
 export * from './world/HideAndSeek';
 export * from './world/StepLimitPuzzle';
 export * from './world/Roamer';
+export * from './recap/Recap';
+export * from './recap/RecapLines';
 export * from './blender/BerryBlender';
 export * from './contest/ContestEngine';
 export * from './contest/ContestAi';

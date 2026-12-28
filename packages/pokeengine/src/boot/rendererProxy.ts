@@ -133,6 +133,7 @@ export const rendererProxy = (renderer: () => IRendererPort | null, onReset: () 
   setObjectVisible: (t, v, e) => renderer()?.setObjectVisible(t, v, e) ?? Promise.resolve(),
   setObjectPosition: (t, p, f) => renderer()?.setObjectPosition(t, p, f) ?? Promise.resolve(),
   faceObject: (t, d) => renderer()?.faceObject(t, d) ?? Promise.resolve(),
+  openRecap: () => renderer()?.openRecap?.() ?? null,
   delay: (ms) => renderer()?.delay(ms) ?? Promise.resolve(),
   setMetatiles: (c) => renderer()?.setMetatiles(c) ?? Promise.resolve(),
   setFlashLevel: (l, a) => renderer()?.setFlashLevel(l, a) ?? Promise.resolve(),

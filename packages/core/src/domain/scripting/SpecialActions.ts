@@ -46,6 +46,8 @@ export const SPECIAL_ACTIONS = [
   'berry_powder.has_enough', 'berry_powder.take', 'berry_powder.show', 'berry_powder.hide', 'berry_crush.rankings',
   // ---- la ayuda que se abre con L o R: qué sitio es este (VAR_0x8004: su número), guardarlo, volver al guardado y volver al del mapa
   'help.set', 'help.backup', 'help.restore', 'help.from_map',
+  // ---- haberse curado en un Centro, para contarlo al continuar la partida
+  'recap.rest',
   // ---- quien sigue al jugador
   'follower.update', 'follower.remove',
   // ---- encuentros

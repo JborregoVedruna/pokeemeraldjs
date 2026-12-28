@@ -6,6 +6,7 @@ import { battleInfoStrings } from './battleInfo';
 import { cTexts } from '../lib/c/texts';
 import { caseStrings } from '../lib/bagCases';
 import { dossierStrings } from '../lib/dossier';
+import { recapStrings } from '../lib/recap';
 import { helpStrings } from '../lib/help';
 import { lessonsStrings } from '../lib/lessons';
 
@@ -334,7 +335,7 @@ export const stringsExtractor: Extractor = {
       for (const [id, name] of Object.entries(pockets)) strings[`gStdStrings_${stdNums.get(id) ?? ''}`] = own.get(name) ?? '';
       // Los que expansion no tiene (o puso sin nombre), con el suyo.
       for (const [name, text] of own) strings[name] ??= text;
-      Object.assign(strings, dossierStrings(ctx.original), caseStrings(ctx.original), lessonsStrings(ctx.original), helpStrings(ctx.original));
+      Object.assign(strings, dossierStrings(ctx.original), caseStrings(ctx.original), lessonsStrings(ctx.original), helpStrings(ctx.original), recapStrings(ctx.original));
       // La cruceta entera se llama {DPAD_NONE} en expansion.
       for (const [name, text] of Object.entries(strings)) if (text.includes('{DPAD_ANY}')) strings[name] = text.replaceAll('{DPAD_ANY}', '{DPAD_NONE}');
     }

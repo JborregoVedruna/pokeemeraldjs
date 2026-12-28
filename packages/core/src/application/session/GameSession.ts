@@ -54,6 +54,8 @@ export class GameSession {
   /** La hora del mundo cuando corre jugando (PlayClock): la que era y a qué hora de verdad. */
   worldClock: { readonly at: number; readonly real: number } | null = null;
   mode: SessionMode = 'title';
+  /** Se está enseñando el resumen de la aventura: aún no suena la música del mapa (gDisableMapMusicChangeOnMapLoad) ni sale su cartel. */
+  recapping = false;
   private current: PlayerState | null = null;
   private cases: readonly BagCase[] = [];
   currentMap: WorldMap | null = null;
@@ -272,7 +274,8 @@ export class GameSession {
    * sin los ocultos y sin flag de ocultación (su visibilidad ya está resuelta).
    */
   effectiveMap(): WorldMap {
-    const map = this.requireMap();
+    const whole = this.requireMap();
+    const map = this.recapping ? new WorldMap({ ...whole.data, showMapName: false }) : whole;
     const weatherChanged = this.weather !== (map.data.weather ?? 'none');
     if (this.objects.size === 0 && this.tileOverrides.size === 0 && this.flashLevel === 0 && !weatherChanged) return map;
     const flash = { ...(this.flashLevel > 0 ? { flashLevel: this.flashLevel } : {}), ...(weatherChanged ? { weather: this.weather } : {}) };

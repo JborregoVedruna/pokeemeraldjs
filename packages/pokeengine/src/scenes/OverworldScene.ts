@@ -232,7 +232,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
 
   /** ¿Hay un menú del juego encima (y no está dejando paso al mundo)? */
   private menuBlocking(): boolean {
-    return this.cutscene || this.registry.get(MENU_BLOCKING_KEY) === true;
+    return this.cutscene || this.registry.get(MENU_BLOCKING_KEY) === true || this.scene.isActive(SCENE_KEYS.recap);
   }
 
   /** Con un cuadro de texto o un menú delante, los personajes no se mueven. */
@@ -352,6 +352,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     this.weatherName = map.data.weather ?? 'none';
     void this.loadShadows();
     const region = map.data.regionName ?? null;
+    this.region = region ? { name: region, section: map.data.regionMapSection, weather: map.data.weather ?? undefined } : null;
     // Sale cada vez que se cambia de mapa; en la misma zona, no si el juego lo pide así (o en sus zonas sin repetir).
     const quiet = feature(game, 'overworld.hideRepeatPopup') || (game?.field.quietSections ?? []).includes(map.data.regionMapSection ?? '');
     if (map.data.showMapName && region && map.id !== this.lastNamedMap && (region !== this.lastRegion || !quiet)) void this.showRegionName(region, map.data.regionMapSection, map.data.weather ?? undefined);
@@ -2593,6 +2594,13 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     this.darkness.radius = radius;
     this.updateDarkness();
     await this.wait(1000 / 30);
+  }
+
+  /** Cómo se llama el sitio que se ve. */
+  private region: { readonly name: string; readonly section: string | undefined; readonly weather: string | undefined } | null = null;
+  /** Saca el cartel del mapa que se ve. */
+  announceMap(): void {
+    if (this.region) void this.showRegionName(this.region.name, this.region.section, this.region.weather);
   }
 
   /** ShowMapNamePopup: el cartel del nombre del mapa (con el piso en la Pirámide). */

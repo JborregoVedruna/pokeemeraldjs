@@ -16,6 +16,7 @@ import type {
   Direction,
   DomainEvent,
   IRendererPort,
+  RecapScreen,
   MapObjectEvent,
   MetatileChange,
   MovementStep,
@@ -31,6 +32,7 @@ import { QUIET_WEATHER, REGISTRY_KEYS, SCENE_KEYS, type SceneKey } from '../cons
 import { BattleScene } from '../scenes/BattleScene';
 import { isEventPlayable } from '../scenes/EventPlayable';
 import { OverworldScene } from '../scenes/OverworldScene';
+import { RecapScene, type RecapSceneData } from '../overworld/RecapScene';
 import { chooseMoveToForget, choosePokeblock, openMenu, readMail, runMoveRelearner, type MenuScene } from '../scenes/MenuScene';
 
 const MODE_SCENE: Readonly<Record<RenderMode, SceneKey>> = {
@@ -749,6 +751,18 @@ export class PhaserRenderer implements IRendererPort {
     return this.active === SCENE_KEYS.overworld ? this.sceneAs(OverworldScene, SCENE_KEYS.overworld) : null;
   }
 
+  /** La pantalla del resumen de la aventura, encima del mapa. */
+  openRecap(): RecapScreen | null {
+    const world = this.overworld();
+    if (!world) return null;
+    const manager = this.game.scene;
+    const scene = (manager.getScene(SCENE_KEYS.recap) ?? manager.add(SCENE_KEYS.recap, RecapScene, false)) as RecapScene;
+    const data: RecapSceneData = { world, announce: () => world.announceMap() };
+    manager.start(SCENE_KEYS.recap, data);
+    manager.bringToTop(SCENE_KEYS.recap);
+    return scene;
+  }
+
   /** Funde a negro o a blanco. */
   fadeOut(durationMs: number, white = false): Promise<void> {
     return this.fade('out', durationMs, white);
@@ -765,6 +779,10 @@ export class PhaserRenderer implements IRendererPort {
     const camera = this.game.scene.getScene(this.active)?.cameras.main;
     if (!camera) return Promise.resolve();
     this.game.events.emit(QUIET_WEATHER, direction === 'out');
+    // Lo que haya encima del mapa se funde con él.
+    const above = this.game.scene.isActive(SCENE_KEYS.recap) ? this.game.scene.getScene(SCENE_KEYS.recap)?.cameras.main : undefined;
+    if (direction === 'out') above?.fadeOut(durationMs, c, c, c);
+    else above?.fadeIn(durationMs, c, c, c);
     return new Promise((resolve) => {
       if (direction === 'out') {
         camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => resolve());

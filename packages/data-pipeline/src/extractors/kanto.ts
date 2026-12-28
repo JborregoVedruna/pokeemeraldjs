@@ -19,6 +19,7 @@ export const FIRERED_SPECIAL_ACTIONS: GameConfig['specials']['actions'] = {
   SetIcefallCaveCrackedIceMetatiles: 'thin_ice.restore',
   ForcePlayerOntoBike: 'player.mount_bike',
   // ---- la ayuda
+  SetUsedPkmnCenterQuestLogEvent: 'recap.rest',
   Script_SetHelpContext: 'help.set', BackupHelpContext: 'help.backup', RestoreHelpContext: 'help.restore', SetHelpContextForMap: 'help.from_map',
   // ---- el Memorín
   SetFlavorTextFlagFromSpecialVars: 'dossier.unlock_note',

@@ -417,6 +417,21 @@ export interface MessageOptions {
   readonly sign?: true;
 }
 
+/** Lo que se pulsa durante el resumen de la aventura: pasar a la escena siguiente (A) o dejarlo (B). */
+export type RecapPress = 'next' | 'stop';
+
+/** La pantalla del resumen de la aventura, con el mapa debajo. */
+export interface RecapScreen {
+  /** La banda de arriba, con cuántas escenas quedan; con 0 (la partida de verdad), sin número. */
+  header(remaining: number): void;
+  /** Lo que se cuenta abajo; `null`, nada. */
+  describe(text: string | null): void;
+  /** Espera a que se pulse A o B. */
+  press(): Promise<RecapPress>;
+  /** Se van las bandas y vuelve el color. `mapName`: al final sale el cartel del mapa. */
+  close(options: { readonly mapName: boolean }): Promise<void>;
+}
+
 export interface IScriptPresenterPort {
   /** Muestra las páginas y espera a que el jugador avance. Con ask = 'yesno' devuelve la respuesta. */
   /** `waitForButton: false` deja la última página escrita sin esperar a A (para que siga un menú). */
@@ -699,6 +714,8 @@ export interface IScriptPresenterPort {
   setObjectPosition(target: PresenterTarget, position: TilePositionData, facing: Direction): Promise<void>;
   faceObject(target: PresenterTarget, direction: Direction): Promise<void>;
   delay(ms: number): Promise<void>;
+  /** Pone la pantalla en gris y con sus bandas para el resumen de la aventura (quest_log.c). Sin esto, no se enseña. */
+  openRecap?(): RecapScreen | null;
   /**
    * El Pokémon que usa un movimiento de campo cruza la pantalla y grita (FLDEFF_FIELD_MOVE_SHOW_MON); con `pose`, antes el
    * jugador se quita la gorra (SetPlayerAvatarFieldMove).

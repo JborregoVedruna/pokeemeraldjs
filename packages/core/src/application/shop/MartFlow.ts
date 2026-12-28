@@ -3,6 +3,7 @@ import { ItemId, type Item } from '../../domain/items/Item';
 import type { PlayerState } from '../../domain/player/PlayerState';
 import * as Mart from '../../domain/shop/Mart';
 import { EMPTY_GAME_CONFIG } from '../../domain/config/GameConfig';
+import type { RecapService } from '../recap/RecapService';
 import type { GameSession } from '../session/GameSession';
 import type { IAudioPort } from '../ports/driven/IAudioPort';
 import type { IDataRepositoryPort } from '../ports/driven/IDataRepositoryPort';
@@ -50,6 +51,7 @@ export class MartFlow {
     private readonly presenter: IScriptPresenterPort,
     private readonly audio: IAudioPort,
     private readonly events: IEventPublisherPort,
+    private readonly recap: Pick<RecapService, 'traded'> | null = null,
   ) {}
 
   /** `halfPrice`: la noticia de Slateport en su día (GetItemPrice >> IsPokeNewsActive(POKENEWS_SLATEPORT)). */
@@ -167,6 +169,7 @@ export class MartFlow {
         continue;
       }
       this.commit(result.value.player, item);
+      this.recap?.traded('bought', String(item.id), quantity, item.price);
       this.audio.playSound(config.audio.shop);
       await this.presenter.showMoney(this.player.data.money);
       await this.say(TEXT.thanks());
@@ -218,6 +221,7 @@ export class MartFlow {
       const result = Mart.sell(this.player, item, quantity);
       if (!result.ok) continue;
       this.commit(result.value.player, item);
+      this.recap?.traded('sold', String(item.id), quantity, Mart.sellPrice(item));
       this.audio.playSound((await this.repository.getGameConfig().catch(() => EMPTY_GAME_CONFIG)).audio.shop);
       await this.presenter.showMoney(this.player.data.money);
       await this.say(TEXT.sold(item.name, total));
@@ -263,6 +267,7 @@ export class MartFlow {
         const result = Mart.buy(this.player, item, quantity, bonusItem);
         if (!result.ok) return { ok: false, messages: [result.error.code === 'mart.bag_full' ? TEXT.noRoom() : TEXT.notEnoughMoney()] };
         this.commit(result.value.player, item);
+        this.recap?.traded('bought', String(item.id), quantity, item.price);
         this.audio.playSound(config.audio.shop);
         const messages = [TEXT.thanks()];
         if (result.value.bonus > 0 && bonusItem) messages.push(TEXT.bonus(result.value.bonus));
@@ -290,6 +295,7 @@ export class MartFlow {
         const result = Mart.sell(this.player, item, quantity);
         if (!result.ok) return { ok: false, messages: [] };
         this.commit(result.value.player, item);
+        this.recap?.traded('sold', String(item.id), quantity, Mart.sellPrice(item));
         this.audio.playSound((await this.repository.getGameConfig().catch(() => EMPTY_GAME_CONFIG)).audio.shop);
         return { ok: true, messages: [TEXT.sold(item.name, result.value.earned)] };
       },

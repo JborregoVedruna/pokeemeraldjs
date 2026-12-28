@@ -16,6 +16,7 @@ import { helpConfig, helpData, helpStrings, startMenuNotes } from '../src/lib/he
 import { lessonsConfig, lessonsStrings } from '../src/lib/lessons';
 import { OriginalSource } from '../src/lib/OriginalSource';
 import { withAdditions } from '../src/lib/originalScripts';
+import { recapConfig, recapStrings } from '../src/lib/recap';
 import { isGameOwned } from '../src/lib/distribute';
 import { decodeOwnRgba } from '../src/lib/png';
 import { SourceContext } from '../src/lib/SourceContext';
@@ -196,6 +197,27 @@ describe.skipIf(!existsSync(join(FIRERED_ROOT, 'src/tm_case.c')))('lo que sale d
     });
     expect(scriptPlaces).toEqual(expect.arrayContaining(['pc', 'pc.misc', 'pc.bedroom']));
     expect(startMenuNotes(original)).toMatchObject({ pokedex: 'gStartMenuDesc_Pokedex', options: 'gStartMenuDesc_Option', retire: 'gStartMenuDesc_Retire' });
+  });
+
+  it('el resumen de la aventura: sitios, llegadas, objetos y lo que no se cuenta', () => {
+    const { places, ...config } = recapConfig(original, (constant) => constant, new Map([['ITEM_OAKS_PARCEL', 'ITEM_PARCEL']]));
+    expect(config).toMatchObject({ scenes: 4, steps: 32, home: 'MAP_PALLET_TOWN', fieldMoves: { FIELD_MOVE_FLY: 'gText_QuestLog_UsedFly' } });
+    expect(config.arrivals).toHaveLength(17);
+    expect(config.storyItems.filter((i) => i.map || i.item === 'parcel')).toEqual([{ item: 'parcel' }, { item: 'town_map', map: 'MAP_PALLET_TOWN_RIVALS_HOUSE' }]);
+    expect(config.quietMaps).toEqual(expect.arrayContaining(['MAP_TRAINER_TOWER_1F', 'MAP_SILPH_CO_ELEVATOR']));
+    expect(config.quietSpecies).toContain('ho_oh');
+    // Las dos bocas del Túnel Roca y de las Islas Espuma dicen lo mismo: una entrada para cada una.
+    expect(places).toHaveLength(49);
+    expect(places.filter((p) => p.when).map((p) => p.when?.flag).sort()).toEqual([1, 2, 3, 4, 5, 6, 7, 8].map((n) => `FLAG_BADGE0${n}_GET`));
+    expect(places.find((p) => p.outside === 'MAP_PEWTER_CITY' && p.when)?.when?.flag).toBe('FLAG_BADGE01_GET');
+    expect(places.filter((p) => p.afterSlots).map((p) => p.inside)).toEqual(['MAP_CELADON_CITY_GAME_CORNER']);
+    // Cada frase que pide tiene su texto, y los huecos van como los lee el motor.
+    const texts = recapStrings(original);
+    const asked = [...Object.values(config.fieldMoves), ...places.flatMap((p) => [p.name, p.text, p.when?.text ?? p.text])];
+    expect(asked.filter((key) => !texts[key])).toEqual([]);
+    expect(Object.values(texts).filter((t) => t.includes('0x'))).toEqual([]);
+    expect(texts['gText_QuestLog_SwitchedMonsWithinBox']).toBe('Switched around {DYNAMIC_1} and\n{DYNAMIC_2} in {DYNAMIC_0}.');
+    expect(() => recapConfig(sourceOf({ 'src/quest_log_events.c': '', 'src/item.c': '' }), (c) => c, new Map())).toThrow('sin TrySetObtainedItemQuestLogEvent');
   });
 
   it('las seis lecciones del Poké Tele: cuatro son combates y dos, de mochila', () => {
