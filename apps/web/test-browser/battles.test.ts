@@ -76,7 +76,8 @@ describe('las mecánicas que se activan', () => {
     s.app.events.subscribeAll((e) => { if (e.type.startsWith('battle.')) seen.push(JSON.stringify(e)); });
     await fight('uno salvaje', wild('SPECIES_SNORLAX', 45), { buttons: START, wander: 80, inOrder: true });
     expect(seen.filter((e) => proof.test(e.replace(/"(pokemon|player|opponent)":\{.*/, ''))).length).toBeGreaterThan(0);
-  }, 300_000);
+    // Con la cobertura puesta va unas cinco veces más despacio.
+  }, 900_000);
 });
 
 describe('combates con sus propias reglas', () => {

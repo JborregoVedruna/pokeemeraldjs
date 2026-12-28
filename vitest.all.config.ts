@@ -15,7 +15,7 @@ export default defineConfig({
       reporter: ['text-summary', 'json-summary', 'json'],
       reportsDirectory: 'coverage',
       // Lo medido hasta ahora: no puede bajar. La meta es 100 (CLAUDE.md); al subir, se sube aquí.
-      thresholds: { lines: 43, statements: 43, functions: 83, branches: 78 },
+      thresholds: { lines: 94, statements: 94, functions: 90, branches: 78 },
     },
   },
 });
