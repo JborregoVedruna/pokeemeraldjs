@@ -52,6 +52,8 @@ describe('Storage (PC de almacenamiento)', () => {
     // El de abajo a la derecha caería en el hueco 8, que está ocupado.
     const right = Storage.moveArea(area, 'right')!;
     expect(Storage.putArea(taken.player, 0, right, taken.mons).ok).toBe(false);
+    // Ni en uno más pequeño: se perdería alguno.
+    expect(Storage.putArea(taken.player, 0, { column: 4, row: 0, columns: 1, rows: 1 }, taken.mons).ok).toBe(false);
     const further = Storage.moveArea(right, 'right')!;
     const placed = Storage.putArea(taken.player, 0, further, taken.mons);
     expect(placed.ok && [2, 8, 9].map((i) => Storage.monAtSlot(placed.value, 0, i)?.level)).toEqual([5, 7, 6]);

@@ -5653,6 +5653,10 @@
         }
       ]
     },
+    "PlayersHouse_1F_Text_RunningShoesManual": {
+      "kind": "text",
+      "text": "It's the instruction booklet for the\\nRUNNING SHOES.\\p“Press the B Button to run while\\nwearing your RUNNING SHOES.\\p“Lace up your RUNNING SHOES and hit\\nthe road running!”"
+    },
     "EventScript_PC": {
       "kind": "script",
       "commands": [
@@ -5834,6 +5838,10 @@
           "args": []
         }
       ]
+    },
+    "Common_Text_LookCloserAtMap": {
+      "kind": "text",
+      "text": "{PLAYER} took a closer look at the\\n{REGION} region map."
     },
     "EventScript_FailSweetScent": {
       "kind": "script",

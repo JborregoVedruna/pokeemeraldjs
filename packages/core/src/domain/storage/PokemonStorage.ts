@@ -207,6 +207,8 @@ export const takeArea = (player: PlayerState, box: number, area: BoxArea): { rea
 };
 /** Los deja en otro rectángulo igual: ninguno puede caer sobre otro Pokémon (MultiMove_CanPlaceSelection). */
 export const putArea = (player: PlayerState, box: number, area: BoxArea, mons: readonly (PokemonData | null)[]): Result<PlayerState> => {
+  // En uno de otro tamaño se perderían los que no quepan.
+  if (areaSlots(area).length !== mons.length) return err(domainError('storage.area_size', 'El rectángulo no es del mismo tamaño'));
   const slots = [...boxSlots(player, box)];
   for (const [k, i] of areaSlots(area).entries()) {
     const mon = mons[k];

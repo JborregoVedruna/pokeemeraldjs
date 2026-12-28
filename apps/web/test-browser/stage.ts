@@ -1,4 +1,4 @@
-import { EMPTY_GAME_CONFIG, GbaText, VirtualPad, getOptions, runGame, setOptions, type FeatureConfig, type GameDefinition, type PadButton, type RunningGame } from '@pokejs/pokeengine';
+import { EMPTY_GAME_CONFIG, GbaText, VirtualPad, getOptions, runGame, setOptions, type BattleState, type FeatureConfig, type GameDefinition, type PadButton, type RunningGame } from '@pokejs/pokeengine';
 import { loadEmeraldGame } from '@pokejs/pokeemerald';
 import { loadFireRedGame } from '@pokejs/pokefirered';
 
@@ -116,6 +116,24 @@ BaseAudioContext.prototype.decodeAudioData = function decode(this: BaseAudioCont
 
 const nextTask = (): Promise<void> => new Promise((resolve) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); resolve(); }; c.port2.postMessage(0); });
 
+/**
+ * Un combate jugado al azar puede no acabar nunca (quien solo tiene Contoneo no hace daño): a los rivales les queda 1 PS y a los propios, un ataque
+ * que siempre acierta. Solo para volver al mapa cuando ya se ha jugado un rato.
+ */
+const shorten = (session: { battle: BattleState | null }): void => {
+  const battle = session.battle;
+  if (!battle) return;
+  const { player, opponent } = battle.sides;
+  session.battle = {
+    ...battle,
+    sides: {
+      ...battle.sides,
+      player: { ...player, party: player.party.map((m) => ({ ...m, moves: m.moves.map(() => ({ moveId: 'swift' as never, pp: 20, ppUps: 0 })) })) },
+      opponent: { ...opponent, party: opponent.party.map((m) => ({ ...m, currentHp: Math.min(m.currentHp, 1) })) },
+    },
+  } as BattleState;
+};
+
 /** Pone en marcha el juego. Sin partida, se queda en el título. */
 export const startStage = async (options: StageOptions = {}): Promise<Stage> => {
   const errors: string[] = [];
@@ -211,6 +229,7 @@ export const startStage = async (options: StageOptions = {}): Promise<Stage> => 
         await run(30);
         if (free()) return;
       }
+      if (i % 40 === 39) shorten(app.session);
       const seen = texts().join('|');
       same = seen === last ? same + 1 : 0;
       last = seen;

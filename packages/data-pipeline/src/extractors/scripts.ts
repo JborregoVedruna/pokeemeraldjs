@@ -151,6 +151,12 @@ export const scriptsExtractor: Extractor = {
         if (!raw.has(label.name)) raw.set(label.name, label);
       }
     }
+    // Un guion común puede usar un texto que está en un mapa del otro juego (Common_Text_LookCloserAtMap, en LittlerootTown_BrendansHouse_2F).
+    for (const map of readdirSync(join(source.root, SOURCE_PATHS.mapsDir))) {
+      const file = `${SOURCE_PATHS.mapsDir}/${map}/scripts.inc`;
+      if (INITIAL_SCOPE.maps.includes(map) || !existsSync(join(source.root, file))) continue;
+      for (const label of parseInc(source.read(file), defines)) if (label.name.includes('_Text_') && !raw.has(label.name)) raw.set(label.name, label);
+    }
     for (const name of new Set(ctx.original ? KANTO_ADDITIONS.map((a) => a.label) : [])) {
       const label = raw.get(name);
       if (!label) throw new Error(`Falta el guion ${name}`);

@@ -39,6 +39,9 @@ describe.each([['Esmeralda', '', true], ['Rojo Fuego', KANTO, hasKanto]] as cons
       }
     }
     delete labels['Prueba_Orden'];
+    // Todos los textos que enseñan los guiones están.
+    const shown = Object.values(labels).flatMap(({ commands = [] }) => commands.flatMap(({ args }) => args.filter((a): a is string => typeof a === 'string' && /_Text_|^gText_/.test(a))));
+    expect([...new Set(shown)].filter((name) => !(name in labels))).toEqual([]);
     expect(seen.size).toBeGreaterThan(100);
     expect(missing).toEqual([]);
     const { actions, ignored = [], constantResults = {} } = config.specials;
