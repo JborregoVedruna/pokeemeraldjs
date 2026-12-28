@@ -84,13 +84,15 @@ describe('animaciones de combate del original', () => {
     expect((at(after, 20, 90) >> 16) & 0xff).toBeGreaterThan(150);
   });
 
-  it('con los dibujos nuevos (`particles.*`), cambian solo los que se piden y acaban igual', () => {
+  describe('con los dibujos nuevos (`particles.*`), cambian solo los que se piden y acaban igual', () => {
     const fresh = (mask: number, terrains = false): AnimMachine => {
       const m = new AnimMachine(readFileSync(join(DIR, 'engine.js'), 'utf8'), new Uint8Array(inflateSync(readFileSync(join(DIR, 'engine.bin')))), meta);
       m.newLook(mask, terrains);
       return m;
     };
-    const film = (m: AnimMachine, id: string, setup: Partial<AnimSetup> = {}): string => {
+    /** Lo que dura y lo que se ve; suelta el hilo antes de empezar para que Vitest no crea que se ha colgado. */
+    const film = async (m: AnimMachine, id: string, setup: Partial<AnimSetup> = {}): Promise<string> => {
+      await breathe();
       m.setup({ environment: 'grass', double: false, battlers: single, seed: 1, hour: 12, ...setup }, sounds);
       m.launch({ kind: 'move', id, attacker: 0, target: 1, turn: ['fly', 'curse'].includes(id) ? 0 : 1, damage: 50, power: 80 });
       let hash = 0;
@@ -106,18 +108,19 @@ describe('animaciones de combate del original', () => {
       expect(frames).toBeLessThan(LIMIT);
       return `${frames}:${hash}`;
     };
-    const old = fresh(0);
-    const all = fresh(0xffff, true);
-    // Uno por cada función, en el orden de sus bits.
+    // Uno por cada función, en el orden de sus bits. El de Sol Matinal es igual que el de antes en expansion.
     const examples = ['swords_dance', 'leech_seed', 'horn_attack', 'rock_slide', 'razor_leaf', 'ember', 'mean_look', 'bite', 'karate_chop', 'spikes', 'fly', 'curse', 'baton_pass', 'morning_sun', 'tackle', 'surf'];
-    examples.forEach((id, bit) => {
-      // El dibujo nuevo de la estrella de Sol Matinal es igual que el de antes en expansion.
-      if (id === 'morning_sun') return;
-      const before = film(old, id);
-      expect(film(fresh(1 << bit), id), id).not.toBe(before);
-      expect(film(fresh(0xffff & ~(1 << bit)), id).split(':')[0], id).toBe(before.split(':')[0]);
-    });
-    expect(film(all, 'tail_whip', { terrain: 'electric' })).not.toBe(film(old, 'tail_whip', { terrain: 'electric' }));
-    expect(film(all, 'tail_whip')).toBe(film(old, 'tail_whip'));
-  }, 300_000);
+    it.each(examples.map((id, bit) => [id, bit] as const).filter(([id]) => id !== 'morning_sun'))('%s', async (id, bit) => {
+      const before = await film(fresh(0), id);
+      expect(await film(fresh(1 << bit), id)).not.toBe(before);
+      expect((await film(fresh(0xffff & ~(1 << bit)), id)).split(':')[0]).toBe(before.split(':')[0]);
+    }, 300_000);
+
+    it('los campos cambian de fondo, y lo que no tiene dibujo nuevo se queda igual', async () => {
+      const old = fresh(0);
+      const all = fresh(0xffff, true);
+      expect(await film(all, 'tail_whip', { terrain: 'electric' })).not.toBe(await film(old, 'tail_whip', { terrain: 'electric' }));
+      expect(await film(all, 'tail_whip')).toBe(await film(old, 'tail_whip'));
+    }, 300_000);
+  });
 });
