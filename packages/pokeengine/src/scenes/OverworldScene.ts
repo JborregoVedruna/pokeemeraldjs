@@ -3093,7 +3093,17 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
       setCapture: (fn) => {
         if (this.dialog) this.dialog.capture = fn;
       },
-      ask: (text, yesno) => this.showMessage(text.split(/\n\n/), { ask: yesno ? 'yesno' : 'none' }),
+      ask: async (text, yesno) => {
+        // Mientras pregunta, los botones son del cuadro.
+        const { dialog } = this;
+        const capture = dialog?.capture ?? null;
+        if (dialog) dialog.capture = null;
+        try {
+          return await this.showMessage(text.split(/\n\n/), { ask: yesno ? 'yesno' : 'none' });
+        } finally {
+          if (dialog) dialog.capture = capture;
+        }
+      },
       closeMessage: () => this.closeMessage(),
       audio: () => this.audio(),
       loadOnce: (enqueue) => this.loadOnce(enqueue),
