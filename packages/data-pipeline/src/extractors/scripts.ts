@@ -250,7 +250,7 @@ export const scriptsExtractor: Extractor = {
     // Grupos de textos de los programas de televisión (static const u8 *const sTV*TextGroup[] de tv.c): en Kanto no hay.
     const textGroups: Record<string, string[]> = {};
     if (!kanto) for (const m of source.read('src/tv.c').matchAll(/static const u8 \*const (s\w+TextGroup\w*)\[[^\]]*\]\s*=\s*\{([\s\S]*?)\};/g)) {
-      const labelsInGroup = [...(m[2] ?? '').matchAll(/(gTV\w+|gPokeNews\w+|\w+Show_Text_\w+|NULL)/g)].map((x) => x[1] ?? '');
+      const labelsInGroup = [...(m[2] ?? '').matchAll(/(gTV\w+|gPokeNews\w+|\w+_Text_\w+|NULL)/g)].map((x) => x[1] ?? '');
       textGroups[m[1] ?? ''] = labelsInGroup.map((l) => (l === 'NULL' ? '' : l));
       for (const l of labelsInGroup) if (l !== 'NULL') roots.add(l);
     }

@@ -2685,6 +2685,178 @@
       "kind": "text",
       "text": "SAFARI FAN CLUB!\\pREPORTER: All right, mates!\\nTossing them SAFARI BALLS, are you?\\pYou can bet I am here in the SAFARI\\nZONE chock-full of amazing POKéMON!\\pLet's get with it and have a chat with\\nthis good fellow of a SAFARI GUIDE!\\pAll right, mate, how are the visiting\\nTRAINERS looking?"
     },
+    "TVSecretBaseSecrets_Text_UsedJumpMat": {
+      "kind": "text",
+      "text": "The visitor stepped on\\na JUMP MAT!\\pThe visitor jumped once!\\pJumped twice!\\pAnd a successful landing!\\pThe visitor is clapping!\\nWhat a solo performance!"
+    },
+    "TVSecretBaseSecrets_Text_UsedSlideButDidntGoDown": {
+      "kind": "text",
+      "text": "The visitor is climbing the ladder\\non a SLIDE!\\pAnd…\\pThe visitor went back down\\nthe ladder!\\pDid the visitor suddenly chicken out?"
+    },
+    "TVSecretBaseSecrets_Text_UsedSlide": {
+      "kind": "text",
+      "text": "The visitor is climbing the ladder\\non a SLIDE!\\pAnd…\\pThe visitor slid down!\\pLooks like the visitor is having\\na grand old time!"
+    },
+    "TVSecretBaseSecrets_Text_UsedDoll": {
+      "kind": "text",
+      "text": "The visitor is talking to a DOLL!\\p…It's a little creepy…"
+    },
+    "TVSecretBaseSecrets_Text_BrokeDoor": {
+      "kind": "text",
+      "text": "The visitor charged headlong into\\na BREAKABLE DOOR!\\pThe visitor is laughing uproariously!"
+    },
+    "TVSecretBaseSecrets_Text_UsedStand": {
+      "kind": "text",
+      "text": "The visitor climbed a STAND!\\pThe visitor is looking out across\\n{STR_VAR_1}'s BASE from high up!\\pAnd…\\pLets loose a roar!\\nThe visitor is roaring!"
+    },
+    "TVSecretBaseSecrets_Text_UsedTire": {
+      "kind": "text",
+      "text": "The visitor is staring intently\\nat a TIRE!\\pCould the visitor be thinking about\\nthe kind of car that would use it?"
+    },
+    "TVSecretBaseSecrets_Text_UsedGlitterMat": {
+      "kind": "text",
+      "text": "The visitor stepped on\\na GLITTER MAT!\\pThe visitor is striking a variety\\nof poses!\\pThe visitor appears to be fantasizing\\nabout being an idol!"
+    },
+    "TVSecretBaseSecrets_Text_UsedFence": {
+      "kind": "text",
+      "text": "The visitor is looking intently\\nat a FENCE!\\pHas a new idea for a trap popped\\ninto the visitor's head?"
+    },
+    "TVSecretBaseSecrets_Text_UsedSolidBoard": {
+      "kind": "text",
+      "text": "The visitor is walking across\\nthe SOLID BOARD.\\pThe visitor keeps looking down.\\pThe visitor appears to be surprisingly\\ntimid and cautious!"
+    },
+    "TVSecretBaseSecrets_Text_UsedBrick": {
+      "kind": "text",
+      "text": "The visitor is staring at a BRICK!\\pPerhaps the visitor is thinking about\\nthe object on the BRICK."
+    },
+    "TVSecretBaseSecrets_Text_UsedDesk": {
+      "kind": "text",
+      "text": "The visitor is rubbing a desktop\\nwith their finger!\\pApparently, the visitor disapproves\\nof dust!\\pThe visitor is surprisingly concerned\\nabout neatness!"
+    },
+    "TVSecretBaseSecrets_Text_UsedSandOrnament": {
+      "kind": "text",
+      "text": "The visitor is reaching for\\na SAND ORNAMENT!\\pOh!\\pIt crumbled!\\nIt's fallen apart!\\pThe visitor looks sheepish\\nand guilty!"
+    },
+    "TVSecretBaseSecrets_Text_UsedSpinMat": {
+      "kind": "text",
+      "text": "The visitor stepped on\\na SPIN MAT!\\pIt looks like the visitor is dizzy!\\pThe visitor is tottering about!\\nLook out!"
+    },
+    "TVSecretBaseSecrets_Text_BattledDraw": {
+      "kind": "text",
+      "text": "The visitor is chatting with\\n{STR_VAR_1}!\\pIt looks like they're going to\\nhave a battle!\\pAnd…\\pIt's a draw!\\nNothing's resolved!\\pBoth TRAINERS appear to be very\\ndisappointed!"
+    },
+    "TVSecretBaseSecrets_Text_UsedNoteMat": {
+      "kind": "text",
+      "text": "The visitor stepped on a NOTE MAT!\\p…Hmm…\\nThe visitor composed a funny tune!"
+    },
+    "TVSecretBaseSecrets_Text_UsedPoster": {
+      "kind": "text",
+      "text": "The visitor is staring intently\\nat a poster!\\pIs the poster to the visitor's\\nliking?\\p…But… There's something disturbing\\nabout the visitor's stares."
+    },
+    "TVSecretBaseSecrets_Text_DeclinedBattle": {
+      "kind": "text",
+      "text": "The visitor is chatting with\\n{STR_VAR_1}!\\pIt looks like they're going to\\nhave a battle!\\pAnd…\\pNo, the visitor has refused!\\pThere won't be a battle after all!\\pDid the visitor find {STR_VAR_1}\\nunappealing?"
+    },
+    "TVSecretBaseSecrets_Text_BattledLost": {
+      "kind": "text",
+      "text": "The visitor is chatting with\\n{STR_VAR_1}!\\pIt looks like they're going to\\nhave a battle!\\pAnd…\\pIt's {STR_VAR_1}!\\nThe visitor has lost!\\pThe visitor looks dejected!"
+    },
+    "TVSecretBaseSecrets_Text_BattledWon": {
+      "kind": "text",
+      "text": "The visitor is chatting with\\n{STR_VAR_1}!\\pIt looks like they're going to\\nhave a battle!\\pAnd…\\pIt's the visitor!\\nThe visitor won an away match!\\pThe visitor is doing\\na victory dance!"
+    },
+    "TVSecretBaseSecrets_Text_HuggedCushion": {
+      "kind": "text",
+      "text": "…hugs it tight!\\pCould the visitor be feeling happy\\nabout something?"
+    },
+    "TVSecretBaseSecrets_Text_HitCushion": {
+      "kind": "text",
+      "text": "…begins hitting it!\\pIs the visitor under a lot of stress?"
+    },
+    "TVSecretBaseSecrets_Text_UsedCushion": {
+      "kind": "text",
+      "text": "The visitor grabs a cushion and…"
+    },
+    "TVSecretBaseSecrets_Text_UsedBag": {
+      "kind": "text",
+      "text": "…Oh?\\pThe visitor is reaching for their own\\nBAG and rummaging about in it!\\pThe visitor pulled out\\none {STR_VAR_2}!\\pLook at the visitor smile while\\nholding up the {STR_VAR_2}!\\pIt's like a TV commercial!"
+    },
+    "TVSecretBaseSecrets_Text_UsedMudBall": {
+      "kind": "text",
+      "text": "The visitor stomped on a MUD BALL!\\pThe visitor looks delighted!"
+    },
+    "TVSecretBaseSecrets_Text_UsedTV": {
+      "kind": "text",
+      "text": "The visitor is watching television!\\pLooks like we have a big fan of TV!"
+    },
+    "TVSecretBaseSecrets_Text_UsedGlassOrnament": {
+      "kind": "text",
+      "text": "The visitor is examining\\na GLASS ORNAMENT!\\pOh, no!\\pThe visitor is touching it!\\pIt's getting covered with\\nfingerprints…"
+    },
+    "TVSecretBaseSecrets_Text_UsedSilverShield": {
+      "kind": "text",
+      "text": "The visitor is examining\\na SILVER SHIELD!\\pThe visitor appears to be wide-eyed!"
+    },
+    "TVSecretBaseSecrets_Text_UsedGoldShield": {
+      "kind": "text",
+      "text": "The visitor is examining\\na GOLD SHIELD!\\pThe visitor's eyes appear to be\\nlit up with wonder!"
+    },
+    "TVSecretBaseSecrets_Text_UsedPlant": {
+      "kind": "text",
+      "text": "The visitor is examining\\na potted plant!\\pThe visitor has surprisingly\\nmature taste!"
+    },
+    "TVSecretBaseSecrets_Text_UsedTent": {
+      "kind": "text",
+      "text": "The visitor entered a TENT!\\pThe visitor is running around!\\pOh, my, the visitor is frolicking!\\pThe visitor appears surprised by\\nthe TENT's size!"
+    },
+    "TVSecretBaseSecrets_Text_UsedBalloon": {
+      "kind": "text",
+      "text": "The visitor charged at a balloon!\\pIt burst!\\nOh, my goodness, it popped!\\pThe visitor appears startled by\\nthe sudden noise!"
+    },
+    "TVSecretBaseSecrets_Text_UsedChair": {
+      "kind": "text",
+      "text": "The visitor sat down on a chair!\\nThe visitor is seated!\\pLook at that look of delight!\\pThat chair must be very comfortable\\nto get that response!"
+    },
+    "TVSecretBaseSecrets_Text_StoppedMoving2": {
+      "kind": "text",
+      "text": "The visitor has stopped!\\pThe visitor isn't moving at all!\\pIs it fatigue?\\nHas the visitor grown weary?"
+    },
+    "TVSecretBaseSecrets_Text_StoppedMoving1": {
+      "kind": "text",
+      "text": "The visitor has stopped!\\pThe visitor isn't moving at all!\\pWas {STR_VAR_1}'s SECRET BASE\\nthat unimpressive?"
+    },
+    "TVSecretBaseSecrets_Text_Outro": {
+      "kind": "text",
+      "text": "Viewers may want to check out\\n{STR_VAR_1}'s SECRET BASE, too.\\pTune in next time as we visit another\\nSECRET BASE! Thanks for joining us!"
+    },
+    "TVSecretBaseSecrets_Text_PlayerHugeFanOfBase": {
+      "kind": "text",
+      "text": "{STR_VAR_2} appears to have become\\na huge fan of {STR_VAR_1}'s\\lSECRET BASE."
+    },
+    "TVSecretBaseSecrets_Text_PlayerEnjoyedBase": {
+      "kind": "text",
+      "text": "{STR_VAR_2} appears to have enjoyed\\n{STR_VAR_1}'s SECRET BASE thoroughly."
+    },
+    "TVSecretBaseSecrets_Text_BaseFailedToInterestPlayer": {
+      "kind": "text",
+      "text": "Hmm…\\pIt appears as if {STR_VAR_1}'s SECRET\\nBASE failed to interest {STR_VAR_2}…"
+    },
+    "TVSecretBaseSecrets_Text_TookXStepsBeforeLeaving": {
+      "kind": "text",
+      "text": "In the end, {STR_VAR_2} took {STR_VAR_3} steps\\nin {STR_VAR_1}'s SECRET BASE before\\lleaving."
+    },
+    "TVSecretBaseSecrets_Text_WhatWillPlayerDoNext2": {
+      "kind": "text",
+      "text": "And now, what will {STR_VAR_2} do?"
+    },
+    "TVSecretBaseSecrets_Text_WhatWillPlayerDoNext1": {
+      "kind": "text",
+      "text": "What will {STR_VAR_2} do next?"
+    },
+    "TVSecretBaseSecrets_Text_Intro": {
+      "kind": "text",
+      "text": "SECRET BASE SECRETS!\\pWhat do TRAINERS do in the secrecy\\nof SECRET BASES?\\pToday, we investigate {STR_VAR_1}'s\\nSECRET BASE.\\pOh? It looks like {STR_VAR_2} has come\\nfor a visit.\\pLet's have a peek!\\pWhat will {STR_VAR_2} do?"
+    },
     "gTVWhatsNo1InHoennTodayText08": {
       "kind": "text",
       "text": "Well, isn't that something!\\p{STR_VAR_1}!\\nYou're today's no. 1 TRAINER!\\pViewers, take heart from {STR_VAR_1}!\\nYou, too, can be no. 1 every day!"
@@ -2796,6 +2968,70 @@
     "gTVPokemonNewsBattleFrontierText00": {
       "kind": "text",
       "text": "Greetings!\\nIt's time for POKéMON NEWS.\\pWe've got some uplifting news from\\nthe BATTLE FRONTIER."
+    },
+    "TVSpotTheCuties_Text_Outro": {
+      "kind": "text",
+      "text": "…Sigh…\\pRIBBONS and POKéMON…\\nThey go so wonderfully together!\\pBefore I swoon,\\nI bid you all farewell!"
+    },
+    "TVSpotTheCuties_Text_RibbonEffort": {
+      "kind": "text",
+      "text": "The Hard Worker RIBBON is\\nespecially fetching.\\p{STR_VAR_2} received it for being\\nan especially dedicated worker.\\pIt verily draws out the determination\\nof {STR_VAR_2}.\\p{STR_VAR_2} and the Hard Worker RIBBON!\\nThe combination is super effective!"
+    },
+    "TVSpotTheCuties_Text_RibbonArtist": {
+      "kind": "text",
+      "text": "The ARTIST RIBBON is especially\\nfetching.\\p{STR_VAR_2} received it for being\\nthe model for an artist.\\pIt verily draws out the pop-star charm\\nof {STR_VAR_2}.\\p{STR_VAR_2} and the ARTIST RIBBON!\\nThe combination is super effective!"
+    },
+    "TVSpotTheCuties_Text_RibbonVictory": {
+      "kind": "text",
+      "text": "The VICTORY RIBBON is especially\\nfetching.\\p{STR_VAR_2} received it for its feats\\nat the BATTLE TOWER.\\pIt verily draws out the incredible\\nmightiness of {STR_VAR_2}.\\p{STR_VAR_2} and the VICTORY RIBBON!\\nThe combination is super effective!"
+    },
+    "TVSpotTheCuties_Text_RibbonWinning": {
+      "kind": "text",
+      "text": "The WINNING RIBBON is especially\\nfetching.\\p{STR_VAR_2} received it for its feats\\nat the BATTLE TOWER.\\pIt verily draws out the mightiness\\nof {STR_VAR_2}.\\p{STR_VAR_2} and the WINNING RIBBON!\\nThe combination is super effective!"
+    },
+    "TVSpotTheCuties_Text_RibbonTough": {
+      "kind": "text",
+      "text": "The TOUGH RIBBON is especially\\nfetching.\\p{STR_VAR_2} received it for winning\\na TOUGH CONTEST.\\pIt verily draws out the toughness\\nof {STR_VAR_2}.\\p{STR_VAR_2} and the TOUGH RIBBON!\\nThe combination is super effective!"
+    },
+    "TVSpotTheCuties_Text_RibbonSmart": {
+      "kind": "text",
+      "text": "The SMART RIBBON is especially\\nfetching.\\p{STR_VAR_2} received it for winning\\na SMART CONTEST.\\pIt verily draws out the smartness\\nof {STR_VAR_2}.\\p{STR_VAR_2} and the SMART RIBBON!\\nThe combination is super effective!"
+    },
+    "TVSpotTheCuties_Text_RibbonCute": {
+      "kind": "text",
+      "text": "The CUTE RIBBON is especially\\nfetching.\\p{STR_VAR_2} received it for winning\\na CUTE CONTEST.\\pIt verily draws out the cuteness\\nof {STR_VAR_2}.\\p{STR_VAR_2} and the CUTE RIBBON!\\nThe combination is super effective!"
+    },
+    "TVSpotTheCuties_Text_RibbonBeauty": {
+      "kind": "text",
+      "text": "The BEAUTY RIBBON is especially\\nfetching.\\p{STR_VAR_2} received it for winning\\na BEAUTY CONTEST.\\pIt verily draws out the beauty\\nof {STR_VAR_2}.\\p{STR_VAR_2} and the BEAUTY RIBBON!\\nThe combination is super effective!"
+    },
+    "TVSpotTheCuties_Text_RibbonCool": {
+      "kind": "text",
+      "text": "The COOL RIBBON is especially\\nfetching.\\p{STR_VAR_2} received it for winning\\na COOL CONTEST.\\pIt verily draws out the coolness\\nof {STR_VAR_2}.\\p{STR_VAR_2} and the COOL RIBBON!\\nThe combination is super effective!"
+    },
+    "TVSpotTheCuties_Text_RibbonChampion": {
+      "kind": "text",
+      "text": "The CHAMPION RIBBON is especially\\nfetching.\\p{STR_VAR_2} received it upon entering\\nthe HALL OF FAME.\\pIt verily draws out the bravery\\nof {STR_VAR_2}.\\p{STR_VAR_2} and the CHAMP RIBBON!\\nThe combination is super effective!"
+    },
+    "TVSpotTheCuties_Text_RibbonIntro": {
+      "kind": "text",
+      "text": "Let us take a closer look at the many\\nRIBBONS worn by {STR_VAR_2}."
+    },
+    "TVSpotTheCuties_Text_RibbonsHigh": {
+      "kind": "text",
+      "text": "{STR_VAR_2} wears an incredible\\n{STR_VAR_3} RIBBONS!\\pIt shows you {STR_VAR_1}'s total\\ndedication as a collector!"
+    },
+    "TVSpotTheCuties_Text_RibbonsMid": {
+      "kind": "text",
+      "text": "{STR_VAR_2} wears an amazing\\n{STR_VAR_3} RIBBONS!\\pIt speaks volumes about {STR_VAR_1}'s\\ncommitment to the POKéMON!"
+    },
+    "TVSpotTheCuties_Text_RibbonsLow": {
+      "kind": "text",
+      "text": "The number of RIBBONS that\\n{STR_VAR_2} wears is {STR_VAR_3}.\\pIt says a lot about how much\\n{STR_VAR_1} adores the POKéMON."
+    },
+    "TVSpotTheCuties_Text_Intro": {
+      "kind": "text",
+      "text": "SPOT THE CUTIES!\\nPOKéMON IN RIBBONS!\\pHello, my sweet viewers!\\pI just know you'll agree, but a POKéMON\\nwearing RIBBONS is simply divine!\\pToday, I want to share with you\\na lovely POKéMON I spotted while\\lout on a stroll in town.\\pToday's featured pretty POKéMON\\nis {STR_VAR_1}'s {STR_VAR_2}."
     },
     "gTVTrainerFanClubText11": {
       "kind": "text",
@@ -3012,6 +3248,34 @@
     "gTVHoennTreasureInvestigatorsText00": {
       "kind": "text",
       "text": "HOENN TREASURE INVESTIGATORS!\\pHi, gang!\\nScore any secret items lately?\\pAs always, we'll examine eyewitness\\nreports of secrets from all over!\\pLet's start with a letter.\\nIt says, “{STR_VAR_1} discovered!”"
+    },
+    "TrendWatcher_Text_Outro": {
+      "kind": "text",
+      "text": "MC: …Uh… So, there you have it,\\nall you trendy, hep cats out there!\\p{STR_VAR_1} {STR_VAR_2}…uh…\\nDidn't get hip or happening in DEWFORD!\\pMy time is up. Catch you on the fly!\\pOld man: {STR_VAR_1} {STR_VAR_2}!"
+    },
+    "TrendWatcher_Text_FemaleTellMeBigger": {
+      "kind": "text",
+      "text": "Old man: {STR_VAR_3}!\\nPlease, tell me something bigger than\\lthat {STR_VAR_1} {STR_VAR_2}!"
+    },
+    "TrendWatcher_Text_MaleTellMeBigger": {
+      "kind": "text",
+      "text": "Old man: {STR_VAR_3}!\\nPlease, tell me something bigger than\\lthat {STR_VAR_1} {STR_VAR_2}!"
+    },
+    "TrendWatcher_Text_PhraseWasHopeless": {
+      "kind": "text",
+      "text": "But it was utterly hopeless.\\p{STR_VAR_1} {STR_VAR_2} festival!\\p{STR_VAR_1} {STR_VAR_2} contest!\\pI tried teaching everyone the best\\nI could, but…\\pPerhaps the {STR_VAR_1} part just\\nwasn't right…\\pMC: Uh, excuse me, compadre, I need\\nto hear about what's in now…"
+    },
+    "TrendWatcher_Text_FemaleTaughtMePhrase": {
+      "kind": "text",
+      "text": "Old man: {STR_VAR_1} {STR_VAR_2}\\nwas what {STR_VAR_3} from LITTLEROOT\\ltaught me as being trendy…"
+    },
+    "TrendWatcher_Text_MaleTaughtMePhrase": {
+      "kind": "text",
+      "text": "Old man: {STR_VAR_1} {STR_VAR_2}\\nwas what {STR_VAR_3} from LITTLEROOT\\ltaught me as being trendy…"
+    },
+    "TrendWatcher_Text_Intro": {
+      "kind": "text",
+      "text": "DEWFORD TREND-WATCHER NETWORK!\\pMC: Wassup?\\nWe'll keep it real with the latest on\\lwhat's hip and happening in DEWFORD.\\pOur guest today is this old cat whose\\nclaim to fame is being the authority\\lon all things in DEWFORD.\\pOld man: Glad to be here.\\pMC: Let's cut to the chase, right on.\\pWhat's your word on what's groovin'\\nthe good folks of DEWFORD?\\pOld man: {STR_VAR_1} {STR_VAR_2}.\\pMC: {STR_VAR_1} {STR_VAR_2},\\nyou say?\\pOld man: No.\\p{STR_VAR_1} {STR_VAR_2} never\\ndid get popular at all.\\pWould you like to hear about it?\\pMC: Uh, no. What we want to know is\\nwhat's the in thing of the moment…"
     },
     "gTVTodaysRivalTrainerText10": {
       "kind": "text",
@@ -3253,6 +3517,198 @@
       "kind": "text",
       "text": "“POKéMON BATTLE UPDATE!”\\pBringing you the results of POKéMON\\nbattles as they come in!"
     },
+    "ContestLiveUpdates_Text_Outro": {
+      "kind": "text",
+      "text": "I'd like to end this program with our\\nusual farewell to the winners.\\pThis time, it's {STR_VAR_1} and\\nthe {STR_VAR_2}!\\pMC: Is everyone ready?\\nAll together now!\\pAudience: {STR_VAR_1}! {STR_VAR_2}!\\nCongratulations!\\lYou're the CONTEST winner!"
+    },
+    "ContestLiveUpdates_Text_ValiantEffortButLost": {
+      "kind": "text",
+      "text": "{STR_VAR_1} turned in a valiant effort,\\nbut…\\pIt was all for naught, finishing last.\\p{STR_VAR_1} should learn from this loss\\nand put the knowledge to good use."
+    },
+    "ContestLiveUpdates_Text_RepeatedAppeals": {
+      "kind": "text",
+      "text": "It disappointed the JUDGE by\\nrepeating the same appeals.\\pIt's an unforgivable error in any\\nCONTEST, and the POKéMON paid.\\p{STR_VAR_1} should feel guilty for\\nthis sorry showing."
+    },
+    "ContestLiveUpdates_Text_LostBySmallMargin": {
+      "kind": "text",
+      "text": "It lost to {STR_VAR_1}'s {STR_VAR_2}\\nby only a small margin.\\pIt must be heartbreaking to come\\nso close to victory only to fail.\\pI wouldn't be surprised if {STR_VAR_3}\\nwere weeping over this outcome."
+    },
+    "ContestLiveUpdates_Text_NeverExciting": {
+      "kind": "text",
+      "text": "The audience never got excited by its\\nappeals during the secondary judging.\\pWe hope it will stop worrying about\\nother POKéMON and learn to pitch\\lits appeals to the audience more."
+    },
+    "ContestLiveUpdates_Text_LostAfterWinningRound1": {
+      "kind": "text",
+      "text": "While finishing first in the primary\\njudging, its appeals in the secondary\\ljudging failed to click.\\pIt suffered a humiliating come-from-\\nbehind loss.\\pI'm sure {STR_VAR_1} is studying how to\\nmake more effective appeals now."
+    },
+    "ContestLiveUpdates_Text_NotExcitingEnough": {
+      "kind": "text",
+      "text": "It failed to take advantage of\\nthe audience's excitement and make\\lan appropriate appeal.\\pWe hope {STR_VAR_1} will learn how to get\\na feel for the audience and whip their\\lexcitement to a fever pitch next time."
+    },
+    "ContestLiveUpdates_Text_LastInBothRounds": {
+      "kind": "text",
+      "text": "It came dead last in both primary\\nand secondary judging.\\pI hope that {STR_VAR_1} will retrain this\\n{STR_VAR_2} and erase the shame of\\lthis undisputed last-place finish."
+    },
+    "ContestLiveUpdates_Text_FailedToAppeal": {
+      "kind": "text",
+      "text": "It failed to make a single appeal during\\nsecondary judging out of nervousness.\\pNext time, I would like to see this\\n{STR_VAR_1} make even one appeal."
+    },
+    "ContestLiveUpdates_Text_TalkAboutAnotherMon": {
+      "kind": "text",
+      "text": "MC: Well, there you have it. This place\\nis full of the {STR_VAR_1}'s fans!\\pI should also mention that another\\nPOKéMON, {STR_VAR_2}'s {STR_VAR_3}, \\lcaught my eye.\\p{STR_VAR_2}'s {STR_VAR_3}…"
+    },
+    "ContestLiveUpdates_Text_MoveWonderful": {
+      "kind": "text",
+      "text": "Spectator: Oh…\\nThat {STR_VAR_2}'s {STR_VAR_3}!\\l{STR_VAR_2}'s {STR_VAR_3}!\\l{STR_VAR_2}'s {STR_VAR_3}!\\lHow could it be so wonderful?"
+    },
+    "ContestLiveUpdates_Text_GotStartled": {
+      "kind": "text",
+      "text": "Spectator: When the {STR_VAR_2} was\\nstartled by another POKéMON's appeal,\\lI was close to tears.\\p{STR_VAR_2}, you were resilient!\\nWay to go!"
+    },
+    "ContestLiveUpdates_Text_TookBreak": {
+      "kind": "text",
+      "text": "Spectator: Even when the {STR_VAR_2}\\ntook a break from making appeals,\\lI couldn't take my eyes off it.\\pI'm captivated by that {STR_VAR_2}."
+    },
+    "ContestLiveUpdates_Text_VeryTough": {
+      "kind": "text",
+      "text": "{STR_VAR_2}!\\nYou're the toughest of the tough!"
+    },
+    "ContestLiveUpdates_Text_VerySmart": {
+      "kind": "text",
+      "text": "{STR_VAR_2}!\\nYou're the smartest among the smart!"
+    },
+    "ContestLiveUpdates_Text_VeryCute": {
+      "kind": "text",
+      "text": "{STR_VAR_2}!\\nYou're simply the cutest!"
+    },
+    "ContestLiveUpdates_Text_VeryBeautiful": {
+      "kind": "text",
+      "text": "{STR_VAR_2}!\\nYou're the most beautiful!"
+    },
+    "ContestLiveUpdates_Text_VeryCool": {
+      "kind": "text",
+      "text": "{STR_VAR_2}!\\nYou're the last word in cool!"
+    },
+    "ContestLiveUpdates_Text_VeryExcitingAppeal": {
+      "kind": "text",
+      "text": "Spectator: The winning {STR_VAR_2}'s\\nappeal still has my heart pounding!"
+    },
+    "ContestLiveUpdates_Text_WasTough": {
+      "kind": "text",
+      "text": "{STR_VAR_2}!\\nYou were tough!"
+    },
+    "ContestLiveUpdates_Text_WasSmart": {
+      "kind": "text",
+      "text": "{STR_VAR_2}!\\nYou were smart!"
+    },
+    "ContestLiveUpdates_Text_WasCute": {
+      "kind": "text",
+      "text": "{STR_VAR_2}!\\nYou were cute!"
+    },
+    "ContestLiveUpdates_Text_WasBeautiful": {
+      "kind": "text",
+      "text": "{STR_VAR_2}!\\nYou were beautiful!"
+    },
+    "ContestLiveUpdates_Text_WasCool": {
+      "kind": "text",
+      "text": "{STR_VAR_2}!\\nYou were cool!"
+    },
+    "ContestLiveUpdates_Text_ExcitingAppeal": {
+      "kind": "text",
+      "text": "Spectator: The winning {STR_VAR_2}'s\\nappeal got my heart pounding!"
+    },
+    "ContestLiveUpdates_Text_UsedCombo": {
+      "kind": "text",
+      "text": "Spectator: That {STR_VAR_2}'s combo\\nappeal was stunning!\\pIt's shaken me to the core!"
+    },
+    "ContestLiveUpdates_Text_StartledFoes": {
+      "kind": "text",
+      "text": "Spectator: That {STR_VAR_2}'s appeal\\nstartled even me!\\p{STR_VAR_2}, you were awesome!"
+    },
+    "ContestLiveUpdates_Text_GotNervous": {
+      "kind": "text",
+      "text": "Spectator: When the {STR_VAR_2} got\\nnervous, I couldn't stop myself from\\lshouting encouragement.\\pI'd like to say this to that\\n{STR_VAR_2}, “Congratulations!”"
+    },
+    "ContestLiveUpdates_Text_BetterRound1": {
+      "kind": "text",
+      "text": "Spectator: In terms of being {STR_VAR_1},\\nthat {STR_VAR_2} was outstanding.\\pI hope it makes better appeals\\nnext time, though."
+    },
+    "ContestLiveUpdates_Text_EqualRounds": {
+      "kind": "text",
+      "text": "Spectator: The {STR_VAR_2} remained\\nconsistent throughout both primary\\land secondary judging.\\p{STR_VAR_3} and the {STR_VAR_2},\\nthey're no ordinary combo!"
+    },
+    "ContestLiveUpdates_Text_BetterRound2": {
+      "kind": "text",
+      "text": "Spectator: The {STR_VAR_2} didn't do\\nwell in the primary judging, but it\\lcleaned up in the secondary judging!\\pIt was a miraculous comeback\\nfor that {STR_VAR_2}. Yippee!"
+    },
+    "ContestLiveUpdates_Text_WonBothRounds": {
+      "kind": "text",
+      "text": "Spectator: The {STR_VAR_2} was tops in\\nboth primary and secondary judging!\\pThat {STR_VAR_2} will keep winning!"
+    },
+    "ContestLiveUpdates_Text_Intro": {
+      "kind": "text",
+      "text": "“POKéMON CONTEST LIVE UPDATES!”\\pMC: Thanks for joining us!\\pWe're live from the just-ended\\n{STR_VAR_1} site.\\pThe hall is still filled with\\nan audience unwilling to leave.\\pSpectator: {STR_VAR_2}!\\pSpectator: {STR_VAR_3}!\\pMC: As you've just heard, the CONTEST\\nwas won by the POKéMON {STR_VAR_2}\\lof {STR_VAR_3}.\\pSpectator: {STR_VAR_2}!\\nYou're the best!\\pSpectator: {STR_VAR_3}!\\nWay to go!\\pMC: Let's hear what the fans have\\nto say about this CONTEST."
+    },
+    "BravoTrainerBattleTower_Text_Outro": {
+      "kind": "text",
+      "text": "Bravo, {STR_VAR_1}!\\nBravo, {STR_VAR_2}!\\pI hope we can count on seeing\\n{STR_VAR_1} scale even greater heights!\\pThat's all the time we have!\\nUntil next time, see you!"
+    },
+    "BravoTrainerBattleTower_Text_ResponseUnsatisfied": {
+      "kind": "text",
+      "text": "“{STR_VAR_1}.”\\nNow isn't that fitting?\\pThat battle with {STR_VAR_3} at the\\nend… You can't describe it as anything\\lelse but “{STR_VAR_1}”!\\p{STR_VAR_2}'s disappointment comes across\\nloud and clear, I'd say!"
+    },
+    "BravoTrainerBattleTower_Text_ResponseSatisfied": {
+      "kind": "text",
+      "text": "“{STR_VAR_1}.”\\nNow isn't that great?\\pIt really expresses {STR_VAR_2}'s joy,\\nI'd say.\\pThat battle with {STR_VAR_3} at the\\nend… It really was what you'd call\\l“{STR_VAR_1}”!"
+    },
+    "BravoTrainerBattleTower_Text_Response": {
+      "kind": "text",
+      "text": "“{STR_VAR_1}.”"
+    },
+    "BravoTrainerBattleTower_Text_None4": {
+      "kind": "text",
+      "text": "None"
+    },
+    "BravoTrainerBattleTower_Text_None3": {
+      "kind": "text",
+      "text": "None"
+    },
+    "BravoTrainerBattleTower_Text_None2": {
+      "kind": "text",
+      "text": "None"
+    },
+    "BravoTrainerBattleTower_Text_None1": {
+      "kind": "text",
+      "text": "None"
+    },
+    "BravoTrainerBattleTower_Text_Unsatisfied": {
+      "kind": "text",
+      "text": "This is what the TRAINER had to say:\\n“I'm not satisfied…”\\pOur TRAINER was obviously a little down\\nwhen that was uttered.\\pStill, it's not easy to be able to battle\\nwith complete satisfaction, am I right?\\pAnyway, I found out how dissatisfied\\nour TRAINER was when I heard this:"
+    },
+    "BravoTrainerBattleTower_Text_Satisfied": {
+      "kind": "text",
+      "text": "This is what the TRAINER had to say:\\n“I'm satisfied!”\\pNow isn't that a refreshing reply?\\nBravo, TRAINER!\\pIsn't it out-and-out awesome to be\\nable to battle to full satisfaction?\\pI found out exactly how satisfied\\nwhen I heard the TRAINER say this:"
+    },
+    "BravoTrainerBattleTower_Text_LostFinal": {
+      "kind": "text",
+      "text": "After a string of wins, the pair finally\\nsuccumbed to {STR_VAR_1}'s {STR_VAR_2},\\ltheir final hurdle.\\pNice try, TRAINER!\\pStill, you have to give credit.\\nYou don't see many famous combinations\\llike {STR_VAR_1} and {STR_VAR_2}.\\pWe asked the TRAINER for impressions\\non battling the celebrity pair."
+    },
+    "BravoTrainerBattleTower_Text_Won": {
+      "kind": "text",
+      "text": "The twosome won it all by defeating\\n{STR_VAR_1}'s {STR_VAR_2} thoroughly.\\lBravo, TRAINER!\\pKnocking off even {STR_VAR_1}…\\nIt defies belief! Simply astounding!\\pWe asked the TRAINER for impressions\\non the moment of glory."
+    },
+    "BravoTrainerBattleTower_Text_Lost": {
+      "kind": "text",
+      "text": "The twosome finally succumbed to\\n{STR_VAR_1} in match number {STR_VAR_2}.\\lNice try, TRAINER!\\pBut, hey, it's just bad luck to run into\\n{STR_VAR_1} so early in the challenge.\\pWe asked the TRAINER for impressions\\non the match with {STR_VAR_1}."
+    },
+    "BravoTrainerBattleTower_Text_NewRecord": {
+      "kind": "text",
+      "text": "The pair set a new record of {STR_VAR_2} wins\\nin a row in {STR_VAR_1} competition!\\lBravo, TRAINER!"
+    },
+    "BravoTrainerBattleTower_Text_Intro": {
+      "kind": "text",
+      "text": "Yeah!\\nIt's BRAVO TRAINER time!\\pToday, we're going to profile {STR_VAR_1},\\nwho took the BATTLE TOWER challenge!\\pFor the challenge, {STR_VAR_1} entered\\none wicked {STR_VAR_2}."
+    },
     "gTV3CheersForPokeblocksText05": {
       "kind": "text",
       "text": "Tune in next time!\\nOur slogan is “3 CHEERS FOR {POKEBLOCK}S!”"
@@ -3312,6 +3768,58 @@
     "gTVBravoTrainerText00": {
       "kind": "text",
       "text": "Yeah!\\nIt's BRAVO TRAINER time!\\pToday, we're going to profile a POKéMON\\nbelonging to {STR_VAR_1}.\\pNow, this POKéMON boasts a {STR_VAR_3}\\nRank in the {STR_VAR_2} Category."
+    },
+    "SmartShopper_Text_OutroMax": {
+      "kind": "text",
+      "text": "INTERVIEWER: Hmm…\\nThat is amazing.\\pBut why would the TRAINER need to buy\\nso many?\\p… …\\pThe mystery deepens, but this is all\\nthe time we have today.\\lSee you on our next broadcast!\\pStill, {STR_VAR_1} is certainly an enigma…"
+    },
+    "SmartShopper_Text_ClerkMax": {
+      "kind": "text",
+      "text": "Let's interview the clerk to get the\\nlowdown.\\pHi, how's your business?\\pCLERK: Oh, we're doing unbelievable\\nbusiness. It's almost overwhelming.\\pRecently, a TRAINER named {STR_VAR_1}\\nbought the item {STR_VAR_2} in bulk.\\pThe TRAINER almost cleared out our\\nentire stock of {STR_VAR_2}S.\\pI never dreamt that any customer\\nwould ever need so many {STR_VAR_2}S.\\lIt's just unheard of!\\pINTERVIEWER: So that would be like 100\\nor 200 sold?\\pCLERK: Oh, no, much more than that!\\pINTERVIEWER: Oh, my goodness!\\n{STR_VAR_1} must be a special shopper!\\pCLERK: {STR_VAR_1} is a VIP customer,\\nno doubt about it."
+    },
+    "SmartShopper_Text_IsVIP": {
+      "kind": "text",
+      "text": "CLERK: {STR_VAR_1} is a VIP customer,\\nno doubt about it."
+    },
+    "SmartShopper_Text_OutroNormal": {
+      "kind": "text",
+      "text": "INTERVIEWER: Hmm… {STR_VAR_1} sounds like\\nquite the shrewd bargain hunter!\\pIn total, {STR_VAR_1}'s purchases came to…\\p¥{STR_VAR_2}?!\\nWhat an amazing sum!\\pOops! We're out of time!\\nSee you on our next broadcast!"
+    },
+    "SmartShopper_Text_DuringSale": {
+      "kind": "text",
+      "text": "CLERK: Plus, it was during a big sale.\\nThat's smart shopping."
+    },
+    "SmartShopper_Text_ThirdItem": {
+      "kind": "text",
+      "text": "CLERK: And, the TRAINER also bought\\n{STR_VAR_3} of the item {STR_VAR_2}."
+    },
+    "SmartShopper_Text_SecondItem": {
+      "kind": "text",
+      "text": "CLERK: {STR_VAR_1} also bought the item\\n{STR_VAR_2} in bulk, taking {STR_VAR_3}.\\pINTERVIEWER: Oh, that's smart.\\n{STR_VAR_2}'s a very good item, too."
+    },
+    "SmartShopper_Text_RandomComment4": {
+      "kind": "text",
+      "text": "INTERVIEWER: One time, I bought\\na whole lot of the item {STR_VAR_2}.\\pBut it turned out to be too many.\\nI ended up regretting it…\\pSince then, I only buy strictly what\\nI absolutely need…\\pOops!\\pThere's no point talking about me!"
+    },
+    "SmartShopper_Text_RandomComment3": {
+      "kind": "text",
+      "text": "INTERVIEWER: {STR_VAR_2}?!\\nBut {STR_VAR_3} of them?!\\pI didn't think there would be anyone\\nbuying that many.\\pMy goodness, I can only afford one or\\ntwo at a time…"
+    },
+    "SmartShopper_Text_RandomComment2": {
+      "kind": "text",
+      "text": "INTERVIEWER: Speaking of the item\\n{STR_VAR_2}, I just bought {STR_VAR_3} of\\lthem recently.\\pAfter all, {STR_VAR_2}'s a great item!"
+    },
+    "SmartShopper_Text_RandomComment1": {
+      "kind": "text",
+      "text": "INTERVIEWER: The TRAINER bought\\n{STR_VAR_3} {STR_VAR_2}S? That's a haul!\\pIf I may say so, {STR_VAR_1} must have\\nbeen stocking up for a long journey\\lto far-off places.\\pFor traveling, {STR_VAR_2}S are so\\nimportant!"
+    },
+    "SmartShopper_Text_ClerkNormal": {
+      "kind": "text",
+      "text": "Let's interview the clerk to get the\\nlowdown.\\pHi, how's your business?\\pCLERK: Oh, we're doing excellent.\\pRecently, {STR_VAR_2} has been\\nselling especially strongly.\\pWhy, just the other day a TRAINER\\nnamed {STR_VAR_1} bought {STR_VAR_3}."
+    },
+    "SmartShopper_Text_Intro": {
+      "kind": "text",
+      "text": "Hello!\\pIt's time for TODAY'S SMART SHOPPER.\\pINTERVIEWER: How are you, viewers?\\pToday we're visiting a shop\\nin {STR_VAR_2}.\\pLet's check on what the hot sellers\\nhave been recently."
     },
     "gTVPokemonTodaySuccessfulText11": {
       "kind": "text",
@@ -335775,7 +336283,21 @@
       "gTVPokemonTodaySuccessfulText10",
       "gTVPokemonTodaySuccessfulText11"
     ],
-    "sTVTodaysSmartShopperTextGroup": [],
+    "sTVTodaysSmartShopperTextGroup": [
+      "SmartShopper_Text_Intro",
+      "SmartShopper_Text_ClerkNormal",
+      "SmartShopper_Text_RandomComment1",
+      "SmartShopper_Text_RandomComment2",
+      "SmartShopper_Text_RandomComment3",
+      "SmartShopper_Text_RandomComment4",
+      "SmartShopper_Text_SecondItem",
+      "SmartShopper_Text_ThirdItem",
+      "SmartShopper_Text_DuringSale",
+      "SmartShopper_Text_OutroNormal",
+      "SmartShopper_Text_IsVIP",
+      "SmartShopper_Text_ClerkMax",
+      "SmartShopper_Text_OutroMax"
+    ],
     "sTVBravoTrainerTextGroup": [
       "gTVBravoTrainerText00",
       "gTVBravoTrainerText01",
@@ -335795,8 +336317,58 @@
       "gTV3CheersForPokeblocksText04",
       "gTV3CheersForPokeblocksText05"
     ],
-    "sTVBravoTrainerBattleTowerTextGroup": [],
-    "sTVContestLiveUpdatesTextGroup": [],
+    "sTVBravoTrainerBattleTowerTextGroup": [
+      "BravoTrainerBattleTower_Text_Intro",
+      "BravoTrainerBattleTower_Text_NewRecord",
+      "BravoTrainerBattleTower_Text_Lost",
+      "BravoTrainerBattleTower_Text_Won",
+      "BravoTrainerBattleTower_Text_LostFinal",
+      "BravoTrainerBattleTower_Text_Satisfied",
+      "BravoTrainerBattleTower_Text_Unsatisfied",
+      "BravoTrainerBattleTower_Text_None1",
+      "BravoTrainerBattleTower_Text_None2",
+      "BravoTrainerBattleTower_Text_None3",
+      "BravoTrainerBattleTower_Text_None4",
+      "BravoTrainerBattleTower_Text_Response",
+      "BravoTrainerBattleTower_Text_ResponseSatisfied",
+      "BravoTrainerBattleTower_Text_ResponseUnsatisfied",
+      "BravoTrainerBattleTower_Text_Outro"
+    ],
+    "sTVContestLiveUpdatesTextGroup": [
+      "ContestLiveUpdates_Text_Intro",
+      "ContestLiveUpdates_Text_WonBothRounds",
+      "ContestLiveUpdates_Text_BetterRound2",
+      "ContestLiveUpdates_Text_EqualRounds",
+      "ContestLiveUpdates_Text_BetterRound1",
+      "ContestLiveUpdates_Text_GotNervous",
+      "ContestLiveUpdates_Text_StartledFoes",
+      "ContestLiveUpdates_Text_UsedCombo",
+      "ContestLiveUpdates_Text_ExcitingAppeal",
+      "ContestLiveUpdates_Text_WasCool",
+      "ContestLiveUpdates_Text_WasBeautiful",
+      "ContestLiveUpdates_Text_WasCute",
+      "ContestLiveUpdates_Text_WasSmart",
+      "ContestLiveUpdates_Text_WasTough",
+      "ContestLiveUpdates_Text_VeryExcitingAppeal",
+      "ContestLiveUpdates_Text_VeryCool",
+      "ContestLiveUpdates_Text_VeryBeautiful",
+      "ContestLiveUpdates_Text_VeryCute",
+      "ContestLiveUpdates_Text_VerySmart",
+      "ContestLiveUpdates_Text_VeryTough",
+      "ContestLiveUpdates_Text_TookBreak",
+      "ContestLiveUpdates_Text_GotStartled",
+      "ContestLiveUpdates_Text_MoveWonderful",
+      "ContestLiveUpdates_Text_TalkAboutAnotherMon",
+      "ContestLiveUpdates_Text_FailedToAppeal",
+      "ContestLiveUpdates_Text_LastInBothRounds",
+      "ContestLiveUpdates_Text_NotExcitingEnough",
+      "ContestLiveUpdates_Text_LostAfterWinningRound1",
+      "ContestLiveUpdates_Text_NeverExciting",
+      "ContestLiveUpdates_Text_LostBySmallMargin",
+      "ContestLiveUpdates_Text_RepeatedAppeals",
+      "ContestLiveUpdates_Text_ValiantEffortButLost",
+      "ContestLiveUpdates_Text_Outro"
+    ],
     "sTVPokemonBattleUpdateTextGroup": [
       "gTVPokemonBattleUpdateText00",
       "gTVPokemonBattleUpdateText01",
@@ -335873,7 +336445,15 @@
       "gTVTodaysRivalTrainerText09",
       "gTVTodaysRivalTrainerText10"
     ],
-    "sTVDewfordTrendWatcherNetworkTextGroup": [],
+    "sTVDewfordTrendWatcherNetworkTextGroup": [
+      "TrendWatcher_Text_Intro",
+      "TrendWatcher_Text_MaleTaughtMePhrase",
+      "TrendWatcher_Text_FemaleTaughtMePhrase",
+      "TrendWatcher_Text_PhraseWasHopeless",
+      "TrendWatcher_Text_MaleTellMeBigger",
+      "TrendWatcher_Text_FemaleTellMeBigger",
+      "TrendWatcher_Text_Outro"
+    ],
     "sTVHoennTreasureInvestisatorsTextGroup": [
       "gTVHoennTreasureInvestigatorsText00",
       "gTVHoennTreasureInvestigatorsText01",
@@ -335942,7 +336522,24 @@
       "gTVTrainerFanClubText10",
       "gTVTrainerFanClubText11"
     ],
-    "sTVCutiesTextGroup": [],
+    "sTVCutiesTextGroup": [
+      "TVSpotTheCuties_Text_Intro",
+      "TVSpotTheCuties_Text_RibbonsLow",
+      "TVSpotTheCuties_Text_RibbonsMid",
+      "TVSpotTheCuties_Text_RibbonsHigh",
+      "TVSpotTheCuties_Text_RibbonIntro",
+      "TVSpotTheCuties_Text_RibbonChampion",
+      "TVSpotTheCuties_Text_RibbonCool",
+      "TVSpotTheCuties_Text_RibbonBeauty",
+      "TVSpotTheCuties_Text_RibbonCute",
+      "TVSpotTheCuties_Text_RibbonSmart",
+      "TVSpotTheCuties_Text_RibbonTough",
+      "TVSpotTheCuties_Text_RibbonWinning",
+      "TVSpotTheCuties_Text_RibbonVictory",
+      "TVSpotTheCuties_Text_RibbonArtist",
+      "TVSpotTheCuties_Text_RibbonEffort",
+      "TVSpotTheCuties_Text_Outro"
+    ],
     "sTVPokemonNewsBattleFrontierTextGroup": [
       "gTVPokemonNewsBattleFrontierText00",
       "gTVPokemonNewsBattleFrontierText01",
@@ -335975,7 +336572,51 @@
       "gTVWhatsNo1InHoennTodayText07",
       "gTVWhatsNo1InHoennTodayText08"
     ],
-    "sTVSecretBaseSecretsTextGroup": [],
+    "sTVSecretBaseSecretsTextGroup": [
+      "TVSecretBaseSecrets_Text_Intro",
+      "TVSecretBaseSecrets_Text_WhatWillPlayerDoNext1",
+      "TVSecretBaseSecrets_Text_WhatWillPlayerDoNext2",
+      "TVSecretBaseSecrets_Text_TookXStepsBeforeLeaving",
+      "TVSecretBaseSecrets_Text_BaseFailedToInterestPlayer",
+      "TVSecretBaseSecrets_Text_PlayerEnjoyedBase",
+      "TVSecretBaseSecrets_Text_PlayerHugeFanOfBase",
+      "TVSecretBaseSecrets_Text_Outro",
+      "TVSecretBaseSecrets_Text_StoppedMoving1",
+      "TVSecretBaseSecrets_Text_StoppedMoving2",
+      "TVSecretBaseSecrets_Text_UsedChair",
+      "TVSecretBaseSecrets_Text_UsedBalloon",
+      "TVSecretBaseSecrets_Text_UsedTent",
+      "TVSecretBaseSecrets_Text_UsedPlant",
+      "TVSecretBaseSecrets_Text_UsedGoldShield",
+      "TVSecretBaseSecrets_Text_UsedSilverShield",
+      "TVSecretBaseSecrets_Text_UsedGlassOrnament",
+      "TVSecretBaseSecrets_Text_UsedTV",
+      "TVSecretBaseSecrets_Text_UsedMudBall",
+      "TVSecretBaseSecrets_Text_UsedBag",
+      "TVSecretBaseSecrets_Text_UsedCushion",
+      "TVSecretBaseSecrets_Text_HitCushion",
+      "TVSecretBaseSecrets_Text_HuggedCushion",
+      "TVSecretBaseSecrets_Text_BattledWon",
+      "TVSecretBaseSecrets_Text_BattledLost",
+      "TVSecretBaseSecrets_Text_DeclinedBattle",
+      "TVSecretBaseSecrets_Text_UsedPoster",
+      "TVSecretBaseSecrets_Text_UsedNoteMat",
+      "TVSecretBaseSecrets_Text_BattledDraw",
+      "TVSecretBaseSecrets_Text_UsedSpinMat",
+      "TVSecretBaseSecrets_Text_UsedSandOrnament",
+      "TVSecretBaseSecrets_Text_UsedDesk",
+      "TVSecretBaseSecrets_Text_UsedBrick",
+      "TVSecretBaseSecrets_Text_UsedSolidBoard",
+      "TVSecretBaseSecrets_Text_UsedFence",
+      "TVSecretBaseSecrets_Text_UsedGlitterMat",
+      "TVSecretBaseSecrets_Text_UsedTire",
+      "TVSecretBaseSecrets_Text_UsedStand",
+      "TVSecretBaseSecrets_Text_BrokeDoor",
+      "TVSecretBaseSecrets_Text_UsedDoll",
+      "TVSecretBaseSecrets_Text_UsedSlide",
+      "TVSecretBaseSecrets_Text_UsedSlideButDidntGoDown",
+      "TVSecretBaseSecrets_Text_UsedJumpMat"
+    ],
     "sTVSafariFanClubTextGroup": [
       "gTVSafariFanClubText00",
       "gTVSafariFanClubText01",

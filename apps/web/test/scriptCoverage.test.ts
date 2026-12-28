@@ -18,7 +18,7 @@ describe.each([['Esmeralda', '', true], ['Rojo Fuego', KANTO, hasKanto]] as cons
   it.skipIf(!there)('no piden ninguna orden que no se trate', async () => {
     const game = await startGame(base ? null : '08-slateport', {}, 7, {}, base);
     if (base) await game.moveTo('05-gym-roxanne', { mapId: 'PalletTown_Frlg', position: { x: 6, y: 8 }, facing: 'down' });
-    const runner = game.app.scripts as unknown as { load(): Promise<{ labels: Record<string, { kind: string; commands?: ScriptCommand[] }> }>; engineReady(): Promise<ScriptEngine> };
+    const runner = game.app.scripts as unknown as { load(): Promise<{ labels: Record<string, { kind: string; commands?: ScriptCommand[] }>; textGroups?: Record<string, readonly string[]> }>; engineReady(): Promise<ScriptEngine> };
     const { labels } = await runner.load();
     const engine = await runner.engineReady();
     const config = await game.app.queries.gameConfig();
@@ -42,6 +42,9 @@ describe.each([['Esmeralda', '', true], ['Rojo Fuego', KANTO, hasKanto]] as cons
     // Todos los textos que enseñan los guiones están.
     const shown = Object.values(labels).flatMap(({ commands = [] }) => commands.flatMap(({ args }) => args.filter((a): a is string => typeof a === 'string' && /_Text_|^gText_/.test(a))));
     expect([...new Set(shown)].filter((name) => !(name in labels))).toEqual([]);
+    // Y los de la tele: ningún grupo vacío, y cada texto existe.
+    const groups = Object.entries((await runner.load()).textGroups ?? {});
+    expect(groups.filter(([, texts]) => texts.length === 0 || texts.some((t) => t && !(t in labels)))).toEqual([]);
     expect(seen.size).toBeGreaterThan(100);
     expect(missing).toEqual([]);
     const { actions, ignored = [], constantResults = {} } = config.specials;
