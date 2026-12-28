@@ -1,0 +1,1454 @@
+{
+  "id": "PalletTown_ProfessorOaksLab_Frlg",
+  "name": "PalletTown_ProfessorOaksLab_Frlg",
+  "width": 13,
+  "height": 14,
+  "tiles": [
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "blinking_lights"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "blinking_lights"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "computer"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "signpost"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "signpost"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "bookshelf"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "bookshelf"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "bookshelf"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "bookshelf"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "power_machine"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "power_machine"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "power_machine"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "power_machine"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "bookshelf"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "bookshelf"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "bookshelf"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "bookshelf"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "bookshelf"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "bookshelf"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "bookshelf"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "bookshelf"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "bookshelf"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "bookshelf"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "arrow_warp"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    }
+  ],
+  "warps": [
+    {
+      "at": {
+        "x": 6,
+        "y": 12
+      },
+      "destinationMap": "PalletTown_Frlg",
+      "destinationWarpId": 2
+    },
+    {
+      "at": {
+        "x": 7,
+        "y": 12
+      },
+      "destinationMap": "PalletTown_Frlg",
+      "destinationWarpId": 2
+    },
+    {
+      "at": {
+        "x": 5,
+        "y": 12
+      },
+      "destinationMap": "PalletTown_Frlg",
+      "destinationWarpId": 2
+    }
+  ],
+  "connections": [],
+  "encounters": [],
+  "events": [
+    {
+      "kind": "npc",
+      "localId": 1,
+      "at": {
+        "x": 3,
+        "y": 11
+      },
+      "graphicsId": "scientist",
+      "facing": "down",
+      "scriptId": "PalletTown_ProfessorOaksLab_EventScript_Aide1",
+      "movement": {
+        "kind": "look",
+        "directions": [
+          "down",
+          "up",
+          "left",
+          "right"
+        ]
+      }
+    },
+    {
+      "kind": "npc",
+      "localId": 2,
+      "at": {
+        "x": 2,
+        "y": 10
+      },
+      "graphicsId": "worker_f",
+      "facing": "up",
+      "scriptId": "PalletTown_ProfessorOaksLab_EventScript_Aide3",
+      "movement": {
+        "kind": "wander",
+        "axes": "vertical"
+      },
+      "range": {
+        "x": 1,
+        "y": 4
+      }
+    },
+    {
+      "kind": "npc",
+      "localId": 3,
+      "at": {
+        "x": 11,
+        "y": 10
+      },
+      "graphicsId": "scientist",
+      "facing": "down",
+      "scriptId": "PalletTown_ProfessorOaksLab_EventScript_Aide2",
+      "movement": {
+        "kind": "look",
+        "directions": [
+          "down",
+          "up",
+          "left",
+          "right"
+        ]
+      }
+    },
+    {
+      "kind": "npc",
+      "localId": 4,
+      "localIdName": "LOCALID_OAKS_LAB_PROF_OAK",
+      "at": {
+        "x": 6,
+        "y": 3
+      },
+      "graphicsId": "prof_oak",
+      "facing": "down",
+      "scriptId": "PalletTown_ProfessorOaksLab_EventScript_ProfOak",
+      "hideFlag": "FLAG_HIDE_OAK_IN_HIS_LAB"
+    },
+    {
+      "kind": "item_ball",
+      "localId": 5,
+      "localIdName": "LOCALID_BULBASAUR_BALL",
+      "at": {
+        "x": 8,
+        "y": 4
+      },
+      "graphicsId": "item_ball",
+      "facing": "down",
+      "scriptId": "PalletTown_ProfessorOaksLab_EventScript_BulbasaurBall",
+      "hideFlag": "FLAG_HIDE_BULBASAUR_BALL"
+    },
+    {
+      "kind": "item_ball",
+      "localId": 6,
+      "localIdName": "LOCALID_SQUIRTLE_BALL",
+      "at": {
+        "x": 9,
+        "y": 4
+      },
+      "graphicsId": "item_ball",
+      "facing": "down",
+      "scriptId": "PalletTown_ProfessorOaksLab_EventScript_SquirtleBall",
+      "hideFlag": "FLAG_HIDE_SQUIRTLE_BALL"
+    },
+    {
+      "kind": "item_ball",
+      "localId": 7,
+      "localIdName": "LOCALID_CHARMANDER_BALL",
+      "at": {
+        "x": 10,
+        "y": 4
+      },
+      "graphicsId": "item_ball",
+      "facing": "down",
+      "scriptId": "PalletTown_ProfessorOaksLab_EventScript_CharmanderBall",
+      "hideFlag": "FLAG_HIDE_CHARMANDER_BALL"
+    },
+    {
+      "kind": "npc",
+      "localId": 8,
+      "localIdName": "LOCALID_OAKS_LAB_RIVAL",
+      "at": {
+        "x": 5,
+        "y": 4
+      },
+      "graphicsId": "blue",
+      "facing": "down",
+      "scriptId": "PalletTown_ProfessorOaksLab_EventScript_Rival",
+      "hideFlag": "FLAG_HIDE_RIVAL_IN_LAB"
+    },
+    {
+      "kind": "npc",
+      "localId": 9,
+      "localIdName": "LOCALID_POKEDEX_1",
+      "at": {
+        "x": 4,
+        "y": 1
+      },
+      "graphicsId": "pokedex",
+      "facing": "down",
+      "scriptId": "PalletTown_ProfessorOaksLab_EventScript_Pokedex",
+      "hideFlag": "FLAG_HIDE_POKEDEX"
+    },
+    {
+      "kind": "npc",
+      "localId": 10,
+      "localIdName": "LOCALID_POKEDEX_2",
+      "at": {
+        "x": 5,
+        "y": 1
+      },
+      "graphicsId": "pokedex",
+      "facing": "down",
+      "scriptId": "PalletTown_ProfessorOaksLab_EventScript_Pokedex",
+      "hideFlag": "FLAG_HIDE_POKEDEX"
+    },
+    {
+      "kind": "coord_trigger",
+      "at": {
+        "x": 5,
+        "y": 8
+      },
+      "scriptId": "PalletTown_ProfessorOaksLab_EventScript_LeaveStarterSceneTrigger",
+      "condition": {
+        "variable": "VAR_MAP_SCENE_PALLET_TOWN_PROFESSOR_OAKS_LAB",
+        "value": 2
+      }
+    },
+    {
+      "kind": "coord_trigger",
+      "at": {
+        "x": 6,
+        "y": 8
+      },
+      "scriptId": "PalletTown_ProfessorOaksLab_EventScript_LeaveStarterSceneTrigger",
+      "condition": {
+        "variable": "VAR_MAP_SCENE_PALLET_TOWN_PROFESSOR_OAKS_LAB",
+        "value": 2
+      }
+    },
+    {
+      "kind": "coord_trigger",
+      "at": {
+        "x": 7,
+        "y": 8
+      },
+      "scriptId": "PalletTown_ProfessorOaksLab_EventScript_LeaveStarterSceneTrigger",
+      "condition": {
+        "variable": "VAR_MAP_SCENE_PALLET_TOWN_PROFESSOR_OAKS_LAB",
+        "value": 2
+      }
+    },
+    {
+      "kind": "coord_trigger",
+      "at": {
+        "x": 5,
+        "y": 8
+      },
+      "scriptId": "PalletTown_ProfessorOaksLab_EventScript_RivalBattleTriggerLeft",
+      "condition": {
+        "variable": "VAR_MAP_SCENE_PALLET_TOWN_PROFESSOR_OAKS_LAB",
+        "value": 3
+      }
+    },
+    {
+      "kind": "coord_trigger",
+      "at": {
+        "x": 6,
+        "y": 8
+      },
+      "scriptId": "PalletTown_ProfessorOaksLab_EventScript_RivalBattleTriggerMid",
+      "condition": {
+        "variable": "VAR_MAP_SCENE_PALLET_TOWN_PROFESSOR_OAKS_LAB",
+        "value": 3
+      }
+    },
+    {
+      "kind": "coord_trigger",
+      "at": {
+        "x": 7,
+        "y": 8
+      },
+      "scriptId": "PalletTown_ProfessorOaksLab_EventScript_RivalBattleTriggerRight",
+      "condition": {
+        "variable": "VAR_MAP_SCENE_PALLET_TOWN_PROFESSOR_OAKS_LAB",
+        "value": 3
+      }
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 2,
+        "y": 1
+      },
+      "scriptId": "PalletTown_ProfessorOaksLab_EventScript_Computer",
+      "facing": "any"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 3,
+        "y": 1
+      },
+      "scriptId": "PalletTown_ProfessorOaksLab_EventScript_Computer",
+      "facing": "any"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 6,
+        "y": 1
+      },
+      "scriptId": "PalletTown_ProfessorOaksLab_EventScript_LeftSign",
+      "facing": "any"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 7,
+        "y": 1
+      },
+      "scriptId": "PalletTown_ProfessorOaksLab_EventScript_RightSign",
+      "facing": "any"
+    }
+  ],
+  "music": "mus_rg_oak_lab",
+  "metatiles": {
+    "4": {
+      "behavior": "normal",
+      "above": false
+    },
+    "5": {
+      "behavior": "normal",
+      "above": false
+    },
+    "12": {
+      "behavior": "normal",
+      "above": false
+    },
+    "13": {
+      "behavior": "normal",
+      "above": false
+    },
+    "601": {
+      "behavior": "normal",
+      "above": false
+    },
+    "602": {
+      "behavior": "normal",
+      "above": false
+    },
+    "609": {
+      "behavior": "normal",
+      "above": false
+    },
+    "610": {
+      "behavior": "normal",
+      "above": false
+    },
+    "638": {
+      "behavior": "normal",
+      "above": false
+    },
+    "639": {
+      "behavior": "normal",
+      "above": false
+    },
+    "646": {
+      "behavior": "normal",
+      "above": false
+    },
+    "647": {
+      "behavior": "normal",
+      "above": false
+    }
+  },
+  "metatileIds": [
+    669,
+    109,
+    109,
+    110,
+    105,
+    105,
+    653,
+    653,
+    152,
+    107,
+    108,
+    107,
+    108,
+    685,
+    678,
+    117,
+    118,
+    133,
+    134,
+    661,
+    661,
+    160,
+    115,
+    116,
+    115,
+    116,
+    693,
+    694,
+    645,
+    646,
+    645,
+    646,
+    641,
+    641,
+    641,
+    643,
+    644,
+    643,
+    644,
+    671,
+    675,
+    676,
+    649,
+    649,
+    649,
+    649,
+    649,
+    649,
+    649,
+    649,
+    649,
+    649,
+    671,
+    683,
+    684,
+    649,
+    649,
+    649,
+    649,
+    649,
+    680,
+    681,
+    682,
+    649,
+    649,
+    648,
+    691,
+    692,
+    649,
+    649,
+    649,
+    649,
+    649,
+    688,
+    689,
+    690,
+    649,
+    649,
+    648,
+    649,
+    649,
+    649,
+    649,
+    649,
+    649,
+    649,
+    649,
+    649,
+    649,
+    649,
+    649,
+    698,
+    651,
+    652,
+    651,
+    652,
+    649,
+    649,
+    649,
+    651,
+    652,
+    651,
+    652,
+    652,
+    115,
+    115,
+    116,
+    115,
+    116,
+    649,
+    649,
+    649,
+    115,
+    116,
+    115,
+    116,
+    116,
+    647,
+    643,
+    644,
+    643,
+    644,
+    649,
+    649,
+    649,
+    643,
+    644,
+    643,
+    644,
+    644,
+    648,
+    649,
+    649,
+    649,
+    649,
+    649,
+    649,
+    649,
+    649,
+    649,
+    649,
+    649,
+    649,
+    659,
+    649,
+    649,
+    649,
+    649,
+    649,
+    649,
+    649,
+    649,
+    649,
+    649,
+    649,
+    660,
+    667,
+    649,
+    649,
+    649,
+    649,
+    656,
+    657,
+    658,
+    649,
+    649,
+    649,
+    649,
+    668,
+    8,
+    8,
+    8,
+    8,
+    8,
+    664,
+    665,
+    666,
+    8,
+    8,
+    8,
+    8,
+    8
+  ],
+  "border": [
+    8,
+    8,
+    8,
+    8
+  ],
+  "regionName": "PALLET TOWN",
+  "showMapName": false,
+  "regionMapSection": "MAPSEC_PALLET_TOWN",
+  "mapType": "indoor",
+  "allowRunning": false,
+  "weather": "none",
+  "tiledAsset": "maps/PalletTown_ProfessorOaksLab_Frlg.tmj"
+}

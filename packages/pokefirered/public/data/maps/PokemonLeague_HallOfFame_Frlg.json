@@ -1,0 +1,958 @@
+{
+  "id": "PokemonLeague_HallOfFame_Frlg",
+  "name": "PokemonLeague_HallOfFame_Frlg",
+  "width": 11,
+  "height": 13,
+  "tiles": [
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "ice"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "ice"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "ice"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "ice"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "ice"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "ice"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "ice"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    }
+  ],
+  "warps": [
+    {
+      "at": {
+        "x": 5,
+        "y": 12
+      },
+      "destinationMap": "PokemonLeague_ChampionsRoom_Frlg",
+      "destinationWarpId": 1
+    }
+  ],
+  "connections": [],
+  "encounters": [],
+  "events": [
+    {
+      "kind": "npc",
+      "localId": 1,
+      "localIdName": "LOCALID_HALL_OF_FAME_PROF_OAK",
+      "at": {
+        "x": 6,
+        "y": 4
+      },
+      "graphicsId": "prof_oak",
+      "facing": "down",
+      "scriptId": null
+    }
+  ],
+  "music": "mus_rg_slow_pallet",
+  "metatiles": {
+    "4": {
+      "behavior": "normal",
+      "above": false
+    },
+    "5": {
+      "behavior": "normal",
+      "above": false
+    },
+    "12": {
+      "behavior": "normal",
+      "above": false
+    },
+    "13": {
+      "behavior": "normal",
+      "above": false
+    },
+    "601": {
+      "behavior": "normal",
+      "above": false
+    },
+    "602": {
+      "behavior": "normal",
+      "above": false
+    },
+    "609": {
+      "behavior": "normal",
+      "above": false
+    },
+    "610": {
+      "behavior": "normal",
+      "above": false
+    },
+    "638": {
+      "behavior": "normal",
+      "above": false
+    },
+    "639": {
+      "behavior": "normal",
+      "above": false
+    },
+    "646": {
+      "behavior": "normal",
+      "above": false
+    },
+    "647": {
+      "behavior": "normal",
+      "above": false
+    }
+  },
+  "metatileIds": [
+    641,
+    642,
+    643,
+    644,
+    664,
+    665,
+    666,
+    645,
+    646,
+    642,
+    647,
+    649,
+    650,
+    651,
+    652,
+    672,
+    673,
+    674,
+    653,
+    654,
+    655,
+    648,
+    657,
+    658,
+    659,
+    660,
+    680,
+    681,
+    682,
+    661,
+    662,
+    663,
+    656,
+    683,
+    689,
+    692,
+    675,
+    677,
+    678,
+    679,
+    676,
+    692,
+    690,
+    691,
+    683,
+    688,
+    693,
+    688,
+    685,
+    686,
+    687,
+    688,
+    693,
+    688,
+    684,
+    683,
+    688,
+    694,
+    688,
+    688,
+    688,
+    688,
+    688,
+    694,
+    688,
+    684,
+    683,
+    688,
+    692,
+    688,
+    704,
+    705,
+    706,
+    688,
+    692,
+    688,
+    684,
+    683,
+    688,
+    693,
+    688,
+    707,
+    708,
+    709,
+    688,
+    693,
+    688,
+    684,
+    683,
+    688,
+    694,
+    688,
+    700,
+    701,
+    702,
+    688,
+    694,
+    688,
+    684,
+    683,
+    688,
+    692,
+    688,
+    688,
+    688,
+    688,
+    688,
+    692,
+    688,
+    684,
+    683,
+    688,
+    693,
+    688,
+    688,
+    688,
+    688,
+    688,
+    693,
+    688,
+    684,
+    696,
+    688,
+    694,
+    688,
+    688,
+    688,
+    688,
+    688,
+    694,
+    688,
+    697,
+    8,
+    8,
+    8,
+    8,
+    698,
+    688,
+    699,
+    8,
+    8,
+    8,
+    8
+  ],
+  "border": [
+    8,
+    8,
+    8,
+    8
+  ],
+  "regionName": "POKéMON LEAGUE",
+  "showMapName": false,
+  "regionMapSection": "MAPSEC_POKEMON_LEAGUE",
+  "mapType": "indoor",
+  "allowRunning": false,
+  "weather": "none",
+  "tiledAsset": "maps/PokemonLeague_HallOfFame_Frlg.tmj"
+}

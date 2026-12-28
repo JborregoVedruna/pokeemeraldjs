@@ -1,0 +1,128 @@
+{
+  "breakable_rock_frlg": {
+    "sprite": "field_props/breakable_rock_frlg.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 4,
+    "shadow": "s",
+    "tracks": "none"
+  },
+  "brendan_decorating": {
+    "sprite": "field_props/brendan_decorating.png",
+    "frameWidth": 16,
+    "frameHeight": 32,
+    "frames": 1,
+    "shadow": "m"
+  },
+  "clipboard": {
+    "sprite": "field_props/clipboard.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1,
+    "shadow": "s",
+    "tracks": "none"
+  },
+  "cuttable_tree_frlg": {
+    "sprite": "field_props/cuttable_tree_frlg.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 4,
+    "shadow": "s",
+    "tracks": "none"
+  },
+  "fossil_frlg": {
+    "sprite": "field_props/fossil_frlg.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1,
+    "shadow": "s",
+    "tracks": "none"
+  },
+  "item_ball": {
+    "sprite": "field_props/item_ball.png",
+    "frameWidth": 16,
+    "frameHeight": 32,
+    "frames": 5,
+    "shadow": "m",
+    "tracks": "none"
+  },
+  "lapras_doll": {
+    "sprite": "field_props/lapras_doll.png",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 1,
+    "shadow": "s",
+    "tracks": "none"
+  },
+  "may_decorating": {
+    "sprite": "field_props/may_decorating.png",
+    "frameWidth": 16,
+    "frameHeight": 32,
+    "frames": 1,
+    "shadow": "m"
+  },
+  "meteorite": {
+    "sprite": "field_props/meteorite.png",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 1,
+    "shadow": "s",
+    "tracks": "none"
+  },
+  "old_amber": {
+    "sprite": "field_props/old_amber.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1,
+    "shadow": "s",
+    "tracks": "none"
+  },
+  "pokedex": {
+    "sprite": "field_props/pokedex.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1,
+    "shadow": "s",
+    "tracks": "none"
+  },
+  "pushable_boulder": {
+    "sprite": "field_props/pushable_boulder.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1,
+    "shadow": "s",
+    "tracks": "none"
+  },
+  "pushable_boulder_frlg": {
+    "sprite": "field_props/pushable_boulder_frlg.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1,
+    "shadow": "s",
+    "tracks": "none"
+  },
+  "ruby": {
+    "sprite": "field_props/ruby.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1,
+    "shadow": "s",
+    "tracks": "none"
+  },
+  "sapphire": {
+    "sprite": "field_props/sapphire.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1,
+    "shadow": "s",
+    "tracks": "none"
+  },
+  "town_map": {
+    "sprite": "field_props/town_map.png",
+    "frameWidth": 32,
+    "frameHeight": 16,
+    "frames": 1,
+    "shadow": "s",
+    "tracks": "none"
+  }
+}

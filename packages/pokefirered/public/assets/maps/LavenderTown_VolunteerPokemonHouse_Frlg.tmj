@@ -1,0 +1,638 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.10.2",
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "infinite": false,
+  "width": 12,
+  "height": 9,
+  "tilewidth": 16,
+  "tileheight": 16,
+  "nextlayerid": 4,
+  "nextobjectid": 13,
+  "properties": [
+    {
+      "name": "mapId",
+      "type": "string",
+      "value": "LavenderTown_VolunteerPokemonHouse_Frlg"
+    },
+    {
+      "name": "music",
+      "type": "string",
+      "value": "mus_rg_lavender"
+    },
+    {
+      "name": "weather",
+      "type": "string",
+      "value": "none"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "below",
+      "type": "tilelayer",
+      "width": 12,
+      "height": 9,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        1289,
+        1383,
+        1383,
+        1607,
+        1609,
+        1455,
+        1291,
+        1291,
+        1383,
+        1383,
+        1383,
+        1293,
+        1305,
+        1447,
+        1449,
+        1611,
+        1613,
+        107,
+        1307,
+        1307,
+        1519,
+        1399,
+        1399,
+        1309,
+        1321,
+        1463,
+        1465,
+        1617,
+        1619,
+        1487,
+        1563,
+        1323,
+        1517,
+        1501,
+        1501,
+        1507,
+        1311,
+        1295,
+        1295,
+        1295,
+        1295,
+        1295,
+        1295,
+        1295,
+        1509,
+        1511,
+        1513,
+        1515,
+        1565,
+        1295,
+        1295,
+        1295,
+        1551,
+        1391,
+        1523,
+        1551,
+        1295,
+        1295,
+        1295,
+        1475,
+        1491,
+        1295,
+        1295,
+        1295,
+        1551,
+        1355,
+        1359,
+        1551,
+        1295,
+        1295,
+        1295,
+        1491,
+        1445,
+        1295,
+        1295,
+        1295,
+        1295,
+        1295,
+        1295,
+        1295,
+        1295,
+        1295,
+        1295,
+        1443,
+        1461,
+        1295,
+        1295,
+        1477,
+        1479,
+        1481,
+        1295,
+        1295,
+        1295,
+        1295,
+        1295,
+        1459,
+        17,
+        17,
+        17,
+        53,
+        55,
+        57,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17
+      ]
+    },
+    {
+      "id": 2,
+      "name": "above",
+      "type": "tilelayer",
+      "width": 12,
+      "height": 9,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1446,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1444,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        18,
+        18,
+        18,
+        0,
+        0,
+        0,
+        18,
+        18,
+        18,
+        18,
+        18,
+        18
+      ]
+    },
+    {
+      "id": 3,
+      "name": "events",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "objects": [
+        {
+          "id": 1,
+          "name": "warp",
+          "type": "warp",
+          "x": 48,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "LavenderTown_Frlg"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "warp",
+          "type": "warp",
+          "x": 64,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "LavenderTown_Frlg"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "warp",
+          "type": "warp",
+          "x": 80,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "LavenderTown_Frlg"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "npc",
+          "type": "npc",
+          "x": 48,
+          "y": 48,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LavenderTown_VolunteerPokemonHouse_EventScript_MrFuji"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "mr_fuji"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "npc",
+          "type": "npc",
+          "x": 16,
+          "y": 64,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LavenderTown_VolunteerPokemonHouse_EventScript_Nidorino"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "nidorino"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "npc",
+          "type": "npc",
+          "x": 144,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LavenderTown_VolunteerPokemonHouse_EventScript_Psyduck"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 3
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "psyduck"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "up"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "npc",
+          "type": "npc",
+          "x": 144,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LavenderTown_VolunteerPokemonHouse_EventScript_LittleBoy"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 4
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "little_boy_frlg"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "npc",
+          "type": "npc",
+          "x": 48,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LavenderTown_VolunteerPokemonHouse_EventScript_Youngster"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 5
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "youngster_frlg"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "npc",
+          "type": "npc",
+          "x": 112,
+          "y": 32,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LavenderTown_VolunteerPokemonHouse_EventScript_LittleGirl"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 6
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "little_girl_frlg"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "sign",
+          "type": "sign",
+          "x": 80,
+          "y": 64,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LavenderTown_VolunteerPokemonHouse_EventScript_PokemonFanMagazine"
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "sign",
+          "type": "sign",
+          "x": 48,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LavenderTown_VolunteerPokemonHouse_EventScript_Bookshelf"
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "name": "sign",
+          "type": "sign",
+          "x": 64,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LavenderTown_VolunteerPokemonHouse_EventScript_Bookshelf"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "name": "buildingfrlg-fanclubdaycare",
+      "image": "../tilesets/buildingfrlg-fanclubdaycare.png",
+      "imagewidth": 512,
+      "imageheight": 816,
+      "tilewidth": 16,
+      "tileheight": 16,
+      "tilecount": 1620,
+      "columns": 32,
+      "margin": 0,
+      "spacing": 0
+    }
+  ]
+}

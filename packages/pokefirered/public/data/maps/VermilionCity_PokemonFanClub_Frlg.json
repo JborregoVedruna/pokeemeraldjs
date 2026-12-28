@@ -1,0 +1,1072 @@
+{
+  "id": "VermilionCity_PokemonFanClub_Frlg",
+  "name": "VermilionCity_PokemonFanClub_Frlg",
+  "width": 12,
+  "height": 12,
+  "tiles": [
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "bookshelf"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "bookshelf"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "bookshelf"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "bookshelf"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "impassable_south"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "impassable_south"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 4,
+      "behavior": "impassable_north"
+    },
+    {
+      "collision": 0,
+      "elevation": 4,
+      "behavior": "impassable_north"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "impassable_east"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "impassable_west"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "impassable_east"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "impassable_west"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "impassable_east"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "impassable_west"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "impassable_east"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "impassable_west"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "arrow_warp"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    }
+  ],
+  "warps": [
+    {
+      "at": {
+        "x": 4,
+        "y": 10
+      },
+      "destinationMap": "VermilionCity_Frlg",
+      "destinationWarpId": 5
+    },
+    {
+      "at": {
+        "x": 5,
+        "y": 10
+      },
+      "destinationMap": "VermilionCity_Frlg",
+      "destinationWarpId": 5
+    },
+    {
+      "at": {
+        "x": 6,
+        "y": 10
+      },
+      "destinationMap": "VermilionCity_Frlg",
+      "destinationWarpId": 5
+    }
+  ],
+  "connections": [],
+  "encounters": [],
+  "events": [
+    {
+      "kind": "npc",
+      "localId": 1,
+      "at": {
+        "x": 5,
+        "y": 4
+      },
+      "graphicsId": "gentleman_frlg",
+      "facing": "down",
+      "scriptId": "VermilionCity_PokemonFanClub_EventScript_Chairman"
+    },
+    {
+      "kind": "npc",
+      "localId": 2,
+      "at": {
+        "x": 6,
+        "y": 4
+      },
+      "graphicsId": "worker_f",
+      "facing": "down",
+      "scriptId": "VermilionCity_PokemonFanClub_EventScript_WorkerF"
+    },
+    {
+      "kind": "npc",
+      "localId": 3,
+      "at": {
+        "x": 7,
+        "y": 6
+      },
+      "graphicsId": "pikachu_frlg",
+      "facing": "down",
+      "scriptId": "VermilionCity_PokemonFanClub_EventScript_Pikachu",
+      "movement": {
+        "kind": "look",
+        "directions": [
+          "down",
+          "up",
+          "left",
+          "right"
+        ]
+      }
+    },
+    {
+      "kind": "npc",
+      "localId": 4,
+      "at": {
+        "x": 4,
+        "y": 6
+      },
+      "graphicsId": "seel",
+      "facing": "down",
+      "scriptId": "VermilionCity_PokemonFanClub_EventScript_Seel",
+      "movement": {
+        "kind": "look",
+        "directions": [
+          "down",
+          "up",
+          "left",
+          "right"
+        ]
+      }
+    },
+    {
+      "kind": "npc",
+      "localId": 5,
+      "localIdName": "LOCALID_POKEMON_FAN_CLUB_WOMAN",
+      "at": {
+        "x": 4,
+        "y": 5
+      },
+      "graphicsId": "woman_1_frlg",
+      "facing": "down",
+      "scriptId": "VermilionCity_PokemonFanClub_EventScript_Woman"
+    },
+    {
+      "kind": "npc",
+      "localId": 6,
+      "localIdName": "LOCALID_POKEMON_FAN_CLUB_FAT_MAN",
+      "at": {
+        "x": 7,
+        "y": 5
+      },
+      "graphicsId": "fat_man_frlg",
+      "facing": "down",
+      "scriptId": "VermilionCity_PokemonFanClub_EventScript_FatMan"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 2,
+        "y": 1
+      },
+      "scriptId": "VermilionCity_PokemonFanClub_EventScript_RulesSign1",
+      "facing": "any"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 9,
+        "y": 1
+      },
+      "scriptId": "VermilionCity_PokemonFanClub_EventScript_RulesSign2",
+      "facing": "any"
+    }
+  ],
+  "music": "mus_rg_vermillion",
+  "metatiles": {
+    "4": {
+      "behavior": "normal",
+      "above": false
+    },
+    "5": {
+      "behavior": "normal",
+      "above": false
+    },
+    "12": {
+      "behavior": "normal",
+      "above": false
+    },
+    "13": {
+      "behavior": "normal",
+      "above": false
+    },
+    "601": {
+      "behavior": "normal",
+      "above": false
+    },
+    "602": {
+      "behavior": "normal",
+      "above": false
+    },
+    "609": {
+      "behavior": "normal",
+      "above": false
+    },
+    "610": {
+      "behavior": "normal",
+      "above": false
+    },
+    "638": {
+      "behavior": "normal",
+      "above": false
+    },
+    "639": {
+      "behavior": "normal",
+      "above": false
+    },
+    "646": {
+      "behavior": "normal",
+      "above": false
+    },
+    "647": {
+      "behavior": "normal",
+      "above": false
+    }
+  },
+  "metatileIds": [
+    641,
+    690,
+    785,
+    690,
+    664,
+    665,
+    664,
+    665,
+    690,
+    785,
+    690,
+    643,
+    649,
+    698,
+    786,
+    698,
+    672,
+    673,
+    672,
+    673,
+    698,
+    786,
+    698,
+    651,
+    657,
+    658,
+    658,
+    658,
+    680,
+    681,
+    680,
+    681,
+    656,
+    658,
+    658,
+    659,
+    689,
+    648,
+    666,
+    667,
+    667,
+    706,
+    707,
+    667,
+    667,
+    668,
+    648,
+    688,
+    697,
+    648,
+    674,
+    675,
+    675,
+    714,
+    715,
+    675,
+    675,
+    676,
+    648,
+    696,
+    783,
+    648,
+    674,
+    746,
+    704,
+    669,
+    671,
+    705,
+    747,
+    676,
+    648,
+    784,
+    745,
+    648,
+    674,
+    746,
+    712,
+    677,
+    679,
+    713,
+    747,
+    676,
+    648,
+    745,
+    783,
+    648,
+    682,
+    683,
+    683,
+    683,
+    683,
+    683,
+    683,
+    684,
+    648,
+    784,
+    745,
+    648,
+    648,
+    648,
+    648,
+    648,
+    648,
+    648,
+    648,
+    648,
+    648,
+    745,
+    689,
+    648,
+    648,
+    648,
+    648,
+    648,
+    648,
+    648,
+    648,
+    648,
+    648,
+    688,
+    697,
+    648,
+    648,
+    648,
+    685,
+    686,
+    687,
+    648,
+    648,
+    648,
+    648,
+    696,
+    8,
+    8,
+    8,
+    8,
+    26,
+    27,
+    28,
+    8,
+    8,
+    8,
+    8,
+    8
+  ],
+  "border": [
+    8,
+    8,
+    8,
+    8
+  ],
+  "regionName": "VERMILION CITY",
+  "showMapName": false,
+  "regionMapSection": "MAPSEC_VERMILION_CITY",
+  "mapType": "indoor",
+  "allowRunning": false,
+  "weather": "none",
+  "tiledAsset": "maps/VermilionCity_PokemonFanClub_Frlg.tmj"
+}

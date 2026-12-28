@@ -1,0 +1,716 @@
+{
+  "id": "CeladonCity_GameCorner_PrizeRoom_Frlg",
+  "name": "CeladonCity_GameCorner_PrizeRoom_Frlg",
+  "width": 9,
+  "height": 10,
+  "tiles": [
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "counter"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "pokecenter_bookshelf"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "pokecenter_bookshelf"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "pokecenter_bookshelf"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "pokecenter_bookshelf"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "counter"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "counter"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "counter"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "counter"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "counter"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "counter"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "counter"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "counter"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "counter"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "counter"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "pokecenter_bookshelf"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "pokecenter_bookshelf"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "pokecenter_bookshelf"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "pokecenter_bookshelf"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "arrow_warp"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    }
+  ],
+  "warps": [
+    {
+      "at": {
+        "x": 3,
+        "y": 9
+      },
+      "destinationMap": "CeladonCity_Frlg",
+      "destinationWarpId": 5
+    },
+    {
+      "at": {
+        "x": 4,
+        "y": 8
+      },
+      "destinationMap": "CeladonCity_Frlg",
+      "destinationWarpId": 5
+    },
+    {
+      "at": {
+        "x": 5,
+        "y": 9
+      },
+      "destinationMap": "CeladonCity_Frlg",
+      "destinationWarpId": 5
+    }
+  ],
+  "connections": [],
+  "encounters": [],
+  "events": [
+    {
+      "kind": "npc",
+      "localId": 1,
+      "at": {
+        "x": 2,
+        "y": 6
+      },
+      "graphicsId": "balding_man",
+      "facing": "down",
+      "scriptId": "CeladonCity_GameCorner_PrizeRoom_EventScript_BaldingMan",
+      "movement": {
+        "kind": "wander",
+        "axes": "both"
+      },
+      "range": {
+        "x": 1,
+        "y": 1
+      }
+    },
+    {
+      "kind": "npc",
+      "localId": 2,
+      "at": {
+        "x": 6,
+        "y": 7
+      },
+      "graphicsId": "old_man_2",
+      "facing": "down",
+      "scriptId": "CeladonCity_GameCorner_PrizeRoom_EventScript_OldMan",
+      "movement": {
+        "kind": "look",
+        "directions": [
+          "down",
+          "up",
+          "left",
+          "right"
+        ]
+      }
+    },
+    {
+      "kind": "npc",
+      "localId": 3,
+      "at": {
+        "x": 4,
+        "y": 2
+      },
+      "graphicsId": "worker_m",
+      "facing": "down",
+      "scriptId": "CeladonCity_GameCorner_PrizeRoom_EventScript_PrizeClerkMons"
+    },
+    {
+      "kind": "npc",
+      "localId": 4,
+      "at": {
+        "x": 6,
+        "y": 2
+      },
+      "graphicsId": "worker_m",
+      "facing": "down",
+      "scriptId": "CeladonCity_GameCorner_PrizeRoom_EventScript_PrizeClerkTMs"
+    },
+    {
+      "kind": "npc",
+      "localId": 5,
+      "at": {
+        "x": 2,
+        "y": 2
+      },
+      "graphicsId": "worker_m",
+      "facing": "down",
+      "scriptId": "CeladonCity_GameCorner_PrizeRoom_EventScript_PrizeClerkItems"
+    }
+  ],
+  "music": "mus_rg_celadon",
+  "metatiles": {
+    "4": {
+      "behavior": "normal",
+      "above": false
+    },
+    "5": {
+      "behavior": "normal",
+      "above": false
+    },
+    "12": {
+      "behavior": "normal",
+      "above": false
+    },
+    "13": {
+      "behavior": "normal",
+      "above": false
+    },
+    "601": {
+      "behavior": "normal",
+      "above": false
+    },
+    "602": {
+      "behavior": "normal",
+      "above": false
+    },
+    "609": {
+      "behavior": "normal",
+      "above": false
+    },
+    "610": {
+      "behavior": "normal",
+      "above": false
+    },
+    "638": {
+      "behavior": "normal",
+      "above": false
+    },
+    "639": {
+      "behavior": "normal",
+      "above": false
+    },
+    "646": {
+      "behavior": "normal",
+      "above": false
+    },
+    "647": {
+      "behavior": "counter",
+      "above": false
+    }
+  },
+  "metatileIds": [
+    641,
+    645,
+    646,
+    642,
+    643,
+    644,
+    645,
+    646,
+    641,
+    647,
+    653,
+    654,
+    650,
+    651,
+    652,
+    653,
+    654,
+    647,
+    663,
+    708,
+    732,
+    665,
+    668,
+    665,
+    731,
+    788,
+    655,
+    667,
+    673,
+    676,
+    673,
+    676,
+    673,
+    676,
+    673,
+    675,
+    658,
+    656,
+    656,
+    656,
+    656,
+    656,
+    656,
+    656,
+    656,
+    730,
+    715,
+    657,
+    657,
+    657,
+    657,
+    657,
+    714,
+    715,
+    716,
+    717,
+    659,
+    657,
+    657,
+    657,
+    657,
+    716,
+    717,
+    661,
+    662,
+    659,
+    657,
+    657,
+    657,
+    657,
+    787,
+    662,
+    658,
+    657,
+    657,
+    720,
+    721,
+    722,
+    657,
+    657,
+    657,
+    8,
+    8,
+    8,
+    26,
+    27,
+    28,
+    8,
+    8,
+    8
+  ],
+  "border": [
+    8,
+    8,
+    8,
+    8
+  ],
+  "regionName": "CELADON CITY",
+  "showMapName": false,
+  "regionMapSection": "MAPSEC_CELADON_CITY",
+  "mapType": "indoor",
+  "allowRunning": false,
+  "weather": "none",
+  "tiledAsset": "maps/CeladonCity_GameCorner_PrizeRoom_Frlg.tmj"
+}

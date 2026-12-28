@@ -1,0 +1,446 @@
+{
+  "id": "SSAnne_B1F_Room4_Frlg",
+  "name": "SSAnne_B1F_Room4_Frlg",
+  "width": 6,
+  "height": 9,
+  "tiles": [
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "cup"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "arrow_warp"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    }
+  ],
+  "warps": [
+    {
+      "at": {
+        "x": 4,
+        "y": 7
+      },
+      "destinationMap": "SSAnne_B1F_Corridor_Frlg",
+      "destinationWarpId": 4
+    }
+  ],
+  "connections": [],
+  "encounters": [],
+  "events": [
+    {
+      "kind": "trainer",
+      "localId": 1,
+      "at": {
+        "x": 3,
+        "y": 3
+      },
+      "graphicsId": "sailor_frlg",
+      "facing": "down",
+      "scriptId": "SSAnne_B1F_Room4_EventScript_Duncan",
+      "sightRange": 3,
+      "trainerId": "TRAINER_SAILOR_DUNCAN"
+    },
+    {
+      "kind": "trainer",
+      "localId": 2,
+      "at": {
+        "x": 2,
+        "y": 6
+      },
+      "graphicsId": "sailor_frlg",
+      "facing": "down",
+      "scriptId": "SSAnne_B1F_Room4_EventScript_Leonard",
+      "sightRange": 1,
+      "trainerId": "TRAINER_SAILOR_LEONARD",
+      "movement": {
+        "kind": "look",
+        "directions": [
+          "down",
+          "up",
+          "left",
+          "right"
+        ]
+      }
+    }
+  ],
+  "music": "mus_rg_ss_anne",
+  "metatiles": {
+    "4": {
+      "behavior": "normal",
+      "above": false
+    },
+    "5": {
+      "behavior": "normal",
+      "above": false
+    },
+    "12": {
+      "behavior": "tall_grass",
+      "above": true
+    },
+    "13": {
+      "behavior": "tall_grass",
+      "above": false
+    },
+    "601": {
+      "behavior": "sand",
+      "above": false
+    },
+    "602": {
+      "behavior": "shallow_water",
+      "above": false
+    },
+    "609": {
+      "behavior": "shallow_water",
+      "above": false
+    },
+    "610": {
+      "behavior": "shallow_water",
+      "above": false
+    },
+    "638": {
+      "behavior": "fast_water",
+      "above": false
+    },
+    "639": {
+      "behavior": "fast_water",
+      "above": false
+    },
+    "646": {
+      "behavior": "normal",
+      "above": false
+    },
+    "647": {
+      "behavior": "normal",
+      "above": false
+    }
+  },
+  "metatileIds": [
+    652,
+    652,
+    652,
+    652,
+    652,
+    652,
+    658,
+    827,
+    658,
+    658,
+    827,
+    658,
+    834,
+    835,
+    836,
+    776,
+    777,
+    778,
+    842,
+    843,
+    844,
+    784,
+    785,
+    786,
+    807,
+    828,
+    804,
+    804,
+    804,
+    804,
+    807,
+    804,
+    804,
+    804,
+    804,
+    804,
+    779,
+    804,
+    804,
+    804,
+    804,
+    804,
+    787,
+    804,
+    804,
+    829,
+    830,
+    831,
+    648,
+    648,
+    648,
+    714,
+    715,
+    716
+  ],
+  "border": [
+    648,
+    648,
+    648,
+    648
+  ],
+  "regionName": "S.S. ANNE",
+  "showMapName": true,
+  "regionMapSection": "MAPSEC_S_S_ANNE",
+  "mapType": "indoor",
+  "weather": "none",
+  "tiledAsset": "maps/SSAnne_B1F_Room4_Frlg.tmj"
+}

@@ -1,0 +1,660 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.10.2",
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "infinite": false,
+  "width": 13,
+  "height": 11,
+  "tilewidth": 16,
+  "tileheight": 16,
+  "nextlayerid": 4,
+  "nextobjectid": 12,
+  "properties": [
+    {
+      "name": "mapId",
+      "type": "string",
+      "value": "FuchsiaCity_WardensHouse_Frlg"
+    },
+    {
+      "name": "music",
+      "type": "string",
+      "value": "mus_rg_fuchsia"
+    },
+    {
+      "name": "weather",
+      "type": "string",
+      "value": "none"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "below",
+      "type": "tilelayer",
+      "width": 13,
+      "height": 11,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        443,
+        445,
+        443,
+        445,
+        349,
+        337,
+        337,
+        337,
+        481,
+        483,
+        337,
+        481,
+        483,
+        459,
+        461,
+        459,
+        461,
+        365,
+        353,
+        353,
+        353,
+        497,
+        499,
+        353,
+        497,
+        499,
+        667,
+        669,
+        667,
+        669,
+        573,
+        547,
+        547,
+        547,
+        547,
+        547,
+        547,
+        547,
+        547,
+        547,
+        531,
+        531,
+        531,
+        1489,
+        1491,
+        1509,
+        1511,
+        531,
+        531,
+        1485,
+        1501,
+        1487,
+        741,
+        717,
+        531,
+        583,
+        1493,
+        1495,
+        1513,
+        1515,
+        587,
+        531,
+        1503,
+        1507,
+        1353,
+        757,
+        733,
+        531,
+        615,
+        1497,
+        1499,
+        1497,
+        1499,
+        619,
+        531,
+        1505,
+        525,
+        1505,
+        743,
+        531,
+        531,
+        531,
+        531,
+        531,
+        531,
+        531,
+        531,
+        531,
+        549,
+        527,
+        549,
+        547,
+        531,
+        531,
+        531,
+        531,
+        531,
+        531,
+        531,
+        531,
+        531,
+        531,
+        531,
+        531,
+        685,
+        531,
+        531,
+        531,
+        531,
+        531,
+        531,
+        531,
+        531,
+        531,
+        531,
+        531,
+        683,
+        701,
+        531,
+        531,
+        531,
+        531,
+        639,
+        655,
+        671,
+        531,
+        531,
+        531,
+        531,
+        699,
+        17,
+        17,
+        17,
+        17,
+        17,
+        53,
+        55,
+        57,
+        17,
+        17,
+        17,
+        17,
+        17
+      ]
+    },
+    {
+      "id": 2,
+      "name": "above",
+      "type": "tilelayer",
+      "width": 13,
+      "height": 11,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1490,
+        1492,
+        1510,
+        1512,
+        0,
+        0,
+        1486,
+        1502,
+        1488,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        686,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        684,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        18,
+        18,
+        18,
+        18,
+        18,
+        0,
+        0,
+        0,
+        18,
+        18,
+        18,
+        18,
+        18
+      ]
+    },
+    {
+      "id": 3,
+      "name": "events",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "objects": [
+        {
+          "id": 1,
+          "name": "warp",
+          "type": "warp",
+          "x": 80,
+          "y": 160,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "FuchsiaCity_Frlg"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "warp",
+          "type": "warp",
+          "x": 96,
+          "y": 144,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "FuchsiaCity_Frlg"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "warp",
+          "type": "warp",
+          "x": 112,
+          "y": 160,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "FuchsiaCity_Frlg"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "npc",
+          "type": "npc",
+          "x": 48,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "FuchsiaCity_WardensHouse_EventScript_Warden"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "old_man_2"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "npc",
+          "type": "npc",
+          "x": 176,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_StrengthBoulder"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "pushable_boulder_frlg"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "item_ball",
+          "type": "item_ball",
+          "x": 176,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "FuchsiaCity_WardensHouse_EventScript_ItemRareCandy"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 3
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "item_ball"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "npc",
+          "type": "npc",
+          "x": 64,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "FuchsiaCity_WardensHouse_EventScript_PokemonJournalKoga"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 4
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "0"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "sign",
+          "type": "sign",
+          "x": 112,
+          "y": 64,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "FuchsiaCity_WardensHouse_EventScript_DisplaySign2"
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "sign",
+          "type": "sign",
+          "x": 64,
+          "y": 64,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "FuchsiaCity_WardensHouse_EventScript_DisplaySign1"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "sign",
+          "type": "sign",
+          "x": 80,
+          "y": 64,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "FuchsiaCity_WardensHouse_EventScript_DisplaySign1"
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "sign",
+          "type": "sign",
+          "x": 96,
+          "y": 64,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "FuchsiaCity_WardensHouse_EventScript_DisplaySign2"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "name": "buildingfrlg-museum",
+      "image": "../tilesets/buildingfrlg-museum.png",
+      "imagewidth": 512,
+      "imageheight": 784,
+      "tilewidth": 16,
+      "tileheight": 16,
+      "tilecount": 1550,
+      "columns": 32,
+      "margin": 0,
+      "spacing": 0
+    }
+  ]
+}

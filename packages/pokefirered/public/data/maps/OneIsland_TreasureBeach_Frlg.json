@@ -1,0 +1,6410 @@
+{
+  "id": "OneIsland_TreasureBeach_Frlg",
+  "name": "OneIsland_TreasureBeach_Frlg",
+  "width": 24,
+  "height": 40,
+  "tiles": [
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "shallow_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "shallow_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "shallow_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "shallow_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "shallow_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "shallow_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "shallow_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "shallow_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "shallow_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "shallow_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "shallow_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "shallow_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "shallow_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "shallow_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "shallow_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "shallow_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "shallow_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "shallow_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "shallow_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "shallow_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "shallow_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "shallow_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 1,
+      "behavior": "deep_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "shallow_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "shallow_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "shallow_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "shallow_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "shallow_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "shallow_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "shallow_water"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "shallow_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "shallow_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "shallow_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "sand"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "tall_grass"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "shallow_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "shallow_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "shallow_water"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    }
+  ],
+  "warps": [],
+  "connections": [
+    {
+      "direction": "up",
+      "mapId": "OneIsland_Frlg",
+      "offset": 0
+    }
+  ],
+  "encounters": [
+    {
+      "method": "land",
+      "rate": 21,
+      "slots": [
+        {
+          "speciesId": "spearow",
+          "minLevel": 32,
+          "maxLevel": 32,
+          "weight": 40
+        },
+        {
+          "speciesId": "tangela",
+          "minLevel": 33,
+          "maxLevel": 33,
+          "weight": 40
+        },
+        {
+          "speciesId": "spearow",
+          "minLevel": 31,
+          "maxLevel": 31,
+          "weight": 20
+        },
+        {
+          "speciesId": "tangela",
+          "minLevel": 35,
+          "maxLevel": 35,
+          "weight": 20
+        },
+        {
+          "speciesId": "fearow",
+          "minLevel": 36,
+          "maxLevel": 36,
+          "weight": 20
+        },
+        {
+          "speciesId": "meowth",
+          "minLevel": 31,
+          "maxLevel": 31,
+          "weight": 20
+        },
+        {
+          "speciesId": "fearow",
+          "minLevel": 38,
+          "maxLevel": 38,
+          "weight": 10
+        },
+        {
+          "speciesId": "psyduck",
+          "minLevel": 31,
+          "maxLevel": 31,
+          "weight": 5
+        },
+        {
+          "speciesId": "slowpoke",
+          "minLevel": 31,
+          "maxLevel": 31,
+          "weight": 5
+        },
+        {
+          "speciesId": "fearow",
+          "minLevel": 40,
+          "maxLevel": 40,
+          "weight": 8
+        },
+        {
+          "speciesId": "persian",
+          "minLevel": 37,
+          "maxLevel": 37,
+          "weight": 8
+        },
+        {
+          "speciesId": "fearow",
+          "minLevel": 40,
+          "maxLevel": 40,
+          "weight": 2
+        },
+        {
+          "speciesId": "persian",
+          "minLevel": 40,
+          "maxLevel": 40,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "method": "water",
+      "rate": 2,
+      "slots": [
+        {
+          "speciesId": "tentacool",
+          "minLevel": 5,
+          "maxLevel": 20,
+          "weight": 60
+        },
+        {
+          "speciesId": "tentacool",
+          "minLevel": 20,
+          "maxLevel": 35,
+          "weight": 30
+        },
+        {
+          "speciesId": "tentacool",
+          "minLevel": 35,
+          "maxLevel": 40,
+          "weight": 5
+        },
+        {
+          "speciesId": "tentacruel",
+          "minLevel": 35,
+          "maxLevel": 40,
+          "weight": 4
+        },
+        {
+          "speciesId": "tentacruel",
+          "minLevel": 35,
+          "maxLevel": 40,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "method": "fishing_old",
+      "rate": 20,
+      "slots": [
+        {
+          "speciesId": "magikarp",
+          "minLevel": 5,
+          "maxLevel": 5,
+          "weight": 70
+        },
+        {
+          "speciesId": "magikarp",
+          "minLevel": 5,
+          "maxLevel": 5,
+          "weight": 30
+        }
+      ]
+    },
+    {
+      "method": "fishing_good",
+      "rate": 20,
+      "slots": [
+        {
+          "speciesId": "horsea",
+          "minLevel": 5,
+          "maxLevel": 15,
+          "weight": 60
+        },
+        {
+          "speciesId": "magikarp",
+          "minLevel": 5,
+          "maxLevel": 15,
+          "weight": 20
+        },
+        {
+          "speciesId": "horsea",
+          "minLevel": 5,
+          "maxLevel": 15,
+          "weight": 20
+        }
+      ]
+    },
+    {
+      "method": "fishing_super",
+      "rate": 20,
+      "slots": [
+        {
+          "speciesId": "horsea",
+          "minLevel": 15,
+          "maxLevel": 25,
+          "weight": 80
+        },
+        {
+          "speciesId": "horsea",
+          "minLevel": 15,
+          "maxLevel": 25,
+          "weight": 80
+        },
+        {
+          "speciesId": "gyarados",
+          "minLevel": 15,
+          "maxLevel": 25,
+          "weight": 30
+        },
+        {
+          "speciesId": "seadra",
+          "minLevel": 25,
+          "maxLevel": 35,
+          "weight": 4
+        },
+        {
+          "speciesId": "kingler",
+          "minLevel": 25,
+          "maxLevel": 35,
+          "weight": 4
+        },
+        {
+          "speciesId": "psyduck",
+          "minLevel": 25,
+          "maxLevel": 35,
+          "weight": 1
+        },
+        {
+          "speciesId": "slowpoke",
+          "minLevel": 25,
+          "maxLevel": 35,
+          "weight": 1
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "kind": "trainer",
+      "localId": 1,
+      "at": {
+        "x": 8,
+        "y": 11
+      },
+      "graphicsId": "swimmer_f_water",
+      "facing": "down",
+      "scriptId": "OneIsland_TreasureBeach_EventScript_Amara",
+      "sightRange": 1,
+      "trainerId": "TRAINER_SWIMMER_FEMALE_AMARA",
+      "movement": {
+        "kind": "wander",
+        "axes": "both"
+      },
+      "range": {
+        "x": 2,
+        "y": 1
+      }
+    },
+    {
+      "kind": "npc",
+      "localId": 2,
+      "at": {
+        "x": 13,
+        "y": 20
+      },
+      "graphicsId": "boy",
+      "facing": "down",
+      "scriptId": "OneIsland_TreasureBeach_EventScript_Boy",
+      "movement": {
+        "kind": "wander",
+        "axes": "both"
+      },
+      "range": {
+        "x": 1,
+        "y": 1
+      }
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 8,
+        "y": 20
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_STARDUST",
+      "flag": "FLAG_HIDDEN_ITEM_ONE_ISLAND_TREASURE_BEACH_STARDUST",
+      "quantity": 1
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 13,
+        "y": 27
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_STARDUST",
+      "flag": "FLAG_HIDDEN_ITEM_ONE_ISLAND_TREASURE_BEACH_STARDUST_2",
+      "quantity": 1
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 11,
+        "y": 31
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_PEARL",
+      "flag": "FLAG_HIDDEN_ITEM_ONE_ISLAND_TREASURE_BEACH_PEARL",
+      "quantity": 1
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 9,
+        "y": 34
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_PEARL",
+      "flag": "FLAG_HIDDEN_ITEM_ONE_ISLAND_TREASURE_BEACH_PEARL_2",
+      "quantity": 1
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 15,
+        "y": 22
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_ULTRA_BALL",
+      "flag": "FLAG_HIDDEN_ITEM_ONE_ISLAND_TREASURE_BEACH_ULTRA_BALL",
+      "quantity": 1
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 16,
+        "y": 33
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_ULTRA_BALL",
+      "flag": "FLAG_HIDDEN_ITEM_ONE_ISLAND_TREASURE_BEACH_ULTRA_BALL_2",
+      "quantity": 1
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 15,
+        "y": 29
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_STAR_PIECE",
+      "flag": "FLAG_HIDDEN_ITEM_ONE_ISLAND_TREASURE_BEACH_STAR_PIECE",
+      "quantity": 1
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 8,
+        "y": 27
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_BIG_PEARL",
+      "flag": "FLAG_HIDDEN_ITEM_ONE_ISLAND_TREASURE_BEACH_BIG_PEARL",
+      "quantity": 1
+    }
+  ],
+  "music": "mus_rg_route3",
+  "metatiles": {
+    "1": {
+      "behavior": "normal",
+      "above": false
+    },
+    "9": {
+      "behavior": "normal",
+      "above": false
+    }
+  },
+  "metatileIds": [
+    465,
+    466,
+    467,
+    468,
+    299,
+    459,
+    460,
+    299,
+    299,
+    717,
+    760,
+    761,
+    761,
+    761,
+    762,
+    711,
+    299,
+    299,
+    467,
+    468,
+    299,
+    299,
+    300,
+    115,
+    473,
+    474,
+    299,
+    299,
+    299,
+    467,
+    468,
+    299,
+    299,
+    709,
+    768,
+    769,
+    769,
+    769,
+    770,
+    703,
+    299,
+    464,
+    473,
+    530,
+    531,
+    466,
+    300,
+    123,
+    473,
+    473,
+    299,
+    299,
+    299,
+    272,
+    273,
+    299,
+    299,
+    717,
+    755,
+    756,
+    757,
+    758,
+    759,
+    711,
+    464,
+    472,
+    473,
+    538,
+    539,
+    473,
+    304,
+    291,
+    473,
+    473,
+    299,
+    299,
+    299,
+    280,
+    281,
+    299,
+    299,
+    725,
+    763,
+    764,
+    765,
+    766,
+    767,
+    719,
+    472,
+    472,
+    473,
+    473,
+    473,
+    473,
+    473,
+    473,
+    473,
+    482,
+    299,
+    459,
+    460,
+    299,
+    299,
+    299,
+    299,
+    272,
+    273,
+    299,
+    299,
+    299,
+    299,
+    464,
+    530,
+    531,
+    473,
+    473,
+    473,
+    473,
+    530,
+    531,
+    473,
+    272,
+    273,
+    467,
+    468,
+    299,
+    299,
+    299,
+    299,
+    280,
+    281,
+    272,
+    273,
+    299,
+    299,
+    472,
+    538,
+    539,
+    473,
+    473,
+    473,
+    473,
+    538,
+    539,
+    473,
+    280,
+    281,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    280,
+    281,
+    299,
+    299,
+    480,
+    473,
+    473,
+    473,
+    473,
+    473,
+    473,
+    473,
+    473,
+    473,
+    299,
+    299,
+    459,
+    460,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    459,
+    460,
+    299,
+    299,
+    299,
+    480,
+    473,
+    472,
+    473,
+    473,
+    473,
+    473,
+    473,
+    473,
+    299,
+    299,
+    467,
+    468,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    467,
+    468,
+    299,
+    272,
+    273,
+    299,
+    480,
+    472,
+    473,
+    530,
+    531,
+    473,
+    473,
+    474,
+    272,
+    273,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    459,
+    460,
+    280,
+    281,
+    299,
+    299,
+    480,
+    473,
+    538,
+    539,
+    473,
+    473,
+    474,
+    280,
+    281,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    467,
+    468,
+    299,
+    272,
+    273,
+    299,
+    299,
+    299,
+    472,
+    472,
+    473,
+    473,
+    474,
+    299,
+    272,
+    273,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    280,
+    281,
+    299,
+    299,
+    299,
+    480,
+    473,
+    530,
+    531,
+    474,
+    466,
+    280,
+    281,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    272,
+    273,
+    299,
+    299,
+    299,
+    538,
+    539,
+    474,
+    474,
+    299,
+    272,
+    273,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    280,
+    281,
+    299,
+    299,
+    299,
+    480,
+    473,
+    474,
+    474,
+    299,
+    280,
+    281,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    272,
+    273,
+    299,
+    272,
+    273,
+    299,
+    473,
+    474,
+    474,
+    299,
+    272,
+    273,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    280,
+    281,
+    299,
+    280,
+    281,
+    299,
+    473,
+    474,
+    474,
+    299,
+    280,
+    281,
+    272,
+    273,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    459,
+    460,
+    299,
+    299,
+    473,
+    474,
+    482,
+    459,
+    460,
+    299,
+    280,
+    281,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    467,
+    468,
+    299,
+    299,
+    473,
+    474,
+    299,
+    467,
+    468,
+    299,
+    299,
+    299,
+    299,
+    268,
+    269,
+    269,
+    270,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    299,
+    459,
+    460,
+    473,
+    474,
+    272,
+    273,
+    299,
+    299,
+    299,
+    268,
+    269,
+    293,
+    277,
+    277,
+    294,
+    269,
+    269,
+    269,
+    270,
+    299,
+    299,
+    299,
+    299,
+    299,
+    467,
+    468,
+    473,
+    474,
+    280,
+    281,
+    299,
+    299,
+    268,
+    293,
+    277,
+    277,
+    277,
+    277,
+    277,
+    277,
+    277,
+    277,
+    294,
+    269,
+    270,
+    299,
+    299,
+    272,
+    273,
+    299,
+    473,
+    474,
+    299,
+    272,
+    273,
+    299,
+    276,
+    277,
+    277,
+    277,
+    277,
+    277,
+    277,
+    277,
+    277,
+    277,
+    277,
+    277,
+    278,
+    299,
+    299,
+    280,
+    281,
+    299,
+    473,
+    474,
+    299,
+    280,
+    281,
+    268,
+    293,
+    491,
+    490,
+    277,
+    277,
+    277,
+    277,
+    277,
+    491,
+    486,
+    490,
+    277,
+    294,
+    269,
+    270,
+    272,
+    273,
+    299,
+    472,
+    474,
+    459,
+    460,
+    299,
+    276,
+    277,
+    479,
+    485,
+    490,
+    277,
+    277,
+    491,
+    486,
+    487,
+    469,
+    488,
+    277,
+    277,
+    277,
+    278,
+    280,
+    281,
+    299,
+    480,
+    474,
+    467,
+    468,
+    299,
+    276,
+    277,
+    479,
+    1,
+    485,
+    486,
+    486,
+    487,
+    13,
+    13,
+    485,
+    486,
+    490,
+    277,
+    152,
+    916,
+    271,
+    287,
+    299,
+    299,
+    482,
+    459,
+    460,
+    268,
+    293,
+    491,
+    487,
+    13,
+    13,
+    13,
+    1,
+    13,
+    469,
+    470,
+    471,
+    13,
+    485,
+    486,
+    917,
+    113,
+    113,
+    502,
+    270,
+    299,
+    299,
+    467,
+    468,
+    276,
+    277,
+    479,
+    13,
+    469,
+    470,
+    471,
+    13,
+    16,
+    485,
+    490,
+    489,
+    471,
+    13,
+    13,
+    112,
+    113,
+    113,
+    162,
+    294,
+    270,
+    299,
+    272,
+    273,
+    276,
+    491,
+    487,
+    13,
+    477,
+    491,
+    487,
+    1,
+    13,
+    13,
+    485,
+    486,
+    487,
+    16,
+    104,
+    187,
+    113,
+    113,
+    186,
+    154,
+    278,
+    299,
+    280,
+    281,
+    276,
+    479,
+    1,
+    16,
+    485,
+    487,
+    13,
+    13,
+    16,
+    13,
+    13,
+    1,
+    13,
+    13,
+    112,
+    113,
+    107,
+    108,
+    109,
+    162,
+    278,
+    299,
+    299,
+    279,
+    911,
+    895,
+    105,
+    106,
+    13,
+    13,
+    1,
+    13,
+    13,
+    469,
+    471,
+    13,
+    469,
+    470,
+    918,
+    107,
+    187,
+    113,
+    117,
+    162,
+    278,
+    268,
+    269,
+    501,
+    107,
+    108,
+    109,
+    114,
+    470,
+    471,
+    13,
+    1,
+    13,
+    485,
+    487,
+    13,
+    485,
+    490,
+    160,
+    115,
+    113,
+    113,
+    117,
+    162,
+    278,
+    276,
+    152,
+    187,
+    115,
+    113,
+    117,
+    162,
+    486,
+    487,
+    16,
+    469,
+    471,
+    13,
+    13,
+    1,
+    13,
+    485,
+    917,
+    115,
+    113,
+    113,
+    117,
+    162,
+    278,
+    276,
+    160,
+    107,
+    187,
+    113,
+    117,
+    114,
+    13,
+    13,
+    13,
+    485,
+    487,
+    13,
+    1,
+    13,
+    13,
+    13,
+    112,
+    115,
+    113,
+    113,
+    117,
+    162,
+    294,
+    276,
+    160,
+    115,
+    113,
+    113,
+    117,
+    114,
+    471,
+    13,
+    1,
+    13,
+    13,
+    13,
+    13,
+    16,
+    469,
+    470,
+    918,
+    115,
+    113,
+    113,
+    117,
+    186,
+    154,
+    293,
+    160,
+    115,
+    113,
+    113,
+    117,
+    186,
+    895,
+    106,
+    469,
+    471,
+    16,
+    13,
+    104,
+    105,
+    903,
+    153,
+    187,
+    115,
+    113,
+    113,
+    186,
+    109,
+    162,
+    152,
+    187,
+    115,
+    113,
+    113,
+    186,
+    108,
+    109,
+    186,
+    903,
+    895,
+    105,
+    105,
+    187,
+    107,
+    108,
+    108,
+    108,
+    187,
+    113,
+    113,
+    113,
+    117,
+    162,
+    187,
+    113,
+    115,
+    113,
+    113,
+    113,
+    113,
+    186,
+    108,
+    109,
+    113,
+    113,
+    107,
+    108,
+    187,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    117,
+    162,
+    108,
+    108,
+    187,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    186,
+    108,
+    108,
+    187,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    117,
+    186,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    186,
+    108,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113,
+    113
+  ],
+  "border": [
+    473,
+    473,
+    473,
+    473
+  ],
+  "regionName": "TREASURE BEACH",
+  "showMapName": true,
+  "regionMapSection": "MAPSEC_TREASURE_BEACH",
+  "mapType": "route",
+  "allowCycling": true,
+  "cutGrass": [
+    {
+      "x": 12,
+      "y": 24,
+      "metatile": 1,
+      "impassable": false
+    },
+    {
+      "x": 13,
+      "y": 24,
+      "metatile": 1,
+      "impassable": false
+    },
+    {
+      "x": 7,
+      "y": 25,
+      "metatile": 1,
+      "impassable": false
+    },
+    {
+      "x": 8,
+      "y": 25,
+      "metatile": 1,
+      "impassable": false
+    },
+    {
+      "x": 9,
+      "y": 25,
+      "metatile": 1,
+      "impassable": false
+    },
+    {
+      "x": 11,
+      "y": 25,
+      "metatile": 1,
+      "impassable": false
+    },
+    {
+      "x": 15,
+      "y": 25,
+      "metatile": 1,
+      "impassable": false
+    },
+    {
+      "x": 6,
+      "y": 26,
+      "metatile": 1,
+      "impassable": false
+    },
+    {
+      "x": 10,
+      "y": 26,
+      "metatile": 1,
+      "impassable": false
+    },
+    {
+      "x": 16,
+      "y": 26,
+      "metatile": 1,
+      "impassable": false
+    },
+    {
+      "x": 17,
+      "y": 26,
+      "metatile": 1,
+      "impassable": false
+    },
+    {
+      "x": 6,
+      "y": 27,
+      "metatile": 1,
+      "impassable": false
+    },
+    {
+      "x": 11,
+      "y": 27,
+      "metatile": 1,
+      "impassable": false
+    },
+    {
+      "x": 12,
+      "y": 27,
+      "metatile": 1,
+      "impassable": false
+    },
+    {
+      "x": 9,
+      "y": 28,
+      "metatile": 1,
+      "impassable": false
+    },
+    {
+      "x": 10,
+      "y": 28,
+      "metatile": 1,
+      "impassable": false
+    },
+    {
+      "x": 12,
+      "y": 28,
+      "metatile": 1,
+      "impassable": false
+    },
+    {
+      "x": 13,
+      "y": 28,
+      "metatile": 1,
+      "impassable": false
+    },
+    {
+      "x": 15,
+      "y": 28,
+      "metatile": 1,
+      "impassable": false
+    },
+    {
+      "x": 16,
+      "y": 28,
+      "metatile": 1,
+      "impassable": false
+    },
+    {
+      "x": 7,
+      "y": 29,
+      "metatile": 1,
+      "impassable": false
+    },
+    {
+      "x": 8,
+      "y": 29,
+      "metatile": 1,
+      "impassable": false
+    },
+    {
+      "x": 10,
+      "y": 29,
+      "metatile": 1,
+      "impassable": false
+    },
+    {
+      "x": 11,
+      "y": 29,
+      "metatile": 1,
+      "impassable": false
+    },
+    {
+      "x": 14,
+      "y": 29,
+      "metatile": 1,
+      "impassable": false
+    },
+    {
+      "x": 9,
+      "y": 30,
+      "metatile": 1,
+      "impassable": false
+    },
+    {
+      "x": 11,
+      "y": 30,
+      "metatile": 1,
+      "impassable": false
+    },
+    {
+      "x": 14,
+      "y": 30,
+      "metatile": 1,
+      "impassable": false
+    },
+    {
+      "x": 12,
+      "y": 31,
+      "metatile": 1,
+      "impassable": false
+    },
+    {
+      "x": 13,
+      "y": 31,
+      "metatile": 1,
+      "impassable": false
+    },
+    {
+      "x": 15,
+      "y": 31,
+      "metatile": 1,
+      "impassable": false
+    },
+    {
+      "x": 7,
+      "y": 32,
+      "metatile": 1,
+      "impassable": false
+    },
+    {
+      "x": 8,
+      "y": 32,
+      "metatile": 1,
+      "impassable": false
+    },
+    {
+      "x": 9,
+      "y": 32,
+      "metatile": 1,
+      "impassable": false
+    },
+    {
+      "x": 12,
+      "y": 32,
+      "metatile": 1,
+      "impassable": false
+    },
+    {
+      "x": 14,
+      "y": 32,
+      "metatile": 1,
+      "impassable": false
+    },
+    {
+      "x": 15,
+      "y": 32,
+      "metatile": 1,
+      "impassable": false
+    },
+    {
+      "x": 16,
+      "y": 32,
+      "metatile": 1,
+      "impassable": false
+    },
+    {
+      "x": 8,
+      "y": 33,
+      "metatile": 1,
+      "impassable": false
+    },
+    {
+      "x": 10,
+      "y": 33,
+      "metatile": 1,
+      "impassable": false
+    },
+    {
+      "x": 11,
+      "y": 33,
+      "metatile": 1,
+      "impassable": false
+    },
+    {
+      "x": 12,
+      "y": 33,
+      "metatile": 1,
+      "impassable": false
+    },
+    {
+      "x": 13,
+      "y": 33,
+      "metatile": 1,
+      "impassable": false
+    },
+    {
+      "x": 12,
+      "y": 34,
+      "metatile": 1,
+      "impassable": false
+    }
+  ],
+  "weather": "sunny",
+  "tiledAsset": "maps/OneIsland_TreasureBeach_Frlg.tmj"
+}

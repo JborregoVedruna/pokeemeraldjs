@@ -1,0 +1,492 @@
+{
+  "id": "MtEmber_RubyPath_B2F_Stairs_Frlg",
+  "name": "MtEmber_RubyPath_B2F_Stairs_Frlg",
+  "width": 8,
+  "height": 6,
+  "tiles": [
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "cave"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "cave"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "cave"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "cave"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "cave"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "cave"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "cave"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "cave"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "cave"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "cave"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "cave"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "cave"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "cave"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "impassable_north"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "cave"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "cave"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "cave"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "cave"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "impassable_north"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "impassable_north"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "impassable_north"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "impassable_north"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "cave"
+    }
+  ],
+  "warps": [
+    {
+      "at": {
+        "x": 6,
+        "y": 1
+      },
+      "destinationMap": "MtEmber_RubyPath_B1F_Stairs_Frlg",
+      "destinationWarpId": 1
+    },
+    {
+      "at": {
+        "x": 1,
+        "y": 4
+      },
+      "destinationMap": "MtEmber_RubyPath_1F_Frlg",
+      "destinationWarpId": 2
+    }
+  ],
+  "connections": [],
+  "encounters": [
+    {
+      "method": "land",
+      "rate": 7,
+      "slots": [
+        {
+          "speciesId": "geodude",
+          "minLevel": 38,
+          "maxLevel": 38,
+          "weight": 20
+        },
+        {
+          "speciesId": "geodude",
+          "minLevel": 36,
+          "maxLevel": 36,
+          "weight": 20
+        },
+        {
+          "speciesId": "geodude",
+          "minLevel": 34,
+          "maxLevel": 34,
+          "weight": 10
+        },
+        {
+          "speciesId": "geodude",
+          "minLevel": 40,
+          "maxLevel": 40,
+          "weight": 10
+        },
+        {
+          "speciesId": "slugma",
+          "minLevel": 24,
+          "maxLevel": 24,
+          "weight": 10
+        },
+        {
+          "speciesId": "slugma",
+          "minLevel": 26,
+          "maxLevel": 26,
+          "weight": 10
+        },
+        {
+          "speciesId": "geodude",
+          "minLevel": 42,
+          "maxLevel": 42,
+          "weight": 5
+        },
+        {
+          "speciesId": "slugma",
+          "minLevel": 28,
+          "maxLevel": 28,
+          "weight": 5
+        },
+        {
+          "speciesId": "geodude",
+          "minLevel": 42,
+          "maxLevel": 42,
+          "weight": 4
+        },
+        {
+          "speciesId": "slugma",
+          "minLevel": 30,
+          "maxLevel": 30,
+          "weight": 4
+        },
+        {
+          "speciesId": "geodude",
+          "minLevel": 42,
+          "maxLevel": 42,
+          "weight": 1
+        },
+        {
+          "speciesId": "slugma",
+          "minLevel": 30,
+          "maxLevel": 30,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "method": "rock_smash",
+      "rate": 50,
+      "slots": [
+        {
+          "speciesId": "geodude",
+          "minLevel": 25,
+          "maxLevel": 35,
+          "weight": 60
+        },
+        {
+          "speciesId": "graveler",
+          "minLevel": 30,
+          "maxLevel": 45,
+          "weight": 30
+        },
+        {
+          "speciesId": "graveler",
+          "minLevel": 35,
+          "maxLevel": 50,
+          "weight": 5
+        },
+        {
+          "speciesId": "geodude",
+          "minLevel": 30,
+          "maxLevel": 40,
+          "weight": 4
+        },
+        {
+          "speciesId": "geodude",
+          "minLevel": 30,
+          "maxLevel": 40,
+          "weight": 1
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "kind": "npc",
+      "localId": 1,
+      "at": {
+        "x": 4,
+        "y": 3
+      },
+      "graphicsId": "breakable_rock_frlg",
+      "facing": "down",
+      "scriptId": "EventScript_RockSmash",
+      "hideFlag": "FLAG_TEMP_12",
+      "movement": {
+        "kind": "look",
+        "directions": [
+          "down",
+          "up",
+          "left",
+          "right"
+        ]
+      }
+    },
+    {
+      "kind": "npc",
+      "localId": 2,
+      "at": {
+        "x": 6,
+        "y": 2
+      },
+      "graphicsId": "breakable_rock_frlg",
+      "facing": "down",
+      "scriptId": "EventScript_RockSmash",
+      "hideFlag": "FLAG_TEMP_13",
+      "movement": {
+        "kind": "look",
+        "directions": [
+          "down",
+          "up",
+          "left",
+          "right"
+        ]
+      }
+    }
+  ],
+  "music": "mus_rg_sevii_cave",
+  "metatileIds": [
+    657,
+    657,
+    657,
+    809,
+    667,
+    665,
+    665,
+    668,
+    657,
+    811,
+    657,
+    657,
+    658,
+    641,
+    687,
+    656,
+    719,
+    657,
+    657,
+    667,
+    666,
+    641,
+    641,
+    656,
+    667,
+    655,
+    665,
+    666,
+    641,
+    641,
+    648,
+    649,
+    658,
+    662,
+    641,
+    641,
+    641,
+    641,
+    656,
+    719,
+    649,
+    649,
+    808,
+    649,
+    649,
+    810,
+    727,
+    657
+  ],
+  "border": [
+    657,
+    657,
+    657,
+    657
+  ],
+  "regionName": "MT. EMBER",
+  "showMapName": true,
+  "regionMapSection": "MAPSEC_MT_EMBER",
+  "mapType": "underground",
+  "allowEscaping": true,
+  "allowCycling": true,
+  "weather": "none",
+  "tiledAsset": "maps/MtEmber_RubyPath_B2F_Stairs_Frlg.tmj"
+}

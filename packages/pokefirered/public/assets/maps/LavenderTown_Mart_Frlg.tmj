@@ -1,0 +1,500 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.10.2",
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "infinite": false,
+  "width": 11,
+  "height": 9,
+  "tilewidth": 16,
+  "tileheight": 16,
+  "nextlayerid": 4,
+  "nextobjectid": 8,
+  "properties": [
+    {
+      "name": "mapId",
+      "type": "string",
+      "value": "LavenderTown_Mart_Frlg"
+    },
+    {
+      "name": "music",
+      "type": "string",
+      "value": "mus_rg_poke_center"
+    },
+    {
+      "name": "weather",
+      "type": "string",
+      "value": "none"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "below",
+      "type": "tilelayer",
+      "width": 11,
+      "height": 9,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        1313,
+        1291,
+        1293,
+        1291,
+        1295,
+        1295,
+        1295,
+        1317,
+        1319,
+        1321,
+        1315,
+        1329,
+        1387,
+        1309,
+        1323,
+        1311,
+        1311,
+        1311,
+        1333,
+        1335,
+        1337,
+        1331,
+        1345,
+        1389,
+        1289,
+        1339,
+        1287,
+        1289,
+        1289,
+        1349,
+        1351,
+        1353,
+        1347,
+        1361,
+        1363,
+        1365,
+        1355,
+        1303,
+        1283,
+        1283,
+        1325,
+        1327,
+        1283,
+        1325,
+        1377,
+        1379,
+        1381,
+        1371,
+        1303,
+        1283,
+        1283,
+        1341,
+        1343,
+        1303,
+        1341,
+        1285,
+        1391,
+        1401,
+        1289,
+        1305,
+        1283,
+        1283,
+        1357,
+        1359,
+        1303,
+        1357,
+        1285,
+        1411,
+        1413,
+        1303,
+        1283,
+        1283,
+        1283,
+        1373,
+        1375,
+        1303,
+        1373,
+        1403,
+        1301,
+        1289,
+        1393,
+        1395,
+        1397,
+        1283,
+        1301,
+        1289,
+        1305,
+        1405,
+        17,
+        17,
+        17,
+        53,
+        55,
+        57,
+        17,
+        17,
+        17,
+        17,
+        17
+      ]
+    },
+    {
+      "id": 2,
+      "name": "above",
+      "type": "tilelayer",
+      "width": 11,
+      "height": 9,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1362,
+        1364,
+        1366,
+        0,
+        0,
+        0,
+        0,
+        1326,
+        1328,
+        0,
+        1326,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1392,
+        1402,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1404,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1406,
+        18,
+        18,
+        18,
+        0,
+        0,
+        0,
+        18,
+        18,
+        18,
+        18,
+        18
+      ]
+    },
+    {
+      "id": 3,
+      "name": "events",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "objects": [
+        {
+          "id": 1,
+          "name": "warp",
+          "type": "warp",
+          "x": 48,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "LavenderTown_Frlg"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "warp",
+          "type": "warp",
+          "x": 64,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "LavenderTown_Frlg"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "warp",
+          "type": "warp",
+          "x": 80,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "LavenderTown_Frlg"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "npc",
+          "type": "npc",
+          "x": 32,
+          "y": 48,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LavenderTown_Mart_EventScript_Clerk"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "clerk"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "right"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "npc",
+          "type": "npc",
+          "x": 96,
+          "y": 32,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LavenderTown_Mart_EventScript_BaldingMan"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "balding_man"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "npc",
+          "type": "npc",
+          "x": 144,
+          "y": 32,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LavenderTown_Mart_EventScript_Rocker"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 3
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "rocker"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "npc",
+          "type": "npc",
+          "x": 144,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "LavenderTown_Mart_EventScript_Youngster"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 4
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "youngster_frlg"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "left"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "name": "buildingfrlg-mart",
+      "image": "../tilesets/buildingfrlg-mart.png",
+      "imagewidth": 512,
+      "imageheight": 720,
+      "tilewidth": 16,
+      "tileheight": 16,
+      "tilecount": 1414,
+      "columns": 32,
+      "margin": 0,
+      "spacing": 0
+    }
+  ]
+}

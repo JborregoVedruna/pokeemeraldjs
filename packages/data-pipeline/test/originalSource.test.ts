@@ -15,6 +15,7 @@ import { layered, type RgbaImage } from '../src/lib/gbaGraphics';
 import { helpConfig, helpData, helpStrings, startMenuNotes } from '../src/lib/help';
 import { lessonsConfig, lessonsStrings } from '../src/lib/lessons';
 import { machineNumbers } from '../src/lib/machines';
+import { moveAliases } from '../src/lib/names';
 import { OriginalSource } from '../src/lib/OriginalSource';
 import { withAdditions } from '../src/lib/originalScripts';
 import { recapConfig, recapStrings } from '../src/lib/recap';
@@ -48,6 +49,10 @@ describe('leer el C y los guiones de pokefirered', () => {
   it('las MT y MO por su número, como las nombran los guiones de Kanto', () => {
     const { root } = sourceOf({ 'include/constants/tms_hms.h': '#define FOREACH_TM(F) \\\n    F(FOCUS_PUNCH) \\\n    F(DIG)\n\n#define FOREACH_HM(F) \\\n    F(CUT)\n' });
     expect([...machineNumbers(root)]).toEqual([['ITEM_TM01', 'ITEM_TM_FOCUS_PUNCH'], ['ITEM_TM02', 'ITEM_TM_DIG'], ['ITEM_HM01', 'ITEM_HM_CUT']]);
+  });
+
+  it('los movimientos que cambiaron de nombre, por el de ahora', () => {
+    expect([...moveAliases('enum Move {\n    MOVE_HIGH_JUMP_KICK = 136,\n    MOVE_HI_JUMP_KICK = MOVE_HIGH_JUMP_KICK, // Pre-Gen VI name\n};\n')]).toEqual([['MOVE_HI_JUMP_KICK', 'MOVE_HIGH_JUMP_KICK']]);
   });
 
   it('a un guion se le añaden líneas delante o detrás de otra, y si no está, se dice', () => {

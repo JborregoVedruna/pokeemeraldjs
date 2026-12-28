@@ -11,3 +11,7 @@ export const isNoneConstant = (value: string): boolean => /_NONE$/.test(value.tr
 /** Los nombres antiguos de objetos (`ITEM_X_DEFEND = ITEM_X_DEFENSE` en items.h) y el que tienen ahora. */
 export const itemAliases = (itemsHeader: string): ReadonlyMap<string, string> =>
   new Map([...itemsHeader.matchAll(/^\s*(ITEM_[A-Z0-9_]+)\s*=\s*(ITEM_[A-Z0-9_]+)/gm)].map((m) => [m[1] ?? '', m[2] ?? '']));
+
+/** Los nombres antiguos de los movimientos (`MOVE_FAINT_ATTACK = MOVE_FEINT_ATTACK` en moves.h) y el que tienen ahora. */
+export const moveAliases = (movesHeader: string): ReadonlyMap<string, string> =>
+  new Map([...movesHeader.matchAll(/^\s*(MOVE_[A-Z0-9_]+)\s*=\s*(MOVE_[A-Z0-9_]+)/gm)].map((m) => [m[1] ?? '', m[2] ?? '']));

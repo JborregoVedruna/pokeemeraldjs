@@ -1,0 +1,2253 @@
+{
+  "id": "CeladonCity_GameCorner_Frlg",
+  "name": "CeladonCity_GameCorner_Frlg",
+  "width": 18,
+  "height": 15,
+  "tiles": [
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "counter"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "pokecenter_bookshelf"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "pokecenter_bookshelf"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "pokecenter_bookshelf"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "pokecenter_bookshelf"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "counter"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "counter"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "counter"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "stairs_down_right"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "counter"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "counter"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "counter"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "counter"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "counter"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "counter"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "counter"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "arrow_warp"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    }
+  ],
+  "warps": [
+    {
+      "at": {
+        "x": 9,
+        "y": 13
+      },
+      "destinationMap": "CeladonCity_Frlg",
+      "destinationWarpId": 0
+    },
+    {
+      "at": {
+        "x": 10,
+        "y": 13
+      },
+      "destinationMap": "CeladonCity_Frlg",
+      "destinationWarpId": 0
+    },
+    {
+      "at": {
+        "x": 11,
+        "y": 13
+      },
+      "destinationMap": "CeladonCity_Frlg",
+      "destinationWarpId": 0
+    },
+    {
+      "at": {
+        "x": 15,
+        "y": 2
+      },
+      "destinationMap": "RocketHideout_B1F_Frlg",
+      "destinationWarpId": 0
+    }
+  ],
+  "connections": [],
+  "encounters": [],
+  "events": [
+    {
+      "kind": "npc",
+      "localId": 1,
+      "at": {
+        "x": 4,
+        "y": 2
+      },
+      "graphicsId": "worker_f",
+      "facing": "down",
+      "scriptId": "CeladonCity_GameCorner_EventScript_InfoClerk"
+    },
+    {
+      "kind": "npc",
+      "localId": 2,
+      "at": {
+        "x": 6,
+        "y": 2
+      },
+      "graphicsId": "worker_m",
+      "facing": "down",
+      "scriptId": "CeladonCity_GameCorner_EventScript_CoinsClerk"
+    },
+    {
+      "kind": "npc",
+      "localId": 3,
+      "at": {
+        "x": 1,
+        "y": 6
+      },
+      "graphicsId": "balding_man",
+      "facing": "left",
+      "scriptId": "CeladonCity_GameCorner_EventScript_BaldingMan"
+    },
+    {
+      "kind": "npc",
+      "localId": 4,
+      "at": {
+        "x": 1,
+        "y": 8
+      },
+      "graphicsId": "woman_2_frlg",
+      "facing": "left",
+      "scriptId": "CeladonCity_GameCorner_EventScript_Woman1"
+    },
+    {
+      "kind": "npc",
+      "localId": 5,
+      "at": {
+        "x": 4,
+        "y": 7
+      },
+      "graphicsId": "fisher",
+      "facing": "right",
+      "scriptId": "CeladonCity_GameCorner_EventScript_Fisher"
+    },
+    {
+      "kind": "npc",
+      "localId": 6,
+      "at": {
+        "x": 7,
+        "y": 10
+      },
+      "graphicsId": "gym_guy",
+      "facing": "left",
+      "scriptId": "CeladonCity_GameCorner_EventScript_GymGuy"
+    },
+    {
+      "kind": "npc",
+      "localId": 7,
+      "at": {
+        "x": 7,
+        "y": 8
+      },
+      "graphicsId": "woman_1_frlg",
+      "facing": "left",
+      "scriptId": "CeladonCity_GameCorner_EventScript_Woman2"
+    },
+    {
+      "kind": "npc",
+      "localId": 8,
+      "at": {
+        "x": 10,
+        "y": 9
+      },
+      "graphicsId": "old_man_2",
+      "facing": "right",
+      "scriptId": "CeladonCity_GameCorner_EventScript_OldMan"
+    },
+    {
+      "kind": "npc",
+      "localId": 9,
+      "at": {
+        "x": 13,
+        "y": 7
+      },
+      "graphicsId": "scientist",
+      "facing": "left",
+      "scriptId": "CeladonCity_GameCorner_EventScript_Scientist"
+    },
+    {
+      "kind": "npc",
+      "localId": 10,
+      "at": {
+        "x": 16,
+        "y": 10
+      },
+      "graphicsId": "gentleman_frlg",
+      "facing": "right",
+      "scriptId": "CeladonCity_GameCorner_EventScript_Gentleman"
+    },
+    {
+      "kind": "trainer",
+      "localId": 11,
+      "localIdName": "LOCALID_GAME_CORNER_GRUNT",
+      "at": {
+        "x": 11,
+        "y": 2
+      },
+      "graphicsId": "rocket_m",
+      "facing": "up",
+      "scriptId": "CeladonCity_GameCorner_EventScript_RocketGrunt",
+      "sightRange": 0,
+      "trainerId": "TRAINER_TEAM_ROCKET_GRUNT_7",
+      "hideFlag": "FLAG_HIDE_GAME_CORNER_ROCKET"
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 2,
+        "y": 4
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_NONE",
+      "flag": "FLAG_HIDDEN_ITEM_CELADON_CITY_GAME_CORNER_COINS",
+      "quantity": 10
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 3,
+        "y": 8
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_NONE",
+      "flag": "FLAG_HIDDEN_ITEM_CELADON_CITY_GAME_CORNER_COINS_2",
+      "quantity": 10
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 2,
+        "y": 11
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_NONE",
+      "flag": "FLAG_HIDDEN_ITEM_CELADON_CITY_GAME_CORNER_COINS_3",
+      "quantity": 20
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 6,
+        "y": 12
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_NONE",
+      "flag": "FLAG_HIDDEN_ITEM_CELADON_CITY_GAME_CORNER_COINS_4",
+      "quantity": 10
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 9,
+        "y": 9
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_NONE",
+      "flag": "FLAG_HIDDEN_ITEM_CELADON_CITY_GAME_CORNER_COINS_5",
+      "quantity": 10
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 8,
+        "y": 5
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_NONE",
+      "flag": "FLAG_HIDDEN_ITEM_CELADON_CITY_GAME_CORNER_COINS_6",
+      "quantity": 20
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 10,
+        "y": 4
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_NONE",
+      "flag": "FLAG_HIDDEN_ITEM_CELADON_CITY_GAME_CORNER_COINS_7",
+      "quantity": 10
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 13,
+        "y": 3
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_NONE",
+      "flag": "FLAG_HIDDEN_ITEM_CELADON_CITY_GAME_CORNER_COINS_8",
+      "quantity": 10
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 15,
+        "y": 5
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_NONE",
+      "flag": "FLAG_HIDDEN_ITEM_CELADON_CITY_GAME_CORNER_COINS_9",
+      "quantity": 10
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 17,
+        "y": 5
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_NONE",
+      "flag": "FLAG_HIDDEN_ITEM_CELADON_CITY_GAME_CORNER_COINS_10",
+      "quantity": 40
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 15,
+        "y": 13
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_NONE",
+      "flag": "FLAG_HIDDEN_ITEM_CELADON_CITY_GAME_CORNER_COINS_11",
+      "quantity": 100
+    },
+    {
+      "kind": "hidden_item",
+      "at": {
+        "x": 12,
+        "y": 12
+      },
+      "scriptId": "EventScript_HiddenItemScript",
+      "item": "ITEM_NONE",
+      "flag": "FLAG_HIDDEN_ITEM_CELADON_CITY_GAME_CORNER_COINS_12",
+      "quantity": 10
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 0,
+        "y": 7
+      },
+      "scriptId": "CeladonCity_GameCorner_EventScript_SlotMachine0",
+      "facing": "left"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 0,
+        "y": 9
+      },
+      "scriptId": "CeladonCity_GameCorner_EventScript_SlotMachine1",
+      "facing": "left"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 0,
+        "y": 10
+      },
+      "scriptId": "CeladonCity_GameCorner_EventScript_SlotMachine2",
+      "facing": "left"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 5,
+        "y": 6
+      },
+      "scriptId": "CeladonCity_GameCorner_EventScript_SlotMachine3",
+      "facing": "right"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 5,
+        "y": 8
+      },
+      "scriptId": "CeladonCity_GameCorner_EventScript_UnusableSlotMachine1",
+      "facing": "right"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 5,
+        "y": 9
+      },
+      "scriptId": "CeladonCity_GameCorner_EventScript_SlotMachine5",
+      "facing": "right"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 5,
+        "y": 10
+      },
+      "scriptId": "CeladonCity_GameCorner_EventScript_SlotMachine6",
+      "facing": "right"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 6,
+        "y": 6
+      },
+      "scriptId": "CeladonCity_GameCorner_EventScript_SlotMachine7",
+      "facing": "left"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 6,
+        "y": 7
+      },
+      "scriptId": "CeladonCity_GameCorner_EventScript_SlotMachine8",
+      "facing": "left"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 6,
+        "y": 9
+      },
+      "scriptId": "CeladonCity_GameCorner_EventScript_SlotMachine9",
+      "facing": "left"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 11,
+        "y": 6
+      },
+      "scriptId": "CeladonCity_GameCorner_EventScript_SlotMachine10",
+      "facing": "right"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 11,
+        "y": 7
+      },
+      "scriptId": "CeladonCity_GameCorner_EventScript_SlotMachine11",
+      "facing": "right"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 11,
+        "y": 8
+      },
+      "scriptId": "CeladonCity_GameCorner_EventScript_SlotMachine12",
+      "facing": "right"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 11,
+        "y": 10
+      },
+      "scriptId": "CeladonCity_GameCorner_EventScript_SlotMachine13",
+      "facing": "right"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 12,
+        "y": 6
+      },
+      "scriptId": "CeladonCity_GameCorner_EventScript_SlotMachine14",
+      "facing": "left"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 12,
+        "y": 8
+      },
+      "scriptId": "CeladonCity_GameCorner_EventScript_UnusableSlotMachine2",
+      "facing": "left"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 12,
+        "y": 9
+      },
+      "scriptId": "CeladonCity_GameCorner_EventScript_SlotMachine16",
+      "facing": "left"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 12,
+        "y": 10
+      },
+      "scriptId": "CeladonCity_GameCorner_EventScript_SlotMachine17",
+      "facing": "left"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 17,
+        "y": 6
+      },
+      "scriptId": "CeladonCity_GameCorner_EventScript_UnusableSlotMachine3",
+      "facing": "right"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 17,
+        "y": 7
+      },
+      "scriptId": "CeladonCity_GameCorner_EventScript_SlotMachine19",
+      "facing": "right"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 17,
+        "y": 8
+      },
+      "scriptId": "CeladonCity_GameCorner_EventScript_SlotMachine20",
+      "facing": "right"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 17,
+        "y": 9
+      },
+      "scriptId": "CeladonCity_GameCorner_EventScript_SlotMachine21",
+      "facing": "right"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 11,
+        "y": 1
+      },
+      "scriptId": "CeladonCity_GameCorner_EventScript_Poster",
+      "facing": "any"
+    },
+    {
+      "kind": "sign",
+      "at": {
+        "x": 17,
+        "y": 13
+      },
+      "scriptId": "CeladonCity_GameCorner_EventScript_PhotoPrinter",
+      "facing": "right"
+    }
+  ],
+  "music": "mus_rg_game_corner",
+  "metatiles": {
+    "4": {
+      "behavior": "normal",
+      "above": false
+    },
+    "5": {
+      "behavior": "normal",
+      "above": false
+    },
+    "12": {
+      "behavior": "normal",
+      "above": false
+    },
+    "13": {
+      "behavior": "normal",
+      "above": false
+    },
+    "601": {
+      "behavior": "normal",
+      "above": false
+    },
+    "602": {
+      "behavior": "normal",
+      "above": false
+    },
+    "609": {
+      "behavior": "normal",
+      "above": false
+    },
+    "610": {
+      "behavior": "normal",
+      "above": false
+    },
+    "638": {
+      "behavior": "normal",
+      "above": false
+    },
+    "639": {
+      "behavior": "normal",
+      "above": false
+    },
+    "646": {
+      "behavior": "normal",
+      "above": false
+    },
+    "647": {
+      "behavior": "counter",
+      "above": false
+    },
+    "658": {
+      "behavior": "normal",
+      "above": false
+    },
+    "666": {
+      "behavior": "normal",
+      "above": true
+    },
+    "669": {
+      "behavior": "stairs_down_right",
+      "above": false
+    },
+    "670": {
+      "behavior": "normal",
+      "above": false
+    },
+    "671": {
+      "behavior": "normal",
+      "above": false
+    },
+    "677": {
+      "behavior": "normal",
+      "above": true
+    },
+    "678": {
+      "behavior": "normal",
+      "above": true
+    },
+    "679": {
+      "behavior": "normal",
+      "above": true
+    },
+    "686": {
+      "behavior": "normal",
+      "above": false
+    },
+    "687": {
+      "behavior": "normal",
+      "above": false
+    },
+    "719": {
+      "behavior": "normal",
+      "above": true
+    },
+    "727": {
+      "behavior": "normal",
+      "above": false
+    }
+  },
+  "metatileIds": [
+    641,
+    641,
+    645,
+    646,
+    642,
+    643,
+    644,
+    645,
+    646,
+    641,
+    641,
+    695,
+    641,
+    641,
+    641,
+    641,
+    641,
+    641,
+    718,
+    647,
+    653,
+    654,
+    650,
+    651,
+    652,
+    653,
+    654,
+    647,
+    649,
+    703,
+    649,
+    649,
+    649,
+    649,
+    649,
+    649,
+    726,
+    663,
+    708,
+    711,
+    692,
+    693,
+    694,
+    710,
+    788,
+    655,
+    658,
+    658,
+    658,
+    658,
+    658,
+    669,
+    670,
+    671,
+    658,
+    667,
+    673,
+    674,
+    700,
+    701,
+    702,
+    672,
+    673,
+    675,
+    659,
+    657,
+    657,
+    657,
+    677,
+    719,
+    678,
+    679,
+    658,
+    684,
+    656,
+    656,
+    656,
+    656,
+    656,
+    656,
+    656,
+    656,
+    648,
+    657,
+    657,
+    657,
+    685,
+    727,
+    686,
+    687,
+    729,
+    657,
+    657,
+    657,
+    657,
+    680,
+    681,
+    657,
+    657,
+    657,
+    657,
+    680,
+    681,
+    657,
+    684,
+    656,
+    656,
+    728,
+    697,
+    683,
+    657,
+    657,
+    682,
+    696,
+    697,
+    683,
+    657,
+    657,
+    682,
+    696,
+    697,
+    683,
+    657,
+    657,
+    682,
+    696,
+    697,
+    691,
+    657,
+    657,
+    690,
+    696,
+    697,
+    691,
+    657,
+    657,
+    690,
+    696,
+    697,
+    691,
+    657,
+    657,
+    690,
+    696,
+    697,
+    699,
+    657,
+    657,
+    698,
+    696,
+    697,
+    699,
+    657,
+    657,
+    698,
+    696,
+    697,
+    699,
+    657,
+    657,
+    698,
+    696,
+    697,
+    691,
+    657,
+    657,
+    690,
+    696,
+    697,
+    691,
+    657,
+    657,
+    690,
+    696,
+    697,
+    691,
+    657,
+    657,
+    690,
+    696,
+    705,
+    699,
+    657,
+    657,
+    698,
+    704,
+    705,
+    699,
+    657,
+    657,
+    698,
+    704,
+    705,
+    699,
+    657,
+    657,
+    698,
+    704,
+    658,
+    648,
+    657,
+    657,
+    657,
+    712,
+    713,
+    648,
+    657,
+    657,
+    657,
+    712,
+    713,
+    648,
+    657,
+    657,
+    657,
+    712,
+    725,
+    657,
+    657,
+    657,
+    657,
+    657,
+    657,
+    657,
+    657,
+    657,
+    657,
+    657,
+    657,
+    657,
+    657,
+    657,
+    657,
+    734,
+    726,
+    657,
+    657,
+    657,
+    657,
+    657,
+    657,
+    657,
+    720,
+    721,
+    722,
+    657,
+    657,
+    657,
+    657,
+    657,
+    657,
+    735,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    26,
+    27,
+    28,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8
+  ],
+  "border": [
+    8,
+    8,
+    8,
+    8
+  ],
+  "regionName": "CELADON CITY",
+  "showMapName": false,
+  "regionMapSection": "MAPSEC_CELADON_CITY",
+  "mapType": "indoor",
+  "allowRunning": false,
+  "weather": "none",
+  "tiledAsset": "maps/CeladonCity_GameCorner_Frlg.tmj"
+}

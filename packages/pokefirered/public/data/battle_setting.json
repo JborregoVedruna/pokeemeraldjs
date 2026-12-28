@@ -1,0 +1,50 @@
+{
+  "environments": [
+    "grass",
+    "long_grass",
+    "sand",
+    "underwater",
+    "water",
+    "pond",
+    "mountain",
+    "cave",
+    "building",
+    "plain",
+    "link",
+    "gym",
+    "leader",
+    "indoor_2",
+    "indoor_1",
+    "lorelei",
+    "bruno",
+    "agatha",
+    "lance",
+    "champion"
+  ],
+  "environmentSlides": {
+    "grass": 1,
+    "long_grass": 1,
+    "sand": 2,
+    "underwater": 2,
+    "water": 2,
+    "pond": 1,
+    "mountain": 1,
+    "cave": 1,
+    "building": 3,
+    "plain": 3,
+    "link": 3,
+    "gym": 3,
+    "leader": 3,
+    "indoor_2": 3,
+    "indoor_1": 3,
+    "lorelei": 3,
+    "bruno": 3,
+    "agatha": 3,
+    "lance": 3,
+    "champion": 3
+  },
+  "playerBacks": {
+    "male": "red",
+    "female": "leaf"
+  }
+}

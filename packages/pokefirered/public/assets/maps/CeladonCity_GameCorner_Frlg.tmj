@@ -1,0 +1,1749 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.10.2",
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "infinite": false,
+  "width": 18,
+  "height": 15,
+  "tilewidth": 16,
+  "tileheight": 16,
+  "nextlayerid": 4,
+  "nextobjectid": 52,
+  "properties": [
+    {
+      "name": "mapId",
+      "type": "string",
+      "value": "CeladonCity_GameCorner_Frlg"
+    },
+    {
+      "name": "music",
+      "type": "string",
+      "value": "mus_rg_game_corner"
+    },
+    {
+      "name": "weather",
+      "type": "string",
+      "value": "none"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "below",
+      "type": "tilelayer",
+      "width": 18,
+      "height": 15,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        1283,
+        1283,
+        1291,
+        1293,
+        1285,
+        1287,
+        1289,
+        1291,
+        1293,
+        1283,
+        1283,
+        1391,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1437,
+        1295,
+        1307,
+        1309,
+        1301,
+        1303,
+        1305,
+        1307,
+        1309,
+        1295,
+        1299,
+        1407,
+        1299,
+        1299,
+        1299,
+        1299,
+        1299,
+        1299,
+        1453,
+        1327,
+        1417,
+        1423,
+        1385,
+        1387,
+        1389,
+        1421,
+        1577,
+        1311,
+        1317,
+        1317,
+        1317,
+        1317,
+        1317,
+        1339,
+        1341,
+        1343,
+        1317,
+        1335,
+        1347,
+        1349,
+        1401,
+        1403,
+        1405,
+        1345,
+        1347,
+        1351,
+        1319,
+        1315,
+        1315,
+        1315,
+        1355,
+        1439,
+        1357,
+        1359,
+        1317,
+        1369,
+        1313,
+        1313,
+        1313,
+        1313,
+        1313,
+        1313,
+        1313,
+        1313,
+        1297,
+        1315,
+        1315,
+        1315,
+        1371,
+        1455,
+        1373,
+        1375,
+        1459,
+        1315,
+        1315,
+        1315,
+        1315,
+        1361,
+        1363,
+        1315,
+        1315,
+        1315,
+        1315,
+        1361,
+        1363,
+        1315,
+        1369,
+        1313,
+        1313,
+        1457,
+        1395,
+        1367,
+        1315,
+        1315,
+        1365,
+        1393,
+        1395,
+        1367,
+        1315,
+        1315,
+        1365,
+        1393,
+        1395,
+        1367,
+        1315,
+        1315,
+        1365,
+        1393,
+        1395,
+        1383,
+        1315,
+        1315,
+        1381,
+        1393,
+        1395,
+        1383,
+        1315,
+        1315,
+        1381,
+        1393,
+        1395,
+        1383,
+        1315,
+        1315,
+        1381,
+        1393,
+        1395,
+        1399,
+        1315,
+        1315,
+        1397,
+        1393,
+        1395,
+        1399,
+        1315,
+        1315,
+        1397,
+        1393,
+        1395,
+        1399,
+        1315,
+        1315,
+        1397,
+        1393,
+        1395,
+        1383,
+        1315,
+        1315,
+        1381,
+        1393,
+        1395,
+        1383,
+        1315,
+        1315,
+        1381,
+        1393,
+        1395,
+        1383,
+        1315,
+        1315,
+        1381,
+        1393,
+        1411,
+        1399,
+        1315,
+        1315,
+        1397,
+        1409,
+        1411,
+        1399,
+        1315,
+        1315,
+        1397,
+        1409,
+        1411,
+        1399,
+        1315,
+        1315,
+        1397,
+        1409,
+        1317,
+        1297,
+        1315,
+        1315,
+        1315,
+        1425,
+        1427,
+        1297,
+        1315,
+        1315,
+        1315,
+        1425,
+        1427,
+        1297,
+        1315,
+        1315,
+        1315,
+        1425,
+        1451,
+        1315,
+        1315,
+        1315,
+        1315,
+        1315,
+        1315,
+        1315,
+        1315,
+        1315,
+        1315,
+        1315,
+        1315,
+        1315,
+        1315,
+        1315,
+        1315,
+        1469,
+        1453,
+        1315,
+        1315,
+        1315,
+        1315,
+        1315,
+        1315,
+        1315,
+        1441,
+        1443,
+        1445,
+        1315,
+        1315,
+        1315,
+        1315,
+        1315,
+        1315,
+        1471,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        53,
+        55,
+        57,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17
+      ]
+    },
+    {
+      "id": 2,
+      "name": "above",
+      "type": "tilelayer",
+      "width": 18,
+      "height": 15,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1438,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1418,
+        1424,
+        1386,
+        1388,
+        1390,
+        1422,
+        1578,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1356,
+        1440,
+        1358,
+        1360,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1460,
+        0,
+        0,
+        0,
+        0,
+        1362,
+        1364,
+        0,
+        0,
+        0,
+        0,
+        1362,
+        1364,
+        0,
+        0,
+        0,
+        0,
+        1458,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1452,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1470,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        18,
+        18,
+        18,
+        18,
+        18,
+        18,
+        18,
+        18,
+        0,
+        0,
+        0,
+        18,
+        18,
+        18,
+        18,
+        18,
+        18,
+        18
+      ]
+    },
+    {
+      "id": 3,
+      "name": "events",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "objects": [
+        {
+          "id": 1,
+          "name": "warp",
+          "type": "warp",
+          "x": 144,
+          "y": 208,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "CeladonCity_Frlg"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "warp",
+          "type": "warp",
+          "x": 160,
+          "y": 208,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "CeladonCity_Frlg"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "warp",
+          "type": "warp",
+          "x": 176,
+          "y": 208,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "CeladonCity_Frlg"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "warp",
+          "type": "warp",
+          "x": 240,
+          "y": 32,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 3
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "RocketHideout_B1F_Frlg"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "npc",
+          "type": "npc",
+          "x": 64,
+          "y": 32,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "CeladonCity_GameCorner_EventScript_InfoClerk"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "worker_f"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "npc",
+          "type": "npc",
+          "x": 96,
+          "y": 32,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "CeladonCity_GameCorner_EventScript_CoinsClerk"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "worker_m"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "npc",
+          "type": "npc",
+          "x": 16,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "CeladonCity_GameCorner_EventScript_BaldingMan"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 3
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "balding_man"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "left"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "npc",
+          "type": "npc",
+          "x": 16,
+          "y": 128,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "CeladonCity_GameCorner_EventScript_Woman1"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 4
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "woman_2_frlg"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "left"
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "npc",
+          "type": "npc",
+          "x": 64,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "CeladonCity_GameCorner_EventScript_Fisher"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 5
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "fisher"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "right"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "npc",
+          "type": "npc",
+          "x": 112,
+          "y": 160,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "CeladonCity_GameCorner_EventScript_GymGuy"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 6
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "gym_guy"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "left"
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "npc",
+          "type": "npc",
+          "x": 112,
+          "y": 128,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "CeladonCity_GameCorner_EventScript_Woman2"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 7
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "woman_1_frlg"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "left"
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "name": "npc",
+          "type": "npc",
+          "x": 160,
+          "y": 144,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "CeladonCity_GameCorner_EventScript_OldMan"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 8
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "old_man_2"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "right"
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "name": "npc",
+          "type": "npc",
+          "x": 208,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "CeladonCity_GameCorner_EventScript_Scientist"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 9
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "scientist"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "left"
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "name": "npc",
+          "type": "npc",
+          "x": 256,
+          "y": 160,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "CeladonCity_GameCorner_EventScript_Gentleman"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 10
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "gentleman_frlg"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "right"
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "name": "trainer",
+          "type": "trainer",
+          "x": 176,
+          "y": 32,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "CeladonCity_GameCorner_EventScript_RocketGrunt"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 11
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "rocket_m"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "up"
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 32,
+          "y": 64,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 17,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 48,
+          "y": 128,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 18,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 32,
+          "y": 176,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 19,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 96,
+          "y": 192,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 20,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 144,
+          "y": 144,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 21,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 128,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 22,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 160,
+          "y": 64,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 23,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 208,
+          "y": 48,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 24,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 240,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 25,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 272,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 26,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 240,
+          "y": 208,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 27,
+          "name": "hidden_item",
+          "type": "hidden_item",
+          "x": 192,
+          "y": 192,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_HiddenItemScript"
+            }
+          ]
+        },
+        {
+          "id": 28,
+          "name": "sign",
+          "type": "sign",
+          "x": 0,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "CeladonCity_GameCorner_EventScript_SlotMachine0"
+            }
+          ]
+        },
+        {
+          "id": 29,
+          "name": "sign",
+          "type": "sign",
+          "x": 0,
+          "y": 144,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "CeladonCity_GameCorner_EventScript_SlotMachine1"
+            }
+          ]
+        },
+        {
+          "id": 30,
+          "name": "sign",
+          "type": "sign",
+          "x": 0,
+          "y": 160,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "CeladonCity_GameCorner_EventScript_SlotMachine2"
+            }
+          ]
+        },
+        {
+          "id": 31,
+          "name": "sign",
+          "type": "sign",
+          "x": 80,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "CeladonCity_GameCorner_EventScript_SlotMachine3"
+            }
+          ]
+        },
+        {
+          "id": 32,
+          "name": "sign",
+          "type": "sign",
+          "x": 80,
+          "y": 128,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "CeladonCity_GameCorner_EventScript_UnusableSlotMachine1"
+            }
+          ]
+        },
+        {
+          "id": 33,
+          "name": "sign",
+          "type": "sign",
+          "x": 80,
+          "y": 144,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "CeladonCity_GameCorner_EventScript_SlotMachine5"
+            }
+          ]
+        },
+        {
+          "id": 34,
+          "name": "sign",
+          "type": "sign",
+          "x": 80,
+          "y": 160,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "CeladonCity_GameCorner_EventScript_SlotMachine6"
+            }
+          ]
+        },
+        {
+          "id": 35,
+          "name": "sign",
+          "type": "sign",
+          "x": 96,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "CeladonCity_GameCorner_EventScript_SlotMachine7"
+            }
+          ]
+        },
+        {
+          "id": 36,
+          "name": "sign",
+          "type": "sign",
+          "x": 96,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "CeladonCity_GameCorner_EventScript_SlotMachine8"
+            }
+          ]
+        },
+        {
+          "id": 37,
+          "name": "sign",
+          "type": "sign",
+          "x": 96,
+          "y": 144,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "CeladonCity_GameCorner_EventScript_SlotMachine9"
+            }
+          ]
+        },
+        {
+          "id": 38,
+          "name": "sign",
+          "type": "sign",
+          "x": 176,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "CeladonCity_GameCorner_EventScript_SlotMachine10"
+            }
+          ]
+        },
+        {
+          "id": 39,
+          "name": "sign",
+          "type": "sign",
+          "x": 176,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "CeladonCity_GameCorner_EventScript_SlotMachine11"
+            }
+          ]
+        },
+        {
+          "id": 40,
+          "name": "sign",
+          "type": "sign",
+          "x": 176,
+          "y": 128,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "CeladonCity_GameCorner_EventScript_SlotMachine12"
+            }
+          ]
+        },
+        {
+          "id": 41,
+          "name": "sign",
+          "type": "sign",
+          "x": 176,
+          "y": 160,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "CeladonCity_GameCorner_EventScript_SlotMachine13"
+            }
+          ]
+        },
+        {
+          "id": 42,
+          "name": "sign",
+          "type": "sign",
+          "x": 192,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "CeladonCity_GameCorner_EventScript_SlotMachine14"
+            }
+          ]
+        },
+        {
+          "id": 43,
+          "name": "sign",
+          "type": "sign",
+          "x": 192,
+          "y": 128,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "CeladonCity_GameCorner_EventScript_UnusableSlotMachine2"
+            }
+          ]
+        },
+        {
+          "id": 44,
+          "name": "sign",
+          "type": "sign",
+          "x": 192,
+          "y": 144,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "CeladonCity_GameCorner_EventScript_SlotMachine16"
+            }
+          ]
+        },
+        {
+          "id": 45,
+          "name": "sign",
+          "type": "sign",
+          "x": 192,
+          "y": 160,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "CeladonCity_GameCorner_EventScript_SlotMachine17"
+            }
+          ]
+        },
+        {
+          "id": 46,
+          "name": "sign",
+          "type": "sign",
+          "x": 272,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "CeladonCity_GameCorner_EventScript_UnusableSlotMachine3"
+            }
+          ]
+        },
+        {
+          "id": 47,
+          "name": "sign",
+          "type": "sign",
+          "x": 272,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "CeladonCity_GameCorner_EventScript_SlotMachine19"
+            }
+          ]
+        },
+        {
+          "id": 48,
+          "name": "sign",
+          "type": "sign",
+          "x": 272,
+          "y": 128,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "CeladonCity_GameCorner_EventScript_SlotMachine20"
+            }
+          ]
+        },
+        {
+          "id": 49,
+          "name": "sign",
+          "type": "sign",
+          "x": 272,
+          "y": 144,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "CeladonCity_GameCorner_EventScript_SlotMachine21"
+            }
+          ]
+        },
+        {
+          "id": 50,
+          "name": "sign",
+          "type": "sign",
+          "x": 176,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "CeladonCity_GameCorner_EventScript_Poster"
+            }
+          ]
+        },
+        {
+          "id": 51,
+          "name": "sign",
+          "type": "sign",
+          "x": 272,
+          "y": 208,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "CeladonCity_GameCorner_EventScript_PhotoPrinter"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "name": "buildingfrlg-gamecorner",
+      "image": "../tilesets/buildingfrlg-gamecorner.png",
+      "imagewidth": 512,
+      "imageheight": 800,
+      "tilewidth": 16,
+      "tileheight": 16,
+      "tilecount": 1584,
+      "columns": 32,
+      "margin": 0,
+      "spacing": 0
+    }
+  ]
+}

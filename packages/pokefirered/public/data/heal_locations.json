@@ -1,0 +1,242 @@
+[
+  {
+    "id": "HEAL_LOCATION_PALLET_TOWN",
+    "mapId": "PalletTown_PlayersHouse_1F_Frlg",
+    "x": 8,
+    "y": 5,
+    "home": true,
+    "healer": "LOCALID_PLAYERS_HOUSE_1F_MOM",
+    "fly": {
+      "mapId": "PalletTown_Frlg",
+      "x": 6,
+      "y": 8
+    }
+  },
+  {
+    "id": "HEAL_LOCATION_VIRIDIAN_CITY",
+    "mapId": "ViridianCity_PokemonCenter_1F_Frlg",
+    "x": 7,
+    "y": 4,
+    "healer": "LOCALID_VIRIDIAN_NURSE",
+    "fly": {
+      "mapId": "ViridianCity_Frlg",
+      "x": 26,
+      "y": 27
+    }
+  },
+  {
+    "id": "HEAL_LOCATION_PEWTER_CITY",
+    "mapId": "PewterCity_PokemonCenter_1F_Frlg",
+    "x": 7,
+    "y": 4,
+    "healer": "LOCALID_PEWTER_NURSE",
+    "fly": {
+      "mapId": "PewterCity_Frlg",
+      "x": 17,
+      "y": 26
+    }
+  },
+  {
+    "id": "HEAL_LOCATION_CERULEAN_CITY",
+    "mapId": "CeruleanCity_PokemonCenter_1F_Frlg",
+    "x": 7,
+    "y": 4,
+    "healer": "LOCALID_CERULEAN_NURSE",
+    "fly": {
+      "mapId": "CeruleanCity_Frlg",
+      "x": 22,
+      "y": 20
+    }
+  },
+  {
+    "id": "HEAL_LOCATION_LAVENDER_TOWN",
+    "mapId": "LavenderTown_PokemonCenter_1F_Frlg",
+    "x": 7,
+    "y": 4,
+    "healer": "LOCALID_LAVENDER_NURSE",
+    "fly": {
+      "mapId": "LavenderTown_Frlg",
+      "x": 6,
+      "y": 6
+    }
+  },
+  {
+    "id": "HEAL_LOCATION_VERMILION_CITY",
+    "mapId": "VermilionCity_PokemonCenter_1F_Frlg",
+    "x": 7,
+    "y": 4,
+    "healer": "LOCALID_VERMILION_NURSE",
+    "fly": {
+      "mapId": "VermilionCity_Frlg",
+      "x": 15,
+      "y": 7
+    }
+  },
+  {
+    "id": "HEAL_LOCATION_CELADON_CITY",
+    "mapId": "CeladonCity_PokemonCenter_1F_Frlg",
+    "x": 7,
+    "y": 4,
+    "healer": "LOCALID_CELADON_NURSE",
+    "fly": {
+      "mapId": "CeladonCity_Frlg",
+      "x": 48,
+      "y": 12
+    }
+  },
+  {
+    "id": "HEAL_LOCATION_FUCHSIA_CITY",
+    "mapId": "FuchsiaCity_PokemonCenter_1F_Frlg",
+    "x": 7,
+    "y": 4,
+    "healer": "LOCALID_FUCHSIA_NURSE",
+    "fly": {
+      "mapId": "FuchsiaCity_Frlg",
+      "x": 25,
+      "y": 32
+    }
+  },
+  {
+    "id": "HEAL_LOCATION_CINNABAR_ISLAND",
+    "mapId": "CinnabarIsland_PokemonCenter_1F_Frlg",
+    "x": 7,
+    "y": 4,
+    "healer": "LOCALID_CINNABAR_NURSE",
+    "fly": {
+      "mapId": "CinnabarIsland_Frlg",
+      "x": 14,
+      "y": 12
+    }
+  },
+  {
+    "id": "HEAL_LOCATION_INDIGO_PLATEAU",
+    "mapId": "IndigoPlateau_Exterior_Frlg",
+    "x": 11,
+    "y": 7,
+    "fly": {
+      "mapId": "IndigoPlateau_Exterior_Frlg",
+      "x": 11,
+      "y": 7
+    }
+  },
+  {
+    "id": "HEAL_LOCATION_SAFFRON_CITY",
+    "mapId": "SaffronCity_PokemonCenter_1F_Frlg",
+    "x": 7,
+    "y": 4,
+    "healer": "LOCALID_SAFFRON_NURSE",
+    "fly": {
+      "mapId": "SaffronCity_Frlg",
+      "x": 24,
+      "y": 39
+    }
+  },
+  {
+    "id": "HEAL_LOCATION_ROUTE4",
+    "mapId": "Route4_PokemonCenter_1F_Frlg",
+    "x": 7,
+    "y": 4,
+    "healer": "LOCALID_ROUTE4_NURSE",
+    "fly": {
+      "mapId": "Route4_Frlg",
+      "x": 12,
+      "y": 6
+    }
+  },
+  {
+    "id": "HEAL_LOCATION_ROUTE10",
+    "mapId": "Route10_PokemonCenter_1F_Frlg",
+    "x": 7,
+    "y": 4,
+    "healer": "LOCALID_ROUTE10_NURSE",
+    "fly": {
+      "mapId": "Route10_Frlg",
+      "x": 13,
+      "y": 21
+    }
+  },
+  {
+    "id": "HEAL_LOCATION_ONE_ISLAND",
+    "mapId": "OneIsland_PokemonCenter_1F_Frlg",
+    "x": 5,
+    "y": 4,
+    "healer": "LOCALID_ONE_ISLAND_NURSE",
+    "fly": {
+      "mapId": "OneIsland_Frlg",
+      "x": 14,
+      "y": 6
+    }
+  },
+  {
+    "id": "HEAL_LOCATION_TWO_ISLAND",
+    "mapId": "TwoIsland_PokemonCenter_1F_Frlg",
+    "x": 7,
+    "y": 4,
+    "healer": "LOCALID_TWO_ISLAND_NURSE",
+    "fly": {
+      "mapId": "TwoIsland_Frlg",
+      "x": 21,
+      "y": 8
+    }
+  },
+  {
+    "id": "HEAL_LOCATION_THREE_ISLAND",
+    "mapId": "ThreeIsland_PokemonCenter_1F_Frlg",
+    "x": 7,
+    "y": 4,
+    "healer": "LOCALID_THREE_ISLAND_NURSE",
+    "fly": {
+      "mapId": "ThreeIsland_Frlg",
+      "x": 14,
+      "y": 28
+    }
+  },
+  {
+    "id": "HEAL_LOCATION_FOUR_ISLAND",
+    "mapId": "FourIsland_PokemonCenter_1F_Frlg",
+    "x": 7,
+    "y": 4,
+    "healer": "LOCALID_FOUR_ISLAND_NURSE",
+    "fly": {
+      "mapId": "FourIsland_Frlg",
+      "x": 18,
+      "y": 21
+    }
+  },
+  {
+    "id": "HEAL_LOCATION_FIVE_ISLAND",
+    "mapId": "FiveIsland_PokemonCenter_1F_Frlg",
+    "x": 7,
+    "y": 4,
+    "healer": "LOCALID_FIVE_ISLAND_NURSE",
+    "fly": {
+      "mapId": "FiveIsland_Frlg",
+      "x": 18,
+      "y": 7
+    }
+  },
+  {
+    "id": "HEAL_LOCATION_SEVEN_ISLAND",
+    "mapId": "SevenIsland_PokemonCenter_1F_Frlg",
+    "x": 7,
+    "y": 4,
+    "healer": "LOCALID_SEVEN_ISLAND_NURSE",
+    "fly": {
+      "mapId": "SevenIsland_Frlg",
+      "x": 12,
+      "y": 4
+    }
+  },
+  {
+    "id": "HEAL_LOCATION_SIX_ISLAND",
+    "mapId": "SixIsland_PokemonCenter_1F_Frlg",
+    "x": 7,
+    "y": 4,
+    "healer": "LOCALID_SIX_ISLAND_NURSE",
+    "fly": {
+      "mapId": "SixIsland_Frlg",
+      "x": 11,
+      "y": 12
+    }
+  }
+]

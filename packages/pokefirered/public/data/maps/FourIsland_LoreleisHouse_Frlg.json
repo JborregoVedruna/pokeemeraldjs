@@ -1,0 +1,856 @@
+{
+  "id": "FourIsland_LoreleisHouse_Frlg",
+  "name": "FourIsland_LoreleisHouse_Frlg",
+  "width": 11,
+  "height": 9,
+  "tiles": [
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "cabinet"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "cabinet"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "dresser"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "bookshelf"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "bookshelf"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 4,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "arrow_warp"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 0,
+      "elevation": 3,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    },
+    {
+      "collision": 1,
+      "elevation": 0,
+      "behavior": "normal"
+    }
+  ],
+  "warps": [
+    {
+      "at": {
+        "x": 4,
+        "y": 7
+      },
+      "destinationMap": "FourIsland_Frlg",
+      "destinationWarpId": 4
+    }
+  ],
+  "connections": [],
+  "encounters": [],
+  "events": [
+    {
+      "kind": "npc",
+      "localId": 1,
+      "at": {
+        "x": 7,
+        "y": 4
+      },
+      "graphicsId": "lorelei",
+      "facing": "left",
+      "scriptId": "FourIsland_LoreleisHouse_EventScript_Lorelei",
+      "hideFlag": "FLAG_HIDE_LORELEI_IN_HER_HOUSE"
+    },
+    {
+      "kind": "npc",
+      "localId": 2,
+      "at": {
+        "x": 0,
+        "y": 2
+      },
+      "graphicsId": "wigglytuff",
+      "facing": "down",
+      "scriptId": "FourIsland_LoreleisHouse_EventScript_Doll"
+    },
+    {
+      "kind": "npc",
+      "localId": 3,
+      "at": {
+        "x": 10,
+        "y": 3
+      },
+      "graphicsId": "seel",
+      "facing": "down",
+      "scriptId": "FourIsland_LoreleisHouse_EventScript_Doll"
+    },
+    {
+      "kind": "npc",
+      "localId": 4,
+      "at": {
+        "x": 9,
+        "y": 3
+      },
+      "graphicsId": "pikachu_frlg",
+      "facing": "down",
+      "scriptId": "FourIsland_LoreleisHouse_EventScript_Doll"
+    },
+    {
+      "kind": "npc",
+      "localId": 5,
+      "at": {
+        "x": 7,
+        "y": 2
+      },
+      "graphicsId": "slowpoke",
+      "facing": "down",
+      "scriptId": "FourIsland_LoreleisHouse_EventScript_Doll"
+    },
+    {
+      "kind": "npc",
+      "localId": 6,
+      "at": {
+        "x": 6,
+        "y": 2
+      },
+      "graphicsId": "slowbro",
+      "facing": "down",
+      "scriptId": "FourIsland_LoreleisHouse_EventScript_Doll"
+    },
+    {
+      "kind": "npc",
+      "localId": 7,
+      "at": {
+        "x": 6,
+        "y": 4
+      },
+      "graphicsId": "psyduck",
+      "facing": "down",
+      "scriptId": "FourIsland_LoreleisHouse_EventScript_Doll"
+    },
+    {
+      "kind": "npc",
+      "localId": 8,
+      "at": {
+        "x": 9,
+        "y": 4
+      },
+      "graphicsId": "meowth",
+      "facing": "down",
+      "scriptId": "FourIsland_LoreleisHouse_EventScript_Doll",
+      "hideFlag": "FLAG_HIDE_LORELEI_HOUSE_MEOWTH_DOLL"
+    },
+    {
+      "kind": "npc",
+      "localId": 9,
+      "at": {
+        "x": 10,
+        "y": 4
+      },
+      "graphicsId": "chansey",
+      "facing": "down",
+      "scriptId": "FourIsland_LoreleisHouse_EventScript_Doll",
+      "hideFlag": "FLAG_HIDE_LORELEI_HOUSE_CHANSEY_DOLL"
+    },
+    {
+      "kind": "npc",
+      "localId": 10,
+      "at": {
+        "x": 0,
+        "y": 3
+      },
+      "graphicsId": "jigglypuff",
+      "facing": "down",
+      "scriptId": "FourIsland_LoreleisHouse_EventScript_Doll",
+      "hideFlag": "FLAG_HIDE_LORELEI_HOUSE_JIGGLYPUFF_DOLL"
+    },
+    {
+      "kind": "npc",
+      "localId": 11,
+      "at": {
+        "x": 0,
+        "y": 5
+      },
+      "graphicsId": "nidoran_f",
+      "facing": "down",
+      "scriptId": "FourIsland_LoreleisHouse_EventScript_Doll",
+      "hideFlag": "FLAG_HIDE_LORELEIS_HOUSE_NIDORAN_F_DOLL"
+    },
+    {
+      "kind": "npc",
+      "localId": 12,
+      "at": {
+        "x": 1,
+        "y": 5
+      },
+      "graphicsId": "nidoran_m",
+      "facing": "down",
+      "scriptId": "FourIsland_LoreleisHouse_EventScript_Doll",
+      "hideFlag": "FLAG_HIDE_LORELEIS_HOUSE_NIDORAN_M_DOLL"
+    },
+    {
+      "kind": "npc",
+      "localId": 13,
+      "at": {
+        "x": 9,
+        "y": 0
+      },
+      "graphicsId": "pidgeot",
+      "facing": "down",
+      "scriptId": "FourIsland_LoreleisHouse_EventScript_Doll",
+      "hideFlag": "FLAG_HIDE_LORELEIS_HOUSE_PIDGEOT_DOLL"
+    },
+    {
+      "kind": "npc",
+      "localId": 14,
+      "at": {
+        "x": 10,
+        "y": 0
+      },
+      "graphicsId": "fearow",
+      "facing": "down",
+      "scriptId": "FourIsland_LoreleisHouse_EventScript_Doll",
+      "hideFlag": "FLAG_HIDE_LORELEIS_HOUSE_FEAROW_DOLL"
+    },
+    {
+      "kind": "npc",
+      "localId": 15,
+      "at": {
+        "x": 9,
+        "y": 6
+      },
+      "graphicsId": "lapras_doll",
+      "facing": "down",
+      "scriptId": "FourIsland_LoreleisHouse_EventScript_Doll",
+      "hideFlag": "FLAG_HIDE_LORELEIS_HOUSE_LAPRAS_DOLL"
+    }
+  ],
+  "music": "mus_rg_sevii_45",
+  "metatiles": {
+    "4": {
+      "behavior": "normal",
+      "above": false
+    },
+    "5": {
+      "behavior": "normal",
+      "above": false
+    },
+    "12": {
+      "behavior": "normal",
+      "above": false
+    },
+    "13": {
+      "behavior": "normal",
+      "above": false
+    },
+    "601": {
+      "behavior": "normal",
+      "above": false
+    },
+    "602": {
+      "behavior": "normal",
+      "above": false
+    },
+    "609": {
+      "behavior": "normal",
+      "above": false
+    },
+    "610": {
+      "behavior": "normal",
+      "above": false
+    },
+    "638": {
+      "behavior": "normal",
+      "above": false
+    },
+    "639": {
+      "behavior": "normal",
+      "above": false
+    },
+    "646": {
+      "behavior": "normal",
+      "above": false
+    },
+    "647": {
+      "behavior": "normal",
+      "above": false
+    }
+  },
+  "metatileIds": [
+    264,
+    264,
+    264,
+    268,
+    269,
+    280,
+    352,
+    264,
+    267,
+    762,
+    763,
+    272,
+    272,
+    272,
+    276,
+    277,
+    288,
+    360,
+    272,
+    275,
+    764,
+    765,
+    744,
+    745,
+    746,
+    721,
+    722,
+    647,
+    647,
+    647,
+    720,
+    766,
+    767,
+    752,
+    753,
+    754,
+    732,
+    733,
+    733,
+    733,
+    733,
+    734,
+    749,
+    750,
+    728,
+    646,
+    646,
+    740,
+    735,
+    747,
+    748,
+    739,
+    742,
+    757,
+    758,
+    728,
+    646,
+    646,
+    740,
+    741,
+    755,
+    756,
+    741,
+    742,
+    751,
+    759,
+    728,
+    646,
+    646,
+    736,
+    737,
+    737,
+    737,
+    737,
+    738,
+    646,
+    646,
+    728,
+    646,
+    646,
+    725,
+    726,
+    727,
+    646,
+    646,
+    646,
+    646,
+    646,
+    8,
+    8,
+    8,
+    26,
+    27,
+    28,
+    8,
+    8,
+    8,
+    8,
+    8
+  ],
+  "border": [
+    8,
+    8,
+    8,
+    8
+  ],
+  "regionName": "FOUR ISLAND",
+  "showMapName": false,
+  "regionMapSection": "MAPSEC_FOUR_ISLAND",
+  "mapType": "indoor",
+  "allowRunning": false,
+  "weather": "none",
+  "tiledAsset": "maps/FourIsland_LoreleisHouse_Frlg.tmj"
+}

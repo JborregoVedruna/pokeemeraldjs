@@ -1,4 +1,4 @@
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import type { Direction, MapEvent, MapId, WorldMapData } from '@pokejs/core';
 import { describe, expect, it } from 'vitest';
 import { breathe, badTexts, dataWith, hasKanto, KANTO, startGame } from './harness';
@@ -25,6 +25,28 @@ const beside = (map: WorldMapData, at: { x: number; y: number }): { position: { 
 describe.each(WORLDS)('el mundo de $game', ({ game: folder, base, saves, things }) => {
   const mapNames = readdirSync(new URL(`../../../packages/${folder}/public/data/maps/`, import.meta.url)).map((f) => f.replace('.json', '')).sort();
   const mapData = async (name: string): Promise<WorldMapData> => (await dataWith({}, base).getMap(name as MapId)).data;
+
+  it('los movimientos y los Pokémon de todos los entrenadores están en el catálogo', () => {
+    const read = (path: string): unknown => JSON.parse(readFileSync(new URL(`../../../packages/${path}`, import.meta.url), 'utf8'));
+    const ids = (name: string): Set<string> => new Set((read(`pokeengine/public/data/${name}.json`) as { id: string }[]).map((x) => x.id));
+    const known = { moves: ids('moves'), species: ids('species') };
+    const wrong = new Set<string>();
+    let mons = 0;
+    const visit = (value: unknown): void => {
+      if (!value || typeof value !== 'object') return;
+      const { speciesId, moves } = value as { speciesId?: unknown; moves?: unknown };
+      if (typeof speciesId === 'string') {
+        mons++;
+        if (!known.species.has(speciesId)) wrong.add(speciesId);
+        if (Array.isArray(moves)) for (const move of moves) if (typeof move === 'string' && !known.moves.has(move)) wrong.add(move);
+      }
+      Object.values(value).forEach(visit);
+    };
+    visit(read(`${folder}/public/data/trainers.json`));
+    if (base) visit(read(`${folder}/public/data/trainer_tower.json`));
+    expect(mons).toBeGreaterThan(1000);
+    expect([...wrong]).toEqual([]);
+  });
 
   it('cada puerta lleva a una casilla que existe', async () => {
     const wrong: string[] = [];

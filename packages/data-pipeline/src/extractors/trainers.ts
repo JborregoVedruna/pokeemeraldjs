@@ -7,12 +7,23 @@ import { hillTrainerId, readFacilityClasses, readTowerChallenges, readTowerFloor
 import { readFrontierRosters } from '../lib/frontier';
 import { approachMusic, trainerMusic, type ClassMusic } from '../lib/trainerMusic';
 import { objectEventGfxIds } from '../lib/objectEvents';
+import { moveAliases } from '../lib/names';
 import { INITIAL_SCOPE, SOURCE_PATHS } from '../config';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { writeBinary, writeJson } from '../lib/io';
 import { encodeRgba, readChunks, repalette } from '../lib/png';
 import { pngPalette } from '../lib/gbaGraphics';
 import { composeBg, readTiles } from '../lib/introMovie';
+
+/** Los nombres de ahora de los movimientos, una vez por decompilado. */
+const moveNames = new WeakMap<ExtractContext['source'], ReadonlyMap<string, string>>();
+
+/** El nombre de ahora de un movimiento: los entrenadores de Kanto usan a veces el antiguo (`MOVE_FAINT_ATTACK`). */
+const currentMove = (source: ExtractContext['source'], move: string): string => {
+  const names = moveNames.get(source) ?? moveAliases(source.read('include/constants/moves.h'));
+  moveNames.set(source, names);
+  return names.get(move) ?? move;
+};
 
 /** "Check Bad Move" -> AI_FLAG_CHECK_BAD_MOVE simplificado. "Basic Trainer" agrupa los tres básicos. */
 const AI_FLAGS: Readonly<Record<string, readonly TrainerAiFlag[]>> = {
@@ -370,7 +381,7 @@ const trainerHillData = (
         const mons = t.mons.slice(i * 3, i * 3 + 3).filter((m): m is NonNullable<typeof m> => m !== null);
         for (const m of mons) {
           ctx.state.requiredSpecies.add(m.species);
-          for (const mv of m.moves) if (mv !== 'MOVE_NONE') ctx.state.requiredMoves.add(mv);
+          for (const mv of m.moves) if (mv !== 'MOVE_NONE') ctx.state.requiredMoves.add(currentMove(ctx.source, mv));
         }
         return {
           id: hillTrainerId(mode.mode, f, i),
@@ -388,7 +399,7 @@ const trainerHillData = (
           mons: mons.map((m) => ({
             speciesId: lower(m.species, 'SPECIES_'),
             ...(m.heldItem !== 'ITEM_NONE' ? { heldItemId: lower(m.heldItem, 'ITEM_') } : {}),
-            moves: m.moves.filter((mv) => mv !== 'MOVE_NONE').map((mv) => lower(mv, 'MOVE_')),
+            moves: m.moves.filter((mv) => mv !== 'MOVE_NONE').map((mv) => lower(currentMove(ctx.source, mv), 'MOVE_')),
             evs: m.evs,
             ivs: m.ivs,
             abilityNum: m.abilityNum,
@@ -448,14 +459,14 @@ const trainerTowerData = (ctx: ExtractContext, classes: ReadonlyMap<string, { na
       const mons = t.mons.filter((m): m is NonNullable<typeof m> => m !== null);
       for (const m of mons) {
         ctx.state.requiredSpecies.add(m.species);
-        for (const mv of m.moves) if (mv !== 'MOVE_NONE') ctx.state.requiredMoves.add(mv);
+        for (const mv of m.moves) if (mv !== 'MOVE_NONE') ctx.state.requiredMoves.add(currentMove(ctx.source, mv));
       }
       return {
         trainerClass: classes.get(info?.trainerClass ?? '')?.name ?? info?.trainerClass ?? '', name: t.name, gender: look.female ? 'female' as const : 'male' as const, sprite: info ? sprite(info.pic) : '',
         encounterMusic: music.get(t.facilityClass) || usual, gfx: look.gfx, ...(look.gfx2 !== undefined ? { gfx2: look.gfx2 } : {}),
         speech: { before: t.speechBefore.map(word), win: t.speechWin.map(word), lose: t.speechLose.map(word), after: t.speechAfter.map(word) },
         mons: mons.map((m) => ({
-          speciesId: lower(m.species, 'SPECIES_'), ...(m.heldItem !== 'ITEM_NONE' ? { heldItemId: lower(m.heldItem, 'ITEM_') } : {}), moves: m.moves.filter((mv) => mv !== 'MOVE_NONE').map((mv) => lower(mv, 'MOVE_')),
+          speciesId: lower(m.species, 'SPECIES_'), ...(m.heldItem !== 'ITEM_NONE' ? { heldItemId: lower(m.heldItem, 'ITEM_') } : {}), moves: m.moves.filter((mv) => mv !== 'MOVE_NONE').map((mv) => lower(currentMove(ctx.source, mv), 'MOVE_')),
           evs: m.evs, ivs: m.ivs, abilityNum: m.abilityNum, personality: m.personality, nickname: m.nickname,
         })),
       };
@@ -650,7 +661,7 @@ const parseMon = (lines: readonly string[], ctx: ExtractContext, warnings: strin
   const moves: MoveId[] = [];
   for (const line of rest) {
     if (line.startsWith('-')) {
-      const move = constant('MOVE_', line.slice(1));
+      const move = currentMove(ctx.source, constant('MOVE_', line.slice(1)));
       ctx.state.requiredMoves.add(move);
       moves.push(move.replace(/^MOVE_/, '').toLowerCase() as MoveId);
       continue;

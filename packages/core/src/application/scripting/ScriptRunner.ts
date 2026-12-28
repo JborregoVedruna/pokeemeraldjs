@@ -3552,11 +3552,12 @@ export class ScriptRunner {
     }
     if (preview) {
       const labels = (await this.load()).labels;
-      const name = this.session.requirePlayer().data.name;
+      const player = this.session.requirePlayer().data;
+      const names = { playerName: player.name, rivalName: rivalNameOf(await this.gameConfig(), player) };
       out.descriptions = preview.descriptions.map((label, i) => {
         const raw = labels[label];
         if (raw?.kind !== 'text') return options[i] ?? '';
-        return formatScriptText(raw.text, { playerName: name, rivalName: '', strVars: [] }).join('\n');
+        return formatScriptText(raw.text, { ...names, strVars: [] }).join('\n');
       });
       if (preview.window) out.descriptionWindow = preview.window;
       if (preview.icons) {
@@ -3663,7 +3664,8 @@ export class ScriptRunner {
   /** ShowFieldMessage: el texto de la etiqueta en el cuadro, que se queda abierto (lo cierra closemessage). */
   private async showFieldMessage(label: string): Promise<void> {
     const raw = (await this.load()).labels[label];
-    const pages = formatScriptText(raw?.kind === 'text' ? raw.text : '', { playerName: this.session.requirePlayer().data.name, rivalName: '', strVars: [] });
+    const player = this.session.requirePlayer().data;
+    const pages = formatScriptText(raw?.kind === 'text' ? raw.text : '', { playerName: player.name, rivalName: rivalNameOf(await this.gameConfig(), player), strVars: [] });
     if (pages.length === 0) return;
     await this.presenter.showMessage(pages, { ask: 'none', waitForButton: false });
     this.specialOpenedMessage = true;

@@ -1,0 +1,1110 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.10.2",
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "infinite": false,
+  "width": 11,
+  "height": 21,
+  "tilewidth": 16,
+  "tileheight": 16,
+  "nextlayerid": 4,
+  "nextobjectid": 26,
+  "properties": [
+    {
+      "name": "mapId",
+      "type": "string",
+      "value": "VermilionCity_Gym_Frlg"
+    },
+    {
+      "name": "music",
+      "type": "string",
+      "value": "mus_rg_gym"
+    },
+    {
+      "name": "weather",
+      "type": "string",
+      "value": "none"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "below",
+      "type": "tilelayer",
+      "width": 11,
+      "height": 21,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        1297,
+        1409,
+        1411,
+        1317,
+        1317,
+        1429,
+        1317,
+        1317,
+        1409,
+        1411,
+        1311,
+        1313,
+        1425,
+        1427,
+        1345,
+        1355,
+        1357,
+        1359,
+        1345,
+        1425,
+        1427,
+        1327,
+        1313,
+        1285,
+        1287,
+        1361,
+        1371,
+        1373,
+        1375,
+        1361,
+        1315,
+        1287,
+        1327,
+        1313,
+        1285,
+        1283,
+        1377,
+        1387,
+        1389,
+        1391,
+        1377,
+        1305,
+        1283,
+        1327,
+        1313,
+        1285,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1327,
+        1329,
+        1299,
+        1301,
+        1303,
+        1283,
+        1283,
+        1283,
+        1309,
+        1301,
+        1301,
+        1343,
+        1409,
+        1411,
+        1413,
+        1363,
+        1365,
+        1291,
+        1367,
+        1369,
+        1413,
+        1409,
+        1411,
+        1425,
+        1427,
+        1293,
+        1379,
+        1381,
+        1307,
+        1383,
+        1385,
+        1293,
+        1425,
+        1427,
+        1285,
+        1287,
+        1295,
+        1315,
+        1283,
+        1283,
+        1283,
+        1331,
+        1295,
+        1315,
+        1287,
+        1285,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1285,
+        1393,
+        1283,
+        1393,
+        1283,
+        1393,
+        1283,
+        1393,
+        1283,
+        1393,
+        1283,
+        1285,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1285,
+        1393,
+        1283,
+        1393,
+        1283,
+        1393,
+        1283,
+        1393,
+        1283,
+        1393,
+        1283,
+        1285,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1285,
+        1393,
+        1283,
+        1393,
+        1283,
+        1393,
+        1283,
+        1393,
+        1283,
+        1393,
+        1283,
+        1285,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1285,
+        1283,
+        1283,
+        1395,
+        1283,
+        1283,
+        1283,
+        1395,
+        1283,
+        1283,
+        1283,
+        1285,
+        1283,
+        1283,
+        1397,
+        1283,
+        1283,
+        1283,
+        1397,
+        1283,
+        1283,
+        1283,
+        1285,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1285,
+        1283,
+        1283,
+        1283,
+        1349,
+        1351,
+        1353,
+        1283,
+        1283,
+        1283,
+        1283,
+        17,
+        17,
+        17,
+        17,
+        745,
+        747,
+        749,
+        17,
+        17,
+        17,
+        17
+      ]
+    },
+    {
+      "id": 2,
+      "name": "above",
+      "type": "tilelayer",
+      "width": 11,
+      "height": 21,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        1298,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1312,
+        1314,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1328,
+        1314,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1328,
+        1314,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1328,
+        1314,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1328,
+        1330,
+        1300,
+        1302,
+        1304,
+        0,
+        0,
+        0,
+        1310,
+        1302,
+        1302,
+        1344,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1396,
+        0,
+        0,
+        0,
+        1396,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        18,
+        18,
+        18,
+        18,
+        0,
+        0,
+        0,
+        18,
+        18,
+        18,
+        18
+      ]
+    },
+    {
+      "id": 3,
+      "name": "events",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "objects": [
+        {
+          "id": 1,
+          "name": "warp",
+          "type": "warp",
+          "x": 64,
+          "y": 304,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "VermilionCity_Frlg"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 9
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "warp",
+          "type": "warp",
+          "x": 80,
+          "y": 304,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "VermilionCity_Frlg"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 9
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "warp",
+          "type": "warp",
+          "x": 96,
+          "y": 304,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "VermilionCity_Frlg"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 9
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "npc",
+          "type": "npc",
+          "x": 80,
+          "y": 32,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "VermilionCity_Gym_EventScript_LtSurge"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "lt_surge"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "trainer",
+          "type": "trainer",
+          "x": 32,
+          "y": 176,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "VermilionCity_Gym_EventScript_Baily"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "balding_man"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "trainer",
+          "type": "trainer",
+          "x": 128,
+          "y": 208,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "VermilionCity_Gym_EventScript_Dwayne"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 3
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "sailor_frlg"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "npc",
+          "type": "npc",
+          "x": 64,
+          "y": 272,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "VermilionCity_Gym_EventScript_GymGuy"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 4
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "gym_guy"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "trainer",
+          "type": "trainer",
+          "x": 112,
+          "y": 128,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "VermilionCity_Gym_EventScript_Tucker"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 5
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "gentleman_frlg"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "left"
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "sign",
+          "type": "sign",
+          "x": 48,
+          "y": 272,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "VermilionCity_Gym_EventScript_GymStatue"
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "sign",
+          "type": "sign",
+          "x": 112,
+          "y": 272,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "VermilionCity_Gym_EventScript_GymStatue"
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "sign",
+          "type": "sign",
+          "x": 16,
+          "y": 160,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "VermilionCity_Gym_EventScript_TrashCan1"
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "name": "sign",
+          "type": "sign",
+          "x": 48,
+          "y": 160,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "VermilionCity_Gym_EventScript_TrashCan2"
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "name": "sign",
+          "type": "sign",
+          "x": 80,
+          "y": 160,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "VermilionCity_Gym_EventScript_TrashCan3"
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "name": "sign",
+          "type": "sign",
+          "x": 112,
+          "y": 160,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "VermilionCity_Gym_EventScript_TrashCan4"
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "name": "sign",
+          "type": "sign",
+          "x": 144,
+          "y": 160,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "VermilionCity_Gym_EventScript_TrashCan5"
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "name": "sign",
+          "type": "sign",
+          "x": 16,
+          "y": 192,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "VermilionCity_Gym_EventScript_TrashCan6"
+            }
+          ]
+        },
+        {
+          "id": 17,
+          "name": "sign",
+          "type": "sign",
+          "x": 48,
+          "y": 192,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "VermilionCity_Gym_EventScript_TrashCan7"
+            }
+          ]
+        },
+        {
+          "id": 18,
+          "name": "sign",
+          "type": "sign",
+          "x": 80,
+          "y": 192,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "VermilionCity_Gym_EventScript_TrashCan8"
+            }
+          ]
+        },
+        {
+          "id": 19,
+          "name": "sign",
+          "type": "sign",
+          "x": 112,
+          "y": 192,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "VermilionCity_Gym_EventScript_TrashCan9"
+            }
+          ]
+        },
+        {
+          "id": 20,
+          "name": "sign",
+          "type": "sign",
+          "x": 144,
+          "y": 192,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "VermilionCity_Gym_EventScript_TrashCan10"
+            }
+          ]
+        },
+        {
+          "id": 21,
+          "name": "sign",
+          "type": "sign",
+          "x": 16,
+          "y": 224,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "VermilionCity_Gym_EventScript_TrashCan11"
+            }
+          ]
+        },
+        {
+          "id": 22,
+          "name": "sign",
+          "type": "sign",
+          "x": 48,
+          "y": 224,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "VermilionCity_Gym_EventScript_TrashCan12"
+            }
+          ]
+        },
+        {
+          "id": 23,
+          "name": "sign",
+          "type": "sign",
+          "x": 80,
+          "y": 224,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "VermilionCity_Gym_EventScript_TrashCan13"
+            }
+          ]
+        },
+        {
+          "id": 24,
+          "name": "sign",
+          "type": "sign",
+          "x": 112,
+          "y": 224,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "VermilionCity_Gym_EventScript_TrashCan14"
+            }
+          ]
+        },
+        {
+          "id": 25,
+          "name": "sign",
+          "type": "sign",
+          "x": 144,
+          "y": 224,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "VermilionCity_Gym_EventScript_TrashCan15"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "name": "buildingfrlg-vermiliongym",
+      "image": "../tilesets/buildingfrlg-vermiliongym.png",
+      "imagewidth": 512,
+      "imageheight": 752,
+      "tilewidth": 16,
+      "tileheight": 16,
+      "tilecount": 1496,
+      "columns": 32,
+      "margin": 0,
+      "spacing": 0,
+      "properties": [
+        {
+          "name": "animations",
+          "type": "string",
+          "value": "../tilesets/buildingfrlg-vermiliongym.json"
+        }
+      ]
+    }
+  ]
+}

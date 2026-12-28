@@ -1,0 +1,1068 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.10.2",
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "infinite": false,
+  "width": 13,
+  "height": 18,
+  "tilewidth": 16,
+  "tileheight": 16,
+  "nextlayerid": 4,
+  "nextobjectid": 19,
+  "properties": [
+    {
+      "name": "mapId",
+      "type": "string",
+      "value": "Route16_NorthEntrance_1F_Frlg"
+    },
+    {
+      "name": "music",
+      "type": "string",
+      "value": "mus_rg_pewter"
+    },
+    {
+      "name": "weather",
+      "type": "string",
+      "value": "none"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "below",
+      "type": "tilelayer",
+      "width": 13,
+      "height": 18,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        17,
+        1295,
+        1295,
+        1329,
+        1331,
+        1295,
+        1295,
+        1295,
+        1533,
+        1535,
+        1295,
+        1295,
+        17,
+        17,
+        1311,
+        1311,
+        1345,
+        1347,
+        1311,
+        1311,
+        1311,
+        1549,
+        1551,
+        1311,
+        1311,
+        17,
+        1441,
+        1443,
+        1583,
+        1595,
+        1595,
+        1595,
+        1595,
+        1595,
+        1595,
+        1595,
+        1593,
+        1517,
+        1447,
+        1457,
+        1459,
+        1415,
+        1431,
+        1431,
+        1431,
+        1431,
+        1431,
+        1431,
+        1431,
+        1417,
+        1461,
+        1463,
+        1473,
+        1475,
+        1349,
+        1429,
+        1429,
+        1429,
+        1429,
+        1429,
+        1429,
+        1429,
+        1351,
+        1477,
+        1479,
+        17,
+        1527,
+        1529,
+        1529,
+        1529,
+        1529,
+        1529,
+        1529,
+        1529,
+        1529,
+        1529,
+        1531,
+        17,
+        17,
+        1543,
+        1545,
+        1545,
+        1545,
+        1545,
+        1545,
+        1545,
+        1545,
+        1545,
+        1545,
+        1547,
+        17,
+        17,
+        1559,
+        1561,
+        1561,
+        1561,
+        1561,
+        1561,
+        1561,
+        1561,
+        1561,
+        1561,
+        1563,
+        17,
+        17,
+        1495,
+        1497,
+        1497,
+        1497,
+        1497,
+        1497,
+        1497,
+        1497,
+        1497,
+        1497,
+        1499,
+        17,
+        17,
+        1353,
+        1355,
+        1355,
+        1355,
+        1355,
+        1355,
+        1355,
+        1355,
+        1355,
+        1355,
+        1357,
+        17,
+        17,
+        1285,
+        1289,
+        1289,
+        1289,
+        1289,
+        1289,
+        1289,
+        1289,
+        1289,
+        1289,
+        1289,
+        17,
+        1441,
+        1443,
+        1333,
+        1413,
+        1413,
+        1413,
+        1413,
+        1413,
+        1413,
+        1413,
+        1335,
+        1445,
+        1447,
+        1457,
+        1459,
+        1415,
+        1431,
+        1431,
+        1431,
+        1431,
+        1431,
+        1431,
+        1431,
+        1417,
+        1461,
+        1463,
+        1473,
+        1475,
+        1349,
+        1429,
+        1429,
+        1429,
+        1429,
+        1429,
+        1429,
+        1429,
+        1351,
+        1477,
+        1479,
+        17,
+        1495,
+        1339,
+        1339,
+        1339,
+        1339,
+        1339,
+        1309,
+        1283,
+        1283,
+        1283,
+        1359,
+        17,
+        17,
+        1353,
+        1355,
+        1355,
+        1355,
+        1355,
+        1355,
+        1325,
+        1287,
+        1371,
+        1373,
+        1375,
+        17,
+        17,
+        1285,
+        1289,
+        1289,
+        1289,
+        1289,
+        1289,
+        1307,
+        1287,
+        1387,
+        1389,
+        1391,
+        17,
+        17,
+        1285,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1323,
+        1287,
+        1403,
+        1405,
+        1407,
+        17
+      ]
+    },
+    {
+      "id": 2,
+      "name": "above",
+      "type": "tilelayer",
+      "width": 13,
+      "height": 18,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        18,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1534,
+        1536,
+        0,
+        0,
+        18,
+        18,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1550,
+        1552,
+        0,
+        0,
+        18,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1474,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1480,
+        18,
+        1528,
+        1530,
+        1530,
+        1530,
+        1530,
+        1530,
+        1530,
+        1530,
+        1530,
+        1530,
+        1532,
+        18,
+        18,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        18,
+        18,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        18,
+        18,
+        1496,
+        1498,
+        1498,
+        1498,
+        1498,
+        1498,
+        1498,
+        1498,
+        1498,
+        1498,
+        1500,
+        18,
+        18,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        18,
+        18,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        18,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1474,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1480,
+        18,
+        1496,
+        1340,
+        1340,
+        1340,
+        1340,
+        1340,
+        1310,
+        0,
+        0,
+        0,
+        1360,
+        18,
+        18,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1326,
+        0,
+        0,
+        0,
+        0,
+        18,
+        18,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1308,
+        0,
+        0,
+        0,
+        0,
+        18,
+        18,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        18
+      ]
+    },
+    {
+      "id": 3,
+      "name": "events",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "objects": [
+        {
+          "id": 1,
+          "name": "warp",
+          "type": "warp",
+          "x": 16,
+          "y": 48,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "Route16_Frlg"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "warp",
+          "type": "warp",
+          "x": 176,
+          "y": 48,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "Route16_Frlg"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "warp",
+          "type": "warp",
+          "x": 16,
+          "y": 192,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "Route16_Frlg"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "warp",
+          "type": "warp",
+          "x": 176,
+          "y": 192,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 3
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "Route16_Frlg"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 4
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "warp",
+          "type": "warp",
+          "x": 144,
+          "y": 256,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 4
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "Route16_NorthEntrance_2F_Frlg"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "npc",
+          "type": "npc",
+          "x": 96,
+          "y": 128,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route16_NorthEntrance_1F_EventScript_Guard"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "policeman"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "npc",
+          "type": "npc",
+          "x": 112,
+          "y": 64,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route16_NorthEntrance_1F_EventScript_OldMan"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "old_man_1"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "left"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 160,
+          "y": 192,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_SetExitingCyclingRoad"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_MAP_SCENE_ROUTE16"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 32,
+          "y": 192,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_SetEnteringCyclingRoad"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_MAP_SCENE_ROUTE16"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 96,
+          "y": 160,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route16_NorthEntrance_1F_EventScript_NeedBikeTriggerTop"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_TEMP_1"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 96,
+          "y": 176,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route16_NorthEntrance_1F_EventScript_NeedBikeTriggerMidTop"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_TEMP_1"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 16,
+          "y": 208,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_SetEnteringCyclingRoad"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_MAP_SCENE_ROUTE16"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 16,
+          "y": 176,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_SetEnteringCyclingRoad"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_MAP_SCENE_ROUTE16"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 176,
+          "y": 176,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_SetExitingCyclingRoad"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_MAP_SCENE_ROUTE16"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 176,
+          "y": 208,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "EventScript_SetExitingCyclingRoad"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_MAP_SCENE_ROUTE16"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 96,
+          "y": 192,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route16_NorthEntrance_1F_EventScript_NeedBikeTriggerMid"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_TEMP_1"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 17,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 96,
+          "y": 208,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route16_NorthEntrance_1F_EventScript_NeedBikeTriggerMidBottom"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_TEMP_1"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 18,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 96,
+          "y": 224,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route16_NorthEntrance_1F_EventScript_NeedBikeTriggerBottom"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_TEMP_1"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "name": "buildingfrlg-genericbuilding2",
+      "image": "../tilesets/buildingfrlg-genericbuilding2.png",
+      "imagewidth": 512,
+      "imageheight": 832,
+      "tilewidth": 16,
+      "tileheight": 16,
+      "tilecount": 1648,
+      "columns": 32,
+      "margin": 0,
+      "spacing": 0
+    }
+  ]
+}

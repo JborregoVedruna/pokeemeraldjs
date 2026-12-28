@@ -1,0 +1,247 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.10.2",
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "infinite": false,
+  "width": 7,
+  "height": 7,
+  "tilewidth": 16,
+  "tileheight": 16,
+  "nextlayerid": 4,
+  "nextobjectid": 3,
+  "properties": [
+    {
+      "name": "mapId",
+      "type": "string",
+      "value": "NavelRock_BasePath_B11F_Frlg"
+    },
+    {
+      "name": "music",
+      "type": "string",
+      "value": "mus_rg_sevii_cave"
+    },
+    {
+      "name": "weather",
+      "type": "string",
+      "value": "none"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "below",
+      "type": "tilelayer",
+      "width": 7,
+      "height": 7,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        1335,
+        1417,
+        1417,
+        1417,
+        1417,
+        1417,
+        1337,
+        1423,
+        1335,
+        1311,
+        1331,
+        1331,
+        1337,
+        1421,
+        1423,
+        1317,
+        1327,
+        1459,
+        1459,
+        1313,
+        1421,
+        1423,
+        1317,
+        1459,
+        1459,
+        1459,
+        1313,
+        1421,
+        1423,
+        1317,
+        1459,
+        1459,
+        1375,
+        1313,
+        1421,
+        1423,
+        1299,
+        1299,
+        1299,
+        1299,
+        1299,
+        1421,
+        1299,
+        1299,
+        1299,
+        1299,
+        1299,
+        1299,
+        1299
+      ]
+    },
+    {
+      "id": 2,
+      "name": "above",
+      "type": "tilelayer",
+      "width": 7,
+      "height": 7,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 3,
+      "name": "events",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "objects": [
+        {
+          "id": 1,
+          "name": "warp",
+          "type": "warp",
+          "x": 32,
+          "y": 32,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "NavelRock_BasePath_B10F_Frlg"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "warp",
+          "type": "warp",
+          "x": 64,
+          "y": 64,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "NavelRock_Base_Frlg"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "name": "general_frlg-navelrock_frlg",
+      "image": "../tilesets/general_frlg-navelrock_frlg.png",
+      "imagewidth": 512,
+      "imageheight": 1520,
+      "tilewidth": 16,
+      "tileheight": 16,
+      "tilecount": 3030,
+      "columns": 32,
+      "margin": 0,
+      "spacing": 0,
+      "properties": [
+        {
+          "name": "animations",
+          "type": "string",
+          "value": "../tilesets/general_frlg-navelrock_frlg.json"
+        }
+      ]
+    }
+  ]
+}

@@ -96,7 +96,7 @@ export const charactersExtractor: Extractor = {
       const map = JSON.parse(readFileSync(join(mapsDir, file), 'utf8')) as { events: { graphicsId?: string }[]; layouts?: Record<string, { events?: { graphicsId?: string }[] }> };
       // También los objetos que ponen sus layouts (los entrenadores de los pisos de la Colina Entrenador).
       const events = [...map.events, ...Object.values(map.layouts ?? {}).flatMap((l) => l.events ?? [])];
-      for (const e of events) if (e.graphicsId && !/^var_/.test(e.graphicsId)) wanted.add(e.graphicsId);
+      for (const e of events) if (e.graphicsId && !/^(?:var_|0$)/.test(e.graphicsId)) wanted.add(e.graphicsId);
     }
     // Los entrenadores del Frente y de las Carpas (salen en las salas con VAR_OBJ_GFX_ID_*).
     const frontierFile = join(ctx.dataDir, 'frontier.json');

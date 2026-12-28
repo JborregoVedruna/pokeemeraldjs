@@ -1,0 +1,100 @@
+{
+  "mainMenuBackground": [
+    139,
+    148,
+    255
+  ],
+  "oak": {
+    "guide": [
+      "oak/guide_1.png",
+      "oak/guide_2.png",
+      "oak/guide_3.png"
+    ],
+    "intro": "oak/intro.png",
+    "background": "oak/background.png",
+    "bar": [
+      16,
+      115,
+      230
+    ],
+    "pics": {
+      "male": "oak/red.png",
+      "female": "oak/leaf.png",
+      "rival": "oak/rival.png",
+      "oak": "oak/oak.png"
+    },
+    "platform": "oak/platform.png",
+    "pikachu": {
+      "body": "oak/pikachu_body.png",
+      "ears": "oak/pikachu_ears.png",
+      "eyes": "oak/pikachu_eyes.png"
+    },
+    "species": "nidoran_f",
+    "names": {
+      "male": [
+        "gNameChoice_Red",
+        "gNameChoice_Fire",
+        "gNameChoice_Ash",
+        "gNameChoice_Kene",
+        "gNameChoice_Geki",
+        "gNameChoice_Jak",
+        "gNameChoice_Janne",
+        "gNameChoice_Jonn",
+        "gNameChoice_Kamon",
+        "gNameChoice_Karl",
+        "gNameChoice_Taylor",
+        "gNameChoice_Oscar",
+        "gNameChoice_Hiro",
+        "gNameChoice_Max",
+        "gNameChoice_Jon",
+        "gNameChoice_Ralph",
+        "gNameChoice_Kay",
+        "gNameChoice_Tosh",
+        "gNameChoice_Roak"
+      ],
+      "female": [
+        "gNameChoice_Red",
+        "gNameChoice_Fire",
+        "gNameChoice_Omi",
+        "gNameChoice_Jodi",
+        "gNameChoice_Amanda",
+        "gNameChoice_Hillary",
+        "gNameChoice_Makey",
+        "gNameChoice_Michi",
+        "gNameChoice_Paula",
+        "gNameChoice_June",
+        "gNameChoice_Cassie",
+        "gNameChoice_Rey",
+        "gNameChoice_Seda",
+        "gNameChoice_Kiko",
+        "gNameChoice_Mina",
+        "gNameChoice_Norie",
+        "gNameChoice_Sai",
+        "gNameChoice_Momo",
+        "gNameChoice_Suzi"
+      ],
+      "rival": [
+        "gNameChoice_Green",
+        "gNameChoice_Gary",
+        "gNameChoice_Kaz",
+        "gNameChoice_Toru"
+      ]
+    },
+    "music": {
+      "guide": "mus_rg_new_game_instruct",
+      "intro": "mus_rg_new_game_intro",
+      "exit": "mus_rg_new_game_exit",
+      "speech": "mus_rg_route24"
+    }
+  },
+  "exhibits": {
+    "kabutops": "exhibits/kabutops.png",
+    "aerodactyl": "exhibits/aerodactyl.png"
+  },
+  "start": {
+    "mapId": "PalletTown_PlayersHouse_2F_Frlg",
+    "x": 6,
+    "y": 6,
+    "facing": "up"
+  }
+}

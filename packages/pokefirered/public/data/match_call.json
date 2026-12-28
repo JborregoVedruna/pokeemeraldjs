@@ -1,0 +1,6011 @@
+{
+  "special": [
+    {
+      "id": "mrstone",
+      "kind": "npc",
+      "name": "MR. STONE",
+      "desc": "DEVON PRES",
+      "mapSec": "MAPSEC_RUSTBORO_CITY",
+      "flag": null,
+      "texts": [
+        {
+          "text": "MatchCall_Text_MrStone1",
+          "requires": null,
+          "rematchStart": false,
+          "sets": "FLAG_ENABLE_MR_STONE_POKENAV"
+        },
+        {
+          "text": "MatchCall_Text_MrStone2",
+          "requires": "FLAG_ENABLE_MR_STONE_POKENAV",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_MrStone3",
+          "requires": "FLAG_DELIVERED_STEVEN_LETTER",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_MrStone4",
+          "requires": "FLAG_RECEIVED_EXP_SHARE",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_MrStone5",
+          "requires": "FLAG_RECEIVED_HM_STRENGTH",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_MrStone6",
+          "requires": "FLAG_DEFEATED_PETALBURG_GYM",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_MrStone7",
+          "requires": "FLAG_RECEIVED_CASTFORM",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_MrStone8",
+          "requires": "FLAG_GROUDON_AWAKENED_MAGMA_HIDEOUT",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_MrStone9",
+          "requires": "FLAG_TEAM_AQUA_ESCAPED_IN_SUBMARINE",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_MrStone10",
+          "requires": "FLAG_DEFEATED_SOOTOPOLIS_GYM",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_MrStone11",
+          "requires": "FLAG_SYS_GAME_CLEAR",
+          "rematchStart": false,
+          "sets": null
+        }
+      ]
+    },
+    {
+      "id": "profbirch",
+      "kind": "professor",
+      "name": "PROF. BIRCH",
+      "desc": "POKéMON PROF.",
+      "mapSec": null,
+      "flag": "FLAG_ENABLE_PROF_BIRCH_MATCH_CALL",
+      "texts": []
+    },
+    {
+      "id": "brendan",
+      "kind": "rival",
+      "name": "BRENDAN",
+      "desc": "RAD NEIGHBOR",
+      "mapSec": null,
+      "flag": "FLAG_ENABLE_RIVAL_MATCH_CALL",
+      "pages": [
+        {
+          "sprite": "trainers/brendan.png",
+          "texts": [
+            "match_call.Brendan_Strategy",
+            "match_call.Brendan_Pokemon",
+            "match_call.Brendan_Intro1",
+            "match_call.Brendan_Intro2"
+          ]
+        }
+      ],
+      "playerGender": "female",
+      "texts": [
+        {
+          "text": "MatchCall_Text_Brendan1",
+          "requires": null,
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Brendan2",
+          "requires": "FLAG_DEFEATED_DEWFORD_GYM",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Brendan3",
+          "requires": "FLAG_DELIVERED_DEVON_GOODS",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Brendan4",
+          "requires": "FLAG_HIDE_MAUVILLE_CITY_WALLY",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Brendan5",
+          "requires": "FLAG_RECEIVED_HM_STRENGTH",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Brendan6",
+          "requires": "FLAG_DEFEATED_LAVARIDGE_GYM",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Brendan7",
+          "requires": "FLAG_DEFEATED_PETALBURG_GYM",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Brendan8",
+          "requires": "FLAG_RECEIVED_CASTFORM",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Brendan9",
+          "requires": "FLAG_RECEIVED_RED_OR_BLUE_ORB",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Brendan10",
+          "requires": "FLAG_GROUDON_AWAKENED_MAGMA_HIDEOUT",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Brendan11",
+          "requires": "FLAG_MET_TEAM_AQUA_HARBOR",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Brendan12",
+          "requires": "FLAG_TEAM_AQUA_ESCAPED_IN_SUBMARINE",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Brendan13",
+          "requires": "FLAG_KYOGRE_ESCAPED_SEAFLOOR_CAVERN",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Brendan14",
+          "requires": "FLAG_DEFEATED_SOOTOPOLIS_GYM",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Brendan15",
+          "requires": "FLAG_SYS_GAME_CLEAR",
+          "rematchStart": false,
+          "sets": null
+        }
+      ]
+    },
+    {
+      "id": "may",
+      "kind": "rival",
+      "name": "MAY",
+      "desc": "RAD NEIGHBOR",
+      "mapSec": null,
+      "flag": "FLAG_ENABLE_RIVAL_MATCH_CALL",
+      "pages": [
+        {
+          "sprite": "trainers/may.png",
+          "texts": [
+            "match_call.May_Strategy",
+            "match_call.May_Pokemon",
+            "match_call.May_Intro1",
+            "match_call.May_Intro2"
+          ]
+        }
+      ],
+      "playerGender": "male",
+      "texts": [
+        {
+          "text": "MatchCall_Text_May1",
+          "requires": null,
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_May2",
+          "requires": "FLAG_DEFEATED_DEWFORD_GYM",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_May3",
+          "requires": "FLAG_DELIVERED_DEVON_GOODS",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_May4",
+          "requires": "FLAG_HIDE_MAUVILLE_CITY_WALLY",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_May5",
+          "requires": "FLAG_RECEIVED_HM_STRENGTH",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_May6",
+          "requires": "FLAG_DEFEATED_LAVARIDGE_GYM",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_May7",
+          "requires": "FLAG_DEFEATED_PETALBURG_GYM",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_May8",
+          "requires": "FLAG_RECEIVED_CASTFORM",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_May9",
+          "requires": "FLAG_RECEIVED_RED_OR_BLUE_ORB",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_May10",
+          "requires": "FLAG_GROUDON_AWAKENED_MAGMA_HIDEOUT",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_May11",
+          "requires": "FLAG_MET_TEAM_AQUA_HARBOR",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_May12",
+          "requires": "FLAG_TEAM_AQUA_ESCAPED_IN_SUBMARINE",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_May13",
+          "requires": "FLAG_KYOGRE_ESCAPED_SEAFLOOR_CAVERN",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_May14",
+          "requires": "FLAG_DEFEATED_SOOTOPOLIS_GYM",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_May15",
+          "requires": "FLAG_SYS_GAME_CLEAR",
+          "rematchStart": false,
+          "sets": null
+        }
+      ]
+    },
+    {
+      "id": "wally",
+      "kind": "npc",
+      "name": "WALLY",
+      "desc": "POKéMON LOVER",
+      "mapSec": null,
+      "flag": "FLAG_ENABLE_WALLY_MATCH_CALL",
+      "rematch": "TRAINER_WALLY_VR_2",
+      "pages": [
+        {
+          "trainer": "TRAINER_WALLY_VR_2",
+          "texts": [
+            "match_call.PkmnTrainer_Wally_Strategy",
+            "match_call.PkmnTrainer_Wally_Pokemon",
+            "match_call.PkmnTrainer_Wally_Intro1",
+            "match_call.PkmnTrainer_Wally_Intro2"
+          ]
+        }
+      ],
+      "texts": [
+        {
+          "text": "MatchCall_Text_Wally1",
+          "requires": null,
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Wally2",
+          "requires": "FLAG_RUSTURF_TUNNEL_OPENED",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Wally3",
+          "requires": "FLAG_DEFEATED_LAVARIDGE_GYM",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Wally4",
+          "requires": "FLAG_RECEIVED_CASTFORM",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Wally5",
+          "requires": "FLAG_GROUDON_AWAKENED_MAGMA_HIDEOUT",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Wally6",
+          "requires": "FLAG_KYOGRE_ESCAPED_SEAFLOOR_CAVERN",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Wally7",
+          "requires": "FLAG_DEFEATED_WALLY_VICTORY_ROAD",
+          "rematchStart": false,
+          "sets": null
+        }
+      ],
+      "locationOverrides": [
+        {
+          "flag": "FLAG_HIDE_MAUVILLE_CITY_WALLY",
+          "mapSec": "MAPSEC_VERDANTURF_TOWN"
+        },
+        {
+          "flag": "FLAG_GROUDON_AWAKENED_MAGMA_HIDEOUT",
+          "mapSec": null
+        },
+        {
+          "flag": "FLAG_HIDE_VICTORY_ROAD_ENTRANCE_WALLY",
+          "mapSec": "MAPSEC_VICTORY_ROAD"
+        },
+        {
+          "flag": null,
+          "mapSec": null
+        }
+      ]
+    },
+    {
+      "id": "norman",
+      "kind": "leader",
+      "name": "DAD",
+      "desc": "RELIABLE ONE",
+      "mapSec": "MAPSEC_PETALBURG_CITY",
+      "flag": "FLAG_ENABLE_NORMAN_MATCH_CALL",
+      "rematch": "TRAINER_NORMAN_1",
+      "pages": [
+        {
+          "trainer": "TRAINER_NORMAN_1",
+          "texts": [
+            "match_call.ReliableOne_Dad_Strategy",
+            "match_call.ReliableOne_Dad_Pokemon",
+            "match_call.ReliableOne_Dad_Intro1",
+            "match_call.ReliableOne_Dad_Intro2"
+          ]
+        }
+      ],
+      "texts": [
+        {
+          "text": "MatchCall_Text_Norman1",
+          "requires": "FLAG_ENABLE_NORMAN_MATCH_CALL",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Norman2",
+          "requires": "FLAG_DEFEATED_DEWFORD_GYM",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Norman3",
+          "requires": "FLAG_DEFEATED_LAVARIDGE_GYM",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Norman4",
+          "requires": "FLAG_DEFEATED_PETALBURG_GYM",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Norman5",
+          "requires": "FLAG_RECEIVED_RED_OR_BLUE_ORB",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Norman_Preparing",
+          "requires": null,
+          "rematchStart": true,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Norman_PreparingPostGame",
+          "requires": "FLAG_SYS_GAME_CLEAR",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Norman_RematchReady",
+          "requires": "FLAG_SYS_GAME_CLEAR",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Norman_PostRematch",
+          "requires": "FLAG_SYS_GAME_CLEAR",
+          "rematchStart": false,
+          "sets": null
+        }
+      ]
+    },
+    {
+      "id": "mom",
+      "kind": "npc",
+      "name": "MOM",
+      "desc": "CALM & KIND",
+      "mapSec": "MAPSEC_LITTLEROOT_TOWN",
+      "flag": "FLAG_ENABLE_MOM_MATCH_CALL",
+      "texts": [
+        {
+          "text": "MatchCall_Text_Mom1",
+          "requires": null,
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Mom2",
+          "requires": "FLAG_DEFEATED_PETALBURG_GYM",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Mom3",
+          "requires": "FLAG_SYS_GAME_CLEAR",
+          "rematchStart": false,
+          "sets": null
+        }
+      ]
+    },
+    {
+      "id": "steven",
+      "kind": "npc",
+      "name": "STEVEN",
+      "desc": "HARD AS ROCK",
+      "mapSec": null,
+      "flag": "FLAG_REGISTERED_STEVEN_POKENAV",
+      "pages": [
+        {
+          "sprite": "trainers/steven.png",
+          "texts": [
+            "match_call.steven_0_Strategy",
+            "match_call.steven_0_Pokemon",
+            "match_call.steven_0_Intro1",
+            "match_call.steven_0_Intro2"
+          ]
+        },
+        {
+          "sprite": "trainers/steven.png",
+          "flag": "FLAG_DEFEATED_MOSSDEEP_GYM",
+          "texts": [
+            "match_call.steven_1_Strategy",
+            "match_call.steven_1_Pokemon",
+            "match_call.steven_1_Intro1",
+            "match_call.steven_1_Intro2"
+          ]
+        }
+      ],
+      "texts": [
+        {
+          "text": "MatchCall_Text_Steven1",
+          "requires": null,
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Steven2",
+          "requires": "FLAG_RUSTURF_TUNNEL_OPENED",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Steven3",
+          "requires": "FLAG_RECEIVED_RED_OR_BLUE_ORB",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Steven4",
+          "requires": "FLAG_TEAM_AQUA_ESCAPED_IN_SUBMARINE",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Steven5",
+          "requires": "FLAG_DEFEATED_MOSSDEEP_GYM",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Steven6",
+          "requires": "FLAG_KYOGRE_ESCAPED_SEAFLOOR_CAVERN",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Steven7",
+          "requires": "FLAG_SYS_GAME_CLEAR",
+          "rematchStart": false,
+          "sets": null
+        }
+      ]
+    },
+    {
+      "id": "scott",
+      "kind": "npc",
+      "name": "SCOTT",
+      "desc": "ELUSIVE EYES",
+      "mapSec": null,
+      "flag": "FLAG_ENABLE_SCOTT_MATCH_CALL",
+      "texts": [
+        {
+          "text": "MatchCall_Text_Scott1",
+          "requires": null,
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Scott2",
+          "requires": "FLAG_DEFEATED_EVIL_TEAM_MT_CHIMNEY",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Scott3",
+          "requires": "FLAG_RECEIVED_CASTFORM",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Scott4",
+          "requires": "FLAG_RECEIVED_RED_OR_BLUE_ORB",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Scott5",
+          "requires": "FLAG_TEAM_AQUA_ESCAPED_IN_SUBMARINE",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Scott6",
+          "requires": "FLAG_DEFEATED_SOOTOPOLIS_GYM",
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Scott7",
+          "requires": "FLAG_SYS_GAME_CLEAR",
+          "rematchStart": false,
+          "sets": null
+        }
+      ]
+    },
+    {
+      "id": "roxanne",
+      "kind": "leader",
+      "name": "ROXANNE",
+      "desc": "ROCKIN' WHIZ",
+      "mapSec": "MAPSEC_RUSTBORO_CITY",
+      "flag": "FLAG_ENABLE_ROXANNE_MATCH_CALL",
+      "rematch": "TRAINER_ROXANNE_1",
+      "pages": [
+        {
+          "trainer": "TRAINER_ROXANNE_1",
+          "texts": [
+            "match_call.RockinWhiz_Roxanne_Strategy",
+            "match_call.RockinWhiz_Roxanne_Pokemon",
+            "match_call.RockinWhiz_Roxanne_Intro1",
+            "match_call.RockinWhiz_Roxanne_Intro2"
+          ]
+        }
+      ],
+      "texts": [
+        {
+          "text": "MatchCall_Text_Roxanne_Preparing",
+          "requires": null,
+          "rematchStart": true,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Roxanne_PreparingPostGame",
+          "requires": null,
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Roxanne_RematchReady",
+          "requires": null,
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Roxanne_PostRematch",
+          "requires": "FLAG_SYS_GAME_CLEAR",
+          "rematchStart": false,
+          "sets": null
+        }
+      ]
+    },
+    {
+      "id": "brawly",
+      "kind": "leader",
+      "name": "BRAWLY",
+      "desc": "THE BIG HIT",
+      "mapSec": "MAPSEC_DEWFORD_TOWN",
+      "flag": "FLAG_ENABLE_BRAWLY_MATCH_CALL",
+      "rematch": "TRAINER_BRAWLY_1",
+      "pages": [
+        {
+          "trainer": "TRAINER_BRAWLY_1",
+          "texts": [
+            "match_call.TheBigHit_Brawly_Strategy",
+            "match_call.TheBigHit_Brawly_Pokemon",
+            "match_call.TheBigHit_Brawly_Intro1",
+            "match_call.TheBigHit_Brawly_Intro2"
+          ]
+        }
+      ],
+      "texts": [
+        {
+          "text": "MatchCall_Text_Brawly_Preparing",
+          "requires": null,
+          "rematchStart": true,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Brawly_PreparingPostGame",
+          "requires": null,
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Brawly_RematchReady",
+          "requires": null,
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Brawly_PostRematch",
+          "requires": "FLAG_SYS_GAME_CLEAR",
+          "rematchStart": false,
+          "sets": null
+        }
+      ]
+    },
+    {
+      "id": "wattson",
+      "kind": "leader",
+      "name": "WATTSON",
+      "desc": "SWELL SHOCK",
+      "mapSec": "MAPSEC_MAUVILLE_CITY",
+      "flag": "FLAG_ENABLE_WATTSON_MATCH_CALL",
+      "rematch": "TRAINER_WATTSON_1",
+      "pages": [
+        {
+          "trainer": "TRAINER_WATTSON_1",
+          "texts": [
+            "match_call.SwellShock_Wattson_Strategy",
+            "match_call.SwellShock_Wattson_Pokemon",
+            "match_call.SwellShock_Wattson_Intro1",
+            "match_call.SwellShock_Wattson_Intro2"
+          ]
+        }
+      ],
+      "nearby": {
+        "has": "FLAG_BADGE05_GET",
+        "lacks": "FLAG_WATTSON_REMATCH_AVAILABLE"
+      },
+      "texts": [
+        {
+          "text": "MatchCall_Text_Wattson_Preparing",
+          "requires": null,
+          "rematchStart": true,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Wattson_PreparingPostGame",
+          "requires": null,
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Wattson_RematchReady",
+          "requires": null,
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Wattson_PostRematch",
+          "requires": "FLAG_SYS_GAME_CLEAR",
+          "rematchStart": false,
+          "sets": null
+        }
+      ]
+    },
+    {
+      "id": "flannery",
+      "kind": "leader",
+      "name": "FLANNERY",
+      "desc": "PASSION BURN",
+      "mapSec": "MAPSEC_LAVARIDGE_TOWN",
+      "flag": "FLAG_ENABLE_FLANNERY_MATCH_CALL",
+      "rematch": "TRAINER_FLANNERY_1",
+      "pages": [
+        {
+          "trainer": "TRAINER_FLANNERY_1",
+          "texts": [
+            "match_call.PassionBurn_Flannery_Strategy",
+            "match_call.PassionBurn_Flannery_Pokemon",
+            "match_call.PassionBurn_Flannery_Intro1",
+            "match_call.PassionBurn_Flannery_Intro2"
+          ]
+        }
+      ],
+      "texts": [
+        {
+          "text": "MatchCall_Text_Flannery_Preparing",
+          "requires": null,
+          "rematchStart": true,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Flannery_PreparingPostGame",
+          "requires": null,
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Flannery_RematchReady",
+          "requires": null,
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Flannery_PostRematch",
+          "requires": "FLAG_SYS_GAME_CLEAR",
+          "rematchStart": false,
+          "sets": null
+        }
+      ]
+    },
+    {
+      "id": "winona",
+      "kind": "leader",
+      "name": "WINONA",
+      "desc": "SKY TAMER",
+      "mapSec": "MAPSEC_FORTREE_CITY",
+      "flag": "FLAG_ENABLE_WINONA_MATCH_CALL",
+      "rematch": "TRAINER_WINONA_1",
+      "pages": [
+        {
+          "trainer": "TRAINER_WINONA_1",
+          "texts": [
+            "match_call.SkyTamer_Winona_Strategy",
+            "match_call.SkyTamer_Winona_Pokemon",
+            "match_call.SkyTamer_Winona_Intro1",
+            "match_call.SkyTamer_Winona_Intro2"
+          ]
+        }
+      ],
+      "texts": [
+        {
+          "text": "MatchCall_Text_Winona_Preparing",
+          "requires": null,
+          "rematchStart": true,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Winona_PreparingPostGame",
+          "requires": null,
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Winona_RematchReady",
+          "requires": null,
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Winona_PostRematch",
+          "requires": "FLAG_SYS_GAME_CLEAR",
+          "rematchStart": false,
+          "sets": null
+        }
+      ]
+    },
+    {
+      "id": "tateliza",
+      "kind": "leader",
+      "name": "TATE&LIZA",
+      "desc": "MYSTIC DUO",
+      "mapSec": "MAPSEC_MOSSDEEP_CITY",
+      "flag": "FLAG_ENABLE_TATE_AND_LIZA_MATCH_CALL",
+      "rematch": "TRAINER_TATE_AND_LIZA_1",
+      "pages": [
+        {
+          "trainer": "TRAINER_TATE_AND_LIZA_1",
+          "texts": [
+            "match_call.MysticDuo_TateAndLiza_Strategy",
+            "match_call.MysticDuo_TateAndLiza_Pokemon",
+            "match_call.MysticDuo_TateAndLiza_Intro1",
+            "match_call.MysticDuo_TateAndLiza_Intro2"
+          ]
+        }
+      ],
+      "texts": [
+        {
+          "text": "MatchCall_Text_TateLiza_Preparing",
+          "requires": null,
+          "rematchStart": true,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_TateLiza_PreparingPostGame",
+          "requires": null,
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_TateLiza_RematchReady",
+          "requires": null,
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_TateLiza_PostRematch",
+          "requires": "FLAG_SYS_GAME_CLEAR",
+          "rematchStart": false,
+          "sets": null
+        }
+      ]
+    },
+    {
+      "id": "juan",
+      "kind": "leader",
+      "name": "JUAN",
+      "desc": "DANDY CHARM",
+      "mapSec": "MAPSEC_SOOTOPOLIS_CITY",
+      "flag": "FLAG_ENABLE_JUAN_MATCH_CALL",
+      "rematch": "TRAINER_JUAN_1",
+      "pages": [
+        {
+          "trainer": "TRAINER_JUAN_1",
+          "texts": [
+            "match_call.DandyCharm_Juan_Strategy",
+            "match_call.DandyCharm_Juan_Pokemon",
+            "match_call.DandyCharm_Juan_Intro1",
+            "match_call.DandyCharm_Juan_Intro2"
+          ]
+        }
+      ],
+      "texts": [
+        {
+          "text": "MatchCall_Text_Juan_Preparing",
+          "requires": null,
+          "rematchStart": true,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Juan_PreparingPostGame",
+          "requires": null,
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Juan_RematchReady",
+          "requires": null,
+          "rematchStart": false,
+          "sets": null
+        },
+        {
+          "text": "MatchCall_Text_Juan_PostRematch",
+          "requires": "FLAG_SYS_GAME_CLEAR",
+          "rematchStart": false,
+          "sets": null
+        }
+      ]
+    },
+    {
+      "id": "sidney",
+      "kind": "leader",
+      "name": "SIDNEY",
+      "desc": "ELITE FOUR",
+      "mapSec": "MAPSEC_EVER_GRANDE_CITY",
+      "flag": "FLAG_REGISTERED_SIDNEY",
+      "rematch": "TRAINER_SIDNEY",
+      "pages": [
+        {
+          "trainer": "TRAINER_SIDNEY",
+          "texts": [
+            "match_call.EliteFour_Sidney_Strategy",
+            "match_call.EliteFour_Sidney_Pokemon",
+            "match_call.EliteFour_Sidney_Intro1",
+            "match_call.EliteFour_Sidney_Intro2"
+          ]
+        }
+      ],
+      "texts": [
+        {
+          "text": "MatchCall_Text_Sidney",
+          "requires": null,
+          "rematchStart": false,
+          "sets": null
+        }
+      ]
+    },
+    {
+      "id": "phoebe",
+      "kind": "leader",
+      "name": "PHOEBE",
+      "desc": "ELITE FOUR",
+      "mapSec": "MAPSEC_EVER_GRANDE_CITY",
+      "flag": "FLAG_REGISTERED_PHOEBE",
+      "rematch": "TRAINER_PHOEBE",
+      "pages": [
+        {
+          "trainer": "TRAINER_PHOEBE",
+          "texts": [
+            "match_call.EliteFour_Phoebe_Strategy",
+            "match_call.EliteFour_Phoebe_Pokemon",
+            "match_call.EliteFour_Phoebe_Intro1",
+            "match_call.EliteFour_Phoebe_Intro2"
+          ]
+        }
+      ],
+      "texts": [
+        {
+          "text": "MatchCall_Text_Phoebe",
+          "requires": null,
+          "rematchStart": false,
+          "sets": null
+        }
+      ]
+    },
+    {
+      "id": "glacia",
+      "kind": "leader",
+      "name": "GLACIA",
+      "desc": "ELITE FOUR",
+      "mapSec": "MAPSEC_EVER_GRANDE_CITY",
+      "flag": "FLAG_REGISTERED_GLACIA",
+      "rematch": "TRAINER_GLACIA",
+      "pages": [
+        {
+          "trainer": "TRAINER_GLACIA",
+          "texts": [
+            "match_call.EliteFour_Glacia_Strategy",
+            "match_call.EliteFour_Glacia_Pokemon",
+            "match_call.EliteFour_Glacia_Intro1",
+            "match_call.EliteFour_Glacia_Intro2"
+          ]
+        }
+      ],
+      "texts": [
+        {
+          "text": "MatchCall_Text_Glacia",
+          "requires": null,
+          "rematchStart": false,
+          "sets": null
+        }
+      ]
+    },
+    {
+      "id": "drake",
+      "kind": "leader",
+      "name": "DRAKE",
+      "desc": "ELITE FOUR",
+      "mapSec": "MAPSEC_EVER_GRANDE_CITY",
+      "flag": "FLAG_REGISTERED_DRAKE",
+      "rematch": "TRAINER_DRAKE",
+      "pages": [
+        {
+          "trainer": "TRAINER_DRAKE",
+          "texts": [
+            "match_call.EliteFour_Drake_Strategy",
+            "match_call.EliteFour_Drake_Pokemon",
+            "match_call.EliteFour_Drake_Intro1",
+            "match_call.EliteFour_Drake_Intro2"
+          ]
+        }
+      ],
+      "texts": [
+        {
+          "text": "MatchCall_Text_Drake",
+          "requires": null,
+          "rematchStart": false,
+          "sets": null
+        }
+      ]
+    },
+    {
+      "id": "wallace",
+      "kind": "leader",
+      "name": "WALLACE",
+      "desc": "CHAMPION",
+      "mapSec": "MAPSEC_EVER_GRANDE_CITY",
+      "flag": "FLAG_REGISTERED_WALLACE",
+      "rematch": "TRAINER_WALLACE",
+      "pages": [
+        {
+          "trainer": "TRAINER_WALLACE",
+          "texts": [
+            "match_call.Champion_Wallace_Strategy",
+            "match_call.Champion_Wallace_Pokemon",
+            "match_call.Champion_Wallace_Intro1",
+            "match_call.Champion_Wallace_Intro2"
+          ]
+        }
+      ],
+      "texts": [
+        {
+          "text": "MatchCall_Text_Wallace",
+          "requires": null,
+          "rematchStart": false,
+          "sets": null
+        }
+      ]
+    }
+  ],
+  "trainers": [
+    {
+      "trainerId": "TRAINER_ROSE_1",
+      "name": "ROSE",
+      "trainerClass": "AROMA LADY",
+      "mapSec": "MAPSEC_ROUTE_118",
+      "mapName": "ROUTE 118",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 7
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 7
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 7
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 2
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 7
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 7
+        }
+      },
+      "routeSpecies": [
+        "ZIGZAGOON",
+        "ELECTRIKE",
+        "LINOONE",
+        "MANECTRIC",
+        "WINGULL",
+        "KECLEON",
+        "TENTACOOL",
+        "PELIPPER"
+      ],
+      "partySpecies": [
+        "ROSELIA",
+        "SHROOMISH",
+        "ROSELIA"
+      ],
+      "page": {
+        "trainer": "TRAINER_ROSE_1",
+        "texts": [
+          "match_call.AromaLady_Rose_Strategy",
+          "match_call.AromaLady_Rose_Pokemon",
+          "match_call.AromaLady_Rose_Intro1",
+          "match_call.AromaLady_Rose_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_ANDRES_1",
+      "name": "ANDRES",
+      "trainerClass": "RUIN MANIAC",
+      "mapSec": "MAPSEC_ROUTE_105",
+      "mapName": "ROUTE 105",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 11
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 11
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 11
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 61
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 11
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 11
+        }
+      },
+      "routeSpecies": [
+        "TENTACOOL",
+        "WINGULL",
+        "PELIPPER"
+      ],
+      "partySpecies": [
+        "SANDSHREW",
+        "SANDSHREW"
+      ],
+      "page": {
+        "trainer": "TRAINER_ANDRES_1",
+        "texts": [
+          "match_call.RuinManiac_Andres_Strategy",
+          "match_call.RuinManiac_Andres_Pokemon",
+          "match_call.RuinManiac_Andres_Intro1",
+          "match_call.RuinManiac_Andres_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_DUSTY_1",
+      "name": "DUSTY",
+      "trainerClass": "RUIN MANIAC",
+      "mapSec": "MAPSEC_ROUTE_111",
+      "mapName": "ROUTE 111",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 11
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 11
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 11
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 3
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 11
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 11
+        }
+      },
+      "routeSpecies": [
+        "SANDSHREW",
+        "TRAPINCH",
+        "BALTOY",
+        "CACNEA",
+        "MARILL",
+        "GOLDEEN"
+      ],
+      "partySpecies": [
+        "SANDSLASH"
+      ],
+      "page": {
+        "trainer": "TRAINER_DUSTY_1",
+        "texts": [
+          "match_call.RuinManiac_Dusty_Strategy",
+          "match_call.RuinManiac_Dusty_Pokemon",
+          "match_call.RuinManiac_Dusty_Intro1",
+          "match_call.RuinManiac_Dusty_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_LOLA_1",
+      "name": "LOLA",
+      "trainerClass": "TUBER F",
+      "mapSec": "MAPSEC_ROUTE_109",
+      "mapName": "ROUTE 109",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 1
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 1
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 1
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 4
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 1
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 1
+        }
+      },
+      "routeSpecies": [
+        "TENTACOOL",
+        "WINGULL",
+        "PELIPPER"
+      ],
+      "partySpecies": [
+        "AZURILL",
+        "AZURILL"
+      ],
+      "page": {
+        "trainer": "TRAINER_LOLA_1",
+        "texts": [
+          "match_call.Tuber_Lola_Strategy",
+          "match_call.Tuber_Lola_Pokemon",
+          "match_call.Tuber_Lola_Intro1",
+          "match_call.Tuber_Lola_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_RICKY_1",
+      "name": "RICKY",
+      "trainerClass": "TUBER M",
+      "mapSec": "MAPSEC_ROUTE_109",
+      "mapName": "ROUTE 109",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 0
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 0
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 0
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 5
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 0
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 0
+        }
+      },
+      "routeSpecies": [
+        "TENTACOOL",
+        "WINGULL",
+        "PELIPPER"
+      ],
+      "partySpecies": [
+        "ZIGZAGOON"
+      ],
+      "page": {
+        "trainer": "TRAINER_RICKY_1",
+        "texts": [
+          "match_call.Tuber_Ricky_Strategy",
+          "match_call.Tuber_Ricky_Pokemon",
+          "match_call.Tuber_Ricky_Intro1",
+          "match_call.Tuber_Ricky_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_LILA_AND_ROY_1",
+      "name": "LILA & ROY",
+      "trainerClass": "SIS AND BRO",
+      "mapSec": "MAPSEC_ROUTE_124",
+      "mapName": "ROUTE 124",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 0
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 0
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 0
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 60
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 0
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 0
+        }
+      },
+      "routeSpecies": [
+        "TENTACOOL",
+        "WINGULL",
+        "PELIPPER"
+      ],
+      "partySpecies": [
+        "CHINCHOU",
+        "CARVANHA"
+      ],
+      "page": {
+        "trainer": "TRAINER_LILA_AND_ROY_1",
+        "texts": [
+          "match_call.SisAndBro_LilaAndRoy_Strategy",
+          "match_call.SisAndBro_LilaAndRoy_Pokemon",
+          "match_call.SisAndBro_LilaAndRoy_Intro1",
+          "match_call.SisAndBro_LilaAndRoy_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_CRISTIN_1",
+      "name": "CRISTIN",
+      "trainerClass": "COOLTRAINER",
+      "mapSec": "MAPSEC_ROUTE_121",
+      "mapName": "ROUTE 121",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 9
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 9
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 9
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 63
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 9
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 9
+        }
+      },
+      "routeSpecies": [
+        "POOCHYENA",
+        "SHUPPET",
+        "MIGHTYENA",
+        "ODDISH",
+        "GLOOM",
+        "WINGULL",
+        "KECLEON",
+        "TENTACOOL",
+        "PELIPPER"
+      ],
+      "partySpecies": [
+        "LOUDRED",
+        "VIGOROTH"
+      ],
+      "page": {
+        "trainer": "TRAINER_CRISTIN_1",
+        "texts": [
+          "match_call.Cooltrainer_Cristin_Strategy",
+          "match_call.Cooltrainer_Cristin_Pokemon",
+          "match_call.Cooltrainer_Cristin_Intro1",
+          "match_call.Cooltrainer_Cristin_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_BROOKE_1",
+      "name": "BROOKE",
+      "trainerClass": "COOLTRAINER",
+      "mapSec": "MAPSEC_ROUTE_111",
+      "mapName": "ROUTE 111",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 8
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 8
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 8
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 7
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 8
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 8
+        }
+      },
+      "routeSpecies": [
+        "SANDSHREW",
+        "TRAPINCH",
+        "BALTOY",
+        "CACNEA",
+        "MARILL",
+        "GOLDEEN"
+      ],
+      "partySpecies": [
+        "WINGULL",
+        "NUMEL",
+        "ROSELIA"
+      ],
+      "page": {
+        "trainer": "TRAINER_BROOKE_1",
+        "texts": [
+          "match_call.Cooltrainer_Brooke_Strategy",
+          "match_call.Cooltrainer_Brooke_Pokemon",
+          "match_call.Cooltrainer_Brooke_Intro1",
+          "match_call.Cooltrainer_Brooke_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_WILTON_1",
+      "name": "WILTON",
+      "trainerClass": "COOLTRAINER",
+      "mapSec": "MAPSEC_ROUTE_111",
+      "mapName": "ROUTE 111",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 5
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 5
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 5
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 6
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 5
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 5
+        }
+      },
+      "routeSpecies": [
+        "SANDSHREW",
+        "TRAPINCH",
+        "BALTOY",
+        "CACNEA",
+        "MARILL",
+        "GOLDEEN"
+      ],
+      "partySpecies": [
+        "ELECTRIKE",
+        "WAILMER",
+        "MAKUHITA"
+      ],
+      "page": {
+        "trainer": "TRAINER_WILTON_1",
+        "texts": [
+          "match_call.Cooltrainer_Wilton_Strategy",
+          "match_call.Cooltrainer_Wilton_Pokemon",
+          "match_call.Cooltrainer_Wilton_Intro1",
+          "match_call.Cooltrainer_Wilton_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_VALERIE_1",
+      "name": "VALERIE",
+      "trainerClass": "HEX MANIAC",
+      "mapSec": "MAPSEC_MT_PYRE",
+      "mapName": "MT. PYRE",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 7
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 7
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 7
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 8
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 7
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 7
+        }
+      },
+      "routeSpecies": [
+        "SHUPPET",
+        "DUSKULL"
+      ],
+      "partySpecies": [
+        "SABLEYE"
+      ],
+      "page": {
+        "trainer": "TRAINER_VALERIE_1",
+        "texts": [
+          "match_call.HexManiac_Valerie_Strategy",
+          "match_call.HexManiac_Valerie_Pokemon",
+          "match_call.HexManiac_Valerie_Intro1",
+          "match_call.HexManiac_Valerie_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_CINDY_1",
+      "name": "CINDY",
+      "trainerClass": "LADY",
+      "mapSec": "MAPSEC_ROUTE_104",
+      "mapName": "ROUTE 104",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 7
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 7
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 7
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 9
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 7
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 7
+        }
+      },
+      "routeSpecies": [
+        "POOCHYENA",
+        "WURMPLE",
+        "MARILL",
+        "TAILLOW",
+        "WINGULL",
+        "PELIPPER"
+      ],
+      "partySpecies": [
+        "ZIGZAGOON"
+      ],
+      "page": {
+        "trainer": "TRAINER_CINDY_1",
+        "texts": [
+          "match_call.Lady_Cindy_Strategy",
+          "match_call.Lady_Cindy_Pokemon",
+          "match_call.Lady_Cindy_Intro1",
+          "match_call.Lady_Cindy_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_THALIA_1",
+      "name": "THALIA",
+      "trainerClass": "BEAUTY",
+      "mapSec": "MAPSEC_ABANDONED_SHIP",
+      "mapName": "ABANDONED SHIP",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 7
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 9
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 9
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 13
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 7
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 9
+        }
+      },
+      "routeSpecies": [],
+      "partySpecies": [
+        "WAILMER",
+        "HORSEA"
+      ],
+      "page": {
+        "trainer": "TRAINER_THALIA_1",
+        "texts": [
+          "match_call.Beauty_Thalia_Strategy",
+          "match_call.Beauty_Thalia_Pokemon",
+          "match_call.Beauty_Thalia_Intro1",
+          "match_call.Beauty_Thalia_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_JESSICA_1",
+      "name": "JESSICA",
+      "trainerClass": "BEAUTY",
+      "mapSec": "MAPSEC_ROUTE_121",
+      "mapName": "ROUTE 121",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 9
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 9
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 9
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 10
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 7
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 9
+        }
+      },
+      "routeSpecies": [
+        "POOCHYENA",
+        "SHUPPET",
+        "MIGHTYENA",
+        "ODDISH",
+        "GLOOM",
+        "WINGULL",
+        "KECLEON",
+        "TENTACOOL",
+        "PELIPPER"
+      ],
+      "partySpecies": [
+        "KECLEON",
+        "SEVIPER"
+      ],
+      "page": {
+        "trainer": "TRAINER_JESSICA_1",
+        "texts": [
+          "match_call.Beauty_Jessica_Strategy",
+          "match_call.Beauty_Jessica_Pokemon",
+          "match_call.Beauty_Jessica_Intro1",
+          "match_call.Beauty_Jessica_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_WINSTON_1",
+      "name": "WINSTON",
+      "trainerClass": "RICH BOY",
+      "mapSec": "MAPSEC_ROUTE_104",
+      "mapName": "ROUTE 104",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 3
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 3
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 3
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 11
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 3
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 3
+        }
+      },
+      "routeSpecies": [
+        "POOCHYENA",
+        "WURMPLE",
+        "MARILL",
+        "TAILLOW",
+        "WINGULL",
+        "PELIPPER"
+      ],
+      "partySpecies": [
+        "ZIGZAGOON"
+      ],
+      "page": {
+        "trainer": "TRAINER_WINSTON_1",
+        "texts": [
+          "match_call.RichBoy_Winston_Strategy",
+          "match_call.RichBoy_Winston_Pokemon",
+          "match_call.RichBoy_Winston_Intro1",
+          "match_call.RichBoy_Winston_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_STEVE_1",
+      "name": "STEVE",
+      "trainerClass": "POKEMANIAC",
+      "mapSec": "MAPSEC_ROUTE_114",
+      "mapName": "ROUTE 114",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 6
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 6
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 6
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 12
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 6
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 6
+        }
+      },
+      "routeSpecies": [
+        "SWABLU",
+        "LOTAD",
+        "LOMBRE",
+        "SEVIPER",
+        "NUZLEAF",
+        "MARILL",
+        "GOLDEEN"
+      ],
+      "partySpecies": [
+        "ARON"
+      ],
+      "page": {
+        "trainer": "TRAINER_STEVE_1",
+        "texts": [
+          "match_call.PokeManiac_Steve_Strategy",
+          "match_call.PokeManiac_Steve_Pokemon",
+          "match_call.PokeManiac_Steve_Intro1",
+          "match_call.PokeManiac_Steve_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_TONY_1",
+      "name": "TONY",
+      "trainerClass": "SWIMMER M",
+      "mapSec": "MAPSEC_ROUTE_107",
+      "mapName": "ROUTE 107",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 4
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 4
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 4
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 14
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 4
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 4
+        }
+      },
+      "routeSpecies": [
+        "TENTACOOL",
+        "WINGULL",
+        "PELIPPER"
+      ],
+      "partySpecies": [
+        "CARVANHA"
+      ],
+      "page": {
+        "trainer": "TRAINER_TONY_1",
+        "texts": [
+          "match_call.Swimmer_Tony_Strategy",
+          "match_call.Swimmer_Tony_Pokemon",
+          "match_call.Swimmer_Tony_Intro1",
+          "match_call.Swimmer_Tony_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_NOB_1",
+      "name": "NOB",
+      "trainerClass": "BLACK BELT",
+      "mapSec": "MAPSEC_ROUTE_115",
+      "mapName": "ROUTE 115",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 2
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 2
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 2
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 15
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 2
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 2
+        }
+      },
+      "routeSpecies": [
+        "SWABLU",
+        "TAILLOW",
+        "SWELLOW",
+        "JIGGLYPUFF",
+        "WINGULL",
+        "TENTACOOL",
+        "PELIPPER"
+      ],
+      "partySpecies": [
+        "MACHOP"
+      ],
+      "page": {
+        "trainer": "TRAINER_NOB_1",
+        "texts": [
+          "match_call.BlackBelt_Nob_Strategy",
+          "match_call.BlackBelt_Nob_Pokemon",
+          "match_call.BlackBelt_Nob_Intro1",
+          "match_call.BlackBelt_Nob_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_KOJI_1",
+      "name": "KOJI",
+      "trainerClass": "BLACK BELT",
+      "mapSec": "MAPSEC_ROUTE_127",
+      "mapName": "ROUTE 127",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 2
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 2
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 2
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 58
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 2
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 2
+        }
+      },
+      "routeSpecies": [
+        "TENTACOOL",
+        "WINGULL",
+        "PELIPPER"
+      ],
+      "partySpecies": [
+        "MACHOKE"
+      ],
+      "page": {
+        "trainer": "TRAINER_KOJI_1",
+        "texts": [
+          "match_call.BlackBelt_Koji_Strategy",
+          "match_call.BlackBelt_Koji_Pokemon",
+          "match_call.BlackBelt_Koji_Intro1",
+          "match_call.BlackBelt_Koji_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_FERNANDO_1",
+      "name": "FERNANDO",
+      "trainerClass": "GUITARIST",
+      "mapSec": "MAPSEC_ROUTE_123",
+      "mapName": "ROUTE 123",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 5
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 5
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 5
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 16
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 5
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 5
+        }
+      },
+      "routeSpecies": [
+        "POOCHYENA",
+        "SHUPPET",
+        "MIGHTYENA",
+        "ODDISH",
+        "GLOOM",
+        "WINGULL",
+        "KECLEON",
+        "TENTACOOL",
+        "PELIPPER"
+      ],
+      "partySpecies": [
+        "ELECTRIKE",
+        "LOUDRED"
+      ],
+      "page": {
+        "trainer": "TRAINER_FERNANDO_1",
+        "texts": [
+          "match_call.Guitarist_Fernando_Strategy",
+          "match_call.Guitarist_Fernando_Pokemon",
+          "match_call.Guitarist_Fernando_Intro1",
+          "match_call.Guitarist_Fernando_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_DALTON_1",
+      "name": "DALTON",
+      "trainerClass": "GUITARIST",
+      "mapSec": "MAPSEC_ROUTE_118",
+      "mapName": "ROUTE 118",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 3
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 3
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 3
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 17
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 3
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 3
+        }
+      },
+      "routeSpecies": [
+        "ZIGZAGOON",
+        "ELECTRIKE",
+        "LINOONE",
+        "MANECTRIC",
+        "WINGULL",
+        "KECLEON",
+        "TENTACOOL",
+        "PELIPPER"
+      ],
+      "partySpecies": [
+        "MAGNEMITE",
+        "WHISMUR"
+      ],
+      "page": {
+        "trainer": "TRAINER_DALTON_1",
+        "texts": [
+          "match_call.Guitarist_Dalton_Strategy",
+          "match_call.Guitarist_Dalton_Pokemon",
+          "match_call.Guitarist_Dalton_Intro1",
+          "match_call.Guitarist_Dalton_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_BERNIE_1",
+      "name": "BERNIE",
+      "trainerClass": "KINDLER",
+      "mapSec": "MAPSEC_ROUTE_114",
+      "mapName": "ROUTE 114",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 10
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 10
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 10
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 18
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 10
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 10
+        }
+      },
+      "routeSpecies": [
+        "SWABLU",
+        "LOTAD",
+        "LOMBRE",
+        "SEVIPER",
+        "NUZLEAF",
+        "MARILL",
+        "GOLDEEN"
+      ],
+      "partySpecies": [
+        "SLUGMA",
+        "WINGULL"
+      ],
+      "page": {
+        "trainer": "TRAINER_BERNIE_1",
+        "texts": [
+          "match_call.Kindler_Bernie_Strategy",
+          "match_call.Kindler_Bernie_Pokemon",
+          "match_call.Kindler_Bernie_Intro1",
+          "match_call.Kindler_Bernie_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_ETHAN_1",
+      "name": "ETHAN",
+      "trainerClass": "CAMPER",
+      "mapSec": "MAPSEC_JAGGED_PASS",
+      "mapName": "JAGGED PASS",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 0
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 0
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 0
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 19
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 0
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 0
+        }
+      },
+      "routeSpecies": [
+        "NUMEL",
+        "MACHOP",
+        "SPOINK"
+      ],
+      "partySpecies": [
+        "ZIGZAGOON",
+        "TAILLOW"
+      ],
+      "page": {
+        "trainer": "TRAINER_ETHAN_1",
+        "texts": [
+          "match_call.Camper_Ethan_Strategy",
+          "match_call.Camper_Ethan_Pokemon",
+          "match_call.Camper_Ethan_Intro1",
+          "match_call.Camper_Ethan_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_JOHN_AND_JAY_1",
+      "name": "JOHN & JAY",
+      "trainerClass": "OLD COUPLE",
+      "mapSec": "MAPSEC_METEOR_FALLS",
+      "mapName": "METEOR FALLS",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 11
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 11
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 11
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 59
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 11
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 11
+        }
+      },
+      "routeSpecies": [
+        "GOLBAT",
+        "SOLROCK"
+      ],
+      "partySpecies": [
+        "MEDICHAM",
+        "HARIYAMA"
+      ],
+      "page": {
+        "trainer": "TRAINER_JOHN_AND_JAY_1",
+        "texts": [
+          "match_call.OldCouple_JohnAndJay_Strategy",
+          "match_call.OldCouple_JohnAndJay_Pokemon",
+          "match_call.OldCouple_JohnAndJay_Intro1",
+          "match_call.OldCouple_JohnAndJay_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_JEFFREY_1",
+      "name": "JEFFREY",
+      "trainerClass": "BUG MANIAC",
+      "mapSec": "MAPSEC_ROUTE_120",
+      "mapName": "ROUTE 120",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 6
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 6
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 6
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 20
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 6
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 6
+        }
+      },
+      "routeSpecies": [
+        "POOCHYENA",
+        "MIGHTYENA",
+        "ODDISH",
+        "MARILL",
+        "ABSOL",
+        "KECLEON",
+        "SEEDOT",
+        "GOLDEEN"
+      ],
+      "partySpecies": [
+        "SURSKIT",
+        "SURSKIT",
+        "SURSKIT"
+      ],
+      "page": {
+        "trainer": "TRAINER_JEFFREY_1",
+        "texts": [
+          "match_call.BugManiac_Jeffrey_Strategy",
+          "match_call.BugManiac_Jeffrey_Pokemon",
+          "match_call.BugManiac_Jeffrey_Intro1",
+          "match_call.BugManiac_Jeffrey_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_CAMERON_1",
+      "name": "CAMERON",
+      "trainerClass": "PSYCHIC",
+      "mapSec": "MAPSEC_ROUTE_123",
+      "mapName": "ROUTE 123",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 3
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 3
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 3
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 21
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 3
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 3
+        }
+      },
+      "routeSpecies": [
+        "POOCHYENA",
+        "SHUPPET",
+        "MIGHTYENA",
+        "ODDISH",
+        "GLOOM",
+        "WINGULL",
+        "KECLEON",
+        "TENTACOOL",
+        "PELIPPER"
+      ],
+      "partySpecies": [
+        "SOLROCK"
+      ],
+      "page": {
+        "trainer": "TRAINER_CAMERON_1",
+        "texts": [
+          "match_call.Psychic_Cameron_Strategy",
+          "match_call.Psychic_Cameron_Pokemon",
+          "match_call.Psychic_Cameron_Intro1",
+          "match_call.Psychic_Cameron_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_JACKI_1",
+      "name": "JACKI",
+      "trainerClass": "PSYCHIC",
+      "mapSec": "MAPSEC_ROUTE_123",
+      "mapName": "ROUTE 123",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 7
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 7
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 7
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 22
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 7
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 7
+        }
+      },
+      "routeSpecies": [
+        "POOCHYENA",
+        "SHUPPET",
+        "MIGHTYENA",
+        "ODDISH",
+        "GLOOM",
+        "WINGULL",
+        "KECLEON",
+        "TENTACOOL",
+        "PELIPPER"
+      ],
+      "partySpecies": [
+        "KADABRA",
+        "LUNATONE"
+      ],
+      "page": {
+        "trainer": "TRAINER_JACKI_1",
+        "texts": [
+          "match_call.Psychic_Jacki_Strategy",
+          "match_call.Psychic_Jacki_Pokemon",
+          "match_call.Psychic_Jacki_Intro1",
+          "match_call.Psychic_Jacki_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_WALTER_1",
+      "name": "WALTER",
+      "trainerClass": "GENTLEMAN",
+      "mapSec": "MAPSEC_ROUTE_121",
+      "mapName": "ROUTE 121",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 11
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 11
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 11
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 23
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 11
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 11
+        }
+      },
+      "routeSpecies": [
+        "POOCHYENA",
+        "SHUPPET",
+        "MIGHTYENA",
+        "ODDISH",
+        "GLOOM",
+        "WINGULL",
+        "KECLEON",
+        "TENTACOOL",
+        "PELIPPER"
+      ],
+      "partySpecies": [
+        "MANECTRIC"
+      ],
+      "page": {
+        "trainer": "TRAINER_WALTER_1",
+        "texts": [
+          "match_call.Gentleman_Walter_Strategy",
+          "match_call.Gentleman_Walter_Pokemon",
+          "match_call.Gentleman_Walter_Intro1",
+          "match_call.Gentleman_Walter_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_KAREN_1",
+      "name": "KAREN",
+      "trainerClass": "SCHOOL KID",
+      "mapSec": "MAPSEC_ROUTE_116",
+      "mapName": "ROUTE 116",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 1
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 1
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 1
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 25
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 1
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 1
+        }
+      },
+      "routeSpecies": [
+        "POOCHYENA",
+        "WHISMUR",
+        "NINCADA",
+        "ABRA",
+        "TAILLOW",
+        "SKITTY"
+      ],
+      "partySpecies": [
+        "SHROOMISH"
+      ],
+      "page": {
+        "trainer": "TRAINER_KAREN_1",
+        "texts": [
+          "match_call.SchoolKid_Karen_Strategy",
+          "match_call.SchoolKid_Karen_Pokemon",
+          "match_call.SchoolKid_Karen_Intro1",
+          "match_call.SchoolKid_Karen_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_JERRY_1",
+      "name": "JERRY",
+      "trainerClass": "SCHOOL KID",
+      "mapSec": "MAPSEC_ROUTE_116",
+      "mapName": "ROUTE 116",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 0
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 0
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 0
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 24
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 0
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 0
+        }
+      },
+      "routeSpecies": [
+        "POOCHYENA",
+        "WHISMUR",
+        "NINCADA",
+        "ABRA",
+        "TAILLOW",
+        "SKITTY"
+      ],
+      "partySpecies": [
+        "RALTS"
+      ],
+      "page": {
+        "trainer": "TRAINER_JERRY_1",
+        "texts": [
+          "match_call.SchoolKid_Jerry_Strategy",
+          "match_call.SchoolKid_Jerry_Pokemon",
+          "match_call.SchoolKid_Jerry_Intro1",
+          "match_call.SchoolKid_Jerry_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_ANNA_AND_MEG_1",
+      "name": "ANNA & MEG",
+      "trainerClass": "SR AND JR",
+      "mapSec": "MAPSEC_ROUTE_117",
+      "mapName": "ROUTE 117",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 8
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 8
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 8
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 26
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 8
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 8
+        }
+      },
+      "routeSpecies": [
+        "POOCHYENA",
+        "ODDISH",
+        "MARILL",
+        "ILLUMISE",
+        "VOLBEAT",
+        "SEEDOT",
+        "GOLDEEN"
+      ],
+      "partySpecies": [
+        "ZIGZAGOON",
+        "MAKUHITA"
+      ],
+      "page": {
+        "trainer": "TRAINER_ANNA_AND_MEG_1",
+        "texts": [
+          "match_call.SrAndJr_AnnaAndMeg_Strategy",
+          "match_call.SrAndJr_AnnaAndMeg_Pokemon",
+          "match_call.SrAndJr_AnnaAndMeg_Intro1",
+          "match_call.SrAndJr_AnnaAndMeg_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_ISABEL_1",
+      "name": "ISABEL",
+      "trainerClass": "POKEFAN",
+      "mapSec": "MAPSEC_ROUTE_110",
+      "mapName": "ROUTE 110",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 13
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 13
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 13
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 28
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 13
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 13
+        }
+      },
+      "routeSpecies": [
+        "POOCHYENA",
+        "ELECTRIKE",
+        "GULPIN",
+        "MINUN",
+        "ODDISH",
+        "WINGULL",
+        "PLUSLE",
+        "TENTACOOL",
+        "PELIPPER"
+      ],
+      "partySpecies": [
+        "PLUSLE",
+        "MINUN"
+      ],
+      "page": {
+        "trainer": "TRAINER_ISABEL_1",
+        "texts": [
+          "match_call.Pokefan_Isabel_Strategy",
+          "match_call.Pokefan_Isabel_Pokemon",
+          "match_call.Pokefan_Isabel_Intro1",
+          "match_call.Pokefan_Isabel_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_MIGUEL_1",
+      "name": "MIGUEL",
+      "trainerClass": "POKEFAN",
+      "mapSec": "MAPSEC_ROUTE_103",
+      "mapName": "ROUTE 103",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 10
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 10
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 10
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 27
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 10
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 10
+        }
+      },
+      "routeSpecies": [
+        "POOCHYENA",
+        "WINGULL",
+        "ZIGZAGOON",
+        "TENTACOOL",
+        "PELIPPER"
+      ],
+      "partySpecies": [
+        "SKITTY"
+      ],
+      "page": {
+        "trainer": "TRAINER_MIGUEL_1",
+        "texts": [
+          "match_call.Pokefan_Miguel_Strategy",
+          "match_call.Pokefan_Miguel_Pokemon",
+          "match_call.Pokefan_Miguel_Intro1",
+          "match_call.Pokefan_Miguel_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_TIMOTHY_1",
+      "name": "TIMOTHY",
+      "trainerClass": "EXPERT",
+      "mapSec": "MAPSEC_ROUTE_115",
+      "mapName": "ROUTE 115",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 11
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 11
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 11
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 29
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 11
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 11
+        }
+      },
+      "routeSpecies": [
+        "SWABLU",
+        "TAILLOW",
+        "SWELLOW",
+        "JIGGLYPUFF",
+        "WINGULL",
+        "TENTACOOL",
+        "PELIPPER"
+      ],
+      "partySpecies": [
+        "HARIYAMA"
+      ],
+      "page": {
+        "trainer": "TRAINER_TIMOTHY_1",
+        "texts": [
+          "match_call.Expert_Timothy_Strategy",
+          "match_call.Expert_Timothy_Pokemon",
+          "match_call.Expert_Timothy_Intro1",
+          "match_call.Expert_Timothy_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_SHELBY_1",
+      "name": "SHELBY",
+      "trainerClass": "EXPERT",
+      "mapSec": "MAPSEC_MT_CHIMNEY",
+      "mapName": "MT. CHIMNEY",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 12
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 12
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 12
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 30
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 12
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 12
+        }
+      },
+      "routeSpecies": [],
+      "partySpecies": [
+        "MEDITITE",
+        "MAKUHITA"
+      ],
+      "page": {
+        "trainer": "TRAINER_SHELBY_1",
+        "texts": [
+          "match_call.Expert_Shelby_Strategy",
+          "match_call.Expert_Shelby_Pokemon",
+          "match_call.Expert_Shelby_Intro1",
+          "match_call.Expert_Shelby_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_CALVIN_1",
+      "name": "CALVIN",
+      "trainerClass": "YOUNGSTER",
+      "mapSec": "MAPSEC_ROUTE_102",
+      "mapName": "ROUTE 102",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 0
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 0
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 0
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 31
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 0
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 0
+        }
+      },
+      "routeSpecies": [
+        "POOCHYENA",
+        "WURMPLE",
+        "LOTAD",
+        "ZIGZAGOON",
+        "RALTS",
+        "SEEDOT",
+        "MARILL",
+        "GOLDEEN"
+      ],
+      "partySpecies": [
+        "POOCHYENA"
+      ],
+      "page": {
+        "trainer": "TRAINER_CALVIN_1",
+        "texts": [
+          "match_call.Youngster_Calvin_Strategy",
+          "match_call.Youngster_Calvin_Pokemon",
+          "match_call.Youngster_Calvin_Intro1",
+          "match_call.Youngster_Calvin_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_ELLIOT_1",
+      "name": "ELLIOT",
+      "trainerClass": "FISHERMAN",
+      "mapSec": "MAPSEC_ROUTE_106",
+      "mapName": "ROUTE 106",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 2
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 2
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 2
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 32
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 2
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 2
+        }
+      },
+      "routeSpecies": [
+        "TENTACOOL",
+        "WINGULL",
+        "PELIPPER"
+      ],
+      "partySpecies": [
+        "MAGIKARP",
+        "TENTACOOL",
+        "MAGIKARP"
+      ],
+      "page": {
+        "trainer": "TRAINER_ELLIOT_1",
+        "texts": [
+          "match_call.Fisherman_Elliot_Strategy",
+          "match_call.Fisherman_Elliot_Pokemon",
+          "match_call.Fisherman_Elliot_Intro1",
+          "match_call.Fisherman_Elliot_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_ISAIAH_1",
+      "name": "ISAIAH",
+      "trainerClass": "TRIATHLETE",
+      "mapSec": "MAPSEC_ROUTE_128",
+      "mapName": "ROUTE 128",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 4
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 4
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 4
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 37
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 4
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 4
+        }
+      },
+      "routeSpecies": [
+        "TENTACOOL",
+        "WINGULL",
+        "PELIPPER"
+      ],
+      "partySpecies": [
+        "STARYU"
+      ],
+      "page": {
+        "trainer": "TRAINER_ISAIAH_1",
+        "texts": [
+          "match_call.Triathlete_Isaiah_Strategy",
+          "match_call.Triathlete_Isaiah_Pokemon",
+          "match_call.Triathlete_Isaiah_Intro1",
+          "match_call.Triathlete_Isaiah_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_MARIA_1",
+      "name": "MARIA",
+      "trainerClass": "TRIATHLETE",
+      "mapSec": "MAPSEC_ROUTE_117",
+      "mapName": "ROUTE 117",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 8
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 8
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 8
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 36
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 8
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 8
+        }
+      },
+      "routeSpecies": [
+        "POOCHYENA",
+        "ODDISH",
+        "MARILL",
+        "ILLUMISE",
+        "VOLBEAT",
+        "SEEDOT",
+        "GOLDEEN"
+      ],
+      "partySpecies": [
+        "DODUO"
+      ],
+      "page": {
+        "trainer": "TRAINER_MARIA_1",
+        "texts": [
+          "match_call.Triathlete_Maria_Strategy",
+          "match_call.Triathlete_Maria_Pokemon",
+          "match_call.Triathlete_Maria_Intro1",
+          "match_call.Triathlete_Maria_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_ABIGAIL_1",
+      "name": "ABIGAIL",
+      "trainerClass": "TRIATHLETE",
+      "mapSec": "MAPSEC_ROUTE_110",
+      "mapName": "ROUTE 110",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 8
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 8
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 8
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 34
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 8
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 8
+        }
+      },
+      "routeSpecies": [
+        "POOCHYENA",
+        "ELECTRIKE",
+        "GULPIN",
+        "MINUN",
+        "ODDISH",
+        "WINGULL",
+        "PLUSLE",
+        "TENTACOOL",
+        "PELIPPER"
+      ],
+      "partySpecies": [
+        "MAGNEMITE"
+      ],
+      "page": {
+        "trainer": "TRAINER_ABIGAIL_1",
+        "texts": [
+          "match_call.Triathlete_Abigail_Strategy",
+          "match_call.Triathlete_Abigail_Pokemon",
+          "match_call.Triathlete_Abigail_Intro1",
+          "match_call.Triathlete_Abigail_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_DYLAN_1",
+      "name": "DYLAN",
+      "trainerClass": "TRIATHLETE",
+      "mapSec": "MAPSEC_ROUTE_117",
+      "mapName": "ROUTE 117",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 4
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 4
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 4
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 35
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 4
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 4
+        }
+      },
+      "routeSpecies": [
+        "POOCHYENA",
+        "ODDISH",
+        "MARILL",
+        "ILLUMISE",
+        "VOLBEAT",
+        "SEEDOT",
+        "GOLDEEN"
+      ],
+      "partySpecies": [
+        "DODUO"
+      ],
+      "page": {
+        "trainer": "TRAINER_DYLAN_1",
+        "texts": [
+          "match_call.Triathlete_Dylan_Strategy",
+          "match_call.Triathlete_Dylan_Pokemon",
+          "match_call.Triathlete_Dylan_Intro1",
+          "match_call.Triathlete_Dylan_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_KATELYN_1",
+      "name": "KATELYN",
+      "trainerClass": "TRIATHLETE",
+      "mapSec": "MAPSEC_ROUTE_128",
+      "mapName": "ROUTE 128",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 8
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 8
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 8
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 39
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 8
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 8
+        }
+      },
+      "routeSpecies": [
+        "TENTACOOL",
+        "WINGULL",
+        "PELIPPER"
+      ],
+      "partySpecies": [
+        "STARYU"
+      ],
+      "page": {
+        "trainer": "TRAINER_KATELYN_1",
+        "texts": [
+          "match_call.Triathlete_Katelyn_Strategy",
+          "match_call.Triathlete_Katelyn_Pokemon",
+          "match_call.Triathlete_Katelyn_Intro1",
+          "match_call.Triathlete_Katelyn_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_BENJAMIN_1",
+      "name": "BENJAMIN",
+      "trainerClass": "TRIATHLETE",
+      "mapSec": "MAPSEC_ROUTE_110",
+      "mapName": "ROUTE 110",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 4
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 4
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 4
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 33
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 4
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 4
+        }
+      },
+      "routeSpecies": [
+        "POOCHYENA",
+        "ELECTRIKE",
+        "GULPIN",
+        "MINUN",
+        "ODDISH",
+        "WINGULL",
+        "PLUSLE",
+        "TENTACOOL",
+        "PELIPPER"
+      ],
+      "partySpecies": [
+        "MAGNEMITE"
+      ],
+      "page": {
+        "trainer": "TRAINER_BENJAMIN_1",
+        "texts": [
+          "match_call.Triathlete_Benjamin_Strategy",
+          "match_call.Triathlete_Benjamin_Pokemon",
+          "match_call.Triathlete_Benjamin_Intro1",
+          "match_call.Triathlete_Benjamin_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_PABLO_1",
+      "name": "PABLO",
+      "trainerClass": "TRIATHLETE",
+      "mapSec": "MAPSEC_ROUTE_126",
+      "mapName": "ROUTE 126",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 4
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 4
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 4
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 38
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 4
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 4
+        }
+      },
+      "routeSpecies": [
+        "TENTACOOL",
+        "WINGULL",
+        "PELIPPER"
+      ],
+      "partySpecies": [
+        "STARYU",
+        "STARYU"
+      ],
+      "page": {
+        "trainer": "TRAINER_PABLO_1",
+        "texts": [
+          "match_call.Triathlete_Pablo_Strategy",
+          "match_call.Triathlete_Pablo_Pokemon",
+          "match_call.Triathlete_Pablo_Intro1",
+          "match_call.Triathlete_Pablo_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_NICOLAS_1",
+      "name": "NICOLAS",
+      "trainerClass": "DRAGON TAMER",
+      "mapSec": "MAPSEC_METEOR_FALLS",
+      "mapName": "METEOR FALLS",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 3
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 3
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 3
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 40
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 3
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 3
+        }
+      },
+      "routeSpecies": [
+        "GOLBAT",
+        "SOLROCK"
+      ],
+      "partySpecies": [
+        "ALTARIA",
+        "ALTARIA"
+      ],
+      "page": {
+        "trainer": "TRAINER_NICOLAS_1",
+        "texts": [
+          "match_call.DragonTamer_Nicolas_Strategy",
+          "match_call.DragonTamer_Nicolas_Pokemon",
+          "match_call.DragonTamer_Nicolas_Intro1",
+          "match_call.DragonTamer_Nicolas_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_ROBERT_1",
+      "name": "ROBERT",
+      "trainerClass": "BIRD KEEPER",
+      "mapSec": "MAPSEC_ROUTE_120",
+      "mapName": "ROUTE 120",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 5
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 5
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 5
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 41
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 5
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 5
+        }
+      },
+      "routeSpecies": [
+        "POOCHYENA",
+        "MIGHTYENA",
+        "ODDISH",
+        "MARILL",
+        "ABSOL",
+        "KECLEON",
+        "SEEDOT",
+        "GOLDEEN"
+      ],
+      "partySpecies": [
+        "SWABLU"
+      ],
+      "page": {
+        "trainer": "TRAINER_ROBERT_1",
+        "texts": [
+          "match_call.BirdKeeper_Robert_Strategy",
+          "match_call.BirdKeeper_Robert_Pokemon",
+          "match_call.BirdKeeper_Robert_Intro1",
+          "match_call.BirdKeeper_Robert_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_LAO_1",
+      "name": "LAO",
+      "trainerClass": "NINJA BOY",
+      "mapSec": "MAPSEC_ROUTE_113",
+      "mapName": "ROUTE 113",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 0
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 0
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 0
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 42
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 0
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 0
+        }
+      },
+      "routeSpecies": [
+        "SPINDA",
+        "SLUGMA",
+        "SKARMORY"
+      ],
+      "partySpecies": [
+        "KOFFING",
+        "KOFFING",
+        "KOFFING"
+      ],
+      "page": {
+        "trainer": "TRAINER_LAO_1",
+        "texts": [
+          "match_call.NinjaBoy_Lao_Strategy",
+          "match_call.NinjaBoy_Lao_Pokemon",
+          "match_call.NinjaBoy_Lao_Intro1",
+          "match_call.NinjaBoy_Lao_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_CYNDY_1",
+      "name": "CYNDY",
+      "trainerClass": "BATTLE GIRL",
+      "mapSec": "MAPSEC_ROUTE_115",
+      "mapName": "ROUTE 115",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 8
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 8
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 8
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 43
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 8
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 8
+        }
+      },
+      "routeSpecies": [
+        "SWABLU",
+        "TAILLOW",
+        "SWELLOW",
+        "JIGGLYPUFF",
+        "WINGULL",
+        "TENTACOOL",
+        "PELIPPER"
+      ],
+      "partySpecies": [
+        "MEDITITE",
+        "MAKUHITA"
+      ],
+      "page": {
+        "trainer": "TRAINER_CYNDY_1",
+        "texts": [
+          "match_call.BattleGirl_Cyndy_Strategy",
+          "match_call.BattleGirl_Cyndy_Pokemon",
+          "match_call.BattleGirl_Cyndy_Intro1",
+          "match_call.BattleGirl_Cyndy_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_MADELINE_1",
+      "name": "MADELINE",
+      "trainerClass": "PARASOL LADY",
+      "mapSec": "MAPSEC_ROUTE_113",
+      "mapName": "ROUTE 113",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 7
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 7
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 7
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 44
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 7
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 7
+        }
+      },
+      "routeSpecies": [
+        "SPINDA",
+        "SLUGMA",
+        "SKARMORY"
+      ],
+      "partySpecies": [
+        "NUMEL"
+      ],
+      "page": {
+        "trainer": "TRAINER_MADELINE_1",
+        "texts": [
+          "match_call.ParasolLady_Madeline_Strategy",
+          "match_call.ParasolLady_Madeline_Pokemon",
+          "match_call.ParasolLady_Madeline_Intro1",
+          "match_call.ParasolLady_Madeline_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_JENNY_1",
+      "name": "JENNY",
+      "trainerClass": "SWIMMER F",
+      "mapSec": "MAPSEC_ROUTE_124",
+      "mapName": "ROUTE 124",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 8
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 8
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 8
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 45
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 8
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 8
+        }
+      },
+      "routeSpecies": [
+        "TENTACOOL",
+        "WINGULL",
+        "PELIPPER"
+      ],
+      "partySpecies": [
+        "WAILMER"
+      ],
+      "page": {
+        "trainer": "TRAINER_JENNY_1",
+        "texts": [
+          "match_call.Swimmer_Jenny_Strategy",
+          "match_call.Swimmer_Jenny_Pokemon",
+          "match_call.Swimmer_Jenny_Intro1",
+          "match_call.Swimmer_Jenny_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_DIANA_1",
+      "name": "DIANA",
+      "trainerClass": "PICNICKER",
+      "mapSec": "MAPSEC_JAGGED_PASS",
+      "mapName": "JAGGED PASS",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 1
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 1
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 1
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 46
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 1
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 1
+        }
+      },
+      "routeSpecies": [
+        "NUMEL",
+        "MACHOP",
+        "SPOINK"
+      ],
+      "partySpecies": [
+        "SHROOMISH",
+        "ODDISH",
+        "SWABLU"
+      ],
+      "page": {
+        "trainer": "TRAINER_DIANA_1",
+        "texts": [
+          "match_call.Picnicker_Diana_Strategy",
+          "match_call.Picnicker_Diana_Pokemon",
+          "match_call.Picnicker_Diana_Intro1",
+          "match_call.Picnicker_Diana_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_AMY_AND_LIV_1",
+      "name": "AMY & LIV",
+      "trainerClass": "TWINS",
+      "mapSec": "MAPSEC_ROUTE_103",
+      "mapName": "ROUTE 103",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 1
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 1
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 1
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 47
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 1
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 1
+        }
+      },
+      "routeSpecies": [
+        "POOCHYENA",
+        "WINGULL",
+        "ZIGZAGOON",
+        "TENTACOOL",
+        "PELIPPER"
+      ],
+      "partySpecies": [
+        "PLUSLE",
+        "MINUN"
+      ],
+      "page": {
+        "trainer": "TRAINER_AMY_AND_LIV_1",
+        "texts": [
+          "match_call.Twins_AmyAndLiv_Strategy",
+          "match_call.Twins_AmyAndLiv_Pokemon",
+          "match_call.Twins_AmyAndLiv_Intro1",
+          "match_call.Twins_AmyAndLiv_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_ERNEST_1",
+      "name": "ERNEST",
+      "trainerClass": "SAILOR",
+      "mapSec": "MAPSEC_ROUTE_125",
+      "mapName": "ROUTE 125",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 2
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 2
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 2
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 48
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 2
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 2
+        }
+      },
+      "routeSpecies": [
+        "TENTACOOL",
+        "WINGULL",
+        "PELIPPER"
+      ],
+      "partySpecies": [
+        "WINGULL",
+        "MACHOKE"
+      ],
+      "page": {
+        "trainer": "TRAINER_ERNEST_1",
+        "texts": [
+          "match_call.Sailor_Ernest_Strategy",
+          "match_call.Sailor_Ernest_Pokemon",
+          "match_call.Sailor_Ernest_Intro1",
+          "match_call.Sailor_Ernest_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_CORY_1",
+      "name": "CORY",
+      "trainerClass": "SAILOR",
+      "mapSec": "MAPSEC_ROUTE_108",
+      "mapName": "ROUTE 108",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 2
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 2
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 2
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 62
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 2
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 2
+        }
+      },
+      "routeSpecies": [
+        "TENTACOOL",
+        "WINGULL",
+        "PELIPPER"
+      ],
+      "partySpecies": [
+        "WINGULL",
+        "MACHOP",
+        "TENTACOOL"
+      ],
+      "page": {
+        "trainer": "TRAINER_CORY_1",
+        "texts": [
+          "match_call.Sailor_Cory_Strategy",
+          "match_call.Sailor_Cory_Pokemon",
+          "match_call.Sailor_Cory_Intro1",
+          "match_call.Sailor_Cory_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_EDWIN_1",
+      "name": "EDWIN",
+      "trainerClass": "COLLECTOR",
+      "mapSec": "MAPSEC_ROUTE_110",
+      "mapName": "ROUTE 110",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 6
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 6
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 6
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 49
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 6
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 6
+        }
+      },
+      "routeSpecies": [
+        "POOCHYENA",
+        "ELECTRIKE",
+        "GULPIN",
+        "MINUN",
+        "ODDISH",
+        "WINGULL",
+        "PLUSLE",
+        "TENTACOOL",
+        "PELIPPER"
+      ],
+      "partySpecies": [
+        "LOMBRE",
+        "NUZLEAF"
+      ],
+      "page": {
+        "trainer": "TRAINER_EDWIN_1",
+        "texts": [
+          "match_call.Collector_Edwin_Strategy",
+          "match_call.Collector_Edwin_Pokemon",
+          "match_call.Collector_Edwin_Intro1",
+          "match_call.Collector_Edwin_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_LYDIA_1",
+      "name": "LYDIA",
+      "trainerClass": "PKMN BREEDER",
+      "mapSec": "MAPSEC_ROUTE_117",
+      "mapName": "ROUTE 117",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 7
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 7
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 7
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 51
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 7
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 7
+        }
+      },
+      "routeSpecies": [
+        "POOCHYENA",
+        "ODDISH",
+        "MARILL",
+        "ILLUMISE",
+        "VOLBEAT",
+        "SEEDOT",
+        "GOLDEEN"
+      ],
+      "partySpecies": [
+        "WINGULL",
+        "SHROOMISH",
+        "MARILL",
+        "ROSELIA",
+        "SKITTY",
+        "GOLDEEN"
+      ],
+      "page": {
+        "trainer": "TRAINER_LYDIA_1",
+        "texts": [
+          "match_call.PkmnBreeder_Lydia_Strategy",
+          "match_call.PkmnBreeder_Lydia_Pokemon",
+          "match_call.PkmnBreeder_Lydia_Intro1",
+          "match_call.PkmnBreeder_Lydia_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_ISAAC_1",
+      "name": "ISAAC",
+      "trainerClass": "PKMN BREEDER",
+      "mapSec": "MAPSEC_ROUTE_117",
+      "mapName": "ROUTE 117",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 4
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 4
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 4
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 50
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 4
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 4
+        }
+      },
+      "routeSpecies": [
+        "POOCHYENA",
+        "ODDISH",
+        "MARILL",
+        "ILLUMISE",
+        "VOLBEAT",
+        "SEEDOT",
+        "GOLDEEN"
+      ],
+      "partySpecies": [
+        "WHISMUR",
+        "ZIGZAGOON",
+        "ARON",
+        "POOCHYENA",
+        "TAILLOW",
+        "MAKUHITA"
+      ],
+      "page": {
+        "trainer": "TRAINER_ISAAC_1",
+        "texts": [
+          "match_call.PkmnBreeder_Isaac_Strategy",
+          "match_call.PkmnBreeder_Isaac_Pokemon",
+          "match_call.PkmnBreeder_Isaac_Intro1",
+          "match_call.PkmnBreeder_Isaac_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_GABRIELLE_1",
+      "name": "GABRIELLE",
+      "trainerClass": "PKMN BREEDER",
+      "mapSec": "MAPSEC_MT_PYRE",
+      "mapName": "MT. PYRE",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 7
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 7
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 7
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 1
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 7
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 7
+        }
+      },
+      "routeSpecies": [
+        "SHUPPET"
+      ],
+      "partySpecies": [
+        "SKITTY",
+        "POOCHYENA",
+        "ZIGZAGOON",
+        "LOTAD",
+        "SEEDOT",
+        "TAILLOW"
+      ],
+      "page": {
+        "trainer": "TRAINER_GABRIELLE_1",
+        "texts": [
+          "match_call.PkmnBreeder_Gabrielle_Strategy",
+          "match_call.PkmnBreeder_Gabrielle_Pokemon",
+          "match_call.PkmnBreeder_Gabrielle_Intro1",
+          "match_call.PkmnBreeder_Gabrielle_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_CATHERINE_1",
+      "name": "CATHERINE",
+      "trainerClass": "PKMN RANGER",
+      "mapSec": "MAPSEC_ROUTE_119",
+      "mapName": "ROUTE 119",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 8
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 8
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 8
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 53
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 8
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 8
+        }
+      },
+      "routeSpecies": [
+        "ZIGZAGOON",
+        "LINOONE",
+        "ODDISH",
+        "TROPIUS",
+        "KECLEON",
+        "TENTACOOL",
+        "WINGULL",
+        "PELIPPER"
+      ],
+      "partySpecies": [
+        "GLOOM",
+        "ROSELIA"
+      ],
+      "page": {
+        "trainer": "TRAINER_CATHERINE_1",
+        "texts": [
+          "match_call.PkmnRanger_Catherine_Strategy",
+          "match_call.PkmnRanger_Catherine_Pokemon",
+          "match_call.PkmnRanger_Catherine_Intro1",
+          "match_call.PkmnRanger_Catherine_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_JACKSON_1",
+      "name": "JACKSON",
+      "trainerClass": "PKMN RANGER",
+      "mapSec": "MAPSEC_ROUTE_119",
+      "mapName": "ROUTE 119",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 4
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 4
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 4
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 52
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 4
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 4
+        }
+      },
+      "routeSpecies": [
+        "ZIGZAGOON",
+        "LINOONE",
+        "ODDISH",
+        "TROPIUS",
+        "KECLEON",
+        "TENTACOOL",
+        "WINGULL",
+        "PELIPPER"
+      ],
+      "partySpecies": [
+        "BRELOOM"
+      ],
+      "page": {
+        "trainer": "TRAINER_JACKSON_1",
+        "texts": [
+          "match_call.PkmnRanger_Jackson_Strategy",
+          "match_call.PkmnRanger_Jackson_Pokemon",
+          "match_call.PkmnRanger_Jackson_Intro1",
+          "match_call.PkmnRanger_Jackson_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_HALEY_1",
+      "name": "HALEY",
+      "trainerClass": "LASS",
+      "mapSec": "MAPSEC_ROUTE_104",
+      "mapName": "ROUTE 104",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 1
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 1
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 1
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 54
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 1
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 1
+        }
+      },
+      "routeSpecies": [
+        "POOCHYENA",
+        "WURMPLE",
+        "MARILL",
+        "TAILLOW",
+        "WINGULL",
+        "PELIPPER"
+      ],
+      "partySpecies": [
+        "LOTAD",
+        "SHROOMISH"
+      ],
+      "page": {
+        "trainer": "TRAINER_HALEY_1",
+        "texts": [
+          "match_call.Lass_Haley_Strategy",
+          "match_call.Lass_Haley_Pokemon",
+          "match_call.Lass_Haley_Intro1",
+          "match_call.Lass_Haley_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_JAMES_1",
+      "name": "JAMES",
+      "trainerClass": "BUG CATCHER",
+      "mapSec": "MAPSEC_PETALBURG_WOODS",
+      "mapName": "PETALBURG WOODS",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 0
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 0
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 0
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 55
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 0
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 0
+        }
+      },
+      "routeSpecies": [
+        "POOCHYENA",
+        "WURMPLE",
+        "SHROOMISH",
+        "SILCOON",
+        "CASCOON",
+        "TAILLOW",
+        "SLAKOTH"
+      ],
+      "partySpecies": [
+        "NINCADA",
+        "NINCADA"
+      ],
+      "page": {
+        "trainer": "TRAINER_JAMES_1",
+        "texts": [
+          "match_call.BugCatcher_James_Strategy",
+          "match_call.BugCatcher_James_Pokemon",
+          "match_call.BugCatcher_James_Intro1",
+          "match_call.BugCatcher_James_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_TRENT_1",
+      "name": "TRENT",
+      "trainerClass": "HIKER",
+      "mapSec": "MAPSEC_ROUTE_112",
+      "mapName": "ROUTE 112",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 2
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 2
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 2
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 56
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 2
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 2
+        }
+      },
+      "routeSpecies": [
+        "NUMEL",
+        "MARILL"
+      ],
+      "partySpecies": [
+        "GEODUDE",
+        "GEODUDE",
+        "GEODUDE"
+      ],
+      "page": {
+        "trainer": "TRAINER_TRENT_1",
+        "texts": [
+          "match_call.Hiker_Trent_Strategy",
+          "match_call.Hiker_Trent_Pokemon",
+          "match_call.Hiker_Trent_Intro1",
+          "match_call.Hiker_Trent_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_SAWYER_1",
+      "name": "SAWYER",
+      "trainerClass": "HIKER",
+      "mapSec": "MAPSEC_MT_CHIMNEY",
+      "mapName": "MT. CHIMNEY",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 14
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 2
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 2
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 0
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 2
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 2
+        }
+      },
+      "routeSpecies": [],
+      "partySpecies": [
+        "GEODUDE"
+      ],
+      "page": {
+        "trainer": "TRAINER_SAWYER_1",
+        "texts": [
+          "match_call.Hiker_Sawyer_Strategy",
+          "match_call.Hiker_Sawyer_Pokemon",
+          "match_call.Hiker_Sawyer_Intro1",
+          "match_call.Hiker_Sawyer_Intro2"
+        ]
+      }
+    },
+    {
+      "trainerId": "TRAINER_KIRA_AND_DAN_1",
+      "name": "KIRA & DAN",
+      "trainerClass": "YOUNG COUPLE",
+      "mapSec": "MAPSEC_ABANDONED_SHIP",
+      "mapName": "ABANDONED SHIP",
+      "battleTexts": [
+        {
+          "topic": "B_TOPIC_WILD",
+          "index": 8
+        },
+        {
+          "topic": "B_TOPIC_NEGATIVE",
+          "index": 8
+        },
+        {
+          "topic": "B_TOPIC_POSITIVE",
+          "index": 8
+        }
+      ],
+      "generalText": {
+        "topic": "GEN_TOPIC_PERSONAL",
+        "index": 57
+      },
+      "requestTexts": {
+        "same": {
+          "topic": "REQ_TOPIC_SAME_ROUTE",
+          "index": 8
+        },
+        "different": {
+          "topic": "REQ_TOPIC_DIFF_ROUTE",
+          "index": 8
+        }
+      },
+      "routeSpecies": [],
+      "partySpecies": [
+        "VOLBEAT",
+        "ILLUMISE"
+      ],
+      "page": {
+        "trainer": "TRAINER_KIRA_AND_DAN_1",
+        "texts": [
+          "match_call.YoungCouple_LoisAndHal_Strategy",
+          "match_call.YoungCouple_LoisAndHal_Pokemon",
+          "match_call.YoungCouple_LoisAndHal_Intro1",
+          "match_call.YoungCouple_LoisAndHal_Intro2"
+        ]
+      }
+    }
+  ],
+  "topics": {
+    "B_TOPIC_WILD": [
+      {
+        "text": "MatchCall_WildBattleText1",
+        "vars": [
+          "trainer",
+          "route_species",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_WildBattleText2",
+        "vars": [
+          "trainer",
+          "route_species",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_WildBattleText3",
+        "vars": [
+          "trainer",
+          "route_species",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_WildBattleText4",
+        "vars": [
+          "trainer",
+          "route_species",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_WildBattleText5",
+        "vars": [
+          "trainer",
+          "route_species",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_WildBattleText6",
+        "vars": [
+          "trainer",
+          "route_species",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_WildBattleText7",
+        "vars": [
+          "trainer",
+          "route_species",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_WildBattleText8",
+        "vars": [
+          "trainer",
+          "route_species",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_WildBattleText9",
+        "vars": [
+          "trainer",
+          "route_species",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_WildBattleText10",
+        "vars": [
+          "trainer",
+          "route_species",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_WildBattleText11",
+        "vars": [
+          "trainer",
+          "route_species",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_WildBattleText12",
+        "vars": [
+          "trainer",
+          "route_species",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_WildBattleText13",
+        "vars": [
+          "trainer",
+          "route_species",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_WildBattleText14",
+        "vars": [
+          "trainer",
+          "route_species",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_WildBattleText15",
+        "vars": [
+          "trainer",
+          "route_species",
+          null
+        ]
+      }
+    ],
+    "B_TOPIC_NEGATIVE": [
+      {
+        "text": "MatchCall_NegativeBattleText1",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_NegativeBattleText2",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_NegativeBattleText3",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_NegativeBattleText4",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_NegativeBattleText5",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_NegativeBattleText6",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_NegativeBattleText7",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_NegativeBattleText8",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_NegativeBattleText9",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_NegativeBattleText10",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_NegativeBattleText11",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_NegativeBattleText12",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_NegativeBattleText13",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_NegativeBattleText14",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      }
+    ],
+    "B_TOPIC_POSITIVE": [
+      {
+        "text": "MatchCall_PositiveBattleText1",
+        "vars": [
+          "trainer",
+          "party_species",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PositiveBattleText2",
+        "vars": [
+          "trainer",
+          "party_species",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PositiveBattleText3",
+        "vars": [
+          "trainer",
+          "party_species",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PositiveBattleText4",
+        "vars": [
+          "trainer",
+          "party_species",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PositiveBattleText5",
+        "vars": [
+          "trainer",
+          "party_species",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PositiveBattleText6",
+        "vars": [
+          "trainer",
+          "party_species",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PositiveBattleText7",
+        "vars": [
+          "trainer",
+          "party_species",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PositiveBattleText8",
+        "vars": [
+          "trainer",
+          "party_species",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PositiveBattleText9",
+        "vars": [
+          "trainer",
+          "party_species",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PositiveBattleText10",
+        "vars": [
+          "trainer",
+          "party_species",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PositiveBattleText11",
+        "vars": [
+          "trainer",
+          "party_species",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PositiveBattleText12",
+        "vars": [
+          "trainer",
+          "party_species",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PositiveBattleText13",
+        "vars": [
+          "trainer",
+          "party_species",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PositiveBattleText14",
+        "vars": [
+          "trainer",
+          "party_species",
+          null
+        ]
+      }
+    ],
+    "GEN_TOPIC_PERSONAL": [
+      {
+        "text": "MatchCall_PersonalizedText1",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText2",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText3",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText4",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText5",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText6",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText7",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText8",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText9",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText10",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText11",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText12",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText13",
+        "vars": [
+          "trainer",
+          "route_species",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText14",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText15",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText16",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText17",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText18",
+        "vars": [
+          "trainer",
+          "party_species",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText19",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText20",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText21",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText22",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText23",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText24",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText25",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText26",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText27",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText28",
+        "vars": [
+          "trainer",
+          "party_species",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText29",
+        "vars": [
+          "trainer",
+          "party_species",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText30",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText31",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText32",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText33",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText34",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText35",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText36",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText37",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText38",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText39",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText40",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText41",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText42",
+        "vars": [
+          "trainer",
+          "party_species",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText43",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText44",
+        "vars": [
+          "trainer",
+          "party_species",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText45",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText46",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText47",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText48",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText49",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText50",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText51",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText52",
+        "vars": [
+          "trainer",
+          "party_species",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText53",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText54",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText55",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText56",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText57",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText58",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText59",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText60",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText61",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText62",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText63",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_PersonalizedText64",
+        "vars": [
+          "trainer",
+          null,
+          null
+        ]
+      }
+    ],
+    "REQ_TOPIC_SAME_ROUTE": [
+      {
+        "text": "MatchCall_SameRouteBattleRequestText1",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_SameRouteBattleRequestText2",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_SameRouteBattleRequestText3",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_SameRouteBattleRequestText4",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_SameRouteBattleRequestText5",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_SameRouteBattleRequestText6",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_SameRouteBattleRequestText7",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_SameRouteBattleRequestText8",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_SameRouteBattleRequestText9",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_SameRouteBattleRequestText10",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_SameRouteBattleRequestText11",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_SameRouteBattleRequestText12",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_SameRouteBattleRequestText13",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_SameRouteBattleRequestText14",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      }
+    ],
+    "REQ_TOPIC_DIFF_ROUTE": [
+      {
+        "text": "MatchCall_DifferentRouteBattleRequestText1",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_DifferentRouteBattleRequestText2",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_DifferentRouteBattleRequestText3",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_DifferentRouteBattleRequestText4",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_DifferentRouteBattleRequestText5",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_DifferentRouteBattleRequestText6",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_DifferentRouteBattleRequestText7",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_DifferentRouteBattleRequestText8",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_DifferentRouteBattleRequestText9",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_DifferentRouteBattleRequestText10",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_DifferentRouteBattleRequestText11",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_DifferentRouteBattleRequestText12",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_DifferentRouteBattleRequestText13",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      },
+      {
+        "text": "MatchCall_DifferentRouteBattleRequestText14",
+        "vars": [
+          "trainer",
+          "map",
+          null
+        ]
+      }
+    ]
+  },
+  "professor": {
+    "intro": "gBirchDexRatingText_AreYouCurious",
+    "seenCaught": "gBirchDexRatingText_SoYouveSeenAndCaught",
+    "ratings": [
+      "gBirchDexRatingText_LessThan10",
+      "gBirchDexRatingText_LessThan20",
+      "gBirchDexRatingText_LessThan30",
+      "gBirchDexRatingText_LessThan40",
+      "gBirchDexRatingText_LessThan50",
+      "gBirchDexRatingText_LessThan60",
+      "gBirchDexRatingText_LessThan70",
+      "gBirchDexRatingText_LessThan80",
+      "gBirchDexRatingText_LessThan90",
+      "gBirchDexRatingText_LessThan100",
+      "gBirchDexRatingText_LessThan110",
+      "gBirchDexRatingText_LessThan120",
+      "gBirchDexRatingText_LessThan130",
+      "gBirchDexRatingText_LessThan140",
+      "gBirchDexRatingText_LessThan150",
+      "gBirchDexRatingText_LessThan160",
+      "gBirchDexRatingText_LessThan170",
+      "gBirchDexRatingText_LessThan180",
+      "gBirchDexRatingText_LessThan190",
+      "gBirchDexRatingText_LessThan200",
+      "gBirchDexRatingText_DexCompleted"
+    ]
+  },
+  "texts": {
+    "MatchCall_Text_MrStone1": "MR. STONE: Oh? {PLAYER}{KUN}!\\pSince you called me, the POKéNAV\\nmust be working properly!\\pOther people will be registered,\\nso try calling them up, too!\\pGood! Good!\\nYou seem to be quite happy!\\pHm…\\nHow could I know that?\\pIt's because I'm looking down at\\nyou from my office window!\\pWahahaha!\\nSee you again!",
+    "MatchCall_Text_MrStone2": "MR. STONE: Oh? {PLAYER}{KUN}!\\pWhat's wrong? Have you forgotten\\nabout that little errand of mine?\\pI need you to deliver my letter\\nto STEVEN in DEWFORD.\\pAfter that, deliver our parcel to\\nCAPT. STERN in SLATEPORT.\\pYou remember, don't you?\\pNow, since I am a busy PRESIDENT,\\nI have to go! Bye-bye!",
+    "MatchCall_Text_MrStone3": "MR. STONE: Oh! {PLAYER}{KUN}!\\pAh, so you've met STEVEN!\\nI'd better reward you, then!\\pWhen you visit RUSTBORO again,\\ncome see me at my office.\\pI'll be waiting for you!",
+    "MatchCall_Text_MrStone4": "MR. STONE: Oh! {PLAYER}{KUN}!\\pDid you know that DEVON was\\ndigging the RUSTURF TUNNEL?\\pBut we shut down the operation to\\nprotect the POKéMON in the area.\\pIt's a no-brainer, really.\\pIt's more important to let POKéMON\\nlive in peace than worry about our\\lown convenience.",
+    "MatchCall_Text_MrStone5": "MR. STONE: Hello, hello, {PLAYER}{KUN}!\\pI heard from someone in PETALBURG\\nthat you're NORMAN's child!\\pNo wonder you're such a capable\\nbeing!",
+    "MatchCall_Text_MrStone6": "MR. STONE: What's that?\\pYou battled your own father and\\ndefeated him?\\pThat's astounding!\\pI had no idea that I befriended\\nsomeone so special! Wahaha!",
+    "MatchCall_Text_MrStone7": "Hello!\\nThis is DEVON CORPORATI…\\lOh, hello, {PLAYER}!\\pOur PRESIDENT was here a little\\nwhile ago, but he's gone out.\\pOur PRESIDENT is busy, but you\\nseem to be just as busy, {PLAYER}.",
+    "MatchCall_Text_MrStone8": "…Huh? …What's that?\\pGROU… Yes? …DON?\\pYou're breaking up…\\n…can't hear…\\pBZZZZ…",
+    "MatchCall_Text_MrStone9": "…Huh? …What's that?\\pSeaflo… Yes? …Caver…?\\pYou're breaking up…\\n…can't hear…\\pBZZZZ…",
+    "MatchCall_Text_MrStone10": "MR. STONE: {PLAYER}{KUN}! It's me!\\pYou were apparently involved in all\\nsorts of things, but I, being busy,\\lhaven't a clue exactly what!\\pHowever, I urge you to take\\nthe road you believe in and walk it.\\pI'll always be in your corner!\\nTake care!",
+    "MatchCall_Text_MrStone11": "MR. STONE: … … … … … …\\nIs this maybe {PLAYER}{KUN}?\\pYour voice is so full of confidence,\\nI didn't recognize you right off!\\pHm! You must come visit us at DEVON\\nsometime!",
+    "MatchCall_Text_Norman1": "DAD: In RUSTBORO, there's a man\\nthat goes by the odd name of\\lthe CUTTER.\\pIf you're in the area, you should\\npay him a visit.",
+    "MatchCall_Text_Norman2": "DAD: Hm… Little by little, but also\\nvery surely, you're getting\\ltougher, {PLAYER}.\\pThe stronger you get, the farther\\nand higher you soar from Mother\\land me…\\pThis feeling is hard to explain.",
+    "MatchCall_Text_Norman3": "DAD: I see…\\nYou've collected four GYM BADGES…\\pThere's no avoiding it now.\\nWe will battle like I promised.\\pCome anytime.\\nWe'll all be waiting for you!",
+    "MatchCall_Text_Norman4": "DAD: {PLAYER}! You'd better go visit\\nMother every so often.\\pI'm going to remain here and\\nredouble my training.\\pThe way of battling is deep\\nand unforgiving!",
+    "MatchCall_Text_Norman5": "DAD: Oh, hi, {PLAYER}!\\pWhat's that? MAGMA EMBLEM?\\nI don't know what that's about.\\pBut with a name like that, it may\\nbe somehow linked to a volcano!",
+    "MatchCall_Text_Norman_Preparing": "DAD: Hiyah! Haah! Dwah!\\p…Oh? {PLAYER}!\\pYou caught me right in the middle\\nof a POKéMON training session!",
+    "MatchCall_Text_Norman_PreparingPostGame": "DAD: {PLAYER}!\\pWho would've thought you'd become\\nthe POKéMON LEAGUE CHAMPION…\\pOkay!\\nI won't be left behind!",
+    "MatchCall_Text_Norman_RematchReady": "DAD: Hm? {PLAYER}?\\nWhat good timing!\\pThis time, I'm going to challenge\\nyou to battle.\\pI'm waiting in the PETALBURG GYM.\\nAccept my challenge anytime!",
+    "MatchCall_Text_Norman_PostRematch": "DAD: …You amaze me, {PLAYER}.\\nHow much higher will you soar?",
+    "MatchCall_Text_Mom1": "MOM: Your father and you…\\nEveryone is captivated by POKéMON.\\pWhat is the charm of POKéMON?\\pMe?\\nI adore POKéMON that help me with\\lmy everyday chores.",
+    "MatchCall_Text_Mom2": "MOM: Hi, {PLAYER}!\\nYour father keeps himself locked\\laway in the PETALBURG GYM.\\pHe comes home every so often.\\nBut he goes back to the GYM when\\lhe's eaten everything he can.\\pI'm guessing that losing to you\\nwas a big blow to his pride!",
+    "MatchCall_Text_Mom3": "MOM: {PLAYER}…\\nDon't worry about me or the house.\\pWear those RUNNING SHOES until\\nthey fall apart, honey!",
+    "MatchCall_Text_Steven1": "STEVEN: Hi, {PLAYER}{KUN}!\\pHave you been to MAUVILLE\\nalready?\\pYou should visit the BIKE SHOP\\nand get a MACH BIKE.\\pThen, try exploring the GRANITE\\nCAVE thoroughly.\\pYou may make a new discovery\\nthere.",
+    "MatchCall_Text_Steven2": "STEVEN: Hi, {PLAYER}{KUN}!\\pI've met a lot of different\\nTRAINERS so far.\\pBut you're one of a kind.\\nYou're not like anyone else.",
+    "MatchCall_Text_Steven3": "STEVEN: Hi, {PLAYER}{KUN}!\\pWhen you're on an adventure with\\nyour POKéMON, what do you think?\\pDo you consider them to be strong\\npartners?\\pDo you think of them as fun\\ncompanions?\\pDepending on how you think, your\\nadventure's significance changes.",
+    "MatchCall_Text_Steven4": "STEVEN: Hello?\\n{PLAYER}{KUN}?\\pI'm involved in a spot of trouble\\nat the SPACE CENTER.\\pI'm sorry, but I can't talk now.\\nBye!",
+    "MatchCall_Text_Steven5": "STEVEN: Oh!\\n{PLAYER}{KUN}!\\pThere's no need to talk.\\nIt's past time for talking.\\pYou have to believe in yourself\\nand do what's right.",
+    "MatchCall_Text_Steven6": "… … … … … …\\pSTEVEN appears not to be getting\\nthe call…",
+    "MatchCall_Text_Steven7": "STEVEN: {PLAYER}{KUN}… Congratulations\\nfor entering the HALL OF FAME.\\p… … … … … …\\n… … … … … …\\pI hope we can meet again\\nsomewhere!",
+    "MatchCall_Text_May1": "MAY: Hi, {PLAYER}{KUN}!\\pMR. BRINEY retired as a SAILOR,\\nbut I still see him out on the sea\\lwith his pet PEEKO sometimes.\\pHe must love the sea still.",
+    "MatchCall_Text_May2": "MAY: Hi, {PLAYER}{KUN}!\\pYou know how little towns like\\nPETALBURG and DEWFORD have GYMS?\\pFor some reason, the big port of\\nSLATEPORT doesn't have a GYM.\\pWhen they finally build a GYM there,\\nI should apply to be the LEADER.",
+    "MatchCall_Text_May3": "MAY: Hi, {PLAYER}{KUN}!\\pDo you remember a man named\\nthe CUTTER in RUSTBORO?\\lHe had a house there, remember?\\pWell, I found out his younger\\nbrother lives in MAUVILLE.\\pCan you guess his name?\\p… … … … … …\\n… … … … … …\\pThe ROCK SMASH GUY!",
+    "MatchCall_Text_May4": "MAY: {PLAYER}{KUN}?\\pRUSTURF TUNNEL…\\nThey named it that because it\\ljoins RUSTBORO and VERDANTURF.",
+    "MatchCall_Text_May5": "MAY: {PLAYER}{KUN}, how are you?\\pI'm out on ROUTE 111 now.\\pI'm going to get a rest at an old\\nlady's house.\\pShe lives just north of\\nthe desert.",
+    "MatchCall_Text_May6": "MAY: Hi, {PLAYER}{KUN}!\\pDid you know about the MIRAGE\\nTOWER in the desert?\\pThey say, like a mirage, it seems\\nto mysteriously come and go.\\pI wish I could see it.",
+    "MatchCall_Text_May7": "MAY: {PLAYER}{KUN}, yahoo!\\nI'm on ROUTE 119 now.\\pThere's a big river here, and\\nit often rains.\\pI got soaked!",
+    "MatchCall_Text_May8": "MAY: {PLAYER}{KUN}, hi.\\pMT. PYRE is a memorial to POKéMON\\nwhose lives have ended.\\pMaybe as a result, it's infested\\nwith many GHOST-type POKéMON!",
+    "MatchCall_Text_May9": "MAY: Hi, {PLAYER}{KUN}!\\pI was thinking of going to the hot\\nspring in LAVARIDGE.\\pBut on the way, around JAGGED\\nPASS, I ran into some bad-looking\\lcharacters. The mood was ugly!",
+    "MatchCall_Text_May10": "MAY: Hi, {PLAYER}{KUN}!\\nDid you see the news?\\pThey say CAPT. STERN discovered\\nthe SEAFLOOR CAVERN while on his\\lsubmarine expedition.",
+    "MatchCall_Text_May11": "MAY: Hi, {PLAYER}{KUN}!\\nDon't you think it's neat?\\pEven if you don't have a boat,\\nyou can cross the sea using\\la POKéMON's move.\\pDid you know there's more?\\pThere's a POKéMON move that lets\\nyou go to the bottom of the sea.",
+    "MatchCall_Text_May12": "MAY: Hi, {PLAYER}{KUN}!\\nHope things are okay!\\pHave you been on the sea and\\nfound your way to the other side\\lblocked?\\pTry diving deep underwater and\\nfollowing trenches.\\pWhen you get to the other side,\\ncome up to the surface. Easy!",
+    "MatchCall_Text_May13": "MAY: Hi, {PLAYER}{KUN}!\\pHow's it going?\\nAre you filling your POKéDEX?\\pI heard a rumor that there are\\nsuper-ancient POKéMON out there.\\lAnd there are three of them!\\pI would love to see even one…",
+    "MatchCall_Text_May14": "MAY: {PLAYER}{KUN}!\\nI heard the rumors!\\pYou beat the SOOTOPOLIS GYM\\nLEADER?\\pThat means you don't have far\\nto go, do you?",
+    "MatchCall_Text_May15": "MAY: There isn't a single TRAINER\\nleft in HOENN who doesn't know who\\lyou are, {PLAYER}{KUN}!\\pWhen I tell people that I'm friends\\nwith you, {PLAYER}{KUN}, they're all\\lsurprised!",
+    "MatchCall_Text_Brendan1": "BRENDAN: Hey, {PLAYER}!\\pMR. BRINEY retired as a SAILOR,\\nbut I still see him out on the sea\\lwith his pet PEEKO sometimes.\\pI guess he must love\\nthe sea still.",
+    "MatchCall_Text_Brendan2": "BRENDAN: Hey, {PLAYER}!\\pI don't get how little towns like\\nPETALBURG and DEWFORD have GYMS.\\pI mean, not when the big port of\\nSLATEPORT doesn't have a GYM.\\pWhen they finally build a GYM there,\\nI should apply to be the LEADER.",
+    "MatchCall_Text_Brendan3": "BRENDAN: Yo, {PLAYER}!\\pDo you remember a guy named\\nthe CUTTER in RUSTBORO?\\lHe had a house there, right?\\pWell, it turns out his little\\nbrother lives in MAUVILLE.\\pCan you guess his name?\\p… … … … … …\\n… … … … … …\\pThe ROCK SMASH GUY!",
+    "MatchCall_Text_Brendan4": "BRENDAN: This voice… {PLAYER}?\\pThey gave RUSTURF TUNNEL its name\\nbecause it joins RUSTBORO and\\lVERDANTURF.\\pDid you know that?",
+    "MatchCall_Text_Brendan5": "BRENDAN: {PLAYER}, what's up?\\pHey, I'm out on ROUTE 111 now.\\pI'm going to rest up at an old\\nlady's house north of the desert.\\pIf you're in the area, you should\\nvisit her, too.",
+    "MatchCall_Text_Brendan6": "BRENDAN: Hey, {PLAYER}!\\pDid you know about the MIRAGE\\nTOWER in the desert?\\pThey say, like a mirage, it can be\\nseen only sometimes.\\pI'd like to see that!",
+    "MatchCall_Text_Brendan7": "BRENDAN: Who's this? Oh, {PLAYER}?\\nGuess what? I'm on ROUTE 119 now.\\pThere's a big river here, and\\nit rains all the time.\\pI got soaked to the bone!",
+    "MatchCall_Text_Brendan8": "BRENDAN: {PLAYER}!\\pMT. PYRE is a memorial to POKéMON\\nwhose lives have ended.\\pThat's probably why it's infested\\nwith many GHOST-type POKéMON!",
+    "MatchCall_Text_Brendan9": "BRENDAN: Hey there, {PLAYER}.\\pI was on my way back to the hot\\nspring in LAVARIDGE.\\pBut around JAGGED PASS, I ran into\\nsome nasty-looking characters.\\pThose creeps…\\nI think they were TEAM MAGMA.",
+    "MatchCall_Text_Brendan10": "BRENDAN: Hi, {PLAYER}!\\nDid you catch the news?\\pThey say CAPT. STERN discovered\\nthe SEAFLOOR CAVERN while on his\\lsubmarine expedition.",
+    "MatchCall_Text_Brendan11": "BRENDAN: Hey there, {PLAYER}!\\nDon't you think it's awesome?\\pEven if you don't have a boat,\\nyou can cross the sea using\\la POKéMON's move.\\pAnd, there's a move that lets you\\ntravel to the bottom of the sea.\\pMan, POKéMON can do anything!",
+    "MatchCall_Text_Brendan12": "BRENDAN: Howdy, {PLAYER}!\\nHow are you holding up?\\pEver found your way to the other\\nside blocked while on the sea?\\pTry diving deep underwater and\\nfollowing trenches at the bottom.\\pWhen you get to the other side,\\ncome up to the surface. Simple!",
+    "MatchCall_Text_Brendan13": "BRENDAN: Hey there, {PLAYER}!\\pHow's it going? Filling up your\\nPOKéDEX successfully?\\pI heard a rumor that there are\\nsuper-ancient POKéMON out there.\\lAnd not just one--three!\\pI'd love to catch even one…",
+    "MatchCall_Text_Brendan14": "BRENDAN: {PLAYER}!\\nI heard the rumors!\\pYou beat the SOOTOPOLIS GYM\\nLEADER? Awesome!\\pYou're getting awful close now!",
+    "MatchCall_Text_Brendan15": "BRENDAN: There isn't a TRAINER in\\nall of HOENN who doesn't know who\\lyou are, {PLAYER}!\\pWhen I tell people that I'm friends\\nwith you, {PLAYER}, they get pretty\\lenvious!",
+    "MatchCall_Text_Wally1": "WALLY: Oh, {PLAYER}!\\pI've been getting healthier and\\nmore physically fit.\\pI hope I can become a TRAINER like\\nyou soon, {PLAYER}!",
+    "MatchCall_Text_Wally2": "WALLY: {PLAYER}, hello!\\pAfter RUSTURF TUNNEL went\\nthrough, WANDA's been very happy!",
+    "MatchCall_Text_Wally3": "WALLY: Oh, {PLAYER}!\\pI… I left my uncle's place in\\nVERDANTURF without telling anyone.\\pI wonder if he's furious with me…\\p{PLAYER}, you understand how\\nI feel, don't you?",
+    "MatchCall_Text_Wally4": "WALLY: {PLAYER}?\\nIt's me, WALLY!\\pThe world of TRAINERS is amazing!\\pWhen I have my POKéMON with me,\\nall sorts of people say hi!\\pIt's as if everyone's getting\\nconnected through POKéMON!",
+    "MatchCall_Text_Wally5": "WALLY: {PLAYER}? It's awesome!\\nThat RALTS we caught together?\\lIt evolved, {PLAYER}!\\pMaybe I'm talented…\\pOh, but I shouldn't get a big head\\nlike that!\\pAfter all, it's the POKéMON that\\nshould be praised!",
+    "MatchCall_Text_Wally6": "… … … … … …\\n… … … … … …\\pWALLY appears to be out of\\nthe POKéNAV's service area…",
+    "MatchCall_Text_Wally7": "WALLY: Oh, {PLAYER}!\\pBefore I met you, I hardly ever\\nleft my house…\\pBut now, I'm on an adventure with\\nmy very own POKéMON…\\p{PLAYER}…\\nThank you…",
+    "MatchCall_Text_Scott1": "SCOTT: Howdy, {PLAYER}{KUN}!\\pYou know how POKéMON can be found\\neverywhere?\\pLike in the mountains, in the sea,\\nin tall grass anywhere?\\pJust like POKéMON, you can find\\nTRAINERS everywhere, too.\\pAs a result, I have to hurry\\neverywhere, too. Busy, busy!",
+    "MatchCall_Text_Scott2": "SCOTT: I'm on ROUTE 119 right now.\\nIt's teeming with TRAINERS!\\pIt's also overgrown with tall grass\\neverywhere, it seems.\\pWalking around in shorts here\\nmakes me all ticklish!",
+    "MatchCall_Text_Scott3": "SCOTT: Hi, hi, {PLAYER}{KUN}!\\pHave you had the chance to climb\\nMT. PYRE?\\pThe place is a memorial to POKéMON\\nthat have passed away.\\pIt's somewhere every TRAINER\\nshould climb to the top of once.",
+    "MatchCall_Text_Scott4": "SCOTT: Hi, {PLAYER}{KUN}!\\pI've been hearing about these odd\\ngangs being a nuisance.\\pTEAM MAGMA and TEAM AQUA,\\nI think they were.\\pI would think there'd be some\\nskilled TRAINERS among them.\\p…But if they're thugs…",
+    "MatchCall_Text_Scott5": "SCOTT: Oh, hi, {PLAYER}{KUN}.\\pMight there be tough TRAINERS\\nat the bottom of the sea?\\pI can't go check for myself.\\nI can't swim, for one.\\lAnd I don't raise POKéMON…",
+    "MatchCall_Text_Scott6": "SCOTT: Hi, hi, {PLAYER}{KUN}!\\pYou know that you can challenge\\nthe POKéMON LEAGUE when you've\\lcollected all the GYM BADGES?\\pWith your talent, becoming the\\nCHAMPION isn't a pipe dream.\\pBut did you know?\\nThere's somewhere even better.\\pBut, that's all I'm willing to say\\nfor the time being.\\pIt's something you can look\\nforward to.\\pWhen you've won your way through\\nthe POKéMON LEAGUE into the HALL\\lOF FAME!",
+    "MatchCall_Text_Scott7": "… … … … … …\\n… … … … … …\\pSCOTT appears to be out of\\nthe POKéNAV's service area…",
+    "MatchCall_Text_Roxanne_Preparing": "ROXANNE: Oh, hello, {PLAYER}!\\pI've been hard at work retraining\\nsince we met.\\pI will still need some more time\\nbefore I can reopen the GYM.\\pBut when I do, please visit my GYM\\nfor a rematch!",
+    "MatchCall_Text_Roxanne_PreparingPostGame": "ROXANNE: Is this {PLAYER}?\\nCongratulations!\\lI've been hearing about you!\\pAs for me, I need some more time\\nbefore I can reopen the GYM.\\pBut when I do, please visit my GYM\\nfor a rematch!",
+    "MatchCall_Text_Roxanne_RematchReady": "ROXANNE: {PLAYER}!\\nMy GYM is ready!\\pPlease visit RUSTBORO whenever\\nyou can!",
+    "MatchCall_Text_Roxanne_PostRematch": "ROXANNE: At the RUSTBORO GYM,\\nthe fact that we battled, {PLAYER},\\lis a matter of pride.",
+    "MatchCall_Text_Brawly_Preparing": "BRAWLY: Hey, there, {PLAYER}{KUN}!\\pI learned a lot from the battle we\\nhad together.\\pI intend to do my training over,\\nthen reopen the GYM.\\pIt's going to take some time before\\nI'm ready to run the GYM again.\\pBut if I can reopen the GYM,\\nI want you to challenge us again.",
+    "MatchCall_Text_Brawly_PreparingPostGame": "BRAWLY: Hey, {PLAYER}{KUN}!\\nCongratulations!\\pWord about your exploits arrived\\non tidal winds!\\pIt appears as if I need to work on\\nmy training some more.\\pIt's going to take some time before\\nI'm ready to run the GYM again.\\pBut if I can reopen the GYM,\\nI want you to challenge us again.",
+    "MatchCall_Text_Brawly_RematchReady": "BRAWLY: Hey, {PLAYER}{KUN}!\\nMy GYM's ready for action!\\pCome back to DEWFORD anytime\\nfor another challenge!",
+    "MatchCall_Text_Brawly_PostRematch": "BRAWLY: {PLAYER}{KUN}, I don't think\\nI'll ever get bored of battling you!",
+    "MatchCall_Text_Wattson_Preparing": "WATTSON: Oh, it's you!\\pAfter you left, I've been redoing\\nmy training from scratch.\\pI'd say I could use a wee bit more\\ntime to reopen my GYM.\\pYou'll have to wait till then!\\nWahahahaha!",
+    "MatchCall_Text_Wattson_PreparingPostGame": "WATTSON: Wahahahaha!\\pYou've really done it, haven't you?\\nI've been getting word about you!\\pIt seems I need to retrain some\\nmore still.\\pI'd say I could use a wee bit more\\ntime to reopen my GYM.\\pYou'll have to wait till then!\\nWahahahaha!",
+    "MatchCall_Text_Wattson_RematchReady": "WATTSON: Oh, it's you!\\nMy GYM's ready!\\pVisit MAUVILLE anytime!\\nWahahahaha!",
+    "MatchCall_Text_Wattson_PostRematch": "WATTSON: Wahahaha!\\pA battle with you is always charged\\nwith shocking power!",
+    "MatchCall_Text_Flannery_Preparing": "FLANNERY: {PLAYER}…\\pWhen we battled, I learned exactly\\nhow immature I was.\\pBut I'm not done yet!\\pI'm going to redo my training and\\nreopen the GYM.\\pWhen the time comes, {PLAYER},\\nplease challenge us again.",
+    "MatchCall_Text_Flannery_PreparingPostGame": "FLANNERY: Hello, {PLAYER}?\\nCongratulations!\\pWord of your success has reached\\nus like the heat of a volcano!\\pOur training is coming along very\\nwell here.\\pWhen the GYM's ready, a mark will\\nappear beside my name in the\\lMATCH CALL list.",
+    "MatchCall_Text_Flannery_RematchReady": "FLANNERY: Oh, {PLAYER}?\\nOur GYM's ready!\\pCome to LAVARIDGE for a soak\\nin the hot spring and a challenge!",
+    "MatchCall_Text_Flannery_PostRematch": "FLANNERY: {PLAYER}…\\nI'm positive that you keep getting\\lbetter at training every time.",
+    "MatchCall_Text_Winona_Preparing": "WINONA: Hello, {PLAYER}!\\pThanks to our battle, I've come\\nto understand my weak points!\\pWhen I reopen the GYM, I won't go\\ndown in defeat again!",
+    "MatchCall_Text_Winona_PreparingPostGame": "WINONA: You've done it, {PLAYER}!\\pNews about the new CHAMPION\\nhas reached us in FORTREE!\\pBut… The next time we battle,\\nit's not going to end the same way.",
+    "MatchCall_Text_Winona_RematchReady": "WINONA: Is this {PLAYER}?\\nOur GYM is back in operation!\\pWe're waiting for you in FORTREE!",
+    "MatchCall_Text_Winona_PostRematch": "WINONA: {PLAYER}…\\nThough I have lost, my wings will\\lnever break.\\pYes, in exactly the same way that\\nyou never lost sight of your dream.",
+    "MatchCall_Text_TateLiza_Preparing": "TATE: Oh! You're…\\nLIZA: {PLAYER}!\\pTATE: We're in training again…\\nLIZA: So we can reopen our GYM!\\pTATE: When our GYM is ready…\\nLIZA: When our GYM is ready…\\pTATE: A mark'll appear by our name…\\nLIZA: On the MATCH CALL list.",
+    "MatchCall_Text_TateLiza_PreparingPostGame": "TATE: {PLAYER}, congratulations!\\nLIZA: {PLAYER}, congratulations!\\pTATE: The two of us are…\\nLIZA: Still in training!\\pTATE: We need some more time, but…\\nLIZA: When our GYM is ready…\\pTATE: A mark'll appear by our name…\\nLIZA: On the MATCH CALL list.",
+    "MatchCall_Text_TateLiza_RematchReady": "TATE: {PLAYER}!\\nLIZA: {PLAYER}!\\pTATE: Our GYM is ready!\\nLIZA: Our GYM is ready!\\pTATE: Please come visit…\\nLIZA: MOSSDEEP anytime!",
+    "MatchCall_Text_TateLiza_PostRematch": "TATE: {PLAYER}, the battle we had…\\nLIZA: Is an invaluable experience.\\pTATE: It would be nice if…\\nLIZA: We could all battle again!",
+    "MatchCall_Text_Juan_Preparing": "JUAN: Hmm…\\n{PLAYER}{KUN}… Was it?\\pOur battle together--it brought\\nto me memories of when I first\\lencountered WALLACE.\\pPerhaps you are a genius who may\\nyet surpass WALLACE!",
+    "MatchCall_Text_Juan_PreparingPostGame": "JUAN: Fufu… {PLAYER}{KUN}…\\nYou've finally achieved your goal.\\pMy eye for appraising talent wasn't\\nmistaken…\\pI wish for another chance to meet\\nyou, for you have scaled the peak\\lof power and prestige.",
+    "MatchCall_Text_Juan_RematchReady": "JUAN: Hoho… {PLAYER}{KUN}…\\pOur SOOTOPOLIS GYM has finally\\nreopened.\\pIf you wish to see me, you are\\nwelcome to visit anytime.",
+    "MatchCall_Text_Juan_PostRematch": "JUAN: {PLAYER}{KUN}…\\pLike the finest music, the battles\\nwe wage together strike chords\\lof inspiration in my heart…\\pWhen I close my eyes, I see visions\\nof you soaring with the melody…",
+    "MatchCall_Text_Sidney": "SIDNEY: Yo, {PLAYER}!\\pIf you want to battle with me\\nagain, you come on back whenever\\lyou like to the POKéMON LEAGUE.\\pI'll always be here!\\nI'll be waiting!",
+    "MatchCall_Text_Phoebe": "PHOEBE: Hi, {PLAYER}!\\pHow about coming back here again\\nsometime?\\pI'd like to see how much tighter\\nyour bond has grown with your\\lPOKéMON.",
+    "MatchCall_Text_Glacia": "GLACIA: Hello, {PLAYER}.\\pI trust you haven't become\\ncomplacent with your power?\\pIf you feel the need to cool your\\nhot emotions just a little, do come\\lto the POKéMON LEAGUE…",
+    "MatchCall_Text_Drake": "DRAKE: That voice… {PLAYER}, is it?\\nYou sound well…\\pI understand that there is now\\na facility called the BATTLE\\lFRONTIER that tests the skills of\\lTRAINERS.\\pHowever, if you wish to have real\\nbattles, there is no substitute for\\lthe POKéMON LEAGUE!\\pDon't you agree, {PLAYER}?",
+    "MatchCall_Text_Wallace": "WALLACE: Hello, {PLAYER}{KUN}.\\nHave you met STEVEN?\\pHe is…\\nActually incredibly skilled.\\pHowever, he's an odd soul who\\nrarely battles.\\pInstead, he would rather look for\\nrare stones.\\pI'm sure he's digging in a cave or\\na craggy mountain somewhere.\\pBut what is a rare stone exactly?\\nAll I can think of is a METEORITE…",
+    "MatchCall_WildBattleText1": "Hi! {PLAYER}{KUN}, hello!\\nThis is {STR_VAR_1}.\\pI saw this {STR_VAR_2} a while back\\nbut I couldn't catch it.\\pIt was so close, too!\\nWell, see you again!",
+    "MatchCall_WildBattleText2": "Hello, {PLAYER}{KUN}.\\nIt's {STR_VAR_1}.\\pI tried to catch a nice {STR_VAR_2}\\na little while ago.\\pBut, it got away.\\nI was sure disappointed!\\pOkay, bye!",
+    "MatchCall_WildBattleText3": "Hey there, {PLAYER}!\\nIt's me, {STR_VAR_1}.\\pI just took a shot at catching\\nthis {STR_VAR_2}, but it took off.\\pI came oh so close, too!\\pIt spoiled my day…\\nAll right, see you!",
+    "MatchCall_WildBattleText4": "Hey, {PLAYER}{KUN}.\\n{STR_VAR_1} here.\\pYou know the POKéMON {STR_VAR_2}?\\nI came close to getting one.\\pIt was just a while back.\\nI thought I had it but it escaped.\\pIf I see it again, I'll get it for\\nsure, though.\\pOkay, catch you later.",
+    "MatchCall_WildBattleText5": "Hiya, {PLAYER}{KUN}!\\nIt's {STR_VAR_1}.\\lCatching any POKéMON lately?\\pA little while ago I came close to\\nnabbing one, but it got loose.\\pRight, take care!",
+    "MatchCall_WildBattleText6": "Hey, {PLAYER}{KUN}.\\n{STR_VAR_1} here.\\lCaught any POKéMON lately?\\pI nearly nabbed one the other day.\\nBut it evaded me somehow.\\pYou take care.",
+    "MatchCall_WildBattleText7": "…Uh, {PLAYER}{KUN}?\\nIt's me, {STR_VAR_1}.\\pOh, wait! Wait!\\nI can catch this {STR_VAR_2}…\\pAaarrrgh! It bolted loose!\\nThat wasn't just close!",
+    "MatchCall_WildBattleText8": "Oh, {PLAYER}{KUN}, how do you do?\\nThis is {STR_VAR_1} speaking.\\pHave you had success catching\\nPOKéMON lately?\\pI came very close a little while\\nago, but my target got free.\\pI need to try harder!\\nSee you again!",
+    "MatchCall_WildBattleText9": "Oh, {PLAYER}{KUN}, hi there!\\nThis is {STR_VAR_1}!\\pSo? Are you getting more POKéMON\\ntogether?\\pI'm having a rotten time of it!\\nThey all get away from me!\\pSee you!",
+    "MatchCall_WildBattleText10": "Oh, {PLAYER}{KUN}, hello…\\nThis is {STR_VAR_1}.\\pListen, I came within a whisker of\\ncatching this {STR_VAR_2}…\\pBut, it gave me the slip…\\pI need to try harder.\\nSee you around.",
+    "MatchCall_WildBattleText11": "Ah, {PLAYER}{KUN}.\\nThis is {STR_VAR_1}.\\lHow are things with you?\\pI tried to catch a wild {STR_VAR_2}\\nearlier, but it managed to flee.\\pI feel defeated…",
+    "MatchCall_WildBattleText12": "Hello, {PLAYER}{KUN}.\\nIt's me, {STR_VAR_1}.\\lAre you still catching POKéMON?\\pI've been trying to catch them\\nmyself, but it's not so easy.\\pThe way of POKéMON is deep!",
+    "MatchCall_WildBattleText13": "Ah, hello, {PLAYER}{KUN}!\\nThis is {STR_VAR_1}!\\lHave you been catching POKéMON?\\pI've been trying to catch them\\nmyself, but with little success.\\pThe way of POKéMON is deep!",
+    "MatchCall_WildBattleText14": "Oh, hi, {PLAYER}{KUN}, how do you do?\\nThis is {STR_VAR_1}.\\pJust now, I tried to catch a cute\\n{STR_VAR_2}.\\pIt got away, though!\\nOh, you bet I was disappointed!\\pBye-bye!",
+    "MatchCall_WildBattleText15": "Hey, {PLAYER}!\\nThis is {STR_VAR_1}!\\pI've been thinking about trying\\nto catch me some POKéMON.\\pBut I can't seem to find any.\\nIt's a real puzzler for me!\\pI'm at my wit's end!\\nSee you around!",
+    "MatchCall_NegativeBattleText1": "Hi! {PLAYER}{KUN}, hello!\\nThis is {STR_VAR_1}.\\pI tried battling another TRAINER,\\nbut I lost.\\pIt was really disappointing.\\nWell, see you again!",
+    "MatchCall_NegativeBattleText2": "Hello, {PLAYER}{KUN}.\\nIt's {STR_VAR_1}.\\pI challenged someone else after\\nwe battled.\\pI came close, but I ended up\\nlosing. Oh, well!",
+    "MatchCall_NegativeBattleText3": "Hey there, {PLAYER}!\\nIt's me, {STR_VAR_1}.\\pI just got cleaned in a battle.\\pI guess I need to raise my team\\nsome more!",
+    "MatchCall_NegativeBattleText4": "Hey, {PLAYER}.\\n{STR_VAR_1} here.\\pI tried another battle yesterday,\\nbut I couldn't pull out the win.\\pMy team needs more raising.\\nOkay, catch you later.",
+    "MatchCall_NegativeBattleText5": "Hiya, {PLAYER}!\\nIt's {STR_VAR_1}.\\pHow are things with you?\\pI've been battling on,\\nbut I haven't won very often.\\pI can't get it together.\\nRight, take care!",
+    "MatchCall_NegativeBattleText6": "Hey, {PLAYER}.\\n{STR_VAR_1} here.\\pHow's it going for you?\\pI've been battling hard lately,\\nbut to little success.\\pI can't get into the groove.\\nYou take care.",
+    "MatchCall_NegativeBattleText7": "{STR_VAR_1} here.\\nHow's it going lately?\\pI lost a battle yesterday,\\nand it's filled my thoughts.\\pI have to devise a plan…\\nSee you.",
+    "MatchCall_NegativeBattleText8": "Oh, {PLAYER}{KUN}, how do you do?\\nThis is {STR_VAR_1} speaking.\\pHow are your POKéMON doing?\\nI lost a match the other day.\\pI need to try harder!\\nSee you again!",
+    "MatchCall_NegativeBattleText9": "Oh, {PLAYER}{KUN}, hi there!\\nThis is {STR_VAR_1}!\\pListen, listen, you have to hear\\nthis!\\pI had a POKéMON battle earlier,\\nbut I lost at the last second.\\pOh, it burns me up!",
+    "MatchCall_NegativeBattleText10": "Oh, {PLAYER}{KUN}, hello…\\nThis is {STR_VAR_1}.\\pA little earlier, I was in a battle.\\nI lost, though.\\pI need to raise my POKéMON more.\\nSee you around.",
+    "MatchCall_NegativeBattleText11": "Ah, {PLAYER}{KUN}.\\nThis is {STR_VAR_1}.\\lHow are your POKéMON?\\pI just lost yet another battle.\\pWell, see you!",
+    "MatchCall_NegativeBattleText12": "Hello, {PLAYER}{KUN}.\\nIt's me, {STR_VAR_1}.\\lAre you still battling hard?\\pAs for me, I lost recently, so I've\\nbeen training my team all over.\\pLet's meet again.",
+    "MatchCall_NegativeBattleText13": "Ah, hello, {PLAYER}{KUN}!\\nThis is {STR_VAR_1}!\\pI hope you've been keeping well.\\pI was in a battle just a little\\nwhile before this.\\p{PLAYER}{KUN}, try to be active like me.\\nSee you again!",
+    "MatchCall_NegativeBattleText14": "Oh, hi, {PLAYER}{KUN}.\\nThis is {STR_VAR_1}.\\pAre you doing good?\\pYou should go home every so often,\\nthough.\\pBye-bye!",
+    "MatchCall_PositiveBattleText1": "Hi! {PLAYER}{KUN}, hello!\\nThis is {STR_VAR_1}!\\pI battled another TRAINER earlier.\\nI won! I won!\\pMy {STR_VAR_2} really worked hard\\nfor me. This is so great!",
+    "MatchCall_PositiveBattleText2": "Hello, {PLAYER}{KUN}!\\nIt's {STR_VAR_1}!\\pI had a battle yesterday and\\nI won! It's fantastic!",
+    "MatchCall_PositiveBattleText3": "Hey there, {PLAYER}!\\nIt's me, {STR_VAR_1}!\\lHow's your battling?\\pMe, I had a battle the other day,\\nand my {STR_VAR_2} came up huge!\\pThe next time I battle you,\\n{PLAYER}, it won't be me losing!",
+    "MatchCall_PositiveBattleText4": "Hey, {PLAYER}.\\n{STR_VAR_1} here.\\pI had a match earlier.\\nI managed to win, but it was close.\\pMy {STR_VAR_2} put on one\\ninspired showing.",
+    "MatchCall_PositiveBattleText5": "Hiya, {PLAYER}{KUN}!\\nIt's {STR_VAR_1}.\\pHow are things with you?\\nBattling much?\\pI just won a while back!\\nMy {STR_VAR_2} was brilliant!\\pYou wait. I'm going to beat you\\nnext time! Right, take care!",
+    "MatchCall_PositiveBattleText6": "Hey, {PLAYER}{KUN}.\\n{STR_VAR_1} here.\\pHow's it going for you?\\pI've been riding a hot streak.\\nWhy, I just won a battle.\\pWhen we have our next battle,\\nI'm sure not going to lose!",
+    "MatchCall_PositiveBattleText7": "{PLAYER}{KUN}?\\n{STR_VAR_1} here.\\pMy {STR_VAR_2} is a force!\\nIt won me another battle just now!\\pI can't wait to have a rematch\\nwith you.",
+    "MatchCall_PositiveBattleText8": "Oh, {PLAYER}{KUN}, how do you do?\\nThis is {STR_VAR_1} speaking.\\pI hope you've been well.\\nI wanted to tell you I just won.\\pMy {STR_VAR_2} worked especially\\nhard to get the win.\\pSee you again!",
+    "MatchCall_PositiveBattleText9": "Oh, {PLAYER}{KUN}, hi there!\\nThis is {STR_VAR_1}!\\pHow are your POKéMON holding up?\\nMine just won a battle!\\pMy {STR_VAR_2} was spectacular,\\nI must say!\\pI wish I could've shown you!\\nSee you again!",
+    "MatchCall_PositiveBattleText10": "Oh, {PLAYER}{KUN}, hello…\\nThis is {STR_VAR_1}.\\pHow has life been treating you?\\pMy POKéMON appear to be charged\\nwith energy.\\pI just won a battle with them.\\nSee you around.",
+    "MatchCall_PositiveBattleText11": "Ah, {PLAYER}{KUN}.\\nThis is {STR_VAR_1}.\\pBeen in any battles lately?\\nI just won another one today!\\pI'm on a roll! Gahahaha!\\nWell, see you!",
+    "MatchCall_PositiveBattleText12": "Hello, {PLAYER}{KUN}.\\nIt's me, {STR_VAR_1}.\\pI trust you've been well?\\nI'm still bursting with life!\\pWhy, just now, I won another match.\\nI'm not stepping aside to you\\lyoungsters yet!",
+    "MatchCall_PositiveBattleText13": "Ah, hello, {PLAYER}{KUN}!\\nThis is {STR_VAR_1}!\\pI hope you've been keeping well.\\nI still have a bounce in my step!\\pWhy, I just won a battle yet again.\\nOh, I won't lose to young people\\lquite yet!\\pSee you again!",
+    "MatchCall_PositiveBattleText14": "Oh, hi, {PLAYER}{KUN}.\\nThis is {STR_VAR_1}.\\pI was in a battle recently, and my\\n{STR_VAR_2} was exceptional!\\pI wish you could have seen it,\\n{PLAYER}{KUN}. Bye-bye!",
+    "MatchCall_PersonalizedText1": "It's me, the mountain-loving\\n{STR_VAR_1}!\\pWell, since we met, have you grown\\nto appreciate the mountains more?\\pI rarely see you in the mountains…\\pNext time, we'll meet somewhere\\naround {STR_VAR_2}.",
+    "MatchCall_PersonalizedText2": "This is {STR_VAR_1}.\\nHello.\\pI was just telling a new TRAINER\\nabout you.\\pI told her about a strong TRAINER\\nwho raises POKéMON with care.\\pI hope you'll become a TRAINER\\nthat everyone will admire.\\pI hope we meet again!",
+    "MatchCall_PersonalizedText3": "Hello! It's {STR_VAR_1}.\\pI love where I am now.\\nIt's pleasant with sweet aromas!\\pI think someone planted BERRIES,\\nand they burst into bloom.\\pSee you again sometime!",
+    "MatchCall_PersonalizedText4": "Hello! Thirty years of exploration,\\n{STR_VAR_1} at your service!\\pIt seems that you're energetically\\ntraveling here and there.\\pHave you discovered any new ruins?\\nPlease tell if you have!\\pNow, if you'll excuse me,\\nI have ruins to explore.",
+    "MatchCall_PersonalizedText5": "It's {STR_VAR_1}!\\pKnow what I'm doing today?\\nLooking at waves from the beach!\\pSigh… The waves are all sparkly.\\nThe sea is the prettiest from here.\\lI'm getting hungry, so bye-bye!",
+    "MatchCall_PersonalizedText6": "Munch-chew…\\nOh, hi, it's {STR_VAR_1}.\\lI love eating on the beach.\\pMy POKéMON and I have been doing\\ngreat. We're fully fueled!\\lI'm going for a swim. Bye!",
+    "MatchCall_PersonalizedText7": "Hello, this is {STR_VAR_1}…\\pI've grown a little jaded with this\\nwhole COOLTRAINER thing…\\pEveryone thinks I'm a perfect\\nTRAINER, and that makes me try to\\llive up to that expectation.\\pBut I guess that goes with being\\na COOLTRAINER.\\pI'll just have to buckle down…\\nand grin and bear it.\\pYou're the only person that I could\\nconfide in like this.\\pBut when I see you next,\\ndon't worry, I won't whine!",
+    "MatchCall_PersonalizedText8": "Yahoo, it's {STR_VAR_1}!\\nHow do you do?\\pI've been raising my POKéMON with\\nyou as the target.\\pI don't intend to lose when we\\nbattle again.\\pIsn't it great to have TRAINER\\nfriends? Let's meet again!",
+    "MatchCall_PersonalizedText9": "It's {STR_VAR_1}…\\nRight now, behind you…\\lWasn't there something…?\\pThe power of the POKéMON that\\nsleep here at MT. PYRE…\\pIt's telling me about you…\\pYou should walk away quickly and\\nnever once look back…\\pGiggle…\\nFarewell…",
+    "MatchCall_PersonalizedText10": "This is {STR_VAR_1}.\\nHow do you do?\\pIsn't it convenient that we can\\nchat like this at a distance?\\pBefore, if I wanted to speak with\\nanyone, I had to have my father\\ldrive me…\\pI should be going now.\\nI'm glad we had this chat.",
+    "MatchCall_PersonalizedText11": "It's {STR_VAR_1}!\\nWill you listen to this?\\pI like the SAFARI ZONE a lot,\\nbut whenever I go, I get lost!\\pAll that tall grass!\\nAnd it's much too spread out!\\pI feel better getting that off\\nmy chest!\\pI'm off to the SAFARI ZONE again!\\nCatch you!",
+    "MatchCall_PersonalizedText12": "Hello, {STR_VAR_1} here.\\nYes, correct, I am rich, yes.\\pI should tell you, my wealth has\\ngrown since we last met.\\pWhat's more, my POKéMON have also\\ngrown stronger.\\pI can't shake the feeling that\\nthis world exists for me!\\pOh, no need to say a word!\\nEveryone knows it's true!\\pOh, you must excuse me, I have this\\nformal dinner to attend.",
+    "MatchCall_PersonalizedText13": "Ufufufufu…\\nIt's me, {STR_VAR_1}…\\pCan you guess what I'm seeing?\\nA pair of {STR_VAR_2} in a battle.\\pMaybe I'll try catching the winner…\\nUfufufufufu…\\pI… I'm kind of busy now.\\nI have to go.",
+    "MatchCall_PersonalizedText14": "Oh, it's {STR_VAR_1}!\\pI was just thinking I'm getting\\nbored of the ABANDONED SHIP.\\pBut since I'm already here,\\nand I want to beat you once,\\lI'll be sticking around a bit more.\\pIf you feel compelled, why don't\\nyou come see me?\\pI think today will be the day that\\nI finally challenge the man next\\ldoor to a match.\\pBe seeing you!",
+    "MatchCall_PersonalizedText15": "I'm {STR_VAR_1}!\\nThe man of the sea!\\pYou know what I think?\\pThe TRAINERS out at sea are\\nthe toughest of the tough!\\pYou should learn from me and train\\nin the sea…\\pWhoops, giant surf rising!\\pIt's a great training opportunity!\\nSorry, but I have to go!",
+    "MatchCall_PersonalizedText16": "It's {STR_VAR_1}! Listen, I've been\\nteaching karate to my POKéMON.\\pBut now they're better than me!\\nI've done nothing but lose to them!\\pBut even though I may lose to\\nPOKéMON, I won't lose to another\\lTRAINER, no sir!\\pWe have to battle again!\\nUgwaah!",
+    "MatchCall_PersonalizedText17": "It's me, {STR_VAR_1}.\\nHow're your travels unwinding?\\p…Whoa, is that right?\\nSounds awfully stimulating!\\pI think I could write a song about\\none of your episodes.\\p…Oh, hey, I'm feeling it.\\nI hear the riffs in my head.\\pI'd better get this tune properly\\nwritten, so I've got to fly! Later!",
+    "MatchCall_PersonalizedText18": "This is {STR_VAR_1}…\\nHear my new song.\\pLalala, {STR_VAR_2}, {STR_VAR_2}!\\nWhy are you that {STR_VAR_2}?\\lWhy can't I be you, {STR_VAR_2}?\\lLala, {STR_VAR_2} and {STR_VAR_1},\\l{STR_VAR_1} and {STR_VAR_2}…\\pRepeat chorus, fade…",
+    "MatchCall_PersonalizedText19": "I'm {STR_VAR_1}, you know,\\nthe camping expert!\\pWhen we battled, I couldn't help\\nbut lose to you.\\pAfter all, my expertise is in\\ncamping.\\pBut win or lose, I like to battle\\nwhen I'm camping.\\pBattle with us again, okay?\\nOh, and let's go camping, too!",
+    "MatchCall_PersonalizedText20": "It's me, me, {STR_VAR_1}!\\pI'd like to climb other mountains\\nthan this one, to be honest.\\pBut I'm not sure if there'd be any\\nladies like on MT. CHIMNEY.\\pIf you know any other mountain\\nwith ladies around, let me know!\\pEhehehe, see you around!",
+    "MatchCall_PersonalizedText21": "… … … … … …\\n… … … … … …\\lIt's {STR_VAR_1}…\\p… … … … … …\\n… … … … … …\\lThat's all today…",
+    "MatchCall_PersonalizedText22": "This is {STR_VAR_1}. Today, I had\\nthis feeling I would chat with you.\\pMy desire to defeat you builds\\nby day and by night.\\pYou have a rival like that, yes?\\nI wish it were me…\\pI'm glad you heard me out.\\nSee you!",
+    "MatchCall_PersonalizedText23": "It's {STR_VAR_1}.\\pWhen there's a strong TRAINER\\nnearby, I can sometimes sense that\\lsomehow.\\pDid you pass close by, {PLAYER}{KUN}?\\nMaybe it was you.\\pI'll be waiting for your visit.\\nBye!",
+    "MatchCall_PersonalizedText24": "Hello, this is {STR_VAR_1}.\\nYou sound well, {PLAYER}{KUN}.\\pI've traveled around the world,\\nbut I must say I've taken a great\\lshine to this region.\\pI plan to stay here a while.\\nPerhaps we can meet again?\\pI've not forgotten your dazzling\\ntechniques.\\pI do hope for a rematch.",
+    "MatchCall_PersonalizedText25": "Snivel… It's… {STR_VAR_1}…\\n…Sob…\\pROXANNE chewed me out in class\\ntoday.\\pBut I don't dislike her or anything.\\pROXANNE tells me exactly what\\nI did wrong so I can learn from it.\\pYou bet I'll be going to\\nthe TRAINER'S SCHOOL tomorrow!\\pSee you later!",
+    "MatchCall_PersonalizedText26": "It's {STR_VAR_1}!\\pROXANNE let me battle with her\\nyesterday.\\pThe results…\\nTerrible, like you needed to ask.\\pBut I was delighted that ROXANNE\\nwould even let me challenge her!\\pYou wouldn't believe how much\\nmore I admire her!\\pI'm going to really focus and work!\\nI'd better go!",
+    "MatchCall_PersonalizedText27": "Hi, it's ANNA! I'm with my junior\\npartner MEG again today.\\pI really love caring for MEG and\\nPOKéMON. They're so cute!\\pI wish I could look after them\\nas if they were my siblings!\\pOh, hi, MEG!\\nDid you get the buns?\\pHuh? No, no, I'm not treating you\\nlike my personal slave!\\pYou lost the match, so you have\\nto go buy the bread as punishment!\\pI wouldn't treat you like a slave,\\nMEG! You're too special to me!\\pI have to go now.\\nIt's time for our snack!",
+    "MatchCall_PersonalizedText28": "I love POKéMON!\\nIt's {STR_VAR_1} from the FAN CLUB!\\pYou have to hear this!\\nMy sweet POKéMON…\\pSnort! Wahaha!\\nI can't say any more! It's a secret!\\lIt's just too cute for words!\\pOh, my sweet {STR_VAR_2} is begging\\nfor a {POKEBLOCK}!\\pIt's the picture of cuteness!\\pSorry, but I can't talk now!\\nYou'll have to hear this next time!",
+    "MatchCall_PersonalizedText29": "Ohoho!\\pThis is {STR_VAR_1}! I can't wait to\\ntell you about my darling POKéMON!\\pPlease, you must listen to this.\\nIt's about my darling {STR_VAR_2}.\\pWhenever anyone picks it up,\\nit leaps straight into my arms!\\pOh… Oh… Could there be anything\\nmore blissful?\\pOh, it feels so heavenly!\\pI'm so glad I could share some of\\nmy happiness with you.\\pWell, I must be going.\\nBye, now!",
+    "MatchCall_PersonalizedText30": "I am… {STR_VAR_1}.\\nPeople call me an EXPERT.\\pBut there is one thing I know.\\nI could not be an EXPERT on my own\\lpower.\\pOnly with the help of POKéMON can\\na TRAINER become an EXPERT.\\pHumph! I believe I may have said\\nsomething deep and profound!\\pI shall leave you in good spirits!",
+    "MatchCall_PersonalizedText31": "It's {STR_VAR_1}.\\nI'm glad to chat with you!\\pI am feeling alive and refreshed\\nsoaking in this hot-spring tub.\\pI've been battling young TRAINERS\\nsince we met, but you're still\\lthe best of the lot.\\pI imagine you'll become an EXPERT\\nin your old age! Ohohoho…",
+    "MatchCall_PersonalizedText32": "Yay! This is {STR_VAR_1}!\\nWhat's up?\\pI might be imagining this, but when\\nI win battles, my shorts seem to\\lfeel, like, better. Materially.\\pWhat do I mean by that?\\nIt's kind of hard to explain, but…\\lHow would I say this now…\\lMy shorts feel silkier!\\pAnd when I battled you, {PLAYER}{KUN},\\nmy shorts felt icky and coarse.\\p… … … … … …\\nYou didn't really believe that?\\lEhehehe, that's all! Bye now!",
+    "MatchCall_PersonalizedText33": "Ahoy!\\n{STR_VAR_1} here!\\pAs always, I'm fishing with wild\\nabandon!\\pAre there other places I can fish\\nthan the sea and rivers?\\pI get these powerful urges to\\nfish just about anywhere!\\pOh, gosh, darn it!\\nMy line's tangled up!\\pGotta go!\\nFind me some new fishing spots!",
+    "MatchCall_PersonalizedText34": "Hey, there! It's {STR_VAR_1}.\\nAre you taking it casually?\\pEver since I was a kid, you know,\\nI've always been placid, huh?\\pI never was much for getting all\\nstressed or rushing things.\\pBut wouldn't you know it,\\nI'm now a TRIATHLETE.\\pYou just can't tell where life will\\ntake you, if you get my drift.\\pYou're a TRAINER now, but who\\nknows what the future holds, huh?\\pImagine yourself as a teacher,\\nor maybe an artist. Cool, huh?\\pBut, hey, be cool. Take it casual.\\nSee you around.",
+    "MatchCall_PersonalizedText35": "This is {STR_VAR_1}!\\nI'm cycling right now.\\pI love swimming and running,\\nbut cycling is my first love!\\pIt makes my whole body feel as if\\nI'm one with the wind.\\pIt exhilarates me as if I were\\nflying!\\pOkay! Today, I'm going to set a new\\nCYCLING ROAD record!\\pYou should make the challenge, too!\\nSee you!",
+    "MatchCall_PersonalizedText36": "Yo, this is {STR_VAR_1}! I'm smack\\nin the middle of a triathlon!\\pBut, hey, I've always got time to\\nshoot the breeze!\\pWorking out with POKéMON feels\\nmighty good!\\pWithout exchanging words, we synch\\nas if we shared a heart.\\pIt's inspiring!\\pGasp… Chatting while running…\\nI'm getting run down…\\lGasp… Have…to…go…",
+    "MatchCall_PersonalizedText37": "Hi, it's {STR_VAR_1}.\\nIf you want to improve endurance,\\lhigh-altitude training is it!\\pTry running on a mountaintop.\\nYou'll be gasping in no time!\\pI'm getting oxygen starved, too!\\nSee you!",
+    "MatchCall_PersonalizedText38": "Oh, it's {STR_VAR_1}, hello.\\pI've been swimming a lot but I still\\ncan't seem to reach EVERGRANDE.\\pMaybe I'm just going in circles.\\pNo, no, that can't be possible.\\nWahahaha.\\lTake care!",
+    "MatchCall_PersonalizedText39": "Hey, it's {STR_VAR_1}…\\nWhoops!\\pSplash!\\pBlug-blug-blug-blug…\\pSploosh!\\pWhiff-whiff! Whiff-whiff!\\pHey! Sorry about that!\\nI just put on some suntan oil.\\pSo my POKéNAV went whoopsy\\nout of my hand into the water!\\pBut, boy, DEVON's POKéNAV is built\\ntough. It survived that dunking!\\pAnyways, I'm busy sunbathing,\\nso let's chat another time.",
+    "MatchCall_PersonalizedText40": "Hello, this is {STR_VAR_1}.\\pOut of the three triathlon events,\\nI like swimming best.\\pBut if I stay in the sea too long,\\nwon't I get all prune-like?\\pOoh, triathlon is such a grueling\\ntest of human endurance! Bye!",
+    "MatchCall_PersonalizedText41": "Hello, {PLAYER}{KUN}.\\n{STR_VAR_1} here.\\pHow are your POKéMON doing?\\pMy DRAGON POKéMON appear to be\\nin peak form. Bye for now.",
+    "MatchCall_PersonalizedText42": "{STR_VAR_1} here.\\pMy {STR_VAR_2} has grown even more\\ntough than that last time.\\pI'm not going to lose again to you.\\nYou wait till next time!\\pSee you around!",
+    "MatchCall_PersonalizedText43": "It is {STR_VAR_1} here.\\pI have continued with my studies\\nin the art of concealment.\\pBut I have been too successful.\\nNo one has been able to find me.\\lMy success makes me lonely…\\pLike smoke I disappear!\\nFarewell!",
+    "MatchCall_PersonalizedText44": "This is {STR_VAR_1}.\\nI kept up my training since we met.\\pMy {STR_VAR_2} is getting pretty\\ntough.\\pTraining on a beach is effective,\\njust as I thought. Bye now!",
+    "MatchCall_PersonalizedText45": "How do you do?\\nThis is {STR_VAR_1}.\\pI wonder when this yucky volcanic\\nash will stop falling?\\pIf it gets too deep, it will cover\\nup the pattern on my parasol…\\pLet's promise to meet again!",
+    "MatchCall_PersonalizedText46": "Hi, {STR_VAR_1} here.\\pDid you know that it's easier to\\nfloat in the sea than a pool?\\pJust by lying still, your body will\\nfloat on its own.\\pBut if you float for too long,\\nwatch that you don't get carried\\loff too far out.\\p…Where am I, anyway?\\nI'd better go!",
+    "MatchCall_PersonalizedText47": "Oh, {PLAYER}{KUN}, hello!\\nThis is {STR_VAR_1}.\\lI'm up in the mountains now.\\pBut the ground is too bumpy.\\nI can't pitch my tent here…\\pOh, I had a brilliant idea!\\pMaybe I can get my POKéMON to tamp\\nthe ground flat here!\\pI'm going to try that!\\nBye-bye!",
+    "MatchCall_PersonalizedText48": "Oh, hi, hi, this is {STR_VAR_1}!\\pI'm raising POKéMON with LIV!\\nWe're trying very hard!\\pIf we try harder, can we become\\nnumber one? Bye-bye!",
+    "MatchCall_PersonalizedText49": "{STR_VAR_1} here!\\pI'm a SAILOR, but I'm not on a boat\\nnow.\\pIt makes me wonder--what should\\na SAILOR on land be called?\\pThat's what I've been thinking\\nwhile staring out across the waves.\\pAll right, next time!",
+    "MatchCall_PersonalizedText50": "It's {STR_VAR_1}.\\nSo? Get any more POKéMON?\\pIf you catch a new POKéMON,\\nyou have to come show me.\\pI won't whine for it, honest.\\nI'll be waiting. See you.",
+    "MatchCall_PersonalizedText51": "This is {STR_VAR_1}.\\pAre you raising your POKéMON\\nin the optimal way?\\pThe air is clean where I am.\\nIt's the perfect environment for\\lraising POKéMON.\\pIf you're going to focus on raising\\nPOKéMON, you should come out to\\l{STR_VAR_2}. Take care now.",
+    "MatchCall_PersonalizedText52": "Hi, this is {STR_VAR_1}.\\pI gave a {POKEBLOCK} to my {STR_VAR_2}.\\nIt seemed to enjoy it very much.\\pIt looks like POKéMON have their\\nlikes and dislikes with {POKEBLOCK}S.\\pI find that quite fascinating.\\nPlease do take care.",
+    "MatchCall_PersonalizedText53": "{STR_VAR_1} here.\\pIf you cooperate with POKéMON,\\none can be comfortable in the wild.\\pEveryone should realize that and\\ncooperate with POKéMON more.\\pThat would be ideal.\\nI really think so.\\pI think you're on the right track!\\nCatch you later!",
+    "MatchCall_PersonalizedText54": "Hi, it's {STR_VAR_1}. You know,\\nthe TRAINER who's always prepared!\\p{PLAYER}{KUN}, do you have enough items?\\nAre your POKéMON fit for action?\\pKeeping everything perfect around\\nyou all the time is the secret to\\lkeeping your journey going.\\pI'd better go check my own\\nsupplies! Be vigilant!",
+    "MatchCall_PersonalizedText55": "It's {STR_VAR_1}!\\nIt's {STR_VAR_1}!\\p{STR_VAR_2} is a very busy\\nthoroughfare, so I get challenged\\lby all kinds of TRAINERS every day.\\pToday, I won five battles and lost\\nonly three!\\pHow did you do today?\\nTell me about it next time, okay?",
+    "MatchCall_PersonalizedText56": "It's me, {STR_VAR_1}.\\pI'm popular because I have lots\\nof BUG POKéMON, right?\\pWell, I took a bunch of my fave\\nbugs to school today.\\pThis girl I like started crying!\\nGo ahead and laugh if you want.\\pI have to try teaching her what\\nmakes BUG POKéMON so appealing.\\pSnivel…\\nSee you!",
+    "MatchCall_PersonalizedText57": "Hah! Hah! Hah! Hah!\\pHi! It's {STR_VAR_1}! Hah! Hah!\\pTrying to chat…\\nWhile climbing…\\lIs harsh exercise… Hah! Hah!\\pUrgh! Oof…\\nIt's steeper now…\\lWe'll chat…another time…\\lHah! Hah! Hah!",
+    "MatchCall_PersonalizedText58": "Oh, hi!\\pI'm still searching for treasures\\nwith KIRA!\\pMaybe there isn't any treasure\\nhere at all…\\pBut the important thing is for me\\nto search alongside KIRA.\\pOh, hey, KIRA!\\nWh-why are you angry?\\pI'm not ignoring you, honey!\\nYou're my one and only!\\p…{PLAYER}, I have to go, bye!",
+    "MatchCall_PersonalizedText59": "This is {STR_VAR_1}!\\pI went to DEWFORD's GYM again\\nfor training.\\pBRAWLY, the GYM LEADER, seems\\nto be tougher now.\\pSomething about being toughened\\nby the wild waves…\\pBut he's still as cool as ever.\\nThe ladies adore him!\\lIt makes me envious, frankly.\\pI wonder… Is his friend BRUNO\\nthe same way as BRAWLY?\\pYou know, all sweaty or smelly,\\nand prone to calling people\\l“big wave,” that sort of thing.\\pBut, hey, this jealousy thing isn't\\nvery seemly, is it?\\pForget this chat ever happened,\\nhow about it? So long!",
+    "MatchCall_PersonalizedText60": "It's a pleasure to chat with\\na young TRAINER like you.\\pI imagine that you will continue to\\nenjoy POKéMON whatever your age.\\pWouldn't it be good if you had\\na partnership like ours?\\pOf course, {PLAYER}{KUN}, you already\\nenjoy the trust and companionship\\lof your POKéMON now.\\pYou have the makings of long and\\nenduring relationships already!\\pHahaha!\\nNever be discouraged!",
+    "MatchCall_PersonalizedText61": "Hi, this is {STR_VAR_1}!\\nWe just won a battle!\\pWe don't win often, but it was this\\ncool SWIMMER guy.\\pMy sister was steamed!\\pShe wanted to pretend that she\\nwas weak to make an impression!\\pShe always chews me out whether\\nwe win or lose!\\p{PLAYER}{KUN}, can you say something\\nto her next time?\\pOkay, see you!",
+    "MatchCall_PersonalizedText62": "{STR_VAR_1} here, yes.\\nI headed out to sea yesterday.\\pI had been hoping to find a new\\nruin to explore.\\pBut the tides somehow seemed to\\ncarry me back where I started.\\pI'm still weak at battling, too…\\nFeel free to mock me…\\lBut I won't give up.\\pMy day will come when I discover\\na new ruin!\\pThat's all I have to say!\\nFarewell for now!",
+    "MatchCall_PersonalizedText63": "Ahoy there!\\nIt's me, {STR_VAR_1}!\\lI'm out on ROUTE 108 now!\\lIn other words, where I always am!\\pToday, a gorgeous SWIMMER \\nswam by me!\\pSo I startled her with a shout!\\pAnd she gave me a nasty glare!\\pThat's all from ROUTE 108!\\nBrought to you by {STR_VAR_1}!",
+    "MatchCall_PersonalizedText64": "It's {STR_VAR_1}!\\pI'm kind of busy, but I figured\\nI should let you know that I've\\lbeaten five TRAINERS again today.\\pIf I keep this pace up, I can\\nprobably beat you next time.\\pI think we'll be good rivals,\\nyou and I. Good-bye for now!",
+    "MatchCall_SameRouteBattleRequestText1": "Hi! {PLAYER}, hello!\\nThis is {STR_VAR_1}.\\pHuh? Wait, you're near\\n{STR_VAR_2}?\\pOh, wow, we have to battle, then!\\nI'll be waiting! See you!",
+    "MatchCall_SameRouteBattleRequestText2": "Hello, {PLAYER}!\\nIt's {STR_VAR_1}.\\pOh? You happen to be around\\n{STR_VAR_2} right now?\\pWould you like to battle now?\\nI'll wait for you! See you!",
+    "MatchCall_SameRouteBattleRequestText3": "Hey there, {PLAYER}!\\nIt's me, {STR_VAR_1}.\\pOh, hey, are you near\\n{STR_VAR_2} right now?\\pHow would you like to battle with\\nme right now?\\pI'm not losing again!\\nI'll be waiting! Catch you soon!",
+    "MatchCall_SameRouteBattleRequestText4": "Hey, {PLAYER}{KUN}.\\n{STR_VAR_1} here.\\pWhereabouts are you now?\\nHuh? {STR_VAR_2}?\\pWant to battle now?\\nI'll wait for you. See you!",
+    "MatchCall_SameRouteBattleRequestText5": "Hiya, {PLAYER}{KUN}!\\nIt's {STR_VAR_1}.\\lHow are things with you?\\pYou're where now?\\n{STR_VAR_2}?\\pWell, how about we have a quick\\nrematch right away?\\pI'll keep an eye out for you.\\nSee you soon!",
+    "MatchCall_SameRouteBattleRequestText6": "Hey, {PLAYER}{KUN}.\\n{STR_VAR_1} here.\\lHow are your POKéMON keeping?\\pOh, is that right? You're around\\n{STR_VAR_2}?\\pWell, then, we'd better have\\na rematch.\\pI can wait, sure.\\nSee you!",
+    "MatchCall_SameRouteBattleRequestText7": "…Er, {PLAYER}{KUN}?\\n{STR_VAR_1} here…\\pOh, you happen to be around\\n{STR_VAR_2}?\\pThen, let's battle.\\nRight away, I mean.\\pI'll show you my POKéMON.\\nI'll wait for you.",
+    "MatchCall_SameRouteBattleRequestText8": "Oh, {PLAYER}{KUN}, how do you do?\\nThis is {STR_VAR_1} speaking.\\pI hope you're doing well.\\nOh, you're near {STR_VAR_2}.\\pWould you like to have a battle\\nwith me, then?\\pI'll wait for you.\\nSee you soon!",
+    "MatchCall_SameRouteBattleRequestText9": "Oh, {PLAYER}{KUN}, hi there!\\nThis is {STR_VAR_1}!\\pAre you keeping up?\\nOh, you're near {STR_VAR_2}?\\pOh, well, then don't you think we\\nshould battle?\\pDon't keep me waiting too long!",
+    "MatchCall_SameRouteBattleRequestText10": "Oh, {PLAYER}{KUN}, hello…\\nThis is {STR_VAR_1}.\\pHow are things with you?\\nOh, you're near {STR_VAR_2}.\\pWe should have a battle now, then.\\pI'm ready and waiting.\\nBe quick!",
+    "MatchCall_SameRouteBattleRequestText11": "Ah, {PLAYER}{KUN}.\\nThis is {STR_VAR_1}.\\pAh, so where you are now is\\n{STR_VAR_2}?\\pWell, then, we just have to have\\na battle, don't you think?\\pI'll wait around for you!\\nSee you real quick!",
+    "MatchCall_SameRouteBattleRequestText12": "Hello, {PLAYER}{KUN}.\\nIt's me, {STR_VAR_1}.\\lWhere might you be now?\\p{STR_VAR_2}?\\nThat's quite close by!\\pWhat do you say we have a battle\\nnow?\\pI can wait.\\nSee you!",
+    "MatchCall_SameRouteBattleRequestText13": "Ah, hello, {PLAYER}{KUN}!\\nThis is {STR_VAR_1}!\\pI hope you've been keeping well.\\nOh, you're near {STR_VAR_2}?\\pSince that's not very far away,\\ncome see me for a battle.\\pI'll wait for you.\\nBye for now.",
+    "MatchCall_SameRouteBattleRequestText14": "Oh, hi, {PLAYER}{KUN}.\\nThis is {STR_VAR_1}.\\pYou're what? …{STR_VAR_2}?\\nThat's very close.\\pDon't you think we ought to have\\na battle?\\pI'll be looking for you!\\nBye-bye!",
+    "MatchCall_DifferentRouteBattleRequestText1": "Hi! {PLAYER}, hello!\\nThis is {STR_VAR_1}.\\pWant to have a battle with me?\\pI'll be waiting for you around\\n{STR_VAR_2}!",
+    "MatchCall_DifferentRouteBattleRequestText2": "Hello, {PLAYER}!\\nIt's {STR_VAR_1}.\\pWould you like to have a battle\\nwith me again?\\pYou can find me around\\n{STR_VAR_2}. I'll be waiting!",
+    "MatchCall_DifferentRouteBattleRequestText3": "Hey there, {PLAYER}!\\nIt's me, {STR_VAR_1}.\\pMy POKéMON have grown a lot\\ntougher since last time.\\pI want to see how strong they've\\nbecome with your POKéMON, {PLAYER}.\\pSo, let's have a battle!\\pI'll be waiting for you around\\n{STR_VAR_2}.",
+    "MatchCall_DifferentRouteBattleRequestText4": "Hey, {PLAYER}{KUN}.\\n{STR_VAR_1} here.\\lHow are things with you?\\pMy POKéMON have grown pretty\\ntough lately.\\pHey, how would you like to have\\nanother battle with me?\\pLet's meet up around\\n{STR_VAR_2}, okay?",
+    "MatchCall_DifferentRouteBattleRequestText5": "Hiya, {PLAYER}{KUN}!\\nIt's {STR_VAR_1}.\\pMy POKéMON are growing up in\\ndecent ways.\\pI'd really like to have another\\nbattle with you.\\pI'll keep an eye out for you around\\n{STR_VAR_2}. See you soon!",
+    "MatchCall_DifferentRouteBattleRequestText6": "Hey, {PLAYER}{KUN}.\\n{STR_VAR_1} here.\\lI hope you're on top of things.\\pI was thinking I'd like another\\nbattle with you. What do you say?\\pIf you feel like a battle,\\ncome to {STR_VAR_2}.\\pSee you!",
+    "MatchCall_DifferentRouteBattleRequestText7": "…Er, {PLAYER}{KUN}?\\n{STR_VAR_1} here…\\lSo? Are your POKéMON growing?\\pMine sure got stronger.\\nI'd like to show you.\\pI'll be around {STR_VAR_2}.\\nCome see me for a match.\\pSee you around.",
+    "MatchCall_DifferentRouteBattleRequestText8": "Oh, {PLAYER}{KUN}, how do you do?\\nThis is {STR_VAR_1} speaking.\\pI hope you're doing well.\\nMy POKéMON are very frisky.\\pIf you're ever in the area, please\\ngive me a rematch.\\pI'll be around {STR_VAR_2}.\\nUntil then, good-bye!",
+    "MatchCall_DifferentRouteBattleRequestText9": "Oh, {PLAYER}{KUN}, hi there!\\nThis is {STR_VAR_1}!\\lHow are your POKéMON doing?\\pMy POKéMON keep getting better.\\nI'd like to show you, {PLAYER}{KUN}.\\pI'm around {STR_VAR_2} now,\\nso let's battle if you're close by.\\pHope I see you soon!",
+    "MatchCall_DifferentRouteBattleRequestText10": "Oh, {PLAYER}{KUN}, hello…\\nThis is {STR_VAR_1}.\\lSo, how are things with you?\\pMy POKéMON have grown much\\nstronger than before.\\pI'd love another battle with you,\\n{PLAYER}{KUN}.\\pI'll be around {STR_VAR_2}.\\nCome see me if you're close.",
+    "MatchCall_DifferentRouteBattleRequestText11": "Ah, {PLAYER}{KUN}.\\nThis is {STR_VAR_1}.\\lWhere might you be now?\\pMy POKéMON are full of life.\\nThey appear to be looking forward\\lto seeing your POKéMON, {PLAYER}{KUN}.\\pI'm around {STR_VAR_2} now.\\nI hope you'll seek us out.",
+    "MatchCall_DifferentRouteBattleRequestText12": "Hello, {PLAYER}{KUN}.\\nIt's me, {STR_VAR_1}.\\pI should tell you, my POKéMON have\\ngrown to be quite robust lately.\\pI would like to see them in a battle\\nwith you, {PLAYER}{KUN}.\\pWe'll be around {STR_VAR_2}.\\nCome see us anytime!",
+    "MatchCall_DifferentRouteBattleRequestText13": "Ah, hello, {PLAYER}{KUN}!\\nThis is {STR_VAR_1}!\\lAre your POKéMON keeping well?\\pMy POKéMON have been so healthy,\\nthey don't look capable of losing!\\pI would surely love to have another\\nbattle with you.\\pIf you're near {STR_VAR_2},\\ndo come see us.",
+    "MatchCall_DifferentRouteBattleRequestText14": "Oh, hi, {PLAYER}{KUN}.\\nThis is {STR_VAR_1}.\\lKeeping well, I hope.\\pOh, yes! My POKéMON are\\nmuch stronger than before.\\pDon't you think we ought to have\\na battle, {PLAYER}{KUN}?\\pWe'll be waiting for you around\\n{STR_VAR_2}.\\pCome see us anytime, okay?",
+    "gBirchDexRatingText_LessThan10": "Go into grassy areas more and look\\nfor POKéMON more carefully.",
+    "gBirchDexRatingText_LessThan20": "I guess you're getting the hang\\nof it. But, it gets harder from here.",
+    "gBirchDexRatingText_LessThan30": "Some POKéMON only appear in\\ncertain areas.\\lYou must be persistent.",
+    "gBirchDexRatingText_LessThan40": "Well, it could use more quantity,\\nbut this is looking more like\\la POKéDEX now.",
+    "gBirchDexRatingText_LessThan50": "This is coming along pretty good.\\nKeep up the effort.",
+    "gBirchDexRatingText_LessThan60": "Are you using any RODS?\\nThere are many POKéMON in the sea.",
+    "gBirchDexRatingText_LessThan70": "Instead of just catching POKéMON,\\nhow about making them evolve, too?",
+    "gBirchDexRatingText_LessThan80": "This is going to be a fantastic\\nPOKéDEX.\\lThat's the feeling I'm getting.",
+    "gBirchDexRatingText_LessThan90": "You've collected this many…\\nYour talent is remarkable!",
+    "gBirchDexRatingText_LessThan100": "Have you visited the SAFARI ZONE?\\pI hear there are some POKéMON that\\ncan only be caught there.",
+    "gBirchDexRatingText_LessThan110": "You've finally reached\\nthe 100-kind mark.\\pThis is an impressive POKéDEX!",
+    "gBirchDexRatingText_LessThan120": "There might be POKéMON that can be\\nfound using ROCK SMASH.",
+    "gBirchDexRatingText_LessThan130": "You should get some more POKéMON\\nby trading with others.",
+    "gBirchDexRatingText_LessThan140": "I've heard of POKéMON that evolve\\nwhen they come to fully love their\\lTRAINERS.",
+    "gBirchDexRatingText_LessThan150": "I had no idea that there were so\\nmany POKéMON species in the HOENN\\lregion.",
+    "gBirchDexRatingText_LessThan160": "On occasion, some POKéMON appear\\nin large numbers like outbreaks.\\pDon't miss opportunities like\\nthose.",
+    "gBirchDexRatingText_LessThan170": "One can get a very good idea about\\nthe POKéMON of the HOENN region\\lby looking through your POKéDEX.",
+    "gBirchDexRatingText_LessThan180": "I would say you already qualify as\\na POKéMON PROFESSOR, and a good\\lone, too!",
+    "gBirchDexRatingText_LessThan190": "With a POKéDEX this complete,\\nyou're a real professional at this!",
+    "gBirchDexRatingText_LessThan200": "You're very close to completing\\nthis POKéDEX.\\lI can feel it in my bones!",
+    "gBirchDexRatingText_DexCompleted": "Congratulations!\\nYour POKéDEX is complete!",
+    "gBirchDexRatingText_AreYouCurious": "PROF. BIRCH: Ah, {PLAYER}{KUN}!\\pAre you curious about how your\\nPOKéDEX is coming along?",
+    "gBirchDexRatingText_SoYouveSeenAndCaught": "Hmhm…\\pSo, you've seen {STR_VAR_1} POKéMON,\\nand you've caught {STR_VAR_2} POKéMON…"
+  }
+}

@@ -1,0 +1,1689 @@
+{
+  "topics": [
+    {
+      "id": "about_game",
+      "entries": {
+        "game_fundamentals_2": {
+          "flags": [
+            "FLAG_BADGE01_GET"
+          ]
+        },
+        "game_fundamentals_3": {
+          "flags": [
+            "FLAG_BADGE02_GET"
+          ]
+        }
+      }
+    },
+    {
+      "id": "what_to_do",
+      "entries": {
+        "cant_find_person_i_want": {
+          "flags": [
+            "FLAG_VISITED_OAKS_LAB"
+          ]
+        },
+        "someone_blocking_my_way": {
+          "flags": [
+            "FLAG_WORLD_MAP_VIRIDIAN_CITY"
+          ]
+        },
+        "what_are_my_adventure_basics": {
+          "flags": [
+            "FLAG_WORLD_MAP_VIRIDIAN_CITY"
+          ]
+        },
+        "how_do_i_prepare_for_battle": {
+          "flags": [
+            "FLAG_WORLD_MAP_VIRIDIAN_CITY"
+          ]
+        },
+        "what_is_status_problem": {
+          "flags": [
+            "FLAG_WORLD_MAP_VIRIDIAN_CITY"
+          ]
+        },
+        "ran_out_of_potions": {
+          "flags": [
+            "FLAG_WORLD_MAP_VIRIDIAN_CITY"
+          ]
+        },
+        "whats_pokemon_center": {
+          "flags": [
+            "FLAG_WORLD_MAP_VIRIDIAN_CITY"
+          ]
+        },
+        "whats_pokemon_mart": {
+          "flags": [
+            "FLAG_WORLD_MAP_VIRIDIAN_CITY"
+          ]
+        },
+        "i_cant_go_on": {
+          "flags": [
+            "FLAG_WORLD_MAP_VERMILION_CITY"
+          ]
+        },
+        "how_are_roads_forests_different": {
+          "flags": [
+            "FLAG_WORLD_MAP_VIRIDIAN_FOREST"
+          ]
+        },
+        "whats_a_trainer": {
+          "flags": [
+            "FLAG_WORLD_MAP_VIRIDIAN_FOREST"
+          ]
+        },
+        "what_happened_to_item_i_got": {
+          "flags": [
+            "FLAG_SYS_POKEMON_GET"
+          ]
+        },
+        "when_can_i_use_item": {
+          "flags": [
+            "FLAG_SYS_POKEMON_GET"
+          ]
+        },
+        "how_do_i_progress": {
+          "flags": [
+            "FLAG_SYS_POKEMON_GET"
+          ]
+        },
+        "whats_a_battle": {
+          "flags": [
+            "FLAG_SYS_POKEMON_GET"
+          ]
+        },
+        "what_is_a_mons_vitality": {
+          "flags": [
+            "FLAG_SYS_POKEMON_GET"
+          ]
+        },
+        "my_mons_are_hurt": {
+          "flags": [
+            "FLAG_SYS_POKEMON_GET"
+          ]
+        },
+        "what_happens_if_all_my_mons_faint": {
+          "flags": [
+            "FLAG_SYS_POKEMON_GET"
+          ]
+        },
+        "where_do_mons_appear": {
+          "flags": [
+            "FLAG_SYS_POKEMON_GET"
+          ]
+        },
+        "what_moves_should_i_use": {
+          "flags": [
+            "FLAG_SYS_POKEMON_GET"
+          ]
+        },
+        "want_to_make_mon_stronger": {
+          "flags": [
+            "FLAG_SYS_POKEMON_GET"
+          ]
+        },
+        "want_to_end_game": {
+          "flags": [
+            "FLAG_SYS_POKEMON_GET"
+          ]
+        },
+        "cant_catch_mons": {
+          "flags": [
+            "FLAG_SYS_POKEDEX_GET"
+          ]
+        },
+        "can_i_buy_pokeballs": {
+          "flags": [
+            "FLAG_SYS_POKEDEX_GET"
+          ]
+        },
+        "how_are_caves_different": {
+          "flags": [
+            "FLAG_BADGE01_GET"
+          ]
+        },
+        "what_do_i_do_in_cave": {
+          "flags": [
+            "FLAG_BADGE01_GET"
+          ]
+        },
+        "how_do_i_win_against_trainer": {
+          "flags": [
+            "FLAG_BADGE01_GET"
+          ]
+        },
+        "foe_mons_too_strong": {
+          "flags": [
+            "FLAG_BADGE01_GET"
+          ]
+        },
+        "what_are_moves": {
+          "flags": [
+            "FLAG_BADGE01_GET"
+          ]
+        },
+        "want_to_add_more_moves": {
+          "flags": [
+            "FLAG_BADGE01_GET"
+          ]
+        },
+        "what_are_hidden_moves": {
+          "flags": [
+            "FLAG_GOT_HM01",
+            "FLAG_GOT_HM02",
+            "FLAG_GOT_HM03",
+            "FLAG_GOT_HM04",
+            "FLAG_GOT_HM05",
+            "FLAG_GOT_HM06",
+            "FLAG_HIDE_FOUR_ISLAND_ICEFALL_CAVE_1F_HM07"
+          ]
+        },
+        "what_does_hidden_move_do": {
+          "flags": [
+            "FLAG_GOT_HM01",
+            "FLAG_GOT_HM02",
+            "FLAG_GOT_HM03",
+            "FLAG_GOT_HM04",
+            "FLAG_GOT_HM05",
+            "FLAG_GOT_HM06",
+            "FLAG_HIDE_FOUR_ISLAND_ICEFALL_CAVE_1F_HM07"
+          ]
+        },
+        "what_is_that_person_like": {
+          "flags": [
+            "FLAG_GOT_FAME_CHECKER"
+          ]
+        },
+        "what_is_a_gym": {
+          "flags": [
+            "FLAG_WORLD_MAP_PEWTER_CITY"
+          ]
+        }
+      }
+    },
+    {
+      "id": "how_to_do",
+      "entries": {
+        "using_pokedex": {
+          "flags": [
+            "FLAG_SYS_POKEDEX_GET"
+          ]
+        },
+        "using_prof_oaks_pc": {
+          "flags": [
+            "FLAG_SYS_POKEDEX_GET"
+          ]
+        },
+        "reading_pokedex": {
+          "flags": [
+            "FLAG_SYS_POKEDEX_GET"
+          ]
+        },
+        "using_town_map": {
+          "item": "town_map"
+        },
+        "using_pokemon": {
+          "flags": [
+            "FLAG_SYS_POKEMON_GET"
+          ]
+        },
+        "using_summary": {
+          "flags": [
+            "FLAG_SYS_POKEMON_GET"
+          ]
+        },
+        "using_item": {
+          "flags": [
+            "FLAG_SYS_POKEMON_GET"
+          ]
+        },
+        "using_an_item": {
+          "flags": [
+            "FLAG_SYS_POKEMON_GET"
+          ]
+        },
+        "using_keyitem": {
+          "flags": [
+            "FLAG_SYS_POKEMON_GET"
+          ]
+        },
+        "using_pokeball": {
+          "flags": [
+            "FLAG_SYS_POKEMON_GET"
+          ]
+        },
+        "using_potion": {
+          "flags": [
+            "FLAG_SYS_POKEMON_GET"
+          ]
+        },
+        "using_fight": {
+          "flags": [
+            "FLAG_SYS_POKEMON_GET"
+          ]
+        },
+        "using_pokemon2": {
+          "flags": [
+            "FLAG_SYS_POKEMON_GET"
+          ]
+        },
+        "using_summary2": {
+          "flags": [
+            "FLAG_SYS_POKEMON_GET"
+          ]
+        },
+        "using_run": {
+          "flags": [
+            "FLAG_SYS_POKEMON_GET"
+          ]
+        },
+        "register_key_item": {
+          "flags": [
+            "FLAG_SYS_POKEMON_GET"
+          ]
+        },
+        "using_switch": {
+          "caught": 2
+        },
+        "using_shift": {
+          "caught": 2
+        },
+        "using_tm": {
+          "flags": [
+            "FLAG_BADGE01_GET"
+          ]
+        },
+        "using_hm": {
+          "flags": [
+            "FLAG_GOT_HM01",
+            "FLAG_GOT_HM02",
+            "FLAG_GOT_HM03",
+            "FLAG_GOT_HM04",
+            "FLAG_GOT_HM05",
+            "FLAG_GOT_HM06",
+            "FLAG_HIDE_FOUR_ISLAND_ICEFALL_CAVE_1F_HM07"
+          ]
+        },
+        "using_move_outside_of_battle": {
+          "flags": [
+            "FLAG_GOT_HM01",
+            "FLAG_GOT_HM02",
+            "FLAG_GOT_HM03",
+            "FLAG_GOT_HM04",
+            "FLAG_GOT_HM05",
+            "FLAG_GOT_HM06",
+            "FLAG_HIDE_FOUR_ISLAND_ICEFALL_CAVE_1F_HM07"
+          ]
+        },
+        "riding_bicycle": {
+          "flags": [
+            "FLAG_GOT_BICYCLE"
+          ]
+        },
+        "using_hall_of_fame": {
+          "flags": [
+            "FLAG_SYS_GAME_CLEAR"
+          ]
+        }
+      }
+    },
+    {
+      "id": "terms",
+      "entries": {
+        "hp": {
+          "flags": [
+            "FLAG_SYS_POKEMON_GET"
+          ]
+        },
+        "exp": {
+          "flags": [
+            "FLAG_SYS_POKEMON_GET"
+          ]
+        },
+        "attack": {
+          "flags": [
+            "FLAG_SYS_POKEMON_GET"
+          ]
+        },
+        "defense": {
+          "flags": [
+            "FLAG_SYS_POKEMON_GET"
+          ]
+        },
+        "spatk": {
+          "flags": [
+            "FLAG_SYS_POKEMON_GET"
+          ]
+        },
+        "spdef": {
+          "flags": [
+            "FLAG_SYS_POKEMON_GET"
+          ]
+        },
+        "speed": {
+          "flags": [
+            "FLAG_SYS_POKEMON_GET"
+          ]
+        },
+        "level": {
+          "flags": [
+            "FLAG_SYS_POKEMON_GET"
+          ]
+        },
+        "type": {
+          "flags": [
+            "FLAG_SYS_POKEMON_GET"
+          ]
+        },
+        "ot": {
+          "flags": [
+            "FLAG_SYS_POKEMON_GET"
+          ]
+        },
+        "item": {
+          "flags": [
+            "FLAG_SYS_POKEMON_GET"
+          ]
+        },
+        "ability": {
+          "flags": [
+            "FLAG_SYS_POKEMON_GET"
+          ]
+        },
+        "nature": {
+          "flags": [
+            "FLAG_SYS_POKEMON_GET"
+          ]
+        },
+        "power": {
+          "flags": [
+            "FLAG_SYS_POKEMON_GET"
+          ]
+        },
+        "accuracy": {
+          "flags": [
+            "FLAG_SYS_POKEMON_GET"
+          ]
+        },
+        "fnt": {
+          "flags": [
+            "FLAG_SYS_POKEMON_GET"
+          ]
+        },
+        "hm": {
+          "flags": [
+            "FLAG_GOT_HM01",
+            "FLAG_GOT_HM02",
+            "FLAG_GOT_HM03",
+            "FLAG_GOT_HM04",
+            "FLAG_GOT_HM05",
+            "FLAG_GOT_HM06",
+            "FLAG_HIDE_FOUR_ISLAND_ICEFALL_CAVE_1F_HM07"
+          ]
+        },
+        "hm_move": {
+          "flags": [
+            "FLAG_GOT_HM01",
+            "FLAG_GOT_HM02",
+            "FLAG_GOT_HM03",
+            "FLAG_GOT_HM04",
+            "FLAG_GOT_HM05",
+            "FLAG_GOT_HM06",
+            "FLAG_HIDE_FOUR_ISLAND_ICEFALL_CAVE_1F_HM07"
+          ]
+        },
+        "moves": {
+          "flags": [
+            "FLAG_WORLD_MAP_VIRIDIAN_FOREST"
+          ]
+        },
+        "move_type": {
+          "flags": [
+            "FLAG_WORLD_MAP_VIRIDIAN_FOREST"
+          ]
+        },
+        "pp": {
+          "flags": [
+            "FLAG_WORLD_MAP_VIRIDIAN_FOREST"
+          ]
+        },
+        "status_problem": {
+          "flags": [
+            "FLAG_WORLD_MAP_VIRIDIAN_FOREST"
+          ]
+        }
+      },
+      "basics": {
+        "flag": "FLAG_DEFEATED_BROCK",
+        "entries": [
+          "level",
+          "hp",
+          "exp",
+          "moves",
+          "tm",
+          "hm_move",
+          "hm",
+          "attack",
+          "defense",
+          "spatk",
+          "spdef",
+          "speed",
+          "type",
+          "ot",
+          "item",
+          "ability",
+          "move_type",
+          "nature",
+          "id_no",
+          "pp",
+          "power",
+          "accuracy",
+          "status_problem",
+          "fnt",
+          "evolution",
+          "items",
+          "keyitems",
+          "pokeballs",
+          "play_time",
+          "money",
+          "badges"
+        ]
+      }
+    },
+    {
+      "id": "type_matchup",
+      "entries": {}
+    }
+  ],
+  "places": {
+    "title": {
+      "about_game": [
+        "the_help_system",
+        "the_game",
+        "wireless_adapter"
+      ]
+    },
+    "new_game": {
+      "about_game": [
+        "the_help_system",
+        "the_game",
+        "wireless_adapter"
+      ]
+    },
+    "naming": {
+      "about_game": [
+        "the_help_system",
+        "the_game",
+        "wireless_adapter"
+      ],
+      "how_to_do": [
+        "entering_name"
+      ]
+    },
+    "pokedex": {
+      "how_to_do": [
+        "using_pokedex",
+        "reading_pokedex"
+      ]
+    },
+    "party": {
+      "how_to_do": [
+        "using_pokemon",
+        "using_summary",
+        "using_switch",
+        "using_item",
+        "using_move_outside_of_battle"
+      ],
+      "terms": [
+        "level",
+        "hp"
+      ]
+    },
+    "summary.info": {
+      "how_to_do": [
+        "using_pokemon",
+        "using_summary"
+      ],
+      "terms": [
+        "level",
+        "type",
+        "ot",
+        "id_no",
+        "item",
+        "nature"
+      ]
+    },
+    "summary.skills": {
+      "terms": [
+        "level",
+        "hp",
+        "attack",
+        "defense",
+        "spatk",
+        "spdef",
+        "speed",
+        "exp",
+        "ability"
+      ]
+    },
+    "summary.moves": {
+      "terms": [
+        "level",
+        "moves",
+        "type",
+        "move_type",
+        "pp",
+        "power",
+        "accuracy"
+      ]
+    },
+    "bag": {
+      "how_to_do": [
+        "using_bag",
+        "using_an_item",
+        "using_keyitem",
+        "register_key_item",
+        "using_pokeball",
+        "using_potion",
+        "using_town_map",
+        "using_tm",
+        "using_hm",
+        "riding_bicycle"
+      ],
+      "terms": [
+        "items",
+        "keyitems",
+        "pokeballs"
+      ]
+    },
+    "trainer_card.front": {
+      "how_to_do": [
+        "using_player"
+      ],
+      "terms": [
+        "id_no",
+        "money",
+        "pokedex",
+        "play_time",
+        "badges"
+      ]
+    },
+    "trainer_card.back": {
+      "how_to_do": [
+        "using_player"
+      ]
+    },
+    "save": {
+      "how_to_do": [
+        "using_save"
+      ],
+      "terms": [
+        "badges2",
+        "pokedex",
+        "play_time"
+      ]
+    },
+    "options": {
+      "how_to_do": [
+        "using_option"
+      ],
+      "terms": [
+        "text_speed",
+        "battle_scene",
+        "battle_style",
+        "sound",
+        "button_mode",
+        "frame",
+        "cancel"
+      ]
+    },
+    "players_house": {
+      "about_game": [
+        "the_help_system",
+        "the_game",
+        "wireless_adapter",
+        "what_are_pokemon"
+      ],
+      "what_to_do": [
+        "what_should_i_be_doing",
+        "cant_get_out_of_room",
+        "cant_find_person_i_want"
+      ]
+    },
+    "oaks_lab": {
+      "what_to_do": [
+        "what_should_i_be_doing",
+        "cant_find_person_i_want",
+        "talked_to_everyone_now_what",
+        "what_happened_to_item_i_got",
+        "want_to_end_game"
+      ],
+      "how_to_do": [
+        "opening_menu",
+        "using_pokedex",
+        "using_pokemon",
+        "using_summary",
+        "using_switch",
+        "using_item",
+        "using_bag",
+        "using_an_item",
+        "using_keyitem",
+        "register_key_item",
+        "using_pokeball",
+        "using_potion",
+        "using_town_map",
+        "using_tm",
+        "using_hm",
+        "using_player",
+        "using_save",
+        "using_option",
+        "using_move_outside_of_battle"
+      ],
+      "terms": [
+        "level",
+        "hp",
+        "exp",
+        "moves",
+        "type",
+        "pokemon"
+      ]
+    },
+    "pokecenter": {
+      "about_game": [
+        "wireless_adapter",
+        "what_are_pokemon",
+        "game_fundamentals_1",
+        "game_fundamentals_2",
+        "game_fundamentals_3"
+      ],
+      "what_to_do": [
+        "what_should_i_be_doing",
+        "talked_to_everyone_now_what",
+        "someone_blocking_my_way",
+        "what_are_my_adventure_basics",
+        "whats_pokemon_center",
+        "whats_pokemon_mart",
+        "what_happened_to_item_i_got",
+        "want_to_end_game"
+      ],
+      "how_to_do": [
+        "opening_menu",
+        "using_pokedex",
+        "using_pokemon",
+        "using_summary",
+        "using_switch",
+        "using_item",
+        "using_bag",
+        "using_an_item",
+        "using_keyitem",
+        "register_key_item",
+        "using_pokeball",
+        "using_potion",
+        "using_town_map",
+        "using_tm",
+        "using_hm",
+        "using_player",
+        "using_save",
+        "using_option",
+        "using_move_outside_of_battle",
+        "using_pc"
+      ],
+      "terms": [
+        "level",
+        "hp",
+        "exp",
+        "moves",
+        "type",
+        "pokemon"
+      ]
+    },
+    "mart": {
+      "what_to_do": [
+        "what_should_i_be_doing",
+        "talked_to_everyone_now_what",
+        "someone_blocking_my_way",
+        "what_are_my_adventure_basics",
+        "whats_pokemon_center",
+        "whats_pokemon_mart",
+        "what_happened_to_item_i_got",
+        "want_to_end_game"
+      ],
+      "how_to_do": [
+        "opening_menu",
+        "using_pokedex",
+        "using_pokemon",
+        "using_summary",
+        "using_switch",
+        "using_item",
+        "using_bag",
+        "using_an_item",
+        "using_keyitem",
+        "register_key_item",
+        "using_pokeball",
+        "using_potion",
+        "using_town_map",
+        "using_tm",
+        "using_hm",
+        "using_player",
+        "using_save",
+        "using_option",
+        "using_move_outside_of_battle"
+      ],
+      "terms": [
+        "level",
+        "hp",
+        "exp",
+        "moves",
+        "type",
+        "item",
+        "money",
+        "items",
+        "keyitems",
+        "pokeballs",
+        "fnt"
+      ]
+    },
+    "gym": {
+      "what_to_do": [
+        "someone_blocking_my_way",
+        "what_are_my_adventure_basics",
+        "whats_pokemon_center",
+        "whats_pokemon_mart",
+        "what_happened_to_item_i_got",
+        "want_to_end_game"
+      ],
+      "how_to_do": [
+        "opening_menu",
+        "using_pokedex",
+        "using_pokemon",
+        "using_summary",
+        "using_switch",
+        "using_item",
+        "using_bag",
+        "using_an_item",
+        "using_keyitem",
+        "register_key_item",
+        "using_pokeball",
+        "using_potion",
+        "using_town_map",
+        "using_tm",
+        "using_hm",
+        "using_player",
+        "using_save",
+        "using_option",
+        "using_move_outside_of_battle"
+      ],
+      "terms": [
+        "level",
+        "hp",
+        "exp",
+        "moves",
+        "type",
+        "fnt"
+      ],
+      "type_matchup": [
+        "using_type_matchup_list",
+        "own_move_dark",
+        "own_pokemon_dark",
+        "own_move_rock",
+        "own_pokemon_rock",
+        "own_move_psychic",
+        "own_pokemon_psychic",
+        "own_move_fighting",
+        "own_pokemon_fighting",
+        "own_move_grass",
+        "own_pokemon_grass",
+        "own_move_ghost",
+        "own_pokemon_ghost",
+        "own_move_ice",
+        "own_pokemon_ice",
+        "own_move_ground",
+        "own_pokemon_ground",
+        "own_move_electric",
+        "own_pokemon_electric",
+        "own_move_poison",
+        "own_pokemon_poison",
+        "own_move_dragon",
+        "own_pokemon_dragon",
+        "own_move_normal",
+        "own_pokemon_normal",
+        "own_move_steel",
+        "own_pokemon_steel",
+        "own_move_flying",
+        "own_pokemon_flying",
+        "own_move_fire",
+        "own_pokemon_fire",
+        "own_move_water",
+        "own_pokemon_water",
+        "own_move_bug",
+        "own_pokemon_bug"
+      ]
+    },
+    "indoors": {
+      "what_to_do": [
+        "what_should_i_be_doing",
+        "what_are_my_adventure_basics",
+        "cant_find_person_i_want",
+        "talked_to_everyone_now_what",
+        "someone_blocking_my_way",
+        "i_cant_go_on",
+        "how_do_i_progress",
+        "what_is_that_person_like",
+        "out_of_things_to_do",
+        "how_are_roads_forests_different",
+        "what_do_i_do_in_cave",
+        "whats_pokemon_center",
+        "whats_pokemon_mart",
+        "what_is_a_gym",
+        "what_happened_to_item_i_got",
+        "when_can_i_use_item",
+        "ran_out_of_potions",
+        "can_i_buy_pokeballs",
+        "whats_a_battle",
+        "how_do_i_prepare_for_battle",
+        "what_is_a_mons_vitality",
+        "where_do_mons_appear",
+        "cant_catch_mons",
+        "want_to_make_mon_stronger",
+        "foe_mons_too_strong",
+        "my_mons_are_hurt",
+        "what_is_status_problem",
+        "what_happens_if_all_my_mons_faint",
+        "whats_a_trainer",
+        "how_do_i_win_against_trainer",
+        "what_are_moves",
+        "want_to_add_more_moves",
+        "what_are_hidden_moves",
+        "what_does_hidden_move_do",
+        "want_to_end_game"
+      ],
+      "how_to_do": [
+        "opening_menu",
+        "using_pokedex",
+        "using_pokemon",
+        "using_summary",
+        "using_switch",
+        "using_item",
+        "using_bag",
+        "using_an_item",
+        "using_keyitem",
+        "register_key_item",
+        "using_pokeball",
+        "using_potion",
+        "using_town_map",
+        "using_tm",
+        "using_hm",
+        "using_player",
+        "using_save",
+        "using_option",
+        "using_move_outside_of_battle"
+      ],
+      "terms": [
+        "level",
+        "hp",
+        "exp",
+        "type",
+        "ot",
+        "item",
+        "ability",
+        "fnt"
+      ]
+    },
+    "overworld": {
+      "what_to_do": [
+        "what_should_i_be_doing",
+        "what_are_my_adventure_basics",
+        "cant_find_person_i_want",
+        "talked_to_everyone_now_what",
+        "someone_blocking_my_way",
+        "i_cant_go_on",
+        "how_do_i_progress",
+        "what_is_that_person_like",
+        "out_of_things_to_do",
+        "how_are_roads_forests_different",
+        "what_do_i_do_in_cave",
+        "whats_pokemon_center",
+        "whats_pokemon_mart",
+        "what_is_a_gym",
+        "what_happened_to_item_i_got",
+        "when_can_i_use_item",
+        "ran_out_of_potions",
+        "can_i_buy_pokeballs",
+        "whats_a_battle",
+        "how_do_i_prepare_for_battle",
+        "what_is_a_mons_vitality",
+        "where_do_mons_appear",
+        "cant_catch_mons",
+        "want_to_make_mon_stronger",
+        "foe_mons_too_strong",
+        "my_mons_are_hurt",
+        "what_is_status_problem",
+        "what_happens_if_all_my_mons_faint",
+        "whats_a_trainer",
+        "how_do_i_win_against_trainer",
+        "what_are_moves",
+        "want_to_add_more_moves",
+        "what_are_hidden_moves",
+        "what_does_hidden_move_do",
+        "want_to_end_game"
+      ],
+      "how_to_do": [
+        "opening_menu",
+        "using_pokedex",
+        "using_pokemon",
+        "using_bag",
+        "using_player",
+        "using_save",
+        "using_option",
+        "using_move_outside_of_battle"
+      ],
+      "terms": [
+        "level",
+        "hp",
+        "exp",
+        "type",
+        "ot",
+        "item",
+        "ability",
+        "fnt",
+        "pokemon"
+      ]
+    },
+    "dungeon": {
+      "what_to_do": [
+        "what_are_my_adventure_basics",
+        "i_cant_go_on",
+        "how_do_i_progress",
+        "what_is_that_person_like",
+        "out_of_things_to_do",
+        "how_are_roads_forests_different",
+        "what_do_i_do_in_cave",
+        "whats_pokemon_center",
+        "whats_pokemon_mart",
+        "what_is_a_gym",
+        "what_happened_to_item_i_got",
+        "when_can_i_use_item",
+        "ran_out_of_potions",
+        "whats_a_battle",
+        "how_do_i_prepare_for_battle",
+        "what_is_a_mons_vitality",
+        "where_do_mons_appear",
+        "cant_catch_mons",
+        "want_to_make_mon_stronger",
+        "foe_mons_too_strong",
+        "my_mons_are_hurt",
+        "what_is_status_problem",
+        "what_happens_if_all_my_mons_faint",
+        "whats_a_trainer",
+        "how_do_i_win_against_trainer",
+        "what_are_moves",
+        "want_to_add_more_moves",
+        "what_are_hidden_moves",
+        "what_does_hidden_move_do",
+        "want_to_end_game"
+      ],
+      "how_to_do": [
+        "opening_menu",
+        "using_pokedex",
+        "using_pokemon",
+        "using_bag",
+        "using_player",
+        "using_save",
+        "using_option",
+        "using_move_outside_of_battle"
+      ],
+      "terms": [
+        "level",
+        "hp",
+        "exp",
+        "type",
+        "ot",
+        "item",
+        "ability",
+        "fnt"
+      ]
+    },
+    "surfing": {
+      "what_to_do": [
+        "i_cant_go_on",
+        "what_is_that_person_like",
+        "out_of_things_to_do",
+        "what_is_a_gym",
+        "cant_catch_mons",
+        "want_to_make_mon_stronger",
+        "foe_mons_too_strong",
+        "my_mons_are_hurt",
+        "what_is_status_problem",
+        "what_happens_if_all_my_mons_faint",
+        "whats_a_trainer",
+        "how_do_i_win_against_trainer",
+        "what_are_moves",
+        "want_to_add_more_moves",
+        "what_are_hidden_moves",
+        "what_does_hidden_move_do",
+        "want_to_end_game"
+      ],
+      "how_to_do": [
+        "opening_menu",
+        "using_pokedex",
+        "using_pokemon",
+        "using_bag",
+        "using_player",
+        "using_save",
+        "using_option",
+        "using_move_outside_of_battle"
+      ],
+      "terms": [
+        "level",
+        "hp",
+        "exp",
+        "type",
+        "ot",
+        "item",
+        "ability",
+        "fnt"
+      ]
+    },
+    "battle.wild": {
+      "what_to_do": [
+        "whats_a_battle",
+        "what_are_moves",
+        "what_moves_should_i_use",
+        "what_is_a_mons_vitality",
+        "my_mons_are_hurt",
+        "cant_catch_mons",
+        "can_i_buy_pokeballs",
+        "ran_out_of_potions",
+        "want_to_make_mon_stronger",
+        "foe_mons_too_strong",
+        "what_is_status_problem",
+        "what_happens_if_all_my_mons_faint"
+      ],
+      "how_to_do": [
+        "using_fight",
+        "using_pokemon2",
+        "using_shift",
+        "using_summary2",
+        "using_bag2",
+        "using_an_item",
+        "using_pokeball",
+        "using_run"
+      ],
+      "terms": [
+        "level",
+        "hp",
+        "exp",
+        "moves",
+        "attack",
+        "defense",
+        "spatk",
+        "spdef",
+        "speed",
+        "type",
+        "ability",
+        "move_type",
+        "pp",
+        "power",
+        "accuracy",
+        "status_problem",
+        "fnt"
+      ],
+      "type_matchup": [
+        "using_type_matchup_list",
+        "own_move_dark",
+        "own_pokemon_dark",
+        "own_move_rock",
+        "own_pokemon_rock",
+        "own_move_psychic",
+        "own_pokemon_psychic",
+        "own_move_fighting",
+        "own_pokemon_fighting",
+        "own_move_grass",
+        "own_pokemon_grass",
+        "own_move_ghost",
+        "own_pokemon_ghost",
+        "own_move_ice",
+        "own_pokemon_ice",
+        "own_move_ground",
+        "own_pokemon_ground",
+        "own_move_electric",
+        "own_pokemon_electric",
+        "own_move_poison",
+        "own_pokemon_poison",
+        "own_move_dragon",
+        "own_pokemon_dragon",
+        "own_move_normal",
+        "own_pokemon_normal",
+        "own_move_steel",
+        "own_pokemon_steel",
+        "own_move_flying",
+        "own_pokemon_flying",
+        "own_move_fire",
+        "own_pokemon_fire",
+        "own_move_water",
+        "own_pokemon_water",
+        "own_move_bug",
+        "own_pokemon_bug"
+      ]
+    },
+    "battle.trainer": {
+      "what_to_do": [
+        "whats_a_battle",
+        "what_are_moves",
+        "what_moves_should_i_use",
+        "what_is_a_mons_vitality",
+        "my_mons_are_hurt",
+        "ran_out_of_potions",
+        "want_to_make_mon_stronger",
+        "foe_mons_too_strong",
+        "what_is_status_problem",
+        "what_happens_if_all_my_mons_faint"
+      ],
+      "how_to_do": [
+        "using_fight",
+        "using_pokemon2",
+        "using_shift",
+        "using_summary2",
+        "using_bag2",
+        "using_an_item",
+        "using_run"
+      ],
+      "terms": [
+        "level",
+        "hp",
+        "exp",
+        "moves",
+        "attack",
+        "defense",
+        "spatk",
+        "spdef",
+        "speed",
+        "type",
+        "ability",
+        "move_type",
+        "pp",
+        "power",
+        "accuracy",
+        "status_problem",
+        "fnt"
+      ],
+      "type_matchup": [
+        "using_type_matchup_list",
+        "own_move_dark",
+        "own_pokemon_dark",
+        "own_move_rock",
+        "own_pokemon_rock",
+        "own_move_psychic",
+        "own_pokemon_psychic",
+        "own_move_fighting",
+        "own_pokemon_fighting",
+        "own_move_grass",
+        "own_pokemon_grass",
+        "own_move_ghost",
+        "own_pokemon_ghost",
+        "own_move_ice",
+        "own_pokemon_ice",
+        "own_move_ground",
+        "own_pokemon_ground",
+        "own_move_electric",
+        "own_pokemon_electric",
+        "own_move_poison",
+        "own_pokemon_poison",
+        "own_move_dragon",
+        "own_pokemon_dragon",
+        "own_move_normal",
+        "own_pokemon_normal",
+        "own_move_steel",
+        "own_pokemon_steel",
+        "own_move_flying",
+        "own_pokemon_flying",
+        "own_move_fire",
+        "own_pokemon_fire",
+        "own_move_water",
+        "own_pokemon_water",
+        "own_move_bug",
+        "own_pokemon_bug"
+      ]
+    },
+    "battle.double": {
+      "what_to_do": [
+        "whats_a_battle",
+        "what_are_moves",
+        "what_moves_should_i_use",
+        "what_is_a_mons_vitality",
+        "my_mons_are_hurt",
+        "ran_out_of_potions",
+        "want_to_make_mon_stronger",
+        "foe_mons_too_strong",
+        "what_is_status_problem",
+        "what_happens_if_all_my_mons_faint"
+      ],
+      "how_to_do": [
+        "using_fight",
+        "using_pokemon2",
+        "using_shift",
+        "using_summary2",
+        "using_bag2",
+        "using_an_item",
+        "using_run"
+      ],
+      "terms": [
+        "level",
+        "hp",
+        "exp",
+        "moves",
+        "attack",
+        "defense",
+        "spatk",
+        "spdef",
+        "speed",
+        "type",
+        "ability",
+        "move_type",
+        "pp",
+        "power",
+        "accuracy",
+        "status_problem",
+        "fnt"
+      ],
+      "type_matchup": [
+        "using_type_matchup_list",
+        "own_move_dark",
+        "own_pokemon_dark",
+        "own_move_rock",
+        "own_pokemon_rock",
+        "own_move_psychic",
+        "own_pokemon_psychic",
+        "own_move_fighting",
+        "own_pokemon_fighting",
+        "own_move_grass",
+        "own_pokemon_grass",
+        "own_move_ghost",
+        "own_pokemon_ghost",
+        "own_move_ice",
+        "own_pokemon_ice",
+        "own_move_ground",
+        "own_pokemon_ground",
+        "own_move_electric",
+        "own_pokemon_electric",
+        "own_move_poison",
+        "own_pokemon_poison",
+        "own_move_dragon",
+        "own_pokemon_dragon",
+        "own_move_normal",
+        "own_pokemon_normal",
+        "own_move_steel",
+        "own_pokemon_steel",
+        "own_move_flying",
+        "own_pokemon_flying",
+        "own_move_fire",
+        "own_pokemon_fire",
+        "own_move_water",
+        "own_pokemon_water",
+        "own_move_bug",
+        "own_pokemon_bug"
+      ]
+    },
+    "battle.safari": {
+      "what_to_do": [
+        "what_do_i_do_in_safari",
+        "what_are_safari_rules",
+        "want_to_end_safari"
+      ],
+      "how_to_do": [
+        "using_ball",
+        "using_bait",
+        "using_rock",
+        "using_run"
+      ],
+      "terms": [
+        "level",
+        "hp",
+        "exp",
+        "moves",
+        "attack",
+        "defense",
+        "spatk",
+        "spdef",
+        "speed",
+        "type",
+        "ability",
+        "move_type",
+        "pp",
+        "power",
+        "accuracy"
+      ],
+      "type_matchup": [
+        "using_type_matchup_list",
+        "own_move_dark",
+        "own_pokemon_dark",
+        "own_move_rock",
+        "own_pokemon_rock",
+        "own_move_psychic",
+        "own_pokemon_psychic",
+        "own_move_fighting",
+        "own_pokemon_fighting",
+        "own_move_grass",
+        "own_pokemon_grass",
+        "own_move_ghost",
+        "own_pokemon_ghost",
+        "own_move_ice",
+        "own_pokemon_ice",
+        "own_move_ground",
+        "own_pokemon_ground",
+        "own_move_electric",
+        "own_pokemon_electric",
+        "own_move_poison",
+        "own_pokemon_poison",
+        "own_move_dragon",
+        "own_pokemon_dragon",
+        "own_move_normal",
+        "own_pokemon_normal",
+        "own_move_steel",
+        "own_pokemon_steel",
+        "own_move_flying",
+        "own_pokemon_flying",
+        "own_move_fire",
+        "own_pokemon_fire",
+        "own_move_water",
+        "own_pokemon_water",
+        "own_move_bug",
+        "own_pokemon_bug"
+      ]
+    },
+    "pc": {
+      "how_to_do": [
+        "using_pc",
+        "using_bills_pc",
+        "using_withdraw",
+        "using_deposit",
+        "using_move",
+        "moving_items",
+        "using_players_pc",
+        "using_withdraw_item",
+        "using_deposit_item",
+        "using_mailbox",
+        "using_prof_oaks_pc",
+        "using_hall_of_fame"
+      ]
+    },
+    "pc.pokemon": {
+      "how_to_do": [
+        "using_pc",
+        "using_bills_pc",
+        "using_withdraw",
+        "using_deposit",
+        "using_move",
+        "moving_items",
+        "using_players_pc",
+        "using_withdraw_item",
+        "using_deposit_item",
+        "using_mailbox",
+        "using_prof_oaks_pc",
+        "using_hall_of_fame"
+      ]
+    },
+    "pc.items": {
+      "how_to_do": [
+        "using_pc",
+        "using_bills_pc",
+        "using_withdraw",
+        "using_deposit",
+        "using_move",
+        "moving_items",
+        "using_players_pc",
+        "using_withdraw_item",
+        "using_deposit_item",
+        "using_mailbox",
+        "using_prof_oaks_pc",
+        "using_hall_of_fame"
+      ]
+    },
+    "pc.mail": {
+      "how_to_do": [
+        "using_pc",
+        "using_bills_pc",
+        "using_withdraw",
+        "using_deposit",
+        "using_move",
+        "moving_items",
+        "using_players_pc",
+        "using_withdraw_item",
+        "using_deposit_item",
+        "using_mailbox",
+        "using_prof_oaks_pc",
+        "using_hall_of_fame"
+      ]
+    },
+    "pc.misc": {
+      "how_to_do": [
+        "using_pc",
+        "using_bills_pc",
+        "using_withdraw",
+        "using_deposit",
+        "using_move",
+        "moving_items",
+        "using_players_pc",
+        "using_withdraw_item",
+        "using_deposit_item",
+        "using_mailbox",
+        "using_prof_oaks_pc",
+        "using_hall_of_fame"
+      ]
+    },
+    "pc.bedroom": {
+      "how_to_do": [
+        "using_home_pc",
+        "using_item_storage",
+        "using_withdraw_item2",
+        "using_deposit_item2",
+        "using_mailbox2"
+      ]
+    },
+    "pc.bedroom_items": {
+      "how_to_do": [
+        "using_home_pc",
+        "using_item_storage",
+        "using_withdraw_item2",
+        "using_deposit_item2",
+        "using_mailbox2"
+      ]
+    },
+    "pc.bedroom_mail": {
+      "how_to_do": [
+        "using_home_pc",
+        "using_item_storage",
+        "using_withdraw_item2",
+        "using_deposit_item2",
+        "using_mailbox2"
+      ]
+    }
+  },
+  "maps": [
+    {
+      "place": "surfing",
+      "surfing": true
+    },
+    {
+      "place": "dungeon",
+      "maps": [
+        "ViridianForest_Frlg",
+        "MtMoon_1F_Frlg",
+        "MtMoon_B1F_Frlg",
+        "MtMoon_B2F_Frlg",
+        "RockTunnel_1F_Frlg",
+        "RockTunnel_B1F_Frlg",
+        "DiglettsCave_NorthEntrance_Frlg",
+        "DiglettsCave_B1F_Frlg",
+        "DiglettsCave_SouthEntrance_Frlg",
+        "SeafoamIslands_1F_Frlg",
+        "SeafoamIslands_B1F_Frlg",
+        "SeafoamIslands_B2F_Frlg",
+        "SeafoamIslands_B3F_Frlg",
+        "SeafoamIslands_B4F_Frlg",
+        "VictoryRoad_1F_Frlg",
+        "VictoryRoad_2F_Frlg",
+        "VictoryRoad_3F_Frlg",
+        "CeruleanCave_1F_Frlg",
+        "CeruleanCave_2F_Frlg",
+        "CeruleanCave_B1F_Frlg",
+        "MtEmber_RubyPath_B4F_Frlg",
+        "MtEmber_SummitPath_1F_Frlg",
+        "MtEmber_SummitPath_2F_Frlg",
+        "MtEmber_SummitPath_3F_Frlg",
+        "MtEmber_RubyPath_B5F_Frlg",
+        "MtEmber_RubyPath_1F_Frlg",
+        "MtEmber_RubyPath_B1F_Frlg",
+        "MtEmber_RubyPath_B2F_Frlg",
+        "MtEmber_RubyPath_B3F_Frlg",
+        "MtEmber_RubyPath_B1F_Stairs_Frlg",
+        "MtEmber_RubyPath_B2F_Stairs_Frlg",
+        "ThreeIsland_BerryForest_Frlg",
+        "SixIsland_PatternBush_Frlg",
+        "FiveIsland_LostCave_Entrance_Frlg",
+        "FiveIsland_LostCave_Room1_Frlg",
+        "FiveIsland_LostCave_Room2_Frlg",
+        "FiveIsland_LostCave_Room3_Frlg",
+        "FiveIsland_LostCave_Room4_Frlg",
+        "FiveIsland_LostCave_Room5_Frlg",
+        "FiveIsland_LostCave_Room6_Frlg",
+        "FiveIsland_LostCave_Room7_Frlg",
+        "FiveIsland_LostCave_Room8_Frlg",
+        "FiveIsland_LostCave_Room9_Frlg",
+        "FiveIsland_LostCave_Room10_Frlg",
+        "FiveIsland_LostCave_Room11_Frlg",
+        "FiveIsland_LostCave_Room12_Frlg",
+        "FiveIsland_LostCave_Room13_Frlg",
+        "FiveIsland_LostCave_Room14_Frlg",
+        "FourIsland_IcefallCave_Entrance_Frlg",
+        "FourIsland_IcefallCave_1F_Frlg",
+        "FourIsland_IcefallCave_B1F_Frlg",
+        "FourIsland_IcefallCave_Back_Frlg",
+        "SixIsland_AlteringCave_Frlg"
+      ]
+    },
+    {
+      "place": "dungeon",
+      "maps": [
+        "SevenIsland_TanobyRuins_MoneanChamber_Frlg",
+        "SevenIsland_TanobyRuins_LiptooChamber_Frlg",
+        "SevenIsland_TanobyRuins_WeepthChamber_Frlg",
+        "SevenIsland_TanobyRuins_DilfordChamber_Frlg",
+        "SevenIsland_TanobyRuins_ScufibChamber_Frlg",
+        "SevenIsland_TanobyRuins_RixyChamber_Frlg",
+        "SevenIsland_TanobyRuins_ViapoisChamber_Frlg"
+      ],
+      "flag": "FLAG_SYS_UNLOCKED_TANOBY_RUINS"
+    },
+    {
+      "place": "players_house",
+      "indoors": true,
+      "maps": [
+        "PalletTown_PlayersHouse_1F_Frlg",
+        "PalletTown_PlayersHouse_2F_Frlg"
+      ]
+    },
+    {
+      "place": "oaks_lab",
+      "indoors": true,
+      "maps": [
+        "PalletTown_ProfessorOaksLab_Frlg"
+      ]
+    },
+    {
+      "place": "pokecenter",
+      "indoors": true,
+      "maps": [
+        "ViridianCity_PokemonCenter_1F_Frlg",
+        "ViridianCity_PokemonCenter_2F_Frlg",
+        "PewterCity_PokemonCenter_1F_Frlg",
+        "PewterCity_PokemonCenter_2F_Frlg",
+        "CeruleanCity_PokemonCenter_1F_Frlg",
+        "CeruleanCity_PokemonCenter_2F_Frlg",
+        "LavenderTown_PokemonCenter_1F_Frlg",
+        "LavenderTown_PokemonCenter_2F_Frlg",
+        "VermilionCity_PokemonCenter_1F_Frlg",
+        "VermilionCity_PokemonCenter_2F_Frlg",
+        "CeladonCity_PokemonCenter_1F_Frlg",
+        "CeladonCity_PokemonCenter_2F_Frlg",
+        "FuchsiaCity_PokemonCenter_1F_Frlg",
+        "FuchsiaCity_PokemonCenter_2F_Frlg",
+        "CinnabarIsland_PokemonCenter_1F_Frlg",
+        "CinnabarIsland_PokemonCenter_2F_Frlg",
+        "IndigoPlateau_PokemonCenter_1F_Frlg",
+        "IndigoPlateau_PokemonCenter_2F_Frlg",
+        "SaffronCity_PokemonCenter_1F_Frlg",
+        "SaffronCity_PokemonCenter_2F_Frlg",
+        "Route4_PokemonCenter_1F_Frlg",
+        "Route4_PokemonCenter_2F_Frlg",
+        "Route10_PokemonCenter_1F_Frlg",
+        "Route10_PokemonCenter_2F_Frlg",
+        "OneIsland_PokemonCenter_1F_Frlg",
+        "OneIsland_PokemonCenter_2F_Frlg",
+        "TwoIsland_PokemonCenter_1F_Frlg",
+        "TwoIsland_PokemonCenter_2F_Frlg",
+        "ThreeIsland_PokemonCenter_1F_Frlg",
+        "ThreeIsland_PokemonCenter_2F_Frlg",
+        "FourIsland_PokemonCenter_1F_Frlg",
+        "FourIsland_PokemonCenter_2F_Frlg",
+        "FiveIsland_PokemonCenter_1F_Frlg",
+        "FiveIsland_PokemonCenter_2F_Frlg",
+        "SevenIsland_PokemonCenter_1F_Frlg",
+        "SevenIsland_PokemonCenter_2F_Frlg",
+        "SixIsland_PokemonCenter_1F_Frlg",
+        "SixIsland_PokemonCenter_2F_Frlg",
+        "BattleColosseum_2P_Frlg",
+        "TradeCenter_Frlg",
+        "BattleColosseum_4P_Frlg",
+        "UnionRoom_Frlg"
+      ]
+    },
+    {
+      "place": "mart",
+      "indoors": true,
+      "maps": [
+        "ViridianCity_Mart_Frlg",
+        "PewterCity_Mart_Frlg",
+        "CeruleanCity_Mart_Frlg",
+        "LavenderTown_Mart_Frlg",
+        "VermilionCity_Mart_Frlg",
+        "CeladonCity_DepartmentStore_1F_Frlg",
+        "CeladonCity_DepartmentStore_2F_Frlg",
+        "CeladonCity_DepartmentStore_3F_Frlg",
+        "CeladonCity_DepartmentStore_4F_Frlg",
+        "CeladonCity_DepartmentStore_5F_Frlg",
+        "CeladonCity_DepartmentStore_Roof_Frlg",
+        "CeladonCity_DepartmentStore_Elevator_Frlg",
+        "FuchsiaCity_Mart_Frlg",
+        "CinnabarIsland_Mart_Frlg",
+        "SaffronCity_Mart_Frlg",
+        "ThreeIsland_Mart_Frlg",
+        "FourIsland_Mart_Frlg",
+        "SevenIsland_Mart_Frlg",
+        "SixIsland_Mart_Frlg"
+      ]
+    },
+    {
+      "place": "gym",
+      "indoors": true,
+      "maps": [
+        "PewterCity_Gym_Frlg",
+        "CeruleanCity_Gym_Frlg",
+        "VermilionCity_Gym_Frlg",
+        "CeladonCity_Gym_Frlg",
+        "FuchsiaCity_Gym_Frlg",
+        "SaffronCity_Gym_Frlg",
+        "CinnabarIsland_Gym_Frlg",
+        "ViridianCity_Gym_Frlg"
+      ]
+    },
+    {
+      "place": "indoors",
+      "indoors": true
+    },
+    {
+      "place": "overworld"
+    }
+  ]
+}

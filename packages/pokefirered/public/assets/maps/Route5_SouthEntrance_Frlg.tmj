@@ -1,0 +1,513 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.10.2",
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "infinite": false,
+  "width": 9,
+  "height": 11,
+  "tilewidth": 16,
+  "tileheight": 16,
+  "nextlayerid": 4,
+  "nextobjectid": 9,
+  "properties": [
+    {
+      "name": "mapId",
+      "type": "string",
+      "value": "Route5_SouthEntrance_Frlg"
+    },
+    {
+      "name": "music",
+      "type": "string",
+      "value": "mus_rg_pewter"
+    },
+    {
+      "name": "weather",
+      "type": "string",
+      "value": "none"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "below",
+      "type": "tilelayer",
+      "width": 9,
+      "height": 11,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        1329,
+        1331,
+        1295,
+        1297,
+        1299,
+        1301,
+        1295,
+        1329,
+        1331,
+        1345,
+        1347,
+        1327,
+        1313,
+        1315,
+        1317,
+        1327,
+        1345,
+        1347,
+        1491,
+        1285,
+        1307,
+        1285,
+        1285,
+        1285,
+        1307,
+        1285,
+        1491,
+        1507,
+        1283,
+        1307,
+        1591,
+        1413,
+        1335,
+        1307,
+        1287,
+        1505,
+        1285,
+        1283,
+        1307,
+        1597,
+        1431,
+        1417,
+        1307,
+        1287,
+        1283,
+        1491,
+        1283,
+        1307,
+        1597,
+        1431,
+        1417,
+        1307,
+        1287,
+        1489,
+        1507,
+        1283,
+        1307,
+        1597,
+        1431,
+        1417,
+        1307,
+        1287,
+        1505,
+        1285,
+        1283,
+        1307,
+        1607,
+        1429,
+        1351,
+        1307,
+        1287,
+        1283,
+        1491,
+        1283,
+        1307,
+        1287,
+        1283,
+        1283,
+        1307,
+        1287,
+        1489,
+        1507,
+        1283,
+        1323,
+        1433,
+        1421,
+        1423,
+        1323,
+        1287,
+        1505,
+        17,
+        17,
+        17,
+        1435,
+        1437,
+        1439,
+        17,
+        17,
+        17
+      ]
+    },
+    {
+      "id": 2,
+      "name": "above",
+      "type": "tilelayer",
+      "width": 9,
+      "height": 11,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1328,
+        0,
+        0,
+        0,
+        1328,
+        0,
+        0,
+        1492,
+        0,
+        1308,
+        0,
+        0,
+        0,
+        1308,
+        0,
+        1492,
+        0,
+        0,
+        1308,
+        0,
+        0,
+        0,
+        1308,
+        0,
+        0,
+        0,
+        0,
+        1308,
+        0,
+        0,
+        0,
+        1308,
+        0,
+        0,
+        1492,
+        0,
+        1308,
+        0,
+        0,
+        0,
+        1308,
+        0,
+        1490,
+        0,
+        0,
+        1308,
+        0,
+        0,
+        0,
+        1308,
+        0,
+        0,
+        0,
+        0,
+        1308,
+        0,
+        0,
+        0,
+        1308,
+        0,
+        0,
+        1492,
+        0,
+        1308,
+        0,
+        0,
+        0,
+        1308,
+        0,
+        1490,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        18,
+        18,
+        18,
+        0,
+        0,
+        0,
+        18,
+        18,
+        18
+      ]
+    },
+    {
+      "id": 3,
+      "name": "events",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "objects": [
+        {
+          "id": 1,
+          "name": "warp",
+          "type": "warp",
+          "x": 48,
+          "y": 144,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "SaffronCity_Frlg"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 9
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "warp",
+          "type": "warp",
+          "x": 64,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "Route5_Frlg"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "warp",
+          "type": "warp",
+          "x": 64,
+          "y": 144,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "SaffronCity_Frlg"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 9
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "warp",
+          "type": "warp",
+          "x": 80,
+          "y": 16,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 3
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "Route5_Frlg"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 3
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "npc",
+          "type": "npc",
+          "x": 16,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route5_SouthEntrance_EventScript_Guard"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "policeman"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "right"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 48,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route5_SouthEntrance_EventScript_GuardTriggerLeft"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_MAP_SCENE_ROUTE5_ROUTE6_ROUTE7_ROUTE8_GATES"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 64,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route5_SouthEntrance_EventScript_GuardTriggerMid"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_MAP_SCENE_ROUTE5_ROUTE6_ROUTE7_ROUTE8_GATES"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 80,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "Route5_SouthEntrance_EventScript_GuardTriggerRight"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_MAP_SCENE_ROUTE5_ROUTE6_ROUTE7_ROUTE8_GATES"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "name": "buildingfrlg-genericbuilding2",
+      "image": "../tilesets/buildingfrlg-genericbuilding2.png",
+      "imagewidth": 512,
+      "imageheight": 832,
+      "tilewidth": 16,
+      "tileheight": 16,
+      "tilecount": 1648,
+      "columns": 32,
+      "margin": 0,
+      "spacing": 0
+    }
+  ]
+}

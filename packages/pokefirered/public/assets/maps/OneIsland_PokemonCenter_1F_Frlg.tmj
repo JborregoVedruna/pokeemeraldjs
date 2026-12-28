@@ -1,0 +1,1032 @@
+{
+  "type": "map",
+  "version": "1.10",
+  "tiledversion": "1.10.2",
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "infinite": false,
+  "width": 19,
+  "height": 11,
+  "tilewidth": 16,
+  "tileheight": 16,
+  "nextlayerid": 4,
+  "nextobjectid": 22,
+  "properties": [
+    {
+      "name": "mapId",
+      "type": "string",
+      "value": "OneIsland_PokemonCenter_1F_Frlg"
+    },
+    {
+      "name": "music",
+      "type": "string",
+      "value": "mus_rg_net_center"
+    },
+    {
+      "name": "weather",
+      "type": "string",
+      "value": "none"
+    }
+  ],
+  "layers": [
+    {
+      "id": 1,
+      "name": "below",
+      "type": "tilelayer",
+      "width": 19,
+      "height": 11,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        1345,
+        1289,
+        1289,
+        1289,
+        1289,
+        1293,
+        1295,
+        1289,
+        1289,
+        1291,
+        1325,
+        1327,
+        1289,
+        1289,
+        1289,
+        1289,
+        1289,
+        1289,
+        1357,
+        1361,
+        1305,
+        1363,
+        1365,
+        1367,
+        1309,
+        1311,
+        1369,
+        1371,
+        197,
+        1341,
+        1343,
+        1681,
+        1683,
+        1729,
+        1729,
+        1685,
+        1687,
+        1373,
+        1377,
+        1287,
+        1379,
+        1381,
+        1383,
+        1313,
+        1735,
+        1385,
+        1387,
+        1323,
+        1421,
+        1391,
+        1697,
+        1699,
+        1707,
+        1707,
+        1701,
+        1703,
+        1601,
+        1393,
+        1283,
+        1395,
+        1401,
+        1401,
+        1329,
+        1401,
+        1401,
+        1403,
+        1419,
+        1283,
+        1283,
+        1689,
+        1691,
+        1709,
+        1709,
+        1693,
+        1695,
+        1757,
+        1441,
+        1443,
+        1351,
+        1391,
+        1391,
+        1391,
+        1391,
+        1391,
+        1391,
+        1407,
+        1283,
+        1283,
+        1705,
+        1721,
+        1713,
+        1715,
+        1725,
+        1711,
+        1757,
+        1457,
+        1459,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1299,
+        1301,
+        1303,
+        1283,
+        1667,
+        1669,
+        1677,
+        1679,
+        1671,
+        1673,
+        1285,
+        1473,
+        1475,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1315,
+        1317,
+        1319,
+        1283,
+        1675,
+        1285,
+        1285,
+        1285,
+        1285,
+        1285,
+        1285,
+        1393,
+        1283,
+        1515,
+        1531,
+        1283,
+        1283,
+        1283,
+        1283,
+        1331,
+        1333,
+        1335,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1393,
+        1283,
+        1337,
+        1339,
+        1439,
+        1515,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1283,
+        1347,
+        1283,
+        1353,
+        1355,
+        1419,
+        1531,
+        1283,
+        1283,
+        1413,
+        1415,
+        1417,
+        1283,
+        1283,
+        1283,
+        1283,
+        1515,
+        1531,
+        1515,
+        1349,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        53,
+        55,
+        57,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17,
+        17
+      ]
+    },
+    {
+      "id": 2,
+      "name": "above",
+      "type": "tilelayer",
+      "width": 19,
+      "height": 11,
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "data": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1372,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1314,
+        1736,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1442,
+        1444,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1348,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1350,
+        18,
+        18,
+        18,
+        18,
+        18,
+        18,
+        18,
+        18,
+        0,
+        0,
+        0,
+        18,
+        18,
+        18,
+        18,
+        18,
+        18,
+        18,
+        18
+      ]
+    },
+    {
+      "id": 3,
+      "name": "events",
+      "type": "objectgroup",
+      "draworder": "topdown",
+      "x": 0,
+      "y": 0,
+      "opacity": 1,
+      "visible": true,
+      "objects": [
+        {
+          "id": 1,
+          "name": "warp",
+          "type": "warp",
+          "x": 144,
+          "y": 144,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 0
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "OneIsland_Frlg"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 2,
+          "name": "warp",
+          "type": "warp",
+          "x": 16,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "index",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "destinationMap",
+              "type": "string",
+              "value": "OneIsland_PokemonCenter_2F_Frlg"
+            },
+            {
+              "name": "destinationWarpId",
+              "type": "int",
+              "value": 0
+            }
+          ]
+        },
+        {
+          "id": 3,
+          "name": "npc",
+          "type": "npc",
+          "x": 80,
+          "y": 32,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "OneIsland_PokemonCenter_1F_EventScript_Nurse"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 1
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "nurse_frlg"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "name": "npc",
+          "type": "npc",
+          "x": 224,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "OneIsland_PokemonCenter_1F_EventScript_Bill"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 2
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "bill"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "up"
+            }
+          ]
+        },
+        {
+          "id": 5,
+          "name": "npc",
+          "type": "npc",
+          "x": 240,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "OneIsland_PokemonCenter_1F_EventScript_Celio"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 3
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "celio"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "up"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "name": "npc",
+          "type": "npc",
+          "x": 96,
+          "y": 128,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "OneIsland_PokemonCenter_1F_EventScript_LittleBoy"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 4
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "little_boy_frlg"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 7,
+          "name": "npc",
+          "type": "npc",
+          "x": 48,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "OneIsland_PokemonCenter_1F_EventScript_Hiker"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 5
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "hiker_frlg"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "down"
+            }
+          ]
+        },
+        {
+          "id": 8,
+          "name": "npc",
+          "type": "npc",
+          "x": 112,
+          "y": 64,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "OneIsland_PokemonCenter_1F_EventScript_BattleGirl"
+            },
+            {
+              "name": "localId",
+              "type": "int",
+              "value": 6
+            },
+            {
+              "name": "graphicsId",
+              "type": "string",
+              "value": "crush_girl"
+            },
+            {
+              "name": "facing",
+              "type": "string",
+              "value": "right"
+            }
+          ]
+        },
+        {
+          "id": 9,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 192,
+          "y": 96,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "OneIsland_PokemonCenter_1F_EventScript_LeaveOneIslandTriggerTop"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_MAP_SCENE_ONE_ISLAND_POKEMON_CENTER_1F"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "id": 10,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 192,
+          "y": 112,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "OneIsland_PokemonCenter_1F_EventScript_LeaveOneIslandTriggerMidTop"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_MAP_SCENE_ONE_ISLAND_POKEMON_CENTER_1F"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "id": 11,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 192,
+          "y": 128,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "OneIsland_PokemonCenter_1F_EventScript_LeaveOneIslandTriggerMidBottom"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_MAP_SCENE_ONE_ISLAND_POKEMON_CENTER_1F"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "id": 12,
+          "name": "coord_trigger",
+          "type": "coord_trigger",
+          "x": 192,
+          "y": 144,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "OneIsland_PokemonCenter_1F_EventScript_LeaveOneIslandTriggerBottom"
+            },
+            {
+              "name": "variable",
+              "type": "string",
+              "value": "VAR_MAP_SCENE_ONE_ISLAND_POKEMON_CENTER_1F"
+            },
+            {
+              "name": "value",
+              "type": "int",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "id": 13,
+          "name": "sign",
+          "type": "sign",
+          "x": 192,
+          "y": 32,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "OneIsland_PokemonCenter_1F_EventScript_NetworkMachine"
+            }
+          ]
+        },
+        {
+          "id": 14,
+          "name": "sign",
+          "type": "sign",
+          "x": 192,
+          "y": 48,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "OneIsland_PokemonCenter_1F_EventScript_NetworkMachine"
+            }
+          ]
+        },
+        {
+          "id": 15,
+          "name": "sign",
+          "type": "sign",
+          "x": 192,
+          "y": 64,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "OneIsland_PokemonCenter_1F_EventScript_NetworkMachine"
+            }
+          ]
+        },
+        {
+          "id": 16,
+          "name": "sign",
+          "type": "sign",
+          "x": 192,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "OneIsland_PokemonCenter_1F_EventScript_NetworkMachine"
+            }
+          ]
+        },
+        {
+          "id": 17,
+          "name": "sign",
+          "type": "sign",
+          "x": 208,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "OneIsland_PokemonCenter_1F_EventScript_NetworkMachine"
+            }
+          ]
+        },
+        {
+          "id": 18,
+          "name": "sign",
+          "type": "sign",
+          "x": 240,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "OneIsland_PokemonCenter_1F_EventScript_NetworkMachine"
+            }
+          ]
+        },
+        {
+          "id": 19,
+          "name": "sign",
+          "type": "sign",
+          "x": 224,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "OneIsland_PokemonCenter_1F_EventScript_NetworkMachine"
+            }
+          ]
+        },
+        {
+          "id": 20,
+          "name": "sign",
+          "type": "sign",
+          "x": 256,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "OneIsland_PokemonCenter_1F_EventScript_NetworkMachine"
+            }
+          ]
+        },
+        {
+          "id": 21,
+          "name": "sign",
+          "type": "sign",
+          "x": 272,
+          "y": 80,
+          "width": 16,
+          "height": 16,
+          "rotation": 0,
+          "visible": true,
+          "properties": [
+            {
+              "name": "scriptId",
+              "type": "string",
+              "value": "OneIsland_PokemonCenter_1F_EventScript_NetworkMachine"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "tilesets": [
+    {
+      "firstgid": 1,
+      "name": "buildingfrlg-pokemoncenterfrlg",
+      "image": "../tilesets/buildingfrlg-pokemoncenterfrlg.png",
+      "imagewidth": 512,
+      "imageheight": 896,
+      "tilewidth": 16,
+      "tileheight": 16,
+      "tilecount": 1790,
+      "columns": 32,
+      "margin": 0,
+      "spacing": 0
+    }
+  ]
+}
