@@ -13,6 +13,7 @@ export const SCENE_KEYS = {
   battle: 'BattleScene',
   menu: 'MenuScene',
   evolution: 'EvolutionScene',
+  help: 'HelpScene',
 } as const;
 export type SceneKey = (typeof SCENE_KEYS)[keyof typeof SCENE_KEYS];
 
@@ -28,6 +29,8 @@ export const REGISTRY_KEYS = {
   app: 'pokejs.app',
   /** GameDefinition: lo propio del juego (título, profesor, inicial…). */
   game: 'pokejs.game',
+  /** HelpDesk: en qué pantalla se está, para la ayuda de L y R. */
+  help: 'pokejs.help',
 } as const;
 
 /** Duración de un giro en el sitio y del "andar contra la pared". */

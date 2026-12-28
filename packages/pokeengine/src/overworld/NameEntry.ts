@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import type { GameApplication } from '@pokejs/core';
 import { DEPTH, REGISTRY_KEYS, SCREEN_WIDTH } from '../constants';
+import { helpIsOpen } from '../help/enterHelp';
 import type { PadButton } from '../input/VirtualPad';
 import { GbaText, TEXT_COLORS, type TextColors } from '../gba/GbaText';
 import { measureText } from '../gba/GbaFonts';
@@ -171,6 +172,7 @@ export class NameEntry {
       },
     });
     this.onKey = (e: KeyboardEvent) => {
+      if (helpIsOpen(scene)) return;
       // Solo las teclas que escriben; Intro, Retroceso y las demás siguen siendo sus botones (START, SELECT…).
       if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && /[\p{L}\p{N}.,!?'/\-♂♀…“”‘]/u.test(e.key)) this.type(e.key);
       else return;

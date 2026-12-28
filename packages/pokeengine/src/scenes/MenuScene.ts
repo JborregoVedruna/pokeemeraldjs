@@ -5,6 +5,7 @@ import { runTrade } from '../menus/TradeScreen';
 import { runStarterChoose } from '../menus/StarterScreen';
 import type { BattleCatalog, BerryBlenderController, CreditsView, HallOfFamePcView, HallOfFameView, ContestController, ContestPainting, DecorationController, EasyChatRequest, ForgetMoveRequest, MoveRelearnerChoice, MoveRelearnerView, GameApplication, MailView, IAudioPort, MartBuyController, MartSellController, StarterOption, StorageController } from '@pokejs/core';
 import { QUIET_WEATHER, REGISTRY_KEYS, SCENE_KEYS } from '../constants';
+import { enterHelp } from '../help/enterHelp';
 import { bindKeys } from '../input/KeyMap';
 import { Autopilot, DemoEnded } from '../input/Autopilot';
 import { HeldRepeat } from '../input/HeldRepeat';
@@ -220,6 +221,7 @@ export class MenuScene extends Phaser.Scene {
       repeats.tick();
       this.demo?.pilot.tick();
     });
+    enterHelp(this, { aside: () => this.suspended });
     const closeQueue = (this.registry.get(REGISTRY_KEYS.app) as GameApplication | undefined)?.commands.nest();
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       closeQueue?.();
@@ -287,6 +289,7 @@ export class MenuScene extends Phaser.Scene {
         const map = { select: 'se_select', cancel: 'se_select', open: 'se_win_open', error: 'se_failure', save: 'se_save' } as const;
         audio?.playSound(map[id]);
       },
+      help: (place, owns) => enterHelp(this, { place: typeof place === 'function' ? place : () => place, ...(owns ? { owns } : {}), aside: () => this.suspended }),
     };
   }
 
@@ -353,6 +356,7 @@ export class MenuScene extends Phaser.Scene {
         return runTitle(ctx, this.definition().title);
       case 'newgame': {
         const { newGame, professor } = this.definition();
+        ctx.help('new_game');
         return (newGame ? newGame(ctx) : professor ? runProfessorIntro(ctx, professor) : defaultProfile());
       }
       case 'starter':
@@ -409,12 +413,15 @@ export class MenuScene extends Phaser.Scene {
       case 'storyScene':
         return this.definition().scenes?.[request.id]?.(ctx, request.variant);
       case 'hallOfFame':
+        ctx.help(null);
         return runHallOfFame(ctx, request.view, request.save);
       case 'credits':
+        ctx.help(null);
         return (this.definition().credits ?? runCredits)(ctx, request.view);
       case 'hallOfFamePC':
         return runHallOfFamePC(ctx, request.view);
       case 'trade':
+        ctx.help(null);
         return runTrade(ctx, request.view);
       case 'diploma':
         return runDiploma(ctx, request.view);

@@ -11,6 +11,7 @@ import { EvolutionScene } from './scenes/EvolutionScene';
 import { MenuScene, openMenu } from './scenes/MenuScene';
 import { getOptions, loadOptions, onOptionsChange, type GameOptions, channelVolumes } from './menus/settings';
 import { isFastForwardActive } from './input/KeyMap';
+import { installHelp } from './help/installHelp';
 import { OverworldScene } from './scenes/OverworldScene';
 
 export interface PhaserGameHandle {
@@ -105,6 +106,7 @@ export const createPhaserGame = (options: CreatePhaserGameOptions): Promise<Phas
       game.scene.add(SCENE_KEYS.battle, BattleScene, false);
       game.scene.add(SCENE_KEYS.menu, MenuScene, false);
       game.scene.add(SCENE_KEYS.evolution, EvolutionScene, false);
+      if (options.app) installHelp(game, { app: options.app, pad: options.pad, audio: handle.audio });
       const data: BootSceneData = { assetsBaseUrl: options.assetsBaseUrl, onReady: () => resolve(handle) };
       game.scene.add(SCENE_KEYS.boot, BootScene, true, data);
     });

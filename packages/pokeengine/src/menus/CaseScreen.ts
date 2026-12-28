@@ -294,6 +294,8 @@ export const runCase = async (
   const place = places.get(String(caseItem.id)) ?? { top: 0, line: 0 };
   places.set(String(caseItem.id), place);
 
+  // La mochila sigue debajo: su ayuda vale también aquí.
+  const leaveHelp = ctx.help(registered ? undefined : 'bag');
   let view: CaseView | null = null;
   /** El telón: cerrado hasta que el estuche esté dibujado y al dejar paso a otra pantalla. */
   let curtain: Curtain | null = new Curtain(ctx, true);
@@ -361,6 +363,7 @@ export const runCase = async (
       }
     }
   } finally {
+    leaveHelp();
     (view as CaseView | null)?.destroy();
     (curtain as Curtain | null)?.destroy();
   }

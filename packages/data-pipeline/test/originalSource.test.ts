@@ -12,8 +12,11 @@ import { plain, pokedudeBattles, tutorialCatch } from '../src/lib/demoBattles';
 import { dossierConfig, dossierPeople, dossierStrings } from '../src/lib/dossier';
 import { createState, type ExtractContext } from '../src/lib/Extractor';
 import { layered, type RgbaImage } from '../src/lib/gbaGraphics';
+import { helpConfig, helpData, helpStrings, startMenuNotes } from '../src/lib/help';
 import { lessonsConfig, lessonsStrings } from '../src/lib/lessons';
 import { OriginalSource } from '../src/lib/OriginalSource';
+import { withAdditions } from '../src/lib/originalScripts';
+import { isGameOwned } from '../src/lib/distribute';
 import { decodeOwnRgba } from '../src/lib/png';
 import { SourceContext } from '../src/lib/SourceContext';
 
@@ -38,6 +41,19 @@ describe('leer el C y los guiones de pokefirered', () => {
     expect([...c]).toEqual([['gText_A', 'Hi\nthere'], ['sText_B', 'BC']]);
     const inc = incTexts('gText_One::\n\t.string "Hello\\n"\n\t.string "you$"\n\ngText_Two: @ comentario\n\t.string "Bye$"\nNoText::\n\tmsgbox gText_One\n');
     expect([...inc]).toEqual([['gText_One', 'Hello\nyou'], ['gText_Two', 'Bye']]);
+  });
+
+  it('a un guion se le añaden líneas delante o detrás de otra, y si no está, se dice', () => {
+    const lines = ['\tlockall', '\tspecial   Uno', '\treleaseall'];
+    const additions = [{ label: 'A', after: 'special Uno', lines: ['x', 'y'] }, { label: 'A', before: 'releaseall', lines: ['z'] }, { label: 'B', after: 'nada', lines: [] }];
+    expect(withAdditions('A', lines, additions)).toEqual(['\tlockall', '\tspecial   Uno', 'x', 'y', 'z', '\treleaseall']);
+    expect(withAdditions('C', lines, additions)).toEqual(lines);
+    expect(() => withAdditions('B', lines, additions)).toThrow('B: sin «nada»');
+  });
+
+  it('los fondos de combate son de cada juego; los de los campos, del motor', () => {
+    expect(['env_plain', 'env_slide_gym', 'env_entry_water', 'env_terrain_misty', 'cursor'].map((name) => isGameOwned(`assets/battle/${name}.png`))).toEqual([true, true, true, false, false]);
+    expect(isGameOwned('data/battle_setting.json')).toBe(true);
   });
 
   it('las ventanas de una tabla, con nombre o sin él, y las sueltas', () => {
@@ -154,6 +170,32 @@ describe.skipIf(!existsSync(join(FIRERED_ROOT, 'src/tm_case.c')))('lo que sale d
     // Quien no es entrenador tiene su foto; el resto, la de su combate.
     expect(people.filter((p) => 'file' in p.picture).map((p) => p.id)).toEqual(['oak', 'daisy', 'bill', 'mrfuji']);
     expect(dossierConfig(original)).toMatchObject({ notes: 6, known: ['oak'], moved: { person: 'giovanni', after: 'blaine' } });
+  });
+
+  it('la ayuda de L y R: sus temas, las preguntas de cada sitio y todos sus textos', () => {
+    const { topics, places, maps } = helpData(original, (constant) => constant);
+    expect(topics.map((topic) => topic.id)).toEqual(['about_game', 'what_to_do', 'how_to_do', 'terms', 'type_matchup']);
+    expect(topics.find((topic) => topic.id === 'how_to_do')?.entries).toMatchObject({ using_pokedex: { flags: ['FLAG_SYS_POKEDEX_GET'] }, using_town_map: { item: 'town_map' } });
+    expect(topics.find((topic) => topic.id === 'terms')?.basics).toMatchObject({ flag: 'FLAG_DEFEATED_BROCK' });
+    expect(Object.keys(places['title'] ?? {})).toEqual(['about_game']);
+    expect(places['gym']?.['type_matchup']).toHaveLength(35);
+    expect(maps.map((rule) => rule.place)).toEqual(['surfing', 'dungeon', 'dungeon', 'players_house', 'oaks_lab', 'pokecenter', 'mart', 'gym', 'indoors', 'overworld']);
+    expect(maps.slice(1, 8).every((rule) => (rule.maps?.length ?? 0) > 0)).toBe(true);
+    const texts = helpStrings(original);
+    expect(Object.entries(texts).filter(([, value]) => value === '')).toEqual([]);
+    // Cada pregunta de cada sitio tiene su texto y su respuesta.
+    const asked = Object.values(places).flatMap((place) => Object.entries(place).flatMap(([topic, ids]) => ids.map((id) => `help.${topic}.${id}`)));
+    expect(asked.filter((key) => !texts[key] || !texts[`${key}.answer`])).toEqual([]);
+  });
+
+  it('cómo se abre la ayuda, y lo que se dice de cada opción del menú START', () => {
+    const { scriptPlaces, ...config } = helpConfig(original);
+    expect(config).toEqual({
+      seenFlag: 'FLAG_SYS_SAW_HELP_SYSTEM_INTRO', sounds: { open: 'se_rg_help_open', close: 'se_rg_help_close', error: 'se_rg_help_error' },
+      keptInBattle: expect.arrayContaining(['bag', 'party']), someoneFlag: 'FLAG_SYS_PC_LANETTE',
+    });
+    expect(scriptPlaces).toEqual(expect.arrayContaining(['pc', 'pc.misc', 'pc.bedroom']));
+    expect(startMenuNotes(original)).toMatchObject({ pokedex: 'gStartMenuDesc_Pokedex', options: 'gStartMenuDesc_Option', retire: 'gStartMenuDesc_Retire' });
   });
 
   it('las seis lecciones del Poké Tele: cuatro son combates y dos, de mochila', () => {

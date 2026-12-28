@@ -95,6 +95,10 @@ export class GameSession {
    * último movimiento, el puesto, la categoría, el rango y el Pokémon); null sin concurso reciente.
    */
   contestInterview: { readonly move: string | null; readonly place: number; readonly category: number; readonly rank: number; readonly species: string; readonly nickname: string } | null = null;
+  /** El sitio que han puesto un guion o un PC para la ayuda (sHelpSystemContextId); sin él, el del mapa. */
+  helpPlace: string | null = null;
+  /** El que se guardó para volver a él (gHelpContextIdBackup). */
+  helpBackup: string | null = null;
   /** Resultado del último combate (GetBattleOutcome). */
   lastBattleOutcome: string | null = null;
   /** El jugador está oculto (set_invisible / hideobjectat): sigue así al volver de un combate, no tras un warp. */

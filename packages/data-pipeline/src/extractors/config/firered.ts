@@ -1,6 +1,7 @@
 import { EMPTY_GAME_CONFIG, type GameConfig } from '@pokejs/core';
 import { originalBagCases } from '../../lib/bagCases';
 import { dossierConfig } from '../../lib/dossier';
+import { helpConfig, startMenuNotes } from '../../lib/help';
 import { lessonsConfig } from '../../lib/lessons';
 import type { OriginalSource } from '../../lib/OriginalSource';
 import { EMERALD_SPECIAL_ACTIONS } from '../emeraldSpecials';
@@ -9,6 +10,7 @@ import { FIRERED_IGNORED, FIRERED_SPECIAL_ACTIONS, kantoConfig } from '../kanto'
 import { BIG_GUY_GIRL, COMMON_FLAGS, COMMON_IGNORED, ambientCries, commonConfig, commonField, commonSpecials, gameClearConfig, healMachine, pcOff, pcOn, whiteoutConfig } from './common';
 import { kantoBehaviorScripts } from './kantoBehaviors';
 import { dexRatings, travelMenu } from './kantoMenus';
+import { OAK_PC } from '../../lib/originalScripts';
 import { rockSmashConfig } from './rockSmash';
 import type { ConfigTools } from './tools';
 
@@ -53,8 +55,9 @@ const kantoRoamers = (original: OriginalSource, starters: readonly string[], fol
   const byStarter = new Map([...choose.matchAll(/case (SPECIES_\w+):\\\n\s*a = (SPECIES_\w+);/g)].map((m) => [m[1] ?? '', m[2] ?? '']));
   const otherwise = /default:\\\n\s*a = (SPECIES_\w+);/.exec(choose)?.[1] ?? '';
   if (locationSets.length === 0 || !otherwise) throw new Error('roamer.c: sin las rutas del errante');
+  const level = Number(/CreateMon\(mon, species, (\d+)/.exec(text)?.[1] ?? 50);
   return {
-    species: starters.map((s) => lower(byStarter.get(s) ?? otherwise)), choiceVar: 'VAR_STARTER_MON', level: Number(/CreateMon\(mon, species, (\d+)/.exec(text)?.[1] ?? 50),
+    candidates: starters.map((s, i) => ({ species: lower(byStarter.get(s) ?? otherwise), level, when: { variable: 'VAR_STARTER_MON', is: i } })),
     locationSets, encounterOdds: Number(/Random\(\) % (\d+)\) == 0\)?\s*\{?\s*CreateRoamerMonInstance/.exec(text)?.[1] ?? 4), otherSetOdds: 16, max: 1,
   };
 };
@@ -70,8 +73,9 @@ export const fireRedConfig = (tools: ConfigTools): GameConfig => {
   const folder = (constant: string): string => mapFolders.get(`${constant}_FRLG`) ?? mapFolders.get(constant) ?? constant;
   const kanto = kantoConfig(source, metatile);
   const common = commonConfig(tools);
-  // sStarterSpecies (field_specials.c): el orden de VAR_STARTER_MON.
-  const starters = [...(/sStarterSpecies\[\]\s*=\s*\{([^}]*)\}/.exec(original.read('src/field_specials.c'))?.[1] ?? '').matchAll(/SPECIES_\w+/g)].map((m) => m[0]);
+  // Los iniciales, por lo que dejan en VAR_STARTER_MON (PLAYER_STARTER_NUM) los guiones del laboratorio.
+  const starters = [...source.read('data/maps/PalletTown_ProfessorOaksLab_Frlg/scripts.inc').matchAll(/setvar PLAYER_STARTER_NUM, (\d+)\s+setvar PLAYER_STARTER_SPECIES, (SPECIES_\w+)/g)]
+    .sort((a, b) => Number(a[1]) - Number(b[1])).map((m) => m[2] ?? '');
   const easyChatType = (name: string): number => Number(new RegExp(String.raw`#define\s+EASY_CHAT_TYPE_${name}\s+(\d+)`).exec(source.read('include/constants/easy_chat.h'))?.[1] ?? -1);
   // La pantalla del PC (PCTurnOnEffect_SetMetatile), según VAR_0x8004: la de cualquier sitio y la del cuarto del jugador.
   const pcScreen = (state: 'On' | 'Off'): Record<string, number> => ({ 0: metatile(`METATILE_BuildingFrlg_PC${state}`), 3: metatile(`METATILE_GenericBuilding1_PlayersPC${state}`) });
@@ -87,6 +91,8 @@ export const fireRedConfig = (tools: ConfigTools): GameConfig => {
     elevator: { ...common.elevator, ...kanto.elevator },
     dossier: dossierConfig(original),
     lessons: lessonsConfig(original, source),
+    help: helpConfig(original),
+    startMenuNotes: startMenuNotes(original),
     bagCases: originalBagCases(original),
     starters,
     vars: { starterMon: 'VAR_STARTER_MON', pcBoxToSendMon: 'VAR_PC_BOX_TO_SEND_MON', transferredSpecies: 'VAR_TEMP_1' },
@@ -180,24 +186,23 @@ export const fireRedConfig = (tools: ConfigTools): GameConfig => {
       actions: { ...EMERALD_SPECIAL_ACTIONS, ...FIRERED_SPECIAL_ACTIONS },
       ignored: [...FIRERED_IGNORED, ...COMMON_IGNORED],
       genderedStrings: { GetPlayerBigGuyGirlString: BIG_GUY_GIRL },
-      continueAt: { HallOfFamePCBeginFade: 'EventScript_PCMainMenu', BedroomPC: bedroomPcOff },
       menus: {
-        // CreatePCMenu (script_menu.c del original): con la Pokédex, el PC del PROF. OAK, que valora cómo va.
-        CreatePCMenu: {
+        // CreatePCMultichoice (script_menu.c) y, con la Pokédex, el PC del PROF. OAK, que valora cómo va (CreatePCMenu del original).
+        ScriptMenu_CreatePCMultichoice: {
           initial: 0,
           options: [
-            { text: "SOMEONE'S PC", unlessFlag: 'FLAG_SYS_PC_LANETTE', value: 0 },
-            { text: "BILL'S PC", flag: 'FLAG_SYS_PC_LANETTE', value: 0 },
-            { text: "{PLAYER}'s PC", value: 1 },
-            { text: "PROF. OAK's PC", flag: 'FLAG_SYS_POKEDEX_GET', value: 2 },
-            { text: 'HALL OF FAME', flag: 'FLAG_SYS_GAME_CLEAR', value: 3 },
-            { text: 'LOG OFF', value: 4 },
+            { text: 'gText_SomeonesPC', unlessFlag: 'FLAG_SYS_PC_LANETTE', value: 0 },
+            { text: 'gText_BillsPc', flag: 'FLAG_SYS_PC_LANETTE', value: 0 },
+            { text: 'gText_PlayersPC', value: 1 },
+            { text: 'gText_ProfOakSPc', flag: 'FLAG_SYS_POKEDEX_GET', value: OAK_PC },
+            { text: 'gText_HallOfFame', flag: 'FLAG_SYS_GAME_CLEAR', value: 2 },
+            { text: 'gText_LogOff', value: 3 },
           ],
         },
       },
-      frontMetatile: { DoPCTurnOnEffect: pcOn(on, off), AnimatePcTurnOn: pcOn(on, off), DoPCTurnOffEffect: pcOff(on, off), AnimatePcTurnOff: pcOff(on, off) },
+      frontMetatile: { DoPCTurnOnEffect: pcOn(on, off), DoPCTurnOffEffect: pcOff(on, off) },
       demoBattles: { StartOldManTutorialBattle: kanto.oldMan },
-      travelMenu: travelMenu(original),
+      travelMenu: travelMenu(source),
       // DoPokemonLeagueLightingEffect (field_specials.c): las luces de las salas de la Liga.
       tileCycles: {
         DoPokemonLeagueLightingEffect: { cycle: 'elite_four', maps: { [folder('MAP_POKEMON_LEAGUE_CHAMPIONS_ROOM')]: 'champion' }, run: 'FLAG_TEMP_2', pause: 'FLAG_TEMP_5', stop: 'FLAG_TEMP_3', settle: 'FLAG_TEMP_4' },

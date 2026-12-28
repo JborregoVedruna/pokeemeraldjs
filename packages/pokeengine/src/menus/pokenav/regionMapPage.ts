@@ -124,6 +124,8 @@ export const runRegionMap = async (shell: PokenavShell, startZoomed: boolean): P
   const legend = new Legend(scene, (o) => info.add(o));
   const flights = await ctx.app.queries.mapFlights();
   let target: string | null = null;
+  // Con R se vuela, si se puede.
+  const leaveHelp = ctx.help(undefined, (button) => button === 'r' && target !== null);
   /** UpdateRegionMapHelpBarText */
   const help = (): void => shell.setHelp(target ? (zoomed ? 'map_zoomed_in_canfly' : 'map_zoomed_out_canfly') : zoomed ? 'map_zoomed_in' : 'map_zoomed_out');
   const describe = (): void => {
@@ -224,6 +226,7 @@ export const runRegionMap = async (shell: PokenavShell, startZoomed: boolean): P
   se('se_select');
   await shell.fade('out');
   shell.clearLeft();
+  leaveHelp();
   layer.destroy();
   await shell.slideHeader('down');
   return { zoomed, fly };

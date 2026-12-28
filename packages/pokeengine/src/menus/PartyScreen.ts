@@ -143,6 +143,7 @@ export class PartyView {
   private party: readonly (PokemonData | null)[] = [];
   /** Ranuras con descripción (CAPAZ, PRIMERO…): sin el marco de PS (blitFunc con hideHP). */
   private hideHp: readonly boolean[] = [];
+  private leaveHelp: (() => void) | null = null;
 
   /** PARTY_LAYOUT_SINGLE (una caja grande) o PARTY_LAYOUT_DOUBLE (dos, en los combates dobles). */
   /** Botones CONFIRMAR (6) y CANCELAR (7) de PARTY_MENU_TYPE_CHOOSE_HALF, en vez de SALIR. */
@@ -174,6 +175,7 @@ export class PartyView {
   draw(party: readonly (PokemonData | null)[], tags: readonly ({ label: string; ok: boolean } | null)[] = []): void {
     const { scene, catalog } = this.ctx;
     this.clear();
+    this.leaveHelp = this.ctx.help('party');
     // DisplayPartyMenuMessage: los avisos salen en una ventana como las demás.
     this.ctx.dialog.setSkin({ window: MESSAGE_WINDOW });
     this.party = party;
@@ -432,6 +434,8 @@ export class PartyView {
 
   /** Quita todo lo dibujado. */
   clear(): void {
+    this.leaveHelp?.();
+    this.leaveHelp = null;
     this.ctx.dialog.setSkin(null);
     this.timer?.remove();
     this.timer = null;

@@ -39,6 +39,7 @@ export const runMoveRelearnerScreen = async (
 ): Promise<void> => {
   const { scene } = ctx;
   let view = initial;
+  const leaveHelp = ctx.help(undefined, () => view.contest !== 'hidden');
   const depth = MENU_DEPTH + 20;
   await ctx.load(() => {
     if (!scene.textures.exists('summary:category_icons')) scene.load.spritesheet('summary:category_icons', ctx.asset('summary/category_icons.png'), { frameWidth: 16, frameHeight: 16 });
@@ -256,6 +257,7 @@ export const runMoveRelearnerScreen = async (
     await fade.to(BLACK, 1);
     await wait(scene, 1);
   } finally {
+    leaveHelp();
     fade.destroy();
     destroyAll(objects);
   }

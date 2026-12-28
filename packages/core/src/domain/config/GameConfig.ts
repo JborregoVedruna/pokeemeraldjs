@@ -523,6 +523,10 @@ export interface GameConfig {
   readonly dossier?: import('../player/Dossier').DossierConfig;
   /** El aparato que da lecciones (el Poké Tele, teachy_tv.c). */
   readonly lessons?: import('./Lessons').LessonsConfig;
+  /** La ayuda que se abre con L o R en cualquier momento (help_system.c); lo que cuenta va en help.json. */
+  readonly help?: import('./Help').HelpConfig;
+  /** Lo que se dice de cada opción del menú START en la barra de abajo (help_message.c): claves de texto. */
+  readonly startMenuNotes?: Readonly<Record<string, string>>;
   /** La Torre Entrenador (trainer_tower.c). */
   readonly trainerTower?: {
     readonly lobbyMap: string;

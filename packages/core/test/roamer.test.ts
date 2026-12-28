@@ -3,7 +3,7 @@ import { roamerMove, roamerToOtherSet, type RoamersConfig } from '../src';
 
 // FASE 22 tanda 4: los errantes de roamer.c.
 const CONFIG: RoamersConfig = {
-  species: ['latias', 'latios'], level: 40, encounterOdds: 4, otherSetOdds: 16, max: 1,
+  candidates: [], encounterOdds: 4, otherSetOdds: 16, max: 1,
   locationSets: [['A', 'B', 'C'], ['B', 'A', 'C'], ['C', 'A', 'B']],
 };
 const fixed = (...values: number[]) => {

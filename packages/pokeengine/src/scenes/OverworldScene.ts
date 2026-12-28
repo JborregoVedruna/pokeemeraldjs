@@ -53,6 +53,7 @@ import {
 } from '@pokejs/core';
 import { DEPTH, QUIET_WEATHER, REGISTRY_KEYS, RUN_STEP_MS, SCENE_KEYS, SCREEN_HEIGHT, SCREEN_WIDTH, TILE_SIZE, TURN_MS, WALK_STEP_MS } from '../constants';
 import { CHARACTER_FRAME, NPC_PALETTES, PLAYER_PALETTE, characterFrame, ensureCharacterTexture, ensureItemTexture, ensureSurfBlobTexture, ensureBikeTexture } from '../graphics/CharacterSprites';
+import { enterHelp } from '../help/enterHelp';
 import { HeldRepeat } from '../input/HeldRepeat';
 import { KeyboardInput } from '../input/KeyboardInput';
 import { everyFrame } from '../menus/screenFx';
@@ -225,6 +226,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     this.bus = bus ?? null;
     const repeats = new HeldRepeat((b) => this.keyboard?.isDown(b) ?? false, (b) => void (this.menuBlocking() || dialog.repeat(b)));
     everyFrame(this, () => repeats.tick());
+    // En el mapa, R busca lo registrado en el DexNav.
+    enterHelp(this, { owns: (button) => button === 'r' && !this.isFrozen() && !!(this.registry.get(REGISTRY_KEYS.app) as GameApplication | undefined)?.session.player?.data.dexNav?.registered });
   }
 
   /** ¿Hay un menú del juego encima (y no está dejando paso al mundo)? */
@@ -1275,6 +1278,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
       }
     };
     place();
+    const leaveHelp = enterHelp(this, { owns: (button) => button === 'r' && flight() >= 0 });
     const result = await new Promise<number>((resolve) => {
       if (!this.dialog) return resolve(-1);
       this.dialog.capture = (button) => {
@@ -1294,6 +1298,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
         return true;
       };
     });
+    leaveHelp();
     if (this.dialog) this.dialog.capture = null;
     for (const o of objects) o.destroy();
     return result;
@@ -1422,6 +1427,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
 
   /** Un barco rápido cruza el mar (seagallop.c): 140 fotogramas y el fundido, entre dos franjas negras. */
   async playFerry(view: { readonly eastbound: boolean; readonly sound: string }): Promise<void> {
+    const leaveHelp = enterHelp(this, { place: () => null });
     const water = `ferry/water_${view.eastbound ? 'eb' : 'wb'}.png`;
     await this.loadOnce(() => {
       if (!this.textures.exists(water)) this.load.image(water, water);
@@ -1457,6 +1463,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
       if (n > 400) break;
     }
     await left;
+    leaveHelp();
     root.destroy();
   }
 
@@ -3130,6 +3137,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
    * los de SpriteCB_Egg_Shake1..3, WaitHatch, Hatch y Reveal (en fotogramas de 60 Hz).
    */
   async playEggHatch(speciesId: string, shiny: boolean, personality: number, gender?: string): Promise<void> {
+    const leaveHelp = enterHelp(this, { place: () => null });
     const frames = (n: number): number => Math.round((n * 1000) / 60);
     const eggKey = 'egg:hatch';
     const shardKey = 'egg:shard';
@@ -3207,6 +3215,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
       if (mon) animateFront(this, mon, look);
       await this.wait(frames(70));
     } finally {
+      leaveHelp();
       container.destroy();
       if (mapMusic) audio?.playMusic(mapMusic);
     }

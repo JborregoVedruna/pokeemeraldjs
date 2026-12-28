@@ -226,6 +226,8 @@ export const runStorage = async (ctx: MenuContext, c: StorageController): Promis
   let areaIcons: Phaser.GameObjects.GameObject[] = [];
   fixed.push({ destroy: () => bouncer.remove(false) });
   let cursor: Cursor = c.mode === 'deposit' || c.mode === 'select' ? { area: 'party', index: 0 } : { area: 'box', index: 0 };
+  // Sobre la caja, L y R la cambian.
+  const leaveHelp = ctx.help(undefined, () => cursor.area === 'box' || cursor.area === 'title');
   const monAtCursor = (): PokemonData | null => {
     if (cursor.area === 'box') return c.boxMons(c.current())[cursor.index] ?? null;
     if (cursor.area === 'party' && cursor.index < 6) return c.party()[cursor.index] ?? null;
@@ -663,6 +665,7 @@ export const runStorage = async (ctx: MenuContext, c: StorageController): Promis
       placeHand();
     }
   } finally {
+    leaveHelp();
     ctx.audio?.playSound('se_pc_off');
     destroyAll(boxObjects);
     destroyAll(displayObjects);

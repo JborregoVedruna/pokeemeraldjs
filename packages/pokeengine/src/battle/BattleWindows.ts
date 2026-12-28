@@ -94,6 +94,11 @@ export class BattleWindows {
     return this.pending !== null;
   }
 
+  /** ¿Se está eligiendo movimiento y L enseña o quita su descripción? */
+  get describesMoves(): boolean {
+    return this.pending?.kind === 'move' && this.describe !== null;
+  }
+
   /** El texto partido en las páginas de dos líneas que caben en el cuadro. */
   pagesOf(text: string): string[] {
     const lines = wrapText('normal', text, 26 * 8).split('\n');

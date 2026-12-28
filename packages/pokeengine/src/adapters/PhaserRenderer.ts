@@ -25,6 +25,7 @@ import type {
   TilePositionData,
   WorldMap,
 } from '@pokejs/core';
+import { enterHelp } from '../help/enterHelp';
 import type { GameDefinition } from '../game/GameDefinition';
 import { QUIET_WEATHER, REGISTRY_KEYS, SCENE_KEYS, type SceneKey } from '../constants';
 import { BattleScene } from '../scenes/BattleScene';
@@ -72,6 +73,7 @@ export class PhaserRenderer implements IRendererPort {
     if (next === SCENE_KEYS.battle) this.menu()?.underBattle(true);
     this.transition?.destroy();
     this.transition = null;
+    this.leaveHelp();
   }
 
   /** El menú, si está abierto. */
@@ -82,6 +84,8 @@ export class PhaserRenderer implements IRendererPort {
 
   /** Lo que dejó pintado la última transición, hasta que se cambia de escena. */
   private transition: { destroy(): void } | null = null;
+  /** Vuelve a dejar abrir la ayuda, que durante la transición no se puede. */
+  private leaveHelp: () => void = () => undefined;
 
   /** Dibuja un mapa con el jugador en él. */
   async showMap(map: WorldMap, player: PlayerState): Promise<void> {
@@ -93,7 +97,9 @@ export class PhaserRenderer implements IRendererPort {
   async battleTransition(view: BattleTransitionView): Promise<void> {
     const menu = this.menu();
     const scene = menu?.cameras.main.visible ? menu : this.game.scene.getScene(this.active);
-    if (scene?.scene.isActive()) this.transition = await playBattleTransition(scene, view);
+    if (!scene?.scene.isActive()) return;
+    this.leaveHelp = enterHelp(scene, { place: () => null });
+    this.transition = await playBattleTransition(scene, view);
   }
 
   /** Un paso de un combate que solo se mira. */

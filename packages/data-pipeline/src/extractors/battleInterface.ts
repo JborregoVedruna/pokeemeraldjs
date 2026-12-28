@@ -436,15 +436,16 @@ export const battleInterfaceExtractor: Extractor = {
       healthbox: { fg: c(hbPal[1]), shadow: c(hbPal[3]), fill: c(hbPal[2]) },
       // sBattlerTextColor (7 sobre 1) y sAbilityTextColor (9 sobre 1).
       abilityPopUp: { name: { fg: c(popupPal[7]), shadow: c(popupPal[1]) }, ability: { fg: c(popupPal[9]), shadow: c(popupPal[1]) } },
-      environments,
-      environmentSlides,
       trainerBacks,
-      playerBacks: ctx.source.version === 'firered' ? { male: 'red', female: 'leaf' } : { male: 'brendan', female: 'may' },
       ballParticles,
       // GetTeraTypeRGB (gTypesInfo[].teraTypeRGBValue): el color con el que se tiñe un Pokémon teracristalizado.
       teraColors,
     });
     outputs.push(out);
+    // Lo de cada juego: sus fondos, cómo se desliza cada uno al empezar y sus personajes de espaldas.
+    const setting = join(ctx.dataDir, 'battle_setting.json');
+    writeJson(setting, { environments, environmentSlides, playerBacks: ctx.source.version === 'firered' ? { male: 'red', female: 'leaf' } : { male: 'brendan', female: 'may' } });
+    outputs.push(setting);
     return { name: 'battleInterface', outputs, count: outputs.length, warnings };
   },
 };

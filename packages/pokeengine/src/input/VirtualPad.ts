@@ -11,11 +11,14 @@ type Listener = (button: PadButton) => void;
 export class VirtualPad {
   private readonly held = new Set<PadButton>();
   private readonly listeners = new Set<Listener>();
+  /** Mira cada pulsación antes que nadie; si devuelve `true`, se la queda. */
+  guard: ((button: PadButton) => boolean) | null = null;
 
   /** Pulsa un botón y avisa, si no lo estaba ya. */
   press(button: PadButton): void {
     if (this.held.has(button)) return;
     this.held.add(button);
+    if (this.guard?.(button)) return;
     for (const l of this.listeners) l(button);
   }
 

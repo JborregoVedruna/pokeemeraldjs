@@ -69,6 +69,8 @@ const runOptionPages = async (ctx: MenuContext, options: GameOptions, title: str
   const data = (scene.cache.json.get(DATA_KEY) as OptionColors | undefined) ?? { background: 0x8c94ff, fill: 0xffffff, label: TEXT_COLORS.dark, selected: TEXT_COLORS.red, value: TEXT_COLORS.dark };
   let fixed: { destroy(): void }[] = [];
   let dynamic: { destroy(): void }[] = [];
+  // Con varias páginas, L y R las pasan.
+  const leaveHelp = ctx.help('options', () => pages.length > 1);
   let page = 0;
   let index = 0;
   // El botón marcado de la última línea (el último sale); con una sola página no hacen falta PREVIOUS ni NEXT.
@@ -189,6 +191,7 @@ const runOptionPages = async (ctx: MenuContext, options: GameOptions, title: str
       render();
     }
   } finally {
+    leaveHelp();
     setOptions(options);
     destroyAll(dynamic);
     destroyAll(fixed);

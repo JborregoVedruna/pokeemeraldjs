@@ -697,8 +697,7 @@ export const emeraldConfig = (tools: ConfigTools): GameConfig => {
       const init = /void InitRoamer\(void\)\s*\{([\s\S]*?)\n\}/.exec(src)?.[1] ?? '';
       const adds = [...init.matchAll(/TryAddRoamer\(SPECIES_(\w+),\s*(\d+)\)/g)];
       return {
-        species: adds.map((m) => (m[1] ?? '').toLowerCase()),
-        level: Number(adds[0]?.[2] ?? 40),
+        candidates: adds.map((m, i) => ({ species: (m[1] ?? '').toLowerCase(), level: Number(m[2]), when: { variable: 'VAR_0x8004', ...(i === 0 ? { is: 0 } : { not: 0 }) } })),
         locationSets,
         encounterOdds: 4,
         otherSetOdds: 16,
@@ -1009,11 +1008,11 @@ export const emeraldConfig = (tools: ConfigTools): GameConfig => {
         ScriptMenu_CreatePCMultichoice: {
           initial: 0,
           options: [
-            { text: "SOMEONE'S PC", unlessFlag: 'FLAG_SYS_PC_LANETTE' },
-            { text: "LANETTE'S PC", flag: 'FLAG_SYS_PC_LANETTE' },
-            { text: "{PLAYER}'s PC" },
-            { text: 'HALL OF FAME', flag: 'FLAG_SYS_GAME_CLEAR' },
-            { text: 'LOG OFF' },
+            { text: 'gText_SomeonesPC', unlessFlag: 'FLAG_SYS_PC_LANETTE' },
+            { text: 'gText_LanettesPC', flag: 'FLAG_SYS_PC_LANETTE' },
+            { text: 'gText_PlayersPC' },
+            { text: 'gText_HallOfFame', flag: 'FLAG_SYS_GAME_CLEAR' },
+            { text: 'gText_LogOff' },
           ],
         },
         // CreateLilycoveSSTidalMultichoice (script_menu.c): con VAR_0x8004 = 0, Slateport, el Frente Batalla (tras ver a

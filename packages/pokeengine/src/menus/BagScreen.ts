@@ -80,6 +80,7 @@ class BagView {
   private side: ScrollArrow[] = [];
   private pocketName: GbaText | null = null;
   private wobble: Wobble | null = null;
+  private leaveHelp: (() => void) | null = null;
   readonly gender: 'male' | 'female';
 
   /**
@@ -127,6 +128,7 @@ class BagView {
   /** El fondo, la mochila, el nombre del bolsillo, sus cuadros y las flechas para cambiarlo. */
   drawChrome(pocket: number): void {
     const { scene } = this.ctx;
+    this.leaveHelp ??= this.ctx.help('bag');
     this.wobble?.stop();
     destroyAll(this.objects);
     this.objects = [];
@@ -294,6 +296,8 @@ class BagView {
 
   /** Quita todo lo dibujado. */
   clear(): void {
+    this.leaveHelp?.();
+    this.leaveHelp = null;
     this.wobble?.stop();
     destroyAll(this.desc);
     destroyAll(this.list);

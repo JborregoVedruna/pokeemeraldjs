@@ -9,6 +9,7 @@ import { defaultWallpaper, friendsWallpaperId, wallpaperName, type WallpaperRule
 import type { MoveId } from '../../domain/pokemon/Move';
 import type { Species, SpeciesId } from '../../domain/pokemon/Species';
 import { fusionRole, type FusionRule } from '../../domain/pokemon/Fusion';
+import type { HelpPlace } from '../../domain/config/Help';
 import type { GameSession } from '../session/GameSession';
 import type { IAudioPort } from '../ports/driven/IAudioPort';
 import type { IDataRepositoryPort } from '../ports/driven/IDataRepositoryPort';
@@ -28,7 +29,7 @@ interface PcDeps {
   readonly fusions?: readonly FusionRule[];
   /** Fondos de las cajas (menú FONDO). */
   readonly wallpapers?: WallpaperRules;
-  /** El PC de adornos de la habitación (decoration.c, DoPlayerRoomDecorationMenu). */
+  /** El PC de adornos de la habitación (decoration.c, DoPlayerRoomDecorationMenu); sin él, el juego no tiene adornos. */
   readonly decorationMenu?: () => Promise<void>;
 }
 
@@ -49,6 +50,18 @@ abstract class PcFlow {
     this.deps.events.publish({ type: 'party.changed', party: player.data.party });
     this.deps.events.publish({ type: 'inventory.changed', itemId: ItemId(''), quantity: 0, inventory: player.inventory.toJSON() });
     this.deps.events.publish({ type: 'player.updated', player: player.toJSON() });
+  }
+
+  /** Lo que se hace en un sitio, con la ayuda que le toca (SetHelpContext). */
+  protected async at<T>(place: HelpPlace, work: () => Promise<T>): Promise<T> {
+    const { session } = this.deps;
+    const before = session.helpPlace;
+    session.helpPlace = place;
+    try {
+      return await work();
+    } finally {
+      session.helpPlace = before;
+    }
   }
 
   /** Dice un texto y espera a que se lea. */
@@ -93,7 +106,12 @@ export class PokemonStorageFlow extends PcFlow {
   private static readonly MENU = ['pc.withdraw_pokemon', 'pc.deposit_pokemon', 'pc.move_pokemon', 'pc.move_items', 'pc.boxes', 'pc.see_ya'];
 
   /** Abre el almacén: la pantalla de cajas o, si el anfitrión no la tiene, los menús. */
-  async run(): Promise<void> {
+  run(): Promise<void> {
+    return this.at('pc.pokemon', () => this.open());
+  }
+
+  /** La pantalla de cajas o los menús. */
+  private async open(): Promise<void> {
     if (this.deps.presenter.runPokemonStorage) return this.runOriginal(this.deps.presenter.runPokemonStorage.bind(this.deps.presenter));
     let choice = 0;
     for (;;) {
@@ -526,19 +544,16 @@ export class PokemonStorageFlow extends PcFlow {
 
 /** PC del jugador (PlayerPC / BedroomPC): almacén de objetos, buzón y decoración. */
 export class PlayerPcFlow extends PcFlow {
-  /** El PC del jugador. `bedroom`: el de su habitación, que además tiene los adornos. */
+  /** El PC del jugador. `bedroom`: el de su habitación, que además tiene los adornos, si el juego los usa. */
   async run(bedroom: boolean): Promise<void> {
-    const options = ['pc.item_storage', 'player_pc.sText_Mailbox', ...(bedroom ? ['pc.decoration'] : []), 'pc.turn_off'];
+    const options = ['pc.item_storage', 'player_pc.sText_Mailbox', ...(bedroom && this.deps.decorationMenu ? ['pc.decoration'] : []), 'pc.turn_off'];
     for (;;) {
       await this.prompt(t('gText_WhatWouldYouLike'));
       const choice = await this.deps.presenter.choose('', texts(options), { cancellable: true });
       const option = options[choice];
-      if (option === 'pc.item_storage') await this.itemStorage();
-      else if (option === 'player_pc.sText_Mailbox') await this.mailbox();
-      else if (option === 'pc.decoration') {
-        if (this.deps.decorationMenu) await this.deps.decorationMenu();
-        else await this.say(t('gText_NoDecorations'));
-      }
+      if (option === 'pc.item_storage') await this.at(bedroom ? 'pc.bedroom_items' : 'pc.items', () => this.itemStorage());
+      else if (option === 'player_pc.sText_Mailbox') await this.at(bedroom ? 'pc.bedroom_mail' : 'pc.mail', () => this.mailbox());
+      else if (option === 'pc.decoration') await this.deps.decorationMenu?.();
       else return;
     }
   }

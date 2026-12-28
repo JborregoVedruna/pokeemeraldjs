@@ -523,6 +523,7 @@ export class ScriptRunner {
     const map = await this.pyramidFloor(config, hillMap);
     await this.pyramidBag(config, map);
     this.session.currentMap = map;
+    this.session.helpPlace = null;
     this.session.rememberOutdoor();
     this.session.encounterTime = encounterTime(config, timeOfDay(this.hour(), config.timesOfDay));
     if (!this.session.crossing) this.session.fishingChain = 0;
@@ -686,6 +687,18 @@ export class ScriptRunner {
         const lobby = config.trainerTower?.lobbyMap === String(this.session.currentMap?.id ?? '');
         return (await this.engineReady()).patch(run, { temps: { [resultVar ?? 'VAR_RESULT']: lobby ? 0 : 1 } });
       }
+      case 'help.set':
+        this.session.helpPlace = config.help?.scriptPlaces[run.temps['VAR_0x8004'] ?? 0] ?? null;
+        return run;
+      case 'help.backup':
+        this.session.helpBackup = this.session.helpPlace;
+        return run;
+      case 'help.restore':
+        this.session.helpPlace = this.session.helpBackup;
+        return run;
+      case 'help.from_map':
+        this.session.helpPlace = null;
+        return run;
       case 'pokedex.mark_seen':
       case 'dossier.unlock_note':
       case 'dossier.set_look':
@@ -1639,8 +1652,7 @@ export class ScriptRunner {
         return run;
       }
       case 'roamer.init':
-        // InitRoamer: VAR_0x8004 es lo elegido en la tele (0 rojo, 1 azul).
-        await this.roamers?.init(run.temps['VAR_0x8004'] ?? this.session.requirePlayer().getVar('VAR_0x8004'));
+        await this.roamers?.init((variable) => run.temps[variable] ?? this.session.requirePlayer().getVar(variable));
         return run;
       case 'diploma.show': {
         // Special_ShowDiploma (diploma.c): el nacional si se han capturado todos (HasAllMons); si no, el de Hoenn.
@@ -4245,7 +4257,11 @@ export class ScriptRunner {
         await Promise.all(pendingMoves);
         if (opts.silent) return same;
         await this.ensureVisible();
-        const deps = { species: await this.repository.getAllSpecies(), fusions: (await this.gameConfig()).formItems?.fusions ?? [], session: this.session, repository: this.repository, presenter: this.presenter, audio: this.audio, events: this.events, wallpapers: (await this.gameConfig()).wallpapers, decorationMenu: () => this.secretBases.openDecorationMenu(true) };
+        const { formItems, wallpapers, secretBases } = await this.gameConfig();
+        const deps = {
+          species: await this.repository.getAllSpecies(), fusions: formItems?.fusions ?? [], session: this.session, repository: this.repository, presenter: this.presenter, audio: this.audio, events: this.events, wallpapers,
+          ...(secretBases ? { decorationMenu: () => this.secretBases.openDecorationMenu(true) } : {}),
+        };
         if (effect.kind === 'pokemon_storage') await new PokemonStorageFlow(deps).run();
         else await new PlayerPcFlow(deps).run(effect.bedroom);
         return same;

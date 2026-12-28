@@ -84,6 +84,21 @@ const capsToggles = (e: KeyboardEvent, typing: boolean): boolean => e.code === '
 /** Mientras se está asignando una tecla en OPCIONES, la pulsación no llega al juego. */
 let capture: ((code: string) => void) | null = null;
 
+/** Mira cada botón que se pulsa con el teclado antes que el juego; si devuelve `true`, se lo queda. */
+let guard: ((button: PadButton) => boolean) | null = null;
+
+/** Pone quien mira los botones del teclado antes que el juego. Devuelve cómo quitarlo. */
+export const setKeyGuard = (next: (button: PadButton) => boolean): (() => void) => {
+  install();
+  guard = next;
+  return () => {
+    if (guard === next) guard = null;
+  };
+};
+
+/** ¿Se queda alguien con esa tecla? */
+const isGuarded = (code: string): boolean => KEY_ACTIONS.some((a) => a !== 'fast' && bindings[a].includes(code) && (guard?.(a) ?? false));
+
 /** ¿Hace algo esa tecla? */
 const isBound = (code: string): boolean => KEY_ACTIONS.some((a) => bindings[a].includes(code));
 
@@ -115,6 +130,7 @@ const install = (): void => {
     if (e.repeat) return;
     if (capsToggles(e, typing)) fastToggle.capsLock('down');
     held.add(e.code);
+    if (isGuarded(e.code)) return;
     for (const l of pressListeners) l(e.code);
   });
   window.addEventListener('keyup', (e) => {

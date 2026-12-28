@@ -72,6 +72,7 @@ export const runDossier = async (ctx: MenuContext, registered = false): Promise<
   const vars = { PLAYER: player.data.name, RIVAL: rivalNameOf(gameConfig, player.data) };
   const labels = [...people.map((id) => tr(`dossier.${id}.name`)), tr('dossier.cancel')];
   const list = new ListCursor(labels.length, LIST.rows);
+  const leaveHelp = ctx.help(registered ? undefined : 'bag');
   const layer = new Layer(scene, 'dossier', TEXT);
   layer.image('dossier/back.png', 0, 0, DEPTH, 0);
   const inner = layer.image('box', BOX.x, BOX.y, DEPTH + 1, 0).setFrame(Box.Inside);
@@ -296,6 +297,7 @@ export const runDossier = async (ctx: MenuContext, registered = false): Promise<
     se('se_m_swift');
     await fade.to(BLACK, 1);
   } finally {
+    leaveHelp();
     for (const icon of icons) icon.destroy();
     (picture as Phaser.GameObjects.Image | null)?.destroy();
     layer.destroy();

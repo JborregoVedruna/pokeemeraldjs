@@ -18,6 +18,8 @@ export const FIRERED_SPECIAL_ACTIONS: GameConfig['specials']['actions'] = {
   AnimateTeleporterCable: 'teleporter.cable',
   SetIcefallCaveCrackedIceMetatiles: 'thin_ice.restore',
   ForcePlayerOntoBike: 'player.mount_bike',
+  // ---- la ayuda
+  Script_SetHelpContext: 'help.set', BackupHelpContext: 'help.backup', RestoreHelpContext: 'help.restore', SetHelpContextForMap: 'help.from_map',
   // ---- el Memorín
   SetFlavorTextFlagFromSpecialVars: 'dossier.unlock_note',
   UpdatePickStateFromSpecialVar8005: 'dossier.set_look',
@@ -34,7 +36,6 @@ export const FIRERED_SPECIAL_ACTIONS: GameConfig['specials']['actions'] = {
   // ---- combates
   StartMarowakBattle: 'battle.ghost',
   // ---- fin del juego y ficha
-  HallOfFamePCBeginFade: 'hall_of_fame.pc',
   EnterHallOfFame: 'game.clear', CB2_StartCreditsSequence: 'game.credits', UpdateTrainerCardPhotoIcons: 'trainer_card.photo',
   // ---- servicios
   GetFrlgPokedexCount: 'pokedex.count', HasAllKantoMons: 'pokedex.regional_complete', SetSeenMon: 'pokedex.mark_seen', IsNationalPokedexEnabled: 'pokedex.is_national',
@@ -143,7 +144,7 @@ const services = (source: Source, folders: ReadonlyMap<string, string>, text: st
 };
 
 /** MAP_* -> carpeta del mapa. */
-const mapFolders = (root: string): Map<string, string> => {
+export const mapFolders = (root: string): Map<string, string> => {
   const dir = join(root, 'data/maps');
   const out = new Map<string, string>();
   for (const name of readdirSync(dir)) {

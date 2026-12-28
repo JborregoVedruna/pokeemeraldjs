@@ -5,6 +5,7 @@ import { DEPTH, SCREEN_HEIGHT, SCREEN_WIDTH } from '../constants';
 import { GbaText, TEXT_COLORS, type GbaTextStyle } from '../gba/GbaText';
 import { getFrameType } from '../gba/GbaWindow';
 import type { DialogBox } from '../overworld/DialogBox';
+import type { HelpButton, HelpSpot } from '../help/HelpDesk';
 import type { ButtonQueue } from './ButtonQueue';
 
 export { SCREEN_HEIGHT, SCREEN_WIDTH };
@@ -54,6 +55,12 @@ export interface MenuContext {
   /** Mensaje en el cuadro del menú (espera A); con yesno devuelve la respuesta. */
   say(text: string, yesno?: boolean): Promise<boolean>;
   sound(id: 'select' | 'cancel' | 'open' | 'error' | 'save'): void;
+  /**
+   * Dice de qué sitio es la ayuda de L y R mientras dura la pantalla. Devuelve cómo quitarlo (al cerrarse el menú se quita solo).
+   * @param place `null`, no se puede abrir; `undefined`, la de lo que haya debajo; una función, si va cambiando.
+   * @param owns Los botones que usa la propia pantalla, que no la abren.
+   */
+  help(place: HelpSpot | (() => HelpSpot), owns?: (button: HelpButton) => boolean): () => void;
 }
 
 /**

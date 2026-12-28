@@ -347,6 +347,7 @@ export const runLessons = async (ctx: MenuContext, registered = false): Promise<
     }
   };
 
+  const leaveHelp = ctx.help(registered ? undefined : 'bag');
   ctx.audio?.playMusic(config.music.list);
   void reveal();
   try {
@@ -372,6 +373,7 @@ export const runLessons = async (ctx: MenuContext, registered = false): Promise<
     await curtain.close();
     ctx.app.scripts.playMapMusic();
   } finally {
+    leaveHelp();
     tv.destroy();
     curtain.destroy();
   }

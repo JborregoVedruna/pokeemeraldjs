@@ -31,11 +31,14 @@ const DEFAULT_MAIN_MENU_BACKGROUND = [33, 132, 255] as const;
  */
 export const runTitle = async (ctx: MenuContext, sequence: TitleSequence = {}): Promise<TitleChoice> => {
   const fade = new ScreenFade(ctx.scene, BLACK, 1);
+  ctx.help('title');
   try {
     for (;;) {
       if (sequence.intro) {
         fade.set(BLACK, 1);
+        const leaveHelp = ctx.help(null);
         await sequence.intro(ctx, fade);
+        leaveHelp();
       }
       const choice = await runTitleAndMenu(ctx, sequence, fade);
       if (choice) return choice;

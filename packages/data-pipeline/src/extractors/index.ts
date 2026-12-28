@@ -59,6 +59,7 @@ import { cableCarExtractor } from './cableCar';
 import { bagCasesExtractor } from './bagCases';
 import { dossierExtractor } from './dossier';
 import { lessonsExtractor } from './lessons';
+import { helpExtractor } from './help';
 import { contestExtractor } from './contest';
 import { weatherExtractor } from './weather';
 
@@ -118,6 +119,7 @@ export const EXTRACTORS: readonly Extractor[] = [
   cableCarExtractor,
   dossierExtractor,
   lessonsExtractor,
+  helpExtractor,
   bagCasesExtractor,
   weatherExtractor,
   // Después de los movimientos y antes del audio (sus efectos de sonido).

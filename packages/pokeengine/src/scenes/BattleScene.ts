@@ -11,7 +11,7 @@ import { MON_ANIMATIONS_KEY, animateMon, type MonAnimationData } from '../battle
 import type { DemoBattleStep, DemoComment, DemoScript } from '@pokejs/core';
 import { introShade, playBattleIntro, playPartnerIntro, shinyStars, type IntroActor } from '../battle/BattleIntro';
 import { everyFrame, wait as frames } from '../menus/screenFx';
-import { BATTLE_IMAGES, BATTLE_UI_KEY, BattleHud, SafariHud, startBounce, type BattleInterfaceData, type TrainerBack } from '../battle/BattleHud';
+import { BATTLE_IMAGES, BATTLE_SETTING_KEY, BATTLE_UI_KEY, BattleHud, SafariHud, startBounce, type BattleInterfaceData, type BattleSettingData, type TrainerBack } from '../battle/BattleHud';
 import { GbaText, TEXT_COLORS } from '../gba/GbaText';
 import { BattleText } from '../battle/BattleText';
 import { BattleWindows, SWAP_MOVES, type MoveInfo, type MoveMenuHooks, type MoveSlotView } from '../battle/BattleWindows';
@@ -20,6 +20,8 @@ import { ARENA_SYMBOLS_KEY, ArenaJudgmentWindow } from '../battle/ArenaJudgment'
 import { BattleInfoHint, BattleInfoScreen } from '../battle/BattleInfoScreen';
 import { LastBall, rememberThrownBall } from '../battle/LastBall';
 import { MENU_BLOCKING_KEY, choosePokeblock, openMenu } from './MenuScene';
+import { enterHelp } from '../help/enterHelp';
+import type { HelpButton, HelpSpot } from '../help/HelpDesk';
 import type { PadButton, VirtualPad } from '../input/VirtualPad';
 import { bindKeys } from '../input/KeyMap';
 import { battleMessage, itemStatRoseText, prefixedName, statChangeText, statName, statusAppliedText, TYPE_LABEL, WEATHER_TEXT } from '../battle/battleTexts';
@@ -169,6 +171,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   /** El recuadro que recuerda el botón del menú de información, mientras se elige la acción. */
   private infoHint: BattleInfoHint | null = null;
   private battleInfo: BattleInfoConfig | null = null;
+  private infoOpen = false;
   private weatherIndicator: Phaser.GameObjects.Image | null = null;
   private thrownWithR: string | null = null;
   private keys: ReturnType<typeof bindKeys> | null = null;
@@ -198,7 +201,9 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     this.ensureBallTexture();
     this.weatherIndicator = null;
     this.demoStop = null;
+    this.state = null;
     this.text.reset();
+    enterHelp(this, { place: () => this.helpPlace(), owns: (button) => this.ownsButton(button) });
 
     // En negro hasta que empieza la entrada en escena.
     this.curtain = this.add.rectangle(0, 0, 240, 160, 0).setOrigin(0).setDepth(DEPTH.ui + 60);
@@ -231,11 +236,34 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     });
   }
 
+  /** La ayuda del combate que se está viendo; `null`, aún no se ve ninguno. */
+  private helpPlace(): HelpSpot {
+    const { state } = this;
+    if (!state) return null;
+    if (state.kind === 'trainer') return state.format === 'double' ? 'battle.double' : 'battle.trainer';
+    return Number(state.field?.['safari'] ?? 0) > 0 ? 'battle.safari' : 'battle.wild';
+  }
+
+  /** Los fondos y los personajes de este juego. */
+  private get setting(): BattleSettingData | undefined {
+    return this.cache.json.get(BATTLE_SETTING_KEY) as BattleSettingData | undefined;
+  }
+
+  /** ¿Hace algo ese botón en el combate ahora mismo? */
+  private ownsButton(button: HelpButton): boolean {
+    if (this.infoOpen) return true;
+    return button === 'r' ? this.lastBall !== null : this.infoHint !== null || (this.windows?.describesMoves ?? false);
+  }
+
   /** Gráficos de la interfaz (battle/*.png y battle_interface.json), el cuadro de texto y los recuadros. */
   private async loadUi(): Promise<void> {
     let pending = 0;
     if (!this.cache.json.exists(BATTLE_UI_KEY)) {
       this.load.json(BATTLE_UI_KEY, '../data/battle_interface.json');
+      pending++;
+    }
+    if (!this.cache.json.exists(BATTLE_SETTING_KEY)) {
+      this.load.json(BATTLE_SETTING_KEY, '../data/battle_setting.json');
       pending++;
     }
     // Arena Batalla: los símbolos del juicio (16×16).
@@ -391,7 +419,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     }
     this.bg?.setVisible(false);
     await playBattleIntro(this, {
-      environment: this.environment, slide: ui?.environmentSlides?.[this.environment] ?? 3, backdrop, entry, actors,
+      environment: this.environment, slide: this.setting?.environmentSlides[this.environment] ?? 3, backdrop, entry, actors,
       depth: { back: -10, front: DEPTH.ui - 3, cover: DEPTH.ui + 50 },
     });
     this.bg?.setVisible(true);
@@ -456,7 +484,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   private async createPlayerBacks(state: BattleState, context: BattleViewContext, ui: BattleInterfaceData | undefined): Promise<void> {
     for (const b of this.playerBacks) b.sprite.destroy();
     this.playerBacks = [];
-    const own = ui?.trainerBacks?.[context.playerBack ?? ui.playerBacks?.[context.playerGender ?? 'male'] ?? ''];
+    const own = ui?.trainerBacks?.[context.playerBack ?? this.setting?.playerBacks[context.playerGender ?? 'male'] ?? ''];
     if (!own) return;
     const partner = state.sides.player.trainerB;
     const partnerBack = partner ? Object.values(ui?.trainerBacks ?? {}).find((b) => partner.backSprite?.endsWith(b.image.replace('trainer_back_', '/') + '.png')) : undefined;
@@ -1310,6 +1338,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   private async openBattleInfo(): Promise<void> {
     if (!this.state || !this.catalog || !this.battleInfo) return;
     this.selectSound();
+    this.infoOpen = true;
     await BattleInfoScreen.run(this, DEPTH.ui + 100, {
       state: this.state,
       catalog: this.catalog,
@@ -1322,6 +1351,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
         this.buttonHook = handler;
       },
     });
+    this.infoOpen = false;
   }
 
   /** La ventana de la última bola: solo contra un salvaje al que se le pueda lanzar (CanThrowLastUsedBall). */

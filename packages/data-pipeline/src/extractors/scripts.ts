@@ -7,7 +7,7 @@ import { objectEventGfxIds } from '../lib/objectEvents';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { writeJson } from '../lib/io';
 import { baseForm, itemAliases } from '../lib/names';
-import { helpContexts, kantoOriginalScripts } from '../lib/originalScripts';
+import { helpContexts, KANTO_ADDITIONS, kantoOriginalScripts, withAdditions } from '../lib/originalScripts';
 import { INITIAL_SCOPE, SOURCE_PATHS } from '../config';
 
 /** Etiqueta en bruto tal y como aparece en el .inc. */
@@ -142,13 +142,18 @@ export const scriptsExtractor: Extractor = {
     for (const { define, choice } of scriptVariants) defines.set(define, choice ? '0' : 'FALSE');
     const raw = new Map<string, RawLabel>();
     // Lo que se toma del decompilado original va por delante.
-    for (const { text, only, names } of ctx.original ? kantoOriginalScripts(ctx.original) : []) {
-      for (const label of parseInc(text, defines)) if (!only || only.includes(label.name)) raw.set(names?.[label.name] ?? label.name, { ...label, name: names?.[label.name] ?? label.name });
+    for (const { text, only } of ctx.original ? kantoOriginalScripts(ctx.original) : []) {
+      for (const label of parseInc(text, defines)) if (!only || only.includes(label.name)) raw.set(label.name, label);
     }
     for (const file of files) {
       for (const label of parseInc(source.read(file), defines)) {
         if (!raw.has(label.name)) raw.set(label.name, label);
       }
+    }
+    for (const name of new Set(ctx.original ? KANTO_ADDITIONS.map((a) => a.label) : [])) {
+      const label = raw.get(name);
+      if (!label) throw new Error(`Falta el guion ${name}`);
+      raw.set(name, { ...label, lines: withAdditions(name, label.lines, KANTO_ADDITIONS) });
     }
 
     // 2) Raíces: scripts de mapa y scripts de los eventos de cada mapa exportado.

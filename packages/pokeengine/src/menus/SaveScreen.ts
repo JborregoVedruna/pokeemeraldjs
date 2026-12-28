@@ -42,6 +42,7 @@ export const runSave = async (ctx: MenuContext, write?: (slot: string) => Promis
     ...(hasDex ? [[tr('gText_SavingPokedex'), String(dex.regional.caught)] as [string, string]] : []),
     [tr('gText_SavingTime'), formatPlayTime(ctx.app.queries.playTimeMs())],
   ];
+  const leaveHelp = ctx.help('save');
   put(0, 1, placeName(String(data.location.mapId)), TEXT_COLORS.green);
   rows.forEach(([label, value], i) => {
     put(0, 17 + i * 16, label, TEXT_COLORS.dark);
@@ -71,6 +72,7 @@ export const runSave = async (ctx: MenuContext, write?: (slot: string) => Promis
     await ctx.say(tr('gText_PlayerSavedGame', { PLAYER: data.name }));
     return true;
   } finally {
+    leaveHelp();
     destroyAll(info);
   }
 };

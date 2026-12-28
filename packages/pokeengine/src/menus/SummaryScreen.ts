@@ -134,6 +134,7 @@ export const runSummary = async (ctx: MenuContext, initialParty: readonly Pokemo
   let skills: SkillsMode = 'stats';
   let objects: { destroy(): void }[] = [];
   let timers: Phaser.Time.TimerEvent[] = [];
+  const leaveHelp = ctx.help(() => (page === 0 ? 'summary.info' : page === 1 ? 'summary.skills' : 'summary.moves'));
   let cried = -1;
   const abilities = new Map<string, { name: string; description: string } | null>();
   const regionMap = await ctx.app.queries.regionMap();
@@ -641,6 +642,7 @@ export const runSummary = async (ctx: MenuContext, initialParty: readonly Pokemo
       await draw();
     }
   } finally {
+    leaveHelp();
     destroyAll(objects);
     for (const t of timers) t.remove();
   }

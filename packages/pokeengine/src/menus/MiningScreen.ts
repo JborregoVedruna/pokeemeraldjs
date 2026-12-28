@@ -22,6 +22,7 @@ const SHAKE_FRAMES = 17;
 export const runMining = async (ctx: MenuContext, c: MiningController): Promise<void> => {
   const { scene } = ctx;
   const { game, sounds } = c;
+  const leaveHelp = ctx.help(undefined, () => true);
   const key = (name: string): string => textureKey(`mining/${name}.png`);
   const objects = [...new Set([...game.items, ...game.stones].map((b) => `objects/${b.object.id.toLowerCase()}`))];
   await ctx.load(() => {
@@ -150,6 +151,7 @@ export const runMining = async (ctx: MenuContext, c: MiningController): Promise<
   if (c.ownMessageBox) ctx.dialog.setSkin(null);
   se(sounds.close);
   await fade.to(BLACK, 1);
+  leaveHelp();
   timer.remove();
   curtain.destroy();
   root.destroy(true);

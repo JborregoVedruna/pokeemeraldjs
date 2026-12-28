@@ -6,6 +6,7 @@ import { BattleText } from '../battle/BattleText';
 import { BattleWindows } from '../battle/BattleWindows';
 import { backgroundOffsets, backgroundPalettes, cycleSizes, fadeFrames, fadeLevel, SPARKLE_PHASES, type SparklePhase, type SparklePose } from '../battle/evolutionEffects';
 import { animateFront } from '../battle/MonAnimation';
+import { enterHelp } from '../help/enterHelp';
 import { bindKeys } from '../input/KeyMap';
 import type { PadButton, VirtualPad } from '../input/VirtualPad';
 import { everyFrame, wait } from '../menus/screenFx';
@@ -71,6 +72,7 @@ export class EvolutionScene extends Phaser.Scene {
       if (this.hidden || this.windows?.handle(button)) return;
       if (button === 'a' || button === 'b') this.text.advance();
     };
+    enterHelp(this, { place: () => null, aside: () => this.hidden });
     this.keys = bindKeys(this, press);
     this.pad = (this.registry.get(REGISTRY_KEYS.pad) as VirtualPad | undefined) ?? null;
     const stopPad = this.pad?.onPress(press);

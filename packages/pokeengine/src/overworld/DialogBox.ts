@@ -1,6 +1,7 @@
 import { text as tr } from '@pokejs/core';
 import Phaser from 'phaser';
 import { DEPTH, REGISTRY_KEYS } from '../constants';
+import { enterHelp } from '../help/enterHelp';
 import type { InputSource } from '../input/KeyboardInput';
 import type { PadButton } from '../input/VirtualPad';
 import type { BattleCatalog, ListRequest, NamingRequest, QuantityRequest } from '@pokejs/core';
@@ -409,9 +410,11 @@ export class DialogBox {
     const target = await this.namingTarget(naming ?? { kind: 'player' });
     const entry = new NameEntry(this.scene, target, initial, maxLength);
     this.nameEntry = entry;
+    const leaveHelp = enterHelp(this.scene, { place: () => 'naming' });
     try {
       return await entry.result();
     } finally {
+      leaveHelp();
       entry.destroy();
       this.nameEntry = null;
     }

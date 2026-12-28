@@ -269,7 +269,7 @@ export class PhaserAudio implements IAudioPort {
     try {
       await this.synth.playCry(speciesId, this.synth.pcmInput(this.sfxBus), options);
     } finally {
-      if (gain && --this.ducking === 0) gain.value = this.musicLevel;
+      if (gain && --this.ducking === 0) gain.value = this.restingLevel;
     }
   }
 
@@ -284,11 +284,23 @@ export class PhaserAudio implements IAudioPort {
   }
 
   private musicLevel = 1;
+  private quiet = false;
+
+  /** El volumen de la música cuando no suena un grito. */
+  private get restingLevel(): number {
+    return this.quiet ? Math.min(0.5, this.musicLevel) : this.musicLevel;
+  }
 
   /** El volumen al que se queda la música de fondo. */
   setMusicLevel(level: number): void {
     this.musicLevel = level;
-    if (this.duck && this.ducking === 0) this.duck.gain.value = level;
+    if (this.duck && this.ducking === 0) this.duck.gain.value = this.restingLevel;
+  }
+
+  /** La deja a la mitad mientras hay algo por encima del juego, o la devuelve al volumen que tenía. */
+  quietMusic(on: boolean): void {
+    this.quiet = on;
+    this.setMusicLevel(this.musicLevel);
   }
 
   /** El volumen general de la música o de los efectos (de 0 a 1). */

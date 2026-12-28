@@ -54,6 +54,7 @@ export const runDexNav = async (ctx: MenuContext): Promise<DexNavPick | null> =>
     return id && view.seen.has(id) && (ROWS[row]!.area !== 'hidden' || view.detector) ? id : null;
   };
 
+  const leaveHelp = ctx.help(undefined, (b) => b === 'r');
   const layer = new Layer(scene, 'dexnav', D + 4);
   layer.image('gui', 0, 0, D, 0);
   const icons = ROWS.flatMap((r, row) => Array.from({ length: r.columns }, (_, column) => {
@@ -141,6 +142,7 @@ export const runDexNav = async (ctx: MenuContext): Promise<DexNavPick | null> =>
     return undefined;
   });
   await fade.to(BLACK, 1);
+  leaveHelp();
   for (const l of [info, header, layer]) l.destroy();
   fade.destroy();
   return result === 'exit' ? null : result;

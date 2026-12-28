@@ -36,6 +36,7 @@ Debes respetar estrictamente la regla de dependencia: el dominio no sabe que exi
 ---
 
 ### 3. REGLAS DE MIGRACIÓN DESDE `pokeemerald-expansion`
+- **`pokeemerald-expansion` es la fuente de la verdad, también para Rojo Fuego** (decidido el 2026-12-28): el motor sale de él. El decompilado original (`pret/pokefirered`, carpeta hermana, solo lectura) se usa solo para lo que falte en expansion; si los dos hacen algo distinto, vale lo de expansion. Si Rojo Fuego necesitara en el motor una función que no sea de las ya identificadas (Memorín, Poké Tele, Tubo MT-MO, Saco Bayas, ayuda con L/R y resumen de la aventura), no se hace: se apunta y se pregunta al final del desarrollo.
 - **La hora del juego es siempre la del dispositivo** (ordenador o móvil): no se puede poner a mano ni se guarda ningún desfase; el reloj de pared solo la muestra.
 - **NO traduzcas C a TypeScript línea por línea.** Extrae los datos y reimplementa las reglas limpiamente en el dominio.
 - Crea parsers en `/packages/data-pipeline` que lean directamente de `pokeemerald-expansion`:

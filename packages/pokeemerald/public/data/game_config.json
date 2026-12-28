@@ -20813,11 +20813,24 @@
     "endScript": "AbnormalWeather_EventScript_EndEventAndCleanup_1"
   },
   "roamers": {
-    "species": [
-      "latias",
-      "latios"
+    "candidates": [
+      {
+        "species": "latias",
+        "level": 40,
+        "when": {
+          "variable": "VAR_0x8004",
+          "is": 0
+        }
+      },
+      {
+        "species": "latios",
+        "level": 40,
+        "when": {
+          "variable": "VAR_0x8004",
+          "not": 0
+        }
+      }
     ],
-    "level": 40,
     "locationSets": [
       [
         "Route110",
@@ -23673,22 +23686,22 @@
         "initial": 0,
         "options": [
           {
-            "text": "SOMEONE'S PC",
+            "text": "gText_SomeonesPC",
             "unlessFlag": "FLAG_SYS_PC_LANETTE"
           },
           {
-            "text": "LANETTE'S PC",
+            "text": "gText_LanettesPC",
             "flag": "FLAG_SYS_PC_LANETTE"
           },
           {
-            "text": "{PLAYER}'s PC"
+            "text": "gText_PlayersPC"
           },
           {
-            "text": "HALL OF FAME",
+            "text": "gText_HallOfFame",
             "flag": "FLAG_SYS_GAME_CLEAR"
           },
           {
-            "text": "LOG OFF"
+            "text": "gText_LogOff"
           }
         ]
       },

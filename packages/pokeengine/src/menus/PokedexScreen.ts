@@ -42,6 +42,7 @@ export const runPokedex = async (ctx: MenuContext): Promise<void> => {
   };
   const list = (): PokedexListing => pokedexListing({ species: ctx.catalog.species.values(), seen: dex.seen, caught: dex.caught, mode: dex.mode, order: dex.order, tables: data.orders });
   ctx.audio?.setMusicLevel?.(0.5);
+  const leaveHelp = ctx.help('pokedex');
   try {
     let listing = list();
     /** Lo que había en la lista antes de buscar (los *Backup de PokedexView). */
@@ -69,6 +70,7 @@ export const runPokedex = async (ctx: MenuContext): Promise<void> => {
     remembered.set(key, backup);
     await ctx.app.commands.dispatch({ type: 'pokedex.set_view', view: current });
   } finally {
+    leaveHelp();
     ctx.audio?.setMusicLevel?.(1);
     fade.destroy();
   }

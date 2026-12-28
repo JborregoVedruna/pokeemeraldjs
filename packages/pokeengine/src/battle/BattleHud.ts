@@ -17,19 +17,25 @@ export interface BattleInterfaceData {
   readonly menu: TextColors & { fill: number };
   readonly pp: readonly TextColors[];
   readonly healthbox: TextColors & { fill: number };
-  readonly environments: readonly string[];
-  /** BattleIntroSlide1-3 de cada entorno. */
-  readonly environmentSlides?: Readonly<Record<string, number>>;
   /** Los entrenadores de espaldas: su hoja (64×64), el dibujo quieto y los del lanzamiento ([dibujo, fotogramas]). */
   readonly trainerBacks?: Readonly<Record<string, TrainerBack>>;
-  /** El entrenador de espaldas de cada personaje jugable. */
-  readonly playerBacks?: Readonly<Record<'male' | 'female', string>>;
   /** Color de cada teratipo. */
   readonly teraColors?: Readonly<Record<string, number>>;
   /** Recuadro de habilidad: colores del nombre y de la habilidad. */
   readonly abilityPopUp?: { readonly name: TextColors; readonly ability: TextColors };
 }
 export const BATTLE_UI_KEY = 'battle:interface';
+
+/** Dónde se combate en cada juego (battle_setting.json): sus fondos (`battle/env_*.png`) y sus personajes. */
+export interface BattleSettingData {
+  readonly environments: readonly string[];
+  /** BattleIntroSlide1-3 de cada entorno. */
+  readonly environmentSlides: Readonly<Record<string, number>>;
+  /** El entrenador de espaldas de cada personaje jugable. */
+  readonly playerBacks: Readonly<Record<'male' | 'female', string>>;
+}
+/** Dónde queda en la caché. */
+export const BATTLE_SETTING_KEY = 'battle:setting';
 
 /** Texturas de la interfaz de combate (battle/*.png del data-pipeline). */
 export const BATTLE_IMAGES = [

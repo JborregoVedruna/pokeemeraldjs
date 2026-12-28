@@ -44,6 +44,8 @@ export const SPECIAL_ACTIONS = [
   'berry.has_any', 'berry.can_water', 'berry.has_mulch', 'berry.choose_mulch', 'berry.apply_mulch', 'berry.has_weed',
   'berry.pull_weed', 'berry.has_pests',
   'berry_powder.has_enough', 'berry_powder.take', 'berry_powder.show', 'berry_powder.hide', 'berry_crush.rankings',
+  // ---- la ayuda que se abre con L o R: qué sitio es este (VAR_0x8004: su número), guardarlo, volver al guardado y volver al del mapa
+  'help.set', 'help.backup', 'help.restore', 'help.from_map',
   // ---- quien sigue al jugador
   'follower.update', 'follower.remove',
   // ---- encuentros

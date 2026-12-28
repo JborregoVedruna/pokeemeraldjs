@@ -174,6 +174,7 @@ export const runTrainerCard = async (ctx: MenuContext, color: number = BLACK): P
     canvas.refresh();
   };
   let back = false;
+  const leaveHelp = ctx.help(() => (back ? 'trainer_card.back' : 'trainer_card.front'));
   const flip = async (): Promise<void> => {
     se('se_rg_card_flip');
     clear();
@@ -209,6 +210,7 @@ export const runTrainerCard = async (ctx: MenuContext, color: number = BLACK): P
     await flip();
   }
   await fade.to(color, 1);
+  leaveHelp();
   clear();
   destroyAll([layer]);
   fade.destroy();

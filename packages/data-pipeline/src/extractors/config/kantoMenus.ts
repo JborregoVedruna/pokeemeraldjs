@@ -1,14 +1,15 @@
 import type { GameConfig } from '@pokejs/core';
-import type { OriginalSource } from '../../lib/OriginalSource';
 import type { SourceContext } from '../../lib/SourceContext';
 
 /** MULTI_B_PRESSED: lo que devuelve un menú al salir. */
 const CANCEL = 127;
 
 /** Los destinos del Seagallop (DrawSeagallopDestinationMenu, script_menu.c): Ciudad Carmín y las siete islas, en dos páginas. */
-export const travelMenu = (original: OriginalSource): NonNullable<GameConfig['specials']['travelMenu']> => {
-  const places = [...(/sSeagallopDestStrings\[\]\s*=\s*\{([\s\S]*?)\};/.exec(original.read('src/script_menu.c'))?.[1] ?? '').matchAll(/=\s*(gText_\w+)/g)].map((m) => m[1] ?? '');
-  const ids = original.read('include/constants/seagallop.h');
+export const travelMenu = (source: SourceContext): NonNullable<GameConfig['specials']['travelMenu']> => {
+  const places = [...(/sSeagallopDestStrings\[\]\s*=\s*\{([\s\S]*?)\};/.exec(source.read('src/data/script_menu.h'))?.[1] ?? '').matchAll(/\[SEAGALLOP_(\w+)\]\s*=\s*(?:(gText_\w+)|COMPOUND_STRING)/g)]
+    .map((m) => m[2] ?? `seagallop.${(m[1] ?? '').toLowerCase()}`);
+  if (places.length === 0) throw new Error('script_menu.h: sin los destinos del barco');
+  const ids = source.read('include/constants/seagallop.h');
   const id = (name: string): number => Number(new RegExp(`#define SEAGALLOP_${name}\\s+(\\d+)`).exec(ids)?.[1] ?? 0);
   const [four, five] = [id('FOUR_ISLAND'), id('FIVE_ISLAND')];
   return {
@@ -18,7 +19,7 @@ export const travelMenu = (original: OriginalSource): NonNullable<GameConfig['sp
       // La segunda empieza en la Isla Quinta; si se sale de ella o de las de después, en la Cuarta.
       { first: places.map((_, from) => (from < five ? five : four)), count: 3 },
     ],
-    other: 'gText_Other', exit: 'gOtherText_Exit', more: id('MORE'), cancel: CANCEL,
+    other: 'script_menu.sText_Other', exit: 'gText_Exit', more: id('MORE'), cancel: CANCEL,
   };
 };
 

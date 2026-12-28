@@ -2,6 +2,7 @@ import { isFrontierPlace } from '@pokejs/core';
 import { QUIET_WEATHER } from '../constants';
 import { text as tr, feature } from '@pokejs/core';
 import { runGbaMenu } from './GbaMenu';
+import { MenuNote } from './MenuNote';
 import { runBag } from './BagScreen';
 import { runOptions } from './OptionsScreen';
 import { runParty } from './PartyScreen';
@@ -61,10 +62,18 @@ export const runStartMenu = async (ctx: MenuContext, remembered: { index: number
       ballsWindow.push(new GbaWindow(ctx.scene, { left: 1, top: 1, width: 9, height: 4 }, { depth: MENU_DEPTH + 10 }));
       ballsWindow.push(new GbaText(ctx.scene, 8, 8 + 1, tr('gText_SafariBallStock', { STR_VAR_1: String(player.safari?.balls ?? 0).padStart(2, ' ') }), { colors: TEXT_COLORS.dark }).setDepth(MENU_DEPTH + 11).setScrollFactor(0));
     }
+    // La explicación de cada opción, si el juego las tiene.
+    const notes = config.startMenuNotes;
+    const note = notes ? new MenuNote(ctx.scene, MENU_DEPTH + 10) : null;
     const picked = await runGbaMenu(ctx, labels, {
       left: 22, top: 1, width: 7, height: entries.length * 2 + 2, textTop: 9, wrap: true, startCloses: true,
       initial: Math.min(remembered.index, labels.length - 1), depth: MENU_DEPTH + 10,
+      onMove: (index) => {
+        const key = notes?.[entries[index] ?? ''];
+        note?.show(key ? tr(key) : null);
+      },
     });
+    note?.destroy();
     for (const o of ballsWindow) o.destroy();
     if (picked < 0) return;
     remembered.index = picked;

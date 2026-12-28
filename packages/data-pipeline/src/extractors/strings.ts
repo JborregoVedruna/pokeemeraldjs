@@ -6,6 +6,7 @@ import { battleInfoStrings } from './battleInfo';
 import { cTexts } from '../lib/c/texts';
 import { caseStrings } from '../lib/bagCases';
 import { dossierStrings } from '../lib/dossier';
+import { helpStrings } from '../lib/help';
 import { lessonsStrings } from '../lib/lessons';
 
 /**
@@ -170,6 +171,8 @@ export const stringsExtractor: Extractor = {
     }
     strings['pokenav.ribbon_count'] = /gText_RibbonsF700\[\]\s*=\s*_\("([^"]*)"\)/.exec(ctx.source.read('src/pokenav_ribbons_summary.c'))?.[1]?.replace('{DYNAMIC 0}', '{count}') ?? '';
     strings['pokenav.page.no_ribbon_winners'] = /gText_NoRibbonWinners\[\]\s*=\s*_\("([^"]*)"\)/.exec(ctx.source.read('src/pokenav_menu_handler_gfx.c'))?.[1] ?? '';
+    // Los destinos del barco de las Islas Sete que no tienen texto propio (sSeagallopDestStrings), como `seagallop.four_island`.
+    if (ctx.source.version === 'firered') for (const m of ctx.source.read('src/data/script_menu.h').matchAll(/\[SEAGALLOP_(\w+)\]\s*=\s*COMPOUND_STRING\("([^"]*)"\)/g)) strings[`seagallop.${(m[1] ?? '').toLowerCase()}`] = m[2] ?? '';
     for (const m of ctx.source.read('src/landmark.c').matchAll(/struct Landmark Landmark_(\w+) = \{COMPOUND_STRING\("([^"]*)"\)/g)) strings[`landmark.${m[1] ?? ''}`] = m[2] ?? '';
     // MATCH CALL: la página de datos de cada contacto ("match_call.<nombre>_Strategy"…) y los textos de sus ventanas.
     {
@@ -331,7 +334,7 @@ export const stringsExtractor: Extractor = {
       for (const [id, name] of Object.entries(pockets)) strings[`gStdStrings_${stdNums.get(id) ?? ''}`] = own.get(name) ?? '';
       // Los que expansion no tiene (o puso sin nombre), con el suyo.
       for (const [name, text] of own) strings[name] ??= text;
-      Object.assign(strings, dossierStrings(ctx.original), caseStrings(ctx.original), lessonsStrings(ctx.original));
+      Object.assign(strings, dossierStrings(ctx.original), caseStrings(ctx.original), lessonsStrings(ctx.original), helpStrings(ctx.original));
       // La cruceta entera se llama {DPAD_NONE} en expansion.
       for (const [name, text] of Object.entries(strings)) if (text.includes('{DPAD_ANY}')) strings[name] = text.replaceAll('{DPAD_ANY}', '{DPAD_NONE}');
     }
