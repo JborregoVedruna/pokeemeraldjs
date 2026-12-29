@@ -1393,3 +1393,18 @@ detalle, y lo que queda (menú de información del combate, Comandar: FASE 27), 
   (quien pedía Dratini se llevaba a Pinsir); en Esmeralda y Rojo Fuego, el aviso del PC nombraba a BILL y a LANETTE a la vez.
 - **Y en los menús**: faltaban las opciones con texto `sText_` («NO THANKS», las bebidas de la niña sedienta, los fósiles) y el precio salía
   pegado al nombre («TM134,000 COINS»).
+
+## Rojo Fuego: el color del texto y su tragaperras (2026-12-29)
+
+- **Color del texto según quien habla**: los hombres en azul, las mujeres en rojo, y los carteles y avisos, en el de siempre. Sale del dibujo del
+  personaje (`sTextColorTable`) o de la orden `textcolor` del guion. `SpeechColors.ts` en core, `lib/speechColors.ts` en el pipeline.
+- **Tragaperras de Rojo Fuego** (`slot_machine.c` de pokefirered): tres rodillos, cinco líneas según la apuesta (de 1 a 3 fichas), las seis
+  probabilidades de máquina, la tabla de combinaciones y los Clefairy. ABAJO mete una ficha, R apuesta el máximo, A para los rodillos y B se levanta.
+  `LineSlots.ts` en core, `LineSlotsScreen.ts` en el motor y `lib/lineSlots.ts` y `extractors/lineSlots.ts` en el pipeline. No se ha pasado
+  `biasCooldown`: en el original se calcula y no cambia nada.
+- Las dos son añadidos: un juego sin `speechColors` ni `gameCorner.lineSlots` en su configuración sigue como estaba.
+
+## Vistas previas de los sitios: cuánto tardan (2026-12-29)
+
+- `showMapPreview` acepta `fade` (fotogramas al entrar y al irse); sin él, los 280 ms de antes. El pipeline lo lee de los fundidos de expansion:
+  las cuevas entran en 12 y se van en 8; las que ni son cueva ni se funden con el mapa, 12 y 32.

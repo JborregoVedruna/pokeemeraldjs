@@ -9,6 +9,9 @@ import type { OriginalSource } from '../../lib/OriginalSource';
 import { EMERALD_SPECIAL_ACTIONS } from '../emeraldSpecials';
 import { eventIslandsField, eventTickets } from '../eventIslands';
 import { FIRERED_IGNORED, FIRERED_SPECIAL_ACTIONS, kantoConfig } from '../kanto';
+import { lineSlotsRules } from '../../lib/lineSlots';
+import { objectEventGfxIds } from '../../lib/objectEvents';
+import { speechColorsConfig } from '../../lib/speechColors';
 import { PRIZE_LIST, sharedPrizeMenu } from '../../lib/sharedPrizes';
 import { BIG_GUY_GIRL, COMMON_FLAGS, COMMON_IGNORED, ambientCries, commonConfig, commonField, commonSpecials, gameClearConfig, healMachine, pcOff, pcOn, whiteoutConfig } from './common';
 import { kantoBehaviorScripts } from './kantoBehaviors';
@@ -96,7 +99,9 @@ export const fireRedConfig = (tools: ConfigTools): GameConfig => {
     lessons: lessonsConfig(original, source),
     help: helpConfig(original),
     recap: recapConfig(original, folder, itemAliases(source.read('include/constants/items.h'))),
+    gameCorner: common.gameCorner && { ...common.gameCorner, lineSlots: lineSlotsRules(original) },
     startMenuNotes: startMenuNotes(original),
+    speechColors: speechColorsConfig(original, objectEventGfxIds(source.read('include/constants/event_objects.h'))),
     bagCases: originalBagCases(original),
     starters,
     vars: { starterMon: 'VAR_STARTER_MON', pcBoxToSendMon: 'VAR_PC_BOX_TO_SEND_MON', transferredSpecies: 'VAR_TEMP_1' },

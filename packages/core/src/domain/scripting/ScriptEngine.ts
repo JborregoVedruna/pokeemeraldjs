@@ -1,6 +1,7 @@
 import type { BringPickRequest } from '../battle/BringPick';
 import { fieldMoveExists } from '../world/FieldInteraction';
 import { feature, featureNumber } from '../config/Features';
+import { chooseVoice, type SpeechChoice } from '../config/SpeechColors';
 import type { DemoBattleConfig } from '../battle/DemoBattle';
 import { isPokeNewsActive } from '../tv/TvNews';
 import { feederAt, flavorRelation } from '../pokeblock/Pokeblock';
@@ -327,6 +328,8 @@ export interface ScriptRun {
   readonly scriptedWild?: { readonly species: string; readonly level: number; readonly item: string | null; readonly fateful?: true } | null;
   /** Entrenador del último trainerbattle (TRAINER_BATTLE_PARAM.opponentA: ShouldTryRematchBattle, revanchas). */
   readonly trainer?: string;
+  /** La voz que ha pedido el guion con `textcolor` (solo si el juego da color a cada una). */
+  readonly speech?: SpeechChoice;
   /** Texto preparado para `message 0x0` (el banco 0 del script). */
   readonly loadedText?: string;
 }
@@ -589,6 +592,7 @@ export class ScriptEngine {
     const facing = run.facing ?? env.player.facing;
     let scriptedWild: { species: string; level: number; item: string | null; fateful?: true } | null = run.scriptedWild ?? null;
     let lastTrainer = run.trainer;
+    let { speech } = run;
     /** {SPEAKER …} al principio de un texto: quién lo dice. */
     let speaks: string | null | undefined;
     const finish = (effect: ScriptEffect | null, done = false): ScriptStep => ({
@@ -598,6 +602,7 @@ export class ScriptEngine {
         ...(scriptedWild ? { scriptedWild } : {}),
         ...(run.loadedText !== undefined ? { loadedText: run.loadedText } : {}),
         ...(lastTrainer ? { trainer: lastTrainer } : {}),
+        ...(speech ? { speech } : {}),
       },
       player,
       effect: effect?.kind === 'message' && speaks !== undefined ? { ...effect, speaker: speaks } : effect,
@@ -716,6 +721,11 @@ export class ScriptEngine {
       frame.pc++;
       const [a0, a1, a2] = cmd.args;
 
+      // textcolor, en los juegos que dan un color a cada voz.
+      if (cmd.op === 'textcolor' && this.config.speechColors) {
+        speech = chooseVoice(this.config.speechColors, speech, a0);
+        continue;
+      }
       // compare (compare_var_to_value / _var): guarda el resultado (gComparisonResult: 0 menor, 1 igual, 2 mayor) para
       // los goto_if_* / call_if_* de un solo argumento que vienen detrás (la forma antigua, sin trycompare).
       if (cmd.op === 'compare') {

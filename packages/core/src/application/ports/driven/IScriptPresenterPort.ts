@@ -1,3 +1,5 @@
+import type { LineSlotsGame } from '../../../domain/gamecorner/LineSlots';
+import type { SpeechInk } from '../../../domain/config/SpeechColors';
 import type { MiningController } from '../../../domain/minigames/Mining';
 import type { BringPickView } from '../../../domain/battle/BringPick';
 import type { DowsingState } from '../../../domain/world/Dowsing';
@@ -439,6 +441,8 @@ export interface IScriptPresenterPort {
   showBardSong?(song: BardPerformance): Promise<void>;
   /** Una llamada del POKéNAV con su ventana (match_call.c); sin él, sale en el cuadro de diálogo. */
   showMatchCall?(pages: readonly string[]): Promise<void>;
+  /** De qué color se escribe lo siguiente que se diga (null: el de siempre). Lo que ya está a la vista no cambia. */
+  setSpeechInk?(ink: SpeechInk | null): void;
   showMessage(pages: readonly string[], options: MessageOptions): Promise<boolean>;
   /** waitbuttonpress: espera A o B con el mensaje que haya a la vista. */
   waitForButton?(): Promise<void>;
@@ -533,7 +537,7 @@ export interface IScriptPresenterPort {
   /** `rules`: en el Frente, quién puede entrar (puestos), el mínimo y sin especies ni objetos repetidos. */
   chooseHalfParty(max: number, rules?: { readonly eligible?: readonly number[]; readonly min?: number; readonly distinct?: boolean }): Promise<number[] | null>;
   /** La vista previa de un sitio, con el mapa ya dibujado y en negro; al acabar, el mapa está a la vista. B la salta. */
-  showMapPreview?(view: { readonly image: string; readonly name: string | null; readonly style: 'fade_in' | 'cave' | 'basic'; readonly frames: number }): Promise<void>;
+  showMapPreview?(view: { readonly image: string; readonly name: string | null; readonly style: 'fade_in' | 'cave' | 'basic'; readonly frames: number; readonly fade?: { readonly in: number; readonly out: number } }): Promise<void>;
   /** Un barco rápido cruza la pantalla (seagallop.c): empieza y acaba en negro. */
   playFerry?(view: { readonly eastbound: boolean; readonly sound: string }): Promise<void>;
   /** Un barco del mapa se va hacia la izquierda, con su estela y su humo (ss_anne.c). */
@@ -760,6 +764,8 @@ export interface IScriptPresenterPort {
    * rodillo, REEL TIME y premios) hasta que el jugador se levanta o se queda sin fichas.
    */
   playSlotMachine(game: SlotMachineGame, view: GameCornerView): Promise<void>;
+  /** La tragaperras de tres rodillos y cinco líneas (slot_machine.c de pokefirered), hasta que el jugador se levanta. */
+  playLineSlots?(game: LineSlotsGame, view: GameCornerView): Promise<void>;
   /** Ruleta (roulette.c): apuesta y bolas hasta que el jugador deja de jugar o no le llega. */
   playRoulette(game: RouletteGame, view: GameCornerView): Promise<void>;
   /** Clima en pantalla (lluvia, tormenta de arena, niebla…; 'none' lo quita). */

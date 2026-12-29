@@ -1,4 +1,5 @@
 import type { OriginalSource } from './OriginalSource';
+import { PREVIOUS_VOICE } from '@pokejs/core';
 
 /** Un trozo de guiones del decompilado original y qué etiquetas se toman de él (sin poner, todas). */
 export interface OriginalScripts {
@@ -49,6 +50,8 @@ export const KANTO_ADDITIONS: readonly ScriptAddition[] = [
   { label: 'PokedexRating_EventScript_Rate', before: 'specialvar VAR_RESULT, GetFrlgPokedexCount', lines: ['setvar VAR_0x8004, HELPCONTEXT_PC_MISC', 'special BackupHelpContext', 'special Script_SetHelpContext', 'setvar VAR_0x8004, 0'] },
   // El resumen de la aventura cuenta que se ha curado al equipo.
   { label: 'EventScript_PkmnCenterNurse_TakeAndHealPkmn_Frlg', after: 'special HealPlayerParty', lines: ['special SetUsedPkmnCenterQuestLogEvent'] },
+  // copyvar VAR_TEXT_COLOR, VAR_PREV_TEXT_COLOR: en expansion esas variables no existen.
+  { label: 'EventScript_RestorePrevTextColor', before: 'return', lines: [`textcolor ${PREVIOUS_VOICE}`] },
   { label: 'PokedexRating_EventScript_EndRating', before: 'return', lines: ['special RestoreHelpContext'] },
 ];
 

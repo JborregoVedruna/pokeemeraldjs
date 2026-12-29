@@ -137,6 +137,19 @@ export const screensAtRandom = (random: SeededRandom): Answers => {
       }
       game.quit();
     },
+    playLineSlots: async (game) => {
+      for (let spin = 0; spin < 20 && game.coins > 3; spin++) {
+        if (random.nextInt(2)) game.betMax();
+        else for (let i = 0; i <= below(3); i++) game.addCoin();
+        const before = game.coins;
+        game.startSpin();
+        for (const [reel, strip] of game.rules.reels.entries()) game.stopReel(reel, below(strip.length));
+        const { payout } = game.settle();
+        game.collect();
+        check(game.coins === Math.min(game.maxCoins, before + payout), 'la tragaperras de líneas paga mal');
+      }
+      game.quit();
+    },
     playRoulette: async (game, { hour }) => {
       for (let ball = 0; ball < 18 && game.canPlay(); ball++) {
         const kind = (['color', 'poke', 'single'] as const)[below(3)]!;

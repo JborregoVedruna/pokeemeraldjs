@@ -164,7 +164,7 @@ export class FieldScenes {
     const first = !!preview.flag && !player.hasFlag(preview.flag);
     const frames = !preview.flag ? feature(config, 'mapPreview.framesWithoutFlag') : first ? feature(config, 'mapPreview.framesFirst') : feature(config, 'mapPreview.framesLater');
     if (first && preview.flag) this.session.player = player.setFlag(preview.flag);
-    await this.presenter.showMapPreview({ image: preview.image, name: preview.named ? await this.host.sectionName(section) : null, style: preview.style, frames });
+    await this.presenter.showMapPreview({ image: preview.image, name: preview.named ? await this.host.sectionName(section) : null, style: preview.style, frames, ...(preview.fade ? { fade: preview.fade } : {}) });
     return true;
   }
 }

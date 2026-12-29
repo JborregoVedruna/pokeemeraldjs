@@ -1,4 +1,4 @@
-import type { MessageOptions, BringPickView, MiningController } from '@pokejs/core';
+import type { MessageOptions, BringPickView, MiningController, SpeechInk, LineSlotsGame } from '@pokejs/core';
 import type { DexNavSearchView } from '@pokejs/core';
 import { playBattleTransition } from '../battle/BattleTransitions';
 import { EvolutionScene, openEvolution } from '../scenes/EvolutionScene';
@@ -269,7 +269,7 @@ export class PhaserRenderer implements IRendererPort {
   }
 
   /** Enseña la foto de un sitio al entrar en él. */
-  async showMapPreview(view: { readonly image: string; readonly name: string | null; readonly style: 'fade_in' | 'cave' | 'basic'; readonly frames: number }): Promise<void> {
+  async showMapPreview(view: { readonly image: string; readonly name: string | null; readonly style: 'fade_in' | 'cave' | 'basic'; readonly frames: number; readonly fade?: { readonly in: number; readonly out: number } }): Promise<void> {
     await this.overworld()?.showMapPreview(view);
   }
 
@@ -479,6 +479,11 @@ export class PhaserRenderer implements IRendererPort {
   /** Una llamada por el PokéNav. */
   async showMatchCall(pages: readonly string[]): Promise<void> {
     await this.overworld()?.showMatchCall(pages);
+  }
+
+  /** De qué color se escribe lo siguiente que se diga; `null`, el de siempre. */
+  setSpeechInk(ink: SpeechInk | null): void {
+    this.overworld()?.setSpeechInk(ink);
   }
 
   /** Dice un texto; con pregunta, devuelve lo elegido. */
@@ -701,6 +706,11 @@ export class PhaserRenderer implements IRendererPort {
   /** Las tragaperras. */
   async playSlotMachine(game: SlotMachineGame, view: GameCornerView): Promise<void> {
     await this.overworld()?.playSlotMachine(game, view);
+  }
+
+  /** La tragaperras de líneas. */
+  async playLineSlots(game: LineSlotsGame, view: GameCornerView): Promise<void> {
+    await this.overworld()?.playLineSlots(game, view);
   }
 
   /** La ruleta. */

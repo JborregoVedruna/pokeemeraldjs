@@ -1352,6 +1352,234 @@
       "bounce": "se_ball_bounce_1",
       "boo": "se_boo",
       "select": "se_select"
+    },
+    "lineSlots": {
+      "symbols": [
+        "7",
+        "rocket",
+        "pikachu",
+        "psyduck",
+        "cherries",
+        "magnemite",
+        "shellder"
+      ],
+      "reels": [
+        [
+          0,
+          3,
+          4,
+          1,
+          2,
+          6,
+          2,
+          5,
+          0,
+          6,
+          3,
+          1,
+          4,
+          2,
+          6,
+          0,
+          5,
+          2,
+          1,
+          6,
+          2
+        ],
+        [
+          0,
+          5,
+          4,
+          3,
+          1,
+          5,
+          4,
+          3,
+          2,
+          5,
+          4,
+          3,
+          0,
+          5,
+          4,
+          1,
+          3,
+          6,
+          5,
+          3,
+          4
+        ],
+        [
+          0,
+          3,
+          6,
+          5,
+          2,
+          3,
+          6,
+          5,
+          2,
+          3,
+          5,
+          6,
+          2,
+          3,
+          5,
+          6,
+          2,
+          3,
+          5,
+          6,
+          1
+        ]
+      ],
+      "lines": [
+        {
+          "cells": [
+            0,
+            4,
+            8
+          ],
+          "minBet": 3
+        },
+        {
+          "cells": [
+            0,
+            3,
+            6
+          ],
+          "minBet": 2
+        },
+        {
+          "cells": [
+            1,
+            4,
+            7
+          ],
+          "minBet": 1
+        },
+        {
+          "cells": [
+            2,
+            5,
+            8
+          ],
+          "minBet": 2
+        },
+        {
+          "cells": [
+            2,
+            4,
+            6
+          ],
+          "minBet": 3
+        }
+      ],
+      "prizes": [
+        {
+          "id": "none",
+          "payout": 0,
+          "symbols": []
+        },
+        {
+          "id": "cherries2",
+          "payout": 2,
+          "symbols": [
+            4
+          ]
+        },
+        {
+          "id": "cherries3",
+          "payout": 6,
+          "symbols": [
+            4
+          ]
+        },
+        {
+          "id": "magshell",
+          "payout": 8,
+          "symbols": [
+            5,
+            6
+          ]
+        },
+        {
+          "id": "pikapsy",
+          "payout": 15,
+          "symbols": [
+            2,
+            3
+          ]
+        },
+        {
+          "id": "rocket",
+          "payout": 100,
+          "symbols": [
+            1
+          ]
+        },
+        {
+          "id": "7",
+          "payout": 300,
+          "symbols": [
+            0
+          ]
+        }
+      ],
+      "odds": [
+        [
+          8097,
+          11947,
+          13872,
+          14835,
+          15316,
+          15356
+        ],
+        [
+          8087,
+          11938,
+          13863,
+          14825,
+          15306,
+          15352
+        ],
+        [
+          8081,
+          11931,
+          13856,
+          14819,
+          15300,
+          15348
+        ],
+        [
+          8071,
+          11922,
+          13847,
+          14809,
+          15290,
+          15343
+        ],
+        [
+          8063,
+          11913,
+          13838,
+          14801,
+          15282,
+          15338
+        ],
+        [
+          8137,
+          12028,
+          13974,
+          14947,
+          15433,
+          15499
+        ]
+      ],
+      "persistFrom": 5,
+      "bigFrom": 5,
+      "maxBet": 3
     }
   },
   "fishing": {
@@ -4073,28 +4301,44 @@
       "style": "cave",
       "flag": "FLAG_WORLD_MAP_MT_MOON_1F",
       "named": true,
-      "image": "map_preview/mt_moon.png"
+      "image": "map_preview/mt_moon.png",
+      "fade": {
+        "in": 12,
+        "out": 8
+      }
     },
     {
       "section": "MAPSEC_DIGLETTS_CAVE",
       "style": "cave",
       "flag": "FLAG_WORLD_MAP_DIGLETTS_CAVE_B1F",
       "named": true,
-      "image": "map_preview/digletts_cave.png"
+      "image": "map_preview/digletts_cave.png",
+      "fade": {
+        "in": 12,
+        "out": 8
+      }
     },
     {
       "section": "MAPSEC_ROCK_TUNNEL",
       "style": "cave",
       "flag": "FLAG_WORLD_MAP_ROCK_TUNNEL_1F",
       "named": true,
-      "image": "map_preview/rock_tunnel.png"
+      "image": "map_preview/rock_tunnel.png",
+      "fade": {
+        "in": 12,
+        "out": 8
+      }
     },
     {
       "section": "MAPSEC_POKEMON_TOWER",
       "style": "cave",
       "flag": "FLAG_WORLD_MAP_POKEMON_TOWER_1F",
       "named": true,
-      "image": "map_preview/pokemon_tower.png"
+      "image": "map_preview/pokemon_tower.png",
+      "fade": {
+        "in": 12,
+        "out": 8
+      }
     },
     {
       "section": "MAPSEC_KANTO_SAFARI_ZONE",
@@ -4108,7 +4352,11 @@
       "style": "cave",
       "flag": "FLAG_WORLD_MAP_SEAFOAM_ISLANDS_1F",
       "named": true,
-      "image": "map_preview/seafoam_islands.png"
+      "image": "map_preview/seafoam_islands.png",
+      "fade": {
+        "in": 12,
+        "out": 8
+      }
     },
     {
       "section": "MAPSEC_POKEMON_MANSION",
@@ -4129,21 +4377,33 @@
       "style": "cave",
       "flag": "FLAG_WORLD_MAP_SILPH_CO_1F",
       "named": true,
-      "image": "map_preview/silph_co.png"
+      "image": "map_preview/silph_co.png",
+      "fade": {
+        "in": 12,
+        "out": 8
+      }
     },
     {
       "section": "MAPSEC_KANTO_VICTORY_ROAD",
       "style": "cave",
       "flag": "FLAG_WORLD_MAP_VICTORY_ROAD_1F",
       "named": true,
-      "image": "map_preview/victory_road.png"
+      "image": "map_preview/victory_road.png",
+      "fade": {
+        "in": 12,
+        "out": 8
+      }
     },
     {
       "section": "MAPSEC_CERULEAN_CAVE",
       "style": "cave",
       "flag": "FLAG_WORLD_MAP_CERULEAN_CAVE_1F",
       "named": true,
-      "image": "map_preview/cerulean_cave.png"
+      "image": "map_preview/cerulean_cave.png",
+      "fade": {
+        "in": 12,
+        "out": 8
+      }
     },
     {
       "section": "MAPSEC_POWER_PLANT",
@@ -4157,7 +4417,11 @@
       "style": "cave",
       "flag": "FLAG_WORLD_MAP_MT_EMBER_EXTERIOR",
       "named": true,
-      "image": "map_preview/mt_ember.png"
+      "image": "map_preview/mt_ember.png",
+      "fade": {
+        "in": 12,
+        "out": 8
+      }
     },
     {
       "section": "MAPSEC_ROCKET_WAREHOUSE",
@@ -4171,14 +4435,22 @@
       "style": "cave",
       "flag": "FLAG_WORLD_MAP_SEVEN_ISLAND_TANOBY_RUINS_MONEAN_CHAMBER",
       "named": true,
-      "image": "map_preview/monean_chamber.png"
+      "image": "map_preview/monean_chamber.png",
+      "fade": {
+        "in": 12,
+        "out": 8
+      }
     },
     {
       "section": "MAPSEC_DOTTED_HOLE",
       "style": "cave",
       "flag": "FLAG_WORLD_MAP_SIX_ISLAND_DOTTED_HOLE_1F",
       "named": true,
-      "image": "map_preview/dotted_hole.png"
+      "image": "map_preview/dotted_hole.png",
+      "fade": {
+        "in": 12,
+        "out": 8
+      }
     },
     {
       "section": "MAPSEC_BERRY_FOREST",
@@ -4192,21 +4464,33 @@
       "style": "cave",
       "flag": "FLAG_WORLD_MAP_FOUR_ISLAND_ICEFALL_CAVE_ENTRANCE",
       "named": true,
-      "image": "map_preview/icefall_cave.png"
+      "image": "map_preview/icefall_cave.png",
+      "fade": {
+        "in": 12,
+        "out": 8
+      }
     },
     {
       "section": "MAPSEC_LOST_CAVE",
       "style": "cave",
       "flag": "FLAG_WORLD_MAP_FIVE_ISLAND_LOST_CAVE_ENTRANCE",
       "named": true,
-      "image": "map_preview/lost_cave.png"
+      "image": "map_preview/lost_cave.png",
+      "fade": {
+        "in": 12,
+        "out": 8
+      }
     },
     {
       "section": "MAPSEC_ALTERING_CAVE_FRLG",
       "style": "cave",
       "flag": "FLAG_WORLD_MAP_SIX_ISLAND_ALTERING_CAVE",
       "named": true,
-      "image": "map_preview/altering_cave.png"
+      "image": "map_preview/altering_cave.png",
+      "fade": {
+        "in": 12,
+        "out": 8
+      }
     },
     {
       "section": "MAPSEC_PATTERN_BUSH",
@@ -4220,42 +4504,66 @@
       "style": "cave",
       "flag": "FLAG_WORLD_MAP_SEVEN_ISLAND_TANOBY_RUINS_MONEAN_CHAMBER",
       "named": true,
-      "image": "map_preview/monean_chamber.png"
+      "image": "map_preview/monean_chamber.png",
+      "fade": {
+        "in": 12,
+        "out": 8
+      }
     },
     {
       "section": "MAPSEC_WEEPTH_CHAMBER",
       "style": "cave",
       "flag": "FLAG_WORLD_MAP_SEVEN_ISLAND_TANOBY_RUINS_MONEAN_CHAMBER",
       "named": true,
-      "image": "map_preview/monean_chamber.png"
+      "image": "map_preview/monean_chamber.png",
+      "fade": {
+        "in": 12,
+        "out": 8
+      }
     },
     {
       "section": "MAPSEC_DILFORD_CHAMBER",
       "style": "cave",
       "flag": "FLAG_WORLD_MAP_SEVEN_ISLAND_TANOBY_RUINS_MONEAN_CHAMBER",
       "named": true,
-      "image": "map_preview/monean_chamber.png"
+      "image": "map_preview/monean_chamber.png",
+      "fade": {
+        "in": 12,
+        "out": 8
+      }
     },
     {
       "section": "MAPSEC_SCUFIB_CHAMBER",
       "style": "cave",
       "flag": "FLAG_WORLD_MAP_SEVEN_ISLAND_TANOBY_RUINS_MONEAN_CHAMBER",
       "named": true,
-      "image": "map_preview/monean_chamber.png"
+      "image": "map_preview/monean_chamber.png",
+      "fade": {
+        "in": 12,
+        "out": 8
+      }
     },
     {
       "section": "MAPSEC_RIXY_CHAMBER",
       "style": "cave",
       "flag": "FLAG_WORLD_MAP_SEVEN_ISLAND_TANOBY_RUINS_MONEAN_CHAMBER",
       "named": true,
-      "image": "map_preview/monean_chamber.png"
+      "image": "map_preview/monean_chamber.png",
+      "fade": {
+        "in": 12,
+        "out": 8
+      }
     },
     {
       "section": "MAPSEC_VIAPOIS_CHAMBER",
       "style": "cave",
       "flag": "FLAG_WORLD_MAP_SEVEN_ISLAND_TANOBY_RUINS_MONEAN_CHAMBER",
       "named": true,
-      "image": "map_preview/monean_chamber.png"
+      "image": "map_preview/monean_chamber.png",
+      "fade": {
+        "in": 12,
+        "out": 8
+      }
     }
   ],
   "dexNav": {
@@ -9382,6 +9690,328 @@
     "options": "gStartMenuDesc_Option",
     "exit": "gStartMenuDesc_Exit",
     "retire": "gStartMenuDesc_Retire"
+  },
+  "speechColors": {
+    "voices": {
+      "11": "male",
+      "12": "female",
+      "16": "female",
+      "17": "male",
+      "20": "female",
+      "24": "female",
+      "30": "female",
+      "31": "male",
+      "32": "female",
+      "35": "male",
+      "36": "male",
+      "44": "male",
+      "45": "female",
+      "47": "female",
+      "48": "male",
+      "49": "male",
+      "53": "female",
+      "55": "male",
+      "58": "female",
+      "209": "mon",
+      "215": "female",
+      "229": "mon",
+      "237": "mon",
+      "238": "mon",
+      "243": "male",
+      "244": "male",
+      "245": "male",
+      "246": "male",
+      "247": "male",
+      "248": "male",
+      "249": "male",
+      "251": "female",
+      "252": "female",
+      "253": "female",
+      "254": "female",
+      "255": "female",
+      "256": "female",
+      "257": "female",
+      "258": "male",
+      "259": "female",
+      "260": "male",
+      "261": "male",
+      "262": "male",
+      "263": "male",
+      "264": "male",
+      "265": "male",
+      "266": "male",
+      "267": "male",
+      "268": "male",
+      "269": "female",
+      "270": "male",
+      "271": "female",
+      "272": "male",
+      "273": "female",
+      "274": "male",
+      "275": "female",
+      "276": "male",
+      "277": "female",
+      "278": "male",
+      "279": "male",
+      "280": "male",
+      "281": "male",
+      "282": "male",
+      "283": "male",
+      "284": "female",
+      "285": "male",
+      "286": "male",
+      "287": "male",
+      "288": "female",
+      "289": "female",
+      "290": "male",
+      "291": "male",
+      "292": "male",
+      "293": "male",
+      "294": "male",
+      "295": "male",
+      "296": "male",
+      "297": "female",
+      "298": "female",
+      "299": "female",
+      "300": "male",
+      "301": "male",
+      "302": "male",
+      "303": "female",
+      "304": "male",
+      "305": "female",
+      "306": "male",
+      "307": "female",
+      "308": "male",
+      "309": "male",
+      "310": "male",
+      "311": "male",
+      "312": "male",
+      "315": "male",
+      "316": "female",
+      "317": "male",
+      "318": "male",
+      "319": "female",
+      "320": "female",
+      "321": "male",
+      "322": "female",
+      "323": "female",
+      "324": "female",
+      "325": "female",
+      "326": "male",
+      "327": "female",
+      "328": "female",
+      "329": "female",
+      "330": "male",
+      "331": "male",
+      "332": "male",
+      "333": "female",
+      "345": "mon",
+      "346": "mon",
+      "347": "mon",
+      "348": "mon",
+      "349": "mon",
+      "350": "mon",
+      "351": "mon",
+      "352": "mon",
+      "353": "mon",
+      "354": "mon",
+      "355": "mon",
+      "356": "mon",
+      "357": "mon",
+      "358": "mon",
+      "359": "mon",
+      "360": "mon",
+      "361": "mon",
+      "362": "mon",
+      "363": "mon",
+      "364": "mon",
+      "365": "mon",
+      "366": "mon",
+      "367": "mon",
+      "368": "mon",
+      "369": "mon",
+      "370": "mon",
+      "371": "mon",
+      "372": "mon",
+      "373": "mon",
+      "374": "mon",
+      "375": "mon",
+      "376": "mon",
+      "377": "mon",
+      "378": "mon",
+      "379": "mon",
+      "380": "mon",
+      "381": "mon",
+      "382": "mon",
+      "383": "mon",
+      "red_normal": "male",
+      "red_bike": "male",
+      "red_surf": "male",
+      "red_field_move": "male",
+      "red_fish": "male",
+      "red_vs_seeker": "male",
+      "red_vs_seeker_bike": "male",
+      "green_normal": "female",
+      "green_bike": "female",
+      "green_surf": "female",
+      "green_field_move": "female",
+      "green_fish": "female",
+      "green_vs_seeker": "female",
+      "green_vs_seeker_bike": "female",
+      "little_boy_frlg": "male",
+      "little_boy": "male",
+      "little_girl_frlg": "female",
+      "little_girl": "female",
+      "youngster_frlg": "male",
+      "youngster": "male",
+      "boy": "male",
+      "bug_catcher_frlg": "male",
+      "bug_catcher": "male",
+      "lass_frlg": "female",
+      "lass": "female",
+      "woman_1_frlg": "female",
+      "woman_1": "female",
+      "crush_girl": "female",
+      "man": "male",
+      "rocker": "male",
+      "fat_man_frlg": "male",
+      "fat_man": "male",
+      "woman_2_frlg": "female",
+      "woman_2": "female",
+      "beauty_frlg": "female",
+      "beauty": "female",
+      "balding_man": "male",
+      "woman_3_frlg": "female",
+      "woman_3": "female",
+      "old_man_1": "male",
+      "old_man_2": "male",
+      "old_man_lying_down": "male",
+      "old_woman_frlg": "female",
+      "old_woman": "female",
+      "tuber_m_water": "male",
+      "tuber_f_frlg": "female",
+      "tuber_f": "female",
+      "tuber_m_land": "male",
+      "camper_frlg": "male",
+      "camper": "male",
+      "picnicker_frlg": "female",
+      "picnicker": "female",
+      "cooltrainer_m": "male",
+      "cooltrainer_f": "female",
+      "swimmer_m_water": "male",
+      "swimmer_f_water": "female",
+      "swimmer_m_land": "male",
+      "swimmer_f_land": "female",
+      "worker_m": "male",
+      "worker_f": "female",
+      "rocket_m": "male",
+      "rocket_f": "female",
+      "gba_kid": "male",
+      "poke_maniac_frlg": "male",
+      "biker": "male",
+      "black_belt_frlg": "male",
+      "black_belt": "male",
+      "scientist": "male",
+      "hiker_frlg": "male",
+      "hiker": "male",
+      "fisher": "male",
+      "channeler": "female",
+      "chef": "male",
+      "policeman": "male",
+      "gentleman_frlg": "male",
+      "gentleman": "male",
+      "sailor_frlg": "male",
+      "sailor": "male",
+      "captain": "male",
+      "nurse_frlg": "female",
+      "nurse": "female",
+      "cable_club_receptionist": "female",
+      "union_room_receptionist": "female",
+      "clerk": "male",
+      "mg_deliveryman": "male",
+      "trainer_tower_dude": "male",
+      "prof_oak": "male",
+      "blue": "male",
+      "bill": "male",
+      "lance": "male",
+      "agatha": "female",
+      "daisy": "female",
+      "lorelei": "female",
+      "mr_fuji": "male",
+      "bruno": "male",
+      "brock": "male",
+      "misty": "female",
+      "lt_surge": "male",
+      "erika": "female",
+      "koga": "male",
+      "sabrina": "female",
+      "blaine": "male",
+      "giovanni": "male",
+      "mom_frlg": "female",
+      "mom": "female",
+      "celio": "male",
+      "teachy_tv_host": "male",
+      "gym_guy": "male",
+      "snorlax": "mon",
+      "spearow": "mon",
+      "cubone": "mon",
+      "poliwrath": "mon",
+      "clefairy": "mon",
+      "pidgeot": "mon",
+      "jigglypuff": "mon",
+      "pidgey": "mon",
+      "chansey": "mon",
+      "omanyte": "mon",
+      "kangaskhan": "mon",
+      "pikachu_frlg": "mon",
+      "pikachu": "mon",
+      "psyduck": "mon",
+      "nidoran_f": "mon",
+      "nidoran_m": "mon",
+      "nidorino": "mon",
+      "meowth": "mon",
+      "seel": "mon",
+      "voltorb": "mon",
+      "slowpoke": "mon",
+      "slowbro": "mon",
+      "machop": "mon",
+      "wigglytuff": "mon",
+      "doduo": "mon",
+      "fearow": "mon",
+      "machoke": "mon",
+      "lapras": "mon",
+      "zapdos": "mon",
+      "moltres": "mon",
+      "articuno": "mon",
+      "mewtwo": "mon",
+      "mew": "mon",
+      "entei": "mon",
+      "suicune": "mon",
+      "raikou": "mon",
+      "lugia": "mon",
+      "hooh": "mon",
+      "celebi": "mon",
+      "kabuto": "mon",
+      "deoxys_d": "mon",
+      "deoxys_a": "mon",
+      "deoxys_n": "mon"
+    },
+    "codes": [
+      "male",
+      "female",
+      "mon",
+      "neutral"
+    ],
+    "inks": {
+      "male": {
+        "fg": 3232461,
+        "shadow": 14013901
+      },
+      "female": {
+        "fg": 15075336,
+        "shadow": 14013901
+      }
+    }
   },
   "bagCases": [
     {

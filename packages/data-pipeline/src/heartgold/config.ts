@@ -26,7 +26,7 @@ const GYMS: Readonly<Record<string, string>> = {
 const CAPS = [13, 17, 19, 25, 31, 35, 34, 41] as const;
 
 /** Lo que solo tiene Rojo Fuego. */
-const KANTO_ONLY = ['coach', 'sideServices', 'dossier', 'lessons', 'help', 'recap', 'trainerTower', 'ferry', 'departingShip', 'fanClub', 'ghosts', 'bagCases'] as const;
+const KANTO_ONLY = ['coach', 'sideServices', 'dossier', 'lessons', 'help', 'recap', 'trainerTower', 'ferry', 'departingShip', 'fanClub', 'ghosts', 'bagCases', 'speechColors'] as const;
 
 /** Los Pokémon que corren por el mapa y qué rutas tocan con cuáles (field_roamer.c). */
 export const readRoamers = (source: HeartGoldSource): RoamersConfig => {
@@ -84,6 +84,8 @@ export const gameConfig = (base: GameConfig, { source, spawns, place, sections, 
     trainerCard: { starFlags: ['FLAG_SYS_GAME_CLEAR'], nationalStar: true } as GameConfig['trainerCard'],
     playerPics: { male: 'trainers/ethan.png', female: 'trainers/lyra.png' },
     inGameTrades: trades,
+    // La tragaperras de Rojo Fuego es de su Casino.
+    gameCorner: base.gameCorner && (({ lineSlots: _own, ...shared }) => shared)(base.gameCorner),
     region: 'REGION_JOHTO',
     // De 4 a 10, la mañana; hasta las 20, el día; después, la noche.
     timesOfDay: { morning: [4, 10], day: [10, 19], evening: [19, 20], night: [20, 4] } as GameConfig['timesOfDay'],

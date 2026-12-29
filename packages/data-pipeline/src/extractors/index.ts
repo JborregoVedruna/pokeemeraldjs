@@ -59,6 +59,7 @@ import { cableCarExtractor } from './cableCar';
 import { bagCasesExtractor } from './bagCases';
 import { dossierExtractor } from './dossier';
 import { lessonsExtractor } from './lessons';
+import { lineSlotsExtractor } from './lineSlots';
 import { helpExtractor } from './help';
 import { contestExtractor } from './contest';
 import { weatherExtractor } from './weather';
@@ -119,6 +120,7 @@ export const EXTRACTORS: readonly Extractor[] = [
   cableCarExtractor,
   dossierExtractor,
   lessonsExtractor,
+  lineSlotsExtractor,
   helpExtractor,
   bagCasesExtractor,
   weatherExtractor,

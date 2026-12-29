@@ -102,7 +102,7 @@ describe('las escenas de Rojo Fuego, en el motor', () => {
     expect(preview?.image).toBeTruthy();
     for (const style of ['fade_in', 'cave', 'basic'] as const) {
       const before = things();
-      const done = screen().showMapPreview({ image: preview!.image, name: style === 'basic' ? null : style === 'cave' ? 'A VERY VERY LONG PLACE NAME' : 'MT. MOON', style, frames: 400 });
+      const done = screen().showMapPreview({ image: preview!.image, name: style === 'basic' ? null : style === 'cave' ? 'A VERY VERY LONG PLACE NAME' : 'MT. MOON', style, frames: 400, ...(style === 'cave' ? { fade: { in: 12, out: 8 } } : {}) });
       await s.until('se ve', () => things() > before, 200);
       await s.run(40);
       await s.press('a', 'b');

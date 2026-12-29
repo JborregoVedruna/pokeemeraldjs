@@ -12,7 +12,7 @@ import { NameEntry, type NamingTarget } from './NameEntry';
 import { QuantityPicker } from './QuantityPicker';
 import { autoScrollFrames, framesPerChar } from '../menus/settings';
 import { measureText, nameBoxColors, wrapText } from '../gba/GbaFonts';
-import { GbaText, TEXT_COLORS } from '../gba/GbaText';
+import { GbaText, TEXT_COLORS, type TextColors } from '../gba/GbaText';
 import { GbaWindow, type WindowRect } from '../gba/GbaWindow';
 
 /** La ventana del cuadro de diálogo, en casillas de 8×8 (sStandardTextBox_WindowTemplates: 2,15 de 27×4). */
@@ -150,6 +150,9 @@ export class DialogBox {
   repeat(button: PadButton): void {
     if (this.nameEntry ?? this.list ?? this.quantity) this.handle(button);
   }
+
+  /** El color de lo siguiente que se escriba (el de quien habla); `null`, el de siempre. */
+  ink: TextColors | null = null;
 
   private leaveSign: (() => void) | null = null;
 
@@ -475,6 +478,7 @@ export class DialogBox {
   private open(): void {
     this.box.setVisible(true);
     this.text.setVisible(true).setText('');
+    this.text.setColors(this.ink ?? TEXT_COLORS.dark);
   }
 
   /** CreateYesNoMenu de los scripts (yesnobox 20, 8): ventana 21,9 de 5×4; B es NO. */

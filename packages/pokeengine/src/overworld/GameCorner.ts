@@ -16,6 +16,8 @@ export interface GameCornerHost {
   audio(): IAudioPort | null;
   loadOnce(enqueue: () => void): Promise<void>;
   assetsBase: string;
+  /** ¿Se mantiene pulsado ese botón? */
+  held?(button: PadButton): boolean;
 }
 
 const FRAME_MS = 1000 / 60;

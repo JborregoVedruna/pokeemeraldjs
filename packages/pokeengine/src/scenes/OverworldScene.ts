@@ -1,6 +1,7 @@
 import type { DowsingState } from '@pokejs/core';
 import { DowsingFx } from '../overworld/DowsingFx';
-import { featureOn, type GameApplication, type MessageOptions } from '@pokejs/core';
+import { featureOn, type GameApplication, type MessageOptions, type SpeechInk, type LineSlotsGame } from '@pokejs/core';
+import { playLineSlots } from '../overworld/LineSlotsScreen';
 import { setTextRules } from '../menus/settings';
 import { animateFront } from '../battle/MonAnimation';
 import Phaser from 'phaser';
@@ -926,6 +927,11 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     }, pages);
   }
 
+  /** De qué color se escribe lo siguiente que se diga; `null`, el de siempre. */
+  setSpeechInk(ink: SpeechInk | null): void {
+    if (this.dialog) this.dialog.ink = ink;
+  }
+
   /** Dice un texto; con pregunta, devuelve lo elegido. */
   showMessage(pages: readonly string[], options: MessageOptions): Promise<boolean> {
     if (this.dialog && options.sign && options.ask === 'none') return this.dialog.showSign(pages, options.waitForButton ?? true);
@@ -1355,8 +1361,9 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
   /**
    * La vista previa de un sitio (map_preview_screen.c): su dibujo con el nombre arriba a la izquierda, un rato o hasta B. Las de
    * los sitios al aire libre se funden con el mapa; las de las cuevas entran y salen por blanco; las demás, por negro.
+   * `fade` son los fotogramas que tardan en entrar y en irse; sin él, 280 ms cada cosa.
    */
-  async showMapPreview(view: { readonly image: string; readonly name: string | null; readonly style: 'fade_in' | 'cave' | 'basic'; readonly frames: number }): Promise<void> {
+  async showMapPreview(view: { readonly image: string; readonly name: string | null; readonly style: 'fade_in' | 'cave' | 'basic'; readonly frames: number; readonly fade?: { readonly in: number; readonly out: number } }): Promise<void> {
     const key = `map_preview:${view.image}`;
     await this.loadOnce(() => {
       if (!this.textures.exists(key)) this.load.image(key, view.image);
@@ -1371,7 +1378,9 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
       root.add(new GbaText(this, Math.floor((box - width) / 2), 2, view.name, { colors: TEXT_COLORS.red }));
     }
     const white = view.style === 'cave';
-    await this.fadeCamera('in', 280, white);
+    // Lo que tarda en aparecer y en irse: lo que diga el sitio o lo de siempre.
+    const [enter, leave] = view.fade ? [view.fade.in * FRAME_MS, view.fade.out * FRAME_MS] : [280, 280];
+    await this.fadeCamera('in', enter, white);
     // JOY_NEW(B_BUTTON) la salta.
     await new Promise<void>((resolve) => {
       const dialog = this.dialog;
@@ -1392,7 +1401,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
       await new Promise<void>((resolve) => void this.tweens.add({ targets: root, alpha: 0, duration: 48 * FRAME_MS, onComplete: () => resolve() }));
       root.destroy();
     } else {
-      await this.fadeCamera('out', 280, white);
+      await this.fadeCamera('out', leave, white);
       root.destroy();
       await this.fadeCamera('in', 280, white);
     }
@@ -3108,7 +3117,13 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
       audio: () => this.audio(),
       loadOnce: (enqueue) => this.loadOnce(enqueue),
       assetsBase: '',
+      held: (button) => this.keyboard?.isDown(button) ?? false,
     };
+  }
+
+  /** La tragaperras de líneas (ver overworld/LineSlotsScreen.ts). */
+  async playLineSlots(game: LineSlotsGame, view: GameCornerView): Promise<void> {
+    await playLineSlots(this.gameCornerHost(), game, view);
   }
 
   /** Tragaperras del Casino (ver overworld/GameCorner.ts). */

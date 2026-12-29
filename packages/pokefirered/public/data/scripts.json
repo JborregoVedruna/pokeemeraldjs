@@ -89,6 +89,12 @@
       "kind": "script",
       "commands": [
         {
+          "op": "textcolor",
+          "args": [
+            "PREVIOUS"
+          ]
+        },
+        {
           "op": "return",
           "args": []
         }

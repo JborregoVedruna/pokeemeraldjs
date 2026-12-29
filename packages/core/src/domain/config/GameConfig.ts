@@ -523,6 +523,8 @@ export interface GameConfig {
   readonly dossier?: import('../player/Dossier').DossierConfig;
   /** El aparato que da lecciones (el Poké Tele, teachy_tv.c). */
   readonly lessons?: import('./Lessons').LessonsConfig;
+  /** El color del texto según quién habla (sTextColorTable); sin él, todo igual. */
+  readonly speechColors?: import('./SpeechColors').SpeechColorsConfig;
   /** La ayuda que se abre con L o R en cualquier momento (help_system.c); lo que cuenta va en help.json. */
   readonly help?: import('./Help').HelpConfig;
   /** El resumen de la aventura al continuar la partida (quest_log.c). */
@@ -543,8 +545,8 @@ export interface GameConfig {
     readonly battleMusic: string;
     readonly records: { readonly title: string; readonly cleared: string; readonly time: string; readonly modes: readonly string[] };
   };
-  /** Vistas previas de los sitios (sMapPreviewScreenData): cómo se ven y la flag de haber estado. */
-  readonly mapPreviews?: readonly { readonly section: string; readonly style: 'fade_in' | 'cave' | 'basic'; readonly flag: string | null; readonly named: boolean; readonly image: string }[];
+  /** Vistas previas de los sitios (sMapPreviewScreenData): cómo se ven, la flag de haber estado y, si no son los de siempre, los fotogramas que tardan en entrar y en irse (`fade`). */
+  readonly mapPreviews?: readonly { readonly section: string; readonly style: 'fade_in' | 'cave' | 'basic'; readonly flag: string | null; readonly named: boolean; readonly image: string; readonly fade?: { readonly in: number; readonly out: number } }[];
   /** Los barcos rápidos entre puertos (seagallop.c): dónde deja cada uno, hacia dónde se ve ir y su número. */
   readonly ferry?: {
     readonly ports: readonly { readonly mapId: string; readonly x: number; readonly y: number }[];
@@ -992,6 +994,8 @@ export interface GameConfig {
   readonly gameCorner: {
     readonly slots: SlotMachineRules;
     readonly roulette: RouletteRules;
+    /** La tragaperras de tres rodillos y cinco líneas: si está, se juega a ella en vez de a la otra. */
+    readonly lineSlots?: import('../gamecorner/LineSlots').LineSlotsRules;
     /** Variable de las tiradas del día (VAR_DAILY_SLOTS / VAR_DAILY_ROULETTE). */
     readonly dailySlotsVar: string;
     readonly dailyRouletteVar: string;

@@ -1,5 +1,7 @@
 import type { PlayerStep } from '../use-cases/UpdateWorldUseCase';
 import { SideServices } from './SideServices';
+import { LineSlotsGame, type LineSlotsRules } from '../../domain/gamecorner/LineSlots';
+import { speechInk, type SpeechColorsConfig, type SpeechInk } from '../../domain/config/SpeechColors';
 import { isFrontierPlace } from '../../domain/frontier/FrontierPlaces';
 import { TrainerTowerService } from '../trainertower/TrainerTowerService';
 import { FieldScenes } from './FieldScenes';
@@ -384,6 +386,7 @@ export class ScriptRunner {
     try {
       await this.matchCall(pages);
     } finally {
+      this.setSpeechInk(null);
       this.running = false;
     }
     return true;
@@ -3517,6 +3520,8 @@ export class ScriptRunner {
       for (const [sighting, data, battle] of pairs) {
         await this.approach(sighting, data);
         if (battle.intro) {
+          const { speechColors } = await this.gameConfig();
+          if (speechColors) this.setSpeechInk(speechInk(speechColors, undefined, this.graphicsOf(sighting.trainer.localId)));
           await this.presenter.showMessage(battle.intro, { ask: 'none', ...(await this.trainerSpeaker(data)) });
           await this.presenter.closeMessage();
         }
@@ -3722,6 +3727,7 @@ export class ScriptRunner {
         const effect = step.effect;
         if (!effect) break;
         const mapBefore = this.session.currentMap?.id;
+        if (config.speechColors && !opts.silent) this.inkSpeech(config.speechColors, effect, run);
         const outcome = await this.perform(effect, run, pendingMoves, messageOpen, opts);
         pendingMoves = outcome.pendingMoves;
         messageOpen = outcome.messageOpen;
@@ -3740,6 +3746,7 @@ export class ScriptRunner {
       if (!opts.silent) await this.secretBases.flushPending();
       if (!opts.silent) await this.ensureVisible();
     } finally {
+      if (!wasRunning) this.setSpeechInk(null);
       this.running = wasRunning;
       const player = this.session.requirePlayer();
       if (player.data.party !== partyBefore) this.events.publish({ type: 'party.changed', party: player.data.party });
@@ -3749,6 +3756,29 @@ export class ScriptRunner {
       }
       if (!this.session.suspendedScript) this.events.publish({ type: 'script.finished', scriptId: label });
     }
+  }
+
+  /** El color con el que se escribe ahora. */
+  private speechInkNow: SpeechInk | null = null;
+
+  /** Cambia el color de lo que se diga, si no es ya ese. */
+  private setSpeechInk(ink: SpeechInk | null): void {
+    if (ink === this.speechInkNow) return;
+    this.speechInkNow = ink;
+    this.presenter.setSpeechInk?.(ink);
+  }
+
+  /** ContextNpcGetTextColor: los mensajes del guion salen con el color de quien habla; los avisos del juego, con el de siempre. */
+  private inkSpeech(config: SpeechColorsConfig, effect: ScriptEffect, run: ScriptRun): void {
+    // Solo habla alguien en un mensaje o al retar; un aviso, un menú o una pregunta del juego no son de nadie.
+    const spoken = effect.kind === 'message' || effect.kind === 'trainer_battle';
+    this.setSpeechInk(spoken ? speechInk(config, run.speech, this.graphicsOf(run.triggeredBy)) : null);
+  }
+
+  /** El dibujo de un personaje: su nombre o, si depende de una variable, su número. */
+  private graphicsOf(localId: number | null): string | number | null {
+    const event = localId === null ? undefined : this.session.objects.get(localId)?.event;
+    return event ? event.gfxValue ?? event.graphicsId : null;
   }
 
   /** Lo que un script hace con quien sigue al jugador. */
@@ -6085,11 +6115,27 @@ export class ScriptRunner {
     const config = await this.gameConfig();
     const gc = config.gameCorner;
     if (!gc) return;
+    if (gc.lineSlots) return this.playLineSlots(gc, gc.lineSlots, machine, config.maxCoins);
     const player = this.session.requirePlayer();
     const game = new SlotMachineGame(gc.slots, machine, player.data.coins ?? 0, config.maxCoins, this.random);
     this.recap?.playedSlots();
     await this.presenter.playSlotMachine(game, this.gameCornerView());
     let next = this.session.requirePlayer().with({ coins: game.coins });
+    if (gc.dailySlotsVar) next = next.setVar(gc.dailySlotsVar, Math.min(0xffff, next.getVar(gc.dailySlotsVar) + game.spins));
+    if (game.jackpots > 0) next = next.incrementStat(gc.jackpotStat, game.jackpots);
+    this.session.player = next;
+  }
+
+  /** La tragaperras de líneas: como la otra, con las fichas del jugador, y al levantarse se guardan y se cuentan las tiradas. */
+  private async playLineSlots(gc: NonNullable<GameConfig['gameCorner']>, rules: LineSlotsRules, machine: number, maxCoins: number): Promise<void> {
+    // La partida empieza con las fichas que lleva encima, y la pantalla la juega entera.
+    const game = new LineSlotsGame(rules, machine, this.session.requirePlayer().data.coins ?? 0, maxCoins, this.random);
+    this.recap?.playedSlots();
+    await this.presenter.playLineSlots?.(game, this.gameCornerView());
+    // Al levantarse se recupera lo que quedara apostado o por cobrar.
+    game.quit();
+    let next = this.session.requirePlayer().with({ coins: game.coins });
+    // Las tiradas del día (con tope de 16 bits) y los premios mayores de la ficha.
     if (gc.dailySlotsVar) next = next.setVar(gc.dailySlotsVar, Math.min(0xffff, next.getVar(gc.dailySlotsVar) + game.spins));
     if (game.jackpots > 0) next = next.incrementStat(gc.jackpotStat, game.jackpots);
     this.session.player = next;

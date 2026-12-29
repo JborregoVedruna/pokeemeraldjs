@@ -238,10 +238,31 @@ const previewImages = (source: Source): Map<string, string> => {
   return new Map([...text.matchAll(/(s\w+MapPreview)Tiles\[\]\s*=\s*INC\w+\("graphics\/map_preview\/(\w+)\/tiles\.png"/g)].map((m) => [m[1] ?? '', m[2] ?? '']));
 };
 
+/** Los fotogramas de un fundido con ese `delay` (BeginNormalPaletteFade): dos por paso, de dos en dos; si es negativo, con pasos mayores. */
+export const fadeFrames = (delay: number): number => (delay < 0 ? 2 * Math.ceil(16 / (2 - delay)) : 16 * (delay + 1));
+
+/** Lo que tardan en entrar y en irse las vistas previas que no se funden con el mapa (Task_RunMapPreviewScreenNonFade), por su estilo. */
+const previewFades = (source: Source, text: string): Readonly<Partial<Record<'cave' | 'basic', { in: number; out: number }>>> => {
+  // La velocidad de las básicas al irse es un ajuste de expansion.
+  const speed = /define MPS_BASIC_FADE_SPEED\s+(-?\d+)/.exec(source.read('include/config/map_preview_screen.h'))?.[1] ?? '0';
+  const delays = (color: string, way: string): number | undefined => {
+    const found = new RegExp(`BeginNormalPaletteFade\\(PALETTES_ALL, (-?\\w+), ${way}, RGB_${color}\\)`).exec(text)?.[1];
+    return found === undefined ? undefined : fadeFrames(Number(found === 'MPS_BASIC_FADE_SPEED' ? speed : found));
+  };
+  const style = (color: string): { in: number; out: number } | undefined => {
+    const [enter, leave] = [delays(color, '16, 0'), delays(color, '0, 16')];
+    return enter === undefined || leave === undefined ? undefined : { in: enter, out: leave };
+  };
+  // Las cuevas van por blanco y las básicas por negro; de lo que no se encuentre no se dice nada, y el motor usa lo suyo.
+  const [cave, basic] = [style('WHITE'), style('BLACK')];
+  return { ...(cave ? { cave } : {}), ...(basic ? { basic } : {}) };
+};
+
 /** sMapPreviewScreenData, solo de los sitios que se exportan. */
 export const mapPreviews = (source: Source): Pick<GameConfig, 'mapPreviews'> => {
   const text = source.read('src/map_preview_screen.c').replace(/\r/g, '');
   const images = previewImages(source);
+  const fades = previewFades(source, text);
   const used = new Set(INITIAL_SCOPE.maps.map((m) => (JSON.parse(source.read(`data/maps/${m}/map.json`)) as { region_map_section?: string }).region_map_section));
   const list = [...text.matchAll(/\[MPS_\w+\]\s*=\s*\{([\s\S]*?)\n\s*\}/g)].flatMap((m) => {
     const body = m[1] ?? '';
@@ -251,7 +272,8 @@ export const mapPreviews = (source: Source): Pick<GameConfig, 'mapPreviews'> => 
     if (!image || !used.has(section)) return [];
     const style = field('type') === 'MPS_TYPE_CAVE' ? ('cave' as const) : field('type') === 'MPS_TYPE_FADE_IN' ? ('fade_in' as const) : ('basic' as const);
     const flag = field('flagId');
-    return [{ section, style, flag: !flag || flag === 'MPS_FLAG_NULL' ? null : flag, named: field('nameDisabled') !== 'TRUE', image: `map_preview/${image}.png` }];
+    const fade = style === 'fade_in' ? undefined : fades[style];
+    return [{ section, style, flag: !flag || flag === 'MPS_FLAG_NULL' ? null : flag, named: field('nameDisabled') !== 'TRUE', image: `map_preview/${image}.png`, ...(fade ? { fade } : {}) }];
   });
   return list.length > 0 ? { mapPreviews: list } : {};
 };

@@ -42,6 +42,9 @@ describe.skipIf(!hasKanto)('mapas de Rojo Fuego', () => {
     expect(seen[0]).toMatchObject({ image: 'map_preview/viridian_forest.png', frames: 120 });
     expect(await enter({}, true)).toBe(true);
     expect(seen[1]?.frames).toBe(40);
+    // Lo que tarda en entrar y en irse depende de cómo es el sitio.
+    const { mapPreviews = [] } = await dataWith({}, KANTO).getGameConfig();
+    expect(mapPreviews.find((p) => p.section === 'MAPSEC_MT_MOON')?.fade).toEqual({ in: 12, out: 8 });
     expect(await enter({ 'mapPreview.enabled': false })).toBe(false);
     expect(seen).toHaveLength(2);
   });
