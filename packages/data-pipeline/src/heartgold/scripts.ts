@@ -117,7 +117,8 @@ export const buildScripts = (options: ScriptOptions, sprites: ReadonlyMap<string
     const done = translateBank({ ...bank, blocks: nameItems(bank.blocks, items) }, {
       refs, messages: textBank, origin, people, missing, ratings, contestants, ...(options.contacts ? { contacts: options.contacts } : {}), constants: new Map(named.filter(([name]) => /^[A-Z]/.test(name))),
       item: (c) => itemId(c, machines), species: speciesId, move: moveId,
-      map: (constant) => byConstant.get(constant) ?? null,
+      // Casi siempre por su nombre; el tren, por su número.
+      map: (constant) => byConstant.get(constant) ?? maps.find((m) => String(m.header.number) === constant) ?? null,
       message: (b, i) => fitText(messages.bank(b)[i] ?? '', glyphs).replace(/\\[nlp]/g, ' '),
     });
     Object.assign(labels, done.labels);

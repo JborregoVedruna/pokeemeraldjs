@@ -2,6 +2,7 @@
 import type { GameConfig, InGameTrade, RoamersConfig, ShakeTreesConfig } from '@pokejs/core';
 import { APRICORNS, APRICORN_SCRIPTS } from './apricorns';
 import { visitedFlag } from './common';
+import { readFilms } from './films';
 import { readFlipCards } from './flipCards';
 import { OUTFITS } from './ids';
 import { mapName } from './names';
@@ -125,7 +126,7 @@ export const gameConfig = (base: GameConfig, { source, spawns, place, sections, 
     regionalDexSize: dexSize,
     pokedex: { ...base.pokedex, regionalName: 'JOHTO', regionalSize: dexSize },
     specials: {
-      ...specials, actions: { ...specials.actions, [FIELD_SCRIPTS.fall]: 'wild.shake_tree', [CLOCK.weekday]: 'clock.weekday', [CLOCK.hour]: 'clock.hour', PreparePhoneCall: 'phone.prepare', GetPhoneBoxSpace: 'phone.box_space', RadioMusicIsPlaying: 'radio.playing', SavingsBox: 'savings.box', BankTransaction: 'savings.move', PeekMomGift: 'savings.gift', PopMomGift: 'savings.collect', [APRICORN_SCRIPTS.look]: 'items.look', [APRICORN_SCRIPTS.choose]: 'items.choose', [APRICORN_SCRIPTS.total]: 'items.total', StartBugContest: 'catch_contest.start', EndBugContest: 'catch_contest.end', JudgeBugContest: 'catch_contest.judge', GetBugContestEntry: 'catch_contest.entry', IsBugContestantRegistered: 'catch_contest.entered', GetBugContestTimeLeft: 'catch_contest.time_left', BufferBugContestMon: 'catch_contest.mon_name', NameBugContestMon: 'catch_contest.rename', GetFirstAbleMon: 'party.first_able', GetPlayerLook: 'player.look_state', RefreshPlayerLook: 'player.refresh_look' },
+      ...specials, actions: { ...specials.actions, [FIELD_SCRIPTS.fall]: 'wild.shake_tree', [CLOCK.weekday]: 'clock.weekday', [CLOCK.hour]: 'clock.hour', PreparePhoneCall: 'phone.prepare', GetPhoneBoxSpace: 'phone.box_space', RadioMusicIsPlaying: 'radio.playing', SavingsBox: 'savings.box', BankTransaction: 'savings.move', PeekMomGift: 'savings.gift', PopMomGift: 'savings.collect', [APRICORN_SCRIPTS.look]: 'items.look', [APRICORN_SCRIPTS.choose]: 'items.choose', [APRICORN_SCRIPTS.total]: 'items.total', StartBugContest: 'catch_contest.start', EndBugContest: 'catch_contest.end', JudgeBugContest: 'catch_contest.judge', GetBugContestEntry: 'catch_contest.entry', IsBugContestantRegistered: 'catch_contest.entered', GetBugContestTimeLeft: 'catch_contest.time_left', BufferBugContestMon: 'catch_contest.mon_name', NameBugContestMon: 'catch_contest.rename', GetFirstAbleMon: 'party.first_able', GetPlayerLook: 'player.look_state', RefreshPlayerLook: 'player.refresh_look', PlayFilm: 'film.play' },
       collection: APRICORNS,
       // Encender el PC cambia una casilla del suelo, que aquí va dibujado en el mapa.
       ignored: [...specials.ignored ?? [], 'DoPCTurnOnEffect', 'DoPCTurnOffEffect'], frontMetatile: {}, mapLocalIds: {}, demoBattles: {}, tileCycles: {}, flagSpecials: {}, travelMenu: undefined,
@@ -142,6 +143,7 @@ export const gameConfig = (base: GameConfig, { source, spawns, place, sections, 
     elevator: base.elevator ? { ...base.elevator, floorOfMap: elevatorFloors(source), menuPositionOfMap: {} } : undefined,
     roamers: readRoamers(source),
     eventTickets: [],
+    films: readFilms(source),
     outfits: Object.entries(OUTFITS).map(([id, { flag, state, male, female }]) => ({
       flag, state, sprites: { male: outfitSheets(male), female: outfitSheets(female) }, ...(id === 'ROCKET' ? { blocks: OUTFIT_BLOCKS } : {}),
     })),

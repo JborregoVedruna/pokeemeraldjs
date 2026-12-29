@@ -1432,6 +1432,9 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
   `menus/PhoneScreen.ts`): se llama a los apuntados, se ordenan y se mueven, y ellos llaman cada diez minutos como mucho o cuando pasa algo (el huevo, las
   cajas llenas, cada cincuenta capturados…). Lo que dice cada uno son guiones que escribe el extractor (`heartgold/phone.ts`, `phoneScripts.ts` y
   `phoneConfig.ts`). Los entrenadores dan su número al vencerlos, quedan para otro combate y guardan regalos; los líderes quedan en el Dojo.
+- **Tren magneto.** Lleva de Trigal a Azafrán y de vuelta (antes no hacía nada), con la película del original: los mismos modelos en 3D, pintados a 240 × 160, sin
+  suavizar y con los colores de GBA. Lo que hay detrás vale para otras escenas: el extractor prepara el modelo con su animación (`heartgold/scene3d.ts` y `films.ts`), el
+  motor lo pinta (`core/domain/scene3d/Scene3D.ts`) y `GameConfig.films` dice los planos, que lanza `special` con `film.play`.
 - **Trajes.** El del Team Rocket, para colarse en su guarida, y el del Pokéathlon (`GameConfig.outfits` y `domain/player/Outfit.ts`): una bandera, sus dibujos de mapa y
   lo que no se puede hacer con él puesto (con el del Team Rocket, ni bici, ni caña, ni volar, ni escaparse). Los guiones preguntan cómo va el jugador con `player.look_state`.
 - **Casino con Voltorb Flip.** El juego de levantar cartas, con sus ochenta tableros, sus niveles y sus marcas. En el motor es genérico

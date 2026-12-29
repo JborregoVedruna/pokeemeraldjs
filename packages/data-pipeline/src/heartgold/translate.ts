@@ -580,6 +580,11 @@ class BankTranslator {
       case 'ResetBGM': case 'FadeInBGM': return [cmd('fadedefaultbgm')];
 
       // Ir a otro sitio.
+      case 'MagnetTrainRide': {
+        // El viaje: a negro, la película de ese sentido y el andén de llegada, mirando al sur.
+        const map = this.context.map(c ?? '');
+        return !map ? [] : [cmd('fadescreen', 'FADE_TO_BLACK'), ...this.keeping(Number(a), cmd('special', 'PlayFilm'), cmd('waitstate')), cmd('warpsilent', map.name, Number(d) - map.origin.x, Number(e) - map.origin.z), cmd('waitstate')];
+      }
       case 'Warp': case 'SetDynamicWarp': {
         const map = this.context.map(a ?? '');
         if (!map) return [];

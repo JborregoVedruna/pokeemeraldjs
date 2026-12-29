@@ -124,7 +124,7 @@ describe('modelos', () => {
     }))).triangles;
     expect(triangle!.points[0]).toMatchObject({ s: 4, t: -3, tint: [1, 0, 1] });
     expect(triangle!.points[1].tint).toEqual([1, 1, 1]);
-    expect(triangle!.material).toEqual({ name: 'muro', texture: 't', palette: 'p', alpha: 1, repeatS: true, repeatT: true, flipS: true, flipT: true, scaleS: 2, scaleT: 3 });
+    expect(triangle!.material).toEqual({ name: 'muro', texture: 't', palette: 'p', alpha: 1, repeatS: true, repeatT: true, flipS: true, flipT: true, scaleS: 2, scaleT: 3, front: false, back: false });
   });
 
   it('los nodos mueven, giran y agrandan, y se guardan en la pila', () => {

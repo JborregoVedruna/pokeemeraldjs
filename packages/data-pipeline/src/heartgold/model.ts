@@ -9,6 +9,9 @@ export interface Vertex {
   readonly t: number;
   /** El color con que se tiñe, de 0 a 1. */
   readonly tint: readonly [number, number, number];
+  /** Dónde está dentro del hueso que lo mueve, y la matriz de ese hueso (la misma para todos los suyos). */
+  readonly local: readonly [number, number, number];
+  readonly bone: Matrix;
 }
 
 /** Lo que hace falta de un material para pintarlo. */
@@ -24,6 +27,9 @@ export interface Material {
   readonly flipT: boolean;
   readonly scaleS: number;
   readonly scaleT: number;
+  /** Qué caras se pintan. */
+  readonly front: boolean;
+  readonly back: boolean;
 }
 
 /** Un triángulo con su material. */
@@ -39,7 +45,7 @@ export interface Model {
 }
 
 /** Una matriz de 3×4 por filas: giro y escala, y el traslado al final de cada una. */
-type Matrix = readonly number[];
+export type Matrix = readonly number[];
 const IDENTITY: Matrix = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0];
 
 /** `a` por `b`: primero se aplica `b`. */
@@ -64,8 +70,36 @@ const fx32 = (data: Buffer, at: number): number => data.readInt32LE(at) / 4096;
 /** El de 16 bits. */
 const fx16 = (data: Buffer, at: number): number => data.readInt16LE(at) / 4096;
 
-/** La matriz de un nodo (NNSG3dResNodeData). */
-const nodeMatrix = (data: Buffer, start: number): Matrix => {
+/** Cómo está puesto un hueso: su traslado, su giro (por columnas, como lo guarda la consola) y su escala. */
+export interface Joint {
+  readonly move: readonly number[];
+  readonly turn: readonly number[];
+  readonly scale: readonly number[];
+}
+
+/** El giro alrededor de un eje (NNS_G3D pivot): el eje, dos números y sus signos. */
+export const pivotTurn = (pivot: number, a: number, b: number, negative: boolean, flipC: boolean, flipD: boolean): number[] => {
+  const [row, column] = [Math.floor(pivot / 3), pivot % 3];
+  const [r0, r1] = [0, 1, 2].filter((v) => v !== row) as [number, number];
+  const [c0, c1] = [0, 1, 2].filter((v) => v !== column) as [number, number];
+  const turn = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+  turn[pivot] = negative ? -1 : 1;
+  turn[r0 * 3 + c0] = a;
+  turn[r0 * 3 + c1] = b;
+  turn[r1 * 3 + c0] = flipC ? -b : b;
+  turn[r1 * 3 + c1] = flipD ? -a : a;
+  return turn;
+};
+
+/** La matriz de un hueso. */
+const jointMatrix = ({ move, turn, scale }: Joint): Matrix => {
+  const out: number[] = [];
+  for (let r = 0; r < 3; r++) out.push(...[0, 1, 2].map((c) => (turn[c * 3 + r] ?? 0) * (scale[c] ?? 1)), move[r] ?? 0);
+  return out;
+};
+
+/** Cómo está puesto un nodo en reposo (NNSG3dResNodeData). */
+const readJoint = (data: Buffer, start: number): Joint => {
   const flag = data.readUInt16LE(start);
   const m00 = fx16(data, start + 2);
   let at = start + 4;
@@ -80,26 +114,14 @@ const nodeMatrix = (data: Buffer, start: number): Matrix => {
     if (flag & 8) {
       const [a, b] = [fx16(data, at), fx16(data, at + 2)];
       at += 4;
-      const pivot = (flag >> 4) & 15;
-      const [row, column] = [Math.floor(pivot / 3), pivot % 3];
-      const rows = [0, 1, 2].filter((v) => v !== row);
-      const columns = [0, 1, 2].filter((v) => v !== column);
-      turn = [0, 0, 0, 0, 0, 0, 0, 0, 0];
-      const set = (r: number, c: number, v: number): void => void (turn[r * 3 + c] = v);
-      set(row, column, flag & 0x100 ? -1 : 1);
-      set(rows[0] ?? 0, columns[0] ?? 0, a);
-      set(rows[0] ?? 0, columns[1] ?? 0, b);
-      set(rows[1] ?? 0, columns[0] ?? 0, flag & 0x200 ? -b : b);
-      set(rows[1] ?? 0, columns[1] ?? 0, flag & 0x400 ? -a : a);
+      turn = pivotTurn((flag >> 4) & 15, a, b, (flag & 0x100) !== 0, (flag & 0x200) !== 0, (flag & 0x400) !== 0);
     } else {
       turn = [m00, ...Array.from({ length: 8 }, (_, i) => fx16(data, at + i * 2))];
       at += 16;
     }
   }
   const scale = flag & 4 ? [1, 1, 1] : [0, 4, 8].map((o) => fx32(data, at + o));
-  const out: number[] = [];
-  for (let r = 0; r < 3; r++) out.push(...[0, 1, 2].map((c) => (turn[c * 3 + r] ?? 0) * (scale[c] ?? 1)), move[r] ?? 0);
-  return out;
+  return { move, turn, scale };
 };
 
 /** Los materiales del modelo, con la textura y la paleta que se les ata por nombre. */
@@ -122,6 +144,7 @@ const readMaterials = (data: Buffer, set: number): Material[] => {
     return {
       name: e.name, texture: textures.get(i) ?? null, palette: palettes.get(i) ?? null,
       alpha: ((data.readUInt32LE(at + 0x0c) >> 16) & 31) / 31,
+      back: (data.readUInt32LE(at + 0x0c) & 0x40) !== 0, front: (data.readUInt32LE(at + 0x0c) & 0x80) !== 0,
       repeatS: (param & 0x10000) !== 0, repeatT: (param & 0x20000) !== 0, flipS: (param & 0x40000) !== 0, flipT: (param & 0x80000) !== 0,
       scaleS: scaled ? fx32(data, at + 0x2c) : 1, scaleT: scaled ? fx32(data, at + 0x30) : 1,
     };
@@ -147,7 +170,7 @@ const readShape = (data: Buffer, start: number, length: number, initial: Matrix,
   };
   const vertex = (): void => {
     const [px, py, pz] = apply(matrix, x * scale, y * scale, z * scale);
-    run.push({ x: px, y: py, z: pz, s: s * material.scaleS, t: t * material.scaleT, tint });
+    run.push({ x: px, y: py, z: pz, s: s * material.scaleS, t: t * material.scaleT, tint, local: [x * scale, y * scale, z * scale], bone: matrix });
     const n = run.length;
     if (kind === 0 && n === 3) (triangle(run[0], run[1], run[2]), (run = []));
     else if (kind === 1 && n === 4) (triangle(run[0], run[1], run[2]), triangle(run[0], run[2], run[3]), (run = []));
@@ -184,15 +207,15 @@ const readShape = (data: Buffer, start: number, length: number, initial: Matrix,
 /** Cuántos bytes lleva detrás cada orden de dibujo del modelo (SBC). */
 const SBC_LENGTH: Readonly<Record<number, number>> = { 2: 2, 3: 1, 4: 1, 5: 1, 6: 3, 7: 1, 8: 1, 0x0a: 8, 0x0c: 2, 0x0d: 2 };
 
-/** Lee el primer modelo de un BMD0. */
-export const readModel = (data: Buffer): Model => {
+/** Lee el primer modelo de un BMD0. `pose`: cómo poner cada hueso, si no va en reposo. */
+export const readModel = (data: Buffer, pose: (joint: Joint, index: number) => Joint = (joint) => joint): Model => {
   const block = data.readUInt32LE(0x10);
   const [entry] = readDictionary(data, block + 8);
   if (!entry) throw new Error('el BMD0 no lleva ningún modelo');
   const base = block + data.readUInt32LE(entry.at);
   const [sbc, materialSet, shapeSet] = [4, 8, 12].map((o) => base + data.readUInt32LE(base + o)) as [number, number, number];
   const scale = fx32(data, base + 0x1c);
-  const nodes = readDictionary(data, base + 0x40).map((e) => nodeMatrix(data, base + 0x40 + data.readUInt32LE(e.at)));
+  const nodes = readDictionary(data, base + 0x40).map((e, i) => jointMatrix(pose(readJoint(data, base + 0x40 + data.readUInt32LE(e.at)), i)));
   const materials = readMaterials(data, materialSet);
   const shapes = readDictionary(data, shapeSet).map((e) => shapeSet + data.readUInt32LE(e.at));
   const triangles: Triangle[] = [];

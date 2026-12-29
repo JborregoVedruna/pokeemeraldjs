@@ -7,7 +7,7 @@ const GAME_OWNED: readonly RegExp[] = [
   /^data\/maps\//, /^assets\/(maps|tilesets)\//,
   /^data\/(scripts|game_config|trainers|battle_partners|trainer_hill|trainer_tower|new_game|heal_locations|region_map|match_call|frontier|contest|pokedex_screen|regional_dex)\.json$/,
   // Su portada, su película y sus créditos.
-  /^data\/(intro|firered|credits)\.json$/, /^assets\/(intro|screens|credits|rayquaza_scene)\//,
+  /^data\/(intro|firered|credits)\.json$/, /^assets\/(intro|screens|credits|films|rayquaza_scene)\//,
   // Los dibujos de su región.
   /^data\/(map_popup|pokenav_screens)\.json$/, /^assets\/pokenav\/(map|city_)/, /^assets\/(cable_car|fly_map|frontier_pass)\//,
   // Los sitios donde combate y quién sale de espaldas.

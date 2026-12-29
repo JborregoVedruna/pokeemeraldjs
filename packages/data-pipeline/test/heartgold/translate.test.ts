@@ -36,6 +36,8 @@ const ORDERS: readonly (readonly [theirs: string, ours: string])[] = [
   ['SetAvatarBits PLAYER_TRANSITION_WALKING', 'clearflag FLAG_SYS_ROCKET_COSTUME; clearflag FLAG_ATHLETE_OUTFIT'],
   ['SetAvatarBits PLAYER_TRANSITION_HEAL', ''],
   ['UpdateAvatarState', 'special RefreshPlayerLook'],
+  ['MagnetTrainRide 1, 1, MAP_CASA, 17, 31', 'fadescreen FADE_TO_BLACK; copyvar VAR_0x8012 VAR_0x8004; copyvar VAR_0x8004 1; special PlayFilm; waitstate; copyvar VAR_0x8004 VAR_0x8012; warpsilent Casa 7 11; waitstate'],
+  ['MagnetTrainRide 0, 1, 999, 1, 1', ''],
   ['ApplyMovement obj_player, _0460', 'applymovement 255 Script_T20_At0460'],
   ['WaitMovement', 'waitmovement 0'],
   ['Call _0216', 'call Script_T20_At0216'],

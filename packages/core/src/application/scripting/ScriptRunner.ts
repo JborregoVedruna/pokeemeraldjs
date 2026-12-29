@@ -83,6 +83,7 @@ import type { BattleOutcome } from '../../domain/battle/BattleTypes';
 import type { Item } from '../../domain/items/Item';
 import { TilePosition } from '../../domain/world/TilePosition';
 import { Collision, isSurfable, isUnderBridge } from '../../domain/world/TileBehavior';
+import { filmFor } from '../../domain/scene3d/Film';
 import { outfitWorn, playerLookState } from '../../domain/player/Outfit';
 import { canUseFieldMove, encounterMethodHere, fieldMoveExists } from '../../domain/world/FieldInteraction';
 import { isOnBike, type HallOfFameTeam, type PlayerState } from '../../domain/player/PlayerState';
@@ -1037,6 +1038,13 @@ export class ScriptRunner {
       case 'player.look_state':
         // A pie, en bici, navegando o con un traje puesto.
         return (await this.engineReady()).patch(run, { temps: { ...run.temps, [resultVar ?? 'VAR_RESULT']: playerLookState((await this.gameConfig()).outfits, this.session.requirePlayer()) } });
+      case 'film.play': {
+        // La película número VAR_0x8004, de día o de noche y con quien juega.
+        const film = config.films?.[run.temps['VAR_0x8004'] ?? 0];
+        const time = timeOfDay(this.hour(), config.timesOfDay);
+        if (film && !silent) await this.presenter.playFilm?.(filmFor(film, time === 'evening' || time === 'night' ? 'night' : 'day', this.session.requirePlayer().data.gender));
+        return run;
+      }
       case 'player.refresh_look':
         await this.presenter.refreshPlayer?.();
         return run;

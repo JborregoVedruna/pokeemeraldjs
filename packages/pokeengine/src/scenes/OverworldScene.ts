@@ -1,6 +1,7 @@
 import type { DowsingState } from '@pokejs/core';
 import { DowsingFx } from '../overworld/DowsingFx';
-import { featureOn, outfitWorn, type GameApplication, type MessageOptions, type SpeechInk, type LineSlotsGame, type FlipCardsGame } from '@pokejs/core';
+import { featureOn, outfitWorn, type GameApplication, type MessageOptions, type SpeechInk, type LineSlotsGame, type FlipCardsGame, type Film } from '@pokejs/core';
+import { playFilm } from '../overworld/FilmScreen';
 import { playFlipCards } from '../overworld/FlipCardsScreen';
 import { playLineSlots } from '../overworld/LineSlotsScreen';
 import { setTextRules } from '../menus/settings';
@@ -3156,6 +3157,11 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
   /** La tragaperras de líneas (ver overworld/LineSlotsScreen.ts). */
   async playLineSlots(game: LineSlotsGame, view: GameCornerView): Promise<void> {
     await playLineSlots(this.gameCornerHost(), game, view);
+  }
+
+  /** Una escena de cine en 3D (ver overworld/FilmScreen.ts). */
+  async playFilm(film: Film): Promise<void> {
+    await playFilm(this.gameCornerHost(), film);
   }
 
   /** El juego de levantar cartas (ver overworld/FlipCardsScreen.ts). */
