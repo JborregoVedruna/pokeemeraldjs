@@ -18,6 +18,7 @@ import { readShakeTrees } from './headbutt';
 import { Pickups, type EventFile } from './events';
 import { frameOf, isOutside, reachable, type Frame } from './frame';
 import texts from './game-en.json';
+import { radioConfig, readRadio } from './radio';
 import { readPhone, type PhoneData } from './phone';
 import { phoneConfig } from './phoneConfig';
 import { isPhoneTrainer, phoneBank } from './phoneScripts';
@@ -241,19 +242,22 @@ class HeartGoldExtraction {
     });
     // La agenda del Pokégear, con los nombres que salen en ella.
     const classes = source.constants('include/constants/trainer_class.h');
+    const mapName = (constant: string): string | null => {
+      const header = world.byConstant.get(constant);
+      return header ? world.places.get(header.number)?.name ?? null : null;
+    };
     const phone = this.phone && phoneConfig({
       data: this.phone, headers: world.headers,
-      mapName: (constant) => {
-        const header = world.byConstant.get(constant);
-        return header ? world.places.get(header.number)?.name ?? null : null;
-      },
+      mapName,
       message: (bank, i) => fitText(this.messages.bank(bank)[i] ?? '', this.glyphs), className: (c) => this.messages.bank(CLASS_NAME_BANK)[classes.get(c) ?? -1] ?? '',
     }, this.base<GameConfig>('game_config').breeding?.pendingEggFlag ?? '');
     // Con su explicación en el menú, como las demás opciones.
-    const config = phone ? { ...plain, phone: phone.config, ...(plain.startMenuNotes ? { startMenuNotes: { ...plain.startMenuNotes, phone: 'phone.note' } } : {}) } : plain;
+    const radioData = readRadio(source);
+    const radio = radioData && radioConfig({ data: radioData, headers: world.headers, mapName, bank: (n) => this.messages.bank(n), encounters: readEncounters(source), national: plain.pokedex.nationalFlag });
+    const config = phone ? { ...plain, ...(radio ? { radio: radio.config } : {}), phone: phone.config, ...(plain.startMenuNotes ? { startMenuNotes: { ...plain.startMenuNotes, phone: 'phone.note' } } : {}) } : plain;
     this.save('game_config', config);
     const own = Object.entries(TEXTS).filter(([k]) => k.startsWith('strings.')).map(([k, v]) => [k.slice(8), v] as const);
-    this.save('strings-en', { ...this.base<Record<string, string>>('strings-en'), ...Object.fromEntries(own), ...phone?.texts });
+    this.save('strings-en', { ...this.base<Record<string, string>>('strings-en'), ...Object.fromEntries(own), ...phone?.texts, ...radio?.texts });
 
     this.save('new_game', { flags: [...source.text('files/fielddata/script/scr_seq/scr_seq_0149.s').matchAll(/\bSetFlag (\w+)/g)].map((m) => flagName(m[1] ?? '')) });
     this.save('battle_setting', { ...this.base<Record<string, unknown>>('battle_setting'), playerBacks: { male: 'ethan', female: 'lyra' } });

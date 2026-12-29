@@ -52,6 +52,8 @@ export interface EncounterTable {
   /** Tasa base de encuentro (encounter_rate en wild_encounters.json). */
   readonly rate: number;
   readonly slots: readonly EncounterSlot[];
+  /** Con una emisión de la radio puesta, qué especie va en cada hueco que cambia (por su puesto). */
+  readonly broadcasts?: Readonly<Record<string, Readonly<Record<number, SpeciesId>>>>;
 }
 
 export interface MapObjectEvent {

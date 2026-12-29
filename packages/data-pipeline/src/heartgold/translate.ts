@@ -99,6 +99,10 @@ export const badgeFlag = (badge: string): string => {
 
 /** Lo que preguntan los guiones al reloj: el día de la semana (0, domingo), la hora y el momento del día (0 mañana, 1 día, 2 tarde, 3 noche y 4 madrugada). */
 export const CLOCK = { weekday: 'GetWeekday', hour: 'GetCurrentHour', moment: 'Script_TimeOfDay' } as const;
+/** La bandera de tener la radio (la segunda tarjeta del Pokégear). */
+export const RADIO_FLAG = 'FLAG_GOT_POKEGEAR_RADIO';
+/** La contraseña de Buena de hoy, cuántas hay y dónde empiezan en su banco: van de tres en tres, y cada trío son las respuestas que se ofrecen. */
+export const PASSWORD = { variable: 'VAR_BUENAS_PASSWORD_SET', count: 30, bank: '0066', first: 40, group: 3 } as const;
 /** La variable que dice a qué errante se suelta: 0, Raikou; 1, Entei; 2, Latias; 3, Latios. */
 export const ROAMER_VAR = 'VAR_ROAMER_RELEASED';
 
@@ -177,6 +181,8 @@ class BankTranslator {
   private external = STANDARD_BANKS[0] ?? '';
   private menu: { readonly result: string; readonly bank: string; readonly cancel: boolean; readonly items: { text: string; value: number }[] } | null = null;
   private extra = 0;
+  /** El menú que se está montando es el de la contraseña de Buena. */
+  private passwordMenu = false;
 
   private readonly bank: RawBank;
 
@@ -338,6 +344,7 @@ class BankTranslator {
     const { menu } = this;
     if (!menu) return [];
     this.menu = null;
+    if (this.passwordMenu) return this.askPassword(menu.result);
     const id = `MULTI_${this.code}_${Object.keys(this.multichoices).length}`;
     this.multichoices[id] = menu.items.map((i) => i.text);
     const values = menu.items.map((item, i) => ({ from: i, to: item.value })).filter((v) => v.from !== v.to);
@@ -345,6 +352,26 @@ class BankTranslator {
     const ask = cmd('multichoice', 0, 0, id, menu.cancel ? 0 : 1);
     if (values.length === 0) return this.into(menu.result, ask);
     return [...this.into(PICK, ask), cmd('copyvar', menu.result, PICK), ...values.map((v) => cmd('call_if_eq', PICK, v.from, this.helper(cmd('setvar', menu.result, v.to))))];
+  }
+
+  /** Los números de las contraseñas, con lo que hace cada uno. */
+  private passwords(make: (n: number) => ScriptCommand[]): ScriptCommand[] {
+    return Array.from({ length: PASSWORD.count }, (_, n) => cmd('call_if_eq', PASSWORD.variable, n, this.helper(...make(n))));
+  }
+
+  /** La contraseña de hoy (ScrCmd_GetBuenasPassword): su primera respuesta y cuál es la buena. */
+  private password(first: string | undefined, answer: string | undefined): ScriptCommand[] {
+    return this.passwords((n) => [cmd('setvar', variableName(first ?? ''), PASSWORD.first + n - (n % PASSWORD.group)), cmd('setvar', variableName(answer ?? ''), n % PASSWORD.group)]);
+  }
+
+  /** El menú con las tres respuestas del trío de hoy. */
+  private askPassword(result: string): ScriptCommand[] {
+    this.passwordMenu = false;
+    return this.passwords((n) => {
+      const id = `MULTI_${this.code}_Password${Math.floor(n / PASSWORD.group)}`;
+      this.multichoices[id] = Array.from({ length: PASSWORD.group }, (_, i) => this.context.message(PASSWORD.bank, PASSWORD.first + n - (n % PASSWORD.group) + i));
+      return this.into(result, cmd('multichoice', 0, 0, id, 1));
+    });
   }
 
   /** Cómo ha acabado el combate, con los números del original (`values`); los que no estén valen `other` o, si no se dice, igual que en el motor. */
@@ -454,6 +481,11 @@ class BankTranslator {
         const { menu } = this;
         const named = /^msg_(\d{4})(?:_\w+?)?_(\d{5})$/.exec(a ?? '');
         const value = v(op === 'MenuItemAdd' ? c : b);
+        // Las respuestas de la contraseña de Buena van en una variable: se montan todos los menús posibles.
+        if (menu && (a ?? '').startsWith('VAR_')) {
+          this.passwordMenu = true;
+          return [];
+        }
         menu?.items.push({ text: this.context.message(named?.[1] ?? menu.bank, Number(named?.[2] ?? a) || 0), value: typeof value === 'number' ? value : menu.items.length });
         return [];
       }
@@ -552,6 +584,10 @@ class BankTranslator {
       case 'ClearPhoneRematchSeeking': return [cmd('clearflag', this.seeking(a))];
       case 'SetPhoneCallTrigger': return [cmd('setflag', `FLAG_PHONE_${a}`)];
       case 'UnsetPhoneCallTrigger': return [cmd('clearflag', `FLAG_PHONE_${a}`)];
+      // Las tarjetas del Pokégear: la 2 es la radio; el mapa va siempre puesto.
+      case 'RegisterPokegearCard': return v(a) === 2 ? [cmd('setflag', RADIO_FLAG)] : [];
+      case 'RadioMusicIsPlaying': return this.keeping(v(a), ...this.into(b, cmd('specialvar', 'VAR_RESULT', op)));
+      case 'GetBuenasPassword': return this.password(a, b);
       case 'SetPokegearMapUnlockLevel': return [cmd('setvar', 'VAR_POKEGEAR_MAP', v(a))];
 
       // Las que solo usan los guiones que se escriben aquí (los del teléfono): lo que en el original es código C.

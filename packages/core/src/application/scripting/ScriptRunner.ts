@@ -90,7 +90,9 @@ import { HIDE_AND_SEEK_FOUND, hideAndSeekMove, nextHideAndSeekStep, type HideAnd
 import type { TilePositionData } from '../../domain/world/TilePosition';
 import type { RoamerService } from '../world/RoamerService';
 import { PhoneService } from '../phone/PhoneService';
+import { RadioService } from '../radio/RadioService';
 import { phoneDaysPassed } from '../../domain/phone/Phone';
+import { radioDaysPassed, radioEffect } from '../../domain/radio/Radio';
 import type { RecapService } from '../recap/RecapService';
 import type { TrainerHillService } from '../trainerhill/TrainerHillService';
 import { FrontierService } from '../frontier/FrontierService';
@@ -234,6 +236,7 @@ export class ScriptRunner {
         return this.run(script, null);
       },
     });
+    this.radio = new RadioService(session, repository, audio, random, { config: () => this.gameConfig(), now: () => this.clock?.now() ?? Date.now(), restoreMusic: () => this.playMapMusic() });
     this.vsSeeker = new VsSeekerService(session, presenter, audio, random, () => this.gameConfig());
     this.berries = new BerryService(session, repository, presenter, random, events, clock);
     this.ambient = new AmbientCries(session, audio, random, clock ?? undefined);
@@ -424,6 +427,9 @@ export class ScriptRunner {
   /** El teléfono con agenda, si el juego lo tiene. */
   readonly phone: PhoneService;
 
+  /** La radio, si el juego la tiene. */
+  readonly radio: RadioService;
+
   /** Un paso para el teléfono: devuelve si ha llamado alguien. */
   async phoneStep(): Promise<boolean> {
     if (this.running || this.session.mode !== 'overworld') return false;
@@ -513,6 +519,8 @@ export class ScriptRunner {
   /** `fadeMs`: la de antes se apaga primero (Overworld_ChangeMusicTo…); sin él, cambia en el acto (PlayNewMapMusic). */
   playMapMusic(fadeMs = 0): void {
     if (this.session.recapping) return;
+    // La música del mapa quita la de la radio.
+    this.session.radioSong = null;
     const music = this.mapMusic();
     if (music) this.audio.playMusic(music, { fadeMs });
     else this.audio.stopMusic(fadeMs || 500);
@@ -988,6 +996,12 @@ export class ScriptRunner {
         const engine = await this.engineReady();
         const { free, strVars } = await this.phone.boxSpace();
         return engine.patch(run, { temps: { ...run.temps, [resultVar ?? 'VAR_RESULT']: free }, strVars: Object.assign([...run.strVars], strVars) });
+      }
+      case 'radio.playing': {
+        // ¿Suena en la radio la música con ese número?
+        const engine = await this.engineReady();
+        const code = radioEffect((await this.gameConfig()).radio, this.session.radioSong)?.code;
+        return engine.patch(run, { temps: { ...run.temps, [resultVar ?? 'VAR_RESULT']: code !== undefined && code === run.temps['VAR_0x8004'] ? 1 : 0 } });
       }
       case 'clock.weekday':
       case 'clock.hour': {
@@ -1984,6 +1998,8 @@ export class ScriptRunner {
     if (player.data.rotatingNpc) player = player.with({ rotatingNpc: resetRotatingNpcDaily(player.data.rotatingNpc) });
     // Quien queda para combatir por teléfono se cansa de esperar.
     if (config.phone) player = phoneDaysPassed(player, config.phone, days, this.random);
+    // La contraseña de la radio.
+    if (config.radio) player = radioDaysPassed(player, config.radio, this.random);
     this.session.player = this.tv.daily(player, days);
   }
 
@@ -2437,8 +2453,10 @@ export class ScriptRunner {
     const lead = leadPokemon(player);
     const types = new Map((await this.allSpecies()).map((x) => [String(x.id), x.types]));
     const held = lead?.heldItemId ? await this.repository.getItem(lead.heldItemId as never).catch(() => null) : null;
+    const config = await this.gameConfig();
+    const onAir = radioEffect(config.radio, this.session.radioSong);
     return {
-      ignoreAbility, time: this.session.encounterTime, flute: fluteOf(player, (await this.gameConfig()).field.fluteFlags), weather: this.session.weather,
+      ignoreAbility, time: this.session.encounterTime, flute: onAir?.rate ?? fluteOf(player, config.field.fluteFlags), broadcast: onAir?.broadcast ?? null, weather: this.session.weather,
       leadHoldEffect: held?.holdEffect ?? null, typesOf: (id) => types.get(id) ?? [],
     };
   }

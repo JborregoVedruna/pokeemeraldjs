@@ -14,6 +14,7 @@ export * from './audio';
 export * as Mart from './shop/Mart';
 export * as Storage from './storage/PokemonStorage';
 export * from './phone/Phone';
+export * from './radio/Radio';
 export * from './pokenav/MatchCall';
 export * from './pokenav/MonRanking';
 export * from './berries/BerryTree';

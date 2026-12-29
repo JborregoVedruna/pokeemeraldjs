@@ -1,4 +1,5 @@
 import { checkRotatingGates, rotateOrientation } from '../../domain/world/RotatingGates';
+import { radioEffect } from '../../domain/radio/Radio';
 import { fluteOf, leadPokemon, type EncounterContext } from '../../domain/world/LeadPokemon';
 import { adjustFriendship } from '../../domain/pokemon/Friendship';
 import type { PlayerState } from '../../domain/player/PlayerState';
@@ -92,13 +93,16 @@ export class MovePlayerUseCase {
       this.data.getAllSpecies().catch(() => null),
       lead?.heldItemId ? this.data.getItem(lead.heldItemId as never).catch(() => null) : null,
     ]);
+    const onAir = radioEffect(this.config?.radio, this.session.radioSong);
     const behavior = (at: TilePosition) => (map.contains(at) ? map.tileAt(at).behavior : null);
     return {
       immune: this.session.wildImmunitySteps < WILD_IMMUNITY_STEPS,
       time: this.session.encounterTime,
       disabled: !feature(this.config, 'encounters.random') || featureOn(this.config, 'encounters.disabledFlag', player),
       newTile: behavior(player.position) !== behavior(player.position.step(direction)),
-      flute: fluteOf(player, this.config?.field.fluteFlags),
+      // La marcha y la nana de la radio hacen lo mismo que las flautas, y mandan sobre ellas.
+      flute: onAir?.rate ?? fluteOf(player, this.config?.field.fluteFlags),
+      broadcast: onAir?.broadcast ?? null,
       weather: this.session.weather,
       leadHoldEffect: held?.holdEffect ?? null,
       ...(species ? { typesOf: (id: string) => species.get(id as never)?.types ?? [] } : {}),

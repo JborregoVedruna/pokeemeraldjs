@@ -20,6 +20,9 @@ interface Entry {
   readonly land: Group;
   readonly surf: Group;
   readonly rock_smash: Group;
+  /** Las dos especies de cada una con la radio puesta. */
+  readonly hoenn?: readonly Versioned<string>[];
+  readonly sinnoh?: readonly Versioned<string>[];
   readonly fishing: { readonly old_rod: Group; readonly good_rod: Group; readonly super_rod: Group };
 }
 
@@ -45,17 +48,26 @@ const slotsOf = (group: Group, weights: readonly number[], hour: keyof Hours): E
     return { speciesId: speciesId(species) as SpeciesId, minLevel: typeof level === 'number' ? level : level.min, maxLevel: typeof level === 'number' ? level : level.max, weight: weights[i] ?? 0 };
   }).filter((s) => s.speciesId !== 'none' && s.weight > 0);
 
+/** Los huecos de la hierba que cambian con la música de Hoenn o de Sinnoh (`EncSlotArray_Update_HoennSinnohSounds`): el 2 y el 3 con la primera especie, y el 4 y el 5 con la segunda. */
+const broadcastsOf = (entry: Entry): Pick<EncounterTable, 'broadcasts'> => {
+  const heard = (['hoenn', 'sinnoh'] as const).flatMap((name) => {
+    const [first, second] = (entry[name] ?? []).map((s) => speciesId(ours(s)) as SpeciesId);
+    return first && second && first !== 'none' && second !== 'none' ? [[name, { 2: first, 3: first, 4: second, 5: second }] as const] : [];
+  });
+  return heard.length > 0 ? { broadcasts: Object.fromEntries(heard) } : {};
+};
+
 /** Las tablas de un mapa. En la hierba, una por hora solo si cambian con ella. */
 const tablesOf = (entry: Entry): EncounterTable[] => {
   const out: EncounterTable[] = [];
-  const add = (method: EncounterTable['method'], group: Group, weights: readonly number[]): void => {
+  const add = (method: EncounterTable['method'], group: Group, weights: readonly number[], extra: Pick<EncounterTable, 'broadcasts'> = {}): void => {
     const slots = slotsOf(group, weights, 'day');
-    if (group.rate > 0 && slots.length > 0) out.push({ method, rate: group.rate, slots });
+    if (group.rate > 0 && slots.length > 0) out.push({ method, rate: group.rate, slots, ...extra });
   };
   const byHour = (Object.keys(HOURS) as TimeOfDay[]).map((time) => ({ time, slots: slotsOf(entry.land, WEIGHTS.land, HOURS[time]) }));
   if (new Set(byHour.map((h) => JSON.stringify(h.slots))).size > 1 && entry.land.rate > 0) {
-    out.push(...byHour.map(({ time, slots }) => ({ method: 'land' as const, time, rate: entry.land.rate, slots })));
-  } else add('land', entry.land, WEIGHTS.land);
+    out.push(...byHour.map(({ time, slots }) => ({ method: 'land' as const, time, rate: entry.land.rate, slots, ...broadcastsOf(entry) })));
+  } else add('land', entry.land, WEIGHTS.land, broadcastsOf(entry));
   add('water', entry.surf, WEIGHTS.water);
   add('rock_smash', entry.rock_smash, WEIGHTS.rock_smash);
   add('fishing_old', entry.fishing.old_rod, WEIGHTS.fishing);

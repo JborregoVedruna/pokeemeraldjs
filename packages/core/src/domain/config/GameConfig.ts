@@ -1085,6 +1085,8 @@ export interface GameConfig {
   readonly shakeTrees?: import('../world/ShakeTrees').ShakeTreesConfig;
   /** El teléfono con su agenda, a la que se llama y desde la que llaman. */
   readonly phone?: import('../phone/Phone').PhoneConfig;
+  /** La radio del aparato, con sus emisoras y sus programas. */
+  readonly radio?: import('../radio/Radio').RadioConfig;
   readonly rematch?: RematchConfig & {
     /** Flag del MATCH CALL (FLAG_HAS_MATCH_CALL): sin ella no se registra ni llama nadie. */
     readonly matchCallFlag: string;

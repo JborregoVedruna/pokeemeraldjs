@@ -5,6 +5,7 @@ import { ARROW_EXIT_DIRECTIONS, BEHAVIOR_SCRIPTS, Collision, LEDGE_DIRECTIONS, S
 import { TilePosition } from '../../world/TilePosition';
 import { isObjectVisible, type EncounterMethod, type EncounterTable, type MapEvent, type MapTile, type WorldMap } from '../../world/WorldMap';
 import { DIRECTION_DELTA } from '../../world/Direction';
+import { withBroadcast } from '../../radio/Radio';
 import { attractedSlot, leadEncounterRate, lureActive, repelLevel, scaresAway, wildLevel, type EncounterContext } from '../../world/LeadPokemon';
 import type { OverworldEngine, StepInput, StepOutcome, StepResult, TrainerSighting, WildEncounter } from '../OverworldEngine';
 import type { RandomSource } from '../RandomSource';
@@ -394,8 +395,10 @@ export class GridOverworldEngine implements OverworldEngine {
     // Sin ningún Pokémon que pueda luchar no hay encuentros (como al principio del juego).
     if (!player.firstAblePokemon()) return null;
     const context = options.context ?? {};
-    const table = map.encounterTable(method, context.time ?? null);
-    if (!table || table.slots.length === 0) return null;
+    const usual = map.encounterTable(method, context.time ?? null);
+    if (!usual || usual.slots.length === 0) return null;
+    // La radio puede cambiar algunos salvajes.
+    const table = withBroadcast(usual, context.broadcast);
 
     // WildEncounterCheck: en bici, un 80 %; luego la flauta, el Amuleto y la habilidad del primero.
     const bike = isOnBike(player.data.movementMode) ? 0.8 : 1;

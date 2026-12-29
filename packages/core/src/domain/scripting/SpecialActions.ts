@@ -48,6 +48,8 @@ export const SPECIAL_ACTIONS = [
   'help.set', 'help.backup', 'help.restore', 'help.from_map',
   // ---- el teléfono: preparar los textos y las variables de una llamada (VAR_0x8004: el contacto) y los huecos libres de las cajas
   'phone.prepare', 'phone.box_space',
+  // ---- la radio: si suena la música con ese número (VAR_0x8004)
+  'radio.playing',
   // ---- haberse curado en un Centro, para contarlo al continuar la partida
   'recap.rest',
   // ---- quien sigue al jugador

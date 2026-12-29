@@ -119,6 +119,8 @@ export class GameSession {
   cyclingChallenge: { startMs: number; collisions: number } | null = null;
   /** A qué hora se miran las tablas de encuentros (null: el juego no las cambia con la hora). */
   encounterTime: EncounterTime | null = null;
+  /** La canción de la radio que suena en vez de la del mapa. */
+  radioSong: string | null = null;
   /** gChainFishingDexNavStreak: pescados seguidos. */
   fishingChain = 0;
   /** gFollowerSteps: pasos desde que es otro el primero del equipo (no se guarda). */

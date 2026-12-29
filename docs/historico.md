@@ -1432,4 +1432,9 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
   `menus/PhoneScreen.ts`): se llama a los apuntados, se ordenan y se mueven, y ellos llaman cada diez minutos como mucho o cuando pasa algo (el huevo, las
   cajas llenas, cada cincuenta capturados…). Lo que dice cada uno son guiones que escribe el extractor (`heartgold/phone.ts`, `phoneScripts.ts` y
   `phoneConfig.ts`). Los entrenadores dan su número al vencerlos, quedan para otro combate y guardan regalos; los líderes quedan en el Dojo.
+- **Radio del Pokégear.** En el motor, una radio genérica (`GameConfig.radio`; `domain/radio/Radio.ts`, `RadioService`, `menus/RadioScreen.ts` y
+  `radioReel.ts`): un dial con emisoras que se cogen con ruido al lado de su sitio, programas que se turnan cada hora, anuncios, y música que sigue
+  sonando al guardarla hasta que cambia la del mapa. El extractor (`heartgold/radio.ts`) saca los once programas con sus condiciones. La marcha y la
+  nana hacen lo que las flautas; las músicas de Hoenn y Sinnoh cambian los salvajes (`EncounterTable.broadcasts`); la Poké Flauta despierta a
+  Snorlax (`radio.playing`), y la contraseña de Buena vale para la Tarjeta Azul. El dial es de los juegos de GAME BOY: en DS se arrastraba con el lápiz.
 - **Pantalla del nombre**: el dibujo del protagonista usa la medida que dice el índice de personajes (los de HeartGold son de 32 de ancho).

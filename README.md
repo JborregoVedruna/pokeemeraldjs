@@ -414,6 +414,7 @@ el `public/` del juego.
 | Personajes, clases de entrenador y sus dibujos | `assets/characters` y `assets/trainers` | los mismos ficheros |
 | Personaje sin gráfico | un monigote dibujado con código (`npcTexture`, `CharacterSprites.ts`) | darle su gráfico |
 | Fondo del teléfono y su agenda | azul liso (`BACK` en `menus/PhoneScreen.ts`), con el marco de OPCIONES | todavía no se puede |
+| Radio: fondo, dial, aguja y lo que se deja leer cada renglón | azul liso, marcas grises, aguja roja y 90 fotogramas (`menus/RadioScreen.ts` y `READ_FRAMES` en `radioReel.ts`) | todavía no se puede |
 | Marcos, fuentes, colores de ventana y bocadillos | `data/ui.json` y `assets/ui` | los mismos ficheros |
 | Fondo del menú principal | azul, `[33, 132, 255]` | `title.mainMenuBackground` |
 | Fondo de combate de una escena que no se conoce | `building` | `GameConfig.battleScenes` |
@@ -959,7 +960,8 @@ apagados en los otros dos juegos.
 **¿Se hacen, y cómo, en estilo GBA?**
 
 7. Pokéathlon (y su tienda y récords), Voltorb Flip y el Casino, concurso de captura de bichos, minijuegos táctiles.
-8. Pokégear: radio y fotos. La agenda, las llamadas y las revanchas ya están; las llamadas de la historia siguen en la ventana de llamadas de GBA.
+8. Pokégear: fotos. La agenda, las llamadas, las revanchas y la radio ya están. De la radio falta lo que depende de cosas que aún no hay: las noticias de
+   apariciones masivas (en HeartGold no están hechas) y que con la señal de los Unown salgan antes las letras que faltan. Las llamadas de la historia siguen en la ventana de llamadas de GBA.
 9. Bonguris y Pokéwalker, sellos de las Poké Ball, muebles de casa.
 10. Frente Batalla de HeartGold y Zona Safari personalizable.
 11. Tren magneto, cinemáticas de Ho-Oh, Lugia y los demás legendarios, película de introducción y mecanismos en 3D (la cascada de Aníbal, por ejemplo,

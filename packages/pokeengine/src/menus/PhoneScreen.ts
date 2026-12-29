@@ -4,6 +4,7 @@ import { ScrollArrow } from '../gba/ScrollArrow';
 import { Layer, runFrames } from './frameScreen';
 import { runGbaMenu } from './GbaMenu';
 import { ListCursor } from './ListCursor';
+import { runRadio } from './RadioScreen';
 import { MENU_DEPTH, frame, type MenuContext } from './ui';
 
 /** El fondo, y las cajas de la lista y del pie, en píxeles. */
@@ -115,11 +116,12 @@ export const runPhoneBook = async (ctx: MenuContext): Promise<void> => {
   }
 };
 
-/** El aparato: el mapa y el teléfono, cada uno con su fila. Devuelve cuando se cierra. */
+/** El aparato: el mapa, la radio y el teléfono, cada uno con su fila. Devuelve cuando se cierra. */
 export const runPhoneDevice = async (ctx: MenuContext): Promise<void> => {
   const mapScript = (await ctx.app.queries.gameConfig()).phone?.mapScript;
-  // El mapa, solo si el juego tiene uno.
-  const entries = [...(mapScript ? ['map' as const] : []), 'phone' as const, 'quit' as const];
+  const radio = await ctx.app.radio.available();
+  // El mapa, solo si el juego tiene uno; la radio, cuando se consigue.
+  const entries = [...(mapScript ? ['map' as const] : []), ...(radio ? ['radio' as const] : []), 'phone' as const, 'quit' as const];
   let initial = 0;
   for (;;) {
     const back = ctx.scene.add.rectangle(0, 0, 240, 160, BACK).setOrigin(0).setDepth(MENU_DEPTH).setScrollFactor(0);
@@ -129,6 +131,7 @@ export const runPhoneDevice = async (ctx: MenuContext): Promise<void> => {
     if (!entry || entry === 'quit') return;
     initial = picked;
     if (entry === 'phone') await runPhoneBook(ctx);
+    else if (entry === 'radio') await runRadio(ctx);
     else await ctx.inWorld(() => ctx.app.scripts.run(mapScript ?? '', null));
   }
 };

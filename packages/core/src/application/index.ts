@@ -9,6 +9,7 @@ export * from './rules/RuledData';
 export * from './shop/MartFlow';
 export * from './pc/PcFlows';
 export * from './phone/PhoneService';
+export * from './radio/RadioService';
 export * from './pokenav/PokenavService';
 export * from './berries/BerryService';
 export * from './easychat/EasyChatFlow';

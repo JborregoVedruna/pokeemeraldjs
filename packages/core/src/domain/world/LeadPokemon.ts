@@ -17,6 +17,8 @@ export interface EncounterContext {
   readonly newTile?: boolean;
   /** Flauta Blanca o Negra tocada en este mapa (ApplyFluteEncounterRateMod). */
   readonly flute?: 'up' | 'down' | null;
+  /** La emisión de la radio que cambia los salvajes (`EncounterTable.broadcasts`). */
+  readonly broadcast?: string | null;
   /** Clima del mapa (Velo Arena y Manto Níveo). */
   readonly weather?: string | null;
   /** Efecto del objeto que lleva el primero (Amuleto: HOLD_EFFECT_REPEL). */
