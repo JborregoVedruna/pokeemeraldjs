@@ -21,6 +21,7 @@ import { frameOf, isOutside, reachable, type Frame } from './frame';
 import texts from './game-en.json';
 import { radioConfig, readRadio } from './radio';
 import { filmFiles } from './films';
+import { mapStageFiles } from './mapStage';
 import { FLIP_BANK, flipCardsPictures, flipCardsTexts } from './flipCards';
 import { JUDGING, readBugContest } from './bugContest';
 import { readSavings } from './savings';
@@ -314,7 +315,7 @@ class HeartGoldExtraction {
     this.pictures(titlePictures(source, decodeIndexed));
     this.pictures(badgePictures(source));
     this.pictures(flipCardsPictures(source, decodeIndexed));
-    for (const { path, data } of filmFiles(source)) this.write(`assets/${path}`, data instanceof Buffer ? data : JSON.stringify(data));
+    for (const { path, data } of [...filmFiles(source), ...mapStageFiles(source, encodeRgba)]) this.write(`assets/${path}`, data instanceof Buffer ? data : JSON.stringify(data));
     for (const name of INTRO_ASSETS) this.write(`assets/intro/${name.replace('birch', 'professor')}.png`, readFileSync(join(this.dirs.intro, `assets/intro/${name}.png`)));
     // Los retratos de DS son del doble de alto: Oak es el de Rojo Fuego (con sitio debajo para que pise el foco), y los protagonistas, los de los combates.
     const oakPicture = decodeOwnRgba(readFileSync(join(this.dirs.base, 'assets/oak/oak.png')));

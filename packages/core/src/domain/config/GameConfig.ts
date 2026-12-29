@@ -1089,6 +1089,8 @@ export interface GameConfig {
   readonly rockSmash?: import('../world/RockSmash').RockSmashConfig;
   /** Las escenas de cine en 3D que lanzan los guiones, por su número. */
   readonly films?: readonly import('../scene3d/Film').Film[];
+  /** Lo que los guiones pueden poner encima del mapa en una escena: efectos, encuadres y quien baja del cielo. */
+  readonly mapStage?: import('../scene3d/MapStage').MapStage;
   /** Los trajes que el jugador puede llevar puestos. */
   readonly outfits?: readonly import('../player/Outfit').Outfit[];
   /** Los árboles de los que caen Pokémon al sacudirlos. */

@@ -965,8 +965,8 @@ apagados en los otros dos juegos.
    apariciones masivas (en HeartGold no están hechas) y que con la señal de los Unown salgan antes las letras que faltan. Las llamadas de la historia siguen en la ventana de llamadas de GBA.
 9. Sellos de las Poké Ball. El Pokéwalker y los muebles de casa no se hacen (decidido el 2026-12-29). De los Bonguris solo falta el zumo, que es del Pokéathlon.
 10. Frente Batalla de HeartGold y Zona Safari personalizable.
-11. Cinemáticas de Ho-Oh, Lugia y los demás legendarios, película de introducción y mecanismos en 3D (la cascada de Aníbal, por ejemplo,
-    funciona pero no se ve moverse).
+11. Película de introducción y mecanismos en 3D (la cascada de Aníbal, por ejemplo, funciona pero no se ve moverse). La escena de Arceus en las
+    Ruinas Sinjoh y la de Celebi no están: son de Pokémon que solo se repartían en eventos.
 14. Wi-Fi y Salón Unión (FASE MULTIJUGADOR).
 
 **Detalles que no casan del todo:** las barreras de los controles de paso no tienen dibujo; el recuento de Oak no excluye a los singulares; el área de la

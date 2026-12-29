@@ -106,14 +106,14 @@ describe('modelos', () => {
     const four = [vertex(0, 0, 0), vertex(1, 0, 0), vertex(1, 0, 1), vertex(0, 0, 1)] as const;
     expect(pointsOf([[0x40, u32(0)], ...four.slice(0, 3)])).toEqual([[[0, 0, 0], [1, 0, 0], [1, 0, 1]]]);
     expect(pointsOf([[0x40, u32(1)], ...four])).toHaveLength(2);
-    expect(pointsOf([[0x40, u32(2)], ...four])).toEqual([[[0, 0, 0], [1, 0, 0], [1, 0, 1]], [[1, 0, 0], [1, 0, 1], [0, 0, 1]]]);
+    expect(pointsOf([[0x40, u32(2)], ...four])).toEqual([[[0, 0, 0], [1, 0, 0], [1, 0, 1]], [[1, 0, 1], [1, 0, 0], [0, 0, 1]]]);
     expect(pointsOf([[0x40, u32(3)], ...four])).toEqual([[[0, 0, 0], [1, 0, 0], [1, 0, 1]], [[1, 0, 0], [0, 0, 1], [1, 0, 1]]]);
   });
 
   it('las formas cortas de dar un vértice y lo que se salta', () => {
     const ten = (x: number, y: number, z: number): Buffer => u32((x & 1023) | ((y & 1023) << 10) | ((z & 1023) << 20));
     expect(pointsOf([[0x40, u32(2)], [0x29, u32(0)], [0x24, ten(64, 128, -64)], [0x25, fx16(3, 4)], [0x26, fx16(5, 6)], [0x27, fx16(7, 1)], [0x28, ten(-512, 0, 0)]])).toEqual([
-      [[1, 2, -1], [3, 4, -1], [5, 4, 6]], [[3, 4, -1], [5, 4, 6], [5, 7, 1]], [[5, 4, 6], [5, 7, 1], [4.88, 7, 1]],
+      [[1, 2, -1], [3, 4, -1], [5, 4, 6]], [[5, 4, 6], [3, 4, -1], [5, 7, 1]], [[5, 4, 6], [5, 7, 1], [4.88, 7, 1]],
     ]);
   });
 
@@ -124,7 +124,7 @@ describe('modelos', () => {
     }))).triangles;
     expect(triangle!.points[0]).toMatchObject({ s: 4, t: -3, tint: [1, 0, 1] });
     expect(triangle!.points[1].tint).toEqual([1, 1, 1]);
-    expect(triangle!.material).toEqual({ name: 'muro', texture: 't', palette: 'p', alpha: 1, repeatS: true, repeatT: true, flipS: true, flipT: true, scaleS: 2, scaleT: 3, front: false, back: false });
+    expect(triangle!.material).toEqual({ name: 'muro', texture: 't', palette: 'p', alpha: 1, repeatS: true, repeatT: true, flipS: true, flipT: true, scaleS: 2, scaleT: 3, front: false, back: false, lit: false });
   });
 
   it('los nodos mueven, giran y agrandan, y se guardan en la pila', () => {
@@ -141,10 +141,35 @@ describe('modelos', () => {
     expect(pointsOf([[0x14, u32(3)], ...shape], { nodes: [move, move], sbc: [0x26, 0, 0, 0, 3, 0x46, 1, 0, 0, 3, 4, 0, 5, 0, 1] })[0]![0]).toEqual([11, 0, 0]);
   });
 
+  it('la piel que siguen dos huesos a la vez va a medias entre los dos', () => {
+    const shape = [[0x40, u32(0)], vertex(1, 0, 0), vertex(0, 1, 0), vertex(0, 0, 1)] as const;
+    const [still, moved] = [u16(7, 0), Buffer.concat([u16(6, 0), fx32(2, 0, 0)])];
+    // Las matrices de la piel: la de siempre, en 84 bytes cada una.
+    const own = Buffer.concat([fx32(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0), Buffer.alloc(36)]);
+    // Cada hueso se guarda en su sitio de la pila; la mezcla, mitad y mitad, en el 2, y de ahí se saca.
+    expect(pointsOf(shape, { nodes: [still, moved], skin: Buffer.concat([own, own]), sbc: [0x26, 0, 0, 0, 0, 0x26, 1, 0, 0, 1, 9, 2, 2, 0, 0, 128, 1, 1, 128, 3, 2, 4, 0, 5, 0, 1] })).toEqual([[[2, 0, 0], [1, 1, 0], [1, 0, 1]]]);
+  });
+
+  it('los carteles se apuntan, del todo o solo de lado', () => {
+    const shape = displayList([0x40, u32(0)], vertex(1, 0, 0), vertex(0, 1, 0), vertex(0, 0, 1));
+    const facing = (sbc: readonly number[]): string[] => [...readModel(nitroOf('BMD0', modelBlock('m', { shapes: [shape], sbc }))).facing.values()];
+    expect([facing([7, 0, 4, 0, 5, 0, 1]), facing([8, 0, 4, 0, 5, 0, 1]), facing([4, 0, 5, 0, 1])]).toEqual([['all'], ['y'], []]);
+    // Con la matriz sacada de la pila y vuelta a guardar.
+    expect(facing([0x26, 0, 0, 0, 3, 0x67, 0, 4, 3, 3, 4, 4, 0, 5, 0, 1])).toEqual(['all']);
+  });
+
+  it('la luz oscurece lo que no la mira', () => {
+    const normal = (y: number): Gpu => [0x21, u32((y & 1023) << 10)];
+    const shape = displayList([0x40, u32(0)], normal(511), vertex(1, 0, 0), normal(-511), vertex(0, 1, 0), normal(0), vertex(0, 0, 1));
+    const [triangle] = readModel(nitroOf('BMD0', modelBlock('m', { shapes: [shape], materials: [{ name: 'm', lit: true }], sbc: [4, 0, 5, 0, 1] }))).triangles;
+    // De cara a la luz, casi del todo; de espaldas o sin saber hacia dónde mira, en sombra.
+    expect(triangle!.points.map((p) => Math.round(p.tint[0] * 100) / 100)).toEqual([0.95, 0.75, 0.75]);
+  });
+
   it('lo que no se ve no sale, y la escala se quita con su orden', () => {
     const shape = [[0x40, u32(0)], vertex(1, 0, 0), vertex(0, 1, 0), vertex(0, 0, 1)] as const;
     expect(pointsOf(shape, { sbc: [4, 0, 2, 0, 0, 5, 0, 1] })).toEqual([]);
-    expect(pointsOf(shape, { scale: 4, sbc: [0x0b, 4, 0, 5, 0, 0x2b, 5, 0, 9, 0, 1, 0, 0, 0, 1] }).map((t) => t[0]![0])).toEqual([4, 1]);
+    expect(pointsOf(shape, { scale: 4, sbc: [0x0b, 4, 0, 5, 0, 0x2b, 5, 0, 1] }).map((t) => t[0]![0])).toEqual([4, 1]);
     const empty = nitroOf('BMD0', Buffer.concat([Buffer.from('MDL0'), u32(0), Buffer.from([0, 0]), u16(0, 0, 8, 4, 4)]));
     expect(() => readModel(empty)).toThrow('ningún modelo');
   });

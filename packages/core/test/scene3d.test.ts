@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { drawScene3D, filmFor, orbit, type Camera3D, type Pixels, type Scene3D, type Scene3DPart } from '../src';
+import { drawScene3D, filmFor, framed, orbit, type Camera3D, type Pixels, type Scene3D, type Scene3DPart } from '../src';
 
 const STILL = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0];
 const WHITE = 0xffffff;
@@ -95,5 +95,22 @@ describe('las escenas en 3D', () => {
   it('las películas eligen sus escenas por la hora y quien juega', () => {
     const film = { shots: [{ scene: 'a_{time}_{gender}', camera: CAMERA }, { scene: 'b', camera: CAMERA }] };
     expect(filmFor(film, 'night', 'female').shots.map((s) => s.scene)).toEqual(['a_night_female', 'b']);
+    // Al atardecer, las que tienen el suyo; para las demás ya es de noche.
+    const dusk = { shots: [{ scene: '{light}', camera: CAMERA }, { scene: '{time}', camera: CAMERA }] };
+    expect((['day', 'evening', 'night'] as const).map((light) => filmFor(dusk, light, 'male').shots.map((s) => s.scene))).toEqual([['day', 'day'], ['evening', 'night'], ['night', 'night']]);
+  });
+
+  it('los carteles miran a la cámara, del todo o girando solo de lado', () => {
+    // De perfil no se ve nada; los carteles se vuelven hacia quien mira.
+    const aside = [0, 0, 1, 0, 0, 1, 0, 0, -1, 0, 0, 0];
+    expect(draw(scene([square(0)], [aside]))[5]).toBe(NONE);
+    expect((['all', 'y'] as const).map((how) => draw({ ...scene([square(0)], [aside]), facing: { 0: how } })[5])).toEqual(['ffffffff', 'ffffffff']);
+    // Desde justo encima, el que solo gira de lado sigue de pie y se ve de canto.
+    const above: Camera3D = { ...CAMERA, from: [0, 10, 0.001] };
+    expect((['all', 'y'] as const).map((how) => draw({ ...scene([square(0)], [aside]), facing: { 0: how } }, 0, above)[5])).toEqual(['ffffffff', NONE]);
+  });
+
+  it('un encuadre no enseña lo de fuera del mapa, si el mapa no cabe en la pantalla', () => {
+    expect([framed(0, 400, 240), framed(200, 400, 240), framed(390, 400, 240), framed(-50, 100, 240)]).toEqual([120, 200, 280, -50]);
   });
 });

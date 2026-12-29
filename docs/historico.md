@@ -1435,6 +1435,11 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
 - **Tren magneto.** Lleva de Trigal a Azafrán y de vuelta (antes no hacía nada), con la película del original: los mismos modelos en 3D, pintados a 240 × 160, sin
   suavizar y con los colores de GBA. Lo que hay detrás vale para otras escenas: el extractor prepara el modelo con su animación (`heartgold/scene3d.ts` y `films.ts`), el
   motor lo pinta (`core/domain/scene3d/Scene3D.ts`) y `GameConfig.films` dice los planos, que lanza `special` con `film.play`.
+- **La llegada de Ho-Oh y la de Lugia.** La danza de las bailarinas con la campana flotando, las hojas o las olas, la cámara recorriendo el sitio, la película en 3D
+  del original (la de Ho-Oh cambia con la hora) y él bajando del cielo. Con lo mismo se ven las trampas de la guarida del Team Rocket, las alas de colores y la luz del
+  faro. En el motor es genérico: `GameConfig.mapStage` (`core/domain/scene3d/MapStage.ts`, `overworld/MapEffects.ts`) y las acciones `map_effect.show`, `map_effect.hide`,
+  `camera.pan_to` y `object.descend`; los datos, en `heartgold/mapStage.ts`. Los encuadres y los sitios de las cosas están ajustados a los 240 × 160 de GBA, y la luz de
+  los modelos va simplificada.
 - **Trajes.** El del Team Rocket, para colarse en su guarida, y el del Pokéathlon (`GameConfig.outfits` y `domain/player/Outfit.ts`): una bandera, sus dibujos de mapa y
   lo que no se puede hacer con él puesto (con el del Team Rocket, ni bici, ni caña, ni volar, ni escaparse). Los guiones preguntan cómo va el jugador con `player.look_state`.
 - **Casino con Voltorb Flip.** El juego de levantar cartas, con sus ochenta tableros, sus niveles y sus marcas. En el motor es genérico

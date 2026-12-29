@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { filmFiles, readFilms } from '../../src/heartgold/films';
 import type { Joint } from '../../src/heartgold/model';
-import { Atlas, bakeScene, readJointAnimation, readSwaps } from '../../src/heartgold/scene3d';
+import { Atlas, bakeScene, joinScenes, readAnimations, readFades, readJointAnimation, readScrolls, readSwaps } from '../../src/heartgold/scene3d';
 import { decodeOwnRgba } from '../../src/lib/png';
 import { dictionaryOf, displayList, fx16, fx32, modelBlock, narcOf, nitroOf, rgb, sourceOf, texBlock, u16, u32, vertex } from './nitro';
 
@@ -87,6 +87,52 @@ const model = (): Buffer => nitroOf('BMD0', modelBlock('m', {
 }), texBlock([{ name: 't', format: 4, texels: Buffer.alloc(64, 1) }, { name: 'u', format: 4, texels: Buffer.alloc(64, 2) }], [['p', [0, rgb(31, 0, 0), rgb(0, 31, 0)]]]));
 const slide = (): Buffer => joints(2, [Buffer.concat([u32(0x10 | 0x20 | 0x40 | 0x200), u32(0, 0x14 + 4 + 4 + 16), fx32(0, 0)])], { data: fx32(0, 3) });
 
+/** El material `mat` se corre: siempre un cuarto a lo ancho, y cada vez más a lo alto. */
+const scrolls = (): Buffer => {
+  const constant = 0x20000000;
+  const curves = u32(constant, 4096, constant, 4096, constant, 0, constant, 1024, 0x10000000 | 2, 0);
+  const dictionary = dictionaryOf([['mat', curves]]);
+  // Dónde están los dos valores de la última curva: detrás del índice.
+  dictionary.writeUInt32LE(8 + dictionary.length, dictionary.readUInt16LE(6) + 4 + 36);
+  return animation('BTA0', Buffer.concat([Buffer.from('M\0AT', 'latin1'), u16(2, 0), dictionary, fx16(0, 0.5)]));
+};
+/** El material `mat` se va; el material `fijo` está siempre igual. */
+const fades = (): Buffer => {
+  const at = 8 + dictionaryOf([['mat', Buffer.alloc(20)], ['fijo', Buffer.alloc(20)]]).length;
+  return animation('BMA0', Buffer.concat([Buffer.from('M\0AM', 'latin1'), u16(2, 0), dictionaryOf([['mat', u32(0, 0, 0, 0, at)], ['fijo', u32(0, 0, 0, 0, 0x20000000 | 31)]]), Buffer.from([31, 0])]));
+};
+
+describe('lo que se corre y lo que se transparenta', () => {
+  it('se lee de cada material, en cada fotograma', () => {
+    const scroll = readScrolls(scrolls()).get('mat')!;
+    expect([scroll(0), scroll(1)]).toEqual([[-0.25, 0], [-0.25, 0.5]]);
+    const fade = readFades(fades());
+    expect([0, 1].map((f) => [fade.get('mat')!(f), fade.get('fijo')!(f)])).toEqual([[1, 1], [0, 1]]);
+  });
+
+  it('cada fichero se lee según su clase, y la escena lo lleva todo', () => {
+    const scene = bakeScene(model(), new Atlas(), readAnimations([slide(), swaps(), scrolls(), fades()]));
+    expect(scene.frames).toBe(2);
+    // Sin huesos que se muevan, dura lo que la más larga; con ellos, lo que ellos.
+    expect([readAnimations([swaps(), fades()]).frames, readAnimations([swaps(), slide()]).frames, readAnimations([slide(), swaps()]).frames]).toEqual([4, 2, 2]);
+    // En puntos del dibujo, que es de 8 × 8.
+    expect(scene.parts[0]).toMatchObject({ swaps: [[0, 0], [2, 1]], scroll: [-2, 0, -2, 4], alpha: [1, 0] });
+  });
+
+  it('dos escenas en una: los huesos de la segunda van detrás', () => {
+    const one = bakeScene(model(), new Atlas());
+    const two = { ...bakeScene(model(), new Atlas(), readAnimations([slide()])), facing: { 0: 'y' as const } };
+    const both = joinScenes([one, two]);
+    expect([both.frames, both.bones.length, both.facing, both.parts.map((p) => p.vertices[0])]).toEqual([2, 2, { 1: 'y' }, [0, 1]]);
+    expect(joinScenes([one, one])).not.toHaveProperty('facing');
+  });
+
+  it('un cartel sigue siéndolo en la escena', () => {
+    const board = nitroOf('BMD0', modelBlock('m', { shapes: [displayList([0x40, u32(0)], vertex(0, 0, 0), vertex(1, 0, 0), vertex(0, 1, 0))], sbc: [7, 0, 4, 0, 5, 0, 1] }));
+    expect(bakeScene(board, new Atlas()).facing).toEqual({ 0: 'all' });
+  });
+});
+
 describe('las escenas preparadas', () => {
   it('sin animaciones: un fotograma, sin repetir vértices', () => {
     const atlas = new Atlas();
@@ -138,5 +184,28 @@ describe('las películas', () => {
     expect(files.map((f) => f.path)).toContain('films/train1_0_night_female.png');
     expect(files[0]!.data).toMatchObject({ frames: 2, textures: [{ x: 0, y: 0 }, { x: 0, y: 8 }] });
     expect(filmFiles(sourceOf({}))).toEqual([]);
+  });
+
+  /** El código de una cámara y el de una tabla de modelos, cada uno con sus animaciones. */
+  const view = (name: string): string => `static const Camera ${name} = {\n    .target.x = -FX32_CONST(1),\n    .target.y = 0,\n    .target.z = 0,\n    .param.distance = FX32_CONST(10),\n    .param.angle.x = 0,\n    .param.angle.y = 0x4000,\n    .param.perspective = 0x2000,\n    .nearClip = FX32_CONST(9),\n};\n`;
+  const table = (name: string, ...sets: string[]): string => `static const Models ${name}[] = {\n${sets.map((set) => `    {\n        .model = 0,\n        .anims = { ${set} },\n    },\n`).join('')}};\n`;
+  const legends = sourceOf({
+    'src/application/ho_oh_cinematic.c': ['sHoOhCinematicCamera', 'sHoOhCinematicSecondSceneCamera'].map(view).join('') + ['sHoOhCinematicModels', 'sHoOhCinematicSecondSceneModels'].map((n) => table(n, '1, MODEL_ANIM_NONE', '1', '1')).join(''),
+    'src/application/lugia_cinematic.c': view('sLugiaCinematicCamera') + table('sLugiaCinematicModels', '1', '1').replace(/\.model = 0(?![\s\S]*\.model = 0)/, '.model = 9'),
+    'files/a/2/4/3': narcOf(model(), slide()), 'files/a/2/4/4': narcOf(model(), slide()),
+  });
+
+  it('la llegada de Ho-Oh, en dos planos y según la hora, y la de Lugia', () => {
+    const [hoOh, lugia] = readFilms(legends);
+    expect([hoOh, lugia].map((f) => f!.shots.map((s) => [s.scene, s.frames]))).toEqual([[['ho_oh0_{light}', 129], ['ho_oh1_{light}', 190]], [['lugia', 232]]]);
+    const { from, to, halfAngle, near: close } = hoOh!.shots[0]!.camera;
+    // A diez unidades, desde un lado.
+    expect([near(from), to, near([halfAngle]), close]).toEqual([[9, 0, 0], [-1, 0, 0], [0.79], 9]);
+  });
+
+  it('sus ficheros: uno por hora, y los de Lugia, juntos (el que falta no cuenta)', () => {
+    const files = filmFiles(legends);
+    expect(files.map((f) => f.path).filter((p) => p.endsWith('.json'))).toEqual([...['ho_oh0', 'ho_oh1'].flatMap((s) => ['day', 'evening', 'night'].map((t) => `films/${s}_${t}.json`)), 'films/lugia.json']);
+    expect(files.find((f) => f.path === 'films/lugia.json')!.data).toMatchObject({ frames: 2, parts: [{ texture: 0 }] });
   });
 });

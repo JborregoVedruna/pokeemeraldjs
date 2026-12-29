@@ -30,6 +30,8 @@ export interface Material {
   /** Qué caras se pintan. */
   readonly front: boolean;
   readonly back: boolean;
+  /** ¿Le da la luz? */
+  readonly lit: boolean;
 }
 
 /** Un triángulo con su material. */
@@ -42,6 +44,8 @@ export interface Triangle {
 export interface Model {
   readonly name: string;
   readonly triangles: readonly Triangle[];
+  /** Los huesos que miran siempre a la cámara: del todo (`all`) o girando solo sobre su eje de arriba abajo (`y`). */
+  readonly facing: ReadonlyMap<Matrix, 'all' | 'y'>;
 }
 
 /** Una matriz de 3×4 por filas: giro y escala, y el traslado al final de cada una. */
@@ -58,6 +62,9 @@ const multiply = (a: Matrix, b: Matrix): Matrix => {
   }
   return out;
 };
+
+/** Una matriz de la consola: tres filas de tres números, y el traslado en la cuarta. */
+const readMatrix = (data: Buffer, at: number): Matrix => [0, 1, 2].flatMap((r) => [0, 1, 2, 3].map((c) => fx32(data, at + (c * 3 + r) * 4)));
 
 /** El punto transformado por la matriz. */
 const apply = (m: Matrix, x: number, y: number, z: number): readonly [number, number, number] => {
@@ -145,11 +152,16 @@ const readMaterials = (data: Buffer, set: number): Material[] => {
       name: e.name, texture: textures.get(i) ?? null, palette: palettes.get(i) ?? null,
       alpha: ((data.readUInt32LE(at + 0x0c) >> 16) & 31) / 31,
       back: (data.readUInt32LE(at + 0x0c) & 0x40) !== 0, front: (data.readUInt32LE(at + 0x0c) & 0x80) !== 0,
+      lit: (data.readUInt32LE(at + 0x0c) & 15) !== 0,
       repeatS: (param & 0x10000) !== 0, repeatT: (param & 0x20000) !== 0, flipS: (param & 0x40000) !== 0, flipT: (param & 0x80000) !== 0,
       scaleS: scaled ? fx32(data, at + 0x2c) : 1, scaleT: scaled ? fx32(data, at + 0x30) : 1,
     };
   });
 };
+
+/** De dónde viene la luz (de arriba, de frente y un poco de la izquierda) y cuánto se ve lo que está en sombra: la del campo, simplificada. */
+const LIGHT = [-0.4, 0.8, 0.45] as const;
+const SHADE = 0.75;
 
 /** Cuántos parámetros lleva cada orden de la tarjeta gráfica que no se usa aquí. */
 const PARAMETERS: Readonly<Record<number, number>> = {
@@ -174,8 +186,19 @@ const readShape = (data: Buffer, start: number, length: number, initial: Matrix,
     const n = run.length;
     if (kind === 0 && n === 3) (triangle(run[0], run[1], run[2]), (run = []));
     else if (kind === 1 && n === 4) (triangle(run[0], run[1], run[2]), triangle(run[0], run[2], run[3]), (run = []));
-    else if (kind === 2 && n >= 3) triangle(run[n - 3], run[n - 2], run[n - 1]);
+    // En una tira, uno de cada dos va al revés: se le da la vuelta para que todos miren hacia el mismo lado.
+    else if (kind === 2 && n >= 3) triangle(run[n - (n % 2 ? 3 : 2)], run[n - (n % 2 ? 2 : 3)], run[n - 1]);
     else if (kind === 3 && n >= 4 && n % 2 === 0) (triangle(run[n - 4], run[n - 3], run[n - 2]), triangle(run[n - 3], run[n - 1], run[n - 2]));
+  };
+  /** El color de una cara según hacia dónde mira: con luz, cuanto menos mire hacia ella, más oscura. */
+  const lighted = (at: number): readonly [number, number, number] => {
+    if (!material.lit) return [1, 1, 1];
+    const [nx, ny, nz] = [0, 10, 20].map((shift) => ((data.readUInt32LE(at) >>> shift) << 22) >> 22) as [number, number, number];
+    const [o, n] = [apply(matrix, 0, 0, 0), apply(matrix, nx, ny, nz)];
+    const way = [n[0] - o[0], n[1] - o[1], n[2] - o[2]] as const;
+    const toward = (way[0] * LIGHT[0] + way[1] * LIGHT[1] + way[2] * LIGHT[2]) / (Math.hypot(...way) || 1);
+    const light = SHADE + (1 - SHADE) * Math.max(0, toward);
+    return [light, light, light];
   };
   for (let at = start; at < start + length;) {
     const packed = at;
@@ -187,11 +210,11 @@ const readShape = (data: Buffer, start: number, length: number, initial: Matrix,
       const low = (o = 0): number => fx16(data, p + o);
       const ten = (shift: number): number => ((data.readUInt32LE(p) >>> shift) << 22) >> 22;
       if (command === 0x14) matrix = stack.get(data.readUInt32LE(p) & 31) ?? matrix;
+      else if (command === 0x21) tint = lighted(p);
       else if (command === 0x20) {
         const c = data.readUInt16LE(p);
         tint = [(c & 31) / 31, ((c >> 5) & 31) / 31, ((c >> 10) & 31) / 31];
-      } else if (command === 0x21) tint = [1, 1, 1];
-      else if (command === 0x22) [s, t] = [data.readInt16LE(p) / 16, data.readInt16LE(p + 2) / 16];
+      } else if (command === 0x22) [s, t] = [data.readInt16LE(p) / 16, data.readInt16LE(p + 2) / 16];
       else if (command === 0x23) ([x, y, z] = [low(), low(2), low(4)], vertex());
       else if (command === 0x24) ([x, y, z] = [ten(0) / 64, ten(10) / 64, ten(20) / 64], vertex());
       else if (command === 0x25) ([x, y] = [low(), low(2)], vertex());
@@ -221,6 +244,9 @@ export const readModel = (data: Buffer, pose: (joint: Joint, index: number) => J
   const triangles: Triangle[] = [];
   const stack = new Map<number, Matrix>();
   const world = new Map<number, Matrix>();
+  const facing = new Map<Matrix, 'all' | 'y'>();
+  // Dónde empiezan las matrices que deshacen la postura en que se pegó la piel a cada hueso (NNSG3dResEvpMtx).
+  const skin = base + data.readUInt32LE(base + 0x10);
   let current = IDENTITY;
   let visible = true;
   let grown = 1;
@@ -238,8 +264,21 @@ export const readModel = (data: Buffer, pose: (joint: Joint, index: number) => J
         current = a === b ? (nodes[a] ?? IDENTITY) : multiply(parent, nodes[a] ?? IDENTITY);
         world.set(a, current);
         if (store) stack.set(data[at + 3] ?? 0, current);
+      } else {
+        // Un cartel: el hueso de siempre, apuntado como que mira a la cámara (quien lo pinta le quita el giro).
+        current = [...(restore ? (stack.get(data[at + 1 + (store ? 1 : 0)] ?? 0) ?? current) : current)];
+        facing.set(current, command === 7 ? 'all' : 'y');
+        if (store) stack.set(b, current);
       }
       length += (store ? 1 : 0) + (restore ? 1 : 0);
+    } else if (command === 9) {
+      // La piel que siguen varios huesos a la vez: la mezcla de sus matrices, cada una con su peso (de 256).
+      const mixed = new Array<number>(12).fill(0);
+      for (let i = 0; i < b; i++) {
+        const [from, node, weight] = [2, 3, 4].map((o) => data[at + o + i * 3] ?? 0) as [number, number, number];
+        multiply(stack.get(from) ?? IDENTITY, readMatrix(data, skin + node * 84)).forEach((v, n) => { mixed[n] = (mixed[n] ?? 0) + (v * weight) / 256; });
+      }
+      stack.set(a, mixed);
     } else if (command === 2) visible = (b & 1) !== 0;
     else if (command === 3) current = stack.get(a) ?? current;
     else if (command === 4) material = materials[a];
@@ -250,5 +289,5 @@ export const readModel = (data: Buffer, pose: (joint: Joint, index: number) => J
     }
     at += length;
   }
-  return { name: entry.name, triangles };
+  return { name: entry.name, triangles, facing };
 };

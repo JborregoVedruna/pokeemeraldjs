@@ -1042,7 +1042,25 @@ export class ScriptRunner {
         // La película número VAR_0x8004, de día o de noche y con quien juega.
         const film = config.films?.[run.temps['VAR_0x8004'] ?? 0];
         const time = timeOfDay(this.hour(), config.timesOfDay);
-        if (film && !silent) await this.presenter.playFilm?.(filmFor(film, time === 'evening' || time === 'night' ? 'night' : 'day', this.session.requirePlayer().data.gender));
+        if (film && !silent) await this.presenter.playFilm?.(filmFor(film, time === 'evening' || time === 'night' ? time : 'day', this.session.requirePlayer().data.gender));
+        return run;
+      }
+      case 'map_effect.show':
+        // El efecto número VAR_0x8004 de encima del mapa (sobre VAR_0x8005, si va sobre alguien): el `waitstate` espera a que acabe.
+        if (!silent && this.presenter.showMapEffect && config.mapStage) this.pendingState = this.presenter.showMapEffect(config.mapStage, run.temps['VAR_0x8004'] ?? 0, run.temps['VAR_0x8005']);
+        return run;
+      case 'map_effect.hide':
+        // Quita el que esté en el sitio del número VAR_0x8004, o todos si no hay ninguno con ese número.
+        if (!silent && config.mapStage) await this.presenter.hideMapEffect?.(config.mapStage, run.temps['VAR_0x8004'] ?? 0);
+        return run;
+      case 'camera.pan_to':
+        // El encuadre número VAR_0x8004; con uno que no está, la cámara vuelve al jugador. El `waitstate` espera a que llegue.
+        if (!silent && this.presenter.panCamera) this.pendingState = this.presenter.panCamera(config.mapStage?.spots[run.temps['VAR_0x8004'] ?? 0] ?? null);
+        return run;
+      case 'object.descend': {
+        // Quien baja del cielo: se le ve desde arriba hasta su sitio.
+        const descent = config.mapStage?.descents[run.temps['VAR_0x8004'] ?? 0];
+        if (!silent && descent && this.presenter.flyDown) this.pendingState = this.presenter.flyDown(descent);
         return run;
       }
       case 'player.refresh_look':

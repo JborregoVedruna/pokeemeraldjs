@@ -1,4 +1,4 @@
-import type { MessageOptions, BringPickView, MiningController, SpeechInk, LineSlotsGame, FlipCardsGame, Film } from '@pokejs/core';
+import type { CameraSpot, MapDescent, MapStage, MessageOptions, BringPickView, MiningController, SpeechInk, LineSlotsGame, FlipCardsGame, Film } from '@pokejs/core';
 import type { DexNavSearchView } from '@pokejs/core';
 import { playBattleTransition } from '../battle/BattleTransitions';
 import { EvolutionScene, openEvolution } from '../scenes/EvolutionScene';
@@ -731,6 +731,26 @@ export class PhaserRenderer implements IRendererPort {
   /** Una escena de cine en 3D. */
   async playFilm(film: Film): Promise<void> {
     await this.overworld()?.playFilm(film);
+  }
+
+  /** Un efecto encima del mapa. */
+  async showMapEffect(stage: MapStage, index: number, object?: number): Promise<void> {
+    await this.overworld()?.mapEffects(stage).show(index, object);
+  }
+
+  /** Quita un efecto de encima del mapa. */
+  async hideMapEffect(stage: MapStage, index: number): Promise<void> {
+    this.overworld()?.mapEffects(stage).hideLike(index);
+  }
+
+  /** La cámara, a mirar a otro sitio o de vuelta al jugador. */
+  async panCamera(spot: CameraSpot | null): Promise<void> {
+    await this.overworld()?.panCamera(spot);
+  }
+
+  /** Alguien baja del cielo. */
+  async flyDown(descent: MapDescent): Promise<void> {
+    await this.overworld()?.flyDown(descent);
   }
 
   /** El jugador, con el traje que lleve ahora. */

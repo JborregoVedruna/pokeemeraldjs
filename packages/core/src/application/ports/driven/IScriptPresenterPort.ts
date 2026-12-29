@@ -1,3 +1,4 @@
+import type { CameraSpot, MapDescent, MapStage } from '../../../domain/scene3d/MapStage';
 import type { Film } from '../../../domain/scene3d/Film';
 import type { FlipCardsGame } from '../../../domain/gamecorner/FlipCards';
 import type { LineSlotsGame } from '../../../domain/gamecorner/LineSlots';
@@ -778,6 +779,14 @@ export interface IScriptPresenterPort {
   playLineSlots?(game: LineSlotsGame, view: GameCornerView): Promise<void>;
   /** Enseña una escena de cine en 3D, plano a plano, y deja la pantalla en negro. */
   playFilm?(film: Film): Promise<void>;
+  /** Pone encima del mapa el efecto con ese número (`object`: sobre quién, si es de los que van sobre alguien); resuelve cuando se acaba o, si se repite, en cuanto se ve. */
+  showMapEffect?(stage: MapStage, index: number, object?: number): Promise<void>;
+  /** Quita el efecto que esté en el sitio de ese; si no hay ninguno con ese número, todos. */
+  hideMapEffect?(stage: MapStage, index: number): Promise<void>;
+  /** Lleva la cámara a mirar a otro sitio, o de vuelta al jugador (`null`). */
+  panCamera?(spot: CameraSpot | null): Promise<void>;
+  /** Alguien baja del cielo hasta donde está. */
+  flyDown?(descent: MapDescent): Promise<void>;
   /** Vuelve a dibujar al jugador: se ha puesto o quitado un traje. */
   refreshPlayer?(): Promise<void>;
   /** El juego de levantar cartas (voltorb_flip.c), mano tras mano hasta que el jugador se levanta. */

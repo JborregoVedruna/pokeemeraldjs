@@ -28,9 +28,8 @@ const firstAnimation = (file: Buffer): number => {
  * Los valores de una curva (NNSG3dJntAnmTinfo): uno por fotograma, o cada dos o cada cuatro, y los de en medio a medias. Pasado el
  * último de esos (`end`), los que quedan vienen de uno en uno.
  */
-const sampled = (info: number, frame: number, read: (index: number) => readonly number[]): readonly number[] => {
+const sampled = (info: number, frame: number, read: (index: number) => readonly number[], end = (info >> 16) & 0x1fff): readonly number[] => {
   const step = [1, 2, 4][info >>> 30] ?? 1;
-  const end = (info >> 16) & 0x1fff;
   const part = frame % step;
   if (part === 0) return read(frame / step);
   if (frame > end) return read(end / step + part);
@@ -118,6 +117,33 @@ export const readSwaps = (file: Buffer): ReadonlyMap<string, readonly { readonly
   }));
 };
 
+/** Lee una animación de dibujos que se corren (NSBTA): de cada material, cuánto va corrido en cada fotograma, en partes del dibujo. */
+export const readScrolls = (file: Buffer): ReadonlyMap<string, (frame: number) => readonly [s: number, t: number]> => {
+  const start = firstAnimation(file);
+  return new Map(readDictionary(file, start + 8).map((e) => {
+    /** Una de sus cinco curvas (dos escalas, giro y dos traslados): un valor fijo o uno por fotograma. */
+    const track = (index: number): ((frame: number) => number) => {
+      const [info, value] = [file.readUInt32LE(e.at + index * 8), e.at + index * 8 + 4];
+      if (info & 0x20000000) return () => fx32(file, value);
+      const from = start + file.readUInt32LE(value);
+      return (frame) => sampled(info, frame, (n) => [info & 0x10000000 ? fx16(file, from + n * 2) : fx32(file, from + n * 4)], info & 0xffff)[0] ?? 0;
+    };
+    // Las películas solo usan el traslado. Hacia la derecha el dibujo se corre al revés (Maya).
+    const [s, t] = [track(3), track(4)];
+    return [e.name, (frame: number) => [-s(frame), t(frame)] as const];
+  }));
+};
+
+/** Lee una animación de colores (NSBMA): de cada material, su transparencia en cada fotograma, de 0 a 1. */
+export const readFades = (file: Buffer): ReadonlyMap<string, (frame: number) => number> => {
+  const start = firstAnimation(file);
+  return new Map(readDictionary(file, start + 8).map((e) => {
+    // Los cuatro colores no cambian en ninguna película: solo se lee la quinta curva, de 0 a 31.
+    const info = file.readUInt32LE(e.at + 16);
+    return [e.name, (frame: number) => (info & 0x20000000 ? info & 31 : (sampled(info, frame, (n) => [file[start + (info & 0xffff) + n] ?? 0])[0] ?? 0)) / 31];
+  }));
+};
+
 /** Junta los dibujos en una lámina, uno debajo de otro por columnas. */
 export class Atlas {
   private readonly images: { readonly image: Texture; readonly spot: Scene3DTexture }[] = [];
@@ -159,11 +185,34 @@ export class Atlas {
 /** Redondea para que el fichero no pese de más. */
 const short = (value: number, digits = 1000): number => Math.round(value * digits) / digits + 0;
 
+/** Las animaciones de una escena: cómo se mueven los huesos y, de cada material, cómo cambia de dibujo, se corre y se transparenta. */
+export interface SceneAnimations {
+  readonly joints?: JointAnimation;
+  readonly swaps?: ReturnType<typeof readSwaps>;
+  readonly scrolls?: ReturnType<typeof readScrolls>;
+  readonly fades?: ReturnType<typeof readFades>;
+  /** Cuántos fotogramas dura; sin ello, los de los huesos. */
+  readonly frames?: number;
+}
+
+/** Lee unos cuantos ficheros de animación, cada uno de la clase que sea, y los junta. Duran lo que la de los huesos o, sin ella, lo que la más larga. */
+export const readAnimations = (files: readonly Buffer[]): SceneAnimations => files.reduce<SceneAnimations>((all, file) => {
+  const kind = file.toString('latin1', 0, 4);
+  // Todas dicen cuántos fotogramas tienen en el mismo sitio, detrás de su nombre.
+  const frames = all.joints?.frames ?? Math.max(all.frames ?? 1, file.readUInt16LE(firstAnimation(file) + 4));
+  if (kind === 'BCA0') {
+    const joints = readJointAnimation(file);
+    return { ...all, joints, frames: joints.frames };
+  }
+  if (kind === 'BTP0') return { ...all, frames, swaps: readSwaps(file) };
+  return kind === 'BTA0' ? { ...all, frames, scrolls: readScrolls(file) } : { ...all, frames, fades: readFades(file) };
+}, {});
+
 /**
  * Prepara una escena para el motor: el modelo con sus animaciones ya calculadas fotograma a fotograma. Los dibujos se añaden a `atlas`, que
  * puede ser el mismo para varias escenas (por eso los suyos se ponen al final, con `atlas.textures`).
  */
-export const bakeScene = (file: Buffer, atlas: Atlas, { joints, swaps, frames = joints?.frames ?? 1 }: { readonly joints?: JointAnimation; readonly swaps?: ReturnType<typeof readSwaps>; readonly frames?: number } = {}): Omit<Scene3D, 'textures'> => {
+export const bakeScene = (file: Buffer, atlas: Atlas, { joints, swaps, scrolls, fades, frames = joints?.frames ?? 1 }: SceneAnimations = {}): Omit<Scene3D, 'textures'> => {
   const set = texturesOf(file);
   /** El número de un dibujo con su paleta. */
   const image = (texture: string | null, palette: string | null): number | null => {
@@ -182,7 +231,10 @@ export const bakeScene = (file: Buffer, atlas: Atlas, { joints, swaps, frames = 
     const posed = joints ? readModel(file, (joint, i) => joints.pose(joint, i, frame)) : rest;
     first.forEach((at, i) => tracks[i]?.push(...(posed.triangles[Math.floor(at / 3)]?.points[at % 3]?.bone ?? []).map((v) => short(v))));
   }
-  const still = (track: number[]): number[] => (track.every((v, i) => v === track[i % 12]) ? track.slice(0, 12) : track);
+  /** Si no cambia en ningún fotograma, basta con el primero. */
+  const still = (track: number[], size = 12): number[] => (track.every((v, i) => v === track[i % size]) ? track.slice(0, size) : track);
+  const all = Array.from({ length: frames }, (_, i) => i);
+  const facing = Object.fromEntries([...rest.facing].flatMap(([bone, how]) => (bones.has(bone) ? [[bones.get(bone), how]] : [])));
   // Los triángulos, por materiales, sin repetir vértices.
   const groups = new Map<Material, { readonly vertices: number[]; readonly faces: number[]; readonly known: Map<string, number> }>();
   for (const { material, points } of rest.triangles) {
@@ -205,11 +257,27 @@ export const bakeScene = (file: Buffer, atlas: Atlas, { joints, swaps, frames = 
       const id = image(texture, palette);
       return id === null ? [] : [[frame, id] as const];
     });
+    const texture = image(m.texture, m.palette);
+    // Lo corrido, en puntos del dibujo; y la transparencia, una por fotograma si cambia.
+    const size = texture === null ? undefined : atlas.textures[texture];
+    const scroll = scrolls?.has(m.name) && size ? still(all.flatMap((f) => (scrolls.get(m.name)?.(f) ?? []).map((v, i) => short(v * (i ? size.height : size.width), 16))), 2) : [];
+    const alphas = still(all.map((f) => short(fades?.get(m.name)?.(f) ?? m.alpha)), 1);
     return {
-      texture: image(m.texture, m.palette), ...(changes?.length ? { swaps: changes } : {}), alpha: short(m.alpha),
+      texture, ...(changes?.length ? { swaps: changes } : {}), ...(scroll.some((v) => v !== 0) ? { scroll } : {}), alpha: alphas.length === 1 ? (alphas[0] ?? 1) : alphas,
       wrap: (m.repeatS ? 1 : 0) + (m.repeatT ? 2 : 0) + (m.flipS ? 4 : 0) + (m.flipT ? 8 : 0),
       ...(m.front !== m.back ? { hide: m.front ? 'back' : 'front' } as const : {}), vertices: group.vertices, faces: group.faces,
     };
   });
-  return { frames, bones: tracks.map(still), parts };
+  return { frames, bones: tracks.map((track) => still(track)), parts, ...(Object.keys(facing).length ? { facing } : {}) };
 };
+
+/** Junta en una sola varias escenas que se ven a la vez (con la misma lámina). */
+export const joinScenes = (scenes: readonly Omit<Scene3D, 'textures'>[]): Omit<Scene3D, 'textures'> => scenes.reduce((a, b) => {
+  // Los huesos de la segunda van detrás de los de la primera: sus vértices apuntan ahora ahí.
+  const from = a.bones.length;
+  const facing = { ...a.facing, ...Object.fromEntries(Object.entries(b.facing ?? {}).map(([bone, how]) => [Number(bone) + from, how])) };
+  return {
+    frames: Math.max(a.frames, b.frames), bones: [...a.bones, ...b.bones],
+    parts: [...a.parts, ...b.parts.map((part) => ({ ...part, vertices: part.vertices.map((v, i) => (i % 7 === 0 ? v + from : v)) }))], ...(Object.keys(facing).length ? { facing } : {}),
+  };
+});

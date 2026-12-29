@@ -154,11 +154,13 @@ export interface MaterialSpec {
   /** Los bits de repetir y espejo (0x10000…). */
   readonly wrap?: number;
   readonly scale?: readonly [number, number];
+  /** ¿Le da la luz? */
+  readonly lit?: boolean;
 }
 
-/** Un bloque MDL0 con un modelo. `scale`: la de las posiciones. */
-export const modelBlock = (name: string, { nodes = [u16(7, 0)], materials = [{ name: 'mat' }], shapes, sbc, scale = 1 }: {
-  readonly nodes?: readonly Buffer[]; readonly materials?: readonly MaterialSpec[]; readonly shapes: readonly Buffer[]; readonly sbc: readonly number[]; readonly scale?: number;
+/** Un bloque MDL0 con un modelo. `scale`: la de las posiciones; `skin`: las matrices de la piel. */
+export const modelBlock = (name: string, { nodes = [u16(7, 0)], materials = [{ name: 'mat' }], shapes, sbc, scale = 1, skin = Buffer.alloc(0) as Buffer }: {
+  readonly nodes?: readonly Buffer[]; readonly materials?: readonly MaterialSpec[]; readonly shapes: readonly Buffer[]; readonly sbc: readonly number[]; readonly scale?: number; readonly skin?: Buffer;
 }): Buffer => {
   // Un diccionario seguido de datos, con la distancia a cada uno.
   const list = (items: readonly (readonly [string, Buffer])[], before = 0): Buffer => {
@@ -170,7 +172,7 @@ export const modelBlock = (name: string, { nodes = [u16(7, 0)], materials = [{ n
   const nodeSet = list(nodes.map((n, i) => [`node${i}`, n] as const));
   const materialData = materials.map((m) => {
     const data = Buffer.alloc(0x34);
-    data.writeUInt32LE((m.alpha ?? 31) << 16, 0x0c);
+    data.writeUInt32LE(((m.alpha ?? 31) << 16) | (m.lit ? 1 : 0), 0x0c);
     data.writeUInt32LE(m.wrap ?? 0, 0x14);
     data.writeUInt16LE(m.scale ? 1 : 0, 0x1e);
     fx32(...(m.scale ?? [1, 1])).copy(data, 0x2c);
@@ -200,9 +202,9 @@ export const modelBlock = (name: string, { nodes = [u16(7, 0)], materials = [{ n
   const materialAt = sbcAt + sbc.length;
   const shapeAt = materialAt + materialSet.length;
   const header = Buffer.alloc(0x40);
-  u32(0, sbcAt, materialAt, shapeAt).copy(header);
+  u32(0, sbcAt, materialAt, shapeAt, shapeAt + shapeSet.length).copy(header);
   fx32(scale).copy(header, 0x1c);
-  const model = Buffer.concat([header, nodeSet, Buffer.from(sbc), materialSet, shapeSet]);
+  const model = Buffer.concat([header, nodeSet, Buffer.from(sbc), materialSet, shapeSet, skin]);
   const dictionary = dictionaryOf([[name, u32(0)]]);
   return Buffer.concat([Buffer.from('MDL0'), u32(0), dictionaryOf([[name, u32(8 + dictionary.length)]]), model]);
 };

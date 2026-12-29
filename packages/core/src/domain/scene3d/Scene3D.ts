@@ -33,6 +33,8 @@ export interface Scene3D {
   /** Los huesos: doce números (tres filas de giro y escala con su traslado) o, si se mueven, doce por fotograma. */
   readonly bones: readonly (readonly number[])[];
   readonly parts: readonly Scene3DPart[];
+  /** Los huesos que miran siempre a la cámara, por su número: del todo (`all`) o girando solo sobre su eje de arriba abajo (`y`). */
+  readonly facing?: Readonly<Record<number, 'all' | 'y'>>;
 }
 
 /** Desde dónde se mira. */
@@ -119,9 +121,15 @@ export const drawScene3D = (screen: Pixels, scene: Scene3D, atlas: Pixels, camer
   const up = cross(right, ahead);
   const zoom = (camera.span ?? height) / 2 / Math.tan(camera.halfAngle);
   // Cada hueso, ya visto desde la cámara: a su derecha, hacia arriba y hacia delante.
-  const views = scene.bones.map((list) => {
+  const views = scene.bones.map((list, bone) => {
     const from = atFrame(list, 12, frame);
-    const m = (r: number, c: number): number => list[from + r * 4 + c] as number;
+    const facing = scene.facing?.[bone];
+    /** Un número del hueso; si mira a la cámara, su giro es el de ella (y se queda con su tamaño). */
+    const m = (r: number, c: number): number => {
+      if (!facing || c === 3 || (facing === 'y' && c === 1)) return list[from + r * 4 + c] as number;
+      const size = Math.hypot(list[from + c] as number, list[from + 4 + c] as number, list[from + 8 + c] as number);
+      return size * ([right, up, [-ahead[0], -ahead[1], -ahead[2]]][c] as Vec)[r as 0 | 1 | 2];
+    };
     return [right, up, ahead].flatMap((axis) => [0, 1, 2, 3].map((c) => axis[0] * m(0, c) + axis[1] * m(1, c) + axis[2] * m(2, c) - (c === 3 ? dot(axis, camera.from) : 0)));
   });
   /** Lo que se reparte por el triángulo que se está pintando: seis cosas, cada una con lo que vale y lo que cambia a lo ancho y a lo alto. */

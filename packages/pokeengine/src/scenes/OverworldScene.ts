@@ -1,7 +1,8 @@
 import type { DowsingState } from '@pokejs/core';
 import { DowsingFx } from '../overworld/DowsingFx';
-import { featureOn, outfitWorn, type GameApplication, type MessageOptions, type SpeechInk, type LineSlotsGame, type FlipCardsGame, type Film } from '@pokejs/core';
+import { featureOn, framed, type CameraSpot, type MapDescent, type MapStage, outfitWorn, type GameApplication, type MessageOptions, type SpeechInk, type LineSlotsGame, type FlipCardsGame, type Film } from '@pokejs/core';
 import { playFilm } from '../overworld/FilmScreen';
+import { MapEffects } from '../overworld/MapEffects';
 import { playFlipCards } from '../overworld/FlipCardsScreen';
 import { playLineSlots } from '../overworld/LineSlotsScreen';
 import { setTextRules } from '../menus/settings';
@@ -59,7 +60,7 @@ import { CHARACTER_FRAME, NPC_PALETTES, PLAYER_PALETTE, characterFrame, ensureCh
 import { enterHelp } from '../help/enterHelp';
 import { HeldRepeat } from '../input/HeldRepeat';
 import { KeyboardInput } from '../input/KeyboardInput';
-import { everyFrame } from '../menus/screenFx';
+import { everyFrame, tween } from '../menus/screenFx';
 import { GrassFx, type FieldEffectSheet } from '../overworld/GrassFx';
 import { GROUND_DEPTH, GroundFx } from '../overworld/GroundFx';
 import type { Tracks } from '../overworld/groundEffects';
@@ -2105,6 +2106,63 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     const base = CHARACTER_FRAME.height / 2 - TILE_SIZE / 2;
     if (this.player) cam.startFollow(this.player, true, 1, 1, obj ? this.player.x - obj.x : 0, base + (obj ? this.player.y - obj.y : 0));
     obj?.destroy();
+  }
+
+  /** Lo que hay encima del mapa durante una escena. */
+  private effects: MapEffects | null = null;
+
+  /** Los efectos de encima del mapa (ver overworld/MapEffects.ts). */
+  mapEffects(stage: MapStage): MapEffects {
+    if (!this.effects) {
+      this.effects = new MapEffects({
+        scene: this, audio: () => this.audio(), loadOnce: (enqueue) => this.loadOnce(enqueue),
+        feet: (object) => {
+          const actor = this.actorOf(object ?? 'player') ?? this.player;
+          return { x: actor?.x ?? 0, y: (actor?.y ?? 0) - TILE_SIZE / 2 };
+        },
+      }, stage);
+      // Se hacen de nuevo en cada mapa.
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { this.effects = null; });
+    }
+    return this.effects;
+  }
+
+  /** Lleva la cámara a mirar a otro sitio, en puntos desde el jugador y sin salirse del mapa; `null`, de vuelta a él de golpe. */
+  async panCamera(spot: CameraSpot | null): Promise<void> {
+    if (!this.player) return;
+    if (!spot) {
+      this.cameraObject?.destroy();
+      this.cameraObject = null;
+      this.cameras.main.stopFollow();
+      this.cameras.main.startFollow(this.player, true, 1, 1, 0, CHARACTER_FRAME.height / 2 - TILE_SIZE / 2);
+      return;
+    }
+    if (!this.cameraObject) await this.spawnCameraObject({ x: 0, y: 0 });
+    const eye = this.cameraObject as Phaser.GameObjects.Image | null;
+    if (!eye) return;
+    const base = CHARACTER_FRAME.height / 2 - TILE_SIZE / 2;
+    const map = this.shownMap;
+    // El objeto que sigue la cámara va `base` más arriba que lo que se ve en el centro.
+    const x = framed(this.player.x + spot.x, (map?.data.width ?? 0) * TILE_SIZE, SCREEN_WIDTH);
+    const y = framed(this.player.y - base + spot.y, (map?.data.height ?? 0) * TILE_SIZE, SCREEN_HEIGHT) + base;
+    if (spot.frames === 0) eye.setPosition(x, y);
+    else await tween(this, { targets: eye, x, y, duration: spot.frames * FRAME_MS, ease: 'Linear' });
+  }
+
+  /** Alguien baja del cielo hasta su sitio, un punto por fotograma y batiendo las alas. */
+  async flyDown({ object, height, sound, first, every }: MapDescent): Promise<void> {
+    const actor = this.mapObjects.get(object);
+    if (!actor) return;
+    const ground = actor.y;
+    // Mientras baja, tapa a quien tenga detrás.
+    actor.setVisible(true).setData('fixedDepth', DEPTH.overhead + 1).setDepth(DEPTH.overhead + 1);
+    await everyFrame(this, (age) => {
+      if (age >= first && (age - first) % every === 0) this.audio()?.playSound(sound);
+      actor.y = ground - Math.max(0, height - age);
+      return age >= height;
+    }).done;
+    actor.setData('fixedDepth', undefined);
+    actor.setDepth(this.depthFor(actor, actor.y));
   }
 
   /** La hierba de la que sale quien se escondía (sGrassSpriteId). */

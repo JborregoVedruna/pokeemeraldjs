@@ -3,6 +3,8 @@
  * si la orden dejaba un resultado, vale 0.
  */
 import type { DexRating } from './ratings';
+import { effectNumber, isStageMap, spotNumber, type StageMap } from './mapStage';
+import { LEGEND_FILM } from './films';
 import type { ScriptArg, ScriptCommand } from '@pokejs/core';
 import { movementType } from './events';
 import { textSlot } from './messages';
@@ -194,6 +196,19 @@ export const numberedPeople = (blocks: readonly RawBlock[]): readonly RawBlock[]
   return who.size === 0 ? block : { ...block, commands: block.commands.map((c) => (c.op === 'SetVar' && who.has(c.args[0]) && /^\d+$/.test(c.args[1] ?? '') ? { ...c, args: [c.args[0] ?? '', String(Number(c.args[1]) + 1)] } : c)) };
 });
 
+/** El guion que lanza el ala de colores mientras se ve: vuelve a donde estaba en vez de acabar. Va desde su marca hasta su `End`. */
+const queued = (blocks: readonly RawBlock[]): readonly RawBlock[] => {
+  if (!blocks.some((block) => block.commands.some(({ op }) => op === 'ShowLegendaryWing'))) return blocks;
+  let inside = false;
+  return blocks.map((block) => {
+    inside ||= /_002$/.test(block.name) && block.name.startsWith('scr_seq_');
+    if (!inside) return block;
+    // El primer `End` desde ahí es el suyo.
+    inside = !block.commands.some(({ op }) => op === 'End');
+    return { ...block, commands: block.commands.map((command) => (command.op === 'End' ? { op: 'Return', args: [] } : command)) };
+  });
+};
+
 /** Traduce un banco. */
 class BankTranslator {
   readonly labels: Record<string, Label> = {};
@@ -213,7 +228,7 @@ class BankTranslator {
   private readonly bank: RawBank;
 
   constructor(bank: RawBank, private readonly context: TranslateContext) {
-    const blocks = numberedPeople(bank.blocks);
+    const blocks = queued(numberedPeople(bank.blocks));
     this.bank = { ...bank, blocks: [...blocks, ...afterStatic(blocks)] };
     this.code = bank.code;
     this.names = new Set(this.bank.blocks.map((b) => b.name));
@@ -585,6 +600,36 @@ class BankTranslator {
         const map = this.context.map(c ?? '');
         return !map ? [] : [cmd('fadescreen', 'FADE_TO_BLACK'), ...this.keeping(Number(a), cmd('special', 'PlayFilm'), cmd('waitstate')), cmd('warpsilent', map.name, Number(d) - map.origin.x, Number(e) - map.origin.z), cmd('waitstate')];
       }
+      // La llegada de Ho-Oh y de Lugia: en cada sitio, sus efectos, sus encuadres y su película.
+      case 'LegendCutsceneClearBellRiseFromBag': return this.stage('ShowMapEffect', effectNumber('bell_rise'));
+      case 'LegendCutsceneClearBellShimmer': return [...this.stage('ShowMapEffect', effectNumber('bell_shimmer')), ...(a === '0' ? this.stage('ShowMapEffect', effectNumber(this.arrival === 'D40R0107' ? 'bells_cave' : 'bells_tower')) : [])];
+      case 'LegendCutsceneClearBellAnimEnd': return this.stage('HideMapEffect', effectNumber('none'));
+      case 'LegendCutsceneWavesOrLeavesEffectBegin': return this.stage('ShowMapEffect', effectNumber(this.arrival === 'D40R0107' ? 'waves' : 'leaves'));
+      case 'LegendCutsceneWavesOrLeavesEffectEnd': return this.stage('HideMapEffect', effectNumber('leaves'));
+      case 'LegendCutsceneMoveCameraTo': return this.stage('PanCameraTo', spotNumber(this.arrival, 'move', Number(a)));
+      case 'LegendCutscenePanCameraTo': return this.stage('PanCameraTo', spotNumber(this.arrival, 'pan', Number(a)));
+      case 'LegendCutsceneWaitCameraPan': return [cmd('waitstate')];
+      case 'LegendCutsceneLugiaEyeGlimmerEffect': return this.stage('ShowMapEffect', effectNumber('eye'), true);
+      case 'LegendCutsceneLugiaArrivesEffectBegin': return this.stage('PanCameraTo', spotNumber(this.arrival, 'arrival', 0));
+      case 'LegendCutsceneLugiaArrivesEffectCameraPan': return this.stage('PanCameraTo', spotNumber(this.arrival, 'arrival', 1), true);
+      // La cámara vuelve al jugador sin que se note.
+      case 'LegendCutsceneLugiaArrivesEffectEnd': return this.stage('PanCameraTo', effectNumber('none'));
+      case 'LegendCutsceneBirdFinalApproach': {
+        // Baja del cielo, se posa, grita y sale de él una onda (Task_BirdFinalApproach).
+        const cave = this.arrival === 'D40R0107';
+        return [...(cave ? [] : this.stage('PanCameraTo', spotNumber(this.arrival, 'arrival', 2))), ...this.stage('DescendObject', cave ? 1 : 0, true), cmd('delay', 110), cmd('playmoncry', cave ? 'SPECIES_LUGIA' : 'SPECIES_HO_OH', 0), ...this.stage('ShowMapEffect', effectNumber(cave ? 'arrival_cave' : 'arrival_tower'), true), cmd('delay', 30), ...(cave ? [] : [...this.stage('PanCameraTo', spotNumber(this.arrival, 'arrival', 1), true), ...this.stage('PanCameraTo', effectNumber('none'))])];
+      }
+      // La película, con la cámara otra vez en el jugador mientras no se ve. La de Arceus (2) no está.
+      case 'Cinematic': return Number(a) < 2 ? [...this.stage('PanCameraTo', effectNumber('none')), ...this.stage('PlayFilm', LEGEND_FILM + Number(a), true)] : [];
+      case 'PlayTrapEffect': return this.stage('ShowMapEffect', effectNumber(['trap_electric', 'trap_poison', 'trap_rock'][Number(a)] ?? ''), true);
+      case 'LighthouseLightUp':
+        // La luz da vueltas sobre Ampharos hasta que todo se queda en blanco, y al volver ya está encendida.
+        return [cmd('setvar', 'VAR_0x8005', this.context.people.get('obj_D27R0107_tsure_poke_static_ampharos') ?? 0), ...this.stage('ShowMapEffect', effectNumber('lighthouse')), cmd('delay', 90), cmd('fadescreen', 'FADE_TO_WHITE'), ...this.stage('HideMapEffect', effectNumber('lighthouse')), cmd('delay', 60), cmd('fadescreen', 'FADE_FROM_WHITE')];
+      case 'ShowLegendaryWing': {
+        // El ala se abre, y mientras se mueve pasa el tercer guion del mapa (QueueScript); luego se cierra.
+        const wing = a === '1' ? 'wing_silver' : 'wing_rainbow';
+        return [...this.stage('ShowMapEffect', effectNumber(`${wing}_open`), true), ...this.stage('ShowMapEffect', effectNumber(wing)), cmd('call', this.label(`scr_seq_${this.code}_002`)), ...this.stage('ShowMapEffect', effectNumber(`${wing}_close`), true)];
+      }
       case 'Warp': case 'SetDynamicWarp': {
         const map = this.context.map(a ?? '');
         if (!map) return [];
@@ -807,6 +852,16 @@ class BankTranslator {
     return [cmd('copyvar', LOCAL_X, 'VAR_0x8004'), cmd('copyvar', 'VAR_0x8004', slot), ...commands, cmd('copyvar', 'VAR_0x8004', LOCAL_X)];
   }
 
+  /** Una función de las que pasan encima del mapa, con su número en VAR_0x8004; `wait`: hasta que acabe. */
+  private stage(special: string, index: number, wait = false): ScriptCommand[] {
+    return this.keeping(index, cmd('special', special), ...(wait ? [cmd('waitstate')] : []));
+  }
+
+  /** De quién es la escena que se cuenta en este mapa. */
+  private get arrival(): StageMap {
+    return isStageMap(this.code) ? this.code : 'D17R0110';
+  }
+
   /** Lo que el motor no hace. Las que no se ven (esperas y preparativos de la pantalla de DS) se quitan sin más. */
   private unknown(op: string, args: readonly string[]): ScriptCommand[] {
     if (SILENT.test(op)) return [];
@@ -819,7 +874,7 @@ class BankTranslator {
 }
 
 /** Órdenes que en GBA no hacen falta: la pantalla de abajo, el Pokémon que sigue al jugador (que lo lleva el motor) y preparar o soltar cosas de DS. */
-const SILENT = /^(ScriptOverlayCmd|TouchscreenMenu(Show|Hide)|(Toggle|Wait)?FollowingPokemonMovement|FollowMon\w*|SetFollowMonInhibitState|SwapPlayerAndFollowMonPositions|WaitFade|RestoreOverworld|LeaveOverworld|NopVar490|Noop|Dummy\w*|DebugWatch|HoldMsg|ScrDef\w*|(Set|Wait)Signpost\w*|DoorAnimation\w*|StopSE|AddSpecialGameStat2?|IncGameStat|CheckFieldHeapFreeSize|SetSavedBottomScreenApp|(Add|Remove)WaitingIcon|ReopenStartMenuOnEnd|OpenMsg|ElevatorCurFloorBox|(Create|Remove)CameraTarget|SetPhoneCallTrigger|UnsetPhoneCallTrigger|ClearPhoneRematchSeeking|RocketCostumeFlagAction)$/;
+const SILENT = /^(ScriptOverlayCmd|TouchscreenMenu(Show|Hide)|(Toggle|Wait)?FollowingPokemonMovement|FollowMon\w*|SetFollowMonInhibitState|SwapPlayerAndFollowMonPositions|WaitFade|RestoreOverworld|LeaveOverworld|NopVar490|Noop|Dummy\w*|DebugWatch|HoldMsg|ScrDef\w*|(Set|Wait)Signpost\w*|DoorAnimation\w*|StopSE|AddSpecialGameStat2?|IncGameStat|CheckFieldHeapFreeSize|SetSavedBottomScreenApp|(Add|Remove)WaitingIcon|ReopenStartMenuOnEnd|OpenMsg|ElevatorCurFloorBox|(Create|Remove)CameraTarget|SetPhoneCallTrigger|UnsetPhoneCallTrigger|ClearPhoneRematchSeeking|RocketCostumeFlagAction|LegendCutsceneClearBellAnimBegin)$/;
 
 /** Los guiones, movimientos y menús de un banco, con los nombres del juego. */
 export const translateBank = (bank: RawBank, context: TranslateContext): Translated => new BankTranslator(bank, context).run();
