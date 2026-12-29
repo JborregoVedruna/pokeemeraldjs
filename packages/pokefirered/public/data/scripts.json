@@ -1869,13 +1869,6 @@
         {
           "op": "msgbox",
           "args": [
-            "gText_AccessedBillsPC",
-            "MSGBOX_DEFAULT"
-          ]
-        },
-        {
-          "op": "msgbox",
-          "args": [
             "gText_AccessedLanettesPC",
             "MSGBOX_DEFAULT"
           ]
@@ -1889,10 +1882,6 @@
     "gText_AccessedLanettesPC": {
       "kind": "text",
       "text": "Accessed LANETTE's PC."
-    },
-    "gText_AccessedBillsPC": {
-      "kind": "text",
-      "text": "Accessed BILL's PC."
     },
     "EventScript_AccessSomeonesPC": {
       "kind": "script",
@@ -40999,7 +40988,7 @@
     },
     "gText_PkmnTransferredLanettesPC": {
       "kind": "text",
-      "text": "{STR_VAR_2} was transferred to\\nBILL'S PC.\\pLANETTE'S PC.\\pIt was placed in \\nBOX “{STR_VAR_1}.”"
+      "text": "{STR_VAR_2} was transferred to\\nLANETTE'S PC.\\pIt was placed in \\nBOX “{STR_VAR_1}.”"
     },
     "EventScript_LanettesPCBoxFull": {
       "kind": "script",
@@ -41033,7 +41022,7 @@
     },
     "gText_PkmnTransferredLanettesPCBoxFull": {
       "kind": "text",
-      "text": "BOX “{STR_VAR_3}” on\\nBILL'S PC was full.\\pLANETTE'S PC was full.\\p{STR_VAR_2} was transferred to\\nBOX “{STR_VAR_1}.”"
+      "text": "BOX “{STR_VAR_3}” on\\nLANETTE'S PC was full.\\p{STR_VAR_2} was transferred to\\nBOX “{STR_VAR_1}.”"
     },
     "EventScript_TransferredSomeonesPC": {
       "kind": "script",
@@ -103501,7 +103490,7 @@
     },
     "PalletTown_RivalsHouse_Text_ThereYouGoAllDone": {
       "kind": "text",
-      "text": "{COLOR DARK_GRAY}{STR_VAR_1} looks dreamily content…\\p{COLOR RED}DAISY: There you go! All done.\\n{FONT_NORMAL}{STR_VAR_1} looks dreamily content…\\p{FONT_FEMALE}DAISY: There you go! All done.\\nSee? Doesn't it look nice?\\pGiggle…\\nIt's such a cute POKéMON."
+      "text": "{COLOR DARK_GRAY}{STR_VAR_1} looks dreamily content…\\p{COLOR RED}DAISY: There you go! All done.\\nSee? Doesn't it look nice?\\pGiggle…\\nIt's such a cute POKéMON."
     },
     "PalletTown_RivalsHouse_Text_LookingNiceInNoTime": {
       "kind": "text",
@@ -149222,12 +149211,6 @@
         {
           "op": "call",
           "args": [
-            "CableClub_EventScript_DirectCornerAttendant_Frlg"
-          ]
-        },
-        {
-          "op": "call",
-          "args": [
             "CableClub_EventScript_DirectCornerAttendant"
           ]
         },
@@ -152485,2691 +152468,9 @@
       "kind": "text",
       "text": "I'm terribly sorry.\\nThe POKéMON WIRELESS CLUB is\\lundergoing adjustments now."
     },
-    "CableClub_EventScript_DirectCornerAttendant_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "lock",
-          "args": []
-        },
-        {
-          "op": "faceplayer",
-          "args": []
-        },
-        {
-          "op": "goto_if_unset",
-          "args": [
-            "FLAG_SYS_POKEDEX_GET",
-            "CableClub_EventScript_WirelessClubAdjustements_Frlg"
-          ]
-        },
-        {
-          "op": "specialvar",
-          "args": [
-            "VAR_RESULT",
-            "IsBadEggInParty"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            1,
-            "CableClub_EventScript_AbortLinkPlayerHasBadEgg_Frlg"
-          ]
-        },
-        {
-          "op": "specialvar",
-          "args": [
-            "VAR_RESULT",
-            "IsWirelessAdapterConnected"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            0,
-            "CableClub_EventScript_WelcomeToCableClub_Frlg"
-          ]
-        },
-        {
-          "op": "message",
-          "args": [
-            "CableClub_Text_WelcomeWhichDirectCornerRoom_Frlg"
-          ]
-        },
-        {
-          "op": "waitmessage",
-          "args": []
-        },
-        {
-          "op": "delay",
-          "args": [
-            15
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "CableClub_EventScript_DirectCornerSelectService_Frlg"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_EventScript_DirectCornerSelectService_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "goto_if_unset",
-          "args": [
-            "FLAG_GOT_POWDER_JAR",
-            "CableClub_EventScript_DirectCornerNoBerry_Frlg"
-          ]
-        },
-        {
-          "op": "multichoice",
-          "args": [
-            0,
-            0,
-            "MULTI_WIRELESS_NO_RECORD",
-            0
-          ]
-        },
-        {
-          "op": "switch",
-          "args": [
-            "VAR_RESULT"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            0,
-            "CableClub_EventScript_WirelessTrade_Frlg"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            1,
-            "CableClub_EventScript_WirelessBattleSelect_Frlg"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            2,
-            "CableClub_EventScript_WirelessBerryCrush_Frlg"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            3,
-            "CableClub_EventScript_AbortLink_Frlg"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            127,
-            "CableClub_EventScript_AbortLink_Frlg"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_EventScript_AbortLink_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "special",
-          "args": [
-            "CloseLink"
-          ]
-        },
-        {
-          "op": "msgbox",
-          "args": [
-            "CableClub_Text_PleaseVisitAgain_Frlg"
-          ]
-        },
-        {
-          "op": "release",
-          "args": []
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_Text_PleaseVisitAgain_Frlg": {
-      "kind": "text",
-      "text": "Please do visit again."
-    },
-    "CableClub_EventScript_WirelessBerryCrush_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "msgbox",
-          "args": [
-            "CableClub_Text_UseBerryCrush_Frlg",
-            "MSGBOX_YESNO"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            "NO",
-            "CableClub_EventScript_AbortLink_Frlg"
-          ]
-        },
-        {
-          "op": "special",
-          "args": [
-            "HasAtLeastOneBerry"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            0,
-            "CableClub_EventScript_NeedBerryForBerryCrush_Frlg"
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8004",
-            5
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "CableClub_EventScript_SaveAndChooseLinkLeader_Frlg"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_EventScript_SaveAndChooseLinkLeader_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "call",
-          "args": [
-            "Common_EventScript_SaveGame"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            0,
-            "CableClub_EventScript_AbortLink_Frlg"
-          ]
-        },
-        {
-          "op": "switch",
-          "args": [
-            "VAR_0x8004"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            3,
-            "CableClub_EventScript_ChooseLinkLeaderFrom2_Frlg"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            0,
-            "CableClub_EventScript_ChooseLinkLeaderFrom2_Frlg"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            1,
-            "CableClub_EventScript_ChooseLinkLeaderFrom2_Frlg"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            2,
-            "CableClub_EventScript_ChooseLinkLeaderFrom4_Frlg"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            5,
-            "CableClub_EventScript_ChooseLinkLeader_Frlg"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_EventScript_ChooseLinkLeader_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "textcolor",
-          "args": [
-            3
-          ]
-        },
-        {
-          "op": "message",
-          "args": [
-            "CableClub_Text_ChooseGroupLeader_Frlg"
-          ]
-        },
-        {
-          "op": "waitmessage",
-          "args": []
-        },
-        {
-          "op": "call",
-          "args": [
-            "EventScript_RestorePrevTextColor"
-          ]
-        },
-        {
-          "op": "multichoice",
-          "args": [
-            13,
-            6,
-            "MULTI_LINK_LEADER",
-            0
-          ]
-        },
-        {
-          "op": "switch",
-          "args": [
-            "VAR_RESULT"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            0,
-            "CableClub_EventScript_TryJoinGroupXPlayers_Frlg"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            1,
-            "CableClub_EventScript_TryLeadGroupXPlayers_Frlg"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            2,
-            "CableClub_EventScript_AbortLink_Frlg"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            127,
-            "CableClub_EventScript_AbortLink_Frlg"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_EventScript_TryLeadGroupXPlayers_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "call",
-          "args": [
-            "CableClub_EventScript_TryBecomeLinkLeader_Frlg"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            1,
-            "CableClub_EventScript_EnterWirelessLinkRoom_Frlg"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            5,
-            "CableClub_EventScript_ChooseLinkLeader_Frlg"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            8,
-            "CableClub_EventScript_TryLeadGroupXPlayers_Frlg"
-          ]
-        },
-        {
-          "op": "release",
-          "args": []
-        },
-        {
-          "op": "return",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_EventScript_EnterWirelessLinkRoom_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "messageautoscroll",
-          "args": [
-            "CableClub_Text_DirectYouToYourRoom_Frlg"
-          ]
-        },
-        {
-          "op": "waitmessage",
-          "args": []
-        },
-        {
-          "op": "delay",
-          "args": [
-            60
-          ]
-        },
-        {
-          "op": "closemessage",
-          "args": []
-        },
-        {
-          "op": "copyvar",
-          "args": [
-            "VAR_0x8007",
-            "VAR_LAST_TALKED"
-          ]
-        },
-        {
-          "op": "call",
-          "args": [
-            "CableClub_EventScript_OpenDirectCornerBarrier_Frlg"
-          ]
-        },
-        {
-          "op": "special",
-          "args": [
-            "DrawWholeMapView"
-          ]
-        },
-        {
-          "op": "playse",
-          "args": [
-            "SE_CLICK"
-          ]
-        },
-        {
-          "op": "delay",
-          "args": [
-            60
-          ]
-        },
-        {
-          "op": "applymovement",
-          "args": [
-            "VAR_LAST_TALKED",
-            "Movement_AttendantFaceLeft"
-          ]
-        },
-        {
-          "op": "waitmovement",
-          "args": [
-            0
-          ]
-        },
-        {
-          "op": "closemessage",
-          "args": []
-        },
-        {
-          "op": "applymovement",
-          "args": [
-            "LOCALID_PLAYER",
-            "Movement_PlayerApproachLinkRoomLeft"
-          ]
-        },
-        {
-          "op": "waitmovement",
-          "args": [
-            0
-          ]
-        },
-        {
-          "op": "opendoor",
-          "args": [
-            9,
-            1
-          ]
-        },
-        {
-          "op": "waitdooranim",
-          "args": []
-        },
-        {
-          "op": "applymovement",
-          "args": [
-            "LOCALID_PLAYER",
-            "Movement_PlayerEnterLinkRoom"
-          ]
-        },
-        {
-          "op": "waitmovement",
-          "args": [
-            0
-          ]
-        },
-        {
-          "op": "hideplayer",
-          "args": []
-        },
-        {
-          "op": "closedoor",
-          "args": [
-            9,
-            1
-          ]
-        },
-        {
-          "op": "waitdooranim",
-          "args": []
-        },
-        {
-          "op": "release",
-          "args": []
-        },
-        {
-          "op": "waitstate",
-          "args": []
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_EventScript_OpenDirectCornerBarrier_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "setmetatile",
-          "args": [
-            9,
-            3,
-            709,
-            0
-          ]
-        },
-        {
-          "op": "return",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_Text_DirectYouToYourRoom_Frlg": {
-      "kind": "text",
-      "text": "I'll direct you to your room now."
-    },
-    "CableClub_EventScript_TryJoinGroupXPlayers_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "call",
-          "args": [
-            "CableClub_EventScript_TryJoinLinkGroup_Frlg"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            1,
-            "CableClub_EventScript_EnterWirelessLinkRoom_Frlg"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            5,
-            "CableClub_EventScript_ChooseLinkLeader_Frlg"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            8,
-            "CableClub_EventScript_TryJoinGroupXPlayers_Frlg"
-          ]
-        },
-        {
-          "op": "release",
-          "args": []
-        },
-        {
-          "op": "return",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_EventScript_ChooseLinkLeaderFrom4_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "textcolor",
-          "args": [
-            3
-          ]
-        },
-        {
-          "op": "message",
-          "args": [
-            "CableClub_Text_ChooseGroupLeaderOfFour_Frlg"
-          ]
-        },
-        {
-          "op": "waitmessage",
-          "args": []
-        },
-        {
-          "op": "call",
-          "args": [
-            "EventScript_RestorePrevTextColor"
-          ]
-        },
-        {
-          "op": "multichoice",
-          "args": [
-            13,
-            6,
-            "MULTI_LINK_LEADER",
-            0
-          ]
-        },
-        {
-          "op": "switch",
-          "args": [
-            "VAR_RESULT"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            0,
-            "CableClub_EventScript_TryJoinGroup4Players_Frlg"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            1,
-            "CableClub_EventScript_TryLeadGroup4Players_Frlg"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            2,
-            "CableClub_EventScript_AbortLink_Frlg"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            127,
-            "CableClub_EventScript_AbortLink_Frlg"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_EventScript_TryLeadGroup4Players_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "call",
-          "args": [
-            "CableClub_EventScript_TryBecomeLinkLeader_Frlg"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            1,
-            "CableClub_EventScript_EnterWirelessLinkRoom_Frlg"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            5,
-            "CableClub_EventScript_ChooseLinkLeaderFrom4_Frlg"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            8,
-            "CableClub_EventScript_TryLeadGroup4Players_Frlg"
-          ]
-        },
-        {
-          "op": "release",
-          "args": []
-        },
-        {
-          "op": "return",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_EventScript_TryJoinGroup4Players_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "call",
-          "args": [
-            "CableClub_EventScript_TryJoinLinkGroup_Frlg"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            1,
-            "CableClub_EventScript_EnterWirelessLinkRoom_Frlg"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            5,
-            "CableClub_EventScript_ChooseLinkLeaderFrom4_Frlg"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            8,
-            "CableClub_EventScript_TryJoinGroup4Players_Frlg"
-          ]
-        },
-        {
-          "op": "release",
-          "args": []
-        },
-        {
-          "op": "return",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_Text_ChooseGroupLeaderOfFour_Frlg": {
-      "kind": "text",
-      "text": "Please decide which of you four\\nwill become the GROUP LEADER.\\pThe other players must then choose\\n“JOIN GROUP.”"
-    },
-    "CableClub_EventScript_ChooseLinkLeaderFrom2_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "textcolor",
-          "args": [
-            3
-          ]
-        },
-        {
-          "op": "message",
-          "args": [
-            "CableClub_Text_ChooseGroupLeaderOfTwo_Frlg"
-          ]
-        },
-        {
-          "op": "waitmessage",
-          "args": []
-        },
-        {
-          "op": "call",
-          "args": [
-            "EventScript_RestorePrevTextColor"
-          ]
-        },
-        {
-          "op": "multichoice",
-          "args": [
-            13,
-            6,
-            "MULTI_LINK_LEADER",
-            0
-          ]
-        },
-        {
-          "op": "switch",
-          "args": [
-            "VAR_RESULT"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            0,
-            "CableClub_EventScript_TryJoinGroup2Players_Frlg"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            1,
-            "CableClub_EventScript_TryLeadGroup2Players_Frlg"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            2,
-            "CableClub_EventScript_AbortLink_Frlg"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            127,
-            "CableClub_EventScript_AbortLink_Frlg"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_EventScript_TryLeadGroup2Players_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "call",
-          "args": [
-            "CableClub_EventScript_TryBecomeLinkLeader_Frlg"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            1,
-            "CableClub_EventScript_EnterWirelessLinkRoom_Frlg"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            5,
-            "CableClub_EventScript_ChooseLinkLeaderFrom2_Frlg"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            8,
-            "CableClub_EventScript_TryLeadGroup2Players_Frlg"
-          ]
-        },
-        {
-          "op": "release",
-          "args": []
-        },
-        {
-          "op": "return",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_EventScript_TryJoinGroup2Players_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "call",
-          "args": [
-            "CableClub_EventScript_TryJoinLinkGroup_Frlg"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            1,
-            "CableClub_EventScript_EnterWirelessLinkRoom_Frlg"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            5,
-            "CableClub_EventScript_ChooseLinkLeaderFrom2_Frlg"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            8,
-            "CableClub_EventScript_TryJoinGroup2Players_Frlg"
-          ]
-        },
-        {
-          "op": "release",
-          "args": []
-        },
-        {
-          "op": "return",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_Text_ChooseGroupLeaderOfTwo_Frlg": {
-      "kind": "text",
-      "text": "Please decide which of you two\\nwill become the LEADER.\\pThe other player must then choose\\n“JOIN GROUP.”"
-    },
-    "CableClub_EventScript_NeedBerryForBerryCrush_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "msgbox",
-          "args": [
-            "CableClub_Text_NeedBerryForBerryCrush_Frlg"
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "CableClub_EventScript_DirectCornerSelectService_Frlg"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_Text_NeedBerryForBerryCrush_Frlg": {
-      "kind": "text",
-      "text": "To use the BERRY CRUSH service,\\nyou must have at least one BERRY."
-    },
-    "CableClub_Text_UseBerryCrush_Frlg": {
-      "kind": "text",
-      "text": "Would you like to use the\\nBERRY CRUSH System?"
-    },
-    "CableClub_EventScript_WirelessBattleSelect_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "message",
-          "args": [
-            "CableClub_Text_PlayWhichBattleMode_Frlg"
-          ]
-        },
-        {
-          "op": "waitmessage",
-          "args": []
-        },
-        {
-          "op": "multichoice",
-          "args": [
-            0,
-            0,
-            "MULTI_BATTLE_MODE",
-            0
-          ]
-        },
-        {
-          "op": "switch",
-          "args": [
-            "VAR_RESULT"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            0,
-            "CableClub_EventScript_WirelessSingleBattle_Frlg"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            1,
-            "CableClub_EventScript_WirelessDoubleBattle_Frlg"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            2,
-            "CableClub_EventScript_WirelessMultiBattle_Frlg"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            3,
-            "CableClub_EventScript_WirelessBattleInfo_Frlg"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            4,
-            "CableClub_EventScript_AbortLink_Frlg"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            127,
-            "CableClub_EventScript_AbortLink_Frlg"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_EventScript_WirelessBattleInfo_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "msgbox",
-          "args": [
-            "CableClub_Text_ExplainBattleModes_Frlg"
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "CableClub_EventScript_WirelessBattleSelect_Frlg"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_Text_ExplainBattleModes_Frlg": {
-      "kind": "text",
-      "text": "There are three Battle Modes.\\pSINGLE BATTLE is for two TRAINERS\\nwith one or more POKéMON each.\\pEach TRAINER can have one POKéMON\\nin battle at a time.\\pDOUBLE BATTLE is for two TRAINERS\\nwith two or more POKéMON each.\\pEach TRAINER will send out two\\nPOKéMON in battle at a time.\\pMULTI BATTLE is for four TRAINERS\\nwith one or more POKéMON each.\\pEach TRAINER can have one POKéMON\\nin battle at a time."
-    },
-    "CableClub_EventScript_WirelessMultiBattle_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8004",
-            2
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "CableClub_EventScript_SaveAndChooseLinkLeader_Frlg"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_EventScript_WirelessDoubleBattle_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "special",
-          "args": [
-            "HasEnoughMonsForDoubleBattle"
-          ]
-        },
-        {
-          "op": "goto_if_ne",
-          "args": [
-            "VAR_RESULT",
-            0,
-            "CableClub_EventScript_TwoMonsNeededForWirelessDoubleBattle_Frlg"
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8004",
-            1
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "CableClub_EventScript_SaveAndChooseLinkLeader_Frlg"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_EventScript_TwoMonsNeededForWirelessDoubleBattle_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "msgbox",
-          "args": [
-            "CableClub_Text_NeedTwoMonsForDoubleBattle_Frlg"
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "CableClub_EventScript_WirelessBattleSelect_Frlg"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_Text_NeedTwoMonsForDoubleBattle_Frlg": {
-      "kind": "text",
-      "text": "For a DOUBLE BATTLE, you must\\nhave at least two POKéMON."
-    },
-    "CableClub_EventScript_WirelessSingleBattle_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8004",
-            0
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "CableClub_EventScript_SaveAndChooseLinkLeader_Frlg"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_Text_PlayWhichBattleMode_Frlg": {
-      "kind": "text",
-      "text": "Which Battle Mode would you like\\nto play?"
-    },
-    "CableClub_EventScript_WirelessTrade_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "msgbox",
-          "args": [
-            "CableClub_Text_TradePokemon_Frlg",
-            "MSGBOX_YESNO"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            "NO",
-            "CableClub_EventScript_AbortLink_Frlg"
-          ]
-        },
-        {
-          "op": "call",
-          "args": [
-            "CableClub_EventScript_CheckPartyTradeRequirements_Frlg"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            0,
-            "CableClub_EventScript_AbortLink_Frlg"
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8004",
-            3
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "CableClub_EventScript_SaveAndChooseLinkLeader_Frlg"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_EventScript_CheckPartyTradeRequirements_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "specialvar",
-          "args": [
-            "VAR_RESULT",
-            "CalculatePlayerPartyCount"
-          ]
-        },
-        {
-          "op": "goto_if_lt",
-          "args": [
-            "VAR_RESULT",
-            2,
-            "CableClub_EventScript_NeedTwoMonsToTrade_Frlg"
-          ]
-        },
-        {
-          "op": "specialvar",
-          "args": [
-            "VAR_RESULT",
-            "DoesPartyHaveEnigmaBerry"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            1,
-            "CableClub_EventScript_CantTradeEnigmaBerry_Frlg"
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_RESULT",
-            1
-          ]
-        },
-        {
-          "op": "return",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_EventScript_CantTradeEnigmaBerry_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "msgbox",
-          "args": [
-            "CableClub_Text_CantTradeEnigmaBerry_Frlg"
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_RESULT",
-            0
-          ]
-        },
-        {
-          "op": "return",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_Text_CantTradeEnigmaBerry_Frlg": {
-      "kind": "text",
-      "text": "A POKéMON holding the {STR_VAR_1}\\nBERRY can't be traded."
-    },
-    "CableClub_EventScript_NeedTwoMonsToTrade_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "msgbox",
-          "args": [
-            "CableClub_Text_NeedTwoMonsToTrade_Frlg"
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_RESULT",
-            0
-          ]
-        },
-        {
-          "op": "return",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_Text_NeedTwoMonsToTrade_Frlg": {
-      "kind": "text",
-      "text": "For trading, you must have at\\nleast two POKéMON with you."
-    },
-    "CableClub_Text_TradePokemon_Frlg": {
-      "kind": "text",
-      "text": "Would you like to trade POKéMON?"
-    },
-    "CableClub_EventScript_DirectCornerNoBerry_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "multichoice",
-          "args": [
-            0,
-            0,
-            "MULTI_WIRELESS_NO_RECORD_BERRY",
-            0
-          ]
-        },
-        {
-          "op": "switch",
-          "args": [
-            "VAR_RESULT"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            0,
-            "CableClub_EventScript_WirelessTrade_Frlg"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            1,
-            "CableClub_EventScript_WirelessBattleSelect_Frlg"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            2,
-            "CableClub_EventScript_AbortLink_Frlg"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            127,
-            "CableClub_EventScript_AbortLink_Frlg"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_Text_WelcomeWhichDirectCornerRoom_Frlg": {
-      "kind": "text",
-      "text": "Welcome to the POKéMON WIRELESS\\nCLUB DIRECT CORNER.\\pYou may interact directly with\\nyour friends here.\\pWhich room would you like to\\nenter?"
-    },
-    "CableClub_EventScript_WelcomeToCableClub_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "message",
-          "args": [
-            "CableClub_Text_WelcomeWhichCableClubService_Frlg"
-          ]
-        },
-        {
-          "op": "waitmessage",
-          "args": []
-        },
-        {
-          "op": "delay",
-          "args": [
-            15
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "CableClub_EventScript_SelectCableClubRoom_Frlg"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_EventScript_SelectCableClubRoom_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8004",
-            0
-          ]
-        },
-        {
-          "op": "multichoice",
-          "args": [
-            0,
-            0,
-            "MULTI_CABLE_CLUB_NO_RECORD_MIX",
-            0
-          ]
-        },
-        {
-          "op": "switch",
-          "args": [
-            "VAR_RESULT"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            0,
-            "CableClub_EventScript_TradeCenter_Frlg"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            1,
-            "CableClub_EventScript_Colosseum_Frlg"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            2,
-            "CableClub_EventScript_AbortLink_Frlg"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            127,
-            "CableClub_EventScript_AbortLink_Frlg"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_EventScript_Colosseum_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "copyvar",
-          "args": [
-            "VAR_0x8007",
-            "VAR_LAST_TALKED"
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "CableClub_EventScript_SelectBattleMode_Frlg"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_EventScript_SelectBattleMode_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "message",
-          "args": [
-            "CableClub_Text_PlayWhichBattleMode_Frlg"
-          ]
-        },
-        {
-          "op": "waitmessage",
-          "args": []
-        },
-        {
-          "op": "multichoice",
-          "args": [
-            0,
-            0,
-            "MULTI_BATTLE_MODE",
-            0
-          ]
-        },
-        {
-          "op": "switch",
-          "args": [
-            "VAR_RESULT"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            0,
-            "CableClub_EventScript_SingleBattleMode_Frlg"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            1,
-            "CableClub_EventScript_DoubleBattleMode_Frlg"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            2,
-            "CableClub_EventScript_MultiBattleMode_Frlg"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            3,
-            "CableClub_EventScript_BattleModeInfo_Frlg"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            4,
-            "CableClub_EventScript_AbortLink_Frlg"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            127,
-            "CableClub_EventScript_AbortLink_Frlg"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_EventScript_BattleModeInfo_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "msgbox",
-          "args": [
-            "CableClub_Text_ExplainBattleModes_Frlg"
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "CableClub_EventScript_SelectBattleMode_Frlg"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_EventScript_MultiBattleMode_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8004",
-            5
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "CableClub_EventScript_TryEnterColosseum_Frlg"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_EventScript_TryEnterColosseum_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "call",
-          "args": [
-            "Common_EventScript_SaveGame"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            0,
-            "CableClub_EventScript_AbortLink_Frlg"
-          ]
-        },
-        {
-          "op": "message",
-          "args": [
-            "CableClub_Text_PleaseWaitBCancel_Frlg"
-          ]
-        },
-        {
-          "op": "waitmessage",
-          "args": []
-        },
-        {
-          "op": "textcolor",
-          "args": [
-            3
-          ]
-        },
-        {
-          "op": "special",
-          "args": [
-            "TryBattleLinkup"
-          ]
-        },
-        {
-          "op": "call",
-          "args": [
-            "EventScript_RestorePrevTextColor"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            1,
-            "CableClub_EventScript_EnterColosseum_Frlg"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            2,
-            "CableClub_EventScript_AbortLinkSomeoneNotReady_Frlg"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            3,
-            "CableClub_EventScript_AbortLinkDifferentSelections_Frlg"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            4,
-            "CableClub_EventScript_AbortLinkIncorrectNumberOfBattlers_Frlg"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            5,
-            "CableClub_EventScript_AbortLink_Frlg"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            6,
-            "CableClub_EventScript_AbortLinkConnectionError_Frlg"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_EventScript_AbortLinkConnectionError_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "special",
-          "args": [
-            "CloseLink"
-          ]
-        },
-        {
-          "op": "msgbox",
-          "args": [
-            "CableClub_Text_LinkErrorPleaseReset_Frlg"
-          ]
-        },
-        {
-          "op": "release",
-          "args": []
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_Text_LinkErrorPleaseReset_Frlg": {
-      "kind": "text",
-      "text": "Sorry, we have a link error…\\nPlease reset and try again."
-    },
-    "CableClub_EventScript_AbortLinkIncorrectNumberOfBattlers_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "switch",
-          "args": [
-            "VAR_0x8004"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            1,
-            "CableClub_EventScript_AbortLinkWrongNumberForSingleBattle_Frlg"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            2,
-            "CableClub_EventScript_AbortLinkWrongNumberForDoubleBattle_Frlg"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            5,
-            "CableClub_EventScript_AbortLinkNeedFourPlayers_Frlg"
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "CableClub_EventScript_AbortLinkIncorrectNumberOfParticipants_Frlg"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_EventScript_AbortLinkIncorrectNumberOfParticipants_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "special",
-          "args": [
-            "CloseLink"
-          ]
-        },
-        {
-          "op": "msgbox",
-          "args": [
-            "CableClub_Text_IncorrectNumberOfParticipants_Frlg"
-          ]
-        },
-        {
-          "op": "release",
-          "args": []
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_Text_IncorrectNumberOfParticipants_Frlg": {
-      "kind": "text",
-      "text": "The number of participants is\\nincorrect."
-    },
-    "CableClub_EventScript_AbortLinkNeedFourPlayers_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "special",
-          "args": [
-            "CloseLink"
-          ]
-        },
-        {
-          "op": "msgbox",
-          "args": [
-            "CableClub_Text_NeedFourPlayers_Frlg"
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "CableClub_EventScript_ConfirmNumberAndRestart_Frlg"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_EventScript_ConfirmNumberAndRestart_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "special",
-          "args": [
-            "CloseLink"
-          ]
-        },
-        {
-          "op": "msgbox",
-          "args": [
-            "CableClub_Text_PleaseConfirmNumberAndRestart_Frlg"
-          ]
-        },
-        {
-          "op": "release",
-          "args": []
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_Text_PleaseConfirmNumberAndRestart_Frlg": {
-      "kind": "text",
-      "text": "Please confirm the number of\\nplayers and start again."
-    },
-    "CableClub_Text_NeedFourPlayers_Frlg": {
-      "kind": "text",
-      "text": "There must be four players to play\\nthis Battle Mode."
-    },
-    "CableClub_EventScript_AbortLinkWrongNumberForDoubleBattle_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "special",
-          "args": [
-            "CloseLink"
-          ]
-        },
-        {
-          "op": "msgbox",
-          "args": [
-            "CableClub_Text_CantDoubleBattleWithXPlayers_Frlg"
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "CableClub_EventScript_ConfirmNumberAndRestart_Frlg"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_Text_CantDoubleBattleWithXPlayers_Frlg": {
-      "kind": "text",
-      "text": "The DOUBLE BATTLE Mode can't be\\nplayed by {STR_VAR_1} players."
-    },
-    "CableClub_EventScript_AbortLinkWrongNumberForSingleBattle_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "special",
-          "args": [
-            "CloseLink"
-          ]
-        },
-        {
-          "op": "msgbox",
-          "args": [
-            "CableClub_Text_CantSingleBattleWithXPlayers_Frlg"
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "CableClub_EventScript_ConfirmNumberAndRestart_Frlg"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_Text_CantSingleBattleWithXPlayers_Frlg": {
-      "kind": "text",
-      "text": "The SINGLE BATTLE Mode can't be\\nplayed by {STR_VAR_1} players."
-    },
-    "CableClub_EventScript_AbortLinkDifferentSelections_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "special",
-          "args": [
-            "CloseLink"
-          ]
-        },
-        {
-          "op": "msgbox",
-          "args": [
-            "CableClub_Text_PlayersMadeDifferentSelections_Frlg"
-          ]
-        },
-        {
-          "op": "release",
-          "args": []
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_Text_PlayersMadeDifferentSelections_Frlg": {
-      "kind": "text",
-      "text": "The link partners appear to have\\nmade different selections."
-    },
-    "CableClub_EventScript_AbortLinkSomeoneNotReady_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "special",
-          "args": [
-            "CloseLink"
-          ]
-        },
-        {
-          "op": "msgbox",
-          "args": [
-            "CableClub_Text_SomeoneIsNotReadyToLink_Frlg"
-          ]
-        },
-        {
-          "op": "release",
-          "args": []
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_Text_SomeoneIsNotReadyToLink_Frlg": {
-      "kind": "text",
-      "text": "Someone is not ready to link.\\pPlease come back after everyone\\nhas made preparations."
-    },
-    "CableClub_EventScript_EnterColosseum_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "special",
-          "args": [
-            "HealPlayerParty"
-          ]
-        },
-        {
-          "op": "special",
-          "args": [
-            "SavePlayerParty"
-          ]
-        },
-        {
-          "op": "special",
-          "args": [
-            "LoadPlayerBag"
-          ]
-        },
-        {
-          "op": "copyvar",
-          "args": [
-            "VAR_CABLE_CLUB_STATE",
-            "VAR_0x8004"
-          ]
-        },
-        {
-          "op": "messageautoscroll",
-          "args": [
-            "CableClub_Text_PleaseEnter_Frlg"
-          ]
-        },
-        {
-          "op": "waitmessage",
-          "args": []
-        },
-        {
-          "op": "call",
-          "args": [
-            "CableClub_EventScript_OpenDirectCornerBarrier_Frlg"
-          ]
-        },
-        {
-          "op": "special",
-          "args": [
-            "DrawWholeMapView"
-          ]
-        },
-        {
-          "op": "playse",
-          "args": [
-            "SE_CLICK"
-          ]
-        },
-        {
-          "op": "delay",
-          "args": [
-            60
-          ]
-        },
-        {
-          "op": "applymovement",
-          "args": [
-            "VAR_LAST_TALKED",
-            "Movement_AttendantFaceLeft"
-          ]
-        },
-        {
-          "op": "waitmovement",
-          "args": [
-            0
-          ]
-        },
-        {
-          "op": "closemessage",
-          "args": []
-        },
-        {
-          "op": "applymovement",
-          "args": [
-            "LOCALID_PLAYER",
-            "Movement_PlayerApproachLinkRoomLeft"
-          ]
-        },
-        {
-          "op": "waitmovement",
-          "args": [
-            0
-          ]
-        },
-        {
-          "op": "opendoor",
-          "args": [
-            9,
-            1
-          ]
-        },
-        {
-          "op": "waitdooranim",
-          "args": []
-        },
-        {
-          "op": "applymovement",
-          "args": [
-            "LOCALID_PLAYER",
-            "Movement_PlayerEnterLinkRoom"
-          ]
-        },
-        {
-          "op": "waitmovement",
-          "args": [
-            0
-          ]
-        },
-        {
-          "op": "hideplayer",
-          "args": []
-        },
-        {
-          "op": "closedoor",
-          "args": [
-            9,
-            1
-          ]
-        },
-        {
-          "op": "waitdooranim",
-          "args": []
-        },
-        {
-          "op": "release",
-          "args": []
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_0x8004",
-            5,
-            "CableClub_EventScript_WarpTo4PColosseum_Frlg"
-          ]
-        },
-        {
-          "op": "special",
-          "args": [
-            "SetCableClubWarp"
-          ]
-        },
-        {
-          "op": "warp",
-          "args": [
-            "BattleColosseum_2P_Frlg",
-            6,
-            8
-          ]
-        },
-        {
-          "op": "special",
-          "args": [
-            "DoCableClubWarp"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_EventScript_WarpTo4PColosseum_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "special",
-          "args": [
-            "SetCableClubWarp"
-          ]
-        },
-        {
-          "op": "warp",
-          "args": [
-            "BattleColosseum_4P_Frlg",
-            5,
-            8
-          ]
-        },
-        {
-          "op": "special",
-          "args": [
-            "DoCableClubWarp"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_Text_PleaseEnter_Frlg": {
-      "kind": "text",
-      "text": "Please enter."
-    },
-    "CableClub_Text_PleaseWaitBCancel_Frlg": {
-      "kind": "text",
-      "text": "Please wait.\\n… … B Button: Cancel"
-    },
-    "CableClub_EventScript_DoubleBattleMode_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "special",
-          "args": [
-            "HasEnoughMonsForDoubleBattle"
-          ]
-        },
-        {
-          "op": "goto_if_ne",
-          "args": [
-            "VAR_RESULT",
-            0,
-            "CableClub_EventScript_NeedTwoMonsForDoubleBattle_Frlg"
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8004",
-            2
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "CableClub_EventScript_TryEnterColosseum_Frlg"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_EventScript_NeedTwoMonsForDoubleBattle_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "msgbox",
-          "args": [
-            "CableClub_Text_NeedTwoMonsForDoubleBattle_Frlg"
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "CableClub_EventScript_SelectBattleMode_Frlg"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_EventScript_SingleBattleMode_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8004",
-            1
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "CableClub_EventScript_TryEnterColosseum_Frlg"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_EventScript_TradeCenter_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "copyvar",
-          "args": [
-            "VAR_0x8007",
-            "VAR_LAST_TALKED"
-          ]
-        },
-        {
-          "op": "call",
-          "args": [
-            "CableClub_EventScript_CheckPartyTradeRequirements_Frlg"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            0,
-            "CableClub_EventScript_AbortLink_Frlg"
-          ]
-        },
-        {
-          "op": "call",
-          "args": [
-            "Common_EventScript_SaveGame"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            0,
-            "CableClub_EventScript_AbortLink_Frlg"
-          ]
-        },
-        {
-          "op": "message",
-          "args": [
-            "CableClub_Text_PleaseWaitBCancel_Frlg"
-          ]
-        },
-        {
-          "op": "waitmessage",
-          "args": []
-        },
-        {
-          "op": "textcolor",
-          "args": [
-            3
-          ]
-        },
-        {
-          "op": "special",
-          "args": [
-            "TryTradeLinkup"
-          ]
-        },
-        {
-          "op": "call",
-          "args": [
-            "EventScript_RestorePrevTextColor"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            1,
-            "CableClub_EventScript_EnterTradeCenter_Frlg"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            2,
-            "CableClub_EventScript_AbortLinkSomeoneNotReady_Frlg"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            3,
-            "CableClub_EventScript_AbortLinkDifferentSelections_Frlg"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            4,
-            "CableClub_EventScript_AbortLinkIncorrectNumberOfParticipants_Frlg"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            5,
-            "CableClub_EventScript_AbortLink_Frlg"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            6,
-            "CableClub_EventScript_AbortLinkConnectionError_Frlg"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            7,
-            "CableClub_EventScript_AbortLinkPlayerNotReady_Frlg"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            9,
-            "CableClub_EventScript_AbortLinkOtherTrainerNotReady_Frlg"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_EventScript_AbortLinkOtherTrainerNotReady_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "special",
-          "args": [
-            "CloseLink"
-          ]
-        },
-        {
-          "op": "msgbox",
-          "args": [
-            "CableClub_Text_OtherTrainerNotReady_Frlg"
-          ]
-        },
-        {
-          "op": "release",
-          "args": []
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_Text_OtherTrainerNotReady_Frlg": {
-      "kind": "text",
-      "text": "The other TRAINER is not ready."
-    },
-    "CableClub_EventScript_AbortLinkPlayerNotReady_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "special",
-          "args": [
-            "CloseLink"
-          ]
-        },
-        {
-          "op": "msgbox",
-          "args": [
-            "CableClub_Text_NotSetUpForFarAwayRegion_Frlg"
-          ]
-        },
-        {
-          "op": "release",
-          "args": []
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_Text_NotSetUpForFarAwayRegion_Frlg": {
-      "kind": "text",
-      "text": "I'm awfully sorry.\\pWe're not set up to conduct trades\\nwith TRAINERS far away in another\\lregion yet…"
-    },
-    "CableClub_EventScript_EnterTradeCenter_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8004",
-            3
-          ]
-        },
-        {
-          "op": "copyvar",
-          "args": [
-            "VAR_CABLE_CLUB_STATE",
-            "VAR_0x8004"
-          ]
-        },
-        {
-          "op": "messageautoscroll",
-          "args": [
-            "CableClub_Text_PleaseEnter_Frlg"
-          ]
-        },
-        {
-          "op": "waitmessage",
-          "args": []
-        },
-        {
-          "op": "call",
-          "args": [
-            "CableClub_EventScript_OpenDirectCornerBarrier_Frlg"
-          ]
-        },
-        {
-          "op": "special",
-          "args": [
-            "DrawWholeMapView"
-          ]
-        },
-        {
-          "op": "playse",
-          "args": [
-            "SE_CLICK"
-          ]
-        },
-        {
-          "op": "delay",
-          "args": [
-            60
-          ]
-        },
-        {
-          "op": "applymovement",
-          "args": [
-            "VAR_LAST_TALKED",
-            "Movement_AttendantFaceLeft"
-          ]
-        },
-        {
-          "op": "waitmovement",
-          "args": [
-            0
-          ]
-        },
-        {
-          "op": "closemessage",
-          "args": []
-        },
-        {
-          "op": "applymovement",
-          "args": [
-            "LOCALID_PLAYER",
-            "Movement_PlayerApproachLinkRoomLeft"
-          ]
-        },
-        {
-          "op": "waitmovement",
-          "args": [
-            0
-          ]
-        },
-        {
-          "op": "opendoor",
-          "args": [
-            9,
-            1
-          ]
-        },
-        {
-          "op": "waitdooranim",
-          "args": []
-        },
-        {
-          "op": "applymovement",
-          "args": [
-            "LOCALID_PLAYER",
-            "Movement_PlayerEnterLinkRoom"
-          ]
-        },
-        {
-          "op": "waitmovement",
-          "args": [
-            0
-          ]
-        },
-        {
-          "op": "hideplayer",
-          "args": []
-        },
-        {
-          "op": "closedoor",
-          "args": [
-            9,
-            1
-          ]
-        },
-        {
-          "op": "waitdooranim",
-          "args": []
-        },
-        {
-          "op": "release",
-          "args": []
-        },
-        {
-          "op": "special",
-          "args": [
-            "SetCableClubWarp"
-          ]
-        },
-        {
-          "op": "setwarp",
-          "args": [
-            "TradeCenter_Frlg",
-            5,
-            8
-          ]
-        },
-        {
-          "op": "special",
-          "args": [
-            "DoCableClubWarp"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_Text_WelcomeWhichCableClubService_Frlg": {
-      "kind": "text",
-      "text": "Welcome to the POKéMON CABLE\\nCLUB.\\pWhich of our services do you wish\\nto use?"
-    },
-    "CableClub_EventScript_AbortLinkPlayerHasBadEgg_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "special",
-          "args": [
-            "CloseLink"
-          ]
-        },
-        {
-          "op": "msgbox",
-          "args": [
-            "CableClub_Text_YouHaveAMonThatCantBeTaken_Frlg"
-          ]
-        },
-        {
-          "op": "release",
-          "args": []
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_Text_YouHaveAMonThatCantBeTaken_Frlg": {
-      "kind": "text",
-      "text": "You have at least one POKéMON\\nthat can't be taken."
-    },
-    "CableClub_EventScript_WirelessClubAdjustements_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "msgbox",
-          "args": [
-            "Text_WirelessClubUndergoingAdjustments"
-          ]
-        },
-        {
-          "op": "release",
-          "args": []
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "Text_WirelessClubUndergoingAdjustments": {
-      "kind": "text",
-      "text": "I'm terribly sorry.\\nThe POKéMON WIRELESS CLUB is\\lundergoing adjustments now."
-    },
     "Common_EventScript_WirelessClubAttendant": {
       "kind": "script",
       "commands": [
-        {
-          "op": "call",
-          "args": [
-            "CableClub_EventScript_WirelessClubAttendant_Frlg"
-          ]
-        },
         {
           "op": "call",
           "args": [
@@ -155264,95 +152565,9 @@
       "kind": "text",
       "text": "Hello, {PLAYER}!\\pIt's me, TEALA, the POKéMON\\nCENTER 2F attendant.\\pIs there something you needed to\\nask me about linking?"
     },
-    "CableClub_EventScript_WirelessClubAttendant_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "lock",
-          "args": []
-        },
-        {
-          "op": "faceplayer",
-          "args": []
-        },
-        {
-          "op": "goto_if_unset",
-          "args": [
-            "FLAG_SYS_POKEDEX_GET",
-            "CableClub_EventScript_WirelessClubAdjustements_Frlg"
-          ]
-        },
-        {
-          "op": "msgbox",
-          "args": [
-            "CableClub_Text_AskAboutLinking_Frlg",
-            "MSGBOX_YESNO"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            "NO",
-            "CableClub_EventScript_DontAskAboutLinking_Frlg"
-          ]
-        },
-        {
-          "op": "msgbox",
-          "args": [
-            "CableClub_Text_ExplainWirelessClub_Frlg"
-          ]
-        },
-        {
-          "op": "release",
-          "args": []
-        },
-        {
-          "op": "return",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_Text_ExplainWirelessClub_Frlg": {
-      "kind": "text",
-      "text": "Let me explain how the POKéMON\\nWIRELESS CLUB works.\\pOn this, the top floor, there are\\ntwo rooms.\\pFirst, the room on the left.\\nIt's the UNION ROOM.\\pYou may link up with TRAINERS\\naround you who have also entered\\lthe UNION ROOM.\\pWith them, you may do things like\\nchat, battle, and trade.\\pSecond, the room on the right is\\nthe DIRECT CORNER.\\pYou may trade or battle POKéMON\\nwith your friends in this room.\\pSometimes, you may not be able to\\nfind your friends in the UNION ROOM\\lor the DIRECT CORNER.\\pIn that case, please move closer\\nto your friends.\\pIf the Wireless Adapter isn't\\nconnected, you may still link up\\lusing a GBA Game Link cable.\\pIf that is the case, you must go\\nto the DIRECT CORNER.\\pI hope you enjoy the Wireless \\nCommunication System."
-    },
-    "CableClub_EventScript_DontAskAboutLinking_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "msgbox",
-          "args": [
-            "CableClub_Text_HopeYouEnjoyWirelessSystem_Frlg"
-          ]
-        },
-        {
-          "op": "release",
-          "args": []
-        },
-        {
-          "op": "return",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_Text_HopeYouEnjoyWirelessSystem_Frlg": {
-      "kind": "text",
-      "text": "I hope you enjoy the Wireless\\nCommunication System."
-    },
-    "CableClub_Text_AskAboutLinking_Frlg": {
-      "kind": "text",
-      "text": "Hello, {PLAYER}!\\pIt's me, TEALA, the POKéMON\\nCENTER 2F attendant.\\pIs there something you needed to\\nask me about linking?"
-    },
     "Common_EventScript_UnionRoomAttendant": {
       "kind": "script",
       "commands": [
-        {
-          "op": "call",
-          "args": [
-            "CableClub_EventScript_UnionRoomAttendant_Frlg"
-          ]
-        },
         {
           "op": "call",
           "args": [
@@ -155891,499 +153106,6 @@
       ]
     },
     "CableClub_Text_UnionRoomAdapterNotConnected": {
-      "kind": "text",
-      "text": "This is the POKéMON WIRELESS CLUB\\nUNION ROOM.\\pUnfortunately, your Wireless\\nAdapter is not connected properly.\\pPlease do come again."
-    },
-    "CableClub_EventScript_UnionRoomAttendant_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "lock",
-          "args": []
-        },
-        {
-          "op": "faceplayer",
-          "args": []
-        },
-        {
-          "op": "goto_if_unset",
-          "args": [
-            "FLAG_SYS_POKEDEX_GET",
-            "CableClub_EventScript_WirelessClubAdjustements_Frlg"
-          ]
-        },
-        {
-          "op": "specialvar",
-          "args": [
-            "VAR_RESULT",
-            "IsBadEggInParty"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            1,
-            "CableClub_EventScript_AbortLinkPlayerHasBadEgg_Frlg"
-          ]
-        },
-        {
-          "op": "copyvar",
-          "args": [
-            "VAR_0x8007",
-            "VAR_LAST_TALKED"
-          ]
-        },
-        {
-          "op": "specialvar",
-          "args": [
-            "VAR_RESULT",
-            "IsWirelessAdapterConnected"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            0,
-            "CableClub_EventScript_UnionRoomAdapterNotConnected_Frlg"
-          ]
-        },
-        {
-          "op": "message",
-          "args": [
-            "CableClub_Text_WelcomeUnionRoomEnter_Frlg"
-          ]
-        },
-        {
-          "op": "waitmessage",
-          "args": []
-        },
-        {
-          "op": "goto",
-          "args": [
-            "CableClub_EventScript_AskEnterUnionRoom_Frlg"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_EventScript_AskEnterUnionRoom_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "multichoice",
-          "args": [
-            18,
-            6,
-            "MULTI_YESNOINFO",
-            0
-          ]
-        },
-        {
-          "op": "switch",
-          "args": [
-            "VAR_RESULT"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            0,
-            "CableClub_EventScript_EnterUnionRoom_Frlg"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            1,
-            "CableClub_EventScript_AbortLink_Frlg"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            2,
-            "CableClub_EventScript_UnionRoomInfo_Frlg"
-          ]
-        },
-        {
-          "op": "case",
-          "args": [
-            127,
-            "CableClub_EventScript_AbortLink_Frlg"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_EventScript_UnionRoomInfo_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "message",
-          "args": [
-            "CableClub_Text_UnionRoomInfo_Frlg"
-          ]
-        },
-        {
-          "op": "waitmessage",
-          "args": []
-        },
-        {
-          "op": "goto",
-          "args": [
-            "CableClub_EventScript_AskEnterUnionRoom_Frlg"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_Text_UnionRoomInfo_Frlg": {
-      "kind": "text",
-      "text": "The TRAINERS in the UNION ROOM\\nwill be those players around you\\lwho have also entered the ROOM.\\pYou may do all sorts of things\\nhere, such as exchanging greetings.\\pYou may enter two POKéMON up to\\nLv. 30 for a one-on-one battle.\\pYou may take part in a chat with\\ntwo to five people.\\pOr, you may register a POKéMON for\\ntrade.\\pWould you like to enter the ROOM?"
-    },
-    "CableClub_EventScript_EnterUnionRoom_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "call",
-          "args": [
-            "CableClub_EventScript_CheckPartyUnionRoomRequirements_Frlg"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            0,
-            "CableClub_EventScript_AbortLink_Frlg"
-          ]
-        },
-        {
-          "op": "call",
-          "args": [
-            "Common_EventScript_SaveGame"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            0,
-            "CableClub_EventScript_AbortLink_Frlg"
-          ]
-        },
-        {
-          "op": "msgbox",
-          "args": [
-            "CableClub_Text_EnjoyUnionRoom_Frlg"
-          ]
-        },
-        {
-          "op": "closemessage",
-          "args": []
-        },
-        {
-          "op": "special",
-          "args": [
-            "HealPlayerParty"
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8004",
-            6
-          ]
-        },
-        {
-          "op": "copyvar",
-          "args": [
-            "VAR_CABLE_CLUB_STATE",
-            "VAR_0x8004"
-          ]
-        },
-        {
-          "op": "call",
-          "args": [
-            "CableClub_EventScript_OpenUnionRoomBarrier_Frlg"
-          ]
-        },
-        {
-          "op": "special",
-          "args": [
-            "DrawWholeMapView"
-          ]
-        },
-        {
-          "op": "playse",
-          "args": [
-            "SE_CLICK"
-          ]
-        },
-        {
-          "op": "delay",
-          "args": [
-            60
-          ]
-        },
-        {
-          "op": "applymovement",
-          "args": [
-            "VAR_LAST_TALKED",
-            "Movement_AttendantFaceLeft"
-          ]
-        },
-        {
-          "op": "waitmovement",
-          "args": [
-            0
-          ]
-        },
-        {
-          "op": "applymovement",
-          "args": [
-            "LOCALID_PLAYER",
-            "Movement_PlayerApproachLinkRoomLeft"
-          ]
-        },
-        {
-          "op": "waitmovement",
-          "args": [
-            0
-          ]
-        },
-        {
-          "op": "opendoor",
-          "args": [
-            5,
-            1
-          ]
-        },
-        {
-          "op": "waitdooranim",
-          "args": []
-        },
-        {
-          "op": "applymovement",
-          "args": [
-            "LOCALID_PLAYER",
-            "Movement_PlayerEnterLinkRoom"
-          ]
-        },
-        {
-          "op": "waitmovement",
-          "args": [
-            0
-          ]
-        },
-        {
-          "op": "hideplayer",
-          "args": []
-        },
-        {
-          "op": "closedoor",
-          "args": [
-            5,
-            1
-          ]
-        },
-        {
-          "op": "waitdooranim",
-          "args": []
-        },
-        {
-          "op": "special",
-          "args": [
-            "Script_ResetUnionRoomTrade"
-          ]
-        },
-        {
-          "op": "special",
-          "args": [
-            "SetCableClubWarp"
-          ]
-        },
-        {
-          "op": "warpspinenter",
-          "args": [
-            "UnionRoom_Frlg",
-            7,
-            11
-          ]
-        },
-        {
-          "op": "waitstate",
-          "args": []
-        },
-        {
-          "op": "special",
-          "args": [
-            "RunUnionRoom"
-          ]
-        },
-        {
-          "op": "waitstate",
-          "args": []
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_EventScript_OpenUnionRoomBarrier_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "setmetatile",
-          "args": [
-            5,
-            3,
-            709,
-            0
-          ]
-        },
-        {
-          "op": "return",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_Text_EnjoyUnionRoom_Frlg": {
-      "kind": "text",
-      "text": "I hope you enjoy your time in\\nthe UNION ROOM."
-    },
-    "CableClub_EventScript_CheckPartyUnionRoomRequirements_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "specialvar",
-          "args": [
-            "VAR_RESULT",
-            "CountPartyNonEggMons"
-          ]
-        },
-        {
-          "op": "goto_if_lt",
-          "args": [
-            "VAR_RESULT",
-            2,
-            "CableClub_EventScript_NeedTwoMonsForUnionRoom_Frlg"
-          ]
-        },
-        {
-          "op": "specialvar",
-          "args": [
-            "VAR_RESULT",
-            "DoesPartyHaveEnigmaBerry"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            1,
-            "CableClub_EventScript_NoEnigmaBerryInUnionRoom_Frlg"
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_RESULT",
-            1
-          ]
-        },
-        {
-          "op": "return",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_EventScript_NoEnigmaBerryInUnionRoom_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "msgbox",
-          "args": [
-            "CableClub_Text_NoEnigmaBerryInUnionRoom_Frlg"
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "EventScript_SetResultFalse"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_Text_NoEnigmaBerryInUnionRoom_Frlg": {
-      "kind": "text",
-      "text": "No POKéMON holding the {STR_VAR_1}\\nBERRY may enter the UNION ROOM."
-    },
-    "CableClub_EventScript_NeedTwoMonsForUnionRoom_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "msgbox",
-          "args": [
-            "CableClub_Text_NeedTwoMonsForUnionRoom_Frlg"
-          ]
-        },
-        {
-          "op": "goto",
-          "args": [
-            "EventScript_SetResultFalse"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_Text_NeedTwoMonsForUnionRoom_Frlg": {
-      "kind": "text",
-      "text": "To enter the UNION ROOM, you must\\nhave at least two POKéMON."
-    },
-    "CableClub_Text_WelcomeUnionRoomEnter_Frlg": {
-      "kind": "text",
-      "text": "Welcome to the POKéMON WIRELESS\\nCLUB UNION ROOM.\\pYou may interact directly with\\nother TRAINERS here, some of\\lwhom you may not even know.\\pWould you like to enter the ROOM?"
-    },
-    "CableClub_EventScript_UnionRoomAdapterNotConnected_Frlg": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "msgbox",
-          "args": [
-            "CableClub_Text_UnionRoomAdapterNotConnected_Frlg"
-          ]
-        },
-        {
-          "op": "release",
-          "args": []
-        },
-        {
-          "op": "return",
-          "args": []
-        }
-      ]
-    },
-    "CableClub_Text_UnionRoomAdapterNotConnected_Frlg": {
       "kind": "text",
       "text": "This is the POKéMON WIRELESS CLUB\\nUNION ROOM.\\pUnfortunately, your Wireless\\nAdapter is not connected properly.\\pPlease do come again."
     },
@@ -157160,6 +153882,24 @@
         }
       ]
     },
+    "CableClub_EventScript_OpenDirectCornerBarrier_Frlg": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setmetatile",
+          "args": [
+            9,
+            3,
+            709,
+            0
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
     "EventScript_OnLoadFromUnionRoom_Frlg": {
       "kind": "script",
       "commands": [
@@ -157171,6 +153911,24 @@
         },
         {
           "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "CableClub_EventScript_OpenUnionRoomBarrier_Frlg": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setmetatile",
+          "args": [
+            5,
+            3,
+            709,
+            0
+          ]
+        },
+        {
+          "op": "return",
           "args": []
         }
       ]
@@ -159029,13 +155787,21 @@
           "args": []
         },
         {
-          "op": "multichoice",
+          "op": "setvar",
           "args": [
-            11,
-            0,
-            "MULTI_GAME_CORNER_POKEMON_PRIZES",
-            0
+            "VAR_0x8004",
+            100
           ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "ShowScrollableMultichoice"
+          ]
+        },
+        {
+          "op": "waitstate",
+          "args": []
         },
         {
           "op": "switch",
@@ -159061,27 +155827,34 @@
           "op": "case",
           "args": [
             2,
-            "CeladonCity_GameCorner_PrizeRoom_EventScript_DratiniPinsir"
+            "CeladonCity_GameCorner_PrizeRoom_EventScript_Pinsir"
           ]
         },
         {
           "op": "case",
           "args": [
             3,
-            "CeladonCity_GameCorner_PrizeRoom_EventScript_ScytherDratini"
+            "CeladonCity_GameCorner_PrizeRoom_EventScript_DratiniPinsir"
           ]
         },
         {
           "op": "case",
           "args": [
             4,
-            "CeladonCity_GameCorner_PrizeRoom_EventScript_Porygon"
+            "CeladonCity_GameCorner_PrizeRoom_EventScript_ScytherDratini"
           ]
         },
         {
           "op": "case",
           "args": [
             5,
+            "CeladonCity_GameCorner_PrizeRoom_EventScript_Porygon"
+          ]
+        },
+        {
+          "op": "case",
+          "args": [
+            6,
             "CeladonCity_GameCorner_PrizeRoom_EventScript_EndPrizeExchange"
           ]
         },
@@ -159113,20 +155886,6 @@
           "args": [
             "VAR_TEMP_2",
             9999
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_TEMP_1",
-            137
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_TEMP_2",
-            6500
           ]
         },
         {
@@ -159539,13 +156298,6 @@
           ]
         },
         {
-          "op": "givemon",
-          "args": [
-            "VAR_TEMP_1",
-            18
-          ]
-        },
-        {
           "op": "goto",
           "args": [
             "CeladonCity_GameCorner_PrizeRoom_EventScript_CheckReceivedMon"
@@ -159590,13 +156342,6 @@
           ]
         },
         {
-          "op": "givemon",
-          "args": [
-            "VAR_TEMP_1",
-            24
-          ]
-        },
-        {
           "op": "goto",
           "args": [
             "CeladonCity_GameCorner_PrizeRoom_EventScript_CheckReceivedMon"
@@ -159619,13 +156364,6 @@
           ]
         },
         {
-          "op": "givemon",
-          "args": [
-            "VAR_TEMP_1",
-            12
-          ]
-        },
-        {
           "op": "goto",
           "args": [
             "CeladonCity_GameCorner_PrizeRoom_EventScript_CheckReceivedMon"
@@ -159645,13 +156383,6 @@
           "args": [
             "VAR_TEMP_1",
             9
-          ]
-        },
-        {
-          "op": "givemon",
-          "args": [
-            "VAR_TEMP_1",
-            7
           ]
         },
         {
@@ -159684,20 +156415,6 @@
           ]
         },
         {
-          "op": "setvar",
-          "args": [
-            "VAR_TEMP_1",
-            147
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_TEMP_2",
-            4600
-          ]
-        },
-        {
           "op": "goto",
           "args": [
             "CeladonCity_GameCorner_PrizeRoom_EventScript_ConfirmPrizeMon"
@@ -159726,6 +156443,21 @@
             2800
           ]
         },
+        {
+          "op": "goto",
+          "args": [
+            "CeladonCity_GameCorner_PrizeRoom_EventScript_ConfirmPrizeMon"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "CeladonCity_GameCorner_PrizeRoom_EventScript_Pinsir": {
+      "kind": "script",
+      "commands": [
         {
           "op": "setvar",
           "args": [
@@ -159770,20 +156502,6 @@
           ]
         },
         {
-          "op": "setvar",
-          "args": [
-            "VAR_TEMP_1",
-            35
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_TEMP_2",
-            750
-          ]
-        },
-        {
           "op": "goto",
           "args": [
             "CeladonCity_GameCorner_PrizeRoom_EventScript_ConfirmPrizeMon"
@@ -159810,20 +156528,6 @@
           "args": [
             "VAR_TEMP_2",
             180
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_TEMP_1",
-            63
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_TEMP_2",
-            120
           ]
         },
         {
@@ -160381,20 +157085,6 @@
           "args": [
             2,
             "MAP_GROUP(MAP_CELADON_CITY_GAME_CORNER)"
-          ]
-        },
-        {
-          "op": "setfieldeffectargument",
-          "args": [
-            1,
-            "MAP_GROUP(MAP_CELADON_CITY_GAME_CORNER)"
-          ]
-        },
-        {
-          "op": "setfieldeffectargument",
-          "args": [
-            2,
-            "MAP_NUM(MAP_CELADON_CITY_GAME_CORNER)"
           ]
         },
         {
@@ -173874,7 +170564,7 @@
       "NO"
     ],
     "MULTI_BIKE_SHOP": [
-      "BICYCLE¥1,000,000",
+      "BICYCLE ¥1,000,000",
       "NO THANKS"
     ],
     "MULTI_EEVEELUTIONS": [
@@ -173943,31 +170633,21 @@
       "VERMILION",
       "EXIT"
     ],
-    "MULTI_GAME_CORNER_POKEMON_PRIZES": [
-      "ABRA 180 COINS",
-      "CLEFAIRY 500 COINS",
-      "DRATINI 2,800 COINS",
-      "SCYTHER 5,500 COINS",
-      "PORYGON 9,999 COINS",
-      "ABRA 120 COINS",
-      "CLEFAIRY 750 COINS",
-      "PINSIR 2,500 COINS",
-      "DRATINI 4,600 COINS",
-      "PORYGON 6,500 COINS"
-    ],
     "MULTI_GAME_CORNER_TMPRIZES": [
-      "TM134,000 COINS",
-      "TM233,500 COINS",
-      "TM244,000 COINS",
-      "TM304,500 COINS",
-      "TM354,000 COINS"
+      "TM13 4,000 COINS",
+      "TM23 3,500 COINS",
+      "TM24 4,000 COINS",
+      "TM30 4,500 COINS",
+      "TM35 4,000 COINS",
+      "NO THANKS"
     ],
     "MULTI_GAME_CORNER_BATTLE_ITEM_PRIZES": [
-      "SMOKE BALL800 COINS",
-      "MIRACLE SEED1,000 COINS",
-      "CHARCOAL1,000 COINS",
-      "MYSTIC WATER1,000 COINS",
-      "YELLOW FLUTE1,600 COINS"
+      "SMOKE BALL 800 COINS",
+      "MIRACLE SEED 1,000 COINS",
+      "CHARCOAL 1,000 COINS",
+      "MYSTIC WATER 1,000 COINS",
+      "YELLOW FLUTE 1,600 COINS",
+      "NO THANKS"
     ],
     "MULTI_DEPT_STORE_ELEVATOR": [
       "5F",
@@ -173978,8 +170658,8 @@
       "EXIT"
     ],
     "MULTI_GAME_CORNER_COIN_PURCHASE_COUNTER": [
-      " 50 COINS¥1,000",
-      "500 COINS¥10,000",
+      " 50 COINS ¥1,000",
+      "500 COINS ¥10,000",
       "EXIT"
     ],
     "MULTI_LINKED_DIRECT_UNION": [
@@ -173989,30 +170669,42 @@
       "EXIT"
     ],
     "MULTI_CELADON_VENDING_MACHINE": [
-      "FRESH WATER¥200",
-      "SODA POP¥300",
-      "LEMONADE¥350",
+      "FRESH WATER ¥200",
+      "SODA POP ¥300",
+      "LEMONADE ¥350",
       "EXIT"
     ],
     "MULTI_THIRSTY_GIRL_FRESH_WATER": [
+      "FRESH WATER",
       "EXIT"
     ],
     "MULTI_THIRSTY_GIRL_SODA_POP": [
+      "SODA POP",
       "EXIT"
     ],
     "MULTI_THIRSTY_GIRL_FRESH_WATER_SODA_POP": [
+      "FRESH WATER",
+      "SODA POP",
       "EXIT"
     ],
     "MULTI_THIRSTY_GIRL_LEMONADE": [
+      "LEMONADE",
       "EXIT"
     ],
     "MULTI_THIRSTY_GIRL_FRESH_WATER_LEMONADE": [
+      "FRESH WATER",
+      "LEMONADE",
       "EXIT"
     ],
     "MULTI_THIRSTY_GIRL_SODA_POP_LEMONADE": [
+      "SODA POP",
+      "LEMONADE",
       "EXIT"
     ],
     "MULTI_THIRSTY_GIRL_FRESH_WATER_SODA_POP_LEMONADE": [
+      "FRESH WATER",
+      "SODA POP",
+      "LEMONADE",
       "EXIT"
     ],
     "MULTI_ROCKET_HIDEOUT_ELEVATOR": [
@@ -174022,18 +170714,25 @@
       "EXIT"
     ],
     "MULTI_HELIX": [
+      "HELIX FOSSIL",
       "EXIT"
     ],
     "MULTI_DOME": [
+      "DOME FOSSIL",
       "EXIT"
     ],
     "MULTI_AMBER": [
+      "OLD AMBER",
       "EXIT"
     ],
     "MULTI_HELIX_AMBER": [
+      "HELIX FOSSIL",
+      "OLD AMBER",
       "EXIT"
     ],
     "MULTI_DOME_AMBER": [
+      "DOME FOSSIL",
+      "OLD AMBER",
       "EXIT"
     ],
     "MULTI_MUSHROOMS": [
@@ -174063,24 +170762,32 @@
       "QUIT"
     ],
     "MULTI_EGGS_QUIT": [
+      "EGGS",
       "QUIT"
     ],
     "MULTI_VICTORIES_QUIT": [
+      "VICTORIES",
       "QUIT"
     ],
     "MULTI_HOF_EGGS_QUIT": [
       "HALL OF FAME",
+      "EGGS",
       "QUIT"
     ],
     "MULTI_HOF_VICTORIES_QUIT": [
       "HALL OF FAME",
+      "VICTORIES",
       "QUIT"
     ],
     "MULTI_EGGS_VICTORIES_QUIT": [
+      "EGGS",
+      "VICTORIES",
       "QUIT"
     ],
     "MULTI_HOF_EGGS_VICTORIES_QUIT": [
       "HALL OF FAME",
+      "EGGS",
+      "VICTORIES",
       "QUIT"
     ]
   },

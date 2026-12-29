@@ -9,6 +9,7 @@ import { writeJson } from '../lib/io';
 import { machineNumbers } from '../lib/machines';
 import { baseForm, itemAliases } from '../lib/names';
 import { helpContexts, KANTO_ADDITIONS, kantoOriginalScripts, withAdditions } from '../lib/originalScripts';
+import { leafGreenDefines, menuActions, SHARED_PRIZE, withSharedPrize } from '../lib/sharedPrizes';
 import { INITIAL_SCOPE, SOURCE_PATHS } from '../config';
 
 /** Etiqueta en bruto tal y como aparece en el .inc. */
@@ -161,6 +162,16 @@ export const scriptsExtractor: Extractor = {
       const label = raw.get(name);
       if (!label) throw new Error(`Falta el guion ${name}`);
       raw.set(name, { ...label, lines: withAdditions(name, label.lines, KANTO_ADDITIONS) });
+    }
+
+    // El premio del Casino que solo da Verde Hoja: su Pokémon y su precio, de la rama de esa versión.
+    const prizes = kanto ? raw.get(SHARED_PRIZE.choose) : undefined;
+    if (prizes) {
+      const file = `${SOURCE_PATHS.mapsDir}/CeladonCity_GameCorner_PrizeRoom_Frlg/scripts.inc`;
+      const guest = parseInc(source.read(file), leafGreenDefines(defines)).find((l) => l.name === SHARED_PRIZE.source);
+      if (!guest) throw new Error(`Falta el guion ${SHARED_PRIZE.source}`);
+      raw.set(SHARED_PRIZE.label, { ...guest, name: SHARED_PRIZE.label });
+      raw.set(SHARED_PRIZE.choose, { ...prizes, lines: withSharedPrize(prizes.lines, defines) });
     }
 
     // 2) Raíces: scripts de mapa y scripts de los eventos de cada mapa exportado.
@@ -317,7 +328,7 @@ export const scriptsExtractor: Extractor = {
       if (label.kind !== 'script') continue;
       for (const c of label.commands) if (c.op.startsWith('multichoice') && typeof c.args[2] === 'string') usedMenus.add(c.args[2]);
     }
-    const multichoices = parseMultichoices(source.read('src/data/script_menu.h'), source.read('src/strings.c'), usedMenus);
+    const multichoices = parseMultichoices(source.readPreprocessed('src/data/script_menu.h'), source.read('src/strings.c'), usedMenus);
     // (DECOR_ también: givedecoration los guarda en VAR_0x8000.)
     // Valores de las constantes de objetos, especies, movimientos y adornos que usan los scripts:
     // se guardan en variables (setvar VAR_0x8004, ITEM_LETTER) y luego se leen por su número.
@@ -432,7 +443,7 @@ export const scriptsExtractor: Extractor = {
 
 // ----------------------------------------------------------------- lectura .inc
 
-/** Divide el fichero en etiquetas resolviendo .if/.else/.endif y comentarios @. */
+/** Divide el fichero en etiquetas resolviendo .if/.else/.endif (los del ensamblador y los `#if` del preprocesador) y comentarios @. */
 const parseInc = (text: string, defines: Defines): RawLabel[] => {
   const labels: RawLabel[] = [];
   let current: RawLabel | null = null;
@@ -448,7 +459,7 @@ const parseInc = (text: string, defines: Defines): RawLabel[] => {
       if (/^\.endm\b/.test(line)) inMacro = false;
       continue;
     }
-    const directive = /^\.(if|ifdef|ifndef|else|endif)\b\s*(.*)$/.exec(line);
+    const directive = /^[.#]\s*(if|ifdef|ifndef|else|endif)\b\s*(.*)$/.exec(line);
     if (directive) {
       const [, d = '', arg = ''] = directive;
       if (d === 'if' || d === 'ifdef' || d === 'ifndef') {
@@ -826,16 +837,7 @@ export const indexMapIds = (root: string): { get(constant: string): string | und
 
 /** [MULTI_X] = MULTICHOICE(MultichoiceList_Y) + MultichoiceList_Y[] = { {gText_Z}, {COMPOUND_STRING("…")} }. */
 const parseMultichoices = (menus: string, strings: string, wanted: ReadonlySet<string>): Record<string, string[]> => {
-  const texts = new Map<string, string>();
-  // Textos de strings.c y los que define el propio script_menu.h (gText_Info2…).
-  for (const source of [strings, menus]) {
-    for (const m of source.matchAll(/const u8 (gText_\w+)\[\]\s*=\s*_\("((?:[^"\\]|\\.)*)"\)/g)) if (m[1]) texts.set(m[1], m[2] ?? '');
-  }
-  const lists = new Map<string, string[]>();
-  for (const m of menus.matchAll(/static const struct MenuAction (\w+)\[\]\s*=\s*\{([\s\S]*?)\n\};/g)) {
-    const entries = [...(m[2] ?? '').matchAll(/\{\s*(?:COMPOUND_STRING\("((?:[^"\\]|\\.)*)"\)|(gText_\w+))/g)].map((e) => e[1] ?? texts.get(e[2] ?? '') ?? e[2] ?? '');
-    if (m[1]) lists.set(m[1], entries.map((t) => t.replace(/\{[^}]*\}/g, '').replace(/\\n/g, ' ')));
-  }
+  const lists = menuActions(menus, strings);
   const out: Record<string, string[]> = {};
   for (const m of menus.matchAll(/\[(MULTI_\w+)\]\s*=\s*MULTICHOICE\((\w+)\)/g)) {
     const list = m[2] ? lists.get(m[2]) : undefined;

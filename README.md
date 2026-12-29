@@ -896,7 +896,8 @@ Las que cambian datos (`updatedMoveData`, `updatedMoveTypes`, `updatedMoveFlags`
 ## Rojo Fuego
 
 Se elige en la portada de la web, junto a Esmeralda, o se abre directamente con `?game=firered` (`?game=emerald` para Esmeralda). Tiene sus propias ranuras de guardado: no toca las partidas de
-Esmeralda. Es solo Rojo Fuego; los Pokémon que solo salen en Verde Hoja están en el mismo sitio, al 50 % con el de Rojo Fuego.
+Esmeralda. Es solo Rojo Fuego; los Pokémon que solo salen en Verde Hoja están en el mismo sitio, al 50 % con el de Rojo Fuego,
+y Pinsir se añade a los premios del Casino de Azulona con lo que cuesta allí.
 
 Sus datos salen de `npm run data:extract:firered`, que lee `pokeemerald-expansion` como Rojo Fuego y los deja en `packages/pokefirered/public`.
 **Expansion manda**; del decompilado original (`pret/pokefirered`, en la carpeta hermana `pokefirered`) sale solo lo que falta en ella: el

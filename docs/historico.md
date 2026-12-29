@@ -1384,3 +1384,12 @@ detalle, y lo que queda (menú de información del combate, Comandar: FASE 27), 
   con un HeartGold en miniatura inventado.
 - **También en Esmeralda**: al empezar partida, las opciones de chico y chica salían a veces con la clave del texto.
 - Lo que queda y las dudas, en el `README.md` («HeartGold»).
+
+## Premios del Casino de Azulona (2026-12-29)
+
+- **Pinsir**, el premio que solo daba Verde Hoja (2500 fichas, nivel 18), se añade a los de Rojo Fuego, el tercero por precio. Como siete filas
+  no caben encima del mensaje, es una lista con desplazamiento de seis (`ShowScrollableMultichoice`), sin tocar el motor (`lib/sharedPrizes.ts`).
+- **Fallo que salió**: el extractor no entendía los `#if` / `#ifdef` de los guiones y dejaba las dos ramas. En el Casino mezclaba las dos versiones
+  (quien pedía Dratini se llevaba a Pinsir); en Esmeralda y Rojo Fuego, el aviso del PC nombraba a BILL y a LANETTE a la vez.
+- **Y en los menús**: faltaban las opciones con texto `sText_` («NO THANKS», las bebidas de la niña sedienta, los fósiles) y el precio salía
+  pegado al nombre («TM134,000 COINS»).

@@ -9,6 +9,7 @@ import type { OriginalSource } from '../../lib/OriginalSource';
 import { EMERALD_SPECIAL_ACTIONS } from '../emeraldSpecials';
 import { eventIslandsField, eventTickets } from '../eventIslands';
 import { FIRERED_IGNORED, FIRERED_SPECIAL_ACTIONS, kantoConfig } from '../kanto';
+import { PRIZE_LIST, sharedPrizeMenu } from '../../lib/sharedPrizes';
 import { BIG_GUY_GIRL, COMMON_FLAGS, COMMON_IGNORED, ambientCries, commonConfig, commonField, commonSpecials, gameClearConfig, healMachine, pcOff, pcOn, whiteoutConfig } from './common';
 import { kantoBehaviorScripts } from './kantoBehaviors';
 import { dexRatings, travelMenu } from './kantoMenus';
@@ -206,6 +207,9 @@ export const fireRedConfig = (tools: ConfigTools): GameConfig => {
       frontMetatile: { DoPCTurnOnEffect: pcOn(on, off), DoPCTurnOffEffect: pcOff(on, off) },
       demoBattles: { StartOldManTutorialBattle: kanto.oldMan },
       travelMenu: travelMenu(source),
+      // Los premios del Casino, con el que solo tiene Verde Hoja.
+      scrollableMultichoices: { ...shared.scrollableMultichoices, [PRIZE_LIST]: sharedPrizeMenu(source.read('src/data/script_menu.h'), source.read('src/strings.c'), source.defines) },
+      scrollableLayouts: { ...shared.scrollableLayouts, [PRIZE_LIST]: { left: 12, top: 1, width: 17, height: 12, visible: 6 } },
       // DoPokemonLeagueLightingEffect (field_specials.c): las luces de las salas de la Liga.
       tileCycles: {
         DoPokemonLeagueLightingEffect: { cycle: 'elite_four', maps: { [folder('MAP_POKEMON_LEAGUE_CHAMPIONS_ROOM')]: 'champion' }, run: 'FLAG_TEMP_2', pause: 'FLAG_TEMP_5', stop: 'FLAG_TEMP_3', settle: 'FLAG_TEMP_4' },

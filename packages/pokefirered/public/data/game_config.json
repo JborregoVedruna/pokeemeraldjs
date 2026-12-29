@@ -2885,6 +2885,15 @@
         "2F",
         "1F",
         "EXIT"
+      ],
+      "100": [
+        "ABRA 180 COINS",
+        "CLEFAIRY 500 COINS",
+        "PINSIR 2,500 COINS",
+        "DRATINI 2,800 COINS",
+        "SCYTHER 5,500 COINS",
+        "PORYGON 9,999 COINS",
+        "NO THANKS"
       ]
     },
     "scrollableLayouts": {
@@ -2983,6 +2992,13 @@
         "left": 1,
         "top": 1,
         "width": 8,
+        "height": 12,
+        "visible": 6
+      },
+      "100": {
+        "left": 12,
+        "top": 1,
+        "width": 17,
         "height": 12,
         "visible": 6
       }
