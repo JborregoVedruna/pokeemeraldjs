@@ -81,6 +81,7 @@ import { clearRematchWant, rematchTrainerFor, requestRematch, stopSeeking, shoul
 import { matchCallFlag, matchCallMessage } from '../../domain/pokenav/MatchCall';
 import type { BattleOutcome } from '../../domain/battle/BattleTypes';
 import type { Item } from '../../domain/items/Item';
+import { rideAt, type MapMachine } from '../../domain/world/MapMachines';
 import { TilePosition } from '../../domain/world/TilePosition';
 import { Collision, isSurfable, isUnderBridge } from '../../domain/world/TileBehavior';
 import { filmFor } from '../../domain/scene3d/Film';
@@ -1063,6 +1064,12 @@ export class ScriptRunner {
         if (!silent && descent && this.presenter.flyDown) this.pendingState = this.presenter.flyDown(descent);
         return run;
       }
+      case 'machine.ride':
+        await this.rideMachine(silent);
+        return run;
+      case 'machine.move':
+        await this.moveMachine(run.temps['VAR_0x8004'] ?? 0, run.temps['VAR_0x8005'] ?? 0, silent);
+        return run;
       case 'player.refresh_look':
         await this.presenter.refreshPlayer?.();
         return run;
@@ -2889,6 +2896,49 @@ export class ScriptRunner {
   private rotatingPuzzle: { trickHouse: boolean; objects: { id: number; prevTile: number }[] } | null = null;
   /** Lo que espera `waitstate` (el efecto de los orbes al crecer). */
   private pendingState: Promise<void> | null = null;
+
+  /** El viaje que empieza en la casilla del jugador: se sube, la máquina lo lleva y se baja. Si no hay ninguno, nada. */
+  private async rideMachine(silent: boolean): Promise<void> {
+    const machines = this.session.requireMap().data.machines ?? [];
+    const before = this.session.requirePlayer();
+    const found = rideAt(machines, before.position, (variable) => before.getVar(variable));
+    if (!found) return;
+    const { ride } = found;
+    const machine = machines[found.machine] as MapMachine;
+    // Quien lo acompaña no cabe: vuelve a su Poké Ball y sale al dar el siguiente paso.
+    await this.followers.hide(silent);
+    // Subirse: un paso más.
+    if (ride.board) await this.stepPlayer(ride.board, silent);
+    // El viaje: él y la máquina van a la vez.
+    if (!silent) await this.presenter.rideMachine?.(found.machine, ride);
+    const [dx, dy] = ride.path?.at(-1) ?? [0, 0];
+    const player = this.session.requirePlayer();
+    const { x, y } = player.position;
+    this.session.player = player.setVar(machine.variable, ride.to).moveTo(player.mapId, TilePosition.of(x + Math.round(dx / 16), y + Math.round(dy / 16)), player.facing);
+    if (!silent) await this.presenter.setMachine?.(found.machine, ride.to);
+    // Y bajarse, que ya no es parte del viaje.
+    if (ride.leave) await this.stepPlayer(ride.leave, silent);
+  }
+
+  /** El jugador da un paso en esa dirección, pase lo que pase en la casilla. */
+  private async stepPlayer(direction: Direction, silent: boolean): Promise<void> {
+    const player = this.session.requirePlayer();
+    this.session.player = player.moveTo(player.mapId, player.position.step(direction), direction);
+    if (!silent) await this.presenter.moveObject('player', [{ kind: 'walk', direction, speed: 'normal' }]);
+  }
+
+  /** Pone una máquina del mapa en otro sitio, enseñando cómo llega. */
+  private async moveMachine(index: number, place: number, silent: boolean): Promise<void> {
+    const machine = this.session.requireMap().data.machines?.[index];
+    if (!machine) return;
+    this.session.player = this.session.requirePlayer().setVar(machine.variable, place);
+    if (silent) return;
+    const arrive = machine.places[place]?.arrive;
+    if (arrive?.sound) this.audio.playSound(arrive.sound);
+    // Las demás que miran la misma variable (la cuerda y las palancas de un interruptor) cambian a la vez.
+    const same = (this.session.requireMap().data.machines ?? []).flatMap((other, i) => (i !== index && other.variable === machine.variable ? [i] : []));
+    await Promise.all([this.presenter.setMachine?.(index, place, arrive?.clip), ...same.map((i) => this.presenter.setMachine?.(i, place))]);
+  }
   /** El objeto que está estallando (dofieldeffect), hasta su waitfieldeffect. */
   /** Script que sigue a segar la hierba. */
   private afterCutGrass: string | null = null;
@@ -6674,6 +6724,9 @@ export class ScriptRunner {
         state.x = x;
         state.y = y;
         state.facing = facing;
+        // El último aspecto que toma se le queda.
+        const look = steps.reduce<string | undefined>((last, step) => (step.kind === 'transform' ? step.graphicsId : last), undefined);
+        if (look) state.look = look;
         // Quien se esconde en la hierba sigue ahí aunque no se le vea (solo es `invisible`).
         if (visible !== null && this.config?.field.hideAndSeek?.some((g) => g.localId === target && g.mapId === this.session.currentMap?.id)) {
           if (visible) this.session.buriedObjects.delete(target);

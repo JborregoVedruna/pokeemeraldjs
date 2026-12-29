@@ -1,3 +1,4 @@
+import { MACHINE_PROPS } from './props';
 import { LAND_SIZE, UNITS, groundUnder } from './land';
 import { NO_LAND, type Place } from './matrix';
 import { readModel, type Material, type Model } from './model';
@@ -59,6 +60,8 @@ export class Scenery {
       const terrain = this.model(`land/${id}`, () => land.model);
       if (terrain) out.push({ model: terrain.model, at: [ox, 0, oz], scale: [1, 1, 1], paint: this.painter(terrain.own, landSet), ground });
       for (const b of land.buildings) {
+        // Los que se mueven van aparte (machines.ts).
+        if (archive === 'a/1/4/8' && MACHINE_PROPS.has(b.id)) continue;
         const building = this.model(`${archive}/${b.id}`, () => world.source.narc(archive)[b.id]);
         if (!building || EFFECTS.test(building.model.name)) continue;
         const at = [ox + b.at[0], b.at[1], oz + b.at[2]] as const;

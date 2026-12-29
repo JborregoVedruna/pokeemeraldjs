@@ -63,3 +63,36 @@ describe('lo demás que se ve encima del mapa', () => {
     expect(['Script_D17R0101_000', 'Script_D17R0101_At0010', 'Script_D17R0101_003'].map(last)).toEqual(['end', 'return', 'end']);
   });
 });
+
+describe('los mecanismos de los gimnasios', () => {
+  it('al entrar, cada uno vuelve a su sitio', () => {
+    expect(inMap('T22GYM0101', 'VioletGymInit')).toBe('setvar VAR_MACHINE_LIFT 0');
+    expect(inMap('T23GYM0102', 'AzaleaGymInit')).toBe('setvar VAR_MACHINE_WEBS 0; setvar VAR_MACHINE_SPIDER_1 0; setvar VAR_MACHINE_SPIDER_2 1; setvar VAR_MACHINE_SPIDER_3 2; setvar VAR_MACHINE_SPIDER_4 7');
+    expect(inMap('T30GYM0101', 'BlackthornGymInit')).toBe('setvar VAR_MACHINE_PLATFORM_1 0; setvar VAR_MACHINE_PLATFORM_2 0; setvar VAR_MACHINE_PLATFORM_3 0');
+    expect(inMap('T24GYM0101', 'CianwoodGymInit')).toBe('setvar VAR_MACHINE_WINCH 0; setvar VAR_MACHINE_FALLS 0');
+    expect(inMap('T06GYM0101', 'VermilionGymInit')).toMatch(/^setvar VAR_MACHINE_GATE_1 0; call_if_set FLAG_BADGE11_GET \{setvar VAR_MACHINE_GATE_1 1; return\}; setvar VAR_MACHINE_GATE_2 0; call_if_set FLAG_BADGE11_GET \{setvar VAR_MACHINE_GATE_2 1; return\}; .*random 15; copyvar VAR_MACHINE_CAN_1/);
+  });
+
+  it('lo que llevan encima al jugador, los interruptores y la manivela', () => {
+    expect(inMap('T22GYM0101', 'VioletGymElevator')).toBe('lockall; special RideMachine; releaseall');
+    expect(inMap('T23GYM0102', 'AzaleaGymSpinarak 3')).toBe('lockall; special RideMachine; releaseall');
+    const winch = inMap('T24GYM0101', 'CianwoodGymTurnWinch VAR_TEMP_x4000');
+    expect(winch).toBe('setvar VAR_0x8005 1; MoveMachine 0; PanCameraTo 13; waitstate; setvar VAR_0x8005 1; MoveMachine 1; delay 30; PanCameraTo 255; setvar VAR_TEMP_0 1');
+  });
+
+  /** Las marcas de un guion con una sola orden. */
+  const labelsOf = (line: string) => translateBank({ code: 'X', number: '0842', blocks: parseBlocks(`scr_seq_X_000:\n\t${line}\n`) }, contextOf()).labels;
+
+  it('cada interruptor de Azalea cambia solo su parte', () => {
+    const target = (line: string): number[] => [...lineOf(labelsOf(line), 'Script_X_000').matchAll(/call_if_eq VAR_MACHINE_WEBS \d \{setvar VAR_0x8005 (\d); return\}/g)].map(([, n]) => Number(n));
+    expect(target('AzaleaGymSwitch 0')).toEqual([1, 0, 3, 2]);
+    expect(target('AzaleaGymSwitch 1')).toEqual([2, 3, 0, 1]);
+  });
+
+  it('las verjas de Carmín apartan a quienes cierran el paso, y al cerrarlas vuelven', () => {
+    const open = labelsOf('VermilionGymLockAction 1, 0');
+    expect(lineOf(open, 'Script_X_000')).toMatch(/^applymovement obj_X_stop Movement_X_Gate_left; applymovement obj_X_stop_2 Movement_X_Gate_left; applymovement obj_X_stop_3 Movement_X_Gate_right; waitmovement 0; setvar VAR_0x8005 1; .*special MoveMachine/);
+    expect(open['Movement_X_Gate_left']).toEqual({ kind: 'movement', steps: ['walk_fast_left', 'walk_fast_left'] });
+    expect(lineOf(labelsOf('VermilionGymLockAction 0, 1'), 'Script_X_000')).toMatch(/^applymovement obj_X_stop_4 Movement_X_Gate_right; .* setvar VAR_0x8005 0;/);
+  });
+});

@@ -1,4 +1,4 @@
-import type { CameraSpot, MapDescent, MapStage, MessageOptions, BringPickView, MiningController, SpeechInk, LineSlotsGame, FlipCardsGame, Film } from '@pokejs/core';
+import type { MachineClip, MachineRide, CameraSpot, MapDescent, MapStage, MessageOptions, BringPickView, MiningController, SpeechInk, LineSlotsGame, FlipCardsGame, Film } from '@pokejs/core';
 import type { DexNavSearchView } from '@pokejs/core';
 import { playBattleTransition } from '../battle/BattleTransitions';
 import { EvolutionScene, openEvolution } from '../scenes/EvolutionScene';
@@ -731,6 +731,16 @@ export class PhaserRenderer implements IRendererPort {
   /** Una escena de cine en 3D. */
   async playFilm(film: Film): Promise<void> {
     await this.overworld()?.playFilm(film);
+  }
+
+  /** Una máquina del mapa hace un viaje con el jugador encima. */
+  async rideMachine(index: number, ride: MachineRide): Promise<void> {
+    await this.overworld()?.machineLayer().ride(index, ride);
+  }
+
+  /** Pone una máquina del mapa en uno de sus sitios. */
+  async setMachine(index: number, place: number, clip?: MachineClip): Promise<void> {
+    await this.overworld()?.machineLayer().set(index, place, clip);
   }
 
   /** Un efecto encima del mapa. */

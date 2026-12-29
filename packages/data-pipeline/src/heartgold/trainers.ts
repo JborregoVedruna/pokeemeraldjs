@@ -87,6 +87,18 @@ export interface TrainerOptions {
   readonly hasItem: (id: string) => boolean;
 }
 
+/** Las que llevan una vela en el gimnasio de Iris. */
+const CANDLES: ReadonlySet<string> = new Set(['GEORGINA', 'GRACE', 'EDITH', 'MARTHA'].map((name) => `TRAINER_MEDIUM_${name}`));
+
+/** Lo que pasa al vencerlas: medio segundo, suena la vela al apagarse y se quedan sin ella hasta que se vuelve a entrar. */
+const candleOut = (name: string): Record<string, AnyLabel> => ({
+  [name]: { kind: 'script', commands: [
+    { op: 'delay', args: [30] }, { op: 'playse', args: ['SEQ_SE_GS_ROUSOKU_KIERU'] }, { op: 'applymovement', args: ['VAR_LAST_TALKED', `${name}_Out`] }, { op: 'waitmovement', args: [0] },
+    { op: 'releaseall', args: [] }, { op: 'end', args: [] },
+  ] },
+  [`${name}_Out`]: { kind: 'movement', steps: ['transform_itako_'] },
+});
+
 /** El nombre de una canción en el motor. */
 const song = (name: string): string => name.toLowerCase();
 
@@ -125,11 +137,14 @@ export const extractTrainers = ({ source, machines, classNames, fit, phones, has
       if (alone) labels[aloneText] = { kind: 'text', text: alone };
       // Con su número en la agenda, lo que sigue al combate lo llevan los guiones del teléfono.
       const phone = phones?.has(id) ? trainerPhone(id, suffix) : null;
+      // Las médium de Iris: al vencerlas se les apaga la vela (EcruteakGymmick_ExtinguishCandle).
+      const candle = CANDLES.has(id) && !phone ? `${trainerLabel(id)}_Candle` : null;
+      if (candle) Object.assign(labels, candleOut(candle));
       if (phone) labels[`Text_Rematch_${short}${suffix}`] = { kind: 'text', text: again ?? intro };
       labels[`${trainerLabel(id)}${suffix}`] = {
         kind: 'script',
         commands: [
-          alone ? { op: 'trainerbattle_double', args: [id, introText, defeat, aloneText, ...(phone ? [phone.won] : [])] } : { op: 'trainerbattle_single', args: [id, introText, defeat, ...(phone ? [phone.won] : [])] },
+          alone ? { op: 'trainerbattle_double', args: [id, introText, defeat, aloneText, ...(phone ? [phone.won] : [])] } : { op: 'trainerbattle_single', args: [id, introText, defeat, ...(phone ? [phone.won] : candle ? [candle] : [])] },
           ...(phone ? [{ op: 'goto', args: [phone.met] }] : [{ op: 'msgbox', args: [afterText, 'MSGBOX_AUTOCLOSE'] }, { op: 'end', args: [] }]),
         ],
       };

@@ -11,6 +11,8 @@ const MARGIN = { x: 7, y: 5 } as const;
 
 /** Hacia dónde se salta cada borde (`metatile_behavior.h`: 56 al este, 57 al oeste, 58 al norte y 59 al sur). */
 const JUMPS: Readonly<Record<number, readonly [number, number]>> = { 56: [1, 0], 57: [-1, 0], 58: [0, -1], 59: [0, 1] };
+/** Lo que está cerrado pero se cruza con un movimiento: remolino, cascada y pared de escalada. */
+const CROSSED: ReadonlySet<number> = new Set([17, 19, 75, 76]);
 /** Los cuatro lados de una casilla. */
 const AROUND = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
 
@@ -27,7 +29,7 @@ export const isOutside = (world: HeartGoldWorld, place: Place): boolean => world
 
 /**
  * Las casillas de `place` a las que se llega andando desde `from` (sus salidas y su gente), como `x,z`. En DS lo de fuera de las paredes también está
- * abierto, aunque no haya suelo. Al otro lado de un borde también se llega: se salta.
+ * abierto, aunque no haya suelo. Al otro lado de un borde también se llega (se salta), y al de una cascada o una pared de escalada.
  */
 export const reachable = (world: HeartGoldWorld, place: Place, from: readonly { readonly x: number; readonly z: number }[]): ReadonlySet<string> => {
   const matrix = world.matrix(place.matrix);
@@ -38,7 +40,9 @@ export const reachable = (world: HeartGoldWorld, place: Place, from: readonly { 
     const [x, z] = next;
     const key = `${x},${z}`;
     if (seen.has(key) || !placeHas(place, x, z)) continue;
-    if (world.tile(matrix, x, z)?.blocked !== false && !starts.has(key)) continue;
+    // Lo cerrado corta el paso, menos la salida de la que se parte y lo que se cruza con un movimiento.
+    const tile = world.tile(matrix, x, z);
+    if (tile?.blocked !== false && !starts.has(key) && !CROSSED.has(tile?.behavior ?? 0)) continue;
     seen.add(key);
     for (const [dx, dz] of AROUND) {
       queue.push([x + dx, z + dz]);

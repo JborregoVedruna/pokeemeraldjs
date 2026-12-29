@@ -128,6 +128,8 @@ export const rendererProxy = (renderer: () => IRendererPort | null, onReset: () 
   playTrade: (v) => renderer()?.playTrade(v) ?? Promise.resolve(),
   playSlotMachine: (g, v) => renderer()?.playSlotMachine(g, v) ?? Promise.resolve(),
   playFilm: (f) => renderer()?.playFilm?.(f) ?? Promise.resolve(),
+  rideMachine: (i, r) => renderer()?.rideMachine?.(i, r) ?? Promise.resolve(),
+  setMachine: (i, p, c) => renderer()?.setMachine?.(i, p, c) ?? Promise.resolve(),
   showMapEffect: (s, i, o) => renderer()?.showMapEffect?.(s, i, o) ?? Promise.resolve(),
   hideMapEffect: (s, i) => renderer()?.hideMapEffect?.(s, i) ?? Promise.resolve(),
   panCamera: (s) => renderer()?.panCamera?.(s) ?? Promise.resolve(),

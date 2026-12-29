@@ -81,7 +81,11 @@ export const isStageMap = (code: string): code is StageMap => code in SPOTS;
 const ALL_SPOTS = [
   ...(['D17R0110', 'D40R0107'] as const).flatMap((map) => [...SPOTS[map].move.map(([x, y]) => ({ x, y, frames: 0 })), ...SPOTS[map].pan.map(([x, y, frames]) => ({ x, y, frames }))]),
   ...ARRIVAL.map(([x, y, frames]) => ({ x, y, frames })),
+  // La cascada del gimnasio de Cianosa, vista desde la manivela (CianwoodGymmick).
+  { x: 50, y: 58, frames: 24 },
 ];
+/** El encuadre que baja a mirar la cascada de Cianosa. */
+export const WATERFALL_SPOT = 13;
 /** El número de un encuadre: el de ese mapa (`move`, tres; `pan`, dos) o los de la llegada (`arrival`). */
 export const spotNumber = (map: StageMap, kind: 'move' | 'pan' | 'arrival', index: number): number => (kind === 'arrival' ? 10 : (map === 'D17R0110' ? 0 : 5) + (kind === 'pan' ? 3 : 0)) + index;
 

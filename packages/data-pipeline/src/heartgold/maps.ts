@@ -1,12 +1,14 @@
 /** Un mapa de HeartGold entero, tal como lo lee el motor: su JSON, sus capas de Tiled y su hoja de casillas. */
-import type { EncounterTable, MapConnection, MapId, MapTile, TileBehavior, WorldMapData } from '@pokejs/core';
+import type { EncounterTable, MapConnection, MapEvent, MapId, MapTile, TileBehavior, WorldMapData } from '@pokejs/core';
 import { BEHAVIORS, elevationOf } from './behaviors';
 import { deckOf, raiseBridges, waterNear } from './bridges';
 import { eventConstants } from './scripts';
 import { eventsOf, type EventFile, type Pickups } from './events';
 import { frameOf, isOutside, reachable, type Frame } from './frame';
 import type { MapHeader } from './headers';
+import { MACHINE_VARS, RIDE_SCRIPT } from './ids';
 import { LAND_SIZE, UNITS } from './land';
+import { machinesOf, type MachineSheet, type MapMachines } from './machines';
 import type { Place } from './matrix';
 import { mapName } from './names';
 import type { ScriptRefs } from './refs';
@@ -52,10 +54,15 @@ export interface ExtractedMap {
   readonly sheet: ReturnType<MetatileBook['sheet']>;
   /** Lo que se mueve en la hoja. */
   readonly animations: readonly PieceAnimation[];
+  /** Las láminas de sus mecanismos. */
+  readonly machineSheets: readonly MachineSheet[];
 }
 
 /** El fichero de eventos de una cabecera. */
 export const eventFile = (header: MapHeader): string => `files/fielddata/eventdata/zone_event/${(header.fields['eventsBank'] ?? '').replace(/^NARC_zone_event_/, '').replace(/_bin$/, '')}.json`;
+
+/** La lava del gimnasio de Endrino. */
+const LAVA = 44;
 
 /** Las casillas de un mapa: si se pasa, su altura y qué hace. Dentro, solo se pasa por lo que se puede alcanzar (`open`). En una puerta se entra aunque el original la tenga cerrada. */
 const tilesOf = (world: HeartGoldWorld, place: Place, frame: Frame, exits: ReadonlySet<string>, open: ReadonlySet<string> | null): MapTile[] => {
@@ -65,7 +72,8 @@ const tilesOf = (world: HeartGoldWorld, place: Place, frame: Frame, exits: Reado
     const tile = world.tile(matrix, x, z);
     const own = BEHAVIORS[tile?.behavior ?? 0] ?? 'normal';
     const exit = exits.has(`${x},${z}`);
-    const blocked = !exit && ((tile?.blocked ?? true) || (open !== null && open.size > 0 && !open.has(`${x},${z}`)));
+    // En la lava no se pisa: solo se cruza en una plataforma.
+    const blocked = !exit && (tile?.behavior === LAVA || (tile?.blocked ?? true) || (open !== null && open.size > 0 && !open.has(`${x},${z}`)));
     const behavior = exit && !LEAVES.has(own) ? 'warp_pad' : own;
     return { collision: blocked ? 1 : 0, elevation: elevationOf(tile?.behavior ?? 0, blocked), behavior } as MapTile;
   });
@@ -107,6 +115,20 @@ const tiledOf = (id: string, frame: Frame, ids: readonly number[], book: Metatil
   };
 };
 
+/** Desde dónde se mira lo que se pisa: las salidas, la gente y las casillas que hacen algo (a unas se llega en una plataforma). */
+export const startsOf = (file: EventFile): { readonly x: number; readonly z: number }[] => [...(file.warps ?? []), ...(file.objects ?? []), ...(file.coords ?? [])];
+
+/** Los botones de las plataformas: al pisar la casilla de un viaje, sale. Los demás mecanismos ya tienen su guion en el mapa. */
+const buttonsOf = (machines: MapMachines | null, events: readonly MapEvent[]): MapEvent[] => {
+  // Donde ya hay algo que pisar, lo lleva su propio guion.
+  const taken = new Set(events.flatMap((e) => (e.kind === 'coord_trigger' ? [`${e.at.x},${e.at.y}`] : [])));
+  const cells = new Set((machines?.machines ?? []).flatMap((m) => m.places.flatMap((p) => (p.rides ?? []).map((r) => r.at.join(',')))).filter((cell) => !taken.has(cell)));
+  return [...cells].map((cell) => {
+    const [x, y] = cell.split(',').map(Number) as [number, number];
+    return { kind: 'coord_trigger', at: { x, y }, scriptId: RIDE_SCRIPT, condition: { variable: MACHINE_VARS.always, value: 0 } };
+  });
+};
+
 /** Saca el mapa de `place`. */
 export const extractMap = (context: MapContext, place: Place): ExtractedMap => {
   const { world, scenery, refs, pickups, warn } = context;
@@ -115,7 +137,7 @@ export const extractMap = (context: MapContext, place: Place): ExtractedMap => {
   const { fields } = header;
   const outside = isOutside(world, place);
   const file = world.source.json<EventFile>(eventFile(header));
-  const open = outside ? null : reachable(world, place, [...(file.warps ?? []), ...(file.objects ?? [])]);
+  const open = outside ? null : reachable(world, place, startsOf(file));
   const frame = frameOf(world, place, open ?? new Set());
   const warps = (file.warps ?? []).map((w) => {
     const target = world.byConstant.get(w.header);
@@ -147,11 +169,14 @@ export const extractMap = (context: MapContext, place: Place): ExtractedMap => {
   const section = fields['mapsec'] ?? '';
   const mapType = MAP_TYPES[fields['mapType'] ?? ''] ?? 'indoor';
   const scene = fields['battleBg'] ?? '';
+  const machines = machinesOf(world, place, frame);
+  const events = eventsOf(file, frame, refs, pickups, (m) => warn(`${place.name}: ${m}`), eventConstants(world.source, /zone_event\/\d+_(\w+)\.json$/.exec(eventFile(header))?.[1] ?? ''));
   const data: WorldMapData = {
     id: place.name as MapId, name: place.name, width: frame.width, height: frame.height, tiles,
     warps: warps.map((w) => ({ at: { x: w.x - frame.x, y: w.z - frame.z }, destinationMap: w.destinationMap, destinationWarpId: w.destinationWarpId })),
     connections, encounters: context.encounters.get((fields['wildEncounterBank'] ?? '').replace(/^ENCDATA_/, '')) ?? [],
-    events: eventsOf(file, frame, refs, pickups, (m) => warn(`${place.name}: ${m}`), eventConstants(world.source, /zone_event\/\d+_(\w+)\.json$/.exec(eventFile(header))?.[1] ?? '')),
+    events: [...events, ...buttonsOf(machines, events)],
+    ...(machines?.machines.length ? { machines: machines.machines } : {}), ...(machines?.flashes ? { flashes: machines.flashes } : {}),
     music: context.music(fields['dayMusicId'] ?? ''), metatileIds: ids, border: borderOf(tiles, ids, frame.width, frame.height, outside),
     regionName: context.sections.get(section) ?? null, showMapName: mapType !== 'indoor', regionMapSection: section, mapType,
     ...(BATTLE_SCENES.has(scene) ? { battleScene: scene.replace(/^BATTLE_BG_/, '').toLowerCase() } : {}),
@@ -159,5 +184,5 @@ export const extractMap = (context: MapContext, place: Place): ExtractedMap => {
     weather: WEATHER[fields['weather'] ?? ''] ?? 'none', ...(fields['weather'] === DARK ? { requiresFlash: true } : {}),
     tiledAsset: `maps/${place.name}.tmj`,
   };
-  return { data, tiled: tiledOf(place.name, frame, ids, book, sheet), sheet, animations: book.animations() };
+  return { data, machineSheets: machines?.sheets ?? [], tiled: tiledOf(place.name, frame, ids, book, sheet), sheet, animations: book.animations() };
 };

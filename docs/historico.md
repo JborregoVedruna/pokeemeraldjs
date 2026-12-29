@@ -1467,3 +1467,9 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
   los tiempos de las cinco escenas del original, a una sola pantalla: en cada momento se ve la que lleva lo importante, y las dos manos con su Poké Ball
   van una encima de otra. Las partículas de los iniciales se echan a andar y se pintan al extraer (`heartgold/particles.ts`). Se salta con A o START después
   de los derechos. No está el destello del sol que en DS ocupaba la pantalla de arriba al final.
+- **Los mecanismos de los gimnasios.** El motor tiene «máquinas de mapa» (`core/domain/world/MapMachines.ts` y `pokeengine/overworld/MachineLayer.ts`): cosas
+  grandes que están en uno de varios sitios según una variable, abren y cierran casillas y pueden llevar encima al jugador; y «destellos», que se encienden al
+  chocar con una casilla o al pisarla. Van dentro de los datos de cada mapa, así que Esmeralda y Rojo Fuego no los tienen. En HeartGold (`heartgold/machines.ts`):
+  el ascensor de Pegaso, las arañas y los interruptores de Azalea, la cascada y la manivela de Cianosa, las tres plataformas sobre la lava de Endrino (el
+  extractor calcula todos los sitios a los que puede llegar cada una, `platforms.ts`), los cubos y las verjas de Carmín, los muros invisibles de Fucsia y las
+  flechas de Verde. A las médium de Iris se les apaga la vela al vencerlas. Los dibujos salen de los modelos en 3D, pintados como el resto del mapa.

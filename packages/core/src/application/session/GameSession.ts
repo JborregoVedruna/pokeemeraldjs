@@ -13,6 +13,7 @@ import type { NpcMovement } from '../../domain/world/NpcMovement';
 import { isObjectVisible, WorldMap, type MapEvent, type MapId, type MapObjectEvent, type MetatileChange } from '../../domain/world/WorldMap';
 import type { EncounterTime } from '../../domain/world/EncounterRules';
 import { Collision, type TileBehavior } from '../../domain/world/TileBehavior';
+import { tilesWithMachines } from '../../domain/world/MapMachines';
 import { isOutdoorMapType, type OutdoorLocation } from '../../domain/world/RegionMap';
 
 export type SessionMode = 'title' | 'overworld' | 'battle' | 'menu' | 'cutscene';
@@ -36,6 +37,8 @@ export interface MapObjectState {
   copiesFrom?: Direction;
   /** Ya ha salido de su escondite. */
   revealed?: boolean;
+  /** El aspecto que ha tomado con un movimiento `transform_*`, hasta que se vuelve a entrar en el mapa. */
+  look?: string;
   visible: boolean;
   /** El Buscapelea lo ha encontrado: da vueltas hasta que se le hable. */
   seeking?: boolean;
@@ -276,6 +279,14 @@ export class GameSession {
    * sin los ocultos y sin flag de ocultación (su visibilidad ya está resuelta).
    */
   effectiveMap(): WorldMap {
+    const map = this.mapWithObjects();
+    const { machines, tiles, width } = map.data;
+    // Las plataformas y verjas abren y cierran casillas según dónde estén.
+    return machines ? new WorldMap({ ...map.data, tiles: tilesWithMachines(tiles, width, machines, (variable) => this.player?.getVar(variable) ?? 0) }) : map;
+  }
+
+  /** El mapa con los objetos donde están y las casillas que han cambiado los scripts. */
+  private mapWithObjects(): WorldMap {
     const whole = this.requireMap();
     const map = this.recapping ? new WorldMap({ ...whole.data, showMapName: false }) : whole;
     const weatherChanged = this.weather !== (map.data.weather ?? 'none');
@@ -293,6 +304,7 @@ export class GameSession {
         ...rest,
         at: { x: state.x, y: state.y },
         facing: state.facing,
+        ...(state.look ? { graphicsId: state.look } : {}),
         // El gráfico var_N con el que se creó (no el de VAR_OBJ_GFX_ID de ahora).
         ...(state.event.gfxValue !== undefined ? { gfxValue: state.event.gfxValue } : {}),
         ...(disguise && !state.revealed ? { disguise } : {}),

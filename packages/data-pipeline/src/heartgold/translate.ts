@@ -3,7 +3,7 @@
  * si la orden dejaba un resultado, vale 0.
  */
 import type { DexRating } from './ratings';
-import { effectNumber, isStageMap, spotNumber, type StageMap } from './mapStage';
+import { WATERFALL_SPOT, effectNumber, isStageMap, spotNumber, type StageMap } from './mapStage';
 import { LEGEND_FILM } from './films';
 import type { ScriptArg, ScriptCommand } from '@pokejs/core';
 import { movementType } from './events';
@@ -13,7 +13,7 @@ import { isMovement, stepsOf } from './movements';
 import type { RawBank, RawBlock, RawCommand } from './scriptSource';
 import { SAVINGS_VARS } from './savings';
 import { CONTEST_BANK, CONTEST_NAMES, type Contestant } from './bugContest';
-import { CLASS_NAME_BANK, OUTFITS } from './ids';
+import { CLASS_NAME_BANK, MACHINE_VARS, OUTFITS } from './ids';
 import { APRICORN_SCRIPTS, APRICORN_VARS, KURT } from './apricorns';
 
 /** Una marca ya traducida. */
@@ -58,6 +58,10 @@ export interface Translated {
 }
 
 /** Variables que solo usa la traducción: para no perder VAR_RESULT cuando el original no la toca. */
+/** En qué parada empieza cada araña de Azalea (InitAzaleaGym). */
+const SPIDER_STARTS = [0, 1, 2, 7] as const;
+/** Los cubos de al lado de cada uno (sTrashCans, gymmick_init.c), donde puede estar el segundo interruptor de Carmín. */
+const CANS_BESIDE: readonly (readonly number[])[] = [[1, 5], [0, 2, 6], [1, 3, 7], [2, 4, 8], [3, 9], [0, 6, 10], [1, 5, 7, 11], [2, 6, 8, 12], [3, 7, 9, 13], [4, 8, 14], [5, 11], [6, 10, 12], [7, 11, 13], [8, 12, 14], [9, 13]];
 const KEEP = 'VAR_0x8010';
 const PICK = 'VAR_0x8011';
 /** Los capturados que se están valorando. */
@@ -730,8 +734,26 @@ class BankTranslator {
       // Valen 0 si se le ha vencido o capturado (el segundo, solo capturado) y 1 si no.
       case 'StaticWildWonOrCaughtCheck': return this.outcome(a, { 1: 0, 7: 0 }, 1);
       case 'LatiCaughtCheck': return this.outcome(a, { 7: 0 }, 1);
-      // La cascada del gimnasio se corta en el acto: aquí no se ve la manivela.
-      case 'CianwoodGymTurnWinch': return [cmd('setvar', variableName(a ?? ''), 1)];
+      // Los mecanismos de los gimnasios: al entrar, cada uno en su sitio.
+      case 'VioletGymInit': return [cmd('setvar', MACHINE_VARS.lift, 0)];
+      case 'AzaleaGymInit': return [cmd('setvar', MACHINE_VARS.webs, 0), ...MACHINE_VARS.spiders.map((spider, i) => cmd('setvar', spider, SPIDER_STARTS[i] ?? 0))];
+      case 'BlackthornGymInit': return MACHINE_VARS.platforms.map((platform) => cmd('setvar', platform, 0));
+      case 'CianwoodGymInit': return [cmd('setvar', MACHINE_VARS.winch, 0), cmd('setvar', MACHINE_VARS.falls, 0)];
+      case 'VermilionGymInit': return [...MACHINE_VARS.gates.flatMap((gate) => [cmd('setvar', gate, 0), cmd('call_if_set', badgeFlag('BADGE_THUNDER'), this.helper(cmd('setvar', gate, 1)))]), ...this.hideSwitches()];
+      // La plataforma o la araña de la casilla del jugador.
+      case 'VioletGymElevator': case 'AzaleaGymSpinarak': return [cmd('lockall'), cmd('special', 'RideMachine'), cmd('releaseall')];
+      // Cambia uno de los dos interruptores: la cuerda y las palancas van con él.
+      case 'AzaleaGymSwitch': return [
+        cmd('lockall'), cmd('playse', 'SEQ_SE_DP_KI_GASYAN'),
+        ...this.oneOf(MACHINE_VARS.webs, 4, (n) => [cmd('setvar', 'VAR_0x8005', n ^ (1 << Number(a)))]),
+        ...this.stage('MoveMachine', 0), cmd('releaseall'),
+      ];
+      // La manivela da vueltas y la cámara baja a ver cómo se recoge la cascada.
+      case 'CianwoodGymTurnWinch': return [cmd('setvar', 'VAR_0x8005', 1), ...this.stage('MoveMachine', 0), ...this.stage('PanCameraTo', WATERFALL_SPOT, true), cmd('setvar', 'VAR_0x8005', 1), ...this.stage('MoveMachine', 1), cmd('delay', 30), ...this.stage('PanCameraTo', effectNumber('none')), cmd('setvar', variableName(a ?? ''), 1)];
+      // Carmín: qué hay en un cubo (4 todo abierto, 1 y 2 un interruptor, 3 ninguno tras el primero y 0 nada), y las verjas.
+      case 'VermilionGymCanCheck': return this.checkCan(Number(a), variableName(b ?? 'VAR_RESULT'));
+      case 'VermilionGymLockAction': return this.moveGate(Number(a), b === '1');
+      case 'ResampleVermilionGymCans': return this.hideSwitches();
 
       // Lo que se mete en los textos.
       case 'BufferPlayersName': return [cmd('bufferstring', slot(a), '{PLAYER}')];
@@ -855,6 +877,43 @@ class BankTranslator {
   /** Una función de las que pasan encima del mapa, con su número en VAR_0x8004; `wait`: hasta que acabe. */
   private stage(special: string, index: number, wait = false): ScriptCommand[] {
     return this.keeping(index, cmd('special', special), ...(wait ? [cmd('waitstate')] : []));
+  }
+
+  /** PlaceVermilionGymSwitches: el primer interruptor, en un cubo cualquiera; el segundo, en uno de los de al lado. */
+  private hideSwitches(): ScriptCommand[] {
+    const [first, second] = MACHINE_VARS.cans;
+    return [
+      ...this.into(first, cmd('random', CANS_BESIDE.length)),
+      ...CANS_BESIDE.map((beside, can) => cmd('call_if_eq', first, can, this.helper(
+        ...this.into(PICK, cmd('random', beside.length)), ...this.oneOf(PICK, beside.length, (n) => [cmd('setvar', second, beside[n] ?? 0)]),
+      ))),
+    ];
+  }
+
+  /** VermilionGymmick_SwitchCheck: lo que hay en el cubo `can`. */
+  private checkCan(can: number, to: string): ScriptCommand[] {
+    const { gates, cans } = MACHINE_VARS;
+    // Con la primera abierta: el segundo interruptor o un fallo; y con las dos, ya está todo.
+    const second = this.helper(cmd('setvar', to, 3), cmd('call_if_eq', cans[1], can, this.helper(cmd('setvar', to, 2))), cmd('call_if_eq', gates[1], 1, this.helper(cmd('setvar', to, 4))));
+    const first = this.helper(cmd('setvar', to, 0), cmd('call_if_eq', cans[0], can, this.helper(cmd('setvar', to, 1))));
+    // La verja no cambia mientras se mira, así que solo pasa por una de las dos.
+    return [cmd('call_if_eq', gates[0], 0, first), cmd('call_if_eq', gates[0], 1, second)];
+  }
+
+  /** Task_VermilionGymmick_AnimateGateAction: quienes cierran el paso se apartan (o vuelven) y la verja se apaga (o se enciende). */
+  private moveGate(gate: number, close: boolean): ScriptCommand[] {
+    /** Dos pasos hacia un lado. */
+    const steps = (direction: 'left' | 'right'): string => {
+      const name = `Movement_${this.code}_Gate_${direction}`;
+      this.labels[name] = { kind: 'movement', steps: [`walk_fast_${direction}`, `walk_fast_${direction}`] };
+      return name;
+    };
+    const [out, back] = close ? [steps('right'), steps('left')] : [steps('left'), steps('right')];
+    const [one, two, three] = (gate === 0 ? ['stop_4', 'stop_5', 'stop_6'] : ['stop', 'stop_2', 'stop_3']).map((name) => `obj_${this.code}_${name}`) as [string, string, string];
+    return [
+      cmd('applymovement', one, out), cmd('applymovement', two, out), cmd('applymovement', three, back), cmd('waitmovement', 0),
+      cmd('setvar', 'VAR_0x8005', close ? 0 : 1), ...this.stage('MoveMachine', gate),
+    ];
   }
 
   /** De quién es la escena que se cuenta en este mapa. */

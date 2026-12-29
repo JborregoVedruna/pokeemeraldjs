@@ -113,6 +113,7 @@ import type { EasyChatGroup } from '../../../domain/easychat/EasyChat';
 import type { RegionMapData, RegionMapPosition } from '../../../domain/world/RegionMap';
 import type { MovementStep } from '../../../domain/scripting/Movement';
 import type { Direction } from '../../../domain/world/Direction';
+import type { MachineClip, MachineRide } from '../../../domain/world/MapMachines';
 import type { MapObjectEvent, MetatileChange } from '../../../domain/world/WorldMap';
 import type { TilePositionData } from '../../../domain/world/TilePosition';
 
@@ -705,6 +706,10 @@ export interface IScriptPresenterPort {
   showRotatingGates(gates: readonly RotatingGateView[]): Promise<void>;
   /** Gira una puerta 90° (SpriteCallback_RotatingGate); `fast` al correr o en bici. */
   rotateGate(index: number, rotation: 'clockwise' | 'anticlockwise', fast: boolean): Promise<void>;
+  /** Una máquina del mapa hace un viaje con el jugador encima. */
+  rideMachine?(index: number, ride: MachineRide): Promise<void>;
+  /** Pone una máquina en uno de sus sitios; antes, pasa una vez los dibujos de `clip`. */
+  setMachine?(index: number, place: number, clip?: MachineClip): Promise<void>;
   /** Baja el objeto `pixelsPerFrame` píxeles por fotograma hasta que llega a la altura del jugador. */
   descendObject(target: number, pixelsPerFrame: number): Promise<void>;
   /** Un sprite suelto cae por la pantalla y se deshace (el fósil de la Torre Espejismo). */

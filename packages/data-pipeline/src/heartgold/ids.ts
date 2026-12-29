@@ -55,3 +55,24 @@ export const OUTFITS = {
   ROCKET: { flag: 'FLAG_SYS_ROCKET_COSTUME', state: 3, male: 'rhero', female: 'rheroine' },
   POKEATHLON: { flag: 'FLAG_ATHLETE_OUTFIT', state: 6, male: 'pkthhero', female: 'pkthheroine' },
 } as const;
+
+/** Las variables que dicen dónde está cada mecanismo de los gimnasios: se vuelven a poner como al principio cada vez que se entra. */
+export const MACHINE_VARS = {
+  /** El ascensor de Pegaso. */
+  lift: 'VAR_MACHINE_LIFT',
+  /** Las paradas de las cuatro arañas de Azalea, y sus dos interruptores (0 a 3). */
+  spiders: ['VAR_MACHINE_SPIDER_1', 'VAR_MACHINE_SPIDER_2', 'VAR_MACHINE_SPIDER_3', 'VAR_MACHINE_SPIDER_4'],
+  webs: 'VAR_MACHINE_WEBS',
+  /** Las plataformas de Endrino. */
+  platforms: ['VAR_MACHINE_PLATFORM_1', 'VAR_MACHINE_PLATFORM_2', 'VAR_MACHINE_PLATFORM_3'],
+  /** La manivela y la cascada de Cianosa. */
+  winch: 'VAR_MACHINE_WINCH',
+  falls: 'VAR_MACHINE_FALLS',
+  /** Las verjas de Carmín, y en qué cubos están sus interruptores. */
+  gates: ['VAR_MACHINE_GATE_1', 'VAR_MACHINE_GATE_2'],
+  /** Siempre 0: los botones de las plataformas funcionan siempre. */
+  always: 'VAR_MACHINE_BUTTON',
+  cans: ['VAR_MACHINE_CAN_1', 'VAR_MACHINE_CAN_2'],
+} as const;
+/** El guion que echa a andar la máquina de la casilla del jugador. */
+export const RIDE_SCRIPT = 'Script_RideMachine';

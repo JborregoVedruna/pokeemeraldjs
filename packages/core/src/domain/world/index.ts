@@ -16,3 +16,4 @@ export * from './Fishing';
 export * from './RotatingGates';
 export * from './LeadPokemon';
 export * from './HiddenItems';
+export * from './MapMachines';

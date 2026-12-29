@@ -31,7 +31,7 @@ import { phoneConfig } from './phoneConfig';
 import { isPhoneTrainer, phoneBank } from './phoneScripts';
 import { itemId, readMachines, speciesId } from './ids';
 import { extractItems, type ItemEntry } from './items';
-import { eventFile, extractMap } from './maps';
+import { eventFile, extractMap, startsOf } from './maps';
 import type { Place } from './matrix';
 import { Messages, fitText } from './messages';
 import { bounds, cut } from './pictures';
@@ -151,7 +151,7 @@ class HeartGoldExtraction {
   private frame(place: Place): Frame {
     const header = this.world.byNumber.get(place.header);
     const file = header ? this.events(header.constant) : {};
-    return frameOf(this.world, place, isOutside(this.world, place) ? new Set() : reachable(this.world, place, [...(file.warps ?? []), ...(file.objects ?? [])]));
+    return frameOf(this.world, place, isOutside(this.world, place) ? new Set() : reachable(this.world, place, startsOf(file)));
   }
 
   /** Los mapas, o una parte (`n` de cada `of`), para sacarlos a la vez en varios procesos. */
@@ -162,7 +162,8 @@ class HeartGoldExtraction {
     };
     const places = [...this.world.places.values()].filter((place, i) => i % of === n && (only === null || place.name === only));
     for (const place of places) {
-      const { data, tiled, sheet, animations } = extractMap(context, place);
+      const { data, tiled, sheet, animations, machineSheets } = extractMap(context, place);
+      for (const { path, width, height, rgba } of machineSheets) this.write(`assets/${path}`, encodeRgba(width, height, rgba));
       this.save(`maps/${place.name}`, data);
       this.write(`assets/maps/${place.name}.tmj`, JSON.stringify(tiled));
       this.write(`assets/tilesets/${place.name}.png`, encodeRgba(sheet.width, sheet.height, sheet.rgba));

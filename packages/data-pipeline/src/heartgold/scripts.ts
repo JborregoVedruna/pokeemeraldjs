@@ -3,7 +3,7 @@ import { dexRatings } from './ratings';
 import { itemsByNumber, nameItems } from './itemVars';
 import type { ScriptCommand } from '@pokejs/core';
 import type { Pickups } from './events';
-import { itemId, moveId, speciesId } from './ids';
+import { RIDE_SCRIPT, itemId, moveId, speciesId } from './ids';
 import type { MapHeader } from './headers';
 import { fitText, type Messages } from './messages';
 import { bankNumber, scriptLabel, textLabel, type ScriptRefs } from './refs';
@@ -138,6 +138,8 @@ export const buildScripts = (options: ScriptOptions, sprites: ReadonlyMap<string
   pickups.balls.forEach(({ item, quantity }, i) => {
     labels[scriptLabel('0141', i)] = { kind: 'script', commands: [{ op: 'finditem', args: [`ITEM_${item.toUpperCase()}`, quantity] }, { op: 'end', args: [] }] as ScriptCommand[] };
   });
+  // Los botones de las plataformas.
+  labels[RIDE_SCRIPT] = { kind: 'script', commands: [{ op: 'lockall', args: [] }, { op: 'special', args: ['RideMachine'] }, { op: 'releaseall', args: [] }, { op: 'end', args: [] }] as ScriptCommand[] };
   Object.assign(labels, own);
 
   // Los textos que se citan.

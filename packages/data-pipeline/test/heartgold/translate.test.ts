@@ -179,7 +179,6 @@ const ORDERS: readonly (readonly [theirs: string, ours: string])[] = [
   ['GiveTogepiEgg', 'giveegg SPECIES_TOGEPI'],
   ['GiveEgg SPECIES_MAREEP, MAPLOC(METLOC_PRIMO)', 'giveegg SPECIES_MAREEP'],
   ['BufferTrainerClassNameIndef 0, VAR_SPECIAL_x8005', 'bufferstring STR_VAR_1 Text_Unknown'],
-  ['CianwoodGymTurnWinch VAR_TEMP_x4000', 'setvar VAR_TEMP_0 1'],
   ['AddMoney 300', 'addmoney 300'],
   ['EncounterMusic VAR_SPECIAL_x8004', ''],
   ['GoToIf eq, _01', 'goto_if_eq VAR_RESULT 0 Script_T20_At01'],

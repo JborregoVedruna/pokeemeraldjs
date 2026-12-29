@@ -223,6 +223,10 @@ export interface WorldMapData {
   readonly cutGrass?: readonly MetatileChange[];
   /** Si al entrar se muestra el cartel con el nombre de la zona (show_map_name). */
   readonly showMapName?: boolean;
+  /** Lo grande que cambia de sitio (plataformas, verjas…). */
+  readonly machines?: readonly import('./MapMachines').MapMachine[];
+  /** Lo que se enciende al chocar con unas casillas o al pisarlas. */
+  readonly flashes?: import('./MapMachines').TileFlashes;
   /** Ruta del tilemap compatible con Tiled que usará el renderer. */
   readonly tiledAsset: string;
   /**

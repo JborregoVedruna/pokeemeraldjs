@@ -96,6 +96,9 @@ describe('un HeartGold en miniatura, de principio a fin', () => {
     expect(file.mapScripts['NewBarkPlayerHouse1F']).toMatchObject({ onLoad: 'Script_T20R0201_000', onTransition: 'Script_Respawn_NEW_BARK' });
     expect(file.constants['SPRITE_HERO']).toBeGreaterThan(100);
     expect(lineOf(labels, 'Script_Trainer_JOEY')).toBe('trainerbattle_single TRAINER_JOEY Text_Intro_JOEY Text_Defeat_JOEY; msgbox Text_After_JOEY MSGBOX_AUTOCLOSE; end');
+    // A las médium del gimnasio de Iris se les apaga la vela al vencerlas.
+    expect(lineOf(labels, 'Script_Trainer_MEDIUM_GRACE')).toContain('Text_Defeat_MEDIUM_GRACE Script_Trainer_MEDIUM_GRACE_Candle;');
+    expect(lineOf(labels, 'Script_Trainer_MEDIUM_GRACE_Candle')).toBe('delay 30; playse SEQ_SE_GS_ROUSOKU_KIERU; applymovement VAR_LAST_TALKED Script_Trainer_MEDIUM_GRACE_Candle_Out; waitmovement 0; releaseall; end');
     // Las parejas combaten a la vez, y cada uno dice lo suyo.
     expect(lineOf(labels, 'Script_Trainer_TWINS')).toBe('trainerbattle_double TRAINER_TWINS Text_Intro_TWINS Text_Defeat_TWINS Text_Alone_TWINS; msgbox Text_After_TWINS MSGBOX_AUTOCLOSE; end');
     expect(lineOf(labels, 'Script_Trainer_TWINS_Second')).toBe('trainerbattle_double TRAINER_TWINS Text_Intro_TWINS_Second Text_Defeat_TWINS_Second Text_Alone_TWINS_Second; msgbox Text_After_TWINS_Second MSGBOX_AUTOCLOSE; end');

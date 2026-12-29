@@ -2,6 +2,7 @@ import type { DowsingState } from '@pokejs/core';
 import { DowsingFx } from '../overworld/DowsingFx';
 import { featureOn, framed, type CameraSpot, type MapDescent, type MapStage, outfitWorn, type GameApplication, type MessageOptions, type SpeechInk, type LineSlotsGame, type FlipCardsGame, type Film } from '@pokejs/core';
 import { playFilm } from '../overworld/FilmScreen';
+import { MachineLayer } from '../overworld/MachineLayer';
 import { MapEffects } from '../overworld/MapEffects';
 import { playFlipCards } from '../overworld/FlipCardsScreen';
 import { playLineSlots } from '../overworld/LineSlotsScreen';
@@ -346,6 +347,10 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     this.player?.setVisible(true);
     const covered = await this.drawNeighbors(map);
     this.drawBorder(map, tilesetInfo.name, imageKey, covered);
+    // Las plataformas y verjas, cada una donde esté.
+    this.machines?.clear();
+    if (map.data.machines) await this.machineLayer().show(map.data.machines, (variable) => state.getVar(variable));
+    if (map.data.flashes) await this.machineLayer().prepare(map.data.flashes);
     // Las puertas giratorias siguen ahí al volver a dibujar el mismo mapa (tras un combate).
     if (this.gates) {
       const views = this.gates.views;
@@ -394,6 +399,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
           return this.walkActor(player, event.to, (player.getData('facing') as Direction | undefined) ?? event.facing, ms, true).finally(() => turning.remove());
         }
         const step = this.player ? this.walkActor(this.player, event.to, event.facing, ms, event.still === true) : Promise.resolve();
+        // Lo que brilla al pisarlo.
+        void step.then(() => this.machines?.flash(event.to, 'step'));
         // Al dejar de correr vuelve la hoja de andar (si no empieza otro paso enseguida).
         void step.then(() => this.time.delayedCall(FRAME_MS * 3, () => {
           if (this.player && !this.tweens.isTweening(this.player)) this.playerLook(false);
@@ -428,7 +435,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
         });
       }
       case 'player.blocked':
-        this.audio()?.playSfx('bump');
+        // Un muro invisible se enciende y suena a lo suyo.
+        if (!this.machines?.flash({ x: event.at.x + (event.facing === 'right' ? 1 : event.facing === 'left' ? -1 : 0), y: event.at.y + (event.facing === 'down' ? 1 : event.facing === 'up' ? -1 : 0) }, 'bump')) this.audio()?.playSfx('bump');
         // Andar contra la pared: anima el paso sin moverse (como en el original).
         return this.walkInPlace(event.facing, WALK_STEP_MS);
       case 'encounter.triggered':
@@ -2125,6 +2133,19 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { this.effects = null; });
     }
     return this.effects;
+  }
+
+  /** Las máquinas del mapa. */
+  private machines: MachineLayer | null = null;
+
+  /** Las plataformas, verjas y demás del mapa (ver overworld/MachineLayer.ts). */
+  machineLayer(): MachineLayer {
+    if (!this.machines) {
+      this.machines = new MachineLayer({ scene: this, audio: () => this.audio(), loadOnce: (enqueue) => this.loadOnce(enqueue), shake: (shake) => this.shakeCamera(shake), rider: () => this.player });
+      // Se hacen de nuevo si la escena vuelve a empezar.
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { this.machines = null; });
+    }
+    return this.machines;
   }
 
   /** Lleva la cámara a mirar a otro sitio, en puntos desde el jugador y sin salirse del mapa; `null`, de vuelta a él de golpe. */

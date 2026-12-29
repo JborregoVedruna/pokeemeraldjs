@@ -97,6 +97,9 @@ export const parseMovementStep = (raw: string): MovementStep => {
   if (raw === 'enter_pokeball' || raw === 'exit_pokeball') return { kind: 'pokeball', phase: raw === 'enter_pokeball' ? 'enter' : 'exit' };
   if (raw === 'set_invisible') return { kind: 'visibility', visible: false };
   if (raw === 'set_visible') return { kind: 'visibility', visible: true };
+  // Cambia de aspecto por el personaje que se nombra (una vela que se apaga, un disfraz…).
+  m = /^transform_(\w+)$/.exec(raw);
+  if (m) return { kind: 'transform', graphicsId: m[1] ?? '' };
   if (raw === 'cut_tree') return { kind: 'field_anim', anim: 'cut_tree' };
   if (raw === 'rock_smash_break') return { kind: 'field_anim', anim: 'rock_smash' };
   return { kind: 'ignored', raw };
