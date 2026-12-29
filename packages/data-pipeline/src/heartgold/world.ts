@@ -2,6 +2,7 @@ import { LAND_SIZE, readLand, type Land } from './land';
 import { NO_LAND, loadMatrix, placeHas, placeOf, type Matrix, type Place } from './matrix';
 import { mapName } from './names';
 import { readHeaders, type MapHeader } from './headers';
+import { SAFARI_MAP, filledMatrix, hasSafari } from './safariZone';
 import type { HeartGoldSource } from './source';
 
 /** Mapas que no son un sitio al que se vaya (la cabecera de «cualquier sitio» y restos del cartucho). */
@@ -33,8 +34,18 @@ export class HeartGoldWorld {
   /** La matriz con ese nombre de cabecera. */
   matrix(name: string): Matrix {
     let matrix = this.matrices.get(name);
-    if (!matrix) this.matrices.set(name, (matrix = loadMatrix(this.source, name)));
+    if (!matrix) {
+      matrix = loadMatrix(this.source, name);
+      // Los huecos de la Zona Safari los rellena el juego al entrar.
+      if (hasSafari(this.source) && this.byConstant.get(SAFARI_MAP)?.fields['matrixId'] === name) matrix = filledMatrix(this.source, matrix);
+      this.matrices.set(name, matrix);
+    }
     return matrix;
+  }
+
+  /** Apunta una matriz que no está en el juego, para dibujar unos trozos sueltos. */
+  invent(name: string, matrix: Matrix): void {
+    this.matrices.set(name, matrix);
   }
 
   /** Un trozo de terreno. */

@@ -506,6 +506,11 @@ export class DialogBox {
     this.text.setColors(this.ink ?? TEXT_COLORS.dark);
   }
 
+  /** Pregunta sí o no debajo del texto que ya está puesto. */
+  ask(): Promise<boolean> {
+    return this.yesNo();
+  }
+
   /** CreateYesNoMenu de los scripts (yesnobox 20, 8): ventana 21,9 de 5×4; B es NO. */
   private async yesNo(): Promise<boolean> {
     return (await this.runMenu([tr('gText_Yes'), tr('gText_No')], { left: 21, top: 9, width: 5, height: 4 }, true)) === 0;

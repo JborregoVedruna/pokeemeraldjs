@@ -1,4 +1,4 @@
-import type { MachineClip, MachineRide, CameraSpot, MapDescent, MapStage, MessageOptions, BringPickView, MiningController, SpeechInk, LineSlotsGame, PhotoAlbumController, SealCaseController, FlipCardsGame, Film } from '@pokejs/core';
+import type { MachineClip, MachineRide, CameraSpot, MapDescent, MapStage, MessageOptions, BringPickView, MiningController, SpeechInk, LineSlotsGame, PhotoAlbumController, SealCaseController, AreaBoardController, AreaObjectsController, MapMachine, FlipCardsGame, Film } from '@pokejs/core';
 import type { DexNavSearchView } from '@pokejs/core';
 import { playBattleTransition } from '../battle/BattleTransitions';
 import { EvolutionScene, openEvolution } from '../scenes/EvolutionScene';
@@ -776,6 +776,21 @@ export class PhaserRenderer implements IRendererPort {
   /** Las cápsulas de las Poké Balls. */
   async openSealCase(box: SealCaseController, at: number): Promise<{ readonly capsule: number } | null> {
     return (await this.overworld()?.openSealCase(box, at)) ?? null;
+  }
+
+  /** El tablero de las zonas del Safari. */
+  async openAreaBoard(board: AreaBoardController): Promise<void> {
+    await this.overworld()?.openAreaBoard(board);
+  }
+
+  /** Los objetos que se pueden poner en la zona. */
+  async openAreaObjects(list: AreaObjectsController): Promise<number | null> {
+    return (await this.overworld()?.openAreaObjects(list)) ?? null;
+  }
+
+  /** Vuelve a poner lo que hay suelto por el mapa. */
+  async refreshMachines(machines: readonly MapMachine[]): Promise<void> {
+    await this.overworld()?.refreshMachines(machines);
   }
 
   /** El álbum de fotos. */

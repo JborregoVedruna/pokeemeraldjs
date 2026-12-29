@@ -370,6 +370,22 @@ const gymLeader = (talk: Talk): RawCommand[] => {
 /** El guarda de la Zona Safari: por dónde van sus pruebas (`VAR_UNK_4057`). */
 const baoba = (talk: Talk): RawCommand[] => [...local(talk, 140), ...Array.from({ length: 7 }, (_, i) => jump('VAR_UNK_4057', 'Eq', i, talk.w.speech(talk.entry, 147 + i))).flat(), goTo(talk, 154)];
 
+/** La bandera con la que la Zona Safari pide una llamada del guarda (`AreaCall`). */
+export const safariCallFlag = (call: string): string => triggerFlag(`BAOBA_${call.toUpperCase()}`);
+/** La variable de sus pruebas, y cómo queda después de llamar para que se vuelva. */
+const [SAFARI_STORY, SECOND_TEST, NEW_OBJECTS] = ['VAR_UNK_4057', 4, 7] as const;
+/** Una llamada suya con objetos nuevos: cuántos lotes trae. */
+const objects = (call: string, lots: number): readonly RawCommand[] => [o('ClearFlag', safariCallFlag(call)), o('SetVar', SAFARI_STORY, NEW_OBJECTS), o('AddSafariLots', lots)];
+/** Los Pokémon nuevos (PhoneScript_Baoba_NewPokemon): dice en qué zonas, hasta cinco; con seis, en todas. Los nombres van en los huecos 10 en adelante. */
+const safariNews = (w: PhoneWriter, bank: string): RawCommand[] => {
+  /** El texto `n` y colgar. */
+  const tell = (name: string, n: number): string => w.add(name, ...sayTo([bank, n], [bank, n + 1]), o('GoTo', 'HangUp'));
+  return [
+    o('ClearFlag', safariCallFlag('news')), o('GetSafariNews', COUNT, 11), ...jump(COUNT, 'Eq', 0, tell('SafariNews0', 38)),
+    ...[1, 2, 3, 4, 5].flatMap((zones) => jump(COUNT, 'Eq', zones, tell(`SafariNews${zones}`, 14 + (zones - 1) * 2))), o('GoTo', tell('SafariNews6', 24)),
+  ];
+};
+
 /** Los sucesos de los que habla Irwin, del último al primero: qué lo dispara, qué bandera dice que ya se ha hablado y qué dice. */
 const IRWIN: readonly (readonly [event: string, told: string | null, speech: number])[] = [
   [badgeFlag('BADGE_MARSH'), 'FLAG_UNK_9A3', 167], ['FLAG_SNORLAX_MEET', 'FLAG_UNK_9A2', 166], ['FLAG_UNK_087', 'FLAG_UNK_9A1', 165], ['FLAG_VISITED_VERMILION', null, 164], ['FLAG_GAME_CLEAR', 'FLAG_UNK_9A5', 163],
@@ -398,6 +414,9 @@ export const isPhoneTrainer = (entry: PhoneEntry): boolean => entry.trainerId !=
 const CALLS: readonly (readonly [name: string, contact: string, speech: number, ...after: RawCommand[]])[] = [
   ['ELM_Hatched', 'PROF__ELM', 13], ['ELM_Pokerus', 'PROF__ELM', 7, o('ClearFlag', triggerFlag('CALL_TRIGGER_ELM_POKERUS'))], ['BILL_Full', 'BILL', 93],
   ['MOTHER_Bought', 'MOTHER', 27, o('ClearFlag', SAVINGS_VARS.notice)],
+  ['BAOBA_Test', 'BAOBA', 142, o('ClearFlag', safariCallFlag('test')), o('SetVar', SAFARI_STORY, SECOND_TEST)],
+  ['BAOBA_First', 'BAOBA', 143, ...objects('first', 1)], ['BAOBA_More', 'BAOBA', 144, ...objects('more', 1)],
+  ['BAOBA_Last', 'BAOBA', 145, ...objects('last', 1)], ['BAOBA_All', 'BAOBA', 146, ...objects('all', 4)],
   ...Array.from({ length: 9 }, (_, i) => [`OAK_Caught${i + 1}`, 'PROF__OAK', 69 + i] as const),
 ];
 
@@ -469,5 +488,7 @@ export const phoneBank = (data: PhoneData): RawBank => {
     const entry = data.entries[index];
     if (entry) w.open(index, name, ...after, o('GoTo', w.speech(entry, speech)));
   }
+  const warden = data.entries.findIndex((e) => contactName(e.id) === 'BAOBA');
+  if (warden >= 0) w.open(warden, 'BAOBA_News', ...safariNews(w, data.banks[warden] ?? ''));
   return { code: PHONE_BANK, number: '', blocks: w.blocks };
 };

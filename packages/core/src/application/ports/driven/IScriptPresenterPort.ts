@@ -12,6 +12,8 @@ import type { BerryBlenderController } from '../../blender/BerryBlenderService';
 import type { Pokeblock } from '../../../domain/pokeblock/Pokeblock';
 import type { ForgetMoveRequest } from '../../pokemon/MoveLearnFlow';
 import type { PokemonData } from '../../../domain/pokemon/PokemonInstance';
+import type { AreaObjectLook } from '../../../domain/safari/SafariAreas';
+import type { MapMachine } from '../../../domain/world/MapMachines';
 import type { PlacedSeal, SealsConfig } from '../../../domain/seals/Seals';
 import type { BoxArea } from '../../../domain/storage/PokemonStorage';
 
@@ -424,6 +426,8 @@ export interface MessageOptions {
   readonly speaker?: string;
   /** Es un cartel (gMsgIsSignPost): otro marco, y andar hacia otro lado lo cierra; entonces devuelve false. */
   readonly sign?: true;
+  /** Solo la pregunta: el texto ya está puesto. */
+  readonly alone?: true;
 }
 
 /** Lo que se pulsa durante el resumen de la aventura: pasar a la escena siguiente (A) o dejarlo (B). */
@@ -461,6 +465,27 @@ export interface SealCaseController {
   shift(a: number, b: number): void;
   /** Se la quita al Pokémon que la lleva. */
   remove(capsule: number): void;
+}
+
+/** Las zonas del Safari, para el tablero en el que se cambian. */
+export interface AreaBoardController {
+  /** El nombre de cada clase de zona. */
+  readonly kinds: readonly string[];
+  /** Qué zona hay en cada hueco. */
+  areas(): readonly number[];
+  /** Cuántos objetos de cada clase hay en un hueco (los que no atraen a nadie, al final), o `null` si aún no se ponen. */
+  counts(spot: number): readonly number[] | null;
+  /** Pone otra zona en un hueco, o cambia dos de sitio. */
+  put(spot: number, area: number): void;
+  swap(a: number, b: number): void;
+}
+
+/** Los objetos que se pueden poner en la zona en la que se está. */
+export interface AreaObjectsController {
+  /** Cuántos más caben. */
+  readonly left: number;
+  /** Cada uno con lo que se dice de él, su dibujo y por qué no se puede poner aquí, si no se puede. */
+  readonly objects: readonly { readonly id: number; readonly name: string; readonly about: string; readonly look: AreaObjectLook; readonly problem: 'full' | 'land' | 'water' | 'space' | null }[];
 }
 
 export interface IScriptPresenterPort {
@@ -826,6 +851,12 @@ export interface IScriptPresenterPort {
   openPhotoAlbum?(album: PhotoAlbumController, at: number): Promise<number | null>;
   /** Las cápsulas de las Poké Balls (ball_capsule_editor.c), desde la número `at`. Devuelve cuál se le quiere poner a un Pokémon, o `null` al salir. */
   openSealCase?(box: SealCaseController, at: number): Promise<{ readonly capsule: number } | null>;
+  /** El tablero de las zonas del Safari (safari_area_customizer), hasta que se sale. */
+  openAreaBoard?(board: AreaBoardController): Promise<void>;
+  /** La lista de objetos que se pueden poner (safari_decoration): cuál se elige, o `null`. */
+  openAreaObjects?(list: AreaObjectsController): Promise<number | null>;
+  /** Vuelve a poner lo que hay suelto por el mapa: ha cambiado. */
+  refreshMachines?(machines: readonly MapMachine[]): Promise<void>;
   /** El juego de levantar cartas (voltorb_flip.c), mano tras mano hasta que el jugador se levanta. */
   playFlipCards?(game: FlipCardsGame, view: GameCornerView): Promise<void>;
   /** Ruleta (roulette.c): apuesta y bolas hasta que el jugador deja de jugar o no le llega. */

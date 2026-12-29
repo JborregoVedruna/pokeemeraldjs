@@ -413,6 +413,12 @@ export const createGameApplication = (driven: DrivenPorts, services: DomainServi
       await scripts.checkFrameScripts();
       return ok(undefined);
     }
+    // En la Zona Safari a gusto del jugador, poner un objeto delante o quitarlo.
+    const area = await scripts.safariAreas.script();
+    if (area) {
+      await scripts.run(area, null);
+      return ok(undefined);
+    }
     // Agua: Surf, Cascada, Buceo (según los scripts del juego).
     const water = waterScriptFor(session.requirePlayer(), session.effectiveMap(), await scripts.gameConfig(), session.fixedDiveWarp !== null);
     if (water && (await scripts.followers.allowsWater(session.requirePlayer().data.movementMode, water, await scripts.gameConfig()))) {

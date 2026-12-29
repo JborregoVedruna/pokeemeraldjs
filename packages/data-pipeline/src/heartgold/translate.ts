@@ -668,6 +668,20 @@ class BankTranslator {
       case 'GiveOrTakeSeal': return [cmd('copyvar', KEEP, 'VAR_0x8005'), ...this.keeping(v(a), cmd('copyvar', 'VAR_0x8005', v(b)), cmd('special', 'GiveSeals')), cmd('copyvar', 'VAR_0x8005', KEEP)];
       case 'GiveRandomSeal': return [cmd('special', 'GiveRandomSeals'), ...[a, b, c].map((to, i) => cmd('copyvar', variableName(to ?? ''), `VAR_0x800${4 + i}`))];
       case 'BufferSealName': case 'BufferSealNamePlural': return [cmd('copyvar', 'VAR_RESULT', v(b)), ...this.keeping(Number(a) + (op === 'BufferSealName' ? 0 : 4), cmd('special', 'BufferSealName'))];
+      // La Zona Safari: entrar y salir, sus objetos, el tablero para cambiar las zonas y las pruebas del guarda.
+      case 'SafariZoneAction': return Number(a) === 0 ? [cmd('special', 'EnterSafariMode')] : [cmd('special', 'ExitSafariMode'), cmd('special', 'LeaveSafariAreas')];
+      case 'CheckSafariObjectPlacement': return this.into(a, cmd('specialvar', 'VAR_RESULT', 'CheckAreaObject'));
+      case 'StartSafariDecoration': return this.into(a, cmd('specialvar', 'VAR_RESULT', 'PlaceAreaObject'));
+      case 'BufferSafariZoneObjectName': return [cmd('copyvar', 'VAR_RESULT', v(b)), ...this.keeping(Number(a), cmd('special', 'BufferAreaObjectName'))];
+      case 'GetFacingSafariObject': return [cmd('special', 'GetAreaObjectInFront'), cmd('copyvar', variableName(a ?? ''), 'VAR_0x8004'), cmd('copyvar', variableName(b ?? ''), 'VAR_0x8005')];
+      case 'RemoveSafariObject': return this.keeping(v(a), cmd('special', 'RemoveAreaObject'));
+      case 'LaunchSafariAreaCustomizer': return [cmd('special', 'CustomizeSafariAreas')];
+      case 'CheckSafariZoneChallengeCompleted': return this.into(b, ...this.keeping(Number(a), cmd('specialvar', 'VAR_RESULT', 'CheckSafariTest')));
+      case 'UpdateSafariZoneIGT': return this.keeping(0, cmd('special', 'WaitForSafariCall'));
+      case 'AddSafariLots': return this.keeping(Number(a), cmd('special', 'WaitForSafariCall'));
+      case 'GetSafariNews': return this.into(a, ...this.keeping(Number(b), cmd('specialvar', 'VAR_RESULT', 'TakeSafariNews')));
+      // Jugar en la zona de un amigo necesita a otro jugador.
+      case 'CheckSafariZoneLinked': return [cmd('setvar', variableName(a ?? ''), 0)];
       case 'CameronPhoto': return this.stage('TakePhoto', Number(a));
       // Todas las máquinas y mesas llevan al mismo juego.
       case 'CasinoGame': return [cmd('playslotmachine', 0)];

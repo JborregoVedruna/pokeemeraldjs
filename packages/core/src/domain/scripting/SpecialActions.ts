@@ -62,6 +62,8 @@ export const SPECIAL_ACTIONS = [
   'machine.ride', 'machine.move', 'photos.take', 'photos.full',
   // ---- los sellos de las Poké Balls: cuántos hay del número VAR_0x8004, dar VAR_0x8005 de él, dar tres al azar (en VAR_0x8004, 5 y 6) y escribir su nombre
   'seals.count', 'seals.give', 'seals.give_random', 'seals.name',
+  // La Zona Safari a gusto del jugador: si cabe un objeto, ponerlo, cuál hay delante, quitarlo, cómo se llama, cambiar las zonas, la prueba del guarda, su espera, salir y lo nuevo.
+  'safari_areas.check', 'safari_areas.place', 'safari_areas.front', 'safari_areas.remove', 'safari_areas.name', 'safari_areas.customize', 'safari_areas.passed', 'safari_areas.wait', 'safari_areas.leave', 'safari_areas.news',
   // ---- haberse curado en un Centro, para contarlo al continuar la partida
   'recap.rest',
   // ---- quien sigue al jugador

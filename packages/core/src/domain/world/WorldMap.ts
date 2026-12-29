@@ -225,6 +225,9 @@ export interface WorldMapData {
   readonly showMapName?: boolean;
   /** Lo grande que cambia de sitio (plataformas, verjas…). */
   readonly machines?: readonly import('./MapMachines').MapMachine[];
+  /** Los huecos del mapa en los que el jugador elige qué va, y los Pokémon de cada trozo (`GameConfig.safari.areas`). */
+  readonly blocks?: import('./MapBlocks').MapBlocks;
+  readonly blockWild?: readonly (readonly import('../safari/SafariAreas').AreaWild[])[];
   /** Lo que se enciende al chocar con unas casillas o al pisarlas. */
   readonly flashes?: import('./MapMachines').TileFlashes;
   /** Ruta del tilemap compatible con Tiled que usará el renderer. */

@@ -223,6 +223,8 @@ export interface PlayerStateData {
   readonly photos?: readonly import('../photos/Photos').Photo[];
   /** Sus sellos y sus cápsulas (`GameConfig.seals`). */
   readonly sealCase?: import('../seals/Seals').SealCase;
+  /** Cómo ha montado su Zona Safari (`GameConfig.safari.areas`). */
+  readonly safariAreas?: import('../safari/SafariAreas').SafariAreasState;
   /** Lo último que se ha hecho, para contarlo al continuar (`GameConfig.recap`), de lo más antiguo a lo más reciente. */
   readonly recap?: readonly import('../recap/Recap').RecapScene[];
   /** Lleva puesto el Zahorí (`dowsing.flag`). */

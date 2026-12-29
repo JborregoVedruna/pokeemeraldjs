@@ -32,7 +32,8 @@ const shown: string[] = [];
 /** Respuestas del renderer de prueba al aprender movimientos (sí/no y hueco elegido en la ficha). */
 const forgetAnswer = { ask: true, slot: 0 };
 const noopRenderer: IRendererPort = {
-  showMessage: async (pages, { ask }) => {
+  showMessage: async (pages, { ask, alone }) => {
+    if (alone) shown.push('pregunta debajo');
     shown.push(`msg:${pages.join('|')}${ask === 'yesno' ? ' [sí/no]' : ''}`);
     return true;
   },
@@ -209,6 +210,9 @@ const MATCH_CALL: MatchCallData = {
   },
 };
 
+/** Lo que una prueba enciende en la configuración del juego. */
+let switched: { askAfterText?: true } = {};
+
 const data: IDataRepositoryPort = {
   getSpecies: async (id) => SPECIES.get(id) ?? Promise.reject(new DataNotFoundError('species', id)),
   getAllSpecies: async () => SPECIES as never,
@@ -226,6 +230,7 @@ const data: IDataRepositoryPort = {
   getGameConfig: async () => ({
     ...TEST_BASE_CONFIG,
     flags: { pokenav: 'FLAG_SYS_POKENAV_GET', pokedex: '', gameClear: '', badges: [] },
+    ...switched,
     regionalDexSize: 10,
     playerHome: { male: 'HEAL_LOCATION_TEST_HOME', female: 'HEAL_LOCATION_LITTLEROOT_TOWN_MAYS_HOUSE_2F' },
     audio: { ...EMPTY_GAME_CONFIG.audio, trainerVictory: 'mus_victory_trainer', wildBattle: 'mus_vs_wild', caught: 'mus_caught', obtainItem: 'mus_obtain_item' },
@@ -291,6 +296,11 @@ const data: IDataRepositoryPort = {
           { op: 'setmetatile', args: [11, 17, 300, 'TRUE'] },
           { op: 'end', args: [] },
         ],
+      },
+      // La frase y, debajo, la pregunta suelta.
+      Test_AskBelow: {
+        kind: 'script',
+        commands: [{ op: 'message', args: ['Test_Text_Post'] }, { op: 'yesnobox', args: [20, 8] }, { op: 'end', args: [] }],
       },
       Test_End: { kind: 'script', commands: [{ op: 'end', args: [] }] },
       Test_Text_Question: { kind: 'text', text: '¿Te gusta la hierba alta, {PLAYER}?' },
@@ -756,5 +766,29 @@ describe('scripts: warp, waitstate y la visibilidad del jugador', () => {
     await newGame(app);
     await talkToBoy(app);
     expect(app.session.playerInvisible).toBe(true);
+  });
+});
+
+describe('una pregunta de sí o no sin texto propio', () => {
+  /** Lo que ve el presentador al jugar la frase y su pregunta. */
+  const asked = async (): Promise<string[]> => {
+    const { app } = setup();
+    await newGame(app);
+    shown.length = 0;
+    await app.scripts.run('Test_AskBelow', null);
+    return [...shown];
+  };
+
+  it('con askAfterText se hace debajo de la frase que ya está escrita', async () => {
+    switched = { askAfterText: true };
+    try {
+      expect(await asked()).toEqual(['msg:Buen combate.', 'pregunta debajo', 'msg: [sí/no]']);
+    } finally {
+      switched = {};
+    }
+  });
+
+  it('sin la opción no se avisa de nada', async () => {
+    expect(await asked()).toEqual(['msg:Buen combate.', 'msg: [sí/no]']);
   });
 });

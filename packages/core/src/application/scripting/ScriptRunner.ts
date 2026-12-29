@@ -7,6 +7,7 @@ import { isFrontierPlace } from '../../domain/frontier/FrontierPlaces';
 import { TrainerTowerService } from '../trainertower/TrainerTowerService';
 import { PhotoService } from '../photos/PhotoService';
 import { SealService } from '../seals/SealService';
+import { NO_OBJECT, SafariAreaService } from '../safari/SafariAreaService';
 import { FieldScenes } from './FieldScenes';
 import { MiningGame } from '../../domain/minigames/Mining';
 import { fullyHealed } from '../../domain/mechanics/Healing';
@@ -250,6 +251,7 @@ export class ScriptRunner {
         return sprites ? { icon: sprites.icon, front: mon.shiny ? sprites.frontShiny : sprites.front } : null;
       },
     });
+    this.safariAreas = new SafariAreaService(session, repository, presenter, random, { config: () => this.gameConfig(), minutes: () => Math.floor((this.session.requirePlayer().data.playTimeMs + this.playedNow()) / 60_000) });
     this.dexNav = new DexNavService(session, repository, factory, presenter, audio, random, () => this.gameConfig(), () => this.clock?.now() ?? Date.now(), (script) => this.run(script));
     this.phone = new PhoneService(session, repository, random, {
       config: () => this.gameConfig(), now: () => this.clock?.now() ?? Date.now(),
@@ -294,6 +296,9 @@ export class ScriptRunner {
 
   /** Los sellos de las Poké Balls. */
   readonly seals: SealService;
+
+  /** La Zona Safari a gusto del jugador. */
+  readonly safariAreas: SafariAreaService;
 
   /** El DexNav. */
   readonly dexNav: DexNavService;
@@ -462,6 +467,8 @@ export class ScriptRunner {
   /** Un paso para el teléfono: devuelve si ha llamado alguien. */
   async phoneStep(): Promise<boolean> {
     if (this.running || this.session.mode !== 'overworld') return false;
+    // El guarda de la Zona Safari llama cuando ha pasado un rato.
+    await this.safariAreas.phone();
     return this.phone.step();
   }
 
@@ -568,6 +575,11 @@ export class ScriptRunner {
     this.audio.fadeOutUnless?.(this.mapMusic(next, player), FADE_STEP_MS * (indoors ? 2 : 4));
   }
 
+  /** Lo que se lleva jugado desde que se cargó la partida, en milisegundos. */
+  private playedNow(): number {
+    return this.session.playClockStartedAt === null || !this.clock ? 0 : Math.max(0, this.clock.now() - this.session.playClockStartedAt);
+  }
+
   /** ¿Se está ejecutando un script? */
   get isRunning(): boolean {
     return this.running;
@@ -582,7 +594,7 @@ export class ScriptRunner {
     const config = await this.gameConfig();
     // GenerateTrainerHillFloorLayout: un piso de la Colina toma el layout y los entrenadores del modo del reto.
     const hillMap = config.trainerHill && this.trainerHill ? await this.trainerHill.applyFloor(config.trainerHill, loaded) : loaded;
-    const map = await this.pyramidFloor(config, hillMap);
+    const map = await this.safariAreas.build(await this.pyramidFloor(config, hillMap));
     await this.pyramidBag(config, map);
     this.session.currentMap = map;
     this.session.helpPlace = null;
@@ -1110,6 +1122,41 @@ export class ScriptRunner {
         const strVars = [...run.strVars];
         strVars[where % 4] = text(`${where >= 4 ? 'sealsMany' : 'seals'}.${id}`);
         return (await this.engineReady()).patch(run, { strVars });
+      }
+      case 'safari_areas.check':
+        return (await this.engineReady()).patch(run, { temps: { ...run.temps, [resultVar ?? 'VAR_RESULT']: await this.safariAreas.check() } });
+      case 'safari_areas.place':
+        return (await this.engineReady()).patch(run, { temps: { ...run.temps, [resultVar ?? 'VAR_RESULT']: silent ? NO_OBJECT : await this.safariAreas.decorate() } });
+      case 'safari_areas.front': {
+        // Cuál es el objeto de delante, y su puesto entre los de la zona.
+        const { id, index } = await this.safariAreas.inFront();
+        return (await this.engineReady()).patch(run, { temps: { ...run.temps, VAR_0x8004: id, VAR_0x8005: index } });
+      }
+      case 'safari_areas.remove':
+        await this.safariAreas.remove(run.temps['VAR_0x8004'] ?? 0);
+        return run;
+      case 'safari_areas.name': {
+        // El nombre del objeto de VAR_RESULT, al hueco que dice VAR_0x8004.
+        const strVars = [...run.strVars];
+        strVars[run.temps['VAR_0x8004'] ?? 0] = text(`safariObjects.${run.temps['VAR_RESULT'] ?? 0}`);
+        return (await this.engineReady()).patch(run, { strVars });
+      }
+      case 'safari_areas.customize':
+        if (!silent) await this.safariAreas.customize();
+        return run;
+      case 'safari_areas.passed':
+        return (await this.engineReady()).patch(run, { temps: { ...run.temps, [resultVar ?? 'VAR_RESULT']: (await this.safariAreas.passed(run.temps['VAR_0x8004'] ?? 0)) ? 1 : 0 } });
+      case 'safari_areas.wait':
+        await this.safariAreas.wait(run.temps['VAR_0x8004'] ?? 0);
+        return run;
+      case 'safari_areas.leave':
+        await this.safariAreas.leave();
+        return run;
+      case 'safari_areas.news': {
+        // Cuántas zonas tienen Pokémon nuevos; sus nombres, seguidos desde el hueco de VAR_0x8004.
+        const names = await this.safariAreas.takeNews();
+        const strVars = Object.assign([...run.strVars], Object.fromEntries(names.map((name, i) => [(run.temps['VAR_0x8004'] ?? 0) + i, name])));
+        return (await this.engineReady()).patch(run, { temps: { ...run.temps, [resultVar ?? 'VAR_RESULT']: names.length }, strVars });
       }
       case 'machine.ride':
         await this.rideMachine(silent);
@@ -1967,7 +2014,7 @@ export class ScriptRunner {
     await this.healParty();
     const replay = this.session.requirePlayer().hasFlag(clear.flag);
     let player = this.session.requirePlayer().setFlag(clear.flag);
-    const elapsed = this.session.playClockStartedAt === null || !this.clock ? 0 : Math.max(0, this.clock.now() - this.session.playClockStartedAt);
+    const elapsed = this.playedNow();
     const playTimeMs = player.data.playTimeMs + elapsed;
     if (!player.data.stats?.[clear.firstTimeStat]) {
       const secs = Math.floor(playTimeMs / 1000);
@@ -2153,6 +2200,8 @@ export class ScriptRunner {
     // La contraseña de la radio.
     if (config.radio) player = radioDaysPassed(player, config.radio, this.random);
     this.session.player = this.tv.daily(player, days);
+    // Las zonas del Safari maduran con los días.
+    await this.safariAreas.pass(days);
   }
 
   /**
@@ -2166,7 +2215,8 @@ export class ScriptRunner {
     // SafariZoneTakeStep: en la Zona Safari cada paso cuenta; al llegar a 0, "¡Se acabó el tiempo!".
     const safari = (await this.gameConfig()).safari;
     const walker = this.session.requirePlayer();
-    if (safari && walker.hasFlag(safari.flag) && walker.data.safari) {
+    await this.safariAreas.afterStep();
+    if (safari && !safari.areas && walker.hasFlag(safari.flag) && walker.data.safari) {
       // SafariZoneTakeStep: primero los comederos (DecrementFeederStepCounters) y luego los pasos.
       const steps = walker.data.safari.steps - 1;
       const feeders = stepFeeders(walker.data.safari.feeders ?? []);
@@ -4130,7 +4180,9 @@ export class ScriptRunner {
       case 'message': {
         if (effect.style === 'npc' && run.triggeredBy !== null) await this.faceTowardsPlayer(run.triggeredBy);
         if (effect.speaker !== undefined) this.speaker = effect.speaker;
-        const yes = await this.presenter.showMessage(effect.pages, { ask: effect.ask, ...(this.session.readingSign ? { sign: true as const } : {}), ...(effect.waitForButton === false ? { waitForButton: false } : {}), ...this.speakerOption(await this.gameConfig(), this.speaker) });
+        // Un yesnobox no trae texto: se pregunta debajo del que ya hay.
+        const alone = effect.ask === 'yesno' && effect.pages.length === 0 && (await this.gameConfig()).askAfterText === true;
+        const yes = await this.presenter.showMessage(effect.pages, { ask: effect.ask, ...(alone ? { alone: true as const } : {}), ...(this.session.readingSign ? { sign: true as const } : {}), ...(effect.waitForButton === false ? { waitForButton: false } : {}), ...this.speakerOption(await this.gameConfig(), this.speaker) });
         // EventScript_CancelMessageBox: al irse del cartel, el script acaba.
         if (this.session.readingSign && effect.ask === 'none' && !yes) {
           await this.presenter.closeMessage();

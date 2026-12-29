@@ -33,8 +33,11 @@ const LIST = { count: 4, at: 8 } as const;
 const NONE = 0xffffffff;
 
 /** Las animaciones de un adorno de dentro de los edificios. */
-export const propAnimations = (source: HeartGoldSource, id: number): Buffer[] => {
-  const list = source.narc('a/1/0/8')[id];
+export const propAnimations = (source: HeartGoldSource, id: number): Buffer[] => animationsIn(source, 'a/1/0/8', id);
+
+/** Las animaciones de un adorno, según la lista que toque: la de los de dentro o la de los de fuera. */
+export const animationsIn = (source: HeartGoldSource, lists: string, id: number): Buffer[] => {
+  const list = source.narc(lists)[id];
   if (!list) return [];
   const files = source.narc('a/1/0/6');
   return Array.from({ length: LIST.count }, (_, i) => list.readUInt32LE(LIST.at + i * 4)).flatMap((n) => (n === NONE || !files[n] ? [] : [files[n]]));

@@ -1482,3 +1482,10 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
   Pokémon, quitársela y cambiarlas de sitio (`core/domain/seals/Seals.ts`, `SealService.ts` y `pokeengine/overworld/SealCaseScreen.ts`). En el combate, la bola
   suelta los sellos en vez de sus partículas (`pokeengine/battle/SealFx.ts`), también las de los rivales que llevan cápsula. Lo que suelta cada uno se pinta al
   extraer con las partículas del original (`heartgold/seals.ts`). Al dejar al Pokémon en una caja se le quita. La tienda de sellos no la usa ningún guion.
+- **La Zona Safari a gusto del jugador.** Seis huecos y doce zonas, que se cambian de sitio o por otra desde el tablero del vestíbulo. El extractor pinta las doce
+  zonas en la misma hoja (`heartgold/safariZone.ts`, con lo que asoma de la zona de debajo en sus últimas filas) y el motor monta el mapa al entrar
+  (`core/domain/world/MapBlocks.ts`). Se ponen hasta treinta objetos por zona, que atraen a otros Pokémon, más cuantos más días lleven
+  (`core/domain/safari/SafariAreas.ts`, `SafariAreaService.ts` y `pokeengine/overworld/SafariAreaScreens.ts`). El guarda llama con su segunda prueba, con los lotes
+  de objetos y cuando hay Pokémon nuevos. No se cuentan los pasos. Jugar en la zona de un amigo queda para la fase multijugador.
+- **Las preguntas de sí o no de los guiones.** En HeartGold la pregunta va aparte del texto y el motor la daba por contestada que sí sin enseñarla: las pruebas de
+  partida no lo veían porque contestan ellas. Ahora sale el menú (`GameConfig.askAfterText`; apagado en los otros juegos).

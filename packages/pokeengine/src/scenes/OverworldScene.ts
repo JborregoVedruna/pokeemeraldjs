@@ -1,10 +1,11 @@
 import type { DowsingState } from '@pokejs/core';
 import { DowsingFx } from '../overworld/DowsingFx';
-import { featureOn, framed, type CameraSpot, type MapDescent, type MapStage, outfitWorn, type GameApplication, type MessageOptions, type SpeechInk, type LineSlotsGame, type PhotoAlbumController, type SealCaseController, type FlipCardsGame, type Film } from '@pokejs/core';
+import { featureOn, framed, type CameraSpot, type MapDescent, type MapStage, outfitWorn, type GameApplication, type MessageOptions, type SpeechInk, type LineSlotsGame, type PhotoAlbumController, type SealCaseController, type AreaBoardController, type AreaObjectsController, type MapMachine, type FlipCardsGame, type Film } from '@pokejs/core';
 import { playFilm } from '../overworld/FilmScreen';
 import { MachineLayer } from '../overworld/MachineLayer';
 import { MapEffects } from '../overworld/MapEffects';
 import { playFlipCards } from '../overworld/FlipCardsScreen';
+import { openAreaBoard, openAreaObjects } from '../overworld/SafariAreaScreens';
 import { openSealCase } from '../overworld/SealCaseScreen';
 import { PHOTO_CENTER, openPhotoAlbum, showPhoto } from '../overworld/PhotoScreens';
 import { playLineSlots } from '../overworld/LineSlotsScreen';
@@ -955,6 +956,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
   /** Dice un texto; con pregunta, devuelve lo elegido. */
   showMessage(pages: readonly string[], options: MessageOptions): Promise<boolean> {
     if (this.dialog && options.sign && options.ask === 'none') return this.dialog.showSign(pages, options.waitForButton ?? true);
+    if (this.dialog && options.alone) return this.dialog.ask();
     return this.dialog ? this.dialog.show(pages, options.ask, options.waitForButton ?? true, options.speaker) : Promise.resolve(true);
   }
 
@@ -3256,6 +3258,21 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
   /** Las cápsulas de las Poké Balls (ver overworld/SealCaseScreen.ts). */
   openSealCase(box: SealCaseController, at: number): Promise<{ readonly capsule: number } | null> {
     return openSealCase(this.gameCornerHost(), box, at);
+  }
+
+  /** El tablero de las zonas del Safari (ver overworld/SafariAreaScreens.ts). */
+  openAreaBoard(board: AreaBoardController): Promise<void> {
+    return openAreaBoard(this.gameCornerHost(), board);
+  }
+
+  /** Los objetos que se pueden poner en la zona (ver overworld/SafariAreaScreens.ts). */
+  openAreaObjects(list: AreaObjectsController): Promise<number | null> {
+    return openAreaObjects(this.gameCornerHost(), list);
+  }
+
+  /** Vuelve a poner lo que hay suelto por el mapa, que ha cambiado. */
+  async refreshMachines(machines: readonly MapMachine[]): Promise<void> {
+    await this.machineLayer().show(machines, (variable) => (this.registry.get(REGISTRY_KEYS.app) as GameApplication | undefined)?.session.player?.getVar(variable) ?? 0);
   }
 
   /** El álbum de fotos (ver overworld/PhotoScreens.ts). */

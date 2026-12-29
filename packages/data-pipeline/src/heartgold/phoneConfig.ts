@@ -2,7 +2,7 @@
 import type { PhoneConfig, PhoneContact, PhoneTrigger } from '@pokejs/core';
 import type { MapHeader } from './headers';
 import type { PhoneData, PhoneEntry } from './phone';
-import { KENJI, PHONE_VARS, contactFlag, contactName, giftVar, isPhoneTrainer, phoneScript, seekingFlag, triggerFlag } from './phoneScripts';
+import { KENJI, PHONE_VARS, contactFlag, contactName, giftVar, isPhoneTrainer, phoneScript, safariCallFlag, seekingFlag, triggerFlag } from './phoneScripts';
 import { SAVINGS_VARS } from './savings';
 import { variableName } from './translate';
 
@@ -65,6 +65,8 @@ const TRIGGERS: readonly PhoneTrigger[] = [
   { contact: 'MOTHER', script: phoneScript('MOTHER_Bought'), when: { flags: [SAVINGS_VARS.notice] } },
   { contact: 'BIKE_SHOP', script: phoneScript('BIKE_SHOP'), when: { unless: ['FLAG_SYS_GOT_BIKE_SHOP_CALL'], bikeSteps: 1024 }, now: true },
   { contact: 'BILL', script: phoneScript('BILL_Full'), when: { unless: ['FLAG_SYS_GOT_BILL_PC_FULL_CALL'], boxesFull: true }, now: true },
+  // El guarda de la Zona Safari: la segunda prueba, los objetos y los Pokémon nuevos.
+  ...['Test', 'First', 'More', 'Last', 'All', 'News'].map((call): PhoneTrigger => ({ contact: 'BAOBA', script: phoneScript(`BAOBA_${call}`), when: { flags: [safariCallFlag(call)] }, ...(call === 'News' ? {} : { now: true }) })),
   // La guardería avisa del primer huevo; de los demás, solo si se le pide.
   { contact: 'DAY_C_MAN', script: phoneScript('DAY_C_MAN'), when: { flags: ['FLAG_PENDING_DAYCARE_EGG'], unless: ['FLAG_SYS_TRIGGER_EGG_CALL'] }, now: true, told: 'FLAG_PHONE_EGG_TOLD' },
   { contact: 'DAY_C_MAN', script: phoneScript('DAY_C_MAN'), when: { flags: ['FLAG_PENDING_DAYCARE_EGG', 'FLAG_SYS_TRIGGER_EGG_CALL', 'FLAG_SYS_SUBSCRIBED_TO_EGG_CALLS'] }, now: true, told: 'FLAG_PHONE_EGG_TOLD_AGAIN' },

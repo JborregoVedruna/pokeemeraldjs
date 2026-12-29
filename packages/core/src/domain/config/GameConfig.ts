@@ -487,6 +487,8 @@ export interface GameConfig {
     /** SAFARI_ACTIONS_FRLG: cebo y rocas. */
     readonly baitAndRocks?: boolean;
     readonly scripts: { readonly timesUp: string; readonly retire: string; readonly outOfBalls: string; readonly outOfBallsMidBattle: string };
+    /** La que se monta a gusto del jugador. En ella no se cuentan los pasos: solo se acaba al salir o al quedarse sin bolas. */
+    readonly areas?: import('../safari/SafariAreas').SafariAreasConfig;
   };
   /** Un concurso de capturas, si el juego lo tiene. */
   readonly catchContest?: import('../catchContest/CatchContest').CatchContestConfig;
@@ -550,6 +552,8 @@ export interface GameConfig {
   readonly recap?: import('../recap/Recap').RecapConfig;
   /** Lo que se dice de cada opción del menú START en la barra de abajo (help_message.c): claves de texto. */
   readonly startMenuNotes?: Readonly<Record<string, string>>;
+  /** Un `yesnobox` suelto, detrás de un texto que ya está puesto, saca su SÍ y NO; sin esto se da por contestado que sí. */
+  readonly askAfterText?: true;
   /** La Torre Entrenador (trainer_tower.c). */
   readonly trainerTower?: {
     readonly lobbyMap: string;

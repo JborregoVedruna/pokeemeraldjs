@@ -24,10 +24,13 @@ export class Scenery {
     this.waves = readWaves(world.source);
   }
 
-  /** Lo que se ve de un mapa, y a qué fila de casillas pertenece lo que se ve en cada punto. */
-  draw(place: Place): View {
-    const placed = this.placed(place);
-    const [width, height] = [place.columns * LAND_SIZE * UNITS, place.rows * LAND_SIZE * UNITS];
+  /** Lo que se ve de un mapa, y a qué fila de casillas pertenece lo que se ve en cada punto. `from`: solo desde esa fila de casillas para abajo. */
+  draw(place: Place, from = 0): View {
+    const skipped = from * UNITS;
+    const whole = this.placed(place);
+    // Para dibujar solo las de abajo se sube todo lo que mide lo que se salta.
+    const placed = skipped === 0 ? whole : whole.map((one): Placed => ({ ...one, at: [one.at[0], one.at[1], one.at[2] - skipped], ground: (x, y, z) => one.ground(x, y, z + skipped) }));
+    const [width, height] = [place.columns * LAND_SIZE * UNITS, place.rows * LAND_SIZE * UNITS - skipped];
     const view = project(emptyView(width, height), placed, RISE);
     // Las rendijas que deja subir cada cosa por su lado se tapan con lo que hay justo ahí visto desde arriba.
     const flat = project(emptyView(width, height, view.recipes), placed, 0);

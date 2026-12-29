@@ -956,6 +956,8 @@ apagados en los otros dos juegos.
 
 1. **MT y tutores**: el catálogo no sabe quién aprende los ataques de cuarta generación por MT (Respiro, Onda Certera, Fuego Fatuo, Garra Umbría,
    Roca Afilada, Ida y Vuelta, Trampa Rocas…). La MT existe, pero ningún Pokémon la puede usar. ¿Se amplía el catálogo?
+3. **La pregunta suelta de Esmeralda**: un `yesnobox` que va aparte de su texto se daba por contestado que sí. En HeartGold ya pregunta (`askAfterText` en `game_config.json`). En
+   Esmeralda solo lo usa el hombre del Centro Pokémon de Malvalona que cuenta historias, y sus dos respuestas llevan a lo mismo: no se ha encendido para no cambiar ese juego sin que lo decida el usuario.
 2. **Navegar por debajo de los puentes en los otros juegos**: el motor ya sabe (`field.surfUnderBridges`) y HeartGold lo usa. En Esmeralda el original también deja (el puente de la Ruta 110), pero no se ha encendido para no cambiar ese juego sin que lo decida el usuario.
 
 **¿Se hacen, y cómo, en estilo GBA?**
@@ -964,14 +966,15 @@ apagados en los otros dos juegos.
 8. Pokégear: la agenda, las llamadas, las revanchas y la radio ya están, y también los fotógrafos y su álbum (en el PC del jugador). De la radio falta lo que depende de cosas que aún no hay: las noticias de
    apariciones masivas (en HeartGold no están hechas) y que con la señal de los Unown salgan antes las letras que faltan. Las llamadas de la historia siguen en la ventana de llamadas de GBA.
 9. (Hecho: los sellos de las Poké Ball.) El Pokéwalker y los muebles de casa no se hacen (decidido el 2026-12-29). De los Bonguris solo falta el zumo, que es del Pokéathlon.
-10. Frente Batalla de HeartGold y Zona Safari personalizable.
+10. Frente Batalla de HeartGold. La Zona Safari personalizable está hecha, menos jugar en la de un amigo (FASE MULTIJUGADOR).
 11. Los mecanismos de los gimnasios están hechos (ver el histórico). Solo cambia que el gimnasio de Iris no está a oscuras: al vencer a una médium se le
     apaga la vela, pero no hay luz alrededor de cada una. La escena de Arceus en las
     Ruinas Sinjoh y la de Celebi no están: son de Pokémon que solo se repartían en eventos.
 14. Wi-Fi y Salón Unión (FASE MULTIJUGADOR).
 
 **Detalles que no casan del todo:** las barreras de los controles de paso no tienen dibujo; el recuento de Oak no excluye a los singulares; el área de la
-Pokédex solo enseña Johto; la posición de las bolas y del monitor al curar es la de Rojo Fuego.
+Pokédex solo enseña Johto; la posición de las bolas y del monitor al curar es la de Rojo Fuego. En la Zona Safari, entre dos zonas pegadas de lado se
+pierde una franja de 2 a 4 puntos de las copas de los árboles de la de al lado.
 
 ## Histórico
 

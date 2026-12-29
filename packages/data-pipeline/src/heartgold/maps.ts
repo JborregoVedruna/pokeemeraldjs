@@ -14,7 +14,9 @@ import { mapName } from './names';
 import type { ScriptRefs } from './refs';
 import type { Scenery } from './scenery';
 import { columnsFor, MetatileBook, splitTile, tileMoments, type PieceAnimation } from './tiles';
+import { SAFARI_MAP, blocksOf, extractObjects, hasSafari, readAreaWild, type BlockPainter } from './safariZone';
 import type { HeartGoldWorld, Side } from './world';
+import type { View } from './project';
 
 /** Comportamientos que ya sacan del mapa por sí solos; en una salida con otro, se sale al pisarla. */
 const LEAVES: ReadonlySet<TileBehavior> = new Set<TileBehavior>(['door', 'arrow_warp', 'warp_pad', 'stairs_up_left', 'stairs_up_right']);
@@ -129,6 +131,20 @@ const buttonsOf = (machines: MapMachines | null, events: readonly MapEvent[]): M
   });
 };
 
+/** Pinta en la hoja las casillas de una vista y devuelve sus números. `flat`: las casillas antes de levantar los puentes; `left` y `top`, dónde empieza la vista. */
+const paintTiles = (book: MetatileBook, view: View, flat: readonly MapTile[], tiles: readonly MapTile[], width: number, left: number, top: number): number[] => {
+  const walkable = (column: number, row: number): boolean => tiles[(row - top) * width + column - left]?.collision === 0 && column >= left && column < left + width;
+  return tiles.map((_, i) => {
+    const [column, row] = [left + (i % width), top + Math.floor(i / width)];
+    const { below, above } = splitTile(view, column, row, walkable);
+    const moments = tileMoments(view, column, row, walkable);
+    if (flat[i]?.elevation !== 15) return book.add(below, above, moments);
+    // En un puente, lo que tapa es el tablero, que no se mueve aunque el agua de debajo sí.
+    const deck = deckOf(view, column, row, below, waterNear(view, flat, width, i, left, top));
+    return book.add(below, deck, moments.map((m) => ({ ...m, above: deck })));
+  });
+};
+
 /** Saca el mapa de `place`. */
 export const extractMap = (context: MapContext, place: Place): ExtractedMap => {
   const { world, scenery, refs, pickups, warn } = context;
@@ -149,17 +165,16 @@ export const extractMap = (context: MapContext, place: Place): ExtractedMap => {
 
   const view = scenery.draw(place);
   const [left, top] = [frame.x - place.column * LAND_SIZE, frame.z - place.row * LAND_SIZE];
-  const walkable = (column: number, row: number): boolean => tiles[(row - top) * frame.width + column - left]?.collision === 0 && column >= left && column < left + frame.width;
   const book = new MetatileBook();
-  const ids = tiles.map((_, i) => {
-    const [column, row] = [left + (i % frame.width), top + Math.floor(i / frame.width)];
-    const { below, above } = splitTile(view, column, row, walkable);
-    const moments = tileMoments(view, column, row, walkable);
-    if (flat[i]?.elevation !== 15) return book.add(below, above, moments);
-    // En un puente, lo que tapa es el tablero, que no se mueve aunque el agua de debajo sí.
-    const deck = deckOf(view, column, row, below, waterNear(view, flat, frame.width, i, left, top));
-    return book.add(below, deck, moments.map((m) => ({ ...m, above: deck })));
-  });
+  const ids = paintTiles(book, view, flat, tiles, frame.width, left, top);
+  // En la Zona Safari caben otras zonas: van en la misma hoja, cada una pintada sola.
+  const safari = header.constant === SAFARI_MAP && hasSafari(world.source);
+  const painter: BlockPainter = {
+    tiles: (one, area) => tilesOf(world, one, area, new Set(), null),
+    paint: (one, own, from) => paintTiles(book, scenery.draw(one, from), own.slice(from * LAND_SIZE), own.slice(from * LAND_SIZE), LAND_SIZE, 0, 0),
+    covers: (id) => book.covers(id),
+  };
+  const blocks = safari ? blocksOf(world, place, painter) : null;
   const sheet = book.sheet();
 
   const connections = !outside ? [] : SIDES.flatMap((direction): MapConnection[] => {
@@ -176,6 +191,7 @@ export const extractMap = (context: MapContext, place: Place): ExtractedMap => {
     warps: warps.map((w) => ({ at: { x: w.x - frame.x, y: w.z - frame.z }, destinationMap: w.destinationMap, destinationWarpId: w.destinationWarpId })),
     connections, encounters: context.encounters.get((fields['wildEncounterBank'] ?? '').replace(/^ENCDATA_/, '')) ?? [],
     events: [...events, ...buttonsOf(machines, events)],
+    ...(blocks ? { blocks, blockWild: readAreaWild(world.source) } : {}),
     ...(machines?.machines.length ? { machines: machines.machines } : {}), ...(machines?.flashes ? { flashes: machines.flashes } : {}),
     music: context.music(fields['dayMusicId'] ?? ''), metatileIds: ids, border: borderOf(tiles, ids, frame.width, frame.height, outside),
     regionName: context.sections.get(section) ?? null, showMapName: mapType !== 'indoor', regionMapSection: section, mapType,
@@ -184,5 +200,5 @@ export const extractMap = (context: MapContext, place: Place): ExtractedMap => {
     weather: WEATHER[fields['weather'] ?? ''] ?? 'none', ...(fields['weather'] === DARK ? { requiresFlash: true } : {}),
     tiledAsset: `maps/${place.name}.tmj`,
   };
-  return { data, machineSheets: machines?.sheets ?? [], tiled: tiledOf(place.name, frame, ids, book, sheet), sheet, animations: book.animations() };
+  return { data, machineSheets: [...(machines?.sheets ?? []), ...(safari ? extractObjects(world.source).sheets : [])], tiled: tiledOf(place.name, frame, ids, book, sheet), sheet, animations: book.animations() };
 };

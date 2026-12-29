@@ -30,7 +30,8 @@ import { JUDGING, readBugContest } from './bugContest';
 import { readSavings } from './savings';
 import { readPhone, type PhoneData } from './phone';
 import { phoneConfig } from './phoneConfig';
-import { isPhoneTrainer, phoneBank } from './phoneScripts';
+import { isPhoneTrainer, phoneBank, safariCallFlag } from './phoneScripts';
+import { SAFARI_MAP, hasSafari, safariAreas, safariPictures, safariTexts } from './safariZone';
 import { itemId, readMachines, speciesId } from './ids';
 import { extractItems, type ItemEntry } from './items';
 import { eventFile, extractMap, startsOf } from './maps';
@@ -38,7 +39,7 @@ import { placeHas, type Place } from './matrix';
 import { Messages, fitText } from './messages';
 import { bounds, cut } from './pictures';
 import { starterTable, titlePictures } from './presentation';
-import { ScriptRefs } from './refs';
+import { ScriptRefs, scriptLabel } from './refs';
 import { healLocations, readSpawns, regionMap, regionPictures, regionalDex } from './region';
 import { Scenery } from './scenery';
 import { buildScripts, type AnyLabel, type ScriptFile } from './scripts';
@@ -289,12 +290,20 @@ class HeartGoldExtraction {
       this.pictures(seals.pictures);
       this.write('assets/seals/effects.json', JSON.stringify(seals.effects));
     }
+    // La Zona Safari a gusto del jugador; sin contar los pasos. Sus guiones son los comunes del banco 0262.
+    const reserve = world.places.get(world.byConstant.get(SAFARI_MAP)?.number ?? -1);
+    if (reserve && hasSafari(source)) {
+      const script = (n: number): string => scriptLabel('0262', n);
+      const areas = safariAreas(source, reserve.name, world.byConstant.get(SAFARI_MAP)?.fields['mapsec'] ?? '', { place: script(0), remove: script(1) }, safariCallFlag);
+      Object.assign(plain, { safari: { ...plain.safari, balls: 30, steps: 0, baitAndRocks: true, scripts: { timesUp: script(2), outOfBalls: script(3), outOfBallsMidBattle: script(5), retire: script(6) }, areas } });
+      this.pictures(safariPictures(source));
+    }
     const config = phone ? { ...plain, ...(savings ? { savings } : {}), ...(radio ? { radio: radio.config } : {}), phone: phone.config, ...(plain.startMenuNotes ? { startMenuNotes: { ...plain.startMenuNotes, phone: 'phone.note' } } : {}) } : plain;
     this.save('game_config', config);
     // Los textos de Voltorb Flip; los que en DS hablaban de tocar la pantalla están en los propios.
     const flip = flipCardsTexts(this.messages.bank(FLIP_BANK), (raw) => fitText(raw, this.glyphs));
     const own = Object.entries(TEXTS).filter(([k]) => k.startsWith('strings.')).map(([k, v]) => [k.slice(8), v] as const);
-    this.save('strings-en', { ...this.base<Record<string, string>>('strings-en'), ...flip, ...photoTexts(this.messages.bank(PHOTO_BANK), (raw) => fitText(raw, this.glyphs)), ...(seals ? sealTexts((n) => this.messages.bank(n), (raw) => fitText(raw, this.glyphs)) : {}), ...Object.fromEntries(own), ...phone?.texts, ...radio?.texts });
+    this.save('strings-en', { ...this.base<Record<string, string>>('strings-en'), ...flip, ...photoTexts(this.messages.bank(PHOTO_BANK), (raw) => fitText(raw, this.glyphs)), ...(reserve && hasSafari(source) ? safariTexts((n) => this.messages.bank(n), (raw) => fitText(raw, this.glyphs)) : {}), ...(seals ? sealTexts((n) => this.messages.bank(n), (raw) => fitText(raw, this.glyphs)) : {}), ...Object.fromEntries(own), ...phone?.texts, ...radio?.texts });
 
     this.save('new_game', { flags: [...source.text('files/fielddata/script/scr_seq/scr_seq_0149.s').matchAll(/\bSetFlag (\w+)/g)].map((m) => flagName(m[1] ?? '')) });
     this.save('battle_setting', { ...this.base<Record<string, unknown>>('battle_setting'), playerBacks: { male: 'ethan', female: 'lyra' } });
