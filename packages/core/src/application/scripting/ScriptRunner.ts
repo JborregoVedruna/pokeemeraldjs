@@ -5,6 +5,7 @@ import { LineSlotsGame, type LineSlotsRules } from '../../domain/gamecorner/Line
 import { speechInk, type SpeechColorsConfig, type SpeechInk } from '../../domain/config/SpeechColors';
 import { isFrontierPlace } from '../../domain/frontier/FrontierPlaces';
 import { TrainerTowerService } from '../trainertower/TrainerTowerService';
+import { PhotoService } from '../photos/PhotoService';
 import { FieldScenes } from './FieldScenes';
 import { MiningGame } from '../../domain/minigames/Mining';
 import { fullyHealed } from '../../domain/mechanics/Healing';
@@ -233,6 +234,10 @@ export class ScriptRunner {
       warp: (mapId, x, y) => this.warp(mapId, null, x, y),
       speciesOf: (number) => this.side.speciesOf(number),
     });
+    this.photos = new PhotoService(session, repository, presenter, {
+      config: () => this.gameConfig(), now: () => this.clock?.now() ?? Date.now(), graphicsOf: (mon) => this.followers.graphicsOf(mon),
+      sectionName: async (section) => (await this.repository.getRegionMap().catch(() => null))?.sections[section]?.name ?? '',
+    });
     this.dexNav = new DexNavService(session, repository, factory, presenter, audio, random, () => this.gameConfig(), () => this.clock?.now() ?? Date.now(), (script) => this.run(script));
     this.phone = new PhoneService(session, repository, random, {
       config: () => this.gameConfig(), now: () => this.clock?.now() ?? Date.now(),
@@ -271,6 +276,9 @@ export class ScriptRunner {
       },
     });
   }
+
+  /** El fotógrafo y el álbum. */
+  readonly photos: PhotoService;
 
   /** El DexNav. */
   readonly dexNav: DexNavService;
@@ -1063,6 +1071,13 @@ export class ScriptRunner {
         const descent = config.mapStage?.descents[run.temps['VAR_0x8004'] ?? 0];
         if (!silent && descent && this.presenter.flyDown) this.pendingState = this.presenter.flyDown(descent);
         return run;
+      }
+      case 'photos.take':
+        await this.photos.take(run.temps['VAR_0x8004'] ?? 0, silent);
+        return run;
+      case 'photos.full': {
+        const full = await this.photos.full();
+        return (await this.engineReady()).patch(run, { temps: { ...run.temps, [resultVar ?? 'VAR_RESULT']: full ? 1 : 0 } });
       }
       case 'machine.ride':
         await this.rideMachine(silent);
@@ -4546,6 +4561,8 @@ export class ScriptRunner {
         const deps = {
           species: await this.repository.getAllSpecies(), fusions: formItems?.fusions ?? [], session: this.session, repository: this.repository, presenter: this.presenter, audio: this.audio, events: this.events, wallpapers,
           ...(this.recap ? { recap: this.recap } : {}),
+          // El álbum sale en el menú cuando hay alguna foto.
+          ...(this.photos.photos.length > 0 ? { photoAlbum: () => this.photos.open() } : {}),
           ...(secretBases ? { decorationMenu: () => this.secretBases.openDecorationMenu(true) } : {}),
         };
         if (effect.kind === 'pokemon_storage') await new PokemonStorageFlow(deps).run();

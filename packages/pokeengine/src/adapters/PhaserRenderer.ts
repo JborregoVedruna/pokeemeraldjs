@@ -1,4 +1,4 @@
-import type { MachineClip, MachineRide, CameraSpot, MapDescent, MapStage, MessageOptions, BringPickView, MiningController, SpeechInk, LineSlotsGame, FlipCardsGame, Film } from '@pokejs/core';
+import type { MachineClip, MachineRide, CameraSpot, MapDescent, MapStage, MessageOptions, BringPickView, MiningController, SpeechInk, LineSlotsGame, PhotoAlbumController, FlipCardsGame, Film } from '@pokejs/core';
 import type { DexNavSearchView } from '@pokejs/core';
 import { playBattleTransition } from '../battle/BattleTransitions';
 import { EvolutionScene, openEvolution } from '../scenes/EvolutionScene';
@@ -766,6 +766,16 @@ export class PhaserRenderer implements IRendererPort {
   /** El jugador, con el traje que lleve ahora. */
   async refreshPlayer(): Promise<void> {
     await this.overworld()?.refreshPlayer();
+  }
+
+  /** Una foto, al hacerla o al mirarla. */
+  async showPhoto(view: { readonly shutter?: string; readonly caption?: string; readonly many?: boolean }): Promise<number> {
+    return (await this.overworld()?.showPhoto(view)) ?? 0;
+  }
+
+  /** El álbum de fotos. */
+  async openPhotoAlbum(album: PhotoAlbumController, at: number): Promise<number | null> {
+    return (await this.overworld()?.openPhotoAlbum(album, at)) ?? null;
   }
 
   /** El juego de levantar cartas. */

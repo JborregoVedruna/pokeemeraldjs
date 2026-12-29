@@ -536,6 +536,8 @@ export interface GameConfig {
   readonly bagCases?: readonly import('../items/BagCases').BagCase[];
   /** El fichero de famosos (el Memorín, fame_checker.c). */
   readonly dossier?: import('../player/Dossier').DossierConfig;
+  /** Los fotógrafos y el álbum de fotos. */
+  readonly photos?: import('../photos/Photos').PhotosConfig;
   /** El aparato que da lecciones (el Poké Tele, teachy_tv.c). */
   readonly lessons?: import('./Lessons').LessonsConfig;
   /** El color del texto según quién habla (sTextColorTable); sin él, todo igual. */

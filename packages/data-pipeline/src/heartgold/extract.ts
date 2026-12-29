@@ -23,6 +23,7 @@ import { radioConfig, readRadio } from './radio';
 import { filmFiles } from './films';
 import { readIntroMovie } from './introMovie';
 import { mapStageFiles } from './mapStage';
+import { PHOTO_BANK, photoPictures, photoTexts, readPhotos } from './photos';
 import { FLIP_BANK, flipCardsPictures, flipCardsTexts } from './flipCards';
 import { JUDGING, readBugContest } from './bugContest';
 import { readSavings } from './savings';
@@ -32,7 +33,7 @@ import { isPhoneTrainer, phoneBank } from './phoneScripts';
 import { itemId, readMachines, speciesId } from './ids';
 import { extractItems, type ItemEntry } from './items';
 import { eventFile, extractMap, startsOf } from './maps';
-import type { Place } from './matrix';
+import { placeHas, type Place } from './matrix';
 import { Messages, fitText } from './messages';
 import { bounds, cut } from './pictures';
 import { starterTable, titlePictures } from './presentation';
@@ -193,6 +194,8 @@ class HeartGoldExtraction {
     this.log(`[items] ${items.length} objetos`);
 
     const used = new Set(maps.flatMap((m) => m.events.flatMap((e) => ('graphicsId' in e && typeof e.graphicsId === 'string' ? [e.graphicsId] : []))));
+    // También quienes solo salen en las fotos.
+    for (const { subject } of readPhotos(source, () => null, () => undefined)?.spots ?? []) if (subject) used.add(subject);
     const characters = extractCharacters(source, json<CharacterSpriteIndex>(join(dirs.base, 'assets/characters/index.json')), used, (m) => this.warn(m));
     this.pictures(characters.pictures);
     this.write('assets/characters/index.json', JSON.stringify(characters.index));
@@ -270,12 +273,20 @@ class HeartGoldExtraction {
     const corner = park && this.frame(park);
     const contest = park && corner ? readBugContest(source, plain.pokedex.nationalFlag, { map: park.name, x: JUDGING.x - corner.x, y: JUDGING.z - corner.z }, (name) => this.refs.resolve(name)?.label ?? name) : null;
     if (contest) Object.assign(plain, { catchContest: contest });
+    // Los fotógrafos, con las casillas de cada mapa.
+    const photos = readPhotos(source, (constant, x, z) => {
+      const named = world.places.get(world.byConstant.get(constant)?.number ?? -1);
+      // Alguna se hace un poco más allá, ya en el mapa de al lado.
+      const spot = named && [named, ...world.places.values()].find((p) => p.matrix === named.matrix && placeHas(p, x, z));
+      return spot ? { name: spot.name, origin: this.frame(spot) } : null;
+    }, (m) => this.warn(m));
+    if (photos) Object.assign(plain, { photos });
     const config = phone ? { ...plain, ...(savings ? { savings } : {}), ...(radio ? { radio: radio.config } : {}), phone: phone.config, ...(plain.startMenuNotes ? { startMenuNotes: { ...plain.startMenuNotes, phone: 'phone.note' } } : {}) } : plain;
     this.save('game_config', config);
     // Los textos de Voltorb Flip; los que en DS hablaban de tocar la pantalla están en los propios.
     const flip = flipCardsTexts(this.messages.bank(FLIP_BANK), (raw) => fitText(raw, this.glyphs));
     const own = Object.entries(TEXTS).filter(([k]) => k.startsWith('strings.')).map(([k, v]) => [k.slice(8), v] as const);
-    this.save('strings-en', { ...this.base<Record<string, string>>('strings-en'), ...flip, ...Object.fromEntries(own), ...phone?.texts, ...radio?.texts });
+    this.save('strings-en', { ...this.base<Record<string, string>>('strings-en'), ...flip, ...photoTexts(this.messages.bank(PHOTO_BANK), (raw) => fitText(raw, this.glyphs)), ...Object.fromEntries(own), ...phone?.texts, ...radio?.texts });
 
     this.save('new_game', { flags: [...source.text('files/fielddata/script/scr_seq/scr_seq_0149.s').matchAll(/\bSetFlag (\w+)/g)].map((m) => flagName(m[1] ?? '')) });
     this.save('battle_setting', { ...this.base<Record<string, unknown>>('battle_setting'), playerBacks: { male: 'ethan', female: 'lyra' } });
@@ -317,6 +328,7 @@ class HeartGoldExtraction {
     this.pictures(titlePictures(source, decodeIndexed));
     this.pictures(badgePictures(source));
     this.pictures(flipCardsPictures(source, decodeIndexed));
+    this.pictures(photoPictures(source));
     for (const { path, data } of [...filmFiles(source), ...mapStageFiles(source, encodeRgba)]) this.write(`assets/${path}`, data instanceof Buffer ? data : JSON.stringify(data));
     for (const name of INTRO_ASSETS) this.write(`assets/intro/${name.replace('birch', 'professor')}.png`, readFileSync(join(this.dirs.intro, `assets/intro/${name}.png`)));
     // Los retratos de DS son del doble de alto: Oak es el de Rojo Fuego (con sitio debajo para que pise el foco), y los protagonistas, los de los combates.

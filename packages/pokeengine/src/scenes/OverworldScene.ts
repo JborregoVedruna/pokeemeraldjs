@@ -1,10 +1,11 @@
 import type { DowsingState } from '@pokejs/core';
 import { DowsingFx } from '../overworld/DowsingFx';
-import { featureOn, framed, type CameraSpot, type MapDescent, type MapStage, outfitWorn, type GameApplication, type MessageOptions, type SpeechInk, type LineSlotsGame, type FlipCardsGame, type Film } from '@pokejs/core';
+import { featureOn, framed, type CameraSpot, type MapDescent, type MapStage, outfitWorn, type GameApplication, type MessageOptions, type SpeechInk, type LineSlotsGame, type PhotoAlbumController, type FlipCardsGame, type Film } from '@pokejs/core';
 import { playFilm } from '../overworld/FilmScreen';
 import { MachineLayer } from '../overworld/MachineLayer';
 import { MapEffects } from '../overworld/MapEffects';
 import { playFlipCards } from '../overworld/FlipCardsScreen';
+import { PHOTO_CENTER, openPhotoAlbum, showPhoto } from '../overworld/PhotoScreens';
 import { playLineSlots } from '../overworld/LineSlotsScreen';
 import { setTextRules } from '../menus/settings';
 import { animateFront } from '../battle/MonAnimation';
@@ -3241,6 +3242,19 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
   /** Una escena de cine en 3D (ver overworld/FilmScreen.ts). */
   async playFilm(film: Film): Promise<void> {
     await playFilm(this.gameCornerHost(), film);
+  }
+
+  /** Una foto, con la cámara centrada en el grupo y no en el jugador (ver overworld/PhotoScreens.ts). */
+  async showPhoto(view: { readonly shutter?: string; readonly caption?: string; readonly many?: boolean }): Promise<number> {
+    await this.panCamera({ ...PHOTO_CENTER, frames: 0 });
+    const next = await showPhoto(this.gameCornerHost(), view);
+    await this.panCamera(null);
+    return next;
+  }
+
+  /** El álbum de fotos (ver overworld/PhotoScreens.ts). */
+  openPhotoAlbum(album: PhotoAlbumController, at: number): Promise<number | null> {
+    return openPhotoAlbum(this.gameCornerHost(), album, at);
   }
 
   /** El juego de levantar cartas (ver overworld/FlipCardsScreen.ts). */

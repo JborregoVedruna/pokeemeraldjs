@@ -661,6 +661,9 @@ class BankTranslator {
       // ¿Hay al menos tantas fichas? ¿Caben tantas más?
       case 'CheckCoinsImmediate': case 'CheckCoinsVar': return [...this.into(PICK, cmd('checkcoins', 'VAR_RESULT')), cmd('setvar', v(a), 0), cmd('call_if_ge', PICK, v(b), this.helper(cmd('setvar', v(a), 1)))];
       case 'CheckGiveCoins': return [cmd('copyvar', 'VAR_0x8009', v(b)), ...this.into(a, cmd('specialvar', 'VAR_RESULT', 'CheckAddCoins'))];
+      // El fotógrafo: la pantalla ya está en negro, y así se queda.
+      case 'PhotoAlbumIsFull': return this.into(a, cmd('specialvar', 'VAR_RESULT', 'PhotoAlbumIsFull'));
+      case 'CameronPhoto': return this.stage('TakePhoto', Number(a));
       // Todas las máquinas y mesas llevan al mismo juego.
       case 'CasinoGame': return [cmd('playslotmachine', 0)];
       case 'GiveCoins': return [cmd('addcoins', v(a))];

@@ -219,6 +219,8 @@ export interface PlayerStateData {
   readonly vsSeeker?: { readonly battery: number; readonly searching: number | null };
   /** Lo que sabe de los famosos (`GameConfig.dossier`), por persona. */
   readonly dossier?: Readonly<Record<string, import('./Dossier').DossierEntry>>;
+  /** Las fotos de su álbum (`GameConfig.photos`). */
+  readonly photos?: readonly import('../photos/Photos').Photo[];
   /** Lo último que se ha hecho, para contarlo al continuar (`GameConfig.recap`), de lo más antiguo a lo más reciente. */
   readonly recap?: readonly import('../recap/Recap').RecapScene[];
   /** Lleva puesto el Zahorí (`dowsing.flag`). */

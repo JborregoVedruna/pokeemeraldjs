@@ -25,7 +25,7 @@ import { loadDomainServices } from '../../../packages/pokeengine/src/boot/domain
 /** La carpeta `public` de un paquete. */
 const publicOf = (name: string): string => fileURLToPath(new URL(`../../../packages/${name}/public`, import.meta.url));
 /** Lo de cada juego, por su `public`; lo común lo pone el motor. */
-const GAMES = { emerald: publicOf('pokeemerald'), firered: publicOf('pokefirered'), heartgold: publicOf('pokeheartgold') };
+export const GAMES = { emerald: publicOf('pokeemerald'), firered: publicOf('pokefirered'), heartgold: publicOf('pokeheartgold') };
 const savesOf = (name: string): URL => new URL(`../../../packages/${name}/saves/`, import.meta.url);
 const SAVES = savesOf('pokeemerald');
 const KANTO_SAVES = savesOf('pokefirered');

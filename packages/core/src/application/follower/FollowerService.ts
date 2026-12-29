@@ -121,6 +121,13 @@ export class FollowerService {
     return { kind: 'pokemon', graphicsId: `mon:${this.copied ?? look.id}${mon.gender === 'female' ? ':f' : ''}${mon.shiny ? ':shiny' : ''}` };
   }
 
+  /** El dibujo con el que anda por el mapa uno del equipo, con su sexo y sus colores; `null` si no tiene. */
+  async graphicsOf(mon: PokemonData): Promise<string | null> {
+    this.species ??= (await this.repository.getAllSpecies()) as ReadonlyMap<string, Species>;
+    const look = this.lookOf(await this.gameConfig(), mon);
+    return look?.sprites.overworld ? `mon:${look.id}${mon.gender === 'female' ? ':f' : ''}${mon.shiny ? ':shiny' : ''}` : null;
+  }
+
   /** Los ajustes del que sigue y su número de objeto en el mapa, o `null` si están apagados. */
   private async ids(): Promise<{ readonly followers: FollowersConfig; readonly id: number } | null> {
     const followers = (await this.gameConfig()).followers;

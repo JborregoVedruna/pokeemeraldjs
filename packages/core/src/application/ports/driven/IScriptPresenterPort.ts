@@ -440,6 +440,13 @@ export interface RecapScreen {
   close(options: { readonly mapName: boolean }): Promise<void>;
 }
 
+/** El álbum de fotos, para su pantalla: qué hay y cómo se ordena. */
+export interface PhotoAlbumController {
+  photos(): readonly { readonly icon: number; readonly caption: string }[];
+  swap(a: number, b: number): void;
+  remove(index: number): void;
+}
+
 export interface IScriptPresenterPort {
   /** Muestra las páginas y espera a que el jugador avance. Con ask = 'yesno' devuelve la respuesta. */
   /** `waitForButton: false` deja la última página escrita sin esperar a A (para que siga un menú). */
@@ -794,6 +801,13 @@ export interface IScriptPresenterPort {
   flyDown?(descent: MapDescent): Promise<void>;
   /** Vuelve a dibujar al jugador: se ha puesto o quitado un traje. */
   refreshPlayer?(): Promise<void>;
+  /**
+   * Con la escena de una foto ya puesta y la pantalla en negro, la enseña. Con `shutter`, el visor de la cámara y el disparo, y vuelve al negro sola. Si no, la
+   * foto con su pie hasta que se pulsa algo: devuelve 0 si se deja, o -1 y 1 para la de antes y la de después (con `many`).
+   */
+  showPhoto?(view: { readonly shutter?: string; readonly caption?: string; readonly many?: boolean }): Promise<number>;
+  /** El álbum de fotos, desde la número `at` y con la pantalla en negro: se cambian de sitio, se borran, y al elegir una se devuelve cuál (`null`, se cierra). */
+  openPhotoAlbum?(album: PhotoAlbumController, at: number): Promise<number | null>;
   /** El juego de levantar cartas (voltorb_flip.c), mano tras mano hasta que el jugador se levanta. */
   playFlipCards?(game: FlipCardsGame, view: GameCornerView): Promise<void>;
   /** Ruleta (roulette.c): apuesta y bolas hasta que el jugador deja de jugar o no le llega. */

@@ -32,6 +32,8 @@ interface PcDeps {
   readonly wallpapers?: WallpaperRules;
   /** El PC de adornos de la habitación (decoration.c, DoPlayerRoomDecorationMenu); sin él, el juego no tiene adornos. */
   readonly decorationMenu?: () => Promise<void>;
+  /** El álbum de fotos, si el juego lo tiene y hay alguna. */
+  readonly photoAlbum?: () => Promise<void>;
   /** Lo que se cuenta al continuar la partida. */
   readonly recap?: Pick<RecapService, 'movedMon' | 'movedGroup' | 'movedItem' | 'gaveItem' | 'tookItem'>;
 }
@@ -565,7 +567,7 @@ export class PokemonStorageFlow extends PcFlow {
 export class PlayerPcFlow extends PcFlow {
   /** El PC del jugador. `bedroom`: el de su habitación, que además tiene los adornos, si el juego los usa. */
   async run(bedroom: boolean): Promise<void> {
-    const options = ['pc.item_storage', 'player_pc.sText_Mailbox', ...(bedroom && this.deps.decorationMenu ? ['pc.decoration'] : []), 'pc.turn_off'];
+    const options = ['pc.item_storage', 'player_pc.sText_Mailbox', ...(bedroom && this.deps.decorationMenu ? ['pc.decoration'] : []), ...(this.deps.photoAlbum ? ['pc.photo_album'] : []), 'pc.turn_off'];
     for (;;) {
       await this.prompt(t('gText_WhatWouldYouLike'));
       const choice = await this.deps.presenter.choose('', texts(options), { cancellable: true });
@@ -573,6 +575,12 @@ export class PlayerPcFlow extends PcFlow {
       if (option === 'pc.item_storage') await this.at(bedroom ? 'pc.bedroom_items' : 'pc.items', () => this.itemStorage());
       else if (option === 'player_pc.sText_Mailbox') await this.at(bedroom ? 'pc.bedroom_mail' : 'pc.mail', () => this.mailbox());
       else if (option === 'pc.decoration') await this.deps.decorationMenu?.();
+      else if (option === 'pc.photo_album') {
+        await this.deps.presenter.closeMessage();
+        await this.deps.photoAlbum?.();
+        // Si se han borrado todas, ya no hay álbum que abrir.
+        if ((this.player.data.photos ?? []).length === 0) options.splice(choice, 1);
+      }
       else return;
     }
   }

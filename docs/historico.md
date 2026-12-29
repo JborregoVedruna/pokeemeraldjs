@@ -1473,3 +1473,7 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
   el ascensor de Pegaso, las arañas y los interruptores de Azalea, la cascada y la manivela de Cianosa, las tres plataformas sobre la lava de Endrino (el
   extractor calcula todos los sitios a los que puede llegar cada una, `platforms.ts`), los cubos y las verjas de Carmín, los muros invisibles de Fucsia y las
   flechas de Verde. A las médium de Iris se les apaga la vela al vencerlas. Los dibujos salen de los modelos en 3D, pintados como el resto del mapa.
+- **Los fotógrafos y el álbum.** Cada foto guarda la escena y no un dibujo, como el original: el sitio, el equipo (o el líder con el que se posa y el primer
+  Pokémon) y la fecha; al mirarla se vuelve a montar en su mapa (`core/domain/photos/Photos.ts`, `PhotoService.ts` y `pokeengine/overworld/PhotoScreens.ts`).
+  Los 93 sitios salen de `photo_data.json` (`heartgold/photos.ts`, `GameConfig.photos`). El álbum está en el PC del jugador cuando hay alguna foto: 36, en tres
+  hojas de la libreta del original, y se pueden ver, cambiar de sitio y borrar. En DS el pie de la foto salía en la pantalla de arriba; aquí, en una ventana.
