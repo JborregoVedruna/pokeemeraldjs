@@ -11,7 +11,7 @@ const config: SafariAreasConfig = {
   lots: [[2, 0], [1], [3], [9]], order: [[0, 1, 2, 3], [2, 1, 0, 3]], growth: [[1, 5, 10, 15, 20], [2, 6, 11, 16, 21], [3, 7, 12, 17, 22], [4, 8, 13, 18, 23]], waitMinutes: 180, section: 'S', tests: ['geodude'], story: 'VAR_STORY',
   calls: { test: 'T', first: 'F', more: 'M', last: 'L', all: 'A', news: 'N' }, changed: 'CHANGED', scripts: { place: 'P', remove: 'R' },
 };
-const tile = (collision: number): MapTile => ({ collision, elevation: 3, behavior: 'normal' });
+const tile = (collision: MapTile['collision']): MapTile => ({ collision, elevation: 3, behavior: 'normal' });
 /** Dos huecos de 4 × 4, uno encima del otro. La zona 0, toda libre; la 1, con un escalón y agua. */
 const blocks: MapBlocks = {
   size: 4, spots: [{ x: 1, y: 0, below: 1 }, { x: 1, y: 4, below: 'wall' }], tiles: [tile(0), tile(1)], covers: [11], seams: { '0/1': [90, 91, 92, 93], '1/wall': [80] },
