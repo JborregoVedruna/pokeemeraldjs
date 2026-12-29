@@ -166,8 +166,6 @@ const ORDERS: readonly (readonly [theirs: string, ours: string])[] = [
   ['ChooseStarter', 'special ChooseStarter; waitstate'],
   ['SetStarterChoice VAR_TEMP_x4001', 'copyvar VAR_STARTER_SPECIES VAR_TEMP_1'],
   ['NameRival VAR_SPECIAL_RESULT', 'setvar VAR_RESULT 0'],
-  ['BankOrWalletIsFull 1, VAR_SPECIAL_RESULT', 'setvar VAR_RESULT 0'],
-  ['CheckBankBalance VAR_SPECIAL_RESULT, 1', 'setvar VAR_RESULT 0'],
   ['GiveRunningShoes', 'setflag FLAG_SYS_B_DASH'],
   ['GiveTogepiEgg', 'giveegg SPECIES_TOGEPI'],
   ['GiveEgg SPECIES_MAREEP, MAPLOC(METLOC_PRIMO)', 'giveegg SPECIES_MAREEP'],

@@ -9,6 +9,7 @@ import { textSlot } from './messages';
 import { innerLabel, namedScript, textLabel, type ScriptRefs } from './refs';
 import { isMovement, stepsOf } from './movements';
 import type { RawBank, RawBlock, RawCommand } from './scriptSource';
+import { SAVINGS_VARS } from './savings';
 
 /** Una marca ya traducida. */
 export type Label = { readonly kind: 'script'; readonly commands: readonly ScriptCommand[] } | { readonly kind: 'movement'; readonly steps: readonly string[] };
@@ -280,6 +281,12 @@ class BankTranslator {
   private flagInto(flag: string, to: string | undefined): ScriptCommand[] {
     const variable = variableName(to ?? 'VAR_RESULT');
     return [cmd('setvar', variable, 0), cmd('call_if_set', flag, this.helper(cmd('setvar', variable, 1)))];
+  }
+
+  /** `to` = 1 si hay ahorrado por lo menos eso. */
+  private savedInto(to: string | undefined, amount: ScriptArg): ScriptCommand[] {
+    const variable = variableName(to ?? 'VAR_RESULT');
+    return [cmd('setvar', variable, 0), cmd('call_if_ge', SAVINGS_VARS.balance, amount, this.helper(cmd('setvar', variable, 1)))];
   }
 
   /** Una coordenada del original en la del mapa: si va en una variable, se le resta aparte. */
@@ -697,8 +704,16 @@ class BankTranslator {
       // El motor hace seguidos el Salón de la Fama, los créditos y el guardado, así que va al final, cuando el guion ya lo ha dejado todo listo.
       case 'HOFCredits': return [cmd('special', 'EnterHallOfFame'), cmd('waitstate')];
       case 'MonAddFriendship': case 'MonSubtractFriendship': return [];
-      case 'CheckBankBalance': return [cmd('setvar', variableName(a ?? ''), 0)];
-      case 'BankOrWalletIsFull': return [cmd('setvar', variableName(b ?? ''), 0)];
+      // Los ahorros: si hay por lo menos esa cantidad; si está lleno el bote (0) o la cartera; y meter (0) o sacar.
+      case 'CheckBankBalance': return this.savedInto(a, v(b));
+      case 'BankOrWalletIsFull': return Number(a) === 0 ? this.savedInto(b, SAVINGS_VARS.max) : this.into(b, cmd('checkmoney', SAVINGS_VARS.max));
+      case 'BankTransaction': return this.keeping(v(a), ...this.into(b, cmd('specialvar', 'VAR_RESULT', op)));
+      case 'ShowSavingsBox': return this.keeping(1, cmd('special', 'SavingsBox'));
+      case 'HideSavingsBox': return this.keeping(0, cmd('special', 'SavingsBox'));
+      // Lo que ha comprado mamá: si espera algo, qué es y recogerlo.
+      case 'MomGiftCheck': return [cmd('setvar', variableName(a ?? ''), 0), cmd('call_if_ne', SAVINGS_VARS.waiting[0], 0, this.helper(cmd('setvar', variableName(a ?? ''), 1)))];
+      case 'PeekMomGift': return [cmd('specialvar', KEEP, op)];
+      case 'PopMomGift': return [cmd('special', op)];
       case 'GetGameVersion': return [cmd('setvar', variableName(a ?? ''), 7)];
       case 'StrengthFlagAction': return Number(a) === 1 ? [cmd('setflag', 'FLAG_SYS_USE_STRENGTH')] : Number(a) === 0 ? [cmd('clearflag', 'FLAG_SYS_USE_STRENGTH')] : this.flagInto('FLAG_SYS_USE_STRENGTH', b);
       // Lo que se ha visto y capturado, de la región o de todo.

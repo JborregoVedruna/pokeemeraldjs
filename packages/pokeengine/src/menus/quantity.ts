@@ -10,6 +10,21 @@ export const stepQuantity = (quantity: number, max: number, button: PadButton): 
   return quantity;
 };
 
+/** Una cantidad que se elige cifra a cifra, y la cifra en la que se está (0, las unidades). */
+export interface AmountEntry {
+  readonly amount: number;
+  readonly digit: number;
+}
+
+/** Lo que hace la cruceta con ella: a los lados, otra cifra; arriba y abajo, uno más o uno menos en esa, sin salirse de 0 a `max`. */
+export const stepAmount = ({ amount, digit }: AmountEntry, max: number, button: PadButton): AmountEntry => {
+  const last = String(max).length - 1;
+  if (button === 'left') return { amount, digit: digit === last ? 0 : digit + 1 };
+  if (button === 'right') return { amount, digit: digit === 0 ? last : digit - 1 };
+  const step = button === 'up' ? 10 ** digit : button === 'down' ? -(10 ** digit) : 0;
+  return { amount: Math.min(max, Math.max(0, amount + step)), digit };
+};
+
 /**
  * Elegir cuántos.
  * @param show Enseña la cantidad cada vez que cambia.

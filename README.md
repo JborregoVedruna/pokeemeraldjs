@@ -414,6 +414,7 @@ el `public/` del juego.
 | Personajes, clases de entrenador y sus dibujos | `assets/characters` y `assets/trainers` | los mismos ficheros |
 | Personaje sin gráfico | un monigote dibujado con código (`npcTexture`, `CharacterSprites.ts`) | darle su gráfico |
 | Fondo del teléfono y su agenda | azul liso (`BACK` en `menus/PhoneScreen.ts`), con el marco de OPCIONES | todavía no se puede |
+| Cuadro de los ahorros y elegir una cantidad cifra a cifra | arriba a la derecha, dos renglones; abajo, con la cifra elegida en rojo (`overworld/SavingsBox.ts` y `AmountPicker.ts`) | todavía no se puede |
 | Radio: fondo, dial, aguja y lo que se deja leer cada renglón | azul liso, marcas grises, aguja roja y 90 fotogramas (`menus/RadioScreen.ts` y `READ_FRAMES` en `radioReel.ts`) | todavía no se puede |
 | Marcos, fuentes, colores de ventana y bocadillos | `data/ui.json` y `assets/ui` | los mismos ficheros |
 | Fondo del menú principal | azul, `[33, 132, 255]` | `title.mainMenuBackground` |

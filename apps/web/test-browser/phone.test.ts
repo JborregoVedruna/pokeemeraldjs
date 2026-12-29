@@ -62,13 +62,13 @@ describe('el Pokégear', () => {
     expect(s.errors).toEqual([]);
   });
 
-  it('sin números lo dice, y el mapa se abre y se cierra', async () => {
+  it('sin apuntar a nadie está mamá, y el mapa se abre y se cierra', async () => {
     s = await withPhone();
     await openGear();
     await choose('PHONE');
-    await s.until('el aviso', () => s.texts().includes('No numbers yet.'));
-    await s.press('down');
-    await s.press('a');
+    await s.until('la agenda', () => s.texts().includes('MOTHER'));
+    expect(s.texts()).not.toContain('PROF. ELM');
+    await s.press('b');
     await choose('MAP');
     await s.run(120);
     await s.press('b');

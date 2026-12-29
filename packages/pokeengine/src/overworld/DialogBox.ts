@@ -7,7 +7,9 @@ import type { PadButton } from '../input/VirtualPad';
 import type { BattleCatalog, ListRequest, NamingRequest, QuantityRequest } from '@pokejs/core';
 import { DialogMenu } from './DialogMenu';
 import { ListMenu } from './ListMenu';
+import { AmountPicker } from './AmountPicker';
 import { MoneyBox } from './MoneyBox';
+import { SavingsBox } from './SavingsBox';
 import { NameEntry, type NamingTarget } from './NameEntry';
 import { QuantityPicker } from './QuantityPicker';
 import { autoScrollFrames, framesPerChar } from '../menus/settings';
@@ -39,11 +41,12 @@ export class DialogBox {
   private waitingA: (() => void) | null = null;
   private nameEntry: NameEntry | null = null;
   private list: ListMenu | null = null;
-  private quantity: QuantityPicker | null = null;
+  private quantity: QuantityPicker | AmountPicker | null = null;
   private readonly money: MoneyBox;
   private readonly coins: MoneyBox;
   private readonly battlePoints: MoneyBox;
   private readonly powder: MoneyBox;
+  private readonly savings: SavingsBox;
   /** Pantalla que se queda con los botones mientras está abierta (escena de evolución…). */
   capture: ((button: PadButton) => boolean) | null = null;
   /**
@@ -84,6 +87,7 @@ export class DialogBox {
     this.coins = new MoneyBox(scene, 'coins');
     this.battlePoints = new MoneyBox(scene, 'battle_points');
     this.powder = new MoneyBox(scene, 'powder');
+    this.savings = new SavingsBox(scene);
     scene.input.on('pointerdown', () => {
       if (this.overlay) return this.closeOverlay();
       if (!this.dialogMenu && !this.nameEntry && !this.list && !this.quantity) this.handle('a');
@@ -358,7 +362,17 @@ export class DialogBox {
   /** Cantidad (1..max) junto al mensaje que ya hay en el cuadro; 0 si se cancela. */
   async chooseQuantity(request: QuantityRequest): Promise<number> {
     this.arrow.setVisible(false);
-    const picker = new QuantityPicker(this.scene, request);
+    return this.pick(new QuantityPicker(this.scene, request));
+  }
+
+  /** Una cantidad grande, cifra a cifra, junto al mensaje que ya hay; 0 si se cancela. */
+  async chooseAmount(max: number): Promise<number> {
+    this.arrow.setVisible(false);
+    return this.pick(new AmountPicker(this.scene, max));
+  }
+
+  /** Espera a que se elija la cantidad y quita su ventana. */
+  private async pick(picker: QuantityPicker | AmountPicker): Promise<number> {
     this.quantity = picker;
     try {
       return await picker.result();
@@ -398,6 +412,11 @@ export class DialogBox {
   /** Enseña el polvo de bayas; `null`, lo quita. */
   showBerryPowder(amount: number | null): void {
     this.powder.show(amount);
+  }
+
+  /** Enseña los ahorros; `null`, los quita. */
+  showSavings(view: { readonly saved: number; readonly held: number } | null): void {
+    this.savings.show(view);
   }
 
   /** Enseña los Puntos de Batalla; `null`, los quita. */

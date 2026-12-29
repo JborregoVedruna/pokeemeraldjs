@@ -626,6 +626,10 @@ export interface IScriptPresenterPort {
   saveGame?(write: (slot: string) => Promise<boolean>): Promise<boolean>;
   /** La ventana de los Puntos de Batalla (ShowBattlePointsWindow, UpdateBattlePointsWindow) y cerrarla. */
   showBattlePoints?(points: number): Promise<void>;
+  /** El cuadro de los ahorros: lo guardado y lo que se lleva encima (null = quitarlo). */
+  showSavings?(view: { readonly saved: number; readonly held: number } | null): Promise<void>;
+  /** Pide una cantidad grande, cifra a cifra, hasta `max`; 0 si se cancela. */
+  chooseAmount?(max: number): Promise<number>;
   closeBattlePoints?(): Promise<void>;
   /** SetCameraPanning: la cámara desplazada esos píxeles respecto al jugador. */
   setCameraPanning?(x: number, y: number): Promise<void>;

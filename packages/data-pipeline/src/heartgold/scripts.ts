@@ -85,6 +85,8 @@ const constantsOf = ({ source, machines, base }: ScriptOptions, labels: Readonly
   for (const [name, n] of source.constants('include/constants/species.h')) if (name.startsWith('SPECIES_')) own.set(`SPECIES_${speciesId(name).toUpperCase()}`, n);
   for (const [name, n] of source.constants('include/constants/moves.h')) if (name.startsWith('MOVE_')) own.set(`MOVE_${moveId(name).toUpperCase()}`, n);
   const out: Record<string, number> = { ...base.constants };
+  // Los objetos, todos: el motor también los pone en variables por su cuenta (lo que compra mamá, por ejemplo).
+  for (const [name, n] of own) if (name.startsWith('ITEM_') && !(name in out)) out[name] = n;
   for (const label of Object.values(labels)) {
     if (label.kind !== 'script') continue;
     for (const c of label.commands) for (const arg of c.args) if (typeof arg === 'string' && !(arg in out) && own.has(arg)) out[arg] = own.get(arg) ?? 0;

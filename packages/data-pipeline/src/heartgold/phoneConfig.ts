@@ -3,6 +3,7 @@ import type { PhoneConfig, PhoneContact, PhoneTrigger } from '@pokejs/core';
 import type { MapHeader } from './headers';
 import type { PhoneData, PhoneEntry } from './phone';
 import { KENJI, PHONE_VARS, contactFlag, contactName, giftVar, isPhoneTrainer, phoneScript, seekingFlag, triggerFlag } from './phoneScripts';
+import { SAVINGS_VARS } from './savings';
 import { variableName } from './translate';
 
 /** El Pokégear, que da mamá. */
@@ -40,7 +41,9 @@ export interface Phone {
 const contactOf = (entry: PhoneEntry, { headers, mapName }: PhoneParts): PhoneContact => {
   const name = contactName(entry.id);
   return {
-    id: name, name: `phone.name.${name.toLowerCase()}`, job: `phone.job.${entry.trainerClass.replace('TRAINERCLASS_', '').toLowerCase()}`, flag: contactFlag(entry.id),
+    id: name, name: `phone.name.${name.toLowerCase()}`, job: `phone.job.${entry.trainerClass.replace('TRAINERCLASS_', '').toLowerCase()}`, 
+    // El de mamá viene ya apuntado en el aparato (SavePokegear_PhonebookInit).
+    flag: entry.type === MOTHER ? 'FLAG_GOT_POKEGEAR' : contactFlag(entry.id),
     map: mapName(entry.mapId) ?? '', section: headers.find((h) => h.constant === entry.mapId)?.fields['mapsec'] ?? '', script: phoneScript(name),
     ...(CALLERS.has(entry.type) ? { group: entry.unkF } : {}),
     // Buena no llama durante su programa ni con el Team Rocket en la Torre Radio.
@@ -58,6 +61,8 @@ const TRIGGERS: readonly PhoneTrigger[] = [
   // El huevo de Elm se ha abierto: queda apuntado aunque no se tenga su número.
   { contact: 'PROF__ELM', script: phoneScript('ELM_Hatched'), when: { flags: ['FLAG_GOT_EGG_FROM_ELMS_ASSISTANT'], unless: ['FLAG_SYS_HATCHED_TOGEPI_EGG'], owned: 'togepi' }, now: true, sets: 'FLAG_SYS_HATCHED_TOGEPI_EGG' },
   { contact: 'PROF__ELM', script: phoneScript('ELM_Pokerus'), when: { flags: [triggerFlag('CALL_TRIGGER_ELM_POKERUS')] } },
+  // Mamá ha comprado algo con los ahorros.
+  { contact: 'MOTHER', script: phoneScript('MOTHER_Bought'), when: { flags: [SAVINGS_VARS.notice] } },
   { contact: 'BIKE_SHOP', script: phoneScript('BIKE_SHOP'), when: { unless: ['FLAG_SYS_GOT_BIKE_SHOP_CALL'], bikeSteps: 1024 }, now: true },
   { contact: 'BILL', script: phoneScript('BILL_Full'), when: { unless: ['FLAG_SYS_GOT_BILL_PC_FULL_CALL'], boxesFull: true }, now: true },
   // La guardería avisa del primer huevo; de los demás, solo si se le pide.

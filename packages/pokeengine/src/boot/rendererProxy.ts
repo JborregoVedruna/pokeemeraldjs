@@ -112,6 +112,8 @@ export const rendererProxy = (renderer: () => IRendererPort | null, onReset: () 
   chooseBagItem: (m) => renderer()?.chooseBagItem(m) ?? Promise.resolve(null),
   chooseFlyDestination: (r) => renderer()?.chooseFlyDestination?.(r) ?? Promise.resolve(-1),
   showMoney: (a) => renderer()?.showMoney(a) ?? Promise.resolve(),
+  showSavings: (v) => renderer()?.showSavings?.(v) ?? Promise.resolve(),
+  chooseAmount: (m) => renderer()?.chooseAmount?.(m) ?? Promise.resolve(0),
   showBattlePoints: (p) => renderer()?.showBattlePoints?.(p) ?? Promise.resolve(),
   closeBattlePoints: () => renderer()?.closeBattlePoints?.() ?? Promise.resolve(),
   setCameraPanning: (x, y) => renderer()?.setCameraPanning?.(x, y) ?? Promise.resolve(),

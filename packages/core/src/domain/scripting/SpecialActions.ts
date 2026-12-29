@@ -50,6 +50,8 @@ export const SPECIAL_ACTIONS = [
   'phone.prepare', 'phone.box_space',
   // ---- la radio: si suena la música con ese número (VAR_0x8004)
   'radio.playing',
+  // ---- los ahorros: su cuadro (VAR_0x8004: 1, se pone; 0, se quita), meter o sacar (VAR_0x8004: 1, sacar), qué regalo espera y recogerlo
+  'savings.box', 'savings.move', 'savings.gift', 'savings.collect',
   // ---- haberse curado en un Centro, para contarlo al continuar la partida
   'recap.rest',
   // ---- quien sigue al jugador

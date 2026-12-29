@@ -1432,6 +1432,9 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
   `menus/PhoneScreen.ts`): se llama a los apuntados, se ordenan y se mueven, y ellos llaman cada diez minutos como mucho o cuando pasa algo (el huevo, las
   cajas llenas, cada cincuenta capturados…). Lo que dice cada uno son guiones que escribe el extractor (`heartgold/phone.ts`, `phoneScripts.ts` y
   `phoneConfig.ts`). Los entrenadores dan su número al vencerlos, quedan para otro combate y guardan regalos; los líderes quedan en el Dojo.
+- **Los ahorros de mamá.** En el motor, `GameConfig.savings` (`domain/savings/Savings.ts`): parte de cada premio va a un bote, con el que se compra lo que
+  diga el juego. Mamá guarda la cuarta parte, llama cuando compra algo y lo da el repartidor de las tiendas; en casa se mete y se saca, cifra a cifra. Su
+  número está siempre en la agenda, como en el original (antes no salía).
 - **Radio del Pokégear.** En el motor, una radio genérica (`GameConfig.radio`; `domain/radio/Radio.ts`, `RadioService`, `menus/RadioScreen.ts` y
   `radioReel.ts`): un dial con emisoras que se cogen con ruido al lado de su sitio, programas que se turnan cada hora, anuncios, y música que sigue
   sonando al guardarla hasta que cambia la del mapa. El extractor (`heartgold/radio.ts`) saca los once programas con sus condiciones. La marcha y la

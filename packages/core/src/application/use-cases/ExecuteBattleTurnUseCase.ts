@@ -1,5 +1,6 @@
 import type { CoachTexts } from '../../domain/services/BattleEngine';
 import { healsAfter } from '../../domain/battle/BringPick';
+import { isSaving, saveWinnings } from '../../domain/savings/Savings';
 import { fullyHealed } from '../../domain/mechanics/Healing';
 import { gen } from '../../domain/config/BattleRules';
 import { feature, featureOn, ALWAYS } from '../../domain/config/Features';
@@ -125,7 +126,13 @@ export class ExecuteBattleTurnUseCase {
     let next = result.value.state;
     this.trackSummary(state, result.value.events);
     // Al terminar: texto de derrota del entrenador, dinero ganado o perdido.
+    const money = this.session.requirePlayer().data.money;
     const events = next.phase === 'finished' ? [...result.value.events, ...this.endingEvents(next), ...this.payDayEvents(next)] : result.value.events;
+    // Si alguien guarda parte de lo que se gana, se la queda ya.
+    if (next.phase === 'finished') {
+      const player = this.session.requirePlayer();
+      this.session.player = saveWinnings(player, this.rules.savings, player.data.money - money, this.random);
+    }
     this.session.battle = next;
     // Los eventos se publican antes de esperar al renderer para que la UI externa se sincronice.
     const sentOut = opponentsSentOut(events, !!state.sides.player.trainerB && feature(this.rules, 'battle.partnerMonsSeen'));
@@ -341,7 +348,7 @@ export class ExecuteBattleTurnUseCase {
       this.session.player = player.with({ money: Math.min(MAX_MONEY, player.data.money + reward) });
       const out: DomainEvent[] = [];
       for (const t of trainers) if (t.defeatText) out.push(message('trainer_defeat_text', { trainer: t.name, text: t.defeatText }));
-      out.push(message('money_won', { player: player.data.name, amount: reward, trainer: trainer.name }));
+      out.push(message(isSaving(player, this.rules.savings) ? 'money_won_saved' : 'money_won', { player: player.data.name, amount: reward, trainer: trainer.name }));
       return [...out, ...comment(guide?.win)];
     }
     // B_FLAG_NO_WHITEOUT: ni textos ni dinero perdido; la historia sigue.

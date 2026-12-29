@@ -1306,6 +1306,16 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     this.dialog?.showBerryPowder(amount);
   }
 
+  /** Enseña los ahorros; `null`, los quita. */
+  async showSavings(view: { readonly saved: number; readonly held: number } | null): Promise<void> {
+    this.dialog?.showSavings(view);
+  }
+
+  /** Pide una cantidad grande; 0 si se cancela. */
+  async chooseAmount(max: number): Promise<number> {
+    return this.dialog?.chooseAmount(max) ?? 0;
+  }
+
   /** Enseña el dinero; `null`, lo quita. */
   async showMoney(amount: number | null): Promise<void> {
     this.dialog?.showMoney(amount);

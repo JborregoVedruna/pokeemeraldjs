@@ -1087,6 +1087,8 @@ export interface GameConfig {
   readonly phone?: import('../phone/Phone').PhoneConfig;
   /** La radio del aparato, con sus emisoras y sus programas. */
   readonly radio?: import('../radio/Radio').RadioConfig;
+  /** Quien guarda parte de lo que se gana, y lo que compra con ello. */
+  readonly savings?: import('../savings/Savings').SavingsConfig;
   readonly rematch?: RematchConfig & {
     /** Flag del MATCH CALL (FLAG_HAS_MATCH_CALL): sin ella no se registra ni llama nadie. */
     readonly matchCallFlag: string;

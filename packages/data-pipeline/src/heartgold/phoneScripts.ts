@@ -2,6 +2,7 @@
  * Las llamadas del Pokégear, escritas como guiones en el idioma del original (`RawBlock`): el original las lleva en C, y así las traduce y las ejecuta
  * el motor como cualquier otra conversación. Cada contacto tiene el suyo (`JOEY`), que mira si llama él (`PHONE_VARS.incoming`) o el jugador.
  */
+import { SAVINGS_VARS } from './savings';
 import { badgeFlag } from './translate';
 import { messageOf, type Message, type PhoneData, type PhoneEntry, type PhoneSpeech, type PhoneTopic } from './phone';
 import type { RawBank, RawBlock, RawCommand } from './scriptSource';
@@ -27,7 +28,7 @@ export const PHONE_VARS = { incoming: 'VAR_SPECIAL_x8005', nearby: 'VAR_SPECIAL_
 export const KENJI = { wait: 'VAR_PHONE_KENJI_WAIT', active: 'FLAG_PHONE_KENJI_ACTIVE' } as const;
 export const MAP_LEVEL = 'VAR_POKEGEAR_MAP';
 /** Lo ahorrado con mamá. */
-export const SAVINGS = 'VAR_MOM_SAVINGS';
+export const SAVINGS = SAVINGS_VARS.balance;
 /** La del concurso de bichos. */
 const BUG_CONTEST = 'FLAG_UNK_996';
 /** La toma de la Torre Radio: entre 2 y 4. */
@@ -209,9 +210,12 @@ const mother = (talk: Talk): RawCommand[] => {
   w.add('MomAsks23', o('NonNPCMsg', msg(at(23))), o('GoTo', 'MomMenu'));
   w.add('MomMenu', o('YesNo', RESULT), ...jump(RESULT, 'Eq', 0, 'MomSaves'), o('ClearFlag', 'FLAG_SYS_MOMS_SAVINGS'), ...say(at(26)), o('GoTo', 'HangUp'));
   w.add('MomSaves', o('SetFlag', 'FLAG_SYS_MOMS_SAVINGS'), ...say(at(25)), o('GoTo', 'HangUp'));
+  w.add('MomFull', ...say(at(21)), o('GoTo', 'HangUp'));
   return [
     ...local(talk, 23), whenFlag(talk, false, 'FLAG_GAVE_RIVAL_NAME_TO_OFFICER', 25), whenFlag(talk, false, 'FLAG_TALKED_TO_MOM_AFTER_NAMING_RIVAL', 26),
-    o('MsgFrom', msg(at(7)), 14, PHONE_VARS.place), o('WaitButton'), o('GoTo', 'MomAsks'),
+    o('MsgFrom', msg(at(7)), 14, PHONE_VARS.place), o('WaitButton'),
+    // Con todo lo que ha comprado sin recoger, solo recuerda que hay que ir a por ello.
+    ...jump(SAVINGS_VARS.waiting.at(-1) ?? '', 'Ne', 0, 'MomFull'), o('GoTo', 'MomAsks'),
   ];
 };
 
@@ -394,6 +398,7 @@ export const isPhoneTrainer = (entry: PhoneEntry): boolean => entry.trainerId !=
 /** Las llamadas concretas que hace un contacto cuando pasa algo: su nombre, de quién es y qué dice. */
 const CALLS: readonly (readonly [name: string, contact: string, speech: number, ...after: RawCommand[]])[] = [
   ['ELM_Hatched', 'PROF__ELM', 13], ['ELM_Pokerus', 'PROF__ELM', 7, o('ClearFlag', triggerFlag('CALL_TRIGGER_ELM_POKERUS'))], ['BILL_Full', 'BILL', 93],
+  ['MOTHER_Bought', 'MOTHER', 27, o('ClearFlag', SAVINGS_VARS.notice)],
   ...Array.from({ length: 9 }, (_, i) => [`OAK_Caught${i + 1}`, 'PROF__OAK', 69 + i] as const),
 ];
 

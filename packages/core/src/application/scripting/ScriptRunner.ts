@@ -93,6 +93,7 @@ import { PhoneService } from '../phone/PhoneService';
 import { RadioService } from '../radio/RadioService';
 import { phoneDaysPassed } from '../../domain/phone/Phone';
 import { radioDaysPassed, radioEffect } from '../../domain/radio/Radio';
+import { collectGift, moveSavings, savingsLimit, waitingGift } from '../../domain/savings/Savings';
 import type { RecapService } from '../recap/RecapService';
 import type { TrainerHillService } from '../trainerhill/TrainerHillService';
 import { FrontierService } from '../frontier/FrontierService';
@@ -1002,6 +1003,37 @@ export class ScriptRunner {
         const engine = await this.engineReady();
         const code = radioEffect((await this.gameConfig()).radio, this.session.radioSong)?.code;
         return engine.patch(run, { temps: { ...run.temps, [resultVar ?? 'VAR_RESULT']: code !== undefined && code === run.temps['VAR_0x8004'] ? 1 : 0 } });
+      }
+      case 'savings.box': {
+        // El cuadro con lo ahorrado y lo que se lleva encima.
+        const { savings } = await this.gameConfig();
+        const player = this.session.requirePlayer();
+        if (!silent && savings) await this.presenter.showSavings?.((run.temps['VAR_0x8004'] ?? 0) === 1 ? { saved: player.getVar(savings.balance), held: player.data.money } : null);
+        return run;
+      }
+      case 'savings.move': {
+        // Se elige cuánto se mete o se saca: 0, hecho; 1, se ha dejado.
+        const engine = await this.engineReady();
+        const { savings } = await this.gameConfig();
+        const withdraw = run.temps['VAR_0x8004'] === 1;
+        const max = savings ? savingsLimit(this.session.requirePlayer(), savings, withdraw) : 0;
+        const amount = silent || max === 0 ? 0 : await (this.presenter.chooseAmount?.(max) ?? this.presenter.chooseQuantity({ max }));
+        if (savings && amount > 0) this.session.player = moveSavings(this.session.requirePlayer(), savings, amount, withdraw);
+        return engine.patch(run, { temps: { ...run.temps, [resultVar ?? 'VAR_RESULT']: amount > 0 ? 0 : 1 } });
+      }
+      case 'savings.gift': {
+        // El objeto que espera, en VAR_0x8004, y cuántos, en VAR_0x8005 y en la respuesta (0, ninguno).
+        const engine = await this.engineReady();
+        const { savings } = await this.gameConfig();
+        const gift = savings ? waitingGift(this.session.requirePlayer(), savings) : null;
+        const item = gift ? this.data?.constants?.[`ITEM_${gift.item.toUpperCase()}`] ?? 0 : 0;
+        const quantity = item ? gift?.quantity ?? 0 : 0;
+        return engine.patch(run, { temps: { ...run.temps, VAR_0x8004: item, VAR_0x8005: quantity, [resultVar ?? 'VAR_RESULT']: quantity } });
+      }
+      case 'savings.collect': {
+        const { savings } = await this.gameConfig();
+        if (savings) this.session.player = collectGift(this.session.requirePlayer(), savings);
+        return run;
       }
       case 'clock.weekday':
       case 'clock.hour': {

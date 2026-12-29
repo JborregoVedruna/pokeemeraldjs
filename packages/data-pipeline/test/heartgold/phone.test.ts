@@ -140,6 +140,7 @@ describe('la agenda en la configuración', () => {
     expect(contact('BUENA')).toMatchObject({ busyHours: expect.arrayContaining([2, 23]), busyVar: { from: 2, to: 4 } });
     expect(contact('TWINS')).toMatchObject({ busyFlag: 'FLAG_UNK_996', map: '', section: '' });
     expect(contact('RALPH').fishes).toBe(true);
+    expect(contact('MOTHER').flag).toBe('FLAG_GOT_POKEGEAR');
     expect([contact('MOTHER').places, contact('ETHAN').places, contact('MOTHER').group]).toEqual(['mother', 'friend', undefined]);
   });
 

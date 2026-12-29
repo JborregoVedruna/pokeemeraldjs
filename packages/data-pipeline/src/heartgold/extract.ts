@@ -19,6 +19,7 @@ import { Pickups, type EventFile } from './events';
 import { frameOf, isOutside, reachable, type Frame } from './frame';
 import texts from './game-en.json';
 import { radioConfig, readRadio } from './radio';
+import { readSavings } from './savings';
 import { readPhone, type PhoneData } from './phone';
 import { phoneConfig } from './phoneConfig';
 import { isPhoneTrainer, phoneBank } from './phoneScripts';
@@ -254,7 +255,9 @@ class HeartGoldExtraction {
     // Con su explicación en el menú, como las demás opciones.
     const radioData = readRadio(source);
     const radio = radioData && radioConfig({ data: radioData, headers: world.headers, mapName, bank: (n) => this.messages.bank(n), encounters: readEncounters(source), national: plain.pokedex.nationalFlag });
-    const config = phone ? { ...plain, ...(radio ? { radio: radio.config } : {}), phone: phone.config, ...(plain.startMenuNotes ? { startMenuNotes: { ...plain.startMenuNotes, phone: 'phone.note' } } : {}) } : plain;
+    // Los ahorros de mamá avisan por teléfono: sin él, tampoco.
+    const savings = readSavings(source, this.machines);
+    const config = phone ? { ...plain, ...(savings ? { savings } : {}), ...(radio ? { radio: radio.config } : {}), phone: phone.config, ...(plain.startMenuNotes ? { startMenuNotes: { ...plain.startMenuNotes, phone: 'phone.note' } } : {}) } : plain;
     this.save('game_config', config);
     const own = Object.entries(TEXTS).filter(([k]) => k.startsWith('strings.')).map(([k, v]) => [k.slice(8), v] as const);
     this.save('strings-en', { ...this.base<Record<string, string>>('strings-en'), ...Object.fromEntries(own), ...phone?.texts, ...radio?.texts });

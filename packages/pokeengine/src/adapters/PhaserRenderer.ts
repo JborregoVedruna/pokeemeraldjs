@@ -533,6 +533,16 @@ export class PhaserRenderer implements IRendererPort {
     await this.overworld()?.showBerryPowder(amount);
   }
 
+  /** Enseña los ahorros; `null`, los quita. */
+  async showSavings(view: { readonly saved: number; readonly held: number } | null): Promise<void> {
+    await this.overworld()?.showSavings(view);
+  }
+
+  /** Pide una cantidad grande; 0 si se cancela. */
+  async chooseAmount(max: number): Promise<number> {
+    return (await this.overworld()?.chooseAmount(max)) ?? 0;
+  }
+
   /** Enseña los Puntos de Batalla. */
   async showBattlePoints(points: number): Promise<void> {
     await this.overworld()?.showBattlePoints(points);
