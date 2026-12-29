@@ -1,4 +1,4 @@
-import { BLACK, FRAME_MS, GbaText, MENU_DEPTH, WHITE, destroyAll, disposables, everyFrame, image, loadImages, measureText, textureKey, tween } from '@pokejs/pokeengine';
+import { BLACK, FRAME_MS, GbaText, MENU_DEPTH, WHITE, destroyAll, disposables, everyFrame, image, loadImages, measureText, playStoryboard, textureKey, tween } from '@pokejs/pokeengine';
 import type { MenuContext, ScreenFade, TitleSequence } from '@pokejs/pokeengine';
 import type { HeartGoldData } from './HeartGoldData';
 
@@ -7,8 +7,9 @@ const TEXT = { fg: 0xffffff, shadow: 0x7a4a18 } as const;
 /** Dónde flota Ho-Oh, y cuánto sube y baja. */
 const MON = { x: 120, y: 118, rise: 3, frames: 128 } as const;
 
-/** La portada de HeartGold con aspecto de GBA: el resplandor dorado, Ho-Oh, el rótulo del original y PRESS START. */
-export const heartGoldTitle = (data: Pick<HeartGoldData, 'title' | 'mainMenuBackground'>): TitleSequence => ({
+/** La película de introducción, si está, y la portada de HeartGold con aspecto de GBA: el resplandor dorado, Ho-Oh, el rótulo del original y PRESS START. */
+export const heartGoldTitle = ({ movie, ...data }: Pick<HeartGoldData, 'title' | 'mainMenuBackground' | 'movie'>): TitleSequence => ({
+  ...(movie ? { intro: (ctx, fade) => playStoryboard(ctx, movie, fade) } : {}),
   screen: (ctx, fade) => runTitle(ctx, data.title, fade),
   mainMenuBackground: data.mainMenuBackground,
 });

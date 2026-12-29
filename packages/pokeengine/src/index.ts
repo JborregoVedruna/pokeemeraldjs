@@ -27,6 +27,7 @@ export * from './menus/screenFx';
 export { measureText } from './gba/GbaFonts';
 export { GbaText, TEXT_COLORS } from './gba/GbaText';
 export { PRESSED, RESET, TIMEOUT } from './gba/ScreenMachine';
+export { paintStory, playStoryboard, type StoryAssets } from './cinema/StoryPlayer';
 export { playScreen, type PlayScreenOptions } from './gba/ScreenPlayer';
 export { animateFront } from './battle/MonAnimation';
 export { shinyStars } from './battle/BattleIntro';

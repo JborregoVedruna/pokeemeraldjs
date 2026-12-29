@@ -1462,3 +1462,8 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
   nana hacen lo que las flautas; las músicas de Hoenn y Sinnoh cambian los salvajes (`EncounterTable.broadcasts`); la Poké Flauta despierta a
   Snorlax (`radio.playing`), y la contraseña de Buena vale para la Tarjeta Azul. El dial es de los juegos de GAME BOY: en DS se arrastraba con el lápiz.
 - **Pantalla del nombre**: el dibujo del protagonista usa la medida que dice el índice de personajes (los de HeartGold son de 32 de ancho).
+- **La película de introducción.** En el motor hay un guion gráfico genérico: capas con su dibujo, su escena en 3D o su color, que se mueven, se ven por una
+  ventana y se cierran en círculo (`core/domain/cinema/Storyboard.ts` y `pokeengine/cinema/StoryPlayer.ts`). El de HeartGold (`heartgold/introMovie.ts`) sigue
+  los tiempos de las cinco escenas del original, a una sola pantalla: en cada momento se ve la que lleva lo importante, y las dos manos con su Poké Ball
+  van una encima de otra. Las partículas de los iniciales se echan a andar y se pintan al extraer (`heartgold/particles.ts`). Se salta con A o START después
+  de los derechos. No está el destello del sol que en DS ocupaba la pantalla de arriba al final.

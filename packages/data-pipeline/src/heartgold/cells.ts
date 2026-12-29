@@ -79,3 +79,27 @@ export const shrink = ({ width, height, rgba }: Texture, toWidth: number, toHeig
   }
   return { width: toWidth, height: toHeight, rgba: out };
 };
+
+/** Una postura de una animación: cuánto dura, qué dibujo es, cuánto se corre, a qué tamaño y cuánto gira (en radianes). */
+export interface CellPose {
+  readonly frames: number;
+  readonly cell: number;
+  readonly x: number;
+  readonly y: number;
+  readonly scale: number;
+  readonly turn: number;
+}
+
+/** Las posturas de una animación de un NANR, en orden. Hay tres clases: solo el dibujo (0), con giro y tamaño (1) o solo corrido (2). */
+export const readPoses = (animations: Buffer, index: number): CellPose[] => {
+  const [list, frames, results] = [0x1c, 0x20, 0x24].map((at) => 0x18 + animations.readUInt32LE(at)) as [number, number, number];
+  const entry = list + index * 16;
+  const [count, kind, first] = [animations.readUInt16LE(entry), animations.readUInt16LE(entry + 4), frames + animations.readUInt32LE(entry + 12)];
+  return Array.from({ length: count }, (_, i) => {
+    // Cada fotograma dice dónde está su postura y cuánto dura.
+    const at = results + animations.readUInt32LE(first + i * 8);
+    const pose = { frames: animations.readUInt16LE(first + i * 8 + 4), cell: animations.readUInt16LE(at), x: 0, y: 0, scale: 1, turn: 0 };
+    if (kind === 1) return { ...pose, turn: (animations.readUInt16LE(at + 2) * 2 * Math.PI) / 0x10000, scale: animations.readInt32LE(at + 4) / 4096, x: animations.readInt16LE(at + 12), y: animations.readInt16LE(at + 14) };
+    return kind === 2 ? { ...pose, x: animations.readInt16LE(at + 4), y: animations.readInt16LE(at + 6) } : pose;
+  });
+};

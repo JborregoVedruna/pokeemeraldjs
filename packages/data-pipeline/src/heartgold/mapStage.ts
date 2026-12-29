@@ -75,6 +75,7 @@ const ARRIVAL = [[0, -225, 0], [0, 0, 30], [0, -40, 0]] as const;
 
 /** Los sitios donde pasan estas escenas. */
 export type StageMap = keyof typeof SPOTS;
+/** Si en ese mapa pasa alguna de estas escenas. */
 export const isStageMap = (code: string): code is StageMap => code in SPOTS;
 
 const ALL_SPOTS = [

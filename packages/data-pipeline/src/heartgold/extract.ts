@@ -21,6 +21,7 @@ import { frameOf, isOutside, reachable, type Frame } from './frame';
 import texts from './game-en.json';
 import { radioConfig, readRadio } from './radio';
 import { filmFiles } from './films';
+import { readIntroMovie } from './introMovie';
 import { mapStageFiles } from './mapStage';
 import { FLIP_BANK, flipCardsPictures, flipCardsTexts } from './flipCards';
 import { JUDGING, readBugContest } from './bugContest';
@@ -332,7 +333,11 @@ class HeartGoldExtraction {
     }
     const oak = this.messages.bank(BANKS.oak);
     const say = (i: number, from = 0, to?: number): string => fitText((oak[i] ?? '').replace(/\{STRVAR_1 3, 0, 0\}/g, '{PLAYER}').replace(/\{YESNO \d+\}/g, '').trim().split('\\r').slice(from, to).join('\\r'), this.glyphs);
+    // La película de introducción: sus dibujos y su guion gráfico.
+    const movie = readIntroMovie(source);
+    for (const { path, data } of movie?.files ?? []) this.write(`assets/${path}`, data instanceof Buffer ? data : JSON.stringify(data));
     this.save('heartgold', {
+      ...(movie ? { movie: movie.board } : {}),
       title: { logo: 'intro/title_logo.png', glow: 'intro/title_glow.png', mon: 'pokemon/ho_oh/front.png', music: 'seq_gs_pokemon_theme', texts: { version: TEXTS['title.version'], pressStart: TEXTS['title.pressStart'] } },
       mainMenuBackground: [120, 56, 40],
       oak: {
