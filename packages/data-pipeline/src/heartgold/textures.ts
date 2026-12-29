@@ -102,6 +102,8 @@ export const readTextures = (data: Buffer, at: number): TextureSet => {
 
 /** El bloque TEX0 de un fichero de Nitro (BMD0 o BTX0), o `null` si no lleva texturas. */
 export const texturesOf = (file: Buffer): TextureSet | null => {
+  // Más corto que su propia cabecera: no es de Nitro.
+  if (file.length < 0x10) return null;
   const blocks = file.readUInt16LE(0x0e);
   for (let i = 0; i < blocks; i++) {
     const at = file.readUInt32LE(0x10 + 4 * i);

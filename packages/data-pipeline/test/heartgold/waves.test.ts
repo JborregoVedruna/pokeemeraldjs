@@ -75,8 +75,8 @@ describe('las texturas que se mueven', () => {
 
 describe('dibujar lo que se mueve', () => {
   const plain = (r: number, g: number, b: number, a = 255): Texture => ({ width: 1, height: 1, rgba: new Uint8Array([r, g, b, a]) });
-  const sea: MovingTexture = { name: 'mar', steps: [{ frame: 0, time: 10 }, { frame: 1, time: 5 }], frames: [plain(0, 0, 80), plain(0, 0, 248)] };
-  const foam: MovingTexture = { name: 'espuma', steps: [{ frame: 0, time: 15 }], frames: [plain(248, 248, 248, 0)] };
+  const sea: MovingTexture = { name: 'mar', steps: [{ frame: 0, time: 10 }, { frame: 1, time: 5 }], frames: [plain(0, 0, 80), plain(0, 0, 255)] };
+  const foam: MovingTexture = { name: 'espuma', steps: [{ frame: 0, time: 5 }, { frame: 1, time: 10 }], frames: [plain(248, 248, 248, 0), plain(248, 248, 248)] };
   const square = (paint: Texture, y = 0): Placed => ({ model: readModel(nitroOf('BMD0', squareModel('s', 16, y))), at: [8, 0, 8], scale: [1, 1, 1], paint: () => paint, ground: () => 0 });
   const water = square({ ...sea.frames[0]!, moving: sea });
 
