@@ -225,6 +225,7 @@ class HeartGoldExtraction {
         return { name: this.sections.get(section) ?? '', section };
       },
       sections: [...this.sections.keys()], trades: readTrades(source, this.messages.bank(TRADE_BANK), national, itemNames), dexSize: Math.max(...Object.values(dex)),
+      kantoMaps: world.headers.filter((h) => h.fields['regionNo'] === 'MAP_REGION_KANTO').flatMap((h) => world.places.get(h.number)?.name ?? []),
       // Los ficheros nombran cada mapa por su código (`R29`).
       shakeTrees: readShakeTrees(source, (code) => {
         const header = world.headers.find((h) => h.code === code);

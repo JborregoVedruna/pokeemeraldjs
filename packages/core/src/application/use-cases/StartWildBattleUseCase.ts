@@ -1,3 +1,4 @@
+import { battleMusicFor } from '../../domain/services/battleMusic';
 import { text } from '../../shared/Texts';
 import { battleProgress } from '../../domain/mechanics/Caps';
 import { enterBattle } from './enterBattle';
@@ -177,7 +178,7 @@ export class StartWildBattleUseCase {
     this.session.mode = 'battle';
     this.session.wildImmunitySteps = 0;
     this.audio.playSfx('encounter');
-    this.audio.playMusic(options.music ?? config.audio.wildBattle);
+    this.audio.playMusic(battleMusicFor(config, player, options.music ?? config.audio.wildBattle));
     const context = { inventory: player.data.inventory, playerGender: player.data.gender, ...place };
     await enterBattle(this.renderer, this.session, config, {
       enemyLevel: wilds.reduce((n, m) => n + m.level, 0), count: wilds.length > 1 ? 2 : 1, ...(partner ? { partner } : {}), random: (n) => this.random.nextInt(n),

@@ -1,3 +1,4 @@
+import { battleMusicFor } from '../../domain/services/battleMusic';
 import { gen } from '../../domain/config/BattleRules';
 import { feature, featureNumber } from '../../domain/config/Features';
 import { battleProgress, canSkyBattle } from '../../domain/mechanics/Caps';
@@ -110,7 +111,7 @@ export class StartTrainerBattleUseCase {
     const state = transition.state;
     this.session.battle = state;
     this.session.mode = 'battle';
-    this.audio.playMusic(trainer.battleMusic);
+    this.audio.playMusic(battleMusicFor(config, player, trainer.battleMusic));
     const context = { inventory: player.data.inventory, playerGender: player.data.gender, ...this.session.battlePlace(config, trainer.trainerClass) };
     await this.enter(trainer, second && double ? second : null, null, double);
     await this.renderer.setMode('battle');
@@ -216,7 +217,7 @@ export class StartTrainerBattleUseCase {
     const state = transition.state;
     this.session.battle = state;
     this.session.mode = 'battle';
-    this.audio.playMusic(trainer.battleMusic);
+    this.audio.playMusic(battleMusicFor(config, player, trainer.battleMusic));
     const context = { inventory: player.data.inventory, playerGender: player.data.gender, ...this.session.battlePlace(config, trainer.trainerClass) };
     await this.enter(trainer, second, partner, true);
     // CB2_PreInitIngamePlayerPartnerBattle: los dos equipos (con el acompañante, menos rato y solo con `followerNpc.partyPreview`).

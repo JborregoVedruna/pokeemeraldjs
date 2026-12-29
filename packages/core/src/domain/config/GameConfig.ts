@@ -394,6 +394,8 @@ export interface GameConfig {
     readonly wildBattle: string;
     /** BattleSetup_StartLegendaryBattle: la música del combate según la especie y la de los demás legendarios. */
     readonly legendaryBattle?: { readonly bySpecies: Readonly<Record<string, string>>; readonly default: string };
+    /** En esos mapas, y desde que se tiene la flag, unos temas de combate se cambian por otros (BattleSetup_GetWildBattleMusic: los de Kanto en HeartGold). */
+    readonly regionalBattle?: { readonly flag: string; readonly maps: readonly string[]; readonly themes: Readonly<Record<string, string>> };
     readonly wildVictory: string;
     readonly trainerVictory: string;
     readonly caught: string;

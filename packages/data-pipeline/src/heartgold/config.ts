@@ -62,13 +62,15 @@ export interface ConfigParts {
   readonly dexSize: number;
   /** Los árboles de Golpe Cabeza. */
   readonly shakeTrees: ShakeTreesConfig;
+  /** Los mapas de Kanto, donde los combates suenan distinto. */
+  readonly kantoMaps: readonly string[];
 }
 
 /** Una configuración de la que se sacan campos sueltos. */
 type Loose = Record<string, unknown> & GameConfig;
 
 /** La configuración entera. `base`: la del juego del que se parte. */
-export const gameConfig = (base: GameConfig, { source, spawns, place, sections, trades, dexSize, shakeTrees }: ConfigParts): GameConfig => {
+export const gameConfig = (base: GameConfig, { source, spawns, place, sections, trades, dexSize, shakeTrees, kantoMaps }: ConfigParts): GameConfig => {
   const home = healId(spawns[0] ?? { outside: 'MAP_NEW_BARK' });
   const rest = Object.fromEntries(Object.entries(base).filter(([key]) => !(KANTO_ONLY as readonly string[]).includes(key))) as Loose;
   const { specials, field, followers, fieldMoves, rematch } = base as Loose;
@@ -84,6 +86,8 @@ export const gameConfig = (base: GameConfig, { source, spawns, place, sections, 
         default: 'seq_gs_vs_norapoke',
         bySpecies: { raikou: 'seq_gs_vs_raikou', entei: 'seq_gs_vs_entei', suicune: 'seq_gs_vs_suicune', ho_oh: 'seq_gs_vs_houou', lugia: 'seq_gs_vs_lugia', groudon: 'seq_gs_vs_kodai', kyogre: 'seq_gs_vs_kodai', rayquaza: 'seq_gs_vs_kodai' },
       },
+      // BattleSetup_GetWildBattleMusic: desde que se llega a Ciudad Carmín.
+      regionalBattle: { flag: visitedFlag('HEAL_LOCATION_VERMILION'), maps: kantoMaps, themes: { seq_gs_vs_norapoke: 'seq_gs_vs_norapoke_kanto', seq_gs_vs_trainer: 'seq_gs_vs_trainer_kanto' } },
       wildVictory: 'seq_gs_win2', trainerVictory: 'seq_gs_win1', caught: 'seq_gs_win2', caughtIntro: 'seq_me_pokeget', obtainItem: 'seq_me_item', heal: 'seq_me_asa',
       evolutionIntro: 'seq_gs_shinka', evolution: 'seq_gs_shinka', evolved: 'seq_me_shinkaome', levelUp: 'seq_me_lvup',
     } as unknown as GameConfig['audio'],

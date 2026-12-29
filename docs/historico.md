@@ -1427,3 +1427,5 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
   animadas depende y cada casilla sale con sus momentos, que anima el `TileAnimator` que ya había. Una hoja de más de 4096 puntos de alto va al doble de ancho.
 - **Puentes por encima y por debajo** (`heartgold/bridges.ts`): el tablero va en la capa de arriba y las alturas son las de GBA (4 en las cabeceras, 15 en
   medio, 0 de paso). En el motor, `field.surfUnderBridges` (apagado en los demás juegos).
+- **Música de combate de Kanto** (`audio.regionalBattle`, `battleMusic.ts`): en sus mapas y desde que se llega a Ciudad Carmín, como el original.
+- **Pantalla del nombre**: el dibujo del protagonista usa la medida que dice el índice de personajes (los de HeartGold son de 32 de ancho).

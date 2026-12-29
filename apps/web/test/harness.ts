@@ -101,6 +101,8 @@ export interface Game {
   readonly said: string[];
   /** Lo que se ha pedido a la presentación: el nombre de cada método. */
   readonly calls: string[];
+  /** La música que ha sonado, por orden. */
+  readonly songs: string[];
   readonly events: DomainEvent[];
   /** Da una orden y juega los combates que salgan; falla si la orden revienta. */
   send(command: GameCommand): Promise<boolean>;
@@ -205,7 +207,8 @@ export const startGame = async (save: string | null, answers: Answers = {}, seed
       };
     },
   }) as IRendererPort;
-  const audio = new Proxy({}, { get: (_t, name) => (name === 'then' ? undefined : async () => undefined) }) as IAudioPort;
+  const songs: string[] = [];
+  const audio = new Proxy({}, { get: (_t, name) => (name === 'then' ? undefined : async (id: string) => void (name === 'playMusic' && songs.push(id))) }) as IAudioPort;
   const random = new SeededRandom(seed);
   const { services, catalog } = await loadDomainServices(data, random);
   registerTexts('en', await data.getStrings());
@@ -283,7 +286,7 @@ export const startGame = async (save: string | null, answers: Answers = {}, seed
     return ok;
   };
   const game: Game = {
-    app, said, calls, events, send,
+    app, said, calls, songs, events, send,
     get over() {
       return over;
     },

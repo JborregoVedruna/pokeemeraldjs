@@ -108,3 +108,20 @@ describe('los puentes de HeartGold', () => {
     expect(shown()).not.toBe(before);
   });
 });
+
+describe('escribir el nombre', () => {
+  it('el protagonista de 32 de ancho sale entero', async () => {
+    s = await johto();
+    await s.run(120);
+    const { dialog } = s.phaser.scene.getScene('OverworldScene') as unknown as { dialog: { askText(prompt: string, initial: string, length: number, naming: object): Promise<string> } };
+    const typed = dialog.askText('', 'GOLD', 7, { kind: 'player', playerGender: 'male' });
+    const icon = (): Sprite | undefined => s.phaser.scene.getScenes(true).flatMap((scene) => scene.children.list).find((o) => (o as Sprite).texture?.key === 'naming:icon:characters/hero.png') as Sprite | undefined;
+    await s.until('la pantalla', () => icon() !== undefined);
+    expect([icon()!.width, icon()!.height]).toEqual([32, 32]);
+    // START va al botón de aceptar.
+    await s.press('start');
+    await s.press('a');
+    expect(await s.finish('el nombre', typed)).toBe('GOLD');
+    expect(s.errors).toEqual([]);
+  });
+});

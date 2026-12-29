@@ -424,7 +424,7 @@ export class DialogBox {
   }
 
   /** El sprite del jugador en el mapa, del índice de personajes (en la portada aún no está cargado). */
-  private async playerSprite(gender: 'male' | 'female'): Promise<string> {
+  private async playerSprite(gender: 'male' | 'female'): Promise<{ readonly path: string; readonly w: number; readonly h: number }> {
     const { cache, load } = this.scene;
     if (!cache.json.exists('characters')) {
       load.json('characters', 'characters/index.json');
@@ -433,7 +433,13 @@ export class DialogBox {
         load.start();
       });
     }
-    return (cache.json.get('characters') as { readonly player: Readonly<Record<'male' | 'female', { readonly normal: string }>> } | undefined)?.player[gender].normal ?? '';
+    const index = cache.json.get('characters') as {
+      readonly player: Readonly<Record<'male' | 'female', { readonly normal: string }>>; readonly sprites?: Readonly<Record<string, { readonly frameWidth: number; readonly frameHeight: number }>>;
+    } | undefined;
+    const name = index?.player[gender].normal ?? '';
+    // Lo que mide cada postura lo dice el índice (los hay de 32 de ancho); si no, lo de siempre.
+    const size = index?.sprites?.[name];
+    return { path: `characters/${name}.png`, w: size?.frameWidth ?? 16, h: size?.frameHeight ?? 32 };
   }
 
   /** Icono de quien se nombra (sIconFunctions): el sprite del jugador, el icono del Pokémon o el del PC. */
@@ -447,7 +453,7 @@ export class DialogBox {
           : naming.kind === 'rival'
             ? { path: 'naming_screen/rival.png', w: 16, h: 32 }
           : naming.kind === 'player'
-            ? { path: `characters/${await this.playerSprite(naming.playerGender ?? 'male')}.png`, w: 16, h: 32 }
+            ? await this.playerSprite(naming.playerGender ?? 'male')
             : null;
     if (icon?.path && !this.scene.textures.exists(`naming:icon:${icon.path}`)) {
       this.scene.load.spritesheet(`naming:icon:${icon.path}`, icon.path, { frameWidth: icon.w, frameHeight: icon.h });
