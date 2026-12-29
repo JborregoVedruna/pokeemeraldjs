@@ -136,6 +136,7 @@ export const rendererProxy = (renderer: () => IRendererPort | null, onReset: () 
   flyDown: (d) => renderer()?.flyDown?.(d) ?? Promise.resolve(),
   refreshPlayer: () => renderer()?.refreshPlayer?.() ?? Promise.resolve(),
   showPhoto: (v) => renderer()?.showPhoto?.(v) ?? Promise.resolve(0),
+  openSealCase: (b, i) => renderer()?.openSealCase?.(b, i) ?? Promise.resolve(null),
   openPhotoAlbum: (a, i) => renderer()?.openPhotoAlbum?.(a, i) ?? Promise.resolve(null),
   playFlipCards: (g, v) => renderer()?.playFlipCards?.(g, v) ?? Promise.resolve(),
   playLineSlots: (g, v) => renderer()?.playLineSlots?.(g, v) ?? Promise.resolve(),

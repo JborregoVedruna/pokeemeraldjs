@@ -6,6 +6,7 @@ import { speechInk, type SpeechColorsConfig, type SpeechInk } from '../../domain
 import { isFrontierPlace } from '../../domain/frontier/FrontierPlaces';
 import { TrainerTowerService } from '../trainertower/TrainerTowerService';
 import { PhotoService } from '../photos/PhotoService';
+import { SealService } from '../seals/SealService';
 import { FieldScenes } from './FieldScenes';
 import { MiningGame } from '../../domain/minigames/Mining';
 import { fullyHealed } from '../../domain/mechanics/Healing';
@@ -238,6 +239,17 @@ export class ScriptRunner {
       config: () => this.gameConfig(), now: () => this.clock?.now() ?? Date.now(), graphicsOf: (mon) => this.followers.graphicsOf(mon),
       sectionName: async (section) => (await this.repository.getRegionMap().catch(() => null))?.sections[section]?.name ?? '',
     });
+    this.seals = new SealService(session, presenter, random, {
+      config: () => this.gameConfig(),
+      commit: (player) => {
+        this.session.player = player;
+        this.events.publish({ type: 'party.changed', party: player.data.party });
+      },
+      spritesOf: async (mon) => {
+        const sprites = (await this.repository.getSpecies(mon.speciesId).catch(() => null))?.sprites;
+        return sprites ? { icon: sprites.icon, front: mon.shiny ? sprites.frontShiny : sprites.front } : null;
+      },
+    });
     this.dexNav = new DexNavService(session, repository, factory, presenter, audio, random, () => this.gameConfig(), () => this.clock?.now() ?? Date.now(), (script) => this.run(script));
     this.phone = new PhoneService(session, repository, random, {
       config: () => this.gameConfig(), now: () => this.clock?.now() ?? Date.now(),
@@ -279,6 +291,9 @@ export class ScriptRunner {
 
   /** El fotógrafo y el álbum. */
   readonly photos: PhotoService;
+
+  /** Los sellos de las Poké Balls. */
+  readonly seals: SealService;
 
   /** El DexNav. */
   readonly dexNav: DexNavService;
@@ -1078,6 +1093,23 @@ export class ScriptRunner {
       case 'photos.full': {
         const full = await this.photos.full();
         return (await this.engineReady()).patch(run, { temps: { ...run.temps, [resultVar ?? 'VAR_RESULT']: full ? 1 : 0 } });
+      }
+      case 'seals.count':
+        return (await this.engineReady()).patch(run, { temps: { ...run.temps, [resultVar ?? 'VAR_RESULT']: this.seals.count(run.temps['VAR_0x8004'] ?? 0) } });
+      case 'seals.give':
+        await this.seals.give(run.temps['VAR_0x8004'] ?? 0, run.temps['VAR_0x8005'] ?? 0);
+        return run;
+      case 'seals.give_random': {
+        // Los tres que han tocado; 0, ninguno.
+        const [first, second, third] = await this.seals.giveRandom();
+        return (await this.engineReady()).patch(run, { temps: { ...run.temps, VAR_0x8004: first, VAR_0x8005: second, VAR_0x8006: third } });
+      }
+      case 'seals.name': {
+        // El nombre del sello de VAR_RESULT, al hueco que dice VAR_0x8004 (de cuatro en adelante, en plural).
+        const [id, where] = [run.temps['VAR_RESULT'] ?? 0, run.temps['VAR_0x8004'] ?? 0];
+        const strVars = [...run.strVars];
+        strVars[where % 4] = text(`${where >= 4 ? 'sealsMany' : 'seals'}.${id}`);
+        return (await this.engineReady()).patch(run, { strVars });
       }
       case 'machine.ride':
         await this.rideMachine(silent);
@@ -4557,10 +4589,12 @@ export class ScriptRunner {
         await Promise.all(pendingMoves);
         if (opts.silent) return same;
         await this.ensureVisible();
-        const { formItems, wallpapers, secretBases } = await this.gameConfig();
+        const { formItems, wallpapers, secretBases, seals: sealsConfig } = await this.gameConfig();
         const deps = {
           species: await this.repository.getAllSpecies(), fusions: formItems?.fusions ?? [], session: this.session, repository: this.repository, presenter: this.presenter, audio: this.audio, events: this.events, wallpapers,
           ...(this.recap ? { recap: this.recap } : {}),
+          // Las cápsulas salen siempre que el juego tenga sellos; sin ninguno, se dice.
+          ...(sealsConfig ? { sealCase: async () => !this.seals.empty && (await this.seals.open(), true) } : {}),
           // El álbum sale en el menú cuando hay alguna foto.
           ...(this.photos.photos.length > 0 ? { photoAlbum: () => this.photos.open() } : {}),
           ...(secretBases ? { decorationMenu: () => this.secretBases.openDecorationMenu(true) } : {}),

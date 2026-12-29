@@ -18,7 +18,7 @@ interface Curve {
 
 /** Un emisor, con lo que dice su ficha. Las distancias van en unidades del mundo y los tiempos, en fotogramas. */
 export interface Emitter {
-  /** De dónde salen: de un punto (0), de una circunferencia (2), de un cilindro (6, 7)… */
+  /** De dónde salen: de un punto (0), de una esfera (1; 4, de dentro), de una circunferencia (2; 3, bien repartidas), de un cilindro (6, 7) o de media esfera (8, 9). */
   readonly shape: number;
   /** Alrededor de qué eje: z (0), y (1), x (2) o el suyo (3). */
   readonly axis: number;
@@ -48,7 +48,7 @@ export interface Emitter {
   readonly repeat: readonly [number, number];
   readonly scales: Curve | null;
   readonly alphas: Curve | null;
-  readonly colors: { readonly start: Color; readonly end: Color; readonly rise: number; readonly peak: number; readonly fall: number; readonly smooth: boolean } | null;
+  readonly colors: { readonly start: Color; readonly end: Color; readonly rise: number; readonly peak: number; readonly fall: number; readonly smooth: boolean; readonly random?: boolean } | null;
   readonly children: { readonly speed: number; readonly end: number; readonly life: number; readonly keeps: number; readonly scale: number; readonly color: Color | null; readonly amount: number; readonly from: number; readonly every: number; readonly texture: number; readonly shrinks: boolean; readonly fades: boolean; readonly turns: number } | null;
   /** Lo que tira de ellas: hacia abajo, hacia un punto y dándoles vueltas. */
   readonly gravity: Vec | null;
@@ -123,7 +123,7 @@ export const readParticles = (file: Buffer): Particles => {
       alphas: alp === null ? null : { start: alphas & 31, middle: (alphas >> 5) & 31, end: (alphas >> 10) & 31, rise: file.readUInt8(alp + 4), fall: file.readUInt8(alp + 5) },
       colors: clr === null ? null : {
         start: rgb15(file.readUInt16LE(clr)), end: rgb15(file.readUInt16LE(clr + 2)),
-        rise: file.readUInt8(clr + 4), peak: file.readUInt8(clr + 5), fall: file.readUInt8(clr + 6), smooth: (file.readUInt16LE(clr + 8) & 4) !== 0,
+        rise: file.readUInt8(clr + 4), peak: file.readUInt8(clr + 5), fall: file.readUInt8(clr + 6), smooth: (file.readUInt16LE(clr + 8) & 4) !== 0, ...(file.readUInt16LE(clr + 8) & 1 ? { random: true } : {}),
       },
       children: child === null ? null : {
         speed: half(child + 2), end: half(child + 4), life: file.readUInt16LE(child + 6), keeps: file.readUInt8(child + 8) / 256, scale: (file.readUInt8(child + 9) + 1) / 64,
@@ -202,7 +202,7 @@ export const runEmitters = (emitters: readonly Emitter[], seed = 1): (readonly P
         one.owed += emitter.amount;
         const count = Math.floor(one.owed);
         one.owed -= count;
-        for (let i = 0; i < count; i++) one.particles.push(born(emitter, random, varied));
+        for (let i = 0; i < count; i++) one.particles.push(born(emitter, random, varied, i / count));
       }
       const children: Particle[] = [];
       for (const particle of one.particles) {
@@ -220,9 +220,28 @@ export const runEmitters = (emitters: readonly Emitter[], seed = 1): (readonly P
   return frames;
 };
 
-/** Una partícula recién salida (spl_gen_ptcl). */
-const born = (emitter: Emitter, random: () => number, varied: (value: number, part: number) => number): Particle => {
-  const angle = random() * 2 * Math.PI;
+/** Hacia cualquier lado del espacio (spl_rndm_get_arb_vec_xyz); las de media esfera, sin bajar del eje. */
+const anywhere = ({ shape, axis }: Emitter, random: () => number): Vec => {
+  const [turn, z] = [random() * 2 * Math.PI, random() * 2 - 1];
+  const flat = Math.sqrt(1 - z * z);
+  const way: Vec = [Math.cos(turn) * flat, Math.sin(turn) * flat, z];
+  // Qué coordenada va a lo largo del eje: z (0), y (1 y el suyo) o x (2).
+  const up = way[axis === 0 ? 2 : axis === 2 ? 0 : 1];
+  return shape >= 8 && up < 0 ? (way.map((value) => -value) as Vec) : way;
+};
+/** Las que salen de una esfera o de media: cuánto se meten hacia dentro (0, nada). */
+const BALLS: Readonly<Record<number, 'surface' | 'inside'>> = { 1: 'surface', 4: 'inside', 8: 'surface', 9: 'inside' };
+
+/** Una partícula recién salida (spl_gen_ptcl). `share`: qué parte de la vuelta le toca a esta si se reparten. */
+const born = (emitter: Emitter, random: () => number, varied: (value: number, part: number) => number, share = 0): Particle => {
+  const ball = BALLS[emitter.shape];
+  if (ball) {
+    const way = anywhere(emitter, random);
+    const far = emitter.radius * (ball === 'surface' ? 1 : random());
+    return flying(emitter, random, varied, way.map((value) => value * far) as Vec, way);
+  }
+  // Las repartidas empiezan por abajo; las demás, en cualquier sitio de la vuelta.
+  const angle = emitter.shape === 3 ? -Math.PI / 2 - share * 2 * Math.PI : random() * 2 * Math.PI;
   const { shape, axis, radius, length } = emitter;
   // Alrededor del eje: en el centro, en el borde del círculo o, dentro del cilindro, en cualquier sitio.
   const far = shape === 0 ? 0 : shape === 7 || shape === 5 ? radius * (random() * 2 - 1) : radius;
@@ -231,16 +250,23 @@ const born = (emitter: Emitter, random: () => number, varied: (value: number, pa
   const place: Vec = axis === 0 ? [a, b, high] : axis === 1 ? [b, high, a] : axis === 2 ? [high, a, b] : [b, high, a];
   // Salen hacia fuera; desde el centro, hacia cualquier lado. En el cilindro, sin contar lo alto.
   const out: Vec = axis === 0 ? [Math.cos(angle), Math.sin(angle), 0] : axis === 2 ? [0, Math.cos(angle), Math.sin(angle)] : [Math.sin(angle), 0, Math.cos(angle)];
+  return flying(emitter, random, varied, place, far < 0 ? (out.map((value) => -value) as Vec) : out);
+};
+
+/** Echa a volar una partícula desde `place` hacia `out`, con lo que varía de una a otra. */
+const flying = (emitter: Emitter, random: () => number, varied: (value: number, part: number) => number, place: Vec, out: Vec): Particle => {
   const [away, along] = [varied(emitter.outwards, emitter.varies[2]), varied(emitter.along, emitter.varies[2])];
-  const side = far < 0 ? -1 : 1;
   const [slow, fast] = emitter.turning ?? [0, 0];
   return {
-    emitter, child: false, pos: place, speed: [out[0] * side * away, out[1] * side * away + along, out[2] * side * away],
+    emitter, child: false, pos: place, speed: [out[0] * away, out[1] * away + along, out[2] * away],
     turn: emitter.spinsFromStart ? random() * 2 * Math.PI : 0, turning: slow + (fast - slow) * random(),
-    scale: varied(emitter.scale, emitter.varies[0]), grown: 1, color: emitter.color, alpha: emitter.alpha, seen: 31,
+    scale: varied(emitter.scale, emitter.varies[0]), grown: 1, color: colorFor(emitter, random), alpha: emitter.alpha, seen: 31,
     life: Math.floor(emitter.life * (1 - (random() * emitter.varies[1]) / 256)) + 1, texture: emitter.texture, age: 0,
   };
 };
+
+/** El color con el que sale: el suyo o, si cambia de una a otra, uno de los tres que tiene. */
+const colorFor = ({ color, colors }: Emitter, random: () => number): Color => (colors?.random ? ([colors.start, color, colors.end][Math.floor(random() * 3)] as Color) : color);
 
 /** Una hija, que sale de donde está su madre (spl_gen_child). */
 const childOf = (mother: Particle, kind: NonNullable<Emitter['children']>, signed: () => number): Particle => ({
@@ -261,7 +287,7 @@ const move = (particle: Particle): void => {
   } else {
     if (emitter.scales) particle.grown = curveAt(emitter.scales, rate);
     if (emitter.alphas) particle.seen = curveAt(emitter.alphas, rate);
-    particle.color = colorAt(emitter, rate);
+    if (!emitter.colors?.random) particle.color = colorAt(emitter, rate);
   }
   // Los campos de fuerza solo mueven a las madres: a ninguna de las que se usan le afectan a las hijas.
   const pull: Vec = child ? [0, 0, 0] : [...(emitter.gravity ?? [0, 0, 0])];

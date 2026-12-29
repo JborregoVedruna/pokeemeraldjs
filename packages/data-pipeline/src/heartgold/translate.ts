@@ -663,6 +663,11 @@ class BankTranslator {
       case 'CheckGiveCoins': return [cmd('copyvar', 'VAR_0x8009', v(b)), ...this.into(a, cmd('specialvar', 'VAR_RESULT', 'CheckAddCoins'))];
       // El fotógrafo: la pantalla ya está en negro, y así se queda.
       case 'PhotoAlbumIsFull': return this.into(a, cmd('specialvar', 'VAR_RESULT', 'PhotoAlbumIsFull'));
+      // Los sellos: cuántos hay de uno, darlos, tres al azar y su nombre (en VAR_0x8004, el hueco; de cuatro en adelante, en plural).
+      case 'GetSealQuantity': return this.into(b, ...this.keeping(v(a), cmd('specialvar', 'VAR_RESULT', 'CountSeals')));
+      case 'GiveOrTakeSeal': return [cmd('copyvar', KEEP, 'VAR_0x8005'), ...this.keeping(v(a), cmd('copyvar', 'VAR_0x8005', v(b)), cmd('special', 'GiveSeals')), cmd('copyvar', 'VAR_0x8005', KEEP)];
+      case 'GiveRandomSeal': return [cmd('special', 'GiveRandomSeals'), ...[a, b, c].map((to, i) => cmd('copyvar', variableName(to ?? ''), `VAR_0x800${4 + i}`))];
+      case 'BufferSealName': case 'BufferSealNamePlural': return [cmd('copyvar', 'VAR_RESULT', v(b)), ...this.keeping(Number(a) + (op === 'BufferSealName' ? 0 : 4), cmd('special', 'BufferSealName'))];
       case 'CameronPhoto': return this.stage('TakePhoto', Number(a));
       // Todas las máquinas y mesas llevan al mismo juego.
       case 'CasinoGame': return [cmd('playslotmachine', 0)];

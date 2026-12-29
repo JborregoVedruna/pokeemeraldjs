@@ -963,7 +963,7 @@ apagados en los otros dos juegos.
 7. Pokéathlon (y su tienda y récords), minijuegos táctiles.
 8. Pokégear: la agenda, las llamadas, las revanchas y la radio ya están, y también los fotógrafos y su álbum (en el PC del jugador). De la radio falta lo que depende de cosas que aún no hay: las noticias de
    apariciones masivas (en HeartGold no están hechas) y que con la señal de los Unown salgan antes las letras que faltan. Las llamadas de la historia siguen en la ventana de llamadas de GBA.
-9. Sellos de las Poké Ball. El Pokéwalker y los muebles de casa no se hacen (decidido el 2026-12-29). De los Bonguris solo falta el zumo, que es del Pokéathlon.
+9. (Hecho: los sellos de las Poké Ball.) El Pokéwalker y los muebles de casa no se hacen (decidido el 2026-12-29). De los Bonguris solo falta el zumo, que es del Pokéathlon.
 10. Frente Batalla de HeartGold y Zona Safari personalizable.
 11. Los mecanismos de los gimnasios están hechos (ver el histórico). Solo cambia que el gimnasio de Iris no está a oscuras: al vencer a una médium se le
     apaga la vela, pero no hay luz alrededor de cada una. La escena de Arceus en las

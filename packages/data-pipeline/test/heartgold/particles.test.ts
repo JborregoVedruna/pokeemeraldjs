@@ -33,6 +33,31 @@ describe('las partículas de DS', () => {
     });
   });
 
+  it('salen de una esfera, de media o repartidas por la circunferencia, y con el color que toque', () => {
+    const at = (shape: number, axis = 1) => run({ shape, axis, radius: 5, amount: 40 })[0]!.map(({ pos }) => pos);
+    /** Lo lejos que están del centro. */
+    const away = (all: readonly (readonly number[])[]) => all.map((pos) => Math.hypot(...pos));
+    // En la superficie o por dentro.
+    for (const shape of [1, 8]) expect(away(at(shape)).every((far) => Math.abs(far - 5) < 1e-6)).toBe(true);
+    for (const shape of [4, 9]) expect([away(at(shape)).every((far) => far <= 5), away(at(shape)).some((far) => far < 4)]).toEqual([true, true]);
+    // La media esfera no baja de su eje; la entera, sí.
+    [[0, 2], [1, 1], [2, 0], [3, 1]].forEach(([axis, coordinate]) => {
+      expect(at(8, axis).every((pos) => pos[coordinate!]! >= 0)).toBe(true);
+      expect(at(1, axis).some((pos) => pos[coordinate!]! < 0)).toBe(true);
+    });
+    // Hacia fuera desde la esfera.
+    expect(Math.hypot(...run({ shape: 1, radius: 5, outwards: 1 })[0]![0]!.pos)).toBeCloseTo(6);
+    // Cuatro repartidas: una en cada cuarto de vuelta.
+    const four = run({ shape: 3, axis: 0, radius: 5, amount: 4 })[0]!.map(({ pos }) => pos.map((n) => Math.round(n) + 0));
+    expect(four).toEqual([[0, -5, 0], [-5, 0, 0], [0, 5, 0], [5, 0, 0]]);
+    // Cada una, de uno de sus tres colores, y así se queda.
+    const [start, end] = [[0, 0, 0], [0, 0, 255]] as const;
+    const frames = run({ amount: 40, life: 2, colors: { start, end, rise: 0, peak: 1, fall: 2, smooth: true, random: true } });
+    const colors = frames[0]!.map(({ color }) => color.join());
+    expect([...new Set(colors)].sort()).toEqual(['0,0,0', '0,0,255', '255,255,255']);
+    expect(frames[1]!.map(({ color }) => color.join())).toEqual(colors);
+  });
+
   it('se frenan, caen, las atrae un punto y dan vueltas', () => {
     const last = (over: Partial<Emitter>) => run({ life: 2, ...over }).filter((frame) => frame.length).at(-1)![0]!;
     expect(last({ along: 8, keeps: 0.5 }).pos[1]).toBeCloseTo(4 + 2 + 1);

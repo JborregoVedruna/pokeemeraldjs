@@ -538,6 +538,8 @@ export interface GameConfig {
   readonly dossier?: import('../player/Dossier').DossierConfig;
   /** Los fotógrafos y el álbum de fotos. */
   readonly photos?: import('../photos/Photos').PhotosConfig;
+  /** Los sellos de las Poké Balls y sus cápsulas. */
+  readonly seals?: import('../seals/Seals').SealsConfig;
   /** El aparato que da lecciones (el Poké Tele, teachy_tv.c). */
   readonly lessons?: import('./Lessons').LessonsConfig;
   /** El color del texto según quién habla (sTextColorTable); sin él, todo igual. */

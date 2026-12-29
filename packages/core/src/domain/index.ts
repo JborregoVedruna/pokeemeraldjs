@@ -66,6 +66,7 @@ export * from './gamecorner/SlotMachine';
 export * from './gamecorner/LineSlots';
 export * from './gamecorner/FlipCards';
 export * from './photos/Photos';
+export * from './seals/Seals';
 export * from './player/Outfit';
 export * from './scene3d/Scene3D';
 export * from './scene3d/Film';

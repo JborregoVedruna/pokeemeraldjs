@@ -4,6 +4,7 @@ import { encodeRgba } from '../lib/png';
 import type { Picture } from './characters';
 import { itemId, moveId, speciesId } from './ids';
 import { bounds, cut, paintScanned, readPalette } from './pictures';
+import { trainerCapsule } from './seals';
 import { trainerPhone } from './phoneScripts';
 import { trainerLabel } from './refs';
 import type { AnyLabel } from './scripts';
@@ -17,7 +18,7 @@ interface RawTrainer {
   readonly items: readonly string[];
   readonly ai_flags: number;
   readonly double: number | string;
-  readonly party: readonly { readonly difficulty: number; readonly level: number; readonly species: string; readonly item?: string; readonly moves?: readonly string[] }[];
+  readonly party: readonly { readonly difficulty: number; readonly level: number; readonly species: string; readonly item?: string; readonly moves?: readonly string[]; readonly capsule?: number }[];
   readonly messages: readonly { readonly type: string; readonly message: string }[];
 }
 
@@ -161,10 +162,11 @@ export const extractTrainers = ({ source, machines, classNames, fit, phones, has
       party: t.party.map((p) => {
         const each = Math.floor((p.difficulty * 31) / 255);
         const held = p.item && p.item !== 'ITEM_NONE' ? itemId(p.item, machines) : null;
+        const capsule = trainerCapsule(source, p.capsule ?? 0);
         const moves = (p.moves ?? []).filter((m) => m !== 'MOVE_NONE').map(moveId);
         return {
           speciesId: speciesId(p.species), level: p.level, ivs: { hp: each, attack: each, defense: each, spAttack: each, spDefense: each, speed: each },
-          ...(held && hasItem(held) ? { heldItemId: held } : {}), ...(moves.length > 0 ? { moves } : {}),
+          ...(held && hasItem(held) ? { heldItemId: held } : {}), ...(moves.length > 0 ? { moves } : {}), ...(capsule ? { capsule } : {}),
         };
       }),
       items: t.items.filter((i) => i !== 'ITEM_NONE').map((i) => itemId(i, machines)).filter(hasItem),

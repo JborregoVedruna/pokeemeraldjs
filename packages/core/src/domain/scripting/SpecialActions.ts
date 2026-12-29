@@ -60,6 +60,8 @@ export const SPECIAL_ACTIONS = [
   'catch_contest.start', 'catch_contest.end', 'catch_contest.judge', 'catch_contest.entry', 'catch_contest.entered', 'catch_contest.time_left', 'catch_contest.mon_name', 'catch_contest.rename', 'party.first_able', 'player.look_state', 'player.refresh_look', 'film.play', 'map_effect.show', 'map_effect.hide', 'camera.pan_to', 'object.descend',
   // ---- las máquinas del mapa (plataformas, verjas…): el viaje de la casilla que se pisa, y poner la número VAR_0x8004 en el sitio VAR_0x8005
   'machine.ride', 'machine.move', 'photos.take', 'photos.full',
+  // ---- los sellos de las Poké Balls: cuántos hay del número VAR_0x8004, dar VAR_0x8005 de él, dar tres al azar (en VAR_0x8004, 5 y 6) y escribir su nombre
+  'seals.count', 'seals.give', 'seals.give_random', 'seals.name',
   // ---- haberse curado en un Centro, para contarlo al continuar la partida
   'recap.rest',
   // ---- quien sigue al jugador

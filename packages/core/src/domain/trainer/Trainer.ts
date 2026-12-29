@@ -27,6 +27,8 @@ export interface TrainerPokemonTemplate {
   readonly dynamaxLevel?: number;
   readonly gigantamaxFactor?: boolean;
   readonly teraType?: string;
+  /** La cápsula con sellos de su bola (SetTrMonCapsule). */
+  readonly capsule?: import('../seals/Seals').BallCapsule;
   /** Sus papeles, si el equipo se saca de un grupo. */
   readonly tags?: readonly import('./TrainerPool').PoolTag[];
 }

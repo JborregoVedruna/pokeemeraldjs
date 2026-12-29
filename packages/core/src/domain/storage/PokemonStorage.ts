@@ -5,6 +5,7 @@ import type { Item, ItemId } from '../items/Item';
 import type { PlayerState } from '../player/PlayerState';
 import { tryFormChange } from '../pokemon/FormChanges';
 import type { Species } from '../pokemon/Species';
+import { withoutCapsule } from '../seals/Seals';
 import { MAX_PARTY_SIZE, PokemonInstance, type PokemonData } from '../pokemon/PokemonInstance';
 
 /** TOTAL_BOXES_COUNT e IN_BOX_COUNT (include/pokemon_storage_system.h). */
@@ -48,7 +49,8 @@ export const replaceBox = (player: PlayerState, box: number, slots: readonly (Po
   const boxes = Array.from({ length: Math.max(player.data.boxes.length, box + 1) }, (_, i) => player.data.boxes[i] ?? []);
   const trimmed = [...slots.slice(0, BOX_SIZE)];
   while (trimmed.length > 0 && !trimmed[trimmed.length - 1]) trimmed.pop();
-  boxes[box] = trimmed.map((m) => m ?? null);
+  // La cápsula con sellos se queda fuera: es de la bola de los que van en el equipo.
+  boxes[box] = trimmed.map((m) => (m ? withoutCapsule(m) : null));
   return player.with({ boxes });
 };
 

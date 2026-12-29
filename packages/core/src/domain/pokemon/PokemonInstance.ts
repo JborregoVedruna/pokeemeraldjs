@@ -45,6 +45,8 @@ export interface PokemonData {
   readonly friendship: number;
   readonly originalTrainer: { readonly name: string; readonly id: number } | null;
   readonly caughtBall: string | null;
+  /** La cápsula con sellos que lleva su bola (MON_DATA_BALL_CAPSULE); solo mientras va en el equipo. */
+  readonly capsule?: import('../seals/Seals').BallCapsule;
   /** Dónde y a qué nivel se consiguió (nota del entrenador de la ficha): zona MAPSEC_*. */
   readonly met?: { readonly level: number; readonly mapSection: string | null };
   /** Pokérus (pokerus.c): cepa y días que le quedan; con días a 0 ya está curado (sigue duplicando los EV). */

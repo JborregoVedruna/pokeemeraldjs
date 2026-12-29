@@ -1,6 +1,7 @@
 import { SAFARI_REACTIONS } from '../battle/anims/generalAnims';
 import type { CoachTexts } from '@pokejs/core';
 import { TypeIcons } from '../battle/TypeIcons';
+import { loadSealEffects, playSeals } from '../battle/SealFx';
 import { BALL_PARTICLES_KEY, fadeCaughtBall, recallMon, releaseMon, throwToCatch, throwToSendOut, type BallFxHost, type BallParticleStyle } from '../battle/BallFx';
 import { animMachine, pictureOf, playAnimation, type AnimBattler, type AnimLaunch, type PlayResult } from '../battle/anims/AnimPlayer';
 import { GENERAL_ANIMS, HIDES_HEALTHBOXES, statChangeArg } from '../battle/anims/generalAnims';
@@ -2162,7 +2163,11 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   /** SpriteCB_MonSendOut_1: la bola vuela hasta su sitio y suelta al Pokémon. */
   private async sendOutFromBall(ref: BattlerRef, mon: PokemonData, sprite: Phaser.GameObjects.Sprite): Promise<void> {
     sprite.setVisible(false);
-    const host = await this.ballFx(String(mon.caughtBall ?? 'poke_ball'));
+    const plain = await this.ballFx(String(mon.caughtBall ?? 'poke_ball'));
+    // Con una cápsula, al abrirse salen sus sellos.
+    const seals = mon.capsule?.seals ?? [];
+    const effects = seals.length > 0 ? await loadSealEffects(this, seals) : null;
+    const host: BallFxHost = effects ? { ...plain, burst: (x, y) => void playSeals(this, effects, seals, x, y, DEPTH.ui - 1) } : plain;
     const base = this.baseSpot(ref);
     const from = ref.side === 'player' ? { x: 24, y: 68 } : { x: base.x + 24, y: base.y - 16 };
     // B_ENEMY_THROW_BALLS: hasta la 5.ª, la bola del rival ya está en el suelo. Y hasta la 4.ª no suenan al lanzarse.

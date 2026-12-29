@@ -12,6 +12,7 @@ import type { BerryBlenderController } from '../../blender/BerryBlenderService';
 import type { Pokeblock } from '../../../domain/pokeblock/Pokeblock';
 import type { ForgetMoveRequest } from '../../pokemon/MoveLearnFlow';
 import type { PokemonData } from '../../../domain/pokemon/PokemonInstance';
+import type { PlacedSeal, SealsConfig } from '../../../domain/seals/Seals';
 import type { BoxArea } from '../../../domain/storage/PokemonStorage';
 
 /** La búsqueda del DexNav (DexNavUpdateSearchWindow): lo que ya se sabe del que se esconde. */
@@ -447,6 +448,21 @@ export interface PhotoAlbumController {
   remove(index: number): void;
 }
 
+/** Los sellos y las cápsulas, para su pantalla. */
+export interface SealCaseController {
+  readonly config: SealsConfig;
+  /** Las cápsulas, en orden: sus sellos y quién la lleva. */
+  capsules(): readonly { readonly seals: readonly PlacedSeal[]; readonly wearer: { readonly icon: string | null } | null }[];
+  /** Las clases de sello que hay y cuántos quedan de cada una para esa cápsula, contando los que ya lleva. */
+  seals(capsule: number): readonly { readonly id: number; readonly name: string; readonly count: number }[];
+  /** El Pokémon con el que se prueba una cápsula (quien la lleva o, si nadie, el primero del equipo): su dibujo y su Poké Ball. */
+  preview(capsule: number): { readonly front: string; readonly ball: string } | null;
+  save(capsule: number, seals: readonly PlacedSeal[]): void;
+  shift(a: number, b: number): void;
+  /** Se la quita al Pokémon que la lleva. */
+  remove(capsule: number): void;
+}
+
 export interface IScriptPresenterPort {
   /** Muestra las páginas y espera a que el jugador avance. Con ask = 'yesno' devuelve la respuesta. */
   /** `waitForButton: false` deja la última página escrita sin esperar a A (para que siga un menú). */
@@ -808,6 +824,8 @@ export interface IScriptPresenterPort {
   showPhoto?(view: { readonly shutter?: string; readonly caption?: string; readonly many?: boolean }): Promise<number>;
   /** El álbum de fotos, desde la número `at` y con la pantalla en negro: se cambian de sitio, se borran, y al elegir una se devuelve cuál (`null`, se cierra). */
   openPhotoAlbum?(album: PhotoAlbumController, at: number): Promise<number | null>;
+  /** Las cápsulas de las Poké Balls (ball_capsule_editor.c), desde la número `at`. Devuelve cuál se le quiere poner a un Pokémon, o `null` al salir. */
+  openSealCase?(box: SealCaseController, at: number): Promise<{ readonly capsule: number } | null>;
   /** El juego de levantar cartas (voltorb_flip.c), mano tras mano hasta que el jugador se levanta. */
   playFlipCards?(game: FlipCardsGame, view: GameCornerView): Promise<void>;
   /** Ruleta (roulette.c): apuesta y bolas hasta que el jugador deja de jugar o no le llega. */

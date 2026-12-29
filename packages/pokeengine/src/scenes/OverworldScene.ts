@@ -1,10 +1,11 @@
 import type { DowsingState } from '@pokejs/core';
 import { DowsingFx } from '../overworld/DowsingFx';
-import { featureOn, framed, type CameraSpot, type MapDescent, type MapStage, outfitWorn, type GameApplication, type MessageOptions, type SpeechInk, type LineSlotsGame, type PhotoAlbumController, type FlipCardsGame, type Film } from '@pokejs/core';
+import { featureOn, framed, type CameraSpot, type MapDescent, type MapStage, outfitWorn, type GameApplication, type MessageOptions, type SpeechInk, type LineSlotsGame, type PhotoAlbumController, type SealCaseController, type FlipCardsGame, type Film } from '@pokejs/core';
 import { playFilm } from '../overworld/FilmScreen';
 import { MachineLayer } from '../overworld/MachineLayer';
 import { MapEffects } from '../overworld/MapEffects';
 import { playFlipCards } from '../overworld/FlipCardsScreen';
+import { openSealCase } from '../overworld/SealCaseScreen';
 import { PHOTO_CENTER, openPhotoAlbum, showPhoto } from '../overworld/PhotoScreens';
 import { playLineSlots } from '../overworld/LineSlotsScreen';
 import { setTextRules } from '../menus/settings';
@@ -3250,6 +3251,11 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     const next = await showPhoto(this.gameCornerHost(), view);
     await this.panCamera(null);
     return next;
+  }
+
+  /** Las cápsulas de las Poké Balls (ver overworld/SealCaseScreen.ts). */
+  openSealCase(box: SealCaseController, at: number): Promise<{ readonly capsule: number } | null> {
+    return openSealCase(this.gameCornerHost(), box, at);
   }
 
   /** El álbum de fotos (ver overworld/PhotoScreens.ts). */

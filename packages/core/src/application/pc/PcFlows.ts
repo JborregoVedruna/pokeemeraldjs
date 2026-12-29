@@ -34,6 +34,8 @@ interface PcDeps {
   readonly decorationMenu?: () => Promise<void>;
   /** El álbum de fotos, si el juego lo tiene y hay alguna. */
   readonly photoAlbum?: () => Promise<void>;
+  /** Las cápsulas con sellos, si el juego las tiene: si no hay ningún sello, `false`. */
+  readonly sealCase?: () => Promise<boolean>;
   /** Lo que se cuenta al continuar la partida. */
   readonly recap?: Pick<RecapService, 'movedMon' | 'movedGroup' | 'movedItem' | 'gaveItem' | 'tookItem'>;
 }
@@ -567,7 +569,7 @@ export class PokemonStorageFlow extends PcFlow {
 export class PlayerPcFlow extends PcFlow {
   /** El PC del jugador. `bedroom`: el de su habitación, que además tiene los adornos, si el juego los usa. */
   async run(bedroom: boolean): Promise<void> {
-    const options = ['pc.item_storage', 'player_pc.sText_Mailbox', ...(bedroom && this.deps.decorationMenu ? ['pc.decoration'] : []), ...(this.deps.photoAlbum ? ['pc.photo_album'] : []), 'pc.turn_off'];
+    const options = ['pc.item_storage', 'player_pc.sText_Mailbox', ...(bedroom && this.deps.decorationMenu ? ['pc.decoration'] : []), ...(this.deps.sealCase ? ['pc.seal_case'] : []), ...(this.deps.photoAlbum ? ['pc.photo_album'] : []), 'pc.turn_off'];
     for (;;) {
       await this.prompt(t('gText_WhatWouldYouLike'));
       const choice = await this.deps.presenter.choose('', texts(options), { cancellable: true });
@@ -575,6 +577,10 @@ export class PlayerPcFlow extends PcFlow {
       if (option === 'pc.item_storage') await this.at(bedroom ? 'pc.bedroom_items' : 'pc.items', () => this.itemStorage());
       else if (option === 'player_pc.sText_Mailbox') await this.at(bedroom ? 'pc.bedroom_mail' : 'pc.mail', () => this.mailbox());
       else if (option === 'pc.decoration') await this.deps.decorationMenu?.();
+      else if (option === 'pc.seal_case') {
+        await this.deps.presenter.closeMessage();
+        if (!(await this.deps.sealCase?.())) await this.say(t('seals.none'));
+      }
       else if (option === 'pc.photo_album') {
         await this.deps.presenter.closeMessage();
         await this.deps.photoAlbum?.();

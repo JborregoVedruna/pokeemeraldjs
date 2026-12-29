@@ -60,7 +60,7 @@ export const movePhotoCursor = (index: number, button: PadButton, count: number)
 };
 
 /** Los botones que se pulsan en estas pantallas, en orden, y los fotogramas que pasan. */
-class Keys {
+export class Keys {
   private readonly queue: PadButton[] = [];
   /** Se queda con los botones del juego. */
   constructor(readonly host: GameCornerHost) {
@@ -72,6 +72,10 @@ class Keys {
   /** Fotogramas hasta que se cumpla. */
   frames(until: (age: number) => boolean): Promise<void> {
     return everyFrame(this.host.scene, (age) => until(age + 1)).done;
+  }
+  /** El siguiente botón de la cola, si hay. */
+  take(): PadButton | null {
+    return this.queue.shift() ?? null;
   }
   /** Espera a uno de esos botones; lo pulsado antes no cuenta. */
   async next(accept: readonly PadButton[]): Promise<PadButton> {
@@ -105,7 +109,7 @@ const notice = (scene: Phaser.Scene, value: string): (() => void) => {
 };
 
 /** Lo que tapa la pantalla de negro. */
-const curtainOf = (scene: Phaser.Scene, alpha: number): Phaser.GameObjects.Rectangle =>
+export const curtainOf = (scene: Phaser.Scene, alpha: number): Phaser.GameObjects.Rectangle =>
   scene.add.rectangle(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0, alpha).setOrigin(0).setScrollFactor(0).setDepth(CURTAIN);
 
 /** El álbum abierto (photo_album_app.c). */

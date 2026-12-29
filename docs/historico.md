@@ -1477,3 +1477,8 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
   Pokémon) y la fecha; al mirarla se vuelve a montar en su mapa (`core/domain/photos/Photos.ts`, `PhotoService.ts` y `pokeengine/overworld/PhotoScreens.ts`).
   Los 93 sitios salen de `photo_data.json` (`heartgold/photos.ts`, `GameConfig.photos`). El álbum está en el PC del jugador cuando hay alguna foto: 36, en tres
   hojas de la libreta del original, y se pueden ver, cambiar de sitio y borrar. En DS el pie de la foto salía en la pantalla de arriba; aquí, en una ventana.
+- **Los sellos de las Poké Balls.** Se consiguen con los guiones que los dan (la granja de la Ruta 39 y quien regala tres al azar) y se pegan en doce cápsulas desde
+  el PC del jugador (BALL CAPSULES): hasta ocho por cápsula, en el sitio que se quiera, con la mano y la cruceta en vez del lápiz táctil. Se puede probar, poner a un
+  Pokémon, quitársela y cambiarlas de sitio (`core/domain/seals/Seals.ts`, `SealService.ts` y `pokeengine/overworld/SealCaseScreen.ts`). En el combate, la bola
+  suelta los sellos en vez de sus partículas (`pokeengine/battle/SealFx.ts`), también las de los rivales que llevan cápsula. Lo que suelta cada uno se pinta al
+  extraer con las partículas del original (`heartgold/seals.ts`). Al dejar al Pokémon en una caja se le quita. La tienda de sellos no la usa ningún guion.

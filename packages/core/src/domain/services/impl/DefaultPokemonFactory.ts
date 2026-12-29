@@ -102,6 +102,7 @@ export class DefaultPokemonFactory implements PokemonFactory {
       ...(template?.dynamaxLevel !== undefined ? { dynamaxLevel: template.dynamaxLevel } : {}),
       ...(template?.gigantamaxFactor ? { gigantamaxFactor: true } : {}),
       ...(template?.teraType ? { teraType: template.teraType } : {}),
+      ...(template?.capsule ? { capsule: template.capsule } : {}),
     });
   }
 }

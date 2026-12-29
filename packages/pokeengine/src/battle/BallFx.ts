@@ -21,6 +21,8 @@ export interface BallFxHost {
   /** Hoja de la bola: 16×16, el 0 cerrada, el 1 entreabierta y el 2 abierta. */
   readonly ballTexture: string;
   readonly ballId: string;
+  /** Lo que se ve al abrirse en vez de sus partículas: los sellos de su cápsula. */
+  readonly burst?: (x: number, y: number) => void;
   sound(id: string): void;
 }
 
@@ -122,7 +124,7 @@ export class MonTint {
   private readonly cover: Phaser.GameObjects.Sprite;
 
   constructor(private readonly mon: Phaser.GameObjects.Sprite, color: number) {
-    this.cover = mon.scene.add.sprite(mon.x, mon.y, mon.texture.key, mon.frame.name).setTintFill(color).setDepth(mon.depth + 0.1).setAlpha(0).setOrigin(mon.originX, mon.originY);
+    this.cover = mon.scene.add.sprite(mon.x, mon.y, mon.texture.key, mon.frame.name).setTintFill(color).setDepth(mon.depth + 0.1).setAlpha(0).setOrigin(mon.originX, mon.originY).setScrollFactor(mon.scrollFactorX, mon.scrollFactorY);
   }
 
   /** Lo teñido que está el Pokémon, de 0 a 16. */
@@ -151,7 +153,10 @@ export const releaseMon = async (host: BallFxHost, ball: Phaser.GameObjects.Imag
   mon.setVisible(true).setAlpha(1).setScale(40 / 256);
   const tint = new MonTint(mon, colorOf(host));
   tint.set(16);
-  void openParticles(host, x, y - 5, mon.depth + 1);
+  if (host.burst) {
+    host.sound('se_ball_open');
+    host.burst(mon.x, home);
+  } else void openParticles(host, x, y - 5, mon.depth + 1);
   await everyFrame(scene, (n) => {
     // StartSpriteAnim(1): entreabierta 5 fotogramas y abierta otros 5.
     if (ball?.active) {

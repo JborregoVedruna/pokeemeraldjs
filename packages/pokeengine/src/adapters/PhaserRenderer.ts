@@ -1,4 +1,4 @@
-import type { MachineClip, MachineRide, CameraSpot, MapDescent, MapStage, MessageOptions, BringPickView, MiningController, SpeechInk, LineSlotsGame, PhotoAlbumController, FlipCardsGame, Film } from '@pokejs/core';
+import type { MachineClip, MachineRide, CameraSpot, MapDescent, MapStage, MessageOptions, BringPickView, MiningController, SpeechInk, LineSlotsGame, PhotoAlbumController, SealCaseController, FlipCardsGame, Film } from '@pokejs/core';
 import type { DexNavSearchView } from '@pokejs/core';
 import { playBattleTransition } from '../battle/BattleTransitions';
 import { EvolutionScene, openEvolution } from '../scenes/EvolutionScene';
@@ -771,6 +771,11 @@ export class PhaserRenderer implements IRendererPort {
   /** Una foto, al hacerla o al mirarla. */
   async showPhoto(view: { readonly shutter?: string; readonly caption?: string; readonly many?: boolean }): Promise<number> {
     return (await this.overworld()?.showPhoto(view)) ?? 0;
+  }
+
+  /** Las cápsulas de las Poké Balls. */
+  async openSealCase(box: SealCaseController, at: number): Promise<{ readonly capsule: number } | null> {
+    return (await this.overworld()?.openSealCase(box, at)) ?? null;
   }
 
   /** El álbum de fotos. */

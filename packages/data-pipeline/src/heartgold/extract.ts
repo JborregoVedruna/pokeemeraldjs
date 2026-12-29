@@ -23,6 +23,7 @@ import { radioConfig, readRadio } from './radio';
 import { filmFiles } from './films';
 import { readIntroMovie } from './introMovie';
 import { mapStageFiles } from './mapStage';
+import { SEALS, sealFiles, sealTexts } from './seals';
 import { PHOTO_BANK, photoPictures, photoTexts, readPhotos } from './photos';
 import { FLIP_BANK, flipCardsPictures, flipCardsTexts } from './flipCards';
 import { JUDGING, readBugContest } from './bugContest';
@@ -281,12 +282,19 @@ class HeartGoldExtraction {
       return spot ? { name: spot.name, origin: this.frame(spot) } : null;
     }, (m) => this.warn(m));
     if (photos) Object.assign(plain, { photos });
+    // Los sellos de las Poké Balls: sus dibujos y lo que sueltan van aparte.
+    const seals = sealFiles(source);
+    if (seals) {
+      Object.assign(plain, { seals: SEALS });
+      this.pictures(seals.pictures);
+      this.write('assets/seals/effects.json', JSON.stringify(seals.effects));
+    }
     const config = phone ? { ...plain, ...(savings ? { savings } : {}), ...(radio ? { radio: radio.config } : {}), phone: phone.config, ...(plain.startMenuNotes ? { startMenuNotes: { ...plain.startMenuNotes, phone: 'phone.note' } } : {}) } : plain;
     this.save('game_config', config);
     // Los textos de Voltorb Flip; los que en DS hablaban de tocar la pantalla están en los propios.
     const flip = flipCardsTexts(this.messages.bank(FLIP_BANK), (raw) => fitText(raw, this.glyphs));
     const own = Object.entries(TEXTS).filter(([k]) => k.startsWith('strings.')).map(([k, v]) => [k.slice(8), v] as const);
-    this.save('strings-en', { ...this.base<Record<string, string>>('strings-en'), ...flip, ...photoTexts(this.messages.bank(PHOTO_BANK), (raw) => fitText(raw, this.glyphs)), ...Object.fromEntries(own), ...phone?.texts, ...radio?.texts });
+    this.save('strings-en', { ...this.base<Record<string, string>>('strings-en'), ...flip, ...photoTexts(this.messages.bank(PHOTO_BANK), (raw) => fitText(raw, this.glyphs)), ...(seals ? sealTexts((n) => this.messages.bank(n), (raw) => fitText(raw, this.glyphs)) : {}), ...Object.fromEntries(own), ...phone?.texts, ...radio?.texts });
 
     this.save('new_game', { flags: [...source.text('files/fielddata/script/scr_seq/scr_seq_0149.s').matchAll(/\bSetFlag (\w+)/g)].map((m) => flagName(m[1] ?? '')) });
     this.save('battle_setting', { ...this.base<Record<string, unknown>>('battle_setting'), playerBacks: { male: 'ethan', female: 'lyra' } });
