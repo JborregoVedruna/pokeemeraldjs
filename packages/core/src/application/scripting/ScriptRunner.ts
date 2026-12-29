@@ -10,6 +10,8 @@ import { SealService } from '../seals/SealService';
 import { NO_OBJECT, SafariAreaService } from '../safari/SafariAreaService';
 import { FieldScenes } from './FieldScenes';
 import { MiningGame } from '../../domain/minigames/Mining';
+import { ChallengeFlow } from '../challenge/ChallengeFlow';
+import { ChallengeService } from '../challenge/ChallengeService';
 import { fullyHealed } from '../../domain/mechanics/Healing';
 import { healsBefore } from '../../domain/battle/BringPick';
 import type { BringPickUseCase } from '../use-cases/BringPickUseCase';
@@ -73,7 +75,7 @@ import type { DecorationData } from '../../domain/decoration/Decoration';
 import { MoveId, maxPp } from '../../domain/pokemon/Move';
 import { natureFromPersonality } from '../../domain/pokemon/Nature';
 import type { MovementStep } from '../../domain/scripting/Movement';
-import { PARTY_SLOT_CANCEL, PC_MON_CHOSEN, ScriptEngine, fitsInBag, VIRTUAL_OBJECT_BASE, type AudioAction, type ObjectRef, type ScriptEffect, type ScriptRun } from '../../domain/scripting/ScriptEngine';
+import { isTempVar, PARTY_SLOT_CANCEL, PC_MON_CHOSEN, ScriptEngine, fitsInBag, VIRTUAL_OBJECT_BASE, type AudioAction, type ObjectRef, type ScriptEffect, type ScriptRun } from '../../domain/scripting/ScriptEngine';
 import type { MapScriptTableEntry, ScriptData } from '../../domain/scripting/ScriptData';
 import { isOutdoorMapType } from '../../domain/world/RegionMap';
 import { AmbientCries } from '../world/AmbientCries';
@@ -269,6 +271,17 @@ export class ScriptRunner {
     this.rotatingNpc = new RotatingNpcService(session, repository, presenter, random);
     this.tv = new TvService(session, repository, presenter, random);
     this.frontier = new FrontierService(session, repository);
+    const service = new ChallengeService(session, repository, random, factory);
+    this.challenges = {
+      service,
+      flow: new ChallengeFlow(service, repository, presenter, {
+        // Los movimientos y los objetos van por su constante; las especies, por su tabla.
+        numberOf: (kind, id) => (kind === 'species' ? this.speciesNumbers.get(id) ?? 0 : this.data?.constants?.[`${kind.toUpperCase()}_${id.toUpperCase()}`] ?? 0),
+        save: () => this.saveRest(),
+        partyChanged: () => this.events.publish({ type: 'party.changed', party: this.session.requirePlayer().data.party }),
+        uncover: () => this.ensureVisible(),
+      }),
+    };
     this.tower = new BattleTowerService(session, repository, random);
     this.facilities = new FacilityService(session, random, this.tower);
     this.factoryRentals = new FactoryService(session, random, this.tower);
@@ -296,6 +309,9 @@ export class ScriptRunner {
 
   /** Los sellos de las Poké Balls. */
   readonly seals: SealService;
+
+  /** Los retos de combates seguidos: sus reglas y sus pantallas. */
+  readonly challenges: { readonly service: ChallengeService; readonly flow: ChallengeFlow };
 
   /** La Zona Safari a gusto del jugador. */
   readonly safariAreas: SafariAreaService;
@@ -971,6 +987,13 @@ export class ScriptRunner {
         const y = p.y + this.session.cameraViewOffset.y;
         this.session.cameraObject = { x, y };
         if (!silent) await this.presenter.spawnCameraObject?.({ x, y });
+        return run;
+      }
+      case 'camera.place': {
+        // La cámara se va a una casilla cualquiera (VAR_0x8004 y VAR_0x8005) y se queda en ella.
+        const at = { x: run.temps['VAR_0x8004'] ?? 0, y: run.temps['VAR_0x8005'] ?? 0 };
+        this.session.cameraObject = at;
+        if (!silent) await this.presenter.spawnCameraObject?.(at, true);
         return run;
       }
       case 'camera.remove':
@@ -3064,6 +3087,8 @@ export class ScriptRunner {
   private ghostBattle = false;
   /** El entrenador que ya está hecho para el próximo combate (la Torre Entrenador). */
   private readyTrainer: Trainer | null = null;
+  /** Y los demás de ese combate: el segundo rival y el aliado. */
+  private readyOthers: readonly Trainer[] = [];
 
   /** El que sale en el concurso de capturas en vez del de siempre; `null` si no hay concurso. */
   async contestEncounter(encounter: WildEncounter): Promise<WildEncounter | null> {
@@ -3122,6 +3147,7 @@ export class ScriptRunner {
       await this.healParty();
       this.events.publish({ type: 'party.changed', party: this.session.requirePlayer().data.party });
     }
+    if (pending?.trainerId.startsWith('CHALLENGE_')) await this.challenges.service.afterBattle();
     await this.dexNav.afterBattle(outcome?.kind ?? null);
     // El primero puede ser otro (se debilitó, evolucionó): el nuevo saldrá cuando el jugador ande.
     await this.followers.update();
@@ -3286,6 +3312,8 @@ export class ScriptRunner {
 
   /** Un compañero de combate (PARTNER_*), o null. */
   private async battlePartner(id: string | null | undefined): Promise<Trainer | null> {
+    const ready = this.readyOthers.find((one) => String(one.id) === id);
+    if (ready) return ready;
     return id ? await this.repository.getBattlePartner?.(TrainerId(id)).catch(() => null) ?? null : null;
   }
 
@@ -3304,6 +3332,8 @@ export class ScriptRunner {
       if (built) return built;
     }
     if (this.readyTrainer && id === String(this.readyTrainer.id)) return this.readyTrainer;
+    const ready = this.readyOthers.find((one) => String(one.id) === id);
+    if (ready) return ready;
     const hill = config.trainerHill;
     if (hill && this.trainerHill) {
       const built = await this.trainerHill.trainer(hill, id);
@@ -3786,6 +3816,69 @@ export class ScriptRunner {
     };
   }
 
+  /** Guarda sin preguntar. A mitad de un reto, con el equipo de siempre y en el vestíbulo, que es donde se despierta; lo que se está jugando no cambia. */
+  private async saveRest(): Promise<void> {
+    const now = this.session.requirePlayer();
+    const { frontier, dynamicWarp: warp } = now.data;
+    // Fuera de las salas se guarda tal cual.
+    if (!frontier?.savedParty) return void await this.saveGame?.();
+    let saved = now.with({ party: frontier.savedParty, frontier: { ...frontier, savedParty: null } });
+    if (warp && warp.x !== null && warp.y !== null) saved = saved.moveTo(warp.mapConstant as MapId, TilePosition.of(warp.x, warp.y), 'up');
+    this.session.player = saved;
+    try {
+      await this.saveGame?.();
+    } finally {
+      this.session.player = now;
+    }
+  }
+
+  /** Una función de los retos: sus pantallas, su combate o lo que deja en la variable. */
+  private async challengeCall(effect: Extract<ScriptEffect, { kind: 'challenge' }>, run: ScriptRun, pendingMoves: Promise<void>[], messageOpen: boolean, opts: { silent: boolean }): Promise<{ run: ScriptRun; pendingMoves: Promise<void>[]; messageOpen: boolean; suspend?: boolean }> {
+    const same = { run, pendingMoves, messageOpen };
+    const out = await this.challenges.flow.run(effect.name, effect.args, opts.silent);
+    if (!out) {
+      this.events.publish({ type: 'script.unsupported', op: 'challenge', detail: effect.name });
+      return same;
+    }
+    const { battle } = out;
+    if (battle) {
+      // Los rivales y el aliado ya están hechos: `trainerById` y `battlePartner` los encuentran por su nombre.
+      this.readyTrainer = battle.trainer;
+      this.readyOthers = [battle.second, battle.partner].flatMap((one) => one ?? []);
+      return this.perform({
+        kind: 'trainer_battle', trainer: String(battle.trainer.id), intro: null, defeat: this.defeatPages(battle.trainer), after: { kind: 'continue' }, facePlayer: false, facility: true, frontier: true, transition: 'frontier',
+        ...(battle.double ? { double: true } : {}), ...(battle.weather ? { weather: battle.weather } : {}),
+        ...(battle.second ? { trainerB: String(battle.second.id), defeatB: this.defeatPages(battle.second) } : {}), ...(battle.partner ? { partner: String(battle.partner.id) } : {}),
+      }, run, pendingMoves, messageOpen, opts);
+    }
+    if (out.line !== undefined && !opts.silent) {
+      // Lo que dice el rival: el cuadro queda abierto, y el guion lo cierra.
+      await Promise.all(pendingMoves);
+      await this.presenter.showMessage(this.pagesOf(out.line), { ask: 'none', waitForButton: false });
+      return { run, pendingMoves: [], messageOpen: true };
+    }
+    const engine = await this.engineReady();
+    return { ...same, run: engine.patch(this.storeVar(run, effect.resultVar, out.value), out.strVars ? { strVars: out.strVars } : {}) };
+  }
+
+  /** Deja un número en una variable, de las que se guardan o de las del guion. */
+  private storeVar(run: ScriptRun, name: string | null, value: number | undefined): ScriptRun {
+    if (!name || value === undefined) return run;
+    if (isTempVar(name)) return { ...run, temps: { ...run.temps, [name]: value } };
+    this.session.player = this.session.requirePlayer().setVar(name, value);
+    return run;
+  }
+
+  /** Un texto de los datos, en páginas. */
+  private pagesOf(line: string): string[] {
+    return [...formatScriptText(line, { playerName: this.session.requirePlayer().data.name, rivalName: '', strVars: [] })];
+  }
+
+  /** Lo que dice un rival de los retos al perder. */
+  private defeatPages(trainer: Trainer): string[] | null {
+    return trainer.defeatText ? this.pagesOf(trainer.defeatText) : null;
+  }
+
   /** CallTrainerTowerFunc: la función de VAR_0x8004; el combate deja el guion esperando y luego VAR_RESULT dice cómo acabó. */
   private async towerCall(config: NonNullable<GameConfig['trainerTower']>, run: ScriptRun, pendingMoves: Promise<void>[], messageOpen: boolean, opts: { silent: boolean }): Promise<{ run: ScriptRun; pendingMoves: Promise<void>[]; messageOpen: boolean; suspend?: boolean }> {
     const tower = this.trainerTower!;
@@ -4059,7 +4152,7 @@ export class ScriptRunner {
     let messageOpen = false;
     try {
       for (let guard = 0; guard < 2_000; guard++) {
-        const step = engine.next(run, { player: this.session.requirePlayer(), speciesName: (s) => this.speciesName(s), speciesNumber: (id) => this.speciesNumbers.get(id) ?? 0, speciesHeight: (id) => this.speciesHeights.get(id) ?? 0, battleOutcome: BATTLE_OUTCOME[this.session.lastBattleOutcome ?? ''] ?? 0, ...(this.decorations ? { decorations: this.decorations } : {}), itemName: (i) => this.itemNames.get(i) ?? i.toUpperCase().replace(/_/g, ' '), itemNamePlural: (i, q) => (q === 1 ? this.itemNames.get(i) ?? i.toUpperCase() : this.itemPlurals.get(i) ?? `${this.itemNames.get(i) ?? i.toUpperCase()}s`), itemPocket: (i) => this.itemPockets.get(i) ?? 0, tmMoveName: (i) => this.tmMoveNames.get(i) ?? null, localIdOf: (n) => this.localIdOf(n), transferredSpecies: this.session.transferredSpecies, pokedex, wildSpecies: (t) => { const at = this.resolve(t); return typeof at === 'number' ? this.speciesNumbers.get(this.visibleWild.at(at)?.species ?? '') ?? 0 : 0; }, follower: { index: this.followers.leaderIndex(config), visible: this.followers.visible }, positionOf: (t) => { const at = this.resolve(t); return at === null || (at !== 'player' && !this.session.objects.has(at)) ? null : this.positionOf(at); }, facingOf: (t) => { const at = this.resolve(t); return at === null || (at !== 'player' && !this.session.objects.has(at)) ? null : this.facingOf(at); } });
+        const step = engine.next(run, { player: this.session.requirePlayer(), speciesName: (s) => this.speciesName(s), speciesNumber: (id) => this.speciesNumbers.get(id) ?? 0, speciesHeight: (id) => this.speciesHeights.get(id) ?? 0, battleOutcome: BATTLE_OUTCOME[this.session.lastBattleOutcome ?? ''] ?? 0, ...(this.decorations ? { decorations: this.decorations } : {}), itemName: (i) => this.itemNames.get(i) ?? i.toUpperCase().replace(/_/g, ' '), itemNamePlural: (i, q) => (q === 1 ? this.itemNames.get(i) ?? i.toUpperCase() : this.itemPlurals.get(i) ?? `${this.itemNames.get(i) ?? i.toUpperCase()}s`), itemPocket: (i) => this.itemPockets.get(i) ?? 0, tmMoveName: (i) => this.tmMoveNames.get(i) ?? null, moveName: (i) => this.moveNames.get(i) ?? i.toUpperCase(), localIdOf: (n) => this.localIdOf(n), transferredSpecies: this.session.transferredSpecies, pokedex, wildSpecies: (t) => { const at = this.resolve(t); return typeof at === 'number' ? this.speciesNumbers.get(this.visibleWild.at(at)?.species ?? '') ?? 0 : 0; }, follower: { index: this.followers.leaderIndex(config), visible: this.followers.visible }, positionOf: (t) => { const at = this.resolve(t); return at === null || (at !== 'player' && !this.session.objects.has(at)) ? null : this.positionOf(at); }, facingOf: (t) => { const at = this.resolve(t); return at === null || (at !== 'player' && !this.session.objects.has(at)) ? null : this.facingOf(at); } });
         run = step.run;
         this.session.player = step.player;
         this.session.scriptTemps = run.temps;
@@ -4566,6 +4659,7 @@ export class ScriptRunner {
           ...(effect.frontier ? { frontier: true } : {}),
           ...(effect.palace && config.frontier?.palaceNatures ? { palace: config.frontier.palaceNatures } : {}),
           ...(effect.arena ? { arena: true } : {}),
+          ...(effect.weather ? { weather: effect.weather } : {}),
         };
         this.session.suspendedScript = run;
         const started = await this.startTrainerBattle(
@@ -4890,6 +4984,7 @@ export class ScriptRunner {
         });
         return { run: patched, pendingMoves: [], messageOpen: /open_bag|open_case|show_question|get_answer|set_custom/.test(effect.action) ? false : messageOpen };
       }
+      case 'challenge': return this.challengeCall(effect, run, pendingMoves, messageOpen, opts);
       case 'field_special': {
         const towerConfig = (await this.gameConfig()).trainerTower;
         if (effect.action === 'trainer_tower.call' && towerConfig && this.trainerTower) return this.towerCall(towerConfig, run, pendingMoves, messageOpen, opts);
@@ -6532,6 +6627,8 @@ export class ScriptRunner {
       const teaches = [...items].filter(([, item]) => (item as Item).effect?.kind === 'teach_move');
       if (teaches.length > 0) {
         const moves = await this.repository.getAllMoves().catch(() => new Map());
+        // Y el nombre de cada movimiento, para los que van en una variable.
+        for (const [id, move] of moves) this.moveNames.set(String(id), (move as { name: string }).name);
         for (const [id, item] of teaches) {
           const moveId = ((item as Item).effect as { moveId: string }).moveId;
           this.tmMoveIds.add(moveId);
@@ -6550,6 +6647,7 @@ export class ScriptRunner {
   private readonly itemPlurals = new Map<string, string>();
   /** El bolsillo (POCKET_*) de cada objeto, para checkitemtype. */
   private readonly itemPockets = new Map<string, number>();
+  private readonly moveNames = new Map<string, string>();
   private readonly tmMoveNames = new Map<string, string>();
   /** Los movimientos que enseña una MT o MO (IsDomePopularMove). */
   private readonly tmMoveIds = new Set<string>();

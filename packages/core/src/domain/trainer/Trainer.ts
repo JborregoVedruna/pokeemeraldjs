@@ -29,6 +29,9 @@ export interface TrainerPokemonTemplate {
   readonly teraType?: string;
   /** La cápsula con sellos de su bola (SetTrMonCapsule). */
   readonly capsule?: import('../seals/Seals').BallCapsule;
+  /** Con lo que sale ya encima: un problema de estado, y los PS que le quedan en tanto por ciento. */
+  readonly status?: import('../pokemon/StatusCondition').MajorStatus;
+  readonly hpPercent?: number;
   /** Sus papeles, si el equipo se saca de un grupo. */
   readonly tags?: readonly import('./TrainerPool').PoolTag[];
 }

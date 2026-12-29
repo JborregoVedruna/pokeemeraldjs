@@ -1,4 +1,7 @@
 /** Saca HeartGold del decompilado y lo deja en `packages/pokeheartgold/public`, con aspecto de GBA. */
+import { ROOMS, extractRoom, isRoomMap, readRooms } from './rooms';
+import type { RoomScript } from './roomScripts';
+import { translateRooms } from './roomTranslate';
 import { itemsByNumber } from './itemVars';
 import type { GameConfig, HealLocation, WorldMapData } from '@pokejs/core';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -16,7 +19,7 @@ import { readEncounters } from './encounters';
 import { apricornScripts } from './apricorns';
 import { fieldMoveScripts } from './fieldMoves';
 import { readShakeTrees } from './headbutt';
-import { Pickups, type EventFile } from './events';
+import { Pickups, graphicsOf, type EventFile } from './events';
 import { frameOf, isOutside, reachable, type Frame } from './frame';
 import texts from './game-en.json';
 import { radioConfig, readRadio } from './radio';
@@ -31,6 +34,7 @@ import { readSavings } from './savings';
 import { readPhone, type PhoneData } from './phone';
 import { phoneConfig } from './phoneConfig';
 import { isPhoneTrainer, phoneBank, safariCallFlag } from './phoneScripts';
+import { boardPictures, boardTexts } from './challengeBoards';
 import { SAFARI_MAP, hasSafari, safariAreas, safariPictures, safariTexts } from './safariZone';
 import { itemId, readMachines, speciesId } from './ids';
 import { extractItems, type ItemEntry } from './items';
@@ -48,8 +52,9 @@ import { SoundArchive, extractSoundtrack } from './sound';
 import { HeartGoldSource } from './source';
 import { TRADE_BANK, readTrades } from './trades';
 import { CLASS_NAME_BANK } from './ids';
+import { challengePictures, extractChallenges } from './challengeData';
 import { extractTrainers } from './trainers';
-import { UNKNOWN_TEXT, flagName } from './translate';
+import { UNKNOWN_TEXT, flagName, variableName } from './translate';
 import { HeartGoldWorld } from './world';
 
 /** De dónde se lee y dónde se escribe. */
@@ -179,7 +184,8 @@ class HeartGoldExtraction {
   rest(): void {
     const { source, world, dirs } = this;
     const mapsDir = join(dirs.out, 'data/maps');
-    const maps = existsSync(mapsDir) ? readdirSync(mapsDir).map((file) => json<WorldMapData>(join(mapsDir, file))) : [];
+    // Las salas del Frente se hacen aquí: las de otra vez no cuentan.
+    const maps = existsSync(mapsDir) ? readdirSync(mapsDir).filter((file) => !isRoomMap(file.replace('.json', ''))).map((file) => json<WorldMapData>(join(mapsDir, file))) : [];
     if (maps.length < world.places.size) this.warn(`solo hay ${maps.length} mapas de ${world.places.size}`);
 
     // Lo de la base que vale igual.
@@ -195,7 +201,8 @@ class HeartGoldExtraction {
     const hasItem = (id: string): boolean => itemIds.has(id);
     this.log(`[items] ${items.length} objetos`);
 
-    const used = new Set(maps.flatMap((m) => m.events.flatMap((e) => ('graphicsId' in e && typeof e.graphicsId === 'string' ? [e.graphicsId] : []))));
+    const rooms = this.rooms();
+    const used = new Set([...maps, ...rooms.maps].flatMap((m) => m.events.flatMap((e) => ('graphicsId' in e && typeof e.graphicsId === 'string' ? [e.graphicsId] : []))));
     // También quienes solo salen en las fotos.
     for (const { subject } of readPhotos(source, () => null, () => undefined)?.spots ?? []) if (subject) used.add(subject);
     const characters = extractCharacters(source, json<CharacterSpriteIndex>(join(dirs.base, 'assets/characters/index.json')), used, (m) => this.warn(m));
@@ -210,12 +217,38 @@ class HeartGoldExtraction {
     this.pictures(people.pictures);
     this.log(`[trainers] ${people.trainers.length} entrenadores`);
 
+    const challenges = extractChallenges({
+      source, machines: this.machines, hasItem, classNames: this.messages.bank(CLASS_NAME_BANK), texts: (bank) => this.messages.bank(String(bank).padStart(4, '0')), fit,
+      spriteNumber: (name) => characters.numbers.get(name) ?? 0,
+    });
+    this.save('challenges', challenges);
+    this.pictures(challengePictures(source, challenges));
+    this.log(`[challenges] ${challenges.trainers.length} rivales`);
+
     const heals = this.region(maps);
     const config = this.config(heals);
-    this.scripts(maps, heals, people.labels, hasItem, characters.numbers, config);
+    this.scripts(maps, heals, { ...people.labels, ...rooms.labels }, hasItem, characters.numbers, config);
     this.screens(characters.pictures);
     this.sound();
     this.log(`Listo (${this.warnings} avisos).`);
+  }
+
+  /** Las salas del Frente Batalla, hechas mapas, y sus guiones. */
+  private rooms(): { readonly maps: readonly WorldMapData[]; readonly labels: Readonly<Record<string, AnyLabel>> } {
+    const { source } = this;
+    const named = (file: string, prefix: string): ReadonlyMap<number, string> => new Map([...source.constants(file)].filter(([name]) => name.startsWith(prefix)).reverse().map(([name, n]) => [n, name]));
+    const [sounds, sprites, variables] = [named('include/constants/sndseq.h', 'SEQ_'), named('include/constants/sprites.h', 'SPRITE_'), named('include/constants/vars.h', 'VAR_')];
+    const scripts = readRooms(source);
+    const maps = ROOMS.map((room) => {
+      const { data, tiled, sheet } = extractRoom(source, room, scripts.get(room.script) as RoomScript, (n) => graphicsOf(sprites.get(n) ?? ''));
+      this.save(`maps/${data.name}`, data);
+      this.write(`assets/maps/${data.name}.tmj`, JSON.stringify(tiled));
+      this.write(`assets/tilesets/${data.name}.png`, encodeRgba(sheet.width, sheet.height, sheet.rgba));
+      return data;
+    });
+    const labels = translateRooms(scripts, { sound: (n) => sounds.get(n) ?? '', sprite: (n) => sprites.get(n) ?? '', saved: (n) => variableName(variables.get(n) ?? `VAR_UNK_${n.toString(16).toUpperCase()}`) });
+    this.log(`[rooms] ${maps.length} salas del Frente`);
+    return { maps, labels };
   }
 
   /** El mapa de la región, los sitios donde se despierta y la Pokédex. */
@@ -298,12 +331,14 @@ class HeartGoldExtraction {
       Object.assign(plain, { safari: { ...plain.safari, balls: 30, steps: 0, baitAndRocks: true, scripts: { timesUp: script(2), outOfBalls: script(3), outOfBallsMidBattle: script(5), retire: script(6) }, areas } });
       this.pictures(safariPictures(source));
     }
+    // Las dos pantallas propias del Frente Batalla.
+    this.pictures(boardPictures(source));
     const config = phone ? { ...plain, ...(savings ? { savings } : {}), ...(radio ? { radio: radio.config } : {}), phone: phone.config, ...(plain.startMenuNotes ? { startMenuNotes: { ...plain.startMenuNotes, phone: 'phone.note' } } : {}) } : plain;
     this.save('game_config', config);
     // Los textos de Voltorb Flip; los que en DS hablaban de tocar la pantalla están en los propios.
     const flip = flipCardsTexts(this.messages.bank(FLIP_BANK), (raw) => fitText(raw, this.glyphs));
     const own = Object.entries(TEXTS).filter(([k]) => k.startsWith('strings.')).map(([k, v]) => [k.slice(8), v] as const);
-    this.save('strings-en', { ...this.base<Record<string, string>>('strings-en'), ...flip, ...photoTexts(this.messages.bank(PHOTO_BANK), (raw) => fitText(raw, this.glyphs)), ...(reserve && hasSafari(source) ? safariTexts((n) => this.messages.bank(n), (raw) => fitText(raw, this.glyphs)) : {}), ...(seals ? sealTexts((n) => this.messages.bank(n), (raw) => fitText(raw, this.glyphs)) : {}), ...Object.fromEntries(own), ...phone?.texts, ...radio?.texts });
+    this.save('strings-en', { ...this.base<Record<string, string>>('strings-en'), ...flip, ...photoTexts(this.messages.bank(PHOTO_BANK), (raw) => fitText(raw, this.glyphs)), ...(reserve && hasSafari(source) ? safariTexts((n) => this.messages.bank(n), (raw) => fitText(raw, this.glyphs)) : {}), ...(seals ? sealTexts((n) => this.messages.bank(n), (raw) => fitText(raw, this.glyphs)) : {}), ...boardTexts(this.messages.bank('0441'), (raw) => fitText(raw, this.glyphs)), ...Object.fromEntries(own), ...phone?.texts, ...radio?.texts });
 
     this.save('new_game', { flags: [...source.text('files/fielddata/script/scr_seq/scr_seq_0149.s').matchAll(/\bSetFlag (\w+)/g)].map((m) => flagName(m[1] ?? '')) });
     this.save('battle_setting', { ...this.base<Record<string, unknown>>('battle_setting'), playerBacks: { male: 'ethan', female: 'lyra' } });

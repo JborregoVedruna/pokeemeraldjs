@@ -1,5 +1,6 @@
 import { badgeCount, errorText, text as tr } from '@pokejs/core';
 import { GbaText, TEXT_COLORS, type TextColors } from '../gba/GbaText';
+import { measureText } from '../gba/GbaFonts';
 import { GbaWindow } from '../gba/GbaWindow';
 import { PlayerState, pokedexSummary, type SaveSlotSummary } from '@pokejs/core';
 import { pickFromList } from './CursorList';
@@ -43,7 +44,9 @@ export const runSave = async (ctx: MenuContext, write?: (slot: string) => Promis
     [tr('gText_SavingTime'), formatPlayTime(ctx.app.queries.playTimeMs())],
   ];
   const leaveHelp = ctx.help('save');
-  put(0, 1, placeName(String(data.location.mapId)), TEXT_COLORS.green);
+  // Un lugar con un nombre que no cabe en la ventana sale con el de su zona del mapa.
+  const place = placeName(String(data.location.mapId));
+  put(0, 1, measureText('normal', place) > 0x70 ? ctx.app.session.requireMap().data.regionName ?? place : place, TEXT_COLORS.green);
   rows.forEach(([label, value], i) => {
     put(0, 17 + i * 16, label, TEXT_COLORS.dark);
     put(0, 17 + i * 16, value, valueColors, true);

@@ -145,7 +145,7 @@ export const SPECIAL_ACTIONS = [
   'music.fade_out', 'orb_effect.start', 'orb_effect.fade_out',
   // ---- la cámara como objeto (SpawnCameraObject / RemoveCameraObject), la casilla del jugador en VAR_0x8004/5
   // (StorePlayerCoordsInVars) y el combate contra un legendario (BattleSetup_StartLegendaryBattle)
-  'camera.spawn', 'camera.remove', 'player.store_coords', 'battle.legendary',
+  'camera.spawn', 'camera.place', 'camera.remove', 'player.store_coords', 'battle.legendary',
   // ---- la escena de la historia a pantalla completa (specials.storyScene; VAR_0x8004, lo que se pide de ella)
   'scene.play',
   // ---- el hielo fino ya pisado vuelve agrietado al cargar el mapa (SetSootopolisGymCrackedIceMetatiles)

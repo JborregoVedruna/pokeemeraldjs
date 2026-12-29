@@ -1487,5 +1487,10 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
   (`core/domain/world/MapBlocks.ts`). Se ponen hasta treinta objetos por zona, que atraen a otros Pokémon, más cuantos más días lleven
   (`core/domain/safari/SafariAreas.ts`, `SafariAreaService.ts` y `pokeengine/overworld/SafariAreaScreens.ts`). El guarda llama con su segunda prueba, con los lotes
   de objetos y cuando hay Pokémon nuevos. No se cuentan los pasos. Jugar en la zona de un amigo queda para la fase multijugador.
+- **El Frente Batalla.** Las cinco instalaciones, en individual y en dobles, con aliados en la Torre, sus rachas, sus puntos, sus jefes, descansar y seguir otro día, las
+  tiendas de puntos y el juez de los genes. Las salas no son mapas del original, sino escenas: el extractor pinta cada una (`heartgold/rooms.ts`), lee sus guiones, que van en
+  otro lenguaje (`roomScripts.ts`), y los traduce a los del motor (`roomTranslate.ts`). Las reglas están en `core/domain/challenge` y `core/application/challenge`, y se
+  llaman desde los guiones con la orden `challenge`; los datos, en `challenges.json`, que solo tiene HeartGold. La tabla de la Mansión y la ruleta, en
+  `pokeengine/menus/ChallengeBoards.ts`. Pruebas: `johtoFrontier.test.ts` y `test-browser/frontier.test.ts`.
 - **Las preguntas de sí o no de los guiones.** En HeartGold la pregunta va aparte del texto y el motor la daba por contestada que sí sin enseñarla: las pruebas de
   partida no lo veían porque contestan ellas. Ahora sale el menú (`GameConfig.askAfterText`; apagado en los otros juegos).

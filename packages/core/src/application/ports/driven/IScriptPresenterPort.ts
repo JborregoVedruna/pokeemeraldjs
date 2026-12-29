@@ -164,6 +164,23 @@ export interface ListRequest {
   readonly initial?: number;
 }
 
+/** Las casillas de la Mansión Batalla: su tipo (`null`, cualquiera), cómo se llama y su rango. */
+export interface HallBoard {
+  readonly cells: readonly { readonly type: string | null; readonly name: string; readonly rank: number }[];
+  readonly initial: number;
+  /** Este combate es contra quien manda allí: se mete en medio al elegir. */
+  readonly boss: boolean;
+  /** Con quién se juega. */
+  readonly party: readonly PokemonData[];
+}
+
+/** El tablero del salón recreativo: lo que hay en cada casilla, cada cuántos fotogramas salta el cursor y si salta sin orden. */
+export interface ArcadeBoard {
+  readonly panels: readonly number[];
+  readonly delay: number;
+  readonly random: boolean;
+}
+
 export interface QuantityRequest {
   readonly max: number;
   /** Precio por unidad: si se indica, se muestra el total. */
@@ -533,6 +550,10 @@ export interface IScriptPresenterPort {
    * Opcional: sin ella se elige con un menú de opciones.
    */
   chooseStarter?(starters: readonly StarterOption[]): Promise<number>;
+  /** El tablero de tipos de la Mansión Batalla: la casilla elegida. */
+  chooseHallCell?(board: HallBoard): Promise<number>;
+  /** El tablero del salón recreativo: el cursor salta solo y se para con A; la casilla en la que se queda. */
+  spinArcadeBoard?(board: ArcadeBoard): Promise<number>;
   /** Lista con desplazamiento. Devuelve el índice elegido o -1 si se cancela. */
   chooseFromList(request: ListRequest): Promise<number>;
   /** Elegir una cantidad entre 1 y `max`. Devuelve 0 si se cancela. */
@@ -716,7 +737,7 @@ export interface IScriptPresenterPort {
   /** FieldCB_RushInjuredPokemonToCenter: el texto blanco sobre la pantalla en negro tras perder (espera A). */
   showWhiteoutMessage?(pages: readonly string[]): Promise<void>;
   /** SpawnCameraObject: la cámara pasa a seguir a un objeto invisible en esa casilla. */
-  spawnCameraObject?(at: TilePositionData): Promise<void>;
+  spawnCameraObject?(at: TilePositionData, /** En esa casilla aunque la cámara vaya desplazada. */ exact?: boolean): Promise<void>;
   /** applymovement LOCALID_CAMERA: mueve ese objeto (y con él la cámara). */
   moveCameraObject?(steps: readonly MovementStep[]): Promise<void>;
   /** RemoveCameraObject: la cámara vuelve a seguir al jugador. */

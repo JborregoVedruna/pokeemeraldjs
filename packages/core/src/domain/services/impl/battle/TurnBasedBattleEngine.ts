@@ -260,6 +260,8 @@ export class TurnBasedBattleEngine implements BattleEngine {
       if (gen(this.catalog, 'overworldWeatherOverride') >= 9) draft.setField('overworldWeather', 1);
       draft.emit({ type: 'battle.weather_changed', battleId: state.id, weather: setup.initialWeather.weather });
     }
+    // Lo que trae puesto el sitio: Espacio Raro desde el principio.
+    if (setup.trickRoom) draft.setField('trickRoom', setup.trickRoom);
     applyWeatherForms(draft, this.catalog);
     // FIELD_EFFECT_OVERWORLD_TERRAIN: la tormenta del mapa trae Campo Eléctrico y la niebla, Campo de Niebla, sin fin.
     if (setup.initialTerrain) {

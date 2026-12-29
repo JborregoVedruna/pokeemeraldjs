@@ -2080,12 +2080,12 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
    * SpawnCameraObject: un objeto invisible en el centro de lo que se ve (gSaveBlock1Ptr->pos), al que pasa a seguir
    * la cámara con el mismo encuadre.
    */
-  async spawnCameraObject(at: { readonly x: number; readonly y: number }): Promise<void> {
+  async spawnCameraObject(at: { readonly x: number; readonly y: number }, exact = false): Promise<void> {
     this.cameraObject?.destroy();
     const base = CHARACTER_FRAME.height / 2 - TILE_SIZE / 2;
     const cam = this.cameras.main;
     // Si la cámara sigue al jugador con un desfase (tras RemoveCameraObject), el centro está ahí y no en `at`.
-    const p = this.player && cam.followOffset ? { x: this.player.x - cam.followOffset.x, y: this.player.y - cam.followOffset.y + base } : toPixel(at);
+    const p = this.player && cam.followOffset && !exact ? { x: this.player.x - cam.followOffset.x, y: this.player.y - cam.followOffset.y + base } : toPixel(at);
     const obj = this.add.image(p.x, p.y, '__DEFAULT').setVisible(false);
     this.cameraObject = obj;
     cam.stopFollow();

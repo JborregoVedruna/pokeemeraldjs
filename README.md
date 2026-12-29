@@ -966,7 +966,8 @@ apagados en los otros dos juegos.
 8. Pokégear: la agenda, las llamadas, las revanchas y la radio ya están, y también los fotógrafos y su álbum (en el PC del jugador). De la radio falta lo que depende de cosas que aún no hay: las noticias de
    apariciones masivas (en HeartGold no están hechas) y que con la señal de los Unown salgan antes las letras que faltan. Las llamadas de la historia siguen en la ventana de llamadas de GBA.
 9. (Hecho: los sellos de las Poké Ball.) El Pokéwalker y los muebles de casa no se hacen (decidido el 2026-12-29). De los Bonguris solo falta el zumo, que es del Pokéathlon.
-10. Frente Batalla de HeartGold. La Zona Safari personalizable está hecha, menos jugar en la de un amigo (FASE MULTIJUGADOR).
+10. El Frente Batalla (Torre, Fábrica, Mansión, Castillo y salón recreativo) está hecho, sin la grabación de combates, los récords de los amigos ni las partículas y la
+    presentación propia de los jefes. Los modos con otros jugadores, y la Zona Safari de un amigo, son de la FASE MULTIJUGADOR.
 11. Los mecanismos de los gimnasios están hechos (ver el histórico). Solo cambia que el gimnasio de Iris no está a oscuras: al vencer a una médium se le
     apaga la vela, pero no hay luz alrededor de cada una. La escena de Arceus en las
     Ruinas Sinjoh y la de Celebi no están: son de Pokémon que solo se repartían en eventos.

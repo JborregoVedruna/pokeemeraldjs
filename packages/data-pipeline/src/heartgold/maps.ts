@@ -98,7 +98,7 @@ export const borderOf = (tiles: readonly MapTile[], ids: readonly number[], widt
 };
 
 /** El mapa de Tiled: sus dos capas y la hoja. */
-const tiledOf = (id: string, frame: Frame, ids: readonly number[], book: MetatileBook, sheet: ReturnType<MetatileBook['sheet']>): unknown => {
+export const tiledOf = (id: string, frame: Frame, ids: readonly number[], book: MetatileBook, sheet: ReturnType<MetatileBook['sheet']>): unknown => {
   const layer = (n: number, name: string, data: readonly number[]): unknown => ({ id: n, name, type: 'tilelayer', width: frame.width, height: frame.height, x: 0, y: 0, opacity: 1, visible: true, data });
   return {
     type: 'map', version: '1.10', tiledversion: '1.10.2', orientation: 'orthogonal', renderorder: 'right-down', infinite: false,

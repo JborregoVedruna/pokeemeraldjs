@@ -31,6 +31,8 @@ export interface IDataRepositoryPort {
   getMove(id: MoveId): Promise<Move>;
   getAllMoves(): Promise<ReadonlyMap<MoveId, Move>>;
   getAbility(id: AbilityId): Promise<Ability>;
+  /** Los retos de combates seguidos (challenges.json), si el juego los tiene. */
+  getChallenges?(): Promise<import('../../../domain/challenge/Challenge').ChallengeData>;
   /** Todas las habilidades (para los textos de combate con {B_*_ABILITY}). */
   getAllAbilities?(): Promise<ReadonlyMap<AbilityId, Ability>>;
   getItem(id: ItemId): Promise<Item>;

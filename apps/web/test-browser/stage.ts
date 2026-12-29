@@ -253,7 +253,7 @@ export const startStage = async (options: StageOptions = {}): Promise<Stage> => 
     await until(what, () => done, limit);
     return value;
   };
-  const out: Stage = { app, phaser, pad, errors, run, until, press, texts, labels, explore, backToMap, finish, destroy: () => { playing--; console.error = original; phaser.destroy(true); parent.remove(); } };
+  const out: Stage = { app, phaser, pad, errors, run, until, press, texts, labels, explore, backToMap, finish, destroy: () => { if (!parent.isConnected) return; playing--; console.error = original; phaser.destroy(true); parent.remove(); } };
   if (save !== undefined) await until('empieza la partida', () => app.session.currentMap && phaser.scene.isActive('OverworldScene'));
   return out;
 };

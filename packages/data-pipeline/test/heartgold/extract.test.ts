@@ -32,7 +32,7 @@ describe('un HeartGold en miniatura, de principio a fin', () => {
     expect(log.join('\n')).toContain('NewBark: Objeto escondido sin datos: std_perdido');
     expect(log.join('\n')).toContain('Sin dibujo para nobody');
     expect(log.join('\n')).toContain('[maps] 4 mapas');
-    expect(log.join('\n')).toMatch(/1 órdenes sin traducir: BattleTowerAction \(1\)/);
+    expect(log.join('\n')).toMatch(/1 órdenes sin traducir: OrdenPerdida \(1\)/);
     expect(log.at(-1)).toMatch(/^Repartido en /);
     expect(existsSync(out('viejo.txt'))).toBe(false);
     expect(readFileSync(join(dirs.game, 'assets/pokejs/propio.txt'), 'utf8')).toBe('mío');

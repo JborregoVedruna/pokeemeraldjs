@@ -6,14 +6,15 @@ import { pickParty, trainerAt } from '../../domain/trainer/TrainerPool';
 import { enterBattle } from './enterBattle';
 import { ItemId } from '../../domain/items/Item';
 import { playerGimmicks } from '../../domain/battle/PlayerGimmicks';
-import { EMPTY_GAME_CONFIG } from '../../domain/config/GameConfig';
+import { EMPTY_GAME_CONFIG, type GameConfig } from '../../domain/config/GameConfig';
 import { updateGymLeaderRematch } from '../../domain/trainer/Rematch';
 import { markSeen, opponentsSentOut } from '../../domain/pokedex/Pokedex';
 import { ok, err, domainError, type Result } from '../../shared/Result';
 import type { BattleState } from '../../domain/battle/BattleTypes';
-import type { BattleEngine } from '../../domain/services/BattleEngine';
+import type { BattleEngine, BattleSetup } from '../../domain/services/BattleEngine';
 import type { PokemonFactory } from '../../domain/services/PokemonFactory';
-import type { Trainer } from '../../domain/trainer/Trainer';
+import type { Weather } from '../../domain/battle/Weather';
+import type { Trainer, TrainerPokemonTemplate } from '../../domain/trainer/Trainer';
 import type { PokemonData } from '../../domain/pokemon/PokemonInstance';
 import { hourForBattle } from './battleHour';
 import type { IClockPort } from '../ports/driven/IClockPort';
@@ -38,6 +39,14 @@ export interface PickedTeams extends TrainerParties {
   readonly own: readonly PokemonData[];
   readonly double: boolean;
 }
+
+/** Los turnos que dura Espacio Raro. */
+const TRICK_ROOM_TURNS = 5;
+
+/** El Pokémon con lo que su plantilla dice que trae ya encima: problema de estado y PS de menos. */
+const withCondition = (mon: PokemonData, { status, hpPercent }: TrainerPokemonTemplate): PokemonData => ({
+  ...mon, ...(status ? { status } : {}), ...(hpPercent !== undefined ? { currentHp: Math.max(1, Math.floor((mon.stats.hp * hpPercent) / 100)) } : {}),
+});
 
 /**
  * Empieza un combate contra un entrenador: crea su equipo a partir de las
@@ -92,8 +101,7 @@ export class StartTrainerBattleUseCase {
       opponentParty: party,
       opponentTrainer: trainer,
       ...(second && double ? { opponentTrainerB: second, opponentOwners: [...partyA.map(() => 0), ...partyB.map(() => 1)] } : {}),
-      // El clima del mapa sigue en el combate (lluvia, sol, tormenta de arena…).
-      initialWeather: { weather: battleWeatherFor(this.session.weather, config), turnsLeft: null },
+      ...this.sky(config),
       initialTerrain: battleTerrainFor(this.session.weather, config),
       canEscape: false,
       playerTrainerId: player.data.trainerId,
@@ -133,6 +141,14 @@ export class StartTrainerBattleUseCase {
     return { trainer, second, partner, ...(await this.parties(trainer, second, partner)) };
   }
 
+  /** El tiempo con el que empieza: el del combate, si trae el suyo, o el que haga en el mapa (lluvia, sol, tormenta de arena…). */
+  private sky(config: GameConfig): Pick<BattleSetup, 'initialWeather' | 'trickRoom'> {
+    const own = this.session.pendingTrainerBattle?.weather;
+    // Espacio Raro no es un tiempo, pero viene igual.
+    if (own === 'trick_room') return { initialWeather: { weather: 'none', turnsLeft: null }, trickRoom: TRICK_ROOM_TURNS };
+    return { initialWeather: { weather: own ? own as Weather : battleWeatherFor(this.session.weather, config), turnsLeft: null } };
+  }
+
   /** CreateNPCTrainerParty: el equipo de cada entrenador, a partir de sus plantillas. */
   private async parties(trainer: Trainer, second: Trainer | null, partner: Trainer | null): Promise<TrainerParties> {
     const moves = await this.data.getAllMoves();
@@ -142,7 +158,8 @@ export class StartTrainerBattleUseCase {
       for (const template of t.party) {
         const species = await this.data.getSpecies(template.speciesId);
         const mon = this.factory.create({ species, level: template.level, moves, template, ability: feature(config, 'trainers.randomAbility'), originalTrainer: { name: t.name, id: 0 } }, this.random).toJSON();
-        out.push(t.ball && gen(config, 'trainerClassPokeBalls') >= 7 ? { ...mon, caughtBall: ItemId(t.ball) } : mon);
+        const ready = withCondition(mon, template);
+        out.push(t.ball && gen(config, 'trainerClassPokeBalls') >= 7 ? { ...ready, caughtBall: ItemId(t.ball) } : ready);
       }
       return out;
     };
@@ -205,7 +222,7 @@ export class StartTrainerBattleUseCase {
       opponentParty: [...partyA, ...partyB],
       opponentTrainer: trainer,
       ...(second ? { opponentTrainerB: second, opponentOwners: [...partyA.map(() => 0), ...partyB.map(() => 1)] } : {}),
-      initialWeather: { weather: battleWeatherFor(this.session.weather, config), turnsLeft: null },
+      ...this.sky(config),
       initialTerrain: battleTerrainFor(this.session.weather, config),
       canEscape: false,
       playerTrainerId: player.data.trainerId,

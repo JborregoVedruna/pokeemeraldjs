@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { DemoStopped, textPages } from '@pokejs/core';
-import type { BringPickView, DemoScript, DomeTreeView, MiningController, PokemonData, TradeView } from '@pokejs/core';
+import type { ArcadeBoard, BringPickView, HallBoard, DemoScript, DomeTreeView, MiningController, PokemonData, TradeView } from '@pokejs/core';
 import { runTrade } from '../menus/TradeScreen';
 import { runStarterChoose } from '../menus/StarterScreen';
 import type { BattleCatalog, BerryBlenderController, CreditsView, HallOfFamePcView, HallOfFameView, ContestController, ContestPainting, DecorationController, EasyChatRequest, ForgetMoveRequest, MoveRelearnerChoice, MoveRelearnerView, GameApplication, MailView, IAudioPort, MartBuyController, MartSellController, StarterOption, StorageController } from '@pokejs/core';
@@ -21,6 +21,7 @@ import { resetCasePlaces } from '../menus/CaseScreen';
 import { useRegisteredItem } from '../menus/itemFlows';
 import { runMining } from '../menus/MiningScreen';
 import { runBringPick } from '../menus/BringPickScreen';
+import { runArcadeBoard, runHallBoard } from '../menus/ChallengeBoards';
 import { runFactorySelect, runFactorySwap } from '../menus/FactoryScreen';
 import { runDomeTree } from '../menus/DomeScreen';
 import { chooseHalfParty, showMultiParties, choosePartyInBattle, choosePartyMon, type BattlePartyRequest } from '../menus/PartyScreen';
@@ -83,6 +84,9 @@ export type MenuRequest =
   /** El cuadro del torneo del Domo (battle_dome.c). */
   | { readonly kind: 'domeTree'; readonly view: DomeTreeView }
   | { readonly kind: 'factorySwap'; readonly party: readonly PokemonData[]; readonly enemies: readonly PokemonData[] }
+  /** La tabla de tipos de la Mansión y la ruleta del salón recreativo (ver menus/ChallengeBoards.ts). */
+  | { readonly kind: 'hallBoard'; readonly board: HallBoard }
+  | { readonly kind: 'arcadeBoard'; readonly board: ArcadeBoard }
   /** special SaveGame: el mismo diálogo de GUARDAR del menú START. */
   | { readonly kind: 'saveGame'; readonly write: (slot: string) => Promise<boolean> }
   /** Leer una carta (mail.c). */
@@ -126,7 +130,7 @@ export type MenuResult<R extends MenuRequest> = R extends { kind: 'easychat' }
       ? NewGameProfile
       : R extends { kind: 'starter' }
         ? number
-        : R extends { kind: 'battleParty' | 'pokeblockCase' | 'choosePartyMon' }
+        : R extends { kind: 'battleParty' | 'hallBoard' | 'arcadeBoard' | 'pokeblockCase' | 'choosePartyMon' }
           ? number
           : R extends { kind: 'monName' }
             ? string
@@ -396,6 +400,10 @@ export class MenuScene extends Phaser.Scene {
         return runBringPick(ctx, request.view);
       case 'factorySelect':
         return runFactorySelect(ctx, request.mons);
+      case 'hallBoard':
+        return runHallBoard(ctx, request.board);
+      case 'arcadeBoard':
+        return runArcadeBoard(ctx, request.board);
       case 'factorySwap':
         return runFactorySwap(ctx, request.party, request.enemies);
       case 'saveGame':
@@ -530,6 +538,8 @@ const afterFailure = (request: MenuRequest): unknown => {
     case 'title':
       return { kind: 'new' };
     case 'starter':
+    case 'hallBoard':
+    case 'arcadeBoard':
       return 0;
     case 'battleParty':
       return -1;

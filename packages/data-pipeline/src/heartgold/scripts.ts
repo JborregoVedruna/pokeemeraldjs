@@ -86,8 +86,8 @@ const constantsOf = ({ source, machines, base }: ScriptOptions, labels: Readonly
   for (const [name, n] of source.constants('include/constants/species.h')) if (name.startsWith('SPECIES_')) own.set(`SPECIES_${speciesId(name).toUpperCase()}`, n);
   for (const [name, n] of source.constants('include/constants/moves.h')) if (name.startsWith('MOVE_')) own.set(`MOVE_${moveId(name).toUpperCase()}`, n);
   const out: Record<string, number> = { ...base.constants };
-  // Los objetos y las especies, todos: el motor también los pone en variables por su cuenta (lo que compra mamá o lo que se captura en el concurso).
-  for (const [name, n] of own) if (/^(ITEM|SPECIES)_/.test(name) && !(name in out)) out[name] = n;
+  // Los objetos, las especies y los movimientos, todos: el motor también los pone en variables por su cuenta (lo que compra mamá o lo que se captura en el concurso, o un movimiento de los aliados de la Torre).
+  for (const [name, n] of own) if (/^(ITEM|SPECIES|MOVE)_/.test(name) && !(name in out)) out[name] = n;
   for (const label of Object.values(labels)) {
     if (label.kind !== 'script') continue;
     for (const c of label.commands) for (const arg of c.args) if (typeof arg === 'string' && !(arg in out) && own.has(arg)) out[arg] = own.get(arg) ?? 0;
@@ -111,11 +111,11 @@ export const buildScripts = (options: ScriptOptions, sprites: ReadonlyMap<string
   const items = itemsByNumber(source);
   const ratings = dexRatings(source);
   const contestants = readContestants(source);
-  const translate = (bank: RawBank, textBank: string, origin: Origin): void => {
+  const translate = (bank: RawBank, textBank: string, origin: Origin, place?: string): void => {
     const named = [...eventConstants(source, bank.code)];
     const people = new Map(named.filter(([name]) => name.startsWith('obj_')).map(([name, n]) => [name, n + 1] as const));
     const done = translateBank({ ...bank, blocks: nameItems(bank.blocks, items) }, {
-      refs, messages: textBank, origin, people, missing, ratings, contestants, ...(options.contacts ? { contacts: options.contacts } : {}), constants: new Map(named.filter(([name]) => /^[A-Z]/.test(name))),
+      refs, messages: textBank, origin, ...(place ? { place } : {}), people, missing, ratings, contestants, ...(options.contacts ? { contacts: options.contacts } : {}), constants: new Map(named.filter(([name]) => /^[A-Z]/.test(name))),
       item: (c) => itemId(c, machines), species: speciesId, move: moveId,
       // Casi siempre por su nombre; el tren, por su número.
       map: (constant) => byConstant.get(constant) ?? maps.find((m) => String(m.header.number) === constant) ?? null,
@@ -126,7 +126,7 @@ export const buildScripts = (options: ScriptOptions, sprites: ReadonlyMap<string
   };
   for (const map of maps) {
     const bank = banks.get(bankNumber(map.header.fields['scriptsBank'] ?? ''));
-    if (bank) translate(bank, bankNumber(map.header.fields['msgBank'] ?? ''), map.origin);
+    if (bank) translate(bank, bankNumber(map.header.fields['msgBank'] ?? ''), map.origin, map.name);
   }
   for (const common of refs.banks) {
     const bank = banks.get(common.scripts);

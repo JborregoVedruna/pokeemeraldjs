@@ -2,6 +2,7 @@ import { deflateSync } from 'node:zlib';
 import { writeChunks } from '../../src/lib/png';
 import { buildingOf, fx32, landOf, matrixOf, narcOf, nitroOf, platesOf, rgb, squareModel, texBlock, u16, u32 } from './nitro';
 import { archiveOf, bankOf, sequenceOf, voiceOf, waveOf, wavesOf } from './soundKit';
+import { frontier } from './frontierKit';
 import { BANKS_C } from './translate.kit';
 
 /** Un PNG con índices de color (un byte por punto). */
@@ -82,6 +83,10 @@ export const miniGame = (): Record<string, string | Buffer> => {
   const grass = nitroOf('BTX0', texBlock([{ name: 'grass', format: 4, texels: Buffer.alloc(64) }], [['grass_pl', [rgb(0, 31, 0), rgb(31, 0, 0)]]]));
   const area = Buffer.concat([u16(0, 0, 0), Buffer.from([1, 0])]);
   return {
+    // Las salas del Frente Batalla y sus tablas, con los textos que piden.
+    ...frontier(),
+    ...Object.fromEntries(['0032', '0095', '0096', '0097', '0098', '0195', '0426', '0441'].map((bank) => [`files/msgdata/msg/msg_${bank}.gmm`, texts({ 1: 'Welcome to the room!', 24: 'The {STRVAR_1 15, 0, 0} type?', 31: 'The boss?', 32: 'Wait!' })])),
+    'files/msgdata/msg/msg_0027.gmm': texts({ 0: 'Ana', 1: 'Ben' }), 'files/msgdata/msg/msg_0724.gmm': texts({ 0: 'Hi!', 1: 'I won!', 2: 'I lost!', 3: 'Yo!' }), 'files/msgdata/msg/msg_0735.gmm': texts({ 0: 'Normal', 1: 'Fighting' }),
     'src/script_manager.c': BANKS_C,
     'include/constants/std_script.h': '#define std_nurse_joy 2000\n#define std_pokemart 2001\n#define std_special_mart 2002\n#define std_item 7000\n#define std_hidden 8000\n#define std_common 10000\n',
     'include/constants/maps.h': '#define MAP_EVERYWHERE 0 // MAP_ALL\n#define MAP_NEW_BARK 1 // MAP_T20\n#define MAP_ROUTE_29 2 // MAP_R29\n#define MAP_NEW_BARK_PLAYER_HOUSE_1F 3 // MAP_T20R0201\n#define MAP_NEW_BARK_PLAYER_HOUSE_2F 4 // MAP_T20R0202\n',
@@ -110,7 +115,7 @@ export const miniGame = (): Record<string, string | Buffer> => {
     [`${events}/059_T20R0201.json`]: JSON.stringify({ objects: [{ ...person, id: 'obj_T20R0201_gsmama', spriteId: 'SPRITE_GSMAMA', scriptId: 0, x: 15, z: 13 }], warps: [{ x: 14, z: 18, header: 'MAP_NEW_BARK', anchor: 0 }, { x: 13, z: 12, header: 'MAP_EVERYWHERE', anchor: 256 }] }),
     [`${events}/059_T20R0202.json`]: '{}',
     [`${scripts}/event_T20.h`]: '#define obj_T20_silver 0\n#define MI_NUMERO 4\n',
-    [`${scripts}/scr_seq_0842_T20.s`]: 'scr_seq_T20_000:\n\tGetPersonCoords obj_T20_silver, VAR_TEMP_x4000, VAR_TEMP_x4001\n\tNPCMsg msg_0542_T20_00001\n\tGiveItemNoCheck ITEM_POTION, 1\n\tSetVar VAR_OBJ_0, SPRITE_HERO\n\tSetVar VAR_A, SPECIES_PIDGEY\n\tSetVar VAR_A, MOVE_CUT\n\tMenuInit 1, 1, 0, 0, VAR_SPECIAL_RESULT\n\tMenuItemAdd 2, 255, 0\n\tMenuExec\n\tBattleTowerAction 3\n\tEnd\nscr_seq_T20_001:\n\tEnd\n',
+    [`${scripts}/scr_seq_0842_T20.s`]: 'scr_seq_T20_000:\n\tGetPersonCoords obj_T20_silver, VAR_TEMP_x4000, VAR_TEMP_x4001\n\tNPCMsg msg_0542_T20_00001\n\tGiveItemNoCheck ITEM_POTION, 1\n\tSetVar VAR_OBJ_0, SPRITE_HERO\n\tSetVar VAR_A, SPECIES_PIDGEY\n\tSetVar VAR_A, MOVE_CUT\n\tMenuInit 1, 1, 0, 0, VAR_SPECIAL_RESULT\n\tMenuItemAdd 2, 255, 0\n\tMenuExec\n\tOrdenPerdida 3\n\tEnd\nscr_seq_T20_001:\n\tEnd\n',
     [`${scripts}/scr_seq_0843_T20R0201.s`]: 'scr_seq_T20R0201_000:\n\tEnd\n', [`${scripts}/scr_seq_0900_R29.s`]: 'scr_seq_R29_000:\n\tEnd\n', [`${scripts}/scr_seq_0003.s`]: 'scr_seq_0003_000:\n\tNPCMsg 0\n\tEnd\n',
     [`${scripts}/scr_seq_0615_T20_hdr.s`]: '\tInitScriptEntry_OnTransition _EV_scr_seq_T20_001 + 1\n\tInitScriptGoToIfEqual VAR_SCENE, 2, _EV_scr_seq_T20_001 + 1\n\tInitScriptGoToIfEqual VAR_SCENE, 3, 0\n',
     [`${scripts}/scr_seq_0616_T20R0201_hdr.s`]: '\tInitScriptEntry_OnLoad _EV_scr_seq_T20R0201_000 + 1\n',

@@ -21,7 +21,7 @@ const ORDERS: readonly (readonly [theirs: string, ours: string])[] = [
   ['AddVar VAR_SPECIAL_x8004, VAR_TEMP_x400F', 'addvar VAR_0x8004 VAR_TEMP_F'],
   ['PartySelectUI', 'special ChoosePartyMon; waitstate; copyvar VAR_0x8011 VAR_0x8004'],
   ['GetPartySelection VAR_SPECIAL_x8001', 'copyvar VAR_0x8001 VAR_0x8011; call_if_eq VAR_0x8011 6 {setvar VAR_0x8001 255; return}'],
-  ['GetPartyMonSpecies VAR_SPECIAL_x8001, VAR_SPECIAL_x8002', 'copyvar VAR_0x8012 VAR_0x8004; copyvar VAR_0x8004 VAR_0x8001; copyvar VAR_0x8010 VAR_RESULT; specialvar VAR_RESULT ScriptGetPartyMonSpecies; copyvar VAR_0x8002 VAR_RESULT; copyvar VAR_RESULT VAR_0x8010; copyvar VAR_0x8004 VAR_0x8012'],
+  ['GetPartyMonSpecies VAR_SPECIAL_x8001, VAR_SPECIAL_x8002', 'copyvar VAR_0x8010 VAR_RESULT; copyvar VAR_0x8012 VAR_0x8004; copyvar VAR_0x8004 VAR_0x8001; specialvar VAR_RESULT IsSelectedMonEgg; copyvar VAR_0x8016 VAR_RESULT; specialvar VAR_RESULT ScriptGetPartyMonSpecies; copyvar VAR_0x8004 VAR_0x8012; call_if_eq VAR_0x8016 1 {setvar VAR_RESULT 0; return}; copyvar VAR_0x8002 VAR_RESULT; copyvar VAR_RESULT VAR_0x8010'],
   ['CopyVar VAR_SPECIAL_x8003, VAR_SPECIAL_RESULT', 'copyvar VAR_0x8003 VAR_RESULT'],
   ['BufferPartyMonNick 0, VAR_SPECIAL_x8001', 'bufferpartymonnick STR_VAR_1 VAR_0x8001'],
   ['BufferMoveName 1, VAR_SPECIAL_x8003', 'buffermovename STR_VAR_2 VAR_0x8003'],
@@ -242,8 +242,8 @@ const ORDERS: readonly (readonly [theirs: string, ours: string])[] = [
   ['HidePerson VAR_SPECIAL_x8004', 'removeobject VAR_0x8004'],
   ['MovePersonFacing obj_T20_mama, 105, 0, VAR_TEMP_x4000, DIR_NADA', 'copyvar VAR_0x8013 VAR_TEMP_0; subvar VAR_0x8013 200; setobjectxyperm obj_T20_mama 5 VAR_0x8013; copyvar VAR_0x8013 VAR_TEMP_0; subvar VAR_0x8013 200; setobjectxy obj_T20_mama 5 VAR_0x8013'],
   ['SetObjectFacing obj_T20_mama, 9', 'turnobject obj_T20_mama DIR_SOUTH'],
-  ['BattleTowerAction 1, VAR_SPECIAL_RESULT', 'setvar VAR_RESULT 0'],
-  ['BattleTowerAction 1', ''],
+  ['OrdenPerdida 1, VAR_SPECIAL_RESULT', 'setvar VAR_RESULT 0'],
+  ['OrdenPerdida 1', ''],
   ['FollowMonFacePlayer', ''],
 ];
 
@@ -254,9 +254,9 @@ describe('las órdenes de HeartGold', () => {
 
   it('lo que no sabe hacer se apunta, salvo lo que en GBA no se ve', () => {
     const context = contextOf();
-    single('BattleTowerAction 1, VAR_SPECIAL_RESULT', context);
+    single('OrdenPerdida 1, VAR_SPECIAL_RESULT', context);
     single('FollowMonFacePlayer', context);
-    expect(context.lost).toEqual(['BattleTowerAction']);
+    expect(context.lost).toEqual(['OrdenPerdida']);
   });
 });
 

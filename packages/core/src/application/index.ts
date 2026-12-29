@@ -21,6 +21,8 @@ export * from './contest/ContestService';
 export * from './frontier/FrontierService';
 export * from './frontier/BattleTowerService';
 export * from './frontier/FacilityService';
+export * from './challenge/ChallengeService';
+export * from './challenge/ChallengeFlow';
 export * from './blender/BerryBlenderService';
 export * from './pokeblock/PokeblockService';
 export * from './npc/RotatingNpcService';

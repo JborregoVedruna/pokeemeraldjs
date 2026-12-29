@@ -14,6 +14,7 @@ import type { RawBank, RawBlock, RawCommand } from './scriptSource';
 import { SAVINGS_VARS } from './savings';
 import { CONTEST_BANK, CONTEST_NAMES, type Contestant } from './bugContest';
 import { CLASS_NAME_BANK, MACHINE_VARS, OUTFITS } from './ids';
+import { challengeCommand, splitMenu, withoutLink } from './challengeScripts';
 import { APRICORN_SCRIPTS, APRICORN_VARS, KURT } from './apricorns';
 
 /** Una marca ya traducida. */
@@ -31,6 +32,8 @@ export interface TranslateContext {
   /** El banco de textos del mapa (o del guion común). */
   readonly messages: string;
   readonly origin: Origin;
+  /** El mapa del guion, si es de uno. */
+  readonly place?: string;
   /** El número de cada persona (`obj_T20_gsrivel` → 1), para las variables que la nombran. */
   readonly people: ReadonlyMap<string, number>;
   /** Los números con nombre propio de sus guiones (`event_*.h`). */
@@ -66,6 +69,8 @@ const KEEP = 'VAR_0x8010';
 const PICK = 'VAR_0x8011';
 /** Los capturados que se están valorando. */
 const RATED = 'VAR_0x8015';
+/** Si el elegido es un huevo. */
+const IS_EGG = 'VAR_0x8016';
 const LOCAL_X = 'VAR_0x8012';
 const LOCAL_Y = 'VAR_0x8013';
 /** El intercambio que se está haciendo. */
@@ -228,11 +233,13 @@ class BankTranslator {
   private extra = 0;
   /** El menú que se está montando es el de la contraseña de Buena. */
   private passwordMenu = false;
+  /** El menú de este trozo se monta entre varios: va opción a opción. */
+  private pieces = false;
 
   private readonly bank: RawBank;
 
   constructor(bank: RawBank, private readonly context: TranslateContext) {
-    const blocks = queued(numberedPeople(bank.blocks));
+    const blocks = queued(numberedPeople(withoutLink(bank.code, bank.blocks)));
     this.bank = { ...bank, blocks: [...blocks, ...afterStatic(blocks)] };
     this.code = bank.code;
     this.names = new Set(this.bank.blocks.map((b) => b.name));
@@ -247,6 +254,7 @@ class BankTranslator {
         return;
       }
       const commands: ScriptCommand[] = [];
+      this.pieces = splitMenu(block);
       for (const raw of withoutFades(block.commands)) {
         commands.push(...this.command(raw));
         if (ENDS.has(raw.op)) break;
@@ -387,6 +395,7 @@ class BankTranslator {
 
   /** Menús: las opciones se apuntan y salen todas juntas al abrirlo. */
   private openMenu(args: readonly string[], bank: string): ScriptCommand[] {
+    if (this.pieces) return [cmd('menuclear')];
     this.menu = { result: variableName(args[4] ?? 'VAR_SPECIAL_RESULT'), bank, cancel: this.value(args[3]) !== 0, items: [] };
     return [];
   }
@@ -394,6 +403,7 @@ class BankTranslator {
   /** Abre el menú apuntado y deja en su variable el valor de lo elegido. */
   private runMenu(): ScriptCommand[] {
     const { menu } = this;
+    if (this.pieces) return [cmd('menushow', 1)];
     if (!menu) return [];
     this.menu = null;
     if (this.passwordMenu) return this.askPassword(menu.result);
@@ -533,6 +543,8 @@ class BankTranslator {
         const { menu } = this;
         const named = /^msg_(\d{4})(?:_\w+?)?_(\d{5})$/.exec(a ?? '');
         const value = v(op === 'MenuItemAdd' ? c : b);
+        // Los mostradores del Frente empiezan el menú en un trozo y lo acaban en otro.
+        if (this.pieces) return [cmd('menuitem', named ? textLabel(named[1] ?? '', Number(named[2])) : textLabel(this.context.messages, Number(a)), value)];
         // Las respuestas de la contraseña de Buena van en una variable: se montan todos los menús posibles.
         if (menu && (a ?? '').startsWith('VAR_')) {
           this.passwordMenu = true;
@@ -700,7 +712,7 @@ class BankTranslator {
       case 'UnsetPhoneCallTrigger': return [cmd('clearflag', `FLAG_PHONE_${a}`)];
       // Las tarjetas del Pokégear: la 2 es la radio; el mapa va siempre puesto.
       case 'RegisterPokegearCard': return v(a) === 2 ? [cmd('setflag', RADIO_FLAG)] : [];
-      case 'RadioMusicIsPlaying': return this.keeping(v(a), ...this.into(b, cmd('specialvar', 'VAR_RESULT', op)));
+      case 'RadioMusicIsPlaying': return this.into(b, ...this.keeping(v(a), cmd('specialvar', 'VAR_RESULT', op)));
       case 'GetBuenasPassword': return this.password(a, b);
       case 'SetPokegearMapUnlockLevel': return [cmd('setvar', 'VAR_POKEGEAR_MAP', v(a))];
 
@@ -728,7 +740,8 @@ class BankTranslator {
       case 'GetPartyLeadAlive': return [cmd('specialvar', variableName(a ?? ''), 'GetFirstAbleMon')];
       case 'GetFollowPokePartyIndex': return [cmd('setvar', variableName(a ?? ''), 0)];
       case 'GetPartyMonSpecies':
-        return this.keeping(v(a), ...this.into(b, cmd('specialvar', 'VAR_RESULT', 'ScriptGetPartyMonSpecies')));
+        // Un huevo cuenta como ninguna especie; el motor contesta la que hay dentro.
+        return this.into(b, ...this.keeping(v(a), cmd('specialvar', 'VAR_RESULT', 'IsSelectedMonEgg'), cmd('copyvar', IS_EGG, 'VAR_RESULT'), cmd('specialvar', 'VAR_RESULT', 'ScriptGetPartyMonSpecies')), cmd('call_if_eq', IS_EGG, 1, this.helper(cmd('setvar', 'VAR_RESULT', 0))));
       // 255 es el del concurso de bichos.
       case 'NicknameInput': return a === '255' ? [cmd('special', 'NameBugContestMon')] : [...this.keeping(v(a), cmd('special', 'ChangePokemonNickname'), cmd('waitstate')), cmd('setvar', variableName(b ?? ''), 0)];
       case 'ChooseStarter': return [cmd('special', 'ChooseStarter'), cmd('waitstate')];
@@ -795,8 +808,8 @@ class BankTranslator {
 
       // Lo que en GBA se hace de otra manera o no puede cambiar.
       case 'GetItemQuantity': return [...this.into(b, cmd('checkitem', v(a), 1))];
-      case 'PlayerHasSpecies': return this.keeping(v(b), ...this.into(a, cmd('specialvar', 'VAR_RESULT', 'DoesPlayerPartyContainSpecies')));
-      case 'PartyHasSpecies': return this.keeping(v(a), ...this.into(b, cmd('specialvar', 'VAR_RESULT', 'DoesPlayerPartyContainSpecies')));
+      case 'PlayerHasSpecies': return this.into(a, ...this.keeping(v(b), cmd('specialvar', 'VAR_RESULT', 'DoesPlayerPartyContainSpecies')));
+      case 'PartyHasSpecies': return this.into(b, ...this.keeping(v(a), cmd('specialvar', 'VAR_RESULT', 'DoesPlayerPartyContainSpecies')));
       case 'MonHasMove': return [...this.into(PICK, cmd('checkpartymove', v(b))), cmd('setvar', variableName(a ?? ''), 1), cmd('call_if_eq', PICK, 6, this.helper(cmd('setvar', variableName(a ?? ''), 0)))];
       case 'LoadNPCTrade': return [cmd('setvar', TRADE, v(a))];
       case 'NPCTradeGetReqSpecies': return [cmd('copyvar', 'VAR_0x8005', TRADE), ...this.into(a, cmd('specialvar', 'VAR_RESULT', 'GetInGameTradeSpeciesInfo'))];
@@ -821,7 +834,11 @@ class BankTranslator {
       case 'GiveRunningShoes': return [cmd('setflag', 'FLAG_SYS_B_DASH')];
       case 'GivePokedex': return [cmd('setflag', 'FLAG_SYS_POKEDEX_GET')];
       case 'EncounterMusic': case 'TrainerMessage': return [];
-      case 'SaveGameNormal': return this.into(a, cmd('special', 'SaveGame'), cmd('waitstate'));
+      // Aquí siempre se puede guardar: como si todavía no hubiera partida, que lo de machacar otra lo pregunta el menú de las ranuras.
+      case 'GetSaveFileState': case 'CheckExtraSaveChunksExist': return [cmd('setvar', variableName(a ?? ''), 1)];
+      // En el Frente ya se ha preguntado antes: se guarda donde se guardó, sin más.
+      case 'SaveGameNormal': if (/^D3[12]R/.test(this.code)) return [cmd('challenge', 'save', 0), cmd('setvar', variableName(a ?? ''), 1)];
+        return this.into(a, cmd('special', 'SaveGame'), cmd('waitstate'));
       case 'PlayHideoutAlarm': return [cmd('playse', 'SE_PIN')];
       case 'ShowPokemonPicWindow': return [cmd('showmonpic', v(a), 10, 3)];
       case 'ClosePokemonPicWindow': return [cmd('hidemonpic')];
@@ -841,7 +858,7 @@ class BankTranslator {
       // Los ahorros: si hay por lo menos esa cantidad; si está lleno el bote (0) o la cartera; y meter (0) o sacar.
       case 'CheckBankBalance': return this.savedInto(a, v(b));
       case 'BankOrWalletIsFull': return Number(a) === 0 ? this.savedInto(b, SAVINGS_VARS.max) : this.into(b, cmd('checkmoney', SAVINGS_VARS.max));
-      case 'BankTransaction': return this.keeping(v(a), ...this.into(b, cmd('specialvar', 'VAR_RESULT', op)));
+      case 'BankTransaction': return this.into(b, ...this.keeping(v(a), cmd('specialvar', 'VAR_RESULT', op)));
       case 'ShowSavingsBox': return this.keeping(1, cmd('special', 'SavingsBox'));
       case 'HideSavingsBox': return this.keeping(0, cmd('special', 'SavingsBox'));
       // Los Bonguris: el árbol, si le queda, lo que da y meterlo en la bolsa.
@@ -857,9 +874,9 @@ class BankTranslator {
       case 'ClearKurtApricorn': return [cmd('setvar', KURT.balls, 0)];
       // El concurso de bichos: empezar y acabar, quién se presenta, lo que queda, y los resultados (el puesto, el premio y lo que trae el jugador).
       case 'BugContestAction': return [cmd('special', a === '0' ? 'StartBugContest' : 'EndBugContest')];
-      case 'IsBugContestantRegistered': return this.keeping(v(a), ...this.into(b, cmd('specialvar', 'VAR_RESULT', op)));
+      case 'IsBugContestantRegistered': return this.into(b, ...this.keeping(v(a), cmd('specialvar', 'VAR_RESULT', op)));
       case 'BugContestGetTimeLeft': return [cmd('specialvar', PICK, 'GetBugContestTimeLeft'), cmd('buffernumberstring', slot(a), PICK)];
-      case 'BufferBugContestMonNick': return this.keeping(Number(a) + (Number(a) < 3 ? 0 : 1), ...this.into(b, cmd('specialvar', 'VAR_RESULT', 'BufferBugContestMon')));
+      case 'BufferBugContestMonNick': return this.into(b, ...this.keeping(Number(a) + (Number(a) < 3 ? 0 : 1), cmd('specialvar', 'VAR_RESULT', 'BufferBugContestMon')));
       case 'JudgeBugContest': return [cmd('special', op), ...[a, b, c].map((to, i) => cmd('copyvar', variableName(to ?? ''), `VAR_0x800${4 + i}`))];
       // Quién ha quedado en un puesto: el nombre, lo que trae, su clase y los puntos.
       case 'BufferBugContestWinner': return [
@@ -887,11 +904,19 @@ class BankTranslator {
       case 'GetDexEvalResult': return this.rate(Number(a), b);
       case 'NatDexFlagAction': return Number(a) === 1 ? [cmd('special', 'EnableNationalPokedex')] : this.into(b, cmd('specialvar', 'VAR_RESULT', 'IsNationalPokedexEnabled'));
       case 'SetSpecialSpawnWarp': return [];
-      default: return this.unknown(op, args);
+      default: return this.challenge({ op, args }) ?? this.unknown(op, args);
     }
   }
 
-  /** Con el hueco del equipo en VAR_0x8004, como lo piden los `special`, sin perder lo que hubiera. */
+  /** Las órdenes de los mostradores del Frente Batalla. */
+  private challenge(command: RawCommand): ScriptCommand[] | null {
+    return challengeCommand(command, {
+      value: (arg) => this.value(arg), variable: (arg) => variableName(arg ?? ''), here: this.context.place ?? '', map: this.context.map,
+      slot: (n) => Number(textSlot(Number(n)).replace('STR_VAR_', '')) - 1, say: (n) => this.message(this.text(n)),
+    });
+  }
+
+  /** Con el hueco del equipo en VAR_0x8004, como lo piden los `special`, sin perder lo que hubiera. Lo que se saque se pasa a su sitio después (`into` por fuera): puede ser la misma variable. */
   private keeping(slot: ScriptArg, ...commands: ScriptCommand[]): ScriptCommand[] {
     return [cmd('copyvar', LOCAL_X, 'VAR_0x8004'), cmd('copyvar', 'VAR_0x8004', slot), ...commands, cmd('copyvar', 'VAR_0x8004', LOCAL_X)];
   }

@@ -20,7 +20,7 @@ import {
   type EasyChatData,
   type TrainerHillData,
   type TrainerTowerData,
-  type FrontierData,
+  type FrontierData, type ChallengeData,
   type DecorationData,
   type BerryData,
   type FeatureConfig,
@@ -156,6 +156,10 @@ export class FetchDataRepository implements IDataRepositoryPort {
   /** Las bayas. */
   getBerries(): Promise<BerryData> {
     return this.json<BerryData>('berries.json');
+  }
+  /** Los retos de combates seguidos (challenges.json). */
+  getChallenges(): Promise<ChallengeData> {
+    return this.json<ChallengeData>('challenges.json');
   }
   /** La Colina Entrenador (trainer_hill.json). */
   getTrainerTower(): Promise<TrainerTowerData> {

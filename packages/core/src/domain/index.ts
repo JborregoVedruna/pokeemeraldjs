@@ -85,3 +85,8 @@ export * from './frontier/PyramidRandom';
 export * from './frontier/FrontierResults';
 export * from './pokemon/Relearner';
 export * from './cinema/Storyboard';
+export * from './challenge/Challenge';
+export * from './challenge/Factory';
+export * from './challenge/Hall';
+export * from './challenge/Castle';
+export * from './challenge/Arcade';

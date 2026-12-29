@@ -94,6 +94,8 @@ export type ScriptEffect =
   /** trainerbattle_*: combate contra un entrenador (ya comprobado que no estaba derrotado). */
   | {
       readonly kind: 'trainer_battle';
+      /** El tiempo con el que empieza, si no es el del mapa. */
+      readonly weather?: string;
       readonly trainer: string;
       readonly intro: readonly string[] | null;
       readonly defeat: readonly string[] | null;
@@ -278,6 +280,8 @@ export type ScriptEffect =
   | { readonly kind: 'follower'; readonly op: 'npc_partner'; readonly partner: string | null }
   | { readonly kind: 'follower'; readonly op: 'npc_hide'; readonly speed: 'slow' | 'normal' | 'fast' | 'faster' }
   | { readonly kind: 'field_special'; readonly action: SpecialAction; readonly resultVar?: string; /** El argumento del comando (dofacilitytrainerbattle). */ readonly arg?: number }
+  /** `challenge <función> <variable> <números…>`: los retos de combates seguidos (ChallengeService). */
+  | { readonly kind: 'challenge'; readonly name: string; readonly resultVar: string | null; readonly args: readonly number[] }
   /** showcontestpainting: el cuadro de un ganador (CONTEST_WINNER_*). */
   | { readonly kind: 'contest_painting'; readonly id: number }
   /** La dama de Lilycove (lady.c). */
@@ -332,6 +336,8 @@ export interface ScriptRun {
   readonly speech?: SpeechChoice;
   /** Texto preparado para `message 0x0` (el banco 0 del script). */
   readonly loadedText?: string;
+  /** El menú que se está montando con `menuitem`: sus opciones, ya escritas, y lo que vale cada una. */
+  readonly menu?: readonly { readonly text: string; readonly value: number }[];
 }
 
 export interface ScriptEnvironment {
@@ -352,6 +358,8 @@ export interface ScriptEnvironment {
   readonly pokedex?: () => PokedexSummary;
   /** Nombre de un objeto por su id (potion -> POTION). */
   readonly itemName?: (itemId: string) => string;
+  /** Nombre de un movimiento por su id. */
+  readonly moveName?: (moveId: string) => string;
   /** CopyItemNameHandlePlural: el nombre del objeto para `quantity` (su plural propio, o con "s"). */
   readonly itemNamePlural?: (itemId: string, quantity: number) => string;
   /** GetItemPocket: el bolsillo del objeto (POCKET_*: 0 objetos, 1 Balls, 2 MT/MO, 3 bayas, 4 objetos clave). */
@@ -381,7 +389,7 @@ const RUNNER_ACTIONS: ReadonlySet<string> = new Set([
   'recap.rest', 'phone.prepare', 'phone.box_space', 'radio.playing', 'savings.box', 'savings.move', 'savings.gift', 'savings.collect', 'items.look', 'items.choose', 'items.total', 'catch_contest.start', 'catch_contest.end', 'catch_contest.judge', 'catch_contest.entry', 'catch_contest.entered', 'catch_contest.time_left', 'catch_contest.mon_name', 'catch_contest.rename', 'party.first_able', 'player.look_state', 'player.refresh_look', 'film.play', 'map_effect.show', 'map_effect.hide', 'camera.pan_to', 'object.descend', 'machine.ride', 'machine.move', 'photos.take', 'photos.full', 'seals.count', 'seals.give', 'seals.give_random', 'seals.name', 'safari_areas.check', 'safari_areas.place', 'safari_areas.front', 'safari_areas.remove', 'safari_areas.name', 'safari_areas.customize', 'safari_areas.passed', 'safari_areas.wait', 'safari_areas.leave', 'safari_areas.news',
   'sky_battle.try', 'mining.play', 'trash_cans.set', 'teleporter.housing', 'teleporter.cable', 'ferry.number', 'ferry.left_of_sailor', 'ferry.sail', 'cruise_ship.depart', 'exhibit.open', 'exhibit.close', 'trainer_tower.call', 'trainer_tower.outside_lobby', 'pokedex.mark_seen', 'dossier.unlock_note', 'dossier.set_look', 'pokedex.is_national', 'party.has_species', 'party.has_own_species', 'mon.massage', 'request.sample', 'trophies.update', 'starter_move.offer', 'starter_move.learned', 'slots.random_machine', 'starter.species', 'trainer_card.brags', 'pokedex.count', 'player.mount_bike', 'player.start_surfing', 'player.stop_surfing', 'player.fall',
   'item_ball.load', 'rock_smash.roll', 'rock_smash.item', 'dowsing.quiet', 'dowsing.update',
-  'clock.week_count', 'clock.weekday', 'clock.hour', 'battle.white_out', 'music.fade_out', 'orb_effect.start', 'orb_effect.fade_out', 'camera.spawn', 'camera.remove',
+  'clock.week_count', 'clock.weekday', 'clock.hour', 'battle.white_out', 'music.fade_out', 'orb_effect.start', 'orb_effect.fade_out', 'camera.spawn', 'camera.place', 'camera.remove',
   'follower.update', 'follower.remove', 'event_ticket.give', 'puzzle.step_limit', 'puzzle.step_limit_show', 'hide_and_seek.above_grass', 'hide_and_seek.clear_grass',
   'scene.play', 'thin_ice.restore', 'weekly_gift.days_left', 'weekly_gift.set_received',
   'spray.last_type', 'spray.count', 'spray.first', 'spray.menu', 'spray.apply',
@@ -468,7 +476,7 @@ export const fitsInBag = (player: PlayerState, itemId: ItemId, quantity: number)
 /** El objeto de un argumento de script (`ITEM_POTION` → `potion`). */
 const itemIdOf = (arg: ScriptArg | undefined): ItemId => ItemId(String(arg ?? '').replace(/^ITEM_/, '').toLowerCase());
 /** Variables temporales: no se guardan en la partida. */
-const isTempVar = (name: string): boolean => /^VAR_(RESULT|0x8\w{3}|TEMP_\w+|FACING|ITEM_ID|SPECIAL_\w+|MON_BOX_ID|MON_BOX_POS)$/.test(name);
+export const isTempVar = (name: string): boolean => /^VAR_(RESULT|0x8\w{3}|TEMP_\w+|FACING|ITEM_ID|SPECIAL_\w+|MON_BOX_ID|MON_BOX_POS)$/.test(name);
 
 /** PC_MON_CHOSEN (global.h): VAR_0x8004 cuando el Pokémon elegido está en el PC. */
 export const PC_MON_CHOSEN = 0xff;
@@ -597,6 +605,7 @@ export class ScriptEngine {
     let scriptedWild: { species: string; level: number; item: string | null; fateful?: true } | null = run.scriptedWild ?? null;
     let lastTrainer = run.trainer;
     let { speech } = run;
+    let menu = run.menu ?? [];
     /** {SPEAKER …} al principio de un texto: quién lo dice. */
     let speaks: string | null | undefined;
     const finish = (effect: ScriptEffect | null, done = false): ScriptStep => ({
@@ -607,6 +616,7 @@ export class ScriptEngine {
         ...(run.loadedText !== undefined ? { loadedText: run.loadedText } : {}),
         ...(lastTrainer ? { trainer: lastTrainer } : {}),
         ...(speech ? { speech } : {}),
+        ...(menu.length > 0 ? { menu } : {}),
       },
       player,
       effect: effect?.kind === 'message' && speaks !== undefined ? { ...effect, speaker: speaks } : effect,
@@ -804,6 +814,8 @@ export class ScriptEngine {
         case 'getpartysize':
           temps['VAR_RESULT'] = player.data.party.length;
           continue;
+        case 'challenge':
+          return finish({ kind: 'challenge', name: String(a0), resultVar: typeof a1 === 'string' ? a1 : null, args: cmd.args.slice(2).map(value) });
         case 'specialvar': {
           // Comprobaciones descritas por el juego (game_config.json).
           const conditional = typeof a1 === 'string' ? this.config.specials.conditionals[a1] : undefined;
@@ -1046,6 +1058,28 @@ export class ScriptEngine {
           const ignoreB = value(cmd.op === 'multichoice' ? cmd.args[3] : cmd.args[4]) !== 0;
           const initial = cmd.op === 'multichoicedefault' ? value(cmd.args[3]) : 0;
           return finish({ kind: 'multichoice', options, cancellable: !ignoreB, initial });
+        }
+        // ---- menús que se montan opción a opción
+        case 'menuclear':
+          menu = [];
+          continue;
+        case 'menuitem': {
+          // `menuitem <texto> <valor>`: lo que vale es lo que deja en VAR_RESULT.
+          const label = this.data.labels[String(a0)];
+          const text = label?.kind === 'text' ? label.text : '';
+          const [page] = formatScriptText(text, { playerName: player.data.name, rivalName: rivalNameOf(this.config, player.data), strVars });
+          menu = [...menu, { text: page ?? '', value: value(a1) }];
+          continue;
+        }
+        case 'menushow': {
+          // `menushow <se puede salir con B>`: enseña lo montado y lo olvida.
+          const shown = menu;
+          menu = [];
+          if (shown.length === 0) {
+            temps['VAR_RESULT'] = 0;
+            continue;
+          }
+          return finish({ kind: 'multichoice', options: shown.map((item) => item.text), cancellable: value(a0) !== 0, initial: 0, values: shown.map((item) => item.value) });
         }
         // ---- tiendas
         case 'pokemart':
@@ -1910,6 +1944,13 @@ export class ScriptEngine {
         }
         case 'buffermovename': {
           const n = Number(String(a0).replace('STR_VAR_', '')) - 1;
+          // En una variable va su número: el nombre es el de los datos. Si lo que lleva es una máquina, el movimiento que enseña.
+          if (typeof a1 === 'string' && a1.startsWith('VAR_')) {
+            const move = this.constantName('MOVE_', value(a1))?.replace('MOVE_', '').toLowerCase();
+            const machine = this.constantName('ITEM_', value(a1))?.replace('ITEM_', '').toLowerCase();
+            strVars[n] = (move !== undefined ? env.moveName?.(move) : env.tmMoveName?.(machine ?? '')) ?? '';
+            continue;
+          }
           strVars[n] = String(a1 ?? '').replace(/^MOVE_/, '').toLowerCase().replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
           continue;
         }

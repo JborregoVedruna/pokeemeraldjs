@@ -34,7 +34,7 @@ const DEFAULT_MEET = 'SEQ_GS_EYE_J_SHOUNEN';
 const AI = ['check_bad_move', 'try_to_faint', 'check_viability', 'force_setup_first_turn', 'risky'] as const;
 
 /** El archivo de dibujos de cada clase: cinco ficheros por clase, y el quinto lleva la imagen. */
-const painted = (source: HeartGoldSource, narc: string, index: number): Texture | null => {
+export const painted = (source: HeartGoldSource, narc: string, index: number): Texture | null => {
   const files = source.narc(narc);
   const [image, palette] = [files[index * 5 + 4], files[index * 5 + 1]];
   return image && palette ? paintScanned(image, readPalette(palette)) : null;

@@ -44,6 +44,8 @@ export interface BattleSetup {
   readonly playerPartner?: Trainer | null;
   readonly playerOwners?: readonly number[];
   readonly initialWeather: WeatherState;
+  /** Turnos de Espacio Raro con los que empieza. */
+  readonly trickRoom?: number;
   /** Campo que trae el clima del mapa (tormenta: eléctrico; niebla: de niebla). */
   readonly initialTerrain?: 'electric' | 'misty' | 'grassy' | 'psychic' | null;
   /** Combate de la Zona Safari: las Safari Balls que quedan, la Safari Ball y el nombre del jugador (para los textos). */
