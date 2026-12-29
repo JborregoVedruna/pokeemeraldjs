@@ -1,6 +1,7 @@
 import type { DowsingState } from '@pokejs/core';
 import { DowsingFx } from '../overworld/DowsingFx';
-import { featureOn, type GameApplication, type MessageOptions, type SpeechInk, type LineSlotsGame } from '@pokejs/core';
+import { featureOn, type GameApplication, type MessageOptions, type SpeechInk, type LineSlotsGame, type FlipCardsGame } from '@pokejs/core';
+import { playFlipCards } from '../overworld/FlipCardsScreen';
 import { playLineSlots } from '../overworld/LineSlotsScreen';
 import { setTextRules } from '../menus/settings';
 import { animateFront } from '../battle/MonAnimation';
@@ -3139,6 +3140,11 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
   /** La tragaperras de líneas (ver overworld/LineSlotsScreen.ts). */
   async playLineSlots(game: LineSlotsGame, view: GameCornerView): Promise<void> {
     await playLineSlots(this.gameCornerHost(), game, view);
+  }
+
+  /** El juego de levantar cartas (ver overworld/FlipCardsScreen.ts). */
+  async playFlipCards(game: FlipCardsGame, view: GameCornerView): Promise<void> {
+    await playFlipCards(this.gameCornerHost(), game, view);
   }
 
   /** Tragaperras del Casino (ver overworld/GameCorner.ts). */

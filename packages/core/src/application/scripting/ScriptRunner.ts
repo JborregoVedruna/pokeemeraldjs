@@ -1,5 +1,6 @@
 import type { PlayerStep } from '../use-cases/UpdateWorldUseCase';
 import { SideServices } from './SideServices';
+import { FlipCardsGame } from '../../domain/gamecorner/FlipCards';
 import { LineSlotsGame, type LineSlotsRules } from '../../domain/gamecorner/LineSlots';
 import { speechInk, type SpeechColorsConfig, type SpeechInk } from '../../domain/config/SpeechColors';
 import { isFrontierPlace } from '../../domain/frontier/FrontierPlaces';
@@ -6374,6 +6375,7 @@ export class ScriptRunner {
     const config = await this.gameConfig();
     const gc = config.gameCorner;
     if (!gc) return;
+    if (gc.flipCards) return this.playFlipCards(gc.flipCards, config.maxCoins);
     if (gc.lineSlots) return this.playLineSlots(gc, gc.lineSlots, machine, config.maxCoins);
     const player = this.session.requirePlayer();
     const game = new SlotMachineGame(gc.slots, machine, player.data.coins ?? 0, config.maxCoins, this.random);
@@ -6383,6 +6385,15 @@ export class ScriptRunner {
     if (gc.dailySlotsVar) next = next.setVar(gc.dailySlotsVar, Math.min(0xffff, next.getVar(gc.dailySlotsVar) + game.spins));
     if (game.jackpots > 0) next = next.incrementStat(gc.jackpotStat, game.jackpots);
     this.session.player = next;
+  }
+
+  /** El juego de levantar cartas: con las fichas del jugador, que se guardan al levantarse. */
+  private async playFlipCards(rules: NonNullable<NonNullable<GameConfig['gameCorner']>['flipCards']>, maxCoins: number): Promise<void> {
+    const game = new FlipCardsGame(rules, this.session.requirePlayer().data.coins ?? 0, maxCoins, this.random);
+    this.recap?.playedSlots();
+    // La pantalla juega todas las manos y va cobrando; lo que quede sin cobrar se pierde.
+    await this.presenter.playFlipCards?.(game, { ...this.gameCornerView(), sounds: rules.sounds, playerName: this.session.requirePlayer().data.name });
+    this.session.player = this.session.requirePlayer().with({ coins: game.coins });
   }
 
   /** La tragaperras de líneas: como la otra, con las fichas del jugador, y al levantarse se guardan y se cuentan las tiradas. */

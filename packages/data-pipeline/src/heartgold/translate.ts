@@ -176,8 +176,8 @@ export const afterStatic = (blocks: readonly RawBlock[]): RawBlock[] => {
 
 /** El banco de textos de la Caja Bonguris. */
 const APRICORN_BANK = '0021';
-/** Lo que en DS era una pantalla aparte y aquí se elige sobre el mapa. */
-const ON_MAP = new Set(['LaunchApricornBoxForKurt']);
+/** Las pantallas aparte de DS que aquí van sobre el mapa o traen su propio fundido. */
+const ON_MAP = new Set(['LaunchApricornBoxForKurt', 'CasinoGame']);
 /** Quita el fundido a negro de antes de esas pantallas y el de después. */
 const withoutFades = (commands: readonly RawCommand[]): readonly RawCommand[] => commands.filter((c, i) => {
   if (!/^(FadeScreen|WaitFade)$/.test(c.op)) return true;
@@ -604,6 +604,11 @@ class BankTranslator {
       case 'HideMoneyBox': return [cmd('hidemoneybox')];
       case 'UpdateMoneyBox': return [cmd('updatemoneybox')];
       case 'GetCoinAmount': return this.into(a, cmd('checkcoins', 'VAR_RESULT'));
+      // ¿Hay al menos tantas fichas? ¿Caben tantas más?
+      case 'CheckCoinsImmediate': case 'CheckCoinsVar': return [...this.into(PICK, cmd('checkcoins', 'VAR_RESULT')), cmd('setvar', v(a), 0), cmd('call_if_ge', PICK, v(b), this.helper(cmd('setvar', v(a), 1)))];
+      case 'CheckGiveCoins': return [cmd('copyvar', 'VAR_0x8009', v(b)), ...this.into(a, cmd('specialvar', 'VAR_RESULT', 'CheckAddCoins'))];
+      // Todas las máquinas y mesas llevan al mismo juego.
+      case 'CasinoGame': return [cmd('playslotmachine', 0)];
       case 'GiveCoins': return [cmd('addcoins', v(a))];
       case 'TakeCoins': return [cmd('removecoins', v(a))];
 

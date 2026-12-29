@@ -1432,6 +1432,10 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
   `menus/PhoneScreen.ts`): se llama a los apuntados, se ordenan y se mueven, y ellos llaman cada diez minutos como mucho o cuando pasa algo (el huevo, las
   cajas llenas, cada cincuenta capturados…). Lo que dice cada uno son guiones que escribe el extractor (`heartgold/phone.ts`, `phoneScripts.ts` y
   `phoneConfig.ts`). Los entrenadores dan su número al vencerlos, quedan para otro combate y guardan regalos; los líderes quedan en el Dojo.
+- **Casino con Voltorb Flip.** El juego de levantar cartas, con sus ochenta tableros, sus niveles y sus marcas. En el motor es genérico
+  (`GameConfig.gameCorner.flipCards`, `domain/gamecorner/FlipCards.ts` y `overworld/FlipCardsScreen.ts`). Las dos pantallas de DS van en una: el tablero, con las cartas
+  más juntas para que quepa en 160 de alto, y al lado las fichas y los botones; las marcas se abren con SELECT. En el monedero caben 50 000 fichas. Todas las máquinas
+  de los casinos llevan a él, como en la versión inglesa.
 - **Concurso de Captura de Bichos.** Martes, jueves y sábados: se entra con un Pokémon, 20 Balls y 20 minutos de los de verdad, y al acabar (tiempo, bolas,
   derrota o RETIRARSE) se juzga lo capturado contra cinco rivales. En el motor es genérico y va por `GameConfig.catchContest` (`domain/catchContest`, acciones
   `catch_contest.*`); en el combate, el sitio de la mochila es para lanzar la bola. El cambio de un capturado por otro se pregunta en el cuadro del combate y no en

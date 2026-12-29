@@ -64,6 +64,7 @@ export * from './npc/RotatingNpc';
 export * from './npc/BardSong';
 export * from './gamecorner/SlotMachine';
 export * from './gamecorner/LineSlots';
+export * from './gamecorner/FlipCards';
 export * from './gamecorner/Roulette';
 export * from './storage/Wallpaper';
 export * from './breeding/Daycare';

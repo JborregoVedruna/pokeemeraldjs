@@ -1,3 +1,4 @@
+import type { FlipCardsGame } from '../../../domain/gamecorner/FlipCards';
 import type { LineSlotsGame } from '../../../domain/gamecorner/LineSlots';
 import type { SpeechInk } from '../../../domain/config/SpeechColors';
 import type { MiningController } from '../../../domain/minigames/Mining';
@@ -101,6 +102,8 @@ export interface GameCornerView {
   readonly sounds: Readonly<Record<string, string>>;
   /** Nombres de los Pokémon del tablero de la ruleta (por columna). */
   readonly pokeNames: readonly string[];
+  /** Cómo se llama quien juega, para los avisos que lo nombran. */
+  readonly playerName?: string;
   /** Hora local (la ruleta la usa al lanzar la bola). */
   readonly hour: () => number;
 }
@@ -772,6 +775,8 @@ export interface IScriptPresenterPort {
   playSlotMachine(game: SlotMachineGame, view: GameCornerView): Promise<void>;
   /** La tragaperras de tres rodillos y cinco líneas (slot_machine.c de pokefirered), hasta que el jugador se levanta. */
   playLineSlots?(game: LineSlotsGame, view: GameCornerView): Promise<void>;
+  /** El juego de levantar cartas (voltorb_flip.c), mano tras mano hasta que el jugador se levanta. */
+  playFlipCards?(game: FlipCardsGame, view: GameCornerView): Promise<void>;
   /** Ruleta (roulette.c): apuesta y bolas hasta que el jugador deja de jugar o no le llega. */
   playRoulette(game: RouletteGame, view: GameCornerView): Promise<void>;
   /** Clima en pantalla (lluvia, tormenta de arena, niebla…; 'none' lo quita). */

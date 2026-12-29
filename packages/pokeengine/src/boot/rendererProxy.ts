@@ -127,6 +127,7 @@ export const rendererProxy = (renderer: () => IRendererPort | null, onReset: () 
   closeEvolution: () => renderer()?.closeEvolution?.() ?? Promise.resolve(),
   playTrade: (v) => renderer()?.playTrade(v) ?? Promise.resolve(),
   playSlotMachine: (g, v) => renderer()?.playSlotMachine(g, v) ?? Promise.resolve(),
+  playFlipCards: (g, v) => renderer()?.playFlipCards?.(g, v) ?? Promise.resolve(),
   playLineSlots: (g, v) => renderer()?.playLineSlots?.(g, v) ?? Promise.resolve(),
   playRoulette: (g, v) => renderer()?.playRoulette(g, v) ?? Promise.resolve(),
   playFishing: (p, t) => renderer()?.playFishing(p, t) ?? Promise.resolve(p.bite ? 'hooked' : 'no_nibble'),

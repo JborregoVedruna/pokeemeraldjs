@@ -1,4 +1,4 @@
-import type { MessageOptions, BringPickView, MiningController, SpeechInk, LineSlotsGame } from '@pokejs/core';
+import type { MessageOptions, BringPickView, MiningController, SpeechInk, LineSlotsGame, FlipCardsGame } from '@pokejs/core';
 import type { DexNavSearchView } from '@pokejs/core';
 import { playBattleTransition } from '../battle/BattleTransitions';
 import { EvolutionScene, openEvolution } from '../scenes/EvolutionScene';
@@ -726,6 +726,11 @@ export class PhaserRenderer implements IRendererPort {
   /** La tragaperras de líneas. */
   async playLineSlots(game: LineSlotsGame, view: GameCornerView): Promise<void> {
     await this.overworld()?.playLineSlots(game, view);
+  }
+
+  /** El juego de levantar cartas. */
+  async playFlipCards(game: FlipCardsGame, view: GameCornerView): Promise<void> {
+    await this.overworld()?.playFlipCards(game, view);
   }
 
   /** La ruleta. */

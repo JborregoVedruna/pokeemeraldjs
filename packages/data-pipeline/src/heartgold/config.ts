@@ -2,6 +2,7 @@
 import type { GameConfig, InGameTrade, RoamersConfig, ShakeTreesConfig } from '@pokejs/core';
 import { APRICORNS, APRICORN_SCRIPTS } from './apricorns';
 import { visitedFlag } from './common';
+import { readFlipCards } from './flipCards';
 import { mapName } from './names';
 import { healId, type Spawn } from './region';
 import type { HeartGoldSource } from './source';
@@ -100,8 +101,9 @@ export const gameConfig = (base: GameConfig, { source, spawns, place, sections, 
     trainerCard: { starFlags: ['FLAG_SYS_GAME_CLEAR'], nationalStar: true, badges: Array.from({ length: 16 }, (_, i) => badgeFlag(String(i))) } as GameConfig['trainerCard'],
     playerPics: { male: 'trainers/ethan.png', female: 'trainers/lyra.png' },
     inGameTrades: trades,
-    // La tragaperras de Rojo Fuego es de su Casino.
-    gameCorner: base.gameCorner && (({ lineSlots: _own, ...shared }) => shared)(base.gameCorner),
+    // La tragaperras de Rojo Fuego es de su Casino; aquí se juega a levantar cartas, y en el monedero caben más fichas.
+    gameCorner: base.gameCorner && (({ lineSlots: _own, ...shared }) => ({ ...shared, flipCards: readFlipCards(source) }))(base.gameCorner),
+    maxCoins: 50000,
     region: 'REGION_JOHTO',
     // De 4 a 10, la mañana; hasta las 20, el día; después, la noche.
     timesOfDay: { morning: [4, 10], day: [10, 19], evening: [19, 20], night: [20, 4] } as GameConfig['timesOfDay'],

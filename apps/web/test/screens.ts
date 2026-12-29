@@ -137,6 +137,19 @@ export const screensAtRandom = (random: SeededRandom): Answers => {
       }
       game.quit();
     },
+    playFlipCards: async (game) => {
+      for (let hand = 0; hand < 20 && !game.full; hand++) {
+        game.deal();
+        check(game.level >= 1 && game.level <= game.rules.levels.length, `el nivel ${game.level}`);
+        // Se levantan cartas al azar hasta la bomba, hasta encontrarlo todo o hasta cansarse.
+        let outcome: 'quit' | 'won' | 'lost' = 'quit';
+        for (let n = 0; n < 6 && outcome === 'quit'; n++) if (game.flip(below(25)) === 0) outcome = 'lost'; else if (game.cleared) outcome = 'won';
+        const before = game.coins + game.payout;
+        game.collect();
+        check(game.coins === Math.min(game.maxCoins, before), 'levantar cartas paga mal');
+        game.finish(outcome);
+      }
+    },
     playLineSlots: async (game) => {
       for (let spin = 0; spin < 20 && game.coins > 3; spin++) {
         if (random.nextInt(2)) game.betMax();

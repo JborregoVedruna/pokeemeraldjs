@@ -1011,6 +1011,8 @@ export interface GameConfig {
     readonly roulette: RouletteRules;
     /** La tragaperras de tres rodillos y cinco líneas: si está, se juega a ella en vez de a la otra. */
     readonly lineSlots?: import('../gamecorner/LineSlots').LineSlotsRules;
+    /** El juego de levantar cartas: si está, las máquinas llevan a él y no a una tragaperras. */
+    readonly flipCards?: import('../gamecorner/FlipCards').FlipCardsRules & { /** Sus sonidos (ver `FlipCardsSound`). */ readonly sounds: Readonly<Record<string, string>> };
     /** Variable de las tiradas del día (VAR_DAILY_SLOTS / VAR_DAILY_ROULETTE). */
     readonly dailySlotsVar: string;
     readonly dailyRouletteVar: string;

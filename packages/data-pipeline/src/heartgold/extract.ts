@@ -20,6 +20,7 @@ import { Pickups, type EventFile } from './events';
 import { frameOf, isOutside, reachable, type Frame } from './frame';
 import texts from './game-en.json';
 import { radioConfig, readRadio } from './radio';
+import { FLIP_BANK, flipCardsPictures, flipCardsTexts } from './flipCards';
 import { JUDGING, readBugContest } from './bugContest';
 import { readSavings } from './savings';
 import { readPhone, type PhoneData } from './phone';
@@ -267,8 +268,10 @@ class HeartGoldExtraction {
     if (contest) Object.assign(plain, { catchContest: contest });
     const config = phone ? { ...plain, ...(savings ? { savings } : {}), ...(radio ? { radio: radio.config } : {}), phone: phone.config, ...(plain.startMenuNotes ? { startMenuNotes: { ...plain.startMenuNotes, phone: 'phone.note' } } : {}) } : plain;
     this.save('game_config', config);
+    // Los textos de Voltorb Flip; los que en DS hablaban de tocar la pantalla están en los propios.
+    const flip = flipCardsTexts(this.messages.bank(FLIP_BANK), (raw) => fitText(raw, this.glyphs));
     const own = Object.entries(TEXTS).filter(([k]) => k.startsWith('strings.')).map(([k, v]) => [k.slice(8), v] as const);
-    this.save('strings-en', { ...this.base<Record<string, string>>('strings-en'), ...Object.fromEntries(own), ...phone?.texts, ...radio?.texts });
+    this.save('strings-en', { ...this.base<Record<string, string>>('strings-en'), ...flip, ...Object.fromEntries(own), ...phone?.texts, ...radio?.texts });
 
     this.save('new_game', { flags: [...source.text('files/fielddata/script/scr_seq/scr_seq_0149.s').matchAll(/\bSetFlag (\w+)/g)].map((m) => flagName(m[1] ?? '')) });
     this.save('battle_setting', { ...this.base<Record<string, unknown>>('battle_setting'), playerBacks: { male: 'ethan', female: 'lyra' } });
@@ -309,6 +312,7 @@ class HeartGoldExtraction {
     const { source } = this;
     this.pictures(titlePictures(source, decodeIndexed));
     this.pictures(badgePictures(source));
+    this.pictures(flipCardsPictures(source, decodeIndexed));
     for (const name of INTRO_ASSETS) this.write(`assets/intro/${name.replace('birch', 'professor')}.png`, readFileSync(join(this.dirs.intro, `assets/intro/${name}.png`)));
     // Los retratos de DS son del doble de alto: Oak es el de Rojo Fuego (con sitio debajo para que pise el foco), y los protagonistas, los de los combates.
     const oakPicture = decodeOwnRgba(readFileSync(join(this.dirs.base, 'assets/oak/oak.png')));
