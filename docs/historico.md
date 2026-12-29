@@ -1432,6 +1432,8 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
   `menus/PhoneScreen.ts`): se llama a los apuntados, se ordenan y se mueven, y ellos llaman cada diez minutos como mucho o cuando pasa algo (el huevo, las
   cajas llenas, cada cincuenta capturados…). Lo que dice cada uno son guiones que escribe el extractor (`heartgold/phone.ts`, `phoneScripts.ts` y
   `phoneConfig.ts`). Los entrenadores dan su número al vencerlos, quedan para otro combate y guardan regalos; los líderes quedan en el Dojo.
+- **Trajes.** El del Team Rocket, para colarse en su guarida, y el del Pokéathlon (`GameConfig.outfits` y `domain/player/Outfit.ts`): una bandera, sus dibujos de mapa y
+  lo que no se puede hacer con él puesto (con el del Team Rocket, ni bici, ni caña, ni volar, ni escaparse). Los guiones preguntan cómo va el jugador con `player.look_state`.
 - **Casino con Voltorb Flip.** El juego de levantar cartas, con sus ochenta tableros, sus niveles y sus marcas. En el motor es genérico
   (`GameConfig.gameCorner.flipCards`, `domain/gamecorner/FlipCards.ts` y `overworld/FlipCardsScreen.ts`). Las dos pantallas de DS van en una: el tablero, con las cartas
   más juntas para que quepa en 160 de alto, y al lado las fichas y los botones; las marcas se abren con SELECT. En el monedero caben 50 000 fichas. Todas las máquinas

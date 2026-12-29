@@ -1,4 +1,5 @@
 /** Los personajes del mapa: las texturas de DS (mmodel) puestas en la hoja de tres columnas que usa el motor. */
+import { OUTFITS } from './ids';
 import type { CharacterSpriteIndex } from '../extractors/characters';
 import { encodeRgba } from '../lib/png';
 import { speciesId } from './ids';
@@ -117,6 +118,13 @@ export const extractCharacters = (source: HeartGoldSource, base: CharacterSprite
     }];
   })) as unknown as CharacterSpriteIndex['player'];
   for (const bike of [PLAYER.male.bike, PLAYER.female.bike]) if (sprites[bike]) sprites[bike] = { ...sprites[bike], tracks: 'bike' };
+
+  // Los trajes: correr, y la postura de los movimientos de campo, que salen de su mismo fichero.
+  for (const id of Object.values(OUTFITS).flatMap((outfit) => [outfit.male, outfit.female])) {
+    const frames = all.get(id) ?? [];
+    standard(`${id}_running`, frames, frames.length > 16 ? 16 : 0);
+    save(`${id}_field_move`, [4, 5, 4, 7, 4].flatMap((i) => frames[i] ?? []), 5);
+  }
 
   // Los suyos se numeran detrás de los de la base, que siguen valiendo para los guiones comunes.
   const numbers = new Map(names.map(([name], i) => [name, base.gfx.length + i] as const));

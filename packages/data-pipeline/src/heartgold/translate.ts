@@ -11,7 +11,7 @@ import { isMovement, stepsOf } from './movements';
 import type { RawBank, RawBlock, RawCommand } from './scriptSource';
 import { SAVINGS_VARS } from './savings';
 import { CONTEST_BANK, CONTEST_NAMES, type Contestant } from './bugContest';
-import { CLASS_NAME_BANK } from './ids';
+import { CLASS_NAME_BANK, OUTFITS } from './ids';
 import { APRICORN_SCRIPTS, APRICORN_VARS, KURT } from './apricorns';
 
 /** Una marca ya traducida. */
@@ -715,7 +715,14 @@ class BankTranslator {
       case 'SpinObject': return [];
       case 'GetCurrentTimeOfDay': return this.into(a, cmd('call', CLOCK.moment));
       case 'GetCurrentHour': return [cmd('specialvar', variableName(a ?? ''), CLOCK.hour)];
-      case 'GetPlayerState': return [cmd('setvar', variableName(a ?? ''), 0)];
+      case 'GetPlayerState': return [cmd('specialvar', variableName(a ?? ''), 'GetPlayerLook')];
+      case 'SetAvatarBits': {
+        // Se pone un traje, o se quita el que lleve: su bandera va siempre con él (RocketCostumeFlagAction no añade nada). Las posturas de un momento (curar, guardar…) no cambian de ropa.
+        const kind = (a ?? '').replace('PLAYER_TRANSITION_', '');
+        if (kind === 'WALKING') return Object.values(OUTFITS).map(({ flag }) => cmd('clearflag', flag));
+        return kind in OUTFITS ? [cmd('setflag', OUTFITS[kind as keyof typeof OUTFITS].flag)] : [];
+      }
+      case 'UpdateAvatarState': return [cmd('special', 'RefreshPlayerLook')];
       case 'NameRival': return [cmd('setvar', variableName(a ?? ''), 0)];
       case 'GiveRunningShoes': return [cmd('setflag', 'FLAG_SYS_B_DASH')];
       case 'GivePokedex': return [cmd('setflag', 'FLAG_SYS_POKEDEX_GET')];
@@ -807,7 +814,7 @@ class BankTranslator {
 }
 
 /** Órdenes que en GBA no hacen falta: la pantalla de abajo, el Pokémon que sigue al jugador (que lo lleva el motor) y preparar o soltar cosas de DS. */
-const SILENT = /^(ScriptOverlayCmd|TouchscreenMenu(Show|Hide)|(Toggle|Wait)?FollowingPokemonMovement|FollowMon\w*|SetFollowMonInhibitState|SwapPlayerAndFollowMonPositions|WaitFade|RestoreOverworld|LeaveOverworld|NopVar490|Noop|Dummy\w*|DebugWatch|HoldMsg|ScrDef\w*|(Set|Wait)Signpost\w*|DoorAnimation\w*|StopSE|AddSpecialGameStat2?|IncGameStat|CheckFieldHeapFreeSize|SetSavedBottomScreenApp|(Add|Remove)WaitingIcon|ReopenStartMenuOnEnd|OpenMsg|ElevatorCurFloorBox|(Create|Remove)CameraTarget|SetPhoneCallTrigger|UnsetPhoneCallTrigger|ClearPhoneRematchSeeking|SetAvatarBits|UpdateAvatarState)$/;
+const SILENT = /^(ScriptOverlayCmd|TouchscreenMenu(Show|Hide)|(Toggle|Wait)?FollowingPokemonMovement|FollowMon\w*|SetFollowMonInhibitState|SwapPlayerAndFollowMonPositions|WaitFade|RestoreOverworld|LeaveOverworld|NopVar490|Noop|Dummy\w*|DebugWatch|HoldMsg|ScrDef\w*|(Set|Wait)Signpost\w*|DoorAnimation\w*|StopSE|AddSpecialGameStat2?|IncGameStat|CheckFieldHeapFreeSize|SetSavedBottomScreenApp|(Add|Remove)WaitingIcon|ReopenStartMenuOnEnd|OpenMsg|ElevatorCurFloorBox|(Create|Remove)CameraTarget|SetPhoneCallTrigger|UnsetPhoneCallTrigger|ClearPhoneRematchSeeking|RocketCostumeFlagAction)$/;
 
 /** Los guiones, movimientos y menús de un banco, con los nombres del juego. */
 export const translateBank = (bank: RawBank, context: TranslateContext): Translated => new BankTranslator(bank, context).run();

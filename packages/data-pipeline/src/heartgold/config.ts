@@ -3,6 +3,7 @@ import type { GameConfig, InGameTrade, RoamersConfig, ShakeTreesConfig } from '@
 import { APRICORNS, APRICORN_SCRIPTS } from './apricorns';
 import { visitedFlag } from './common';
 import { readFlipCards } from './flipCards';
+import { OUTFITS } from './ids';
 import { mapName } from './names';
 import { healId, type Spawn } from './region';
 import type { HeartGoldSource } from './source';
@@ -23,6 +24,11 @@ const OWN_MOVES: GameConfig['fieldMoves'] = {
   FIELD_MOVE_WHIRLPOOL: { move: 'whirlpool', unlockFlag: badgeFlag('BADGE_GLACIER') },
   FIELD_MOVE_HEADBUTT: { move: 'headbutt', unlockFlag: null },
 };
+
+/** Con el traje del Team Rocket no se puede volar, navegar, trepar ni escaparse (`FieldMove_Check*`). */
+const OUTFIT_BLOCKS = ['FIELD_MOVE_FLY', 'FIELD_MOVE_SURF', 'FIELD_MOVE_ROCK_CLIMB', 'FIELD_MOVE_TELEPORT', 'FIELD_MOVE_DIG'];
+/** Los dibujos de un traje, por postura. */
+const outfitSheets = (id: string): Readonly<Record<string, string>> => ({ normal: id, running: `${id}_running`, field_move: `${id}_field_move` });
 
 /** El tipo de cada gimnasio, por su ciudad (lo que comenta el Pokémon que acompaña). */
 const GYMS: Readonly<Record<string, string>> = {
@@ -119,7 +125,7 @@ export const gameConfig = (base: GameConfig, { source, spawns, place, sections, 
     regionalDexSize: dexSize,
     pokedex: { ...base.pokedex, regionalName: 'JOHTO', regionalSize: dexSize },
     specials: {
-      ...specials, actions: { ...specials.actions, [FIELD_SCRIPTS.fall]: 'wild.shake_tree', [CLOCK.weekday]: 'clock.weekday', [CLOCK.hour]: 'clock.hour', PreparePhoneCall: 'phone.prepare', GetPhoneBoxSpace: 'phone.box_space', RadioMusicIsPlaying: 'radio.playing', SavingsBox: 'savings.box', BankTransaction: 'savings.move', PeekMomGift: 'savings.gift', PopMomGift: 'savings.collect', [APRICORN_SCRIPTS.look]: 'items.look', [APRICORN_SCRIPTS.choose]: 'items.choose', [APRICORN_SCRIPTS.total]: 'items.total', StartBugContest: 'catch_contest.start', EndBugContest: 'catch_contest.end', JudgeBugContest: 'catch_contest.judge', GetBugContestEntry: 'catch_contest.entry', IsBugContestantRegistered: 'catch_contest.entered', GetBugContestTimeLeft: 'catch_contest.time_left', BufferBugContestMon: 'catch_contest.mon_name', NameBugContestMon: 'catch_contest.rename', GetFirstAbleMon: 'party.first_able' },
+      ...specials, actions: { ...specials.actions, [FIELD_SCRIPTS.fall]: 'wild.shake_tree', [CLOCK.weekday]: 'clock.weekday', [CLOCK.hour]: 'clock.hour', PreparePhoneCall: 'phone.prepare', GetPhoneBoxSpace: 'phone.box_space', RadioMusicIsPlaying: 'radio.playing', SavingsBox: 'savings.box', BankTransaction: 'savings.move', PeekMomGift: 'savings.gift', PopMomGift: 'savings.collect', [APRICORN_SCRIPTS.look]: 'items.look', [APRICORN_SCRIPTS.choose]: 'items.choose', [APRICORN_SCRIPTS.total]: 'items.total', StartBugContest: 'catch_contest.start', EndBugContest: 'catch_contest.end', JudgeBugContest: 'catch_contest.judge', GetBugContestEntry: 'catch_contest.entry', IsBugContestantRegistered: 'catch_contest.entered', GetBugContestTimeLeft: 'catch_contest.time_left', BufferBugContestMon: 'catch_contest.mon_name', NameBugContestMon: 'catch_contest.rename', GetFirstAbleMon: 'party.first_able', GetPlayerLook: 'player.look_state', RefreshPlayerLook: 'player.refresh_look' },
       collection: APRICORNS,
       // Encender el PC cambia una casilla del suelo, que aquí va dibujado en el mapa.
       ignored: [...specials.ignored ?? [], 'DoPCTurnOnEffect', 'DoPCTurnOffEffect'], frontMetatile: {}, mapLocalIds: {}, demoBattles: {}, tileCycles: {}, flagSpecials: {}, travelMenu: undefined,
@@ -136,6 +142,9 @@ export const gameConfig = (base: GameConfig, { source, spawns, place, sections, 
     elevator: base.elevator ? { ...base.elevator, floorOfMap: elevatorFloors(source), menuPositionOfMap: {} } : undefined,
     roamers: readRoamers(source),
     eventTickets: [],
+    outfits: Object.entries(OUTFITS).map(([id, { flag, state, male, female }]) => ({
+      flag, state, sprites: { male: outfitSheets(male), female: outfitSheets(female) }, ...(id === 'ROCKET' ? { blocks: OUTFIT_BLOCKS } : {}),
+    })),
     playerGraphics: { standing: { male: 'hero', female: 'heroine' }, decorating: { male: 'hero', female: 'heroine' } },
     battleScenes: { scenes: { ...base.battleScenes?.scenes, will: 'lorelei', koga: 'agatha', bruno: 'bruno', karen: 'agatha', lance: 'lance' }, legendaries: [], maps: {} } as GameConfig['battleScenes'],
     gameClear: {

@@ -1,5 +1,6 @@
 import { feature } from '../config/Features';
 import type { GameConfig } from '../config/GameConfig';
+import { outfitWorn } from '../player/Outfit';
 import type { PlayerState } from '../player/PlayerState';
 import type { PokemonData } from '../pokemon/PokemonInstance';
 import { isDiveable, isSurfable, isUnableToEmerge, wildEncounterMethod } from './TileBehavior';
@@ -15,6 +16,8 @@ export const fieldMoveExists = (config: GameConfig, fieldMove: string): boolean 
 export const canUseFieldMove = (player: PlayerState, config: GameConfig, fieldMove: string): boolean => {
   const info = config.fieldMoves[fieldMove];
   if (!info || !fieldMoveExists(config, fieldMove)) return false;
+  // Con según qué traje puesto, no.
+  if (outfitWorn(config.outfits, player)?.blocks?.includes(fieldMove)) return false;
   if (info.unlockFlag && !player.hasFlag(info.unlockFlag)) return false;
   return player.data.party.some((m) => m.moves.some((mv) => mv.moveId === info.move));
 };

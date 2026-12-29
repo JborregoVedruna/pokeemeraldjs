@@ -49,3 +49,9 @@ export const itemId = (constant: string, machines: ReadonlyMap<string, string>):
 
 /** Los nombres de las clases de entrenador. */
 export const CLASS_NAME_BANK = '0730';
+
+/** Los trajes que se pone, por cómo los llaman los guiones (`PLAYER_TRANSITION_*`): el de los malos y el del Pokéathlon. */
+export const OUTFITS = {
+  ROCKET: { flag: 'FLAG_SYS_ROCKET_COSTUME', state: 3, male: 'rhero', female: 'rheroine' },
+  POKEATHLON: { flag: 'FLAG_ATHLETE_OUTFIT', state: 6, male: 'pkthhero', female: 'pkthheroine' },
+} as const;

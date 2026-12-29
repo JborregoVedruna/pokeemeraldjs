@@ -57,7 +57,7 @@ export const SPECIAL_ACTIONS = [
   // ---- el concurso de capturas: empezar, acabar, juzgar (puesto, premio y especie en VAR_0x8004-6), quién quedó en el puesto VAR_0x8004
   // (rival, especie y puntos en VAR_0x8005-7), si el rival VAR_0x8004 se presenta, los minutos que quedan, y el nombre (en el hueco
   // VAR_0x8004) y el mote del que se ha quedado el jugador
-  'catch_contest.start', 'catch_contest.end', 'catch_contest.judge', 'catch_contest.entry', 'catch_contest.entered', 'catch_contest.time_left', 'catch_contest.mon_name', 'catch_contest.rename', 'party.first_able',
+  'catch_contest.start', 'catch_contest.end', 'catch_contest.judge', 'catch_contest.entry', 'catch_contest.entered', 'catch_contest.time_left', 'catch_contest.mon_name', 'catch_contest.rename', 'party.first_able', 'player.look_state', 'player.refresh_look',
   // ---- haberse curado en un Centro, para contarlo al continuar la partida
   'recap.rest',
   // ---- quien sigue al jugador

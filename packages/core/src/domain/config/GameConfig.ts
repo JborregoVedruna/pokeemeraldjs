@@ -1087,6 +1087,8 @@ export interface GameConfig {
   /** Revanchas de entrenadores (gRematchTable) y las llamadas del MATCH CALL (sin tabla, no hay revanchas). */
   /** Los objetos de las rocas (`rockSmash.items`). */
   readonly rockSmash?: import('../world/RockSmash').RockSmashConfig;
+  /** Los trajes que el jugador puede llevar puestos. */
+  readonly outfits?: readonly import('../player/Outfit').Outfit[];
   /** Los árboles de los que caen Pokémon al sacudirlos. */
   readonly shakeTrees?: import('../world/ShakeTrees').ShakeTreesConfig;
   /** El teléfono con su agenda, a la que se llama y desde la que llaman. */

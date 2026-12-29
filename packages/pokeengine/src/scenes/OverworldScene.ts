@@ -1,6 +1,6 @@
 import type { DowsingState } from '@pokejs/core';
 import { DowsingFx } from '../overworld/DowsingFx';
-import { featureOn, type GameApplication, type MessageOptions, type SpeechInk, type LineSlotsGame, type FlipCardsGame } from '@pokejs/core';
+import { featureOn, outfitWorn, type GameApplication, type MessageOptions, type SpeechInk, type LineSlotsGame, type FlipCardsGame } from '@pokejs/core';
 import { playFlipCards } from '../overworld/FlipCardsScreen';
 import { playLineSlots } from '../overworld/LineSlotsScreen';
 import { setTextRules } from '../menus/settings';
@@ -176,6 +176,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
   private shownMap: WorldMap | null = null;
   /** Índice de hojas de personajes (null hasta cargarlo). */
   private chars: CharacterIndex | null = null;
+  /** Los trajes que hay en este juego. */
+  private outfits: GameConfig['outfits'];
   /** Mapas conectados dibujados alrededor del actual (como el original, que los muestra). */
   private neighbors: Phaser.Tilemaps.Tilemap[] = [];
   /** Puertas giratorias dibujadas (y el mapa al que pertenecen, para volver a dibujarlas tras un combate). */
@@ -320,7 +322,9 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
       },
       autoScrollFrames: feature(game, 'text.autoScroll') ? feature(game, 'text.autoScrollFrames') : null,
     });
-    const avatar = Object.values((await this.characterIndex()).player[this.gender] ?? {});
+    this.outfits = game?.outfits;
+    await this.characterIndex();
+    const avatar = Object.values(this.playerSheets());
     await this.loadCharacters([...avatar, 'surf_blob', ...map.data.events.flatMap((e) => ('graphicsId' in e && e.graphicsId ? [this.resolveGfx(e.graphicsId, state, (e as { gfxValue?: number }).gfxValue)] : []))]);
     await this.fieldEffectSheets();
     await this.loadOnce(() => {
@@ -2788,13 +2792,25 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
    * original. Devuelve false si no hay hojas del original (se queda la generada).
    */
   private playerLook(running: boolean): boolean {
-    const set = this.chars?.player[this.gender];
-    if (!set || !this.player) return false;
+    const set = this.playerSheets();
+    if (!this.player) return false;
     const id = this.underwater ? set['underwater'] : this.surfing ? set['surfing'] : this.bikeMode ? set[this.bikeMode] : running ? set['running'] : set['normal'];
     if (!id || !this.textures.exists(charTexture(id))) return false;
     const key = charTexture(id);
     if (this.player.texture.key !== key) this.player.setTexture(key, Number(this.player.frame.name) || 0);
     return true;
+  }
+
+  /** Las hojas del jugador, por postura: las de su sexo y, encima, las del traje que lleve puesto. */
+  private playerSheets(): Readonly<Record<string, string>> {
+    const player = (this.registry.get(REGISTRY_KEYS.app) as GameApplication | undefined)?.session?.player;
+    return { ...this.chars?.player[this.gender], ...outfitWorn(this.outfits, player)?.sprites[this.gender] };
+  }
+
+  /** Se ha puesto o quitado un traje: se cargan sus hojas y se le vuelve a dibujar. */
+  async refreshPlayer(): Promise<void> {
+    await this.loadCharacters(Object.values(this.playerSheets()));
+    this.playerLook(false);
   }
 
   /** El jugador o el personaje con ese número. */
@@ -3045,8 +3061,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
   async playFishing(plan: FishingPlan, texts: { readonly bite: string }): Promise<FishingResult> {
     const player = this.player;
     const facing = (player?.getData('facing') as Direction | undefined) ?? 'down';
-    const set = this.chars?.player[this.gender];
-    const fishKey = set?.['fishing'] ? charTexture(set['fishing']) : null;
+    const set = this.playerSheets();
+    const fishKey = set['fishing'] ? charTexture(set['fishing']) : null;
     const base = facing === 'up' ? 4 : facing === 'down' ? 8 : 0;
     const previous = player ? { key: player.texture.key, frame: player.frame.name, flip: player.flipX } : null;
     const frames = (n: number) => this.wait(Math.round((n * 1000) / 60));
@@ -3351,7 +3367,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
   private playerFx(): PlayerFxHost | null {
     const player = this.player;
     if (!player) return null;
-    const set = this.chars?.player[this.gender];
+    const set = this.playerSheets();
     const texture = (id: string | undefined): string => (id ? charTexture(id) : '');
     const camera = this.cameras.main;
     const base = CHARACTER_FRAME.height / 2 - TILE_SIZE / 2;
@@ -3361,7 +3377,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
       audio: this.audio(),
       player,
       gender: this.gender,
-      look: { normal: texture(set?.['normal']), riding: texture(set?.['surfing']), pose: texture(set?.['field_move']) },
+      look: { normal: texture(set['normal']), riding: texture(set['surfing']), pose: texture(set['field_move']) },
       load: (enqueue) => this.loadOnce(enqueue).catch(() => undefined),
       face: (direction) => this.faceActor(player, direction),
       facing: () => (player.getData('facing') as Direction | undefined) ?? 'down',

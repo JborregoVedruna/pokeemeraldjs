@@ -967,7 +967,6 @@ apagados en los otros dos juegos.
 10. Frente Batalla de HeartGold y Zona Safari personalizable.
 11. Tren magneto, cinemáticas de Ho-Oh, Lugia y los demás legendarios, película de introducción y mecanismos en 3D (la cascada de Aníbal, por ejemplo,
     funciona pero no se ve moverse).
-13. Traje del Team Rocket: se cuenta en la historia, pero el protagonista no cambia de ropa.
 14. Wi-Fi y Salón Unión (FASE MULTIJUGADOR).
 
 **Detalles que no casan del todo:** las barreras de los controles de paso no tienen dibujo; el recuento de Oak no excluye a los singulares; el área de la

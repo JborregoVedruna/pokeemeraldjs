@@ -728,6 +728,11 @@ export class PhaserRenderer implements IRendererPort {
     await this.overworld()?.playLineSlots(game, view);
   }
 
+  /** El jugador, con el traje que lleve ahora. */
+  async refreshPlayer(): Promise<void> {
+    await this.overworld()?.refreshPlayer();
+  }
+
   /** El juego de levantar cartas. */
   async playFlipCards(game: FlipCardsGame, view: GameCornerView): Promise<void> {
     await this.overworld()?.playFlipCards(game, view);

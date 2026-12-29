@@ -83,6 +83,7 @@ import type { BattleOutcome } from '../../domain/battle/BattleTypes';
 import type { Item } from '../../domain/items/Item';
 import { TilePosition } from '../../domain/world/TilePosition';
 import { Collision, isSurfable, isUnderBridge } from '../../domain/world/TileBehavior';
+import { outfitWorn, playerLookState } from '../../domain/player/Outfit';
 import { canUseFieldMove, encounterMethodHere, fieldMoveExists } from '../../domain/world/FieldInteraction';
 import { isOnBike, type HallOfFameTeam, type PlayerState } from '../../domain/player/PlayerState';
 import { lapPuzzleStep } from '../../domain/world/LapPuzzle';
@@ -1033,6 +1034,12 @@ export class ScriptRunner {
         const constant = quantity > 0 ? `ITEM_${String(offered[chosen]?.item.id).toUpperCase()}` : '';
         return engine.patch(run, { temps: { ...run.temps, VAR_0x8004: this.data?.constants?.[constant] ?? 0, VAR_0x8005: quantity } });
       }
+      case 'player.look_state':
+        // A pie, en bici, navegando o con un traje puesto.
+        return (await this.engineReady()).patch(run, { temps: { ...run.temps, [resultVar ?? 'VAR_RESULT']: playerLookState((await this.gameConfig()).outfits, this.session.requirePlayer()) } });
+      case 'player.refresh_look':
+        await this.presenter.refreshPlayer?.();
+        return run;
       case 'party.first_able': return (await this.engineReady()).patch(run, { temps: { ...run.temps, [resultVar ?? 'VAR_RESULT']: firstAble(this.session.requirePlayer().data.party) } });
       case 'catch_contest.start': case 'catch_contest.end': case 'catch_contest.judge': case 'catch_contest.entry': case 'catch_contest.entered':
       case 'catch_contest.time_left': case 'catch_contest.mon_name': case 'catch_contest.rename':
@@ -5974,6 +5981,12 @@ export class ScriptRunner {
     this.events.publish({ type: 'party.changed', party: this.session.requirePlayer().data.party });
   }
 
+  /** ¿Lleva puesto un traje con el que no se puede ir en bici, pescar ni irse con la cuerda? Con un movimiento, si no se puede usar ese. */
+  private async dressed(fieldMove?: string): Promise<boolean> {
+    const blocks = outfitWorn((await this.gameConfig()).outfits, this.session.requirePlayer())?.blocks;
+    return !!blocks && (fieldMove === undefined || blocks.includes(fieldMove));
+  }
+
   /** Subir a la bici o bajarse (ItemUseOutOfBattle_Bike): solo en mapas con allow_cycling. */
   async useBike(bike: 'mach' | 'acro'): Promise<Result<void>> {
     if (this.running || this.session.mode !== 'overworld') return err(domainError('bike.busy', 'Ahora no se puede usar.'));
@@ -5988,7 +6001,7 @@ export class ScriptRunner {
       next = 'walk';
     } else {
       const tile = map.contains(player.position) ? map.tileAt(player.position).behavior : 'normal';
-      if (!(await this.followers.allows('bike')) || !map.data.allowCycling || mode === 'surf' || mode === 'underwater' || tile === 'no_running' || tile === 'long_grass') {
+      if (await this.dressed() || !(await this.followers.allows('bike')) || !map.data.allowCycling || mode === 'surf' || mode === 'underwater' || tile === 'no_running' || tile === 'long_grass') {
         return err(domainError('bike.not_here', 'No se puede usar aquí.'));
       }
       next = bike === 'mach' && !field.singleBike ? 'mach_bike' : 'acro_bike';
@@ -6011,7 +6024,7 @@ export class ScriptRunner {
     if (this.running || this.session.mode !== 'overworld') return err(domainError('fishing.busy', 'Ahora no se puede usar.'));
     const player = this.session.requirePlayer();
     const map = this.session.effectiveMap();
-    if (!canFish(player, map)) return err(domainError('fishing.no_water', 'No se puede usar aquí.'));
+    if (!canFish(player, map) || await this.dressed()) return err(domainError('fishing.no_water', 'No se puede usar aquí.'));
     const config = await this.gameConfig();
     const rules = config.fishing;
     const lead = player.data.party.find((m) => m.currentHp > 0) ?? player.data.party[0];
@@ -6061,7 +6074,7 @@ export class ScriptRunner {
     if (this.running || this.session.mode !== 'overworld') return err(domainError('item.busy', 'Ahora no se puede usar.'));
     const player = this.session.requirePlayer();
     const escape = player.data.escape;
-    if (!this.session.effectiveMap().data.allowEscaping || !escape || !(await this.followers.allows('leaveRoute'))) return err(domainError('item.cant_use', 'No se puede usar aquí.'));
+    if (!this.session.effectiveMap().data.allowEscaping || !escape || await this.dressed() || !(await this.followers.allows('leaveRoute'))) return err(domainError('item.cant_use', 'No se puede usar aquí.'));
     // Con I_KEY_ESCAPE_ROPE la Cuerda Huida es un objeto clave que no se gasta.
     if (!reusable) {
       const removed = player.inventory.remove(pocket, itemId);
@@ -6087,6 +6100,8 @@ export class ScriptRunner {
     if (!mon || !info || !mon.moves.some((m) => m.moveId === info.move)) return err(domainError('field_move.unknown', 'Ese POKéMON no conoce ese movimiento.'));
     if (info.unlockFlag && !player.hasFlag(info.unlockFlag)) return err(domainError('field_move.locked', 'Hace falta una MEDALLA para usarlo fuera de combate.'));
     const cantUse = err(domainError('field_move.cant_use', 'No se puede usar aquí.'));
+    // Con según qué traje puesto, hay movimientos que no.
+    if (await this.dressed(fieldMove)) return cantUse;
     const map = this.session.effectiveMap();
     const scripts = config.field.scripts;
     const name = mon.nickname ?? this.speciesName(mon.speciesId);

@@ -775,6 +775,8 @@ export interface IScriptPresenterPort {
   playSlotMachine(game: SlotMachineGame, view: GameCornerView): Promise<void>;
   /** La tragaperras de tres rodillos y cinco líneas (slot_machine.c de pokefirered), hasta que el jugador se levanta. */
   playLineSlots?(game: LineSlotsGame, view: GameCornerView): Promise<void>;
+  /** Vuelve a dibujar al jugador: se ha puesto o quitado un traje. */
+  refreshPlayer?(): Promise<void>;
   /** El juego de levantar cartas (voltorb_flip.c), mano tras mano hasta que el jugador se levanta. */
   playFlipCards?(game: FlipCardsGame, view: GameCornerView): Promise<void>;
   /** Ruleta (roulette.c): apuesta y bolas hasta que el jugador deja de jugar o no le llega. */
