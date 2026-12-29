@@ -2,6 +2,7 @@
  * Las llamadas del Pokégear, escritas como guiones en el idioma del original (`RawBlock`): el original las lleva en C, y así las traduce y las ejecuta
  * el motor como cualquier otra conversación. Cada contacto tiene el suyo (`JOEY`), que mira si llama él (`PHONE_VARS.incoming`) o el jugador.
  */
+import { KURT } from './apricorns';
 import { SAVINGS_VARS } from './savings';
 import { badgeFlag } from './translate';
 import { messageOf, type Message, type PhoneData, type PhoneEntry, type PhoneSpeech, type PhoneTopic } from './phone';
@@ -260,9 +261,7 @@ const kurt = (talk: Talk): RawCommand[] => {
   return [...local(talk, 83), o('GoToIfSet', 'FLAG_UNK_127', 'KurtGirl'), ...say([bank, 2]), ...jump(KURT_READY, 'Ne', 0, 'KurtReady'), o('GoToIfSet', KURT_BUSY, 'KurtBusy'), ...say([bank, 5]), o('GoTo', 'HangUp')];
 };
 /** Cuántas Balls ha hecho, cuál, y si aún está en ello. */
-export const KURT_READY = 'VAR_KURT_BALLS';
-export const KURT_BALL = 'VAR_KURT_BALL';
-export const KURT_BUSY = 'FLAG_DAILY_KURT_MAKING_BALLS';
+export const { balls: KURT_READY, ball: KURT_BALL, busy: KURT_BUSY } = KURT;
 
 /** La tienda de bicis: solo llama ella, y si se le llama contesta lo mismo. */
 const bikeShop = (talk: Talk): RawCommand[] => [...local(talk, 84), goTo(talk, 85)];

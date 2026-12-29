@@ -13,7 +13,7 @@ export interface ItemEntry {
   readonly pocket: string;
   readonly price: number;
   readonly usage: string;
-  readonly effect: { readonly kind: string; readonly moveId?: string };
+  readonly effect: { readonly kind: string; readonly moveId?: string; readonly script?: string };
   readonly description: string;
   readonly icon: string;
   readonly number?: number;
@@ -50,7 +50,9 @@ export const extractItems = ({ source, machines, engine, names, moveName }: Item
     }
     return path;
   };
-  const items: ItemEntry[] = engine.filter((i) => i.pocket !== 'tm_hm');
+  // La Caja Bonguris enseña lo que lleva dentro.
+  const box = { usage: 'field', effect: { kind: 'field_script', script: 'collection' } } as const;
+  const items: ItemEntry[] = engine.filter((i) => i.pocket !== 'tm_hm').map((i) => (i.id === 'apricorn_box' ? { ...i, ...box } : i));
   const seen = new Set<string>();
   for (const [constant, number] of source.constants('include/constants/items.h')) {
     if (!constant.startsWith('ITEM_') || SKIPPED.test(constant.slice(5).toLowerCase())) continue;
@@ -74,7 +76,7 @@ export const extractItems = ({ source, machines, engine, names, moveName }: Item
     const card = /^data_card/.test(id);
     items.push({
       id, name: names[number] ?? id, pocket: 'key_items', price: 0, usage: 'none', effect: { kind: 'none' }, description: TEXTS[card ? 'data_card' : id] ?? '', icon: draw(constant, id),
-      reusable: true, important: true,
+      reusable: true, important: true, ...(id === 'apricorn_box' ? box : {}),
     });
   }
   return { items, pictures };

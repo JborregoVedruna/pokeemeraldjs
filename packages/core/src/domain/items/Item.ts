@@ -58,7 +58,7 @@ export type ItemEffect =
   /** Poké Flauta: despierta al equipo. */
   | { readonly kind: 'poke_flute' }
   /** Mapa (ItemUseOutOfBattle_TownMap) y Enlace a la Caja: lanzan su script (`GameConfig.field.scripts`). */
-  | { readonly kind: 'field_script'; readonly script: 'townMap' | 'boxLink' }
+  | { readonly kind: 'field_script'; readonly script: 'townMap' | 'boxLink' | 'collection' }
   /** Más PP / PP Máximos: sube los PP máximos de un movimiento. */
   | { readonly kind: 'pp_up'; readonly max: boolean }
   /** Cañas de pescar: hay que mirar al agua (ItemUseOutOfBattle_Rod). */

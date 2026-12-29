@@ -5,6 +5,7 @@ import type { Frame } from './frame';
 import { itemId } from './ids';
 import type { ScriptRefs } from './refs';
 import type { HeartGoldSource } from './source';
+import { fruitName, pickedFlag, readTrees, treeScript, type ApricornTree } from './apricorns';
 
 /** Alguien o algo del mapa. */
 export interface ObjectEntry {
@@ -55,6 +56,9 @@ export interface EventFile {
 }
 
 const FACING: readonly Direction[] = ['up', 'down', 'left', 'right'];
+
+/** El número del primer árbol con fruto de un mapa: por encima de los de todos los demás. */
+const FRUIT_ID = 200;
 
 /** Los guiones comunes que en el motor ya existen, con el dibujo que les toca. */
 const FIELD_SCRIPTS: Readonly<Record<string, { readonly script: string; readonly graphicsId: string }>> = {
@@ -107,7 +111,11 @@ export class Pickups {
   /** `sHiddenItemParam`, por el número de su bandera. */
   readonly hidden: ReadonlyMap<number, { readonly item: string; readonly quantity: number }>;
 
+  /** Los árboles de Bonguris, por su número. */
+  readonly trees: readonly ApricornTree[];
+
   constructor(source: HeartGoldSource, machines: ReadonlyMap<string, string>) {
+    this.trees = readTrees(source);
     const scripts = source.text('files/fielddata/script/scr_seq/scr_seq_0141.s');
     // En los guiones, los objetos van por su número.
     const names = itemsByNumber(source);
@@ -121,6 +129,8 @@ export class Pickups {
 export const eventsOf = (file: EventFile, frame: Frame, refs: ScriptRefs, pickups: Pickups, warn: (message: string) => void, constants: ReadonlyMap<string, number> = new Map()): MapEvent[] => {
   const at = (e: { readonly x: number; readonly z: number }): { x: number; y: number } => ({ x: e.x - frame.x, y: e.z - frame.z });
   const out: MapEvent[] = [];
+  // Van detrás de todos, para que se dibujen encima.
+  const fruit: MapEvent[] = [];
   (file.objects ?? []).forEach((o, i) => {
     const ref = refs.resolve(o.scriptId);
     const base = {
@@ -131,6 +141,14 @@ export const eventsOf = (file: EventFile, frame: Frame, refs: ScriptRefs, pickup
       ...(o.spriteId === 'SPRITE_STOP' ? { invisible: true } : {}),
     };
     if (ref?.kind === 'trainer') return void out.push({ kind: 'trainer', ...base, trainerId: ref.trainer, sightRange: o.type === 0 ? 0 : o.param0 });
+    const tree = o.scriptId === 'std_apricorn_tree' ? pickups.trees[o.param0] : undefined;
+    if (tree) {
+      // El árbol vacío y, encima, el que tiene fruto, que se quita al cogerlo.
+      const common = { ...base, scriptId: treeScript(o.param0) };
+      out.push({ kind: 'npc', ...common });
+      fruit.push({ kind: 'npc', ...common, localId: FRUIT_ID + fruit.length, localIdName: fruitName(o.param0), graphicsId: tree.graphicsId, hideFlag: pickedFlag(o.param0) });
+      return;
+    }
     const field = ref?.kind === 'common' ? FIELD_SCRIPTS[ref.name] : undefined;
     if (field) return void out.push({ kind: 'npc', ...base, graphicsId: field.graphicsId, scriptId: field.script });
     if (ref?.kind === 'common' && ref.bank === '0141') {
@@ -140,6 +158,7 @@ export const eventsOf = (file: EventFile, frame: Frame, refs: ScriptRefs, pickup
     }
     out.push({ kind: o.spriteId === 'SPRITE_MONSTARBALL' ? 'item_ball' : 'npc', ...base });
   });
+  out.push(...fruit);
   for (const b of file.bgs ?? []) {
     const ref = refs.resolve(b.scriptId);
     if (b.type === 2) {

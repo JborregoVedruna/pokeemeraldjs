@@ -1,5 +1,6 @@
 /** La configuración de HeartGold (`game_config.json`): la del juego de base, con lo suyo encima y sin lo que es solo de Kanto. */
 import type { GameConfig, InGameTrade, RoamersConfig, ShakeTreesConfig } from '@pokejs/core';
+import { APRICORNS, APRICORN_SCRIPTS } from './apricorns';
 import { visitedFlag } from './common';
 import { mapName } from './names';
 import { healId, type Spawn } from './region';
@@ -107,7 +108,7 @@ export const gameConfig = (base: GameConfig, { source, spawns, place, sections, 
     field: {
       ...field, surfUnderBridges: true,
       // Lo que se pregunta ante un remolino o un árbol, y cómo suenan (SEQ_SE_DP_FW463 y SEQ_SE_GS_ZUTUKI).
-      scripts: { ...field.scripts, whirlpool: FIELD_SCRIPTS.whirlpool, shakeTree: FIELD_SCRIPTS.headbutt }, whirlpoolSound: 'seq_se_dp_fw463', shakeTreeSound: 'seq_se_gs_zutuki',
+      scripts: { ...field.scripts, whirlpool: FIELD_SCRIPTS.whirlpool, shakeTree: FIELD_SCRIPTS.headbutt, collection: APRICORN_SCRIPTS.box }, whirlpoolSound: 'seq_se_dp_fw463', shakeTreeSound: 'seq_se_gs_zutuki',
       behaviorScripts: Object.fromEntries(Object.entries(field.behaviorScripts ?? {}).filter(([, b]) => !b.script.startsWith('CableClub_'))),
       surfMusic: 'seq_gs_naminori', bikeMusic: 'seq_gs_bicycle',
       flyDestinations: spawns.filter((s) => s.fly).map((s) => ({ name: place(s.outside).name, section: place(s.outside).section, visitedFlag: visitedFlag(healId(s)), healLocation: healId(s) })),
@@ -116,7 +117,8 @@ export const gameConfig = (base: GameConfig, { source, spawns, place, sections, 
     regionalDexSize: dexSize,
     pokedex: { ...base.pokedex, regionalName: 'JOHTO', regionalSize: dexSize },
     specials: {
-      ...specials, actions: { ...specials.actions, [FIELD_SCRIPTS.fall]: 'wild.shake_tree', [CLOCK.weekday]: 'clock.weekday', [CLOCK.hour]: 'clock.hour', PreparePhoneCall: 'phone.prepare', GetPhoneBoxSpace: 'phone.box_space', RadioMusicIsPlaying: 'radio.playing', SavingsBox: 'savings.box', BankTransaction: 'savings.move', PeekMomGift: 'savings.gift', PopMomGift: 'savings.collect' },
+      ...specials, actions: { ...specials.actions, [FIELD_SCRIPTS.fall]: 'wild.shake_tree', [CLOCK.weekday]: 'clock.weekday', [CLOCK.hour]: 'clock.hour', PreparePhoneCall: 'phone.prepare', GetPhoneBoxSpace: 'phone.box_space', RadioMusicIsPlaying: 'radio.playing', SavingsBox: 'savings.box', BankTransaction: 'savings.move', PeekMomGift: 'savings.gift', PopMomGift: 'savings.collect', [APRICORN_SCRIPTS.look]: 'items.look', [APRICORN_SCRIPTS.choose]: 'items.choose', [APRICORN_SCRIPTS.total]: 'items.total' },
+      collection: APRICORNS,
       // Encender el PC cambia una casilla del suelo, que aquí va dibujado en el mapa.
       ignored: [...specials.ignored ?? [], 'DoPCTurnOnEffect', 'DoPCTurnOffEffect'], frontMetatile: {}, mapLocalIds: {}, demoBattles: {}, tileCycles: {}, flagSpecials: {}, travelMenu: undefined,
       continueAt: { AccessHallOfFamePC: 'EventScript_PCMainMenu' },

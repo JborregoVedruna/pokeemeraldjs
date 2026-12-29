@@ -1432,6 +1432,9 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
   `menus/PhoneScreen.ts`): se llama a los apuntados, se ordenan y se mueven, y ellos llaman cada diez minutos como mucho o cuando pasa algo (el huevo, las
   cajas llenas, cada cincuenta capturados…). Lo que dice cada uno son guiones que escribe el extractor (`heartgold/phone.ts`, `phoneScripts.ts` y
   `phoneConfig.ts`). Los entrenadores dan su número al vencerlos, quedan para otro combate y guardan regalos; los líderes quedan en el Dojo.
+- **Bonguris y las Balls de Kurt.** Los 31 árboles dan uno al día: en el mapa hay dos dibujos en el mismo sitio, el vacío y encima el del fruto, que se quita
+  al cogerlo (bandera `FLAG_DAILY_APRICORN_<n>`). Los Bonguris van en la mochila, como en los juegos de GAME BOY; la Caja Bonguris los enseña, y a Kurt se le
+  elige de cuáles y cuántos (`specials.collection`: `items.look`, `items.choose` e `items.total`). No se ve el fruto saltar hasta el jugador ni temblar el árbol.
 - **Los ahorros de mamá.** En el motor, `GameConfig.savings` (`domain/savings/Savings.ts`): parte de cada premio va a un bote, con el que se compra lo que
   diga el juego. Mamá guarda la cuarta parte, llama cuando compra algo y lo da el repartidor de las tiendas; en casa se mete y se saca, cifra a cifra. Su
   número está siempre en la agenda, como en el original (antes no salía).

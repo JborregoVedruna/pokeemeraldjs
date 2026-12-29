@@ -10,6 +10,7 @@ import { innerLabel, namedScript, textLabel, type ScriptRefs } from './refs';
 import { isMovement, stepsOf } from './movements';
 import type { RawBank, RawBlock, RawCommand } from './scriptSource';
 import { SAVINGS_VARS } from './savings';
+import { APRICORN_SCRIPTS, APRICORN_VARS, KURT } from './apricorns';
 
 /** Una marca ya traducida. */
 export type Label = { readonly kind: 'script'; readonly commands: readonly ScriptCommand[] } | { readonly kind: 'movement'; readonly steps: readonly string[] };
@@ -169,6 +170,17 @@ export const afterStatic = (blocks: readonly RawBlock[]): RawBlock[] => {
   return [...found.values()];
 };
 
+/** El banco de textos de la Caja Bonguris. */
+const APRICORN_BANK = '0021';
+/** Lo que en DS era una pantalla aparte y aquí se elige sobre el mapa. */
+const ON_MAP = new Set(['LaunchApricornBoxForKurt']);
+/** Quita el fundido a negro de antes de esas pantallas y el de después. */
+const withoutFades = (commands: readonly RawCommand[]): readonly RawCommand[] => commands.filter((c, i) => {
+  if (!/^(FadeScreen|WaitFade)$/.test(c.op)) return true;
+  // Son las dos órdenes de antes y las tres de después (con RestoreOverworld en medio).
+  return ![1, 2, -1, -2, -3].some((step) => ON_MAP.has(commands[i + step]?.op ?? '') && commands.slice(Math.min(i, i + step) + 1, Math.max(i, i + step)).every((o) => /^(FadeScreen|WaitFade|RestoreOverworld)$/.test(o.op)));
+});
+
 /** Traduce un banco. */
 class BankTranslator {
   readonly labels: Record<string, Label> = {};
@@ -202,7 +214,7 @@ class BankTranslator {
         return;
       }
       const commands: ScriptCommand[] = [];
-      for (const raw of block.commands) {
+      for (const raw of withoutFades(block.commands)) {
         commands.push(...this.command(raw));
         if (ENDS.has(raw.op)) break;
       }
@@ -710,6 +722,17 @@ class BankTranslator {
       case 'BankTransaction': return this.keeping(v(a), ...this.into(b, cmd('specialvar', 'VAR_RESULT', op)));
       case 'ShowSavingsBox': return this.keeping(1, cmd('special', 'SavingsBox'));
       case 'HideSavingsBox': return this.keeping(0, cmd('special', 'SavingsBox'));
+      // Los Bonguris: el árbol, si le queda, lo que da y meterlo en la bolsa.
+      case 'AnimApricornTree': return [cmd('copyvar', variableName(a ?? ''), APRICORN_VARS.left), cmd('call_if_eq', APRICORN_VARS.left, 1, APRICORN_SCRIPTS.pick)];
+      case 'ApricornTreeGetApricorn': return [cmd('copyvar', variableName(a ?? ''), APRICORN_VARS.item)];
+      case 'BufferApricornName': return [cmd('bufferitemname', slot(a), v(b))];
+      case 'GiveApricornFromTree': return this.into(c, cmd('additem', v(a), v(b)));
+      // Kurt: cuántos se llevan, elegir de cuáles, lo que se le ha encargado y recogerlo.
+      case 'GetTotalApricornCount': return [cmd('specialvar', variableName(a ?? ''), APRICORN_SCRIPTS.total)];
+      case 'LaunchApricornBoxForKurt': return [...this.message(textLabel(APRICORN_BANK, 35)), cmd('special', APRICORN_SCRIPTS.choose), cmd('closemessage'), cmd('call_if_ne', 'VAR_0x8005', 0, APRICORN_SCRIPTS.order)];
+      case 'GetKurtApricornQuantity': return [cmd('copyvar', variableName(a ?? ''), KURT.balls)];
+      case 'GetKurtBall': return [cmd('copyvar', variableName(a ?? ''), KURT.ball)];
+      case 'ClearKurtApricorn': return [cmd('setvar', KURT.balls, 0)];
       // Lo que ha comprado mamá: si espera algo, qué es y recogerlo.
       case 'MomGiftCheck': return [cmd('setvar', variableName(a ?? ''), 0), cmd('call_if_ne', SAVINGS_VARS.waiting[0], 0, this.helper(cmd('setvar', variableName(a ?? ''), 1)))];
       case 'PeekMomGift': return [cmd('specialvar', KEEP, op)];

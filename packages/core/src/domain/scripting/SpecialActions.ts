@@ -52,6 +52,8 @@ export const SPECIAL_ACTIONS = [
   'radio.playing',
   // ---- los ahorros: su cuadro (VAR_0x8004: 1, se pone; 0, se quita), meter o sacar (VAR_0x8004: 1, sacar), qué regalo espera y recogerlo
   'savings.box', 'savings.move', 'savings.gift', 'savings.collect',
+  // ---- la colección de objetos: mirarla, elegir de cuáles y cuántos (VAR_0x8004 y VAR_0x8005; 0, ninguno) y cuántos hay en total
+  'items.look', 'items.choose', 'items.total',
   // ---- haberse curado en un Centro, para contarlo al continuar la partida
   'recap.rest',
   // ---- quien sigue al jugador

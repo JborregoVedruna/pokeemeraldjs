@@ -1004,6 +1004,33 @@ export class ScriptRunner {
         const code = radioEffect((await this.gameConfig()).radio, this.session.radioSong)?.code;
         return engine.patch(run, { temps: { ...run.temps, [resultVar ?? 'VAR_RESULT']: code !== undefined && code === run.temps['VAR_0x8004'] ? 1 : 0 } });
       }
+      case 'items.total':
+      case 'items.look':
+      case 'items.choose': {
+        // Los de la colección que se llevan encima, con cuántos hay de cada uno.
+        const { inventory } = this.session.requirePlayer();
+        const all = await Promise.all((config.specials.collection ?? []).map((id) => this.repository.getItem(ItemId(id))));
+        const owned = all.map((item) => ({ item, count: inventory.quantityOf(item.id) }));
+        const engine = await this.engineReady();
+        if (action === 'items.total') return engine.patch(run, { temps: { ...run.temps, [resultVar ?? 'VAR_RESULT']: owned.reduce((n, o) => n + o.count, 0) } });
+        const row = ({ item, count }: (typeof owned)[number]) => ({ label: item.name, value: text('gText_xVar1', { STR_VAR_1: String(count) }), description: item.description });
+        // Mirarla: salen todos, también los que no se tienen.
+        if (action === 'items.look') {
+          if (!silent) await this.presenter.chooseFromList({ rows: owned.map(row), cancellable: true, readOnly: true });
+          return run;
+        }
+        // Elegir: solo los que hay, y luego cuántos; al dejar la cantidad se vuelve a la lista.
+        const offered = owned.filter((o) => o.count > 0);
+        let [chosen, quantity] = [-1, 0];
+        while (!silent && quantity === 0) {
+          chosen = await this.presenter.chooseFromList({ rows: offered.map(row), cancellable: true, initial: Math.max(0, chosen) });
+          const picked = offered[chosen];
+          if (!picked) break;
+          quantity = await this.presenter.chooseQuantity({ max: picked.count });
+        }
+        const constant = quantity > 0 ? `ITEM_${String(offered[chosen]?.item.id).toUpperCase()}` : '';
+        return engine.patch(run, { temps: { ...run.temps, VAR_0x8004: this.data?.constants?.[constant] ?? 0, VAR_0x8005: quantity } });
+      }
       case 'savings.box': {
         // El cuadro con lo ahorrado y lo que se lleva encima.
         const { savings } = await this.gameConfig();

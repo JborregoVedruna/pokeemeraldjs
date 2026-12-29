@@ -94,6 +94,8 @@ export interface FieldScripts {
   /** El Mapa (EventScript_RegionMap) y el Enlace a la Caja (EventScript_AccessPokemonBoxLink), desde la mochila. */
   readonly townMap?: string;
   readonly boxLink?: string;
+  /** El objeto que enseña una colección (`specials.collection`). */
+  readonly collection?: string;
 }
 
 export interface FieldConfig {
@@ -1223,6 +1225,8 @@ export interface GameConfig {
     readonly dailySetFlags?: readonly string[];
     /** GetDaysUntilPacifidlogTMAvailable / SetPacifidlogTMReceivedDay: la variable con el día del regalo semanal. */
     readonly weeklyGiftDayVar?: string;
+    /** Los objetos que van juntos en una caja y se entregan eligiendo de cuáles (`items.look`, `items.choose` e `items.total`). */
+    readonly collection?: readonly string[];
     /** specialvar que devuelven si el jugador NO está en ese mapa (PlayerNotAtTrainerHillEntrance). */
     readonly notAtMap?: Readonly<Record<string, string>>;
     /** Specials que cambian el lugar de reaparición si es uno concreto. */
