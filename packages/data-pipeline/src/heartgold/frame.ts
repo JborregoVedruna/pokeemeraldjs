@@ -9,6 +9,11 @@ import type { HeartGoldWorld } from './world';
 /** Casillas que se ven a cada lado y arriba y abajo del jugador en la pantalla de GBA (15×10). */
 const MARGIN = { x: 7, y: 5 } as const;
 
+/** Hacia dónde se salta cada borde (`metatile_behavior.h`: 56 al este, 57 al oeste, 58 al norte y 59 al sur). */
+const JUMPS: Readonly<Record<number, readonly [number, number]>> = { 56: [1, 0], 57: [-1, 0], 58: [0, -1], 59: [0, 1] };
+/** Los cuatro lados de una casilla. */
+const AROUND = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
+
 /** Un rectángulo de la matriz, en casillas. */
 export interface Frame {
   readonly x: number;
@@ -22,7 +27,7 @@ export const isOutside = (world: HeartGoldWorld, place: Place): boolean => world
 
 /**
  * Las casillas de `place` a las que se llega andando desde `from` (sus salidas y su gente), como `x,z`. En DS lo de fuera de las paredes también está
- * abierto, aunque no haya suelo.
+ * abierto, aunque no haya suelo. Al otro lado de un borde también se llega: se salta.
  */
 export const reachable = (world: HeartGoldWorld, place: Place, from: readonly { readonly x: number; readonly z: number }[]): ReadonlySet<string> => {
   const matrix = world.matrix(place.matrix);
@@ -35,7 +40,12 @@ export const reachable = (world: HeartGoldWorld, place: Place, from: readonly { 
     if (seen.has(key) || !placeHas(place, x, z)) continue;
     if (world.tile(matrix, x, z)?.blocked !== false && !starts.has(key)) continue;
     seen.add(key);
-    queue.push([x + 1, z], [x - 1, z], [x, z + 1], [x, z - 1]);
+    for (const [dx, dz] of AROUND) {
+      queue.push([x + dx, z + dz]);
+      // Si al lado hay un borde que se salta hacia allí, se cae en la casilla de detrás.
+      const jump = JUMPS[world.tile(matrix, x + dx, z + dz)?.behavior ?? 0];
+      if (jump && jump[0] === dx && jump[1] === dz) queue.push([x + dx * 2, z + dz * 2]);
+    }
   }
   return seen;
 };
