@@ -7,6 +7,7 @@ import { runBag } from './BagScreen';
 import { runOptions } from './OptionsScreen';
 import { runParty } from './PartyScreen';
 import { runPokedex } from './PokedexScreen';
+import { runPhoneDevice } from './PhoneScreen';
 import { runPokenav } from './PokenavScreen';
 import { runSave } from './SaveScreen';
 import { runDexNav, type DexNavPick } from './DexNavScreen';
@@ -16,7 +17,7 @@ import { MENU_DEPTH, type MenuContext } from './ui';
 import { GbaText, TEXT_COLORS } from '../gba/GbaText';
 import { GbaWindow } from '../gba/GbaWindow';
 
-type Entry = 'retire' | 'pokedex' | 'dexnav' | 'pokemon' | 'bag' | 'pokenav' | 'player' | 'save' | 'options' | 'exit' | 'rest' | 'pyramid_retire';
+type Entry = 'retire' | 'pokedex' | 'dexnav' | 'pokemon' | 'bag' | 'pokenav' | 'phone' | 'player' | 'save' | 'options' | 'exit' | 'rest' | 'pyramid_retire';
 
 /**
  * Menú START (start_menu.c): POKéDEX y POKéNAV solo cuando se tienen, POKéMON con
@@ -42,6 +43,7 @@ export const runStartMenu = async (ctx: MenuContext, remembered: { index: number
       if (player.party.length > 0) entries.push('pokemon');
       entries.push('bag');
       if (!safari && has(config.flags.pokenav)) entries.push('pokenav');
+      if (!safari && (await ctx.app.phone.available())) entries.push('phone');
       entries.push('player');
       if (!safari || feature(config, 'overworld.safariSaving')) entries.push('save');
       entries.push('options', 'exit');
@@ -53,7 +55,7 @@ export const runStartMenu = async (ctx: MenuContext, remembered: { index: number
           ? tr('gText_MenuRetire')
           : e === 'rest'
             ? tr('gText_MenuRest')
-          : tr({ pokedex: 'gText_MenuPokedex', dexnav: 'gText_MenuDexNav', pokemon: 'gText_MenuPokemon', bag: 'gText_MenuBag', pokenav: 'gText_MenuPokenav', save: 'gText_MenuSave', options: 'gText_MenuOption', exit: 'gText_MenuExit' }[e]),
+          : tr({ pokedex: 'gText_MenuPokedex', dexnav: 'gText_MenuDexNav', pokemon: 'gText_MenuPokemon', bag: 'gText_MenuBag', pokenav: 'gText_MenuPokenav', phone: 'phone.device', save: 'gText_MenuSave', options: 'gText_MenuOption', exit: 'gText_MenuExit' }[e]),
     );
     // AddStartMenuWindow: ventana 22,1 de 7 casillas y 2·n+2 de alto; filas de 16 px desde y=9 (InitMenuNormal).
     // ShowSafariBallsWindow: ventana 1,1 de 9×4 con "SAFARI BALLS / Stock: n".
@@ -100,6 +102,7 @@ export const runStartMenu = async (ctx: MenuContext, remembered: { index: number
     else if (entry === 'pokemon') close = await runParty(ctx, { mode: 'field' });
     else if (entry === 'bag') close = await runBag(ctx);
     else if (entry === 'pokenav') close = await runPokenav(ctx);
+    else if (entry === 'phone') await runPhoneDevice(ctx);
     else if (entry === 'player') {
       // StartMenuPlayerNameCallback: con el Pase del Frente (FLAG_SYS_FRONTIER_PASS), el pase; si no, la ficha.
       if (config.flags.frontierPass && has(config.flags.frontierPass)) {

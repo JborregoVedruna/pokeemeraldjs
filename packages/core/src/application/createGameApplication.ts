@@ -17,6 +17,7 @@ import { repelLevel, scaresAway } from '../domain/world/LeadPokemon';
 import { maxPp } from '../domain/pokemon/Move';
 import type { StorageLoc } from '../domain/storage/PokemonStorage';
 import { PokeblockService } from './pokeblock/PokeblockService';
+import type { PhoneService } from './phone/PhoneService';
 import { PokenavService } from './pokenav/PokenavService';
 import { MailService } from './mail/MailService';
 import { EvolutionService } from './pokemon/EvolutionService';
@@ -123,6 +124,8 @@ export interface GameApplication {
   readonly events: IEventPublisherPort;
   /** POKéNAV: mapa de la región y MATCH CALL (para la interfaz externa). */
   readonly pokenav: PokenavService;
+  /** El teléfono con agenda, si el juego lo tiene. */
+  readonly phone: PhoneService;
   /** Cartas: escribirlas y darlas, quitarlas, leerlas y el BUZÓN. */
   readonly mail: MailService;
   /** Estuche de Pokécubos: tirarlos y ordenarlos. */
@@ -299,6 +302,8 @@ export const createGameApplication = (driven: DrivenPorts, services: DomainServi
     if (session.requirePlayer().stat('steps') !== stepsBefore && (await scripts.daycareStep())) return ok(undefined);
     // Revanchas y llamadas del MATCH CALL (TryStartMatchCall, después de los huevos).
     if (session.requirePlayer().stat('steps') !== stepsBefore && (await scripts.matchCallStep())) return ok(undefined);
+    // El teléfono: si llama alguien, no hay encuentro.
+    if (session.requirePlayer().stat('steps') !== stepsBefore && (await scripts.phoneStep())) return ok(undefined);
     // Los entrenadores que te ven tienen prioridad sobre los Pokémon salvajes.
     if (await scripts.checkTrainerSight()) return ok(undefined);
     // StandardWildEncounter en un piso de la Pirámide: su tasa y el salvaje de la ronda (GenerateBattlePyramidWildMon).
@@ -646,6 +651,6 @@ export const createGameApplication = (driven: DrivenPorts, services: DomainServi
 
   const pokenav = new PokenavService(session, ports.data, ports.random, ports.events);
   const mail = new MailService(session, ports.data, ports.events);
-  return { rules: { choose: async (choice) => ports.data.chooseRules?.(choice) }, commands: bus, queries, session, scripts, events: ports.events, pokenav, mail, pokeblocks: new PokeblockService(session, ports.events), evolution, dexNav: scripts.dexNav,
+  return { rules: { choose: async (choice) => ports.data.chooseRules?.(choice) }, commands: bus, queries, session, scripts, events: ports.events, pokenav, phone: scripts.phone, mail, pokeblocks: new PokeblockService(session, ports.events), evolution, dexNav: scripts.dexNav,
     summary: { options: (loc) => scripts.summaryOptions(loc), rename: (loc) => scripts.renameFromSummary(loc), swapMoves: (loc, a, b) => scripts.swapMoves(loc, a, b), relearn: (loc, contest) => scripts.relearnFromSummary(loc, contest) } };
 };

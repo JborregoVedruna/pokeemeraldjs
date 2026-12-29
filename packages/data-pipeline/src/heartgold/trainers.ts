@@ -4,6 +4,7 @@ import { encodeRgba } from '../lib/png';
 import type { Picture } from './characters';
 import { itemId, moveId, speciesId } from './ids';
 import { bounds, cut, paintScanned, readPalette } from './pictures';
+import { trainerPhone } from './phoneScripts';
 import { trainerLabel } from './refs';
 import type { AnyLabel } from './scripts';
 import type { HeartGoldSource } from './source';
@@ -82,6 +83,8 @@ export interface TrainerOptions {
   readonly classNames: readonly string[];
   /** Pasa un texto a renglones de GBA. */
   readonly fit: (raw: string) => string;
+  /** Los que dan su número de teléfono, y lo que hacen después de vencerlos. */
+  readonly phones?: ReadonlySet<string>;
   /** ¿Existe ese objeto en el juego? Los que no, no se llevan. */
   readonly hasItem: (id: string) => boolean;
 }
@@ -90,7 +93,7 @@ export interface TrainerOptions {
 const song = (name: string): string => name.toLowerCase();
 
 /** Todos los entrenadores, con sus dibujos y sus guiones. */
-export const extractTrainers = ({ source, machines, classNames, fit, hasItem }: TrainerOptions): Trainers => {
+export const extractTrainers = ({ source, machines, classNames, fit, phones, hasItem }: TrainerOptions): Trainers => {
   const raw = source.json<{ readonly trainers: readonly RawTrainer[] }>('files/poketool/trainer/trainers.json').trainers;
   const classes = source.constants('include/constants/trainer_class.h');
   const ids = [...source.constants('include/constants/trainers.h')].filter(([name]) => name.startsWith('TRAINER_') && !/^TRAINER_(NONE|MAX|NUM)/.test(name));
@@ -116,26 +119,28 @@ export const extractTrainers = ({ source, machines, classNames, fit, hasItem }: 
     const [lose, only] = [say('TRMSG_LOSE', 'TRMSG_DBL_LOSE_1'), say('TRMSG_DBL_1POKE_1')];
     labels[defeatText(id)] = { kind: 'text', text: lose ?? '…' };
     /** El guion de quien reta al jugador. Con `alone` (lo que dice si solo se lleva un Pokémon), es de una pareja: el combate es doble. */
-    const challenge = (suffix: string, intro: string | null, defeat: string, after: string | null, alone: string | null): void => {
+    const challenge = (suffix: string, intro: string | null, defeat: string, after: string | null, alone: string | null, again: string | null): void => {
       if (!intro) return;
       const [introText, afterText, aloneText] = [`Text_Intro_${short}${suffix}`, `Text_After_${short}${suffix}`, `Text_Alone_${short}${suffix}`];
       labels[introText] = { kind: 'text', text: intro };
       labels[afterText] = { kind: 'text', text: after ?? lose ?? '…' };
       if (alone) labels[aloneText] = { kind: 'text', text: alone };
+      // Con su número en la agenda, lo que sigue al combate lo llevan los guiones del teléfono.
+      const phone = phones?.has(id) ? trainerPhone(id, suffix) : null;
+      if (phone) labels[`Text_Rematch_${short}${suffix}`] = { kind: 'text', text: again ?? intro };
       labels[`${trainerLabel(id)}${suffix}`] = {
         kind: 'script',
         commands: [
-          alone ? { op: 'trainerbattle_double', args: [id, introText, defeat, aloneText] } : { op: 'trainerbattle_single', args: [id, introText, defeat] },
-          { op: 'msgbox', args: [afterText, 'MSGBOX_AUTOCLOSE'] },
-          { op: 'end', args: [] },
+          alone ? { op: 'trainerbattle_double', args: [id, introText, defeat, aloneText, ...(phone ? [phone.won] : [])] } : { op: 'trainerbattle_single', args: [id, introText, defeat, ...(phone ? [phone.won] : [])] },
+          ...(phone ? [{ op: 'goto', args: [phone.met] }] : [{ op: 'msgbox', args: [afterText, 'MSGBOX_AUTOCLOSE'] }, { op: 'end', args: [] }]),
         ],
       };
     };
-    challenge('', say('TRMSG_INTRO', 'TRMSG_DBL_INTRO_1'), defeatText(id), say('TRMSG_AFTER', 'TRMSG_DBL_AFTER_1'), only);
+    challenge('', say('TRMSG_INTRO', 'TRMSG_DBL_INTRO_1'), defeatText(id), say('TRMSG_AFTER', 'TRMSG_DBL_AFTER_1'), only, say('TRMSG_PHONE_REMATCH_INTRO', 'TRMSG_PHONE_REMATCH_DBL_INTRO_1'));
     const second = say('TRMSG_DBL_INTRO_2');
     if (second) {
       labels[`${defeatText(id)}_Second`] = { kind: 'text', text: say('TRMSG_DBL_LOSE_2') ?? lose ?? '…' };
-      challenge('_Second', second, `${defeatText(id)}_Second`, say('TRMSG_DBL_AFTER_2'), say('TRMSG_DBL_1POKE_2') ?? only);
+      challenge('_Second', second, `${defeatText(id)}_Second`, say('TRMSG_DBL_AFTER_2'), say('TRMSG_DBL_1POKE_2') ?? only, say('TRMSG_PHONE_REMATCH_DBL_INTRO_2'));
     }
     usedClasses.add(t.class);
     return [{

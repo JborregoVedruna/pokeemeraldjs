@@ -37,6 +37,8 @@ export interface TranslateContext {
   /** El texto de un banco: para las opciones de los menús, que van sueltas. */
   readonly message: (bank: string, index: number) => string;
   readonly missing: (op: string) => void;
+  /** Los contactos de la agenda, por su número: hay guiones que los nombran así. */
+  readonly contacts?: readonly string[];
   /** Lo que opina el profesor de la Pokédex de la región y de la entera. */
   readonly ratings: readonly DexRating[];
 }
@@ -292,6 +294,23 @@ class BankTranslator {
     return [cmd('message', label), cmd('waitmessage')];
   }
 
+  /** La bandera de que un contacto espera una revancha, por su nombre o por su número. */
+  private seeking(contact: string | undefined): string {
+    const id = /^\d+$/.test(contact ?? '') ? (this.context.contacts?.[Number(contact)] ?? '') : (contact ?? '');
+    return `FLAG_PHONE_SEEKING_${id.replace('PHONE_CONTACT_', '')}`;
+  }
+
+  /** El texto que va `offset` detrás de uno. */
+  private after(message: string | undefined, offset: number): string {
+    const [, bank = '', index = '0'] = /^Text_(\d+)_(\d+)$/.exec(this.text(message)) ?? [];
+    return textLabel(bank, Number(index) + offset);
+  }
+
+  /** Hace una cosa distinta por cada valor de `variable`, de 0 a `count` − 1. */
+  private oneOf(variable: string | undefined, count: number, each: (n: number) => ScriptCommand[]): ScriptCommand[] {
+    return Array.from({ length: count }, (_, n) => cmd('call_if_eq', variableName(variable ?? ''), n, this.helper(...each(n))));
+  }
+
   /** Una llamada de la historia: sale en la ventana de llamadas de GBA. La de mamá además pregunta si guarda dinero. */
   private phoneCall(contact: string, index: number): ScriptCommand[] {
     const name = cmd('bufferstring', 'STR_VAR_1', '{PLAYER}');
@@ -528,6 +547,25 @@ class BankTranslator {
       case 'GiveBadge': return [cmd('setflag', badgeFlag(a ?? ''))];
       case 'RegisterGearNumber': return [cmd('setflag', `FLAG_${a}`)];
       case 'CheckRegisteredPhoneNumber': return this.flagInto(`FLAG_${a}`, b);
+      // Revanchas por teléfono: si alguien espera una, y ya no.
+      case 'GetPhoneBookRematch': return this.flagInto(this.seeking(a), b);
+      case 'ClearPhoneRematchSeeking': return [cmd('clearflag', this.seeking(a))];
+      case 'SetPhoneCallTrigger': return [cmd('setflag', `FLAG_PHONE_${a}`)];
+      case 'UnsetPhoneCallTrigger': return [cmd('clearflag', `FLAG_PHONE_${a}`)];
+      case 'SetPokegearMapUnlockLevel': return [cmd('setvar', 'VAR_POKEGEAR_MAP', v(a))];
+
+      // Las que solo usan los guiones que se escriben aquí (los del teléfono): lo que en el original es código C.
+      case 'PreparePhoneCall': return [cmd('setvar', 'VAR_0x8004', v(a)), cmd('special', op)];
+      case 'PhoneSpeaker': return [cmd('setspeaker', a === 'NULL' ? 'NULL' : this.text(a))];
+      case 'SayText': return this.message(a ?? '');
+      case 'Special': return [cmd('special', a ?? '')];
+      case 'SpecialVar': return this.into(a, cmd('specialvar', 'VAR_RESULT', b ?? ''));
+      // Un texto de una lista seguida, elegido por una variable; enseñado o metido en un hueco.
+      case 'MsgFrom': return this.oneOf(c, Number(b), (n) => this.message(this.after(a, n)));
+      case 'BufferMsgFrom': return c === undefined ? [cmd('bufferstring', slot(a), this.text(b))] : this.oneOf(d, Number(c), (n) => [cmd('bufferstring', slot(a), this.after(b, n))]);
+      case 'BufferCopy': return [cmd('bufferstring', slot(a), `{${slot(b)}}`)];
+      // Uno de varios valores al azar.
+      case 'SetVarAny': return [...this.into(PICK, cmd('random', args.length - 1)), ...this.oneOf(PICK, args.length - 1, (n) => [cmd('setvar', variableName(a ?? ''), v(args[n + 1]))])];
 
       // Equipo.
       case 'GiveMon': return this.into(args[5], cmd('givemon', v(a), v(b), ...(c && c !== '0' && c !== 'ITEM_NONE' ? [v(c)] : [])));

@@ -1428,4 +1428,8 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
 - **Puentes por encima y por debajo** (`heartgold/bridges.ts`): el tablero va en la capa de arriba y las alturas son las de GBA (4 en las cabeceras, 15 en
   medio, 0 de paso). En el motor, `field.surfUnderBridges` (apagado en los demás juegos).
 - **Música de combate de Kanto** (`audio.regionalBattle`, `battleMusic.ts`): en sus mapas y desde que se llega a Ciudad Carmín, como el original.
+- **Pokégear: agenda, llamadas y revanchas.** En el motor, un teléfono genérico (`GameConfig.phone`; `domain/phone/Phone.ts`, `PhoneService` y
+  `menus/PhoneScreen.ts`): se llama a los apuntados, se ordenan y se mueven, y ellos llaman cada diez minutos como mucho o cuando pasa algo (el huevo, las
+  cajas llenas, cada cincuenta capturados…). Lo que dice cada uno son guiones que escribe el extractor (`heartgold/phone.ts`, `phoneScripts.ts` y
+  `phoneConfig.ts`). Los entrenadores dan su número al vencerlos, quedan para otro combate y guardan regalos; los líderes quedan en el Dojo.
 - **Pantalla del nombre**: el dibujo del protagonista usa la medida que dice el índice de personajes (los de HeartGold son de 32 de ancho).

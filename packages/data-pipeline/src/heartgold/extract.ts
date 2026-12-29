@@ -18,6 +18,9 @@ import { readShakeTrees } from './headbutt';
 import { Pickups, type EventFile } from './events';
 import { frameOf, isOutside, reachable, type Frame } from './frame';
 import texts from './game-en.json';
+import { readPhone, type PhoneData } from './phone';
+import { phoneConfig } from './phoneConfig';
+import { isPhoneTrainer, phoneBank } from './phoneScripts';
 import { itemId, readMachines, speciesId } from './ids';
 import { extractItems, type ItemEntry } from './items';
 import { eventFile, extractMap } from './maps';
@@ -82,6 +85,8 @@ class HeartGoldExtraction {
   private readonly machines: ReadonlyMap<string, string>;
   private readonly pickups: Pickups;
   private readonly glyphs: ReadonlyMap<string, number>;
+  /** La agenda del Pokégear. */
+  private readonly phone: PhoneData | null;
   private readonly sections: ReadonlyMap<string, string>;
   private warnings = 0;
 
@@ -92,6 +97,7 @@ class HeartGoldExtraction {
     this.messages = new Messages(this.source);
     this.machines = readMachines(this.source);
     this.pickups = new Pickups(this.source, this.machines);
+    this.phone = readPhone(this.source);
     const ui = json<{ charmap: Record<string, number>; fonts: { normal: { widths: number[] } } }>(join(dirs.engine, 'data/ui.json'));
     this.glyphs = new Map(Object.entries(ui.charmap).map(([c, i]) => [c, ui.fonts.normal.widths[i] ?? 6]));
     const names = this.messages.bank(BANKS.sections);
@@ -183,7 +189,7 @@ class HeartGoldExtraction {
     this.log(`[characters] ${characters.pictures.length} dibujos`);
 
     const fit = (raw: string): string => fitText(raw, this.glyphs);
-    const people = extractTrainers({ source, machines: this.machines, classNames: this.messages.bank(CLASS_NAME_BANK), fit, hasItem });
+    const people = extractTrainers({ source, machines: this.machines, classNames: this.messages.bank(CLASS_NAME_BANK), fit, hasItem, phones: new Set((this.phone?.entries ?? []).filter(isPhoneTrainer).map((e) => e.trainerId)) });
     this.save('trainers', people.trainers);
     this.save('battle_partners', people.partners);
     this.pictures(people.pictures);
@@ -218,7 +224,7 @@ class HeartGoldExtraction {
     const itemNames = new Map([...itemsByNumber(source)].map(([n, name]) => [n, itemId(name, this.machines)]));
     const national = new Map([...source.constants('include/constants/species.h')].filter(([n]) => n.startsWith('SPECIES_')).reverse().map(([n, i]) => [i, speciesId(n)]));
     const dex = json<Record<string, number>>(join(this.dirs.out, 'data/regional_dex.json'));
-    const config = gameConfig(this.base<GameConfig>('game_config'), {
+    const plain = gameConfig(this.base<GameConfig>('game_config'), {
       source, spawns: readSpawns(source).filter((s) => heals.some((h) => h.id === `HEAL_LOCATION_${s.outside.replace('MAP_', '')}`)),
       place: (constant) => {
         const section = world.byConstant.get(constant)?.fields['mapsec'] ?? '';
@@ -233,9 +239,21 @@ class HeartGoldExtraction {
         return place ? { name: place.name, origin: this.frame(place) } : null;
       }, (m) => this.warn(m)),
     });
+    // La agenda del Pokégear, con los nombres que salen en ella.
+    const classes = source.constants('include/constants/trainer_class.h');
+    const phone = this.phone && phoneConfig({
+      data: this.phone, headers: world.headers,
+      mapName: (constant) => {
+        const header = world.byConstant.get(constant);
+        return header ? world.places.get(header.number)?.name ?? null : null;
+      },
+      message: (bank, i) => fitText(this.messages.bank(bank)[i] ?? '', this.glyphs), className: (c) => this.messages.bank(CLASS_NAME_BANK)[classes.get(c) ?? -1] ?? '',
+    }, this.base<GameConfig>('game_config').breeding?.pendingEggFlag ?? '');
+    // Con su explicación en el menú, como las demás opciones.
+    const config = phone ? { ...plain, phone: phone.config, ...(plain.startMenuNotes ? { startMenuNotes: { ...plain.startMenuNotes, phone: 'phone.note' } } : {}) } : plain;
     this.save('game_config', config);
     const own = Object.entries(TEXTS).filter(([k]) => k.startsWith('strings.')).map(([k, v]) => [k.slice(8), v] as const);
-    this.save('strings-en', { ...this.base<Record<string, string>>('strings-en'), ...Object.fromEntries(own) });
+    this.save('strings-en', { ...this.base<Record<string, string>>('strings-en'), ...Object.fromEntries(own), ...phone?.texts });
 
     this.save('new_game', { flags: [...source.text('files/fielddata/script/scr_seq/scr_seq_0149.s').matchAll(/\bSetFlag (\w+)/g)].map((m) => flagName(m[1] ?? '')) });
     this.save('battle_setting', { ...this.base<Record<string, unknown>>('battle_setting'), playerBacks: { male: 'ethan', female: 'lyra' } });
@@ -265,7 +283,7 @@ class HeartGoldExtraction {
     const events = extracted.flatMap((m) => m.events.flatMap((e) => ('scriptId' in e && e.scriptId ? [String(e.scriptId)] : [])));
     const named = [...JSON.stringify(config).matchAll(/"(\w+)"/g)].map((m) => m[1] ?? '');
     const roots = [...new Set([...ENGINE_SCRIPTS, ...events, ...named])].filter((n) => n in base.labels);
-    const file = buildScripts({ source, refs, messages, machines, pickups, maps, base, roots, own, glyphs, missing: (op) => missing.set(op, (missing.get(op) ?? 0) + 1) }, sprites);
+    const file = buildScripts({ source, refs, messages, machines, pickups, maps, base, roots, own, glyphs, ...(this.phone ? { contacts: this.phone.entries.map((e) => e.id), phone: phoneBank(this.phone) } : {}), missing: (op) => missing.set(op, (missing.get(op) ?? 0) + 1) }, sprites);
     const visits = visitScripts(heals, file.mapScripts, extracted);
     this.save('scripts', { ...file, labels: { ...file.labels, ...visits.labels }, mapScripts: visits.mapScripts });
     this.log(`[scripts] ${Object.keys(file.labels).length} marcas; ${missing.size} órdenes sin traducir: ${[...missing].sort((a, b) => b[1] - a[1]).slice(0, 20).map(([op, n]) => `${op} (${n})`).join(', ')}`);

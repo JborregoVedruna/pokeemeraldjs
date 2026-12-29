@@ -1083,6 +1083,8 @@ export interface GameConfig {
   readonly rockSmash?: import('../world/RockSmash').RockSmashConfig;
   /** Los árboles de los que caen Pokémon al sacudirlos. */
   readonly shakeTrees?: import('../world/ShakeTrees').ShakeTreesConfig;
+  /** El teléfono con su agenda, a la que se llama y desde la que llaman. */
+  readonly phone?: import('../phone/Phone').PhoneConfig;
   readonly rematch?: RematchConfig & {
     /** Flag del MATCH CALL (FLAG_HAS_MATCH_CALL): sin ella no se registra ni llama nadie. */
     readonly matchCallFlag: string;

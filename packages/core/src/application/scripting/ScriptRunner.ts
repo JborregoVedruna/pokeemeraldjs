@@ -89,6 +89,8 @@ import { countStepPuzzle, STEP_PUZZLE_RESULTS, touchStepPuzzle } from '../../dom
 import { HIDE_AND_SEEK_FOUND, hideAndSeekMove, nextHideAndSeekStep, type HideAndSeekConfig } from '../../domain/world/HideAndSeek';
 import type { TilePositionData } from '../../domain/world/TilePosition';
 import type { RoamerService } from '../world/RoamerService';
+import { PhoneService } from '../phone/PhoneService';
+import { phoneDaysPassed } from '../../domain/phone/Phone';
 import type { RecapService } from '../recap/RecapService';
 import type { TrainerHillService } from '../trainerhill/TrainerHillService';
 import { FrontierService } from '../frontier/FrontierService';
@@ -224,6 +226,14 @@ export class ScriptRunner {
       speciesOf: (number) => this.side.speciesOf(number),
     });
     this.dexNav = new DexNavService(session, repository, factory, presenter, audio, random, () => this.gameConfig(), () => this.clock?.now() ?? Date.now(), (script) => this.run(script));
+    this.phone = new PhoneService(session, repository, random, {
+      config: () => this.gameConfig(), now: () => this.clock?.now() ?? Date.now(),
+      run: (script, temps) => {
+        // Las variables de la llamada van con las que dejó el último guion.
+        this.session.scriptTemps = { ...this.session.scriptTemps, ...temps };
+        return this.run(script, null);
+      },
+    });
     this.vsSeeker = new VsSeekerService(session, presenter, audio, random, () => this.gameConfig());
     this.berries = new BerryService(session, repository, presenter, random, events, clock);
     this.ambient = new AmbientCries(session, audio, random, clock ?? undefined);
@@ -409,6 +419,15 @@ export class ScriptRunner {
     this.session.scriptTemps = { ...this.session.scriptTemps, VAR_0x8004: hatchIndex };
     await this.run((await this.gameConfig()).breeding?.hatchScript ?? '');
     return true;
+  }
+
+  /** El teléfono con agenda, si el juego lo tiene. */
+  readonly phone: PhoneService;
+
+  /** Un paso para el teléfono: devuelve si ha llamado alguien. */
+  async phoneStep(): Promise<boolean> {
+    if (this.running || this.session.mode !== 'overworld') return false;
+    return this.phone.step();
   }
 
   /** El Buscapelea. */
@@ -958,6 +977,17 @@ export class ScriptRunner {
         const start = this.session.requirePlayer().data.clockStartDay ?? this.today();
         const weeks = Math.min(9999, Math.floor(Math.max(0, this.today() - start) / 7));
         return engine.patch(run, { temps: { ...run.temps, [resultVar ?? 'VAR_RESULT']: weeks } });
+      }
+      case 'phone.prepare': {
+        // Los nombres van a sus huecos, sin tocar los demás.
+        const engine = await this.engineReady();
+        const { temps, strVars } = await this.phone.prepare(run.temps['VAR_0x8004'] ?? 0);
+        return engine.patch(run, { temps: { ...run.temps, ...temps }, strVars: Object.assign([...run.strVars], strVars) });
+      }
+      case 'phone.box_space': {
+        const engine = await this.engineReady();
+        const { free, strVars } = await this.phone.boxSpace();
+        return engine.patch(run, { temps: { ...run.temps, [resultVar ?? 'VAR_RESULT']: free }, strVars: Object.assign([...run.strVars], strVars) });
       }
       case 'clock.weekday':
       case 'clock.hour': {
@@ -1952,6 +1982,8 @@ export class ScriptRunner {
     player = player.with({ weatherCycleStage: ((player.data.weatherCycleStage ?? 0) + days) % cycleLength });
     // ResetMauvilleOldManFlag: el personaje que cambia de papel vuelve a cantar, enseñar, intercambiar o grabar.
     if (player.data.rotatingNpc) player = player.with({ rotatingNpc: resetRotatingNpcDaily(player.data.rotatingNpc) });
+    // Quien queda para combatir por teléfono se cansa de esperar.
+    if (config.phone) player = phoneDaysPassed(player, config.phone, days, this.random);
     this.session.player = this.tv.daily(player, days);
   }
 

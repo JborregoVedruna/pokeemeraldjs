@@ -57,6 +57,9 @@ export interface ScriptOptions {
   readonly glyphs: ReadonlyMap<string, number>;
   /** Cada orden que no se ha sabido traducir. */
   readonly missing: (op: string) => void;
+  /** Los contactos del teléfono, por su número, y sus guiones. */
+  readonly contacts?: readonly string[];
+  readonly phone?: RawBank;
 }
 
 /** Todas las marcas a las que se llega desde `roots`. */
@@ -108,7 +111,7 @@ export const buildScripts = (options: ScriptOptions, sprites: ReadonlyMap<string
     const named = [...eventConstants(source, bank.code)];
     const people = new Map(named.filter(([name]) => name.startsWith('obj_')).map(([name, n]) => [name, n + 1] as const));
     const done = translateBank({ ...bank, blocks: nameItems(bank.blocks, items) }, {
-      refs, messages: textBank, origin, people, missing, ratings, constants: new Map(named.filter(([name]) => /^[A-Z]/.test(name))),
+      refs, messages: textBank, origin, people, missing, ratings, ...(options.contacts ? { contacts: options.contacts } : {}), constants: new Map(named.filter(([name]) => /^[A-Z]/.test(name))),
       item: (c) => itemId(c, machines), species: speciesId, move: moveId,
       map: (constant) => byConstant.get(constant) ?? null,
       message: (b, i) => fitText(messages.bank(b)[i] ?? '', glyphs).replace(/\\[nlp]/g, ' '),
@@ -124,6 +127,8 @@ export const buildScripts = (options: ScriptOptions, sprites: ReadonlyMap<string
     const bank = banks.get(common.scripts);
     if (bank && !labels[scriptLabel(bank.code, 0)]) translate(bank, common.messages, { x: 0, z: 0 });
   }
+  // Las llamadas del Pokégear.
+  if (options.phone) translate(options.phone, '0271', { x: 0, z: 0 });
   // Los objetos del suelo: el motor tiene su propia orden.
   pickups.balls.forEach(({ item, quantity }, i) => {
     labels[scriptLabel('0141', i)] = { kind: 'script', commands: [{ op: 'finditem', args: [`ITEM_${item.toUpperCase()}`, quantity] }, { op: 'end', args: [] }] as ScriptCommand[] };

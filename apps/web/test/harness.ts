@@ -115,6 +115,8 @@ export interface Game {
   goTo1(x: number, y: number): Promise<void>;
   /** Se ha reiniciado (DoSoftReset, tras los créditos): ya no hay a quién dar órdenes. */
   readonly over: boolean;
+  /** Pasa el rato: el reloj avanza esos minutos. */
+  wait(minutes: number): void;
   /** Por dónde va: "Mapa x,y". */
   at(): string;
 }
@@ -287,6 +289,7 @@ export const startGame = async (save: string | null, answers: Answers = {}, seed
   };
   const game: Game = {
     app, said, calls, songs, events, send,
+    wait: (minutes) => void (now += minutes * 60_000),
     get over() {
       return over;
     },
