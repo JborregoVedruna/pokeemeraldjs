@@ -953,11 +953,9 @@ apagados en los otros dos juegos.
 
 1. **MT y tutores**: el catálogo no sabe quién aprende los ataques de cuarta generación por MT (Respiro, Onda Certera, Fuego Fatuo, Garra Umbría,
    Roca Afilada, Ida y Vuelta, Trampa Rocas…). La MT existe, pero ningún Pokémon la puede usar. ¿Se amplía el catálogo?
-2. **Cinco huecos de texto o más**: el motor tiene 3 (`STR_VAR_1` a `3`) y la DS usa más; se reparten entre los tres.
-3. **Dónde está un personaje** y otras preguntas del guion sobre el mapa: se resuelven con variables en los datos, no siempre igual que el original.
-4. **Agua sin movimiento** y puentes por los que se pasa por debajo: el agua es un dibujo fijo y el puente se dibuja siempre encima.
-5. **Música de combate de Kanto**: el motor tiene una sola música de combate salvaje por juego.
-6. **Nombre del protagonista**: en la pantalla de escribir el nombre, su dibujo sale cortado (la pantalla espera 16 de ancho y el de Johto mide 32).
+2. **Agua sin movimiento** y puentes por los que se pasa por debajo: el agua es un dibujo fijo y el puente se dibuja siempre encima.
+3. **Música de combate de Kanto**: el motor tiene una sola música de combate salvaje por juego.
+4. **Nombre del protagonista**: en la pantalla de escribir el nombre, su dibujo sale cortado (la pantalla espera 16 de ancho y el de Johto mide 32).
 
 **¿Se hacen, y cómo, en estilo GBA?**
 

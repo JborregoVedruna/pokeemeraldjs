@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { parseBlocks } from '../../src/heartgold/scriptSource';
-import { afterStatic, badgeFlag, defeatText, displacement, flagName, partnerOf, variableName } from '../../src/heartgold/translate';
+import { afterStatic, badgeFlag, defeatText, flagName, partnerOf, variableName } from '../../src/heartgold/translate';
 import { cleanUp } from './nitro';
 import { contextOf, lineOf, single, translate } from './translate.kit';
 
@@ -183,7 +183,7 @@ const ORDERS: readonly (readonly [theirs: string, ours: string])[] = [
   ['DirectionSignpost msg_0319_R01_00004', 'lockall; msgbox Text_0319_004 MSGBOX_DEFAULT; releaseall'],
   ['WaitButtonOrWalkAway', 'waitbuttonpress'],
   ['GoToIfNoItemSpace2 ITEM_POTION, 2, _01', 'copyvar VAR_0x8004 ITEM_POTION; copyvar VAR_0x8005 2; checkitemspace ITEM_POTION 2; goto_if_eq VAR_RESULT 0 Script_T20_At01'],
-  ['BufferVarNumber 4, VAR_TEMP_x4001', 'buffernumberstring STR_VAR_2 VAR_TEMP_1'],
+  ['BufferVarNumber 4, VAR_TEMP_x4001', 'buffernumberstring STR_VAR_6 VAR_TEMP_1'],
   ['BufferTrainerName 0, 1', 'bufferstring STR_VAR_1 Text_Unknown'],
   ['BufferUnionRoomAvatarChoices', ''],
   ['BufferDeptStoreFloorNo 0, 0', 'bufferstring STR_VAR_1 Text_0191_122'],
@@ -211,7 +211,7 @@ const ORDERS: readonly (readonly [theirs: string, ours: string])[] = [
   ['ApplyMovement 0, _01', 'applymovement 1 Script_T20_At01'],
   ['MakeObjectInvisible obj_T20_stop_2', ''],
   ['MakeObjectVisible obj_partner_poke', ''],
-  ['GetPersonCoords 6, VAR_TEMP_x4000, VAR_TEMP_x4001', 'getplayerxy VAR_TEMP_0 VAR_TEMP_1; addvar VAR_TEMP_0 100; addvar VAR_TEMP_1 200'],
+  ['GetPersonCoords 6, VAR_TEMP_x4000, VAR_TEMP_x4001', 'getobjectxy 7 VAR_TEMP_0 VAR_TEMP_1; addvar VAR_TEMP_0 100; addvar VAR_TEMP_1 200'],
   ['PhoneCall PHONE_CONTACT_PROF__ELM, 0, 1', 'bufferstring STR_VAR_1 {PLAYER}; copyvar VAR_0x8010 VAR_RESULT; checkplayergender; copyvar VAR_0x8011 VAR_RESULT; copyvar VAR_RESULT VAR_0x8010; call_if_eq VAR_0x8011 0 {pokenavcall Text_0716_035; return}; call_if_eq VAR_0x8011 1 {pokenavcall Text_0716_036; return}'],
   ['PhoneCall PHONE_CONTACT_MOTHER, 0, 0', 'bufferstring STR_VAR_1 {PLAYER}; message Text_0664_022; waitmessage; setflag FLAG_TALKED_TO_MOM_AFTER_NAMING_RIVAL; copyvar VAR_0x8010 VAR_RESULT; yesnobox 20 8; copyvar VAR_0x8011 VAR_RESULT; copyvar VAR_RESULT VAR_0x8010; call_if_eq VAR_0x8011 1 {message Text_0664_025; waitmessage; setflag FLAG_SYS_MOMS_SAVINGS; return}; call_if_eq VAR_0x8011 0 {message Text_0664_026; waitmessage; clearflag FLAG_SYS_MOMS_SAVINGS; return}; waitbuttonpress; closemessage'],
   ['PhoneCall PHONE_CONTACT_NADIE, 0, 0', ''],
@@ -262,10 +262,6 @@ describe('los nombres', () => {
     expect(['0', 'BADGE_EARTH', '8'].map(badgeFlag)).toEqual(['FLAG_BADGE01_GET', 'FLAG_BADGE16_GET', 'FLAG_BADGE09_GET']);
     expect([defeatText('TRAINER_A'), defeatText(undefined), partnerOf('TRAINER_A'), partnerOf(undefined)]).toEqual(['Text_Defeat_A', 'Text_Defeat_', 'PARTNER_A', 'PARTNER_']);
   });
-
-  it('cuánto se mueve quien da unos pasos', () => {
-    expect(displacement(['walk_right', 'walk_fast_right', 'jump_2_down', 'walk_up', 'walk_slow_left', 'face_up', 'delay_8'])).toEqual({ x: 1, y: 1 });
-  });
 });
 
 describe('un guion entero', () => {
@@ -293,9 +289,9 @@ describe('un guion entero', () => {
     expect(lineOf(labels, 'Script_T20_At0')).toBe('multichoice 0 0 MULTI_T20_0 1; end');
   });
 
-  it('en un menú, un hueco que el motor no rellena se ve como puntos suspensivos', () => {
+  it('en un menú, los huecos se dejan: los rellena el motor al abrirlo', () => {
     const { multichoices } = translate('_0:\n\tMultichoiceInitStdGmm 1, 1, 0, 0, VAR_SPECIAL_RESULT\n\tMultichoiceItemAdd 7, 0\n\tMultichoiceExec\n', contextOf({ message: () => '{STR_VAR_1} CUP' }));
-    expect(multichoices).toEqual({ MULTI_T20_0: ['… CUP'] });
+    expect(multichoices).toEqual({ MULTI_T20_0: ['{STR_VAR_1} CUP'] });
   });
 
   it('la valoración de la Pokédex elige el texto según los capturados, y luego lo dice', () => {
@@ -318,14 +314,15 @@ describe('un guion entero', () => {
   });
 });
 
-describe('saber por dónde anda alguien', () => {
-  it('se apunta su sitio al entrar, lo que anda y adónde lo llevan', () => {
-    const context = contextOf({ places: new Map([['obj_T20_silver', { x: 4, y: 6 }]]) });
-    const { labels, onEnter } = translate('_0:\n\tGetPersonCoords obj_T20_silver, VAR_TEMP_x4000, VAR_TEMP_x4001\n\tApplyMovement 2, _9\n\tApplyMovement obj_T20_mama, _9\n\tMovePerson obj_T20_silver, 101, 203\n\tEnd\n_9:\n\tWalkNormalWest 2\n\tWalkNormalSouth\n\tEndMovement\n', context);
-    expect(onEnter.map((c) => [c.op, ...c.args].join(' '))).toEqual(['setvar VAR_PLACE_T20_SILVER_X 4', 'setvar VAR_PLACE_T20_SILVER_Y 6']);
-    expect(lineOf(labels, 'Script_T20_At0')).toBe('copyvar VAR_TEMP_0 VAR_PLACE_T20_SILVER_X; copyvar VAR_TEMP_1 VAR_PLACE_T20_SILVER_Y; addvar VAR_TEMP_0 100; addvar VAR_TEMP_1 200; '
-      + 'applymovement 3 Script_T20_At9; subvar VAR_PLACE_T20_SILVER_X 2; addvar VAR_PLACE_T20_SILVER_Y 1; applymovement obj_T20_mama Script_T20_At9; '
-      + 'setobjectxyperm obj_T20_silver 1 3; copyvar VAR_PLACE_T20_SILVER_X 1; copyvar VAR_PLACE_T20_SILVER_Y 3; setobjectxy obj_T20_silver 1 3; copyvar VAR_PLACE_T20_SILVER_X 1; copyvar VAR_PLACE_T20_SILVER_Y 3; end');
+describe('preguntar por alguien del mapa', () => {
+  it('su casilla se pregunta al motor y se cuenta como en el original; quien sigue al jugador está donde él', () => {
+    expect(single('GetPersonCoords obj_T20_silver, VAR_TEMP_x4000, VAR_TEMP_x4001')).toBe('getobjectxy obj_T20_silver VAR_TEMP_0 VAR_TEMP_1; addvar VAR_TEMP_0 100; addvar VAR_TEMP_1 200');
+    expect(single('GetPersonCoords obj_partner_poke, VAR_TEMP_x4000, VAR_TEMP_x4001')).toContain('getplayerxy VAR_TEMP_0 VAR_TEMP_1');
+  });
+
+  it('hacia dónde mira, con las direcciones del original', () => {
+    expect(single('GetObjectFacing 4, VAR_TEMP_x4000')).toBe('getobjectfacing 5 VAR_0x8011; '
+      + [[1, 1], [2, 0], [3, 2], [4, 3]].map(([ours, theirs]) => `call_if_eq VAR_0x8011 ${ours} {setvar VAR_TEMP_0 ${theirs}; return}`).join('; '));
   });
 });
 

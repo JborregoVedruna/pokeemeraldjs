@@ -41,9 +41,12 @@ export class Messages {
   }
 }
 
-/** Las marcas de un texto en las del motor, que tiene tres huecos (los de más se reparten entre ellos). Los colores, la alineación y los tamaños no tienen sitio en el cuadro de GBA. */
+/** El hueco del motor para el `n` del original. El cuarto del motor es para los textos ya montados (gStringVar4): los de más van detrás de él. */
+export const textSlot = (n: number): string => `STR_VAR_${n < 3 ? n + 1 : n + 2}`;
+
+/** Las marcas de un texto en las del motor. Los colores, la alineación y los tamaños no tienen sitio en el cuadro de GBA. */
 export const convertTags = (text: string): string => text
-  .replace(/\{STRVAR_\w+ \w+, (\d+), \w+\}/g, (_, slot: string) => `{STR_VAR_${(Number(slot) % 3) + 1}}`)
+  .replace(/\{STRVAR_\w+ \w+, (\d+), \w+\}/g, (_, slot: string) => `{${textSlot(Number(slot))}}`)
   .replace(/\{(?:PAUSE|WAIT) (\d+)\}/g, '{PAUSE $1}')
   .replace(/\{(?!STR_VAR_|PAUSE |PLAYER\})[^}]*\}/g, '');
 

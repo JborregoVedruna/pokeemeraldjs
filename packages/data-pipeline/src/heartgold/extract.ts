@@ -255,8 +255,7 @@ class HeartGoldExtraction {
     const maps = [...world.places.values()].flatMap((place) => {
       const header = world.byNumber.get(place.header);
       const { x, z } = this.frame(place);
-      const people = extracted.find((m) => m.name === place.name)?.events ?? [];
-      return header ? [{ name: place.name, header, origin: { x, z }, places: new Map(people.flatMap((e) => ('localIdName' in e && e.localIdName ? [[e.localIdName, e.at] as const] : []))) }] : [];
+      return header ? [{ name: place.name, header, origin: { x, z } }] : [];
     });
     const missing = new Map<string, number>();
     const own: Record<string, AnyLabel> = { ...trainers, ...shopScripts(source, machines, hasItem, { mart: standard('std_pokemart'), special: standard('std_special_mart') }), ...healScripts(base.labels, standard('std_nurse_joy'), MOM), ...clockScripts(), ...fieldMoveScripts(), [UNKNOWN_TEXT]: { kind: 'text', text: '…' } };

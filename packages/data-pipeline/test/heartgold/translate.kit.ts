@@ -16,7 +16,7 @@ export const contextOf = (extra: Partial<TranslateContext> = {}): TranslateConte
   const lost: string[] = [];
   const lower = (prefix: string) => (c: string): string => c.replace(prefix, '').toLowerCase();
   return {
-    refs: refsOf(), messages: '0542', origin: { x: 100, z: 200 }, people: new Map([['obj_T20_mama', 1], ['obj_T20_silver', 3]]), places: new Map(), constants: new Map([['MI_NUMERO', 42]]),
+    refs: refsOf(), messages: '0542', origin: { x: 100, z: 200 }, people: new Map([['obj_T20_mama', 1], ['obj_T20_silver', 3]]), constants: new Map([['MI_NUMERO', 42]]),
     ratings: [{ upTo: [[10, 5], [20, 6]], complete: { male: 7, female: 8 } }], item: lower('ITEM_'), species: lower('SPECIES_'), move: lower('MOVE_'),
     map: (c) => (c === 'MAP_CASA' ? { name: 'Casa', origin: { x: 10, z: 20 } } : null), message: (bank, i) => `${bank}:${i}`, missing: (op) => void lost.push(op), lost, ...extra,
   };

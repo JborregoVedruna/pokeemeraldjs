@@ -5,6 +5,7 @@
 import type { DexRating } from './ratings';
 import type { ScriptArg, ScriptCommand } from '@pokejs/core';
 import { movementType } from './events';
+import { textSlot } from './messages';
 import { innerLabel, namedScript, textLabel, type ScriptRefs } from './refs';
 import { isMovement, stepsOf } from './movements';
 import type { RawBank, RawBlock, RawCommand } from './scriptSource';
@@ -26,8 +27,7 @@ export interface TranslateContext {
   readonly origin: Origin;
   /** El número de cada persona (`obj_T20_gsrivel` → 1), para las variables que la nombran. */
   readonly people: ReadonlyMap<string, number>;
-  /** Dónde está cada persona al entrar en el mapa, y los números con nombre propio de sus guiones (`event_*.h`). */
-  readonly places: ReadonlyMap<string, { readonly x: number; readonly y: number }>;
+  /** Los números con nombre propio de sus guiones (`event_*.h`). */
   readonly constants: ReadonlyMap<string, number>;
   readonly item: (constant: string) => string;
   readonly species: (constant: string) => string;
@@ -45,8 +45,6 @@ export interface TranslateContext {
 export interface Translated {
   readonly labels: Readonly<Record<string, Label>>;
   readonly multichoices: Readonly<Record<string, readonly string[]>>;
-  /** Lo que hay que hacer al entrar en el mapa para saber por dónde anda quien se mueve (ver `follow`). */
-  readonly onEnter: readonly ScriptCommand[];
 }
 
 /** Variables que solo usa la traducción: para no perder VAR_RESULT cuando el original no la toca. */
@@ -113,18 +111,6 @@ export const defeatText = (trainer: string | undefined): string => `Text_Defeat_
 /** El compañero de un combate doble, por la constante de su entrenador. */
 export const partnerOf = (trainer: string | undefined): string => `PARTNER_${(trainer ?? '').replace(/^TRAINER_/, '')}`;
 
-/** Lo que se mueve quien da estos pasos. */
-export const displacement = (steps: readonly string[]): { readonly x: number; readonly y: number } => {
-  let [x, y] = [0, 0];
-  for (const step of steps) {
-    const m = /^(?:walk|player_run|jump)(?:_(?:slow|fast|faster|fastest|2))?_(up|down|left|right)$/.exec(step);
-    const n = step.startsWith('jump_2') ? 2 : 1;
-    if (m?.[1] === 'left' || m?.[1] === 'right') x += m[1] === 'left' ? -n : n;
-    if (m?.[1] === 'up' || m?.[1] === 'down') y += m[1] === 'up' ? -n : n;
-  }
-  return { x, y };
-};
-
 /** Una orden de guion del motor. */
 const cmd = (op: string, ...args: ScriptArg[]): ScriptCommand => ({ op, args }) as ScriptCommand;
 /** Órdenes tras las que no se sigue con lo de debajo. */
@@ -189,8 +175,6 @@ class BankTranslator {
   private external = STANDARD_BANKS[0] ?? '';
   private menu: { readonly result: string; readonly bank: string; readonly cancel: boolean; readonly items: { text: string; value: number }[] } | null = null;
   private extra = 0;
-  /** De quién hay que saber la casilla (GetPersonCoords): el motor no la dice, así que se lleva en dos variables. */
-  private readonly followed: ReadonlySet<string>;
 
   private readonly bank: RawBank;
 
@@ -198,7 +182,6 @@ class BankTranslator {
     this.bank = { ...bank, blocks: [...bank.blocks, ...afterStatic(bank.blocks)] };
     this.code = bank.code;
     this.names = new Set(this.bank.blocks.map((b) => b.name));
-    this.followed = new Set(bank.blocks.flatMap((b) => b.commands.flatMap((c) => (c.op === 'GetPersonCoords' ? [this.nameOf(c.args[0])] : [])).filter((name) => context.places.has(name))));
   }
 
   /** Traduce el banco entero. */
@@ -218,32 +201,7 @@ class BankTranslator {
       if (!ENDS.has(block.commands.find((c) => ENDS.has(c.op))?.op ?? '')) commands.push(next ? cmd('goto', this.label(next.name)) : cmd('end'));
       this.labels[name] = { kind: 'script', commands };
     });
-    const onEnter = [...this.followed].flatMap((name) => {
-      const at = this.context.places.get(name);
-      return at ? [cmd('setvar', this.place(name, 'X'), at.x), cmd('setvar', this.place(name, 'Y'), at.y)] : [];
-    });
-    return { labels: this.labels, multichoices: this.multichoices, onEnter };
-  }
-
-  /** El nombre de alguien del mapa, aunque se le cite por su número (que en DS empieza en 0). */
-  private nameOf(arg: string | undefined): string {
-    const text = (arg ?? '').trim();
-    return /^\d+$/.test(text) ? ([...this.context.people].find(([, n]) => n === Number(text) + 1)?.[0] ?? text) : text;
-  }
-
-  /** La variable que lleva la columna o la fila de alguien. */
-  private place(name: string, axis: 'X' | 'Y'): string {
-    return `VAR_PLACE_${name.replace(/^obj_/, '').toUpperCase()}_${axis}`;
-  }
-
-  /** Apunta lo que se ha movido alguien de quien hay que saber la casilla. */
-  private follow(who: string | undefined, movement: string): ScriptCommand[] {
-    const name = this.nameOf(who);
-    const steps = this.bank.blocks.find((b) => b.name === movement)?.commands;
-    if (!this.followed.has(name) || !steps) return [];
-    const { x, y } = displacement(stepsOf(steps, () => undefined));
-    const add = (axis: 'X' | 'Y', n: number): ScriptCommand[] => (n === 0 ? [] : [cmd(n > 0 ? 'addvar' : 'subvar', this.place(name, axis), Math.abs(n))]);
-    return [...add('X', x), ...add('Y', y)];
+    return { labels: this.labels, multichoices: this.multichoices };
   }
 
   /** El nombre en el juego de una marca de este fichero. */
@@ -291,6 +249,11 @@ class BankTranslator {
     return named ? textLabel(named[1] ?? '', Number(named[2])) : textLabel(bank, Number(arg) || 0);
   }
 
+  /** Pasa a `to` la dirección que `read` deja en PICK. El motor cuenta abajo 1, arriba 2, izquierda 3 y derecha 4; el original, arriba 0, abajo 1, izquierda 2 y derecha 3. */
+  private direction(to: string | undefined, ...read: ScriptCommand[]): ScriptCommand[] {
+    return [...read, ...[1, 0, 2, 3].map((theirs, i) => cmd('call_if_eq', PICK, i + 1, this.helper(cmd('setvar', variableName(to ?? ''), theirs))))];
+  }
+
   /** Deja en `to` lo que `commands` ponen en VAR_RESULT, sin tocar VAR_RESULT si no era ahí. */
   private into(to: string | undefined, ...commands: ScriptCommand[]): ScriptCommand[] {
     const variable = variableName(to ?? 'VAR_RESULT');
@@ -321,9 +284,7 @@ class BankTranslator {
   /** Mueve a alguien a una casilla del original y, si se le sigue la pista, apunta dónde queda. */
   private position(op: string, who: ScriptArg, x: string | undefined, z: string | undefined): ScriptCommand[] {
     const [px, py] = [this.local(x, this.context.origin.x, LOCAL_X), this.local(z, this.context.origin.z, LOCAL_Y)];
-    const name = typeof who === 'string' ? who : '';
-    const moved = this.followed.has(name) ? [cmd('copyvar', this.place(name, 'X'), px.value), cmd('copyvar', this.place(name, 'Y'), py.value)] : [];
-    return [...px.before, ...py.before, cmd(op, who, px.value, py.value), ...moved];
+    return [...px.before, ...py.before, cmd(op, who, px.value, py.value)];
   }
 
   /** Enseña un texto y espera a que acabe. */
@@ -359,8 +320,7 @@ class BankTranslator {
     if (!menu) return [];
     this.menu = null;
     const id = `MULTI_${this.code}_${Object.keys(this.multichoices).length}`;
-    // El motor enseña las opciones tal cual: un hueco se quedaría a la vista.
-    this.multichoices[id] = menu.items.map((i) => i.text.replace(/\{STR_VAR_\d\}/g, '…'));
+    this.multichoices[id] = menu.items.map((i) => i.text);
     const values = menu.items.map((item, i) => ({ from: i, to: item.value })).filter((v) => v.from !== v.to);
     if (menu.cancel) values.push({ from: CANCELLED.engine, to: CANCELLED.theirs });
     const ask = cmd('multichoice', 0, 0, id, menu.cancel ? 0 : 1);
@@ -417,7 +377,7 @@ class BankTranslator {
   private command({ op, args }: RawCommand): ScriptCommand[] {
     const [a, b, c, d, e] = args;
     const v = (arg: string | undefined): ScriptArg => this.value(arg);
-    const slot = (arg: string | undefined): string => `STR_VAR_${(Number(arg) % 3) + 1}`;
+    const slot = (arg: string | undefined): string => textSlot(Number(arg) || 0);
     const branch = /^(GoTo|Call)If(Eq|Ne|Lt|Le|Gt|Ge)$/.exec(op);
     if (branch) return [cmd(`${branch[1] === 'GoTo' ? 'goto' : 'call'}_if_${COMPARE[branch[2] ?? '']}`, ...this.compared, this.target(a ?? ''))];
     switch (op) {
@@ -485,7 +445,7 @@ class BankTranslator {
       case 'ReleaseAll': return [cmd('releaseall')];
       case 'Lock': case 'Release': return [];
       case 'FacePlayer': return [cmd('faceplayer')];
-      case 'ApplyMovement': return this.person(a) === 254 ? [] : [cmd('applymovement', this.person(a), this.label(b ?? '')), ...this.follow(a, b ?? '')];
+      case 'ApplyMovement': return this.person(a) === 254 ? [] : [cmd('applymovement', this.person(a), this.label(b ?? ''))];
       case 'WaitMovement': return [cmd('waitmovement', 0)];
       case 'HidePerson': return [cmd('removeobject', this.person(a))];
       case 'ShowPerson': return [cmd('addobject', this.person(a))];
@@ -501,22 +461,18 @@ class BankTranslator {
       case 'MovePerson': return [...this.position('setobjectxyperm', this.person(a), b, c), ...this.position('setobjectxy', this.person(a), b, c)];
       case 'SetObjectFacing': return [cmd('turnobject', this.person(a), FACINGS[b ?? ''] ?? 'DIR_SOUTH')];
       case 'GetPersonCoords': {
-        const name = this.nameOf(a);
         const [x, z] = [variableName(b ?? ''), variableName(c ?? '')];
-        // Quien no es del mapa es el Pokémon que sigue al jugador, que va pegado a él.
-        const read = this.followed.has(name) ? [cmd('copyvar', x, this.place(name, 'X')), cmd('copyvar', z, this.place(name, 'Y'))] : [cmd('getplayerxy', x, z)];
-        return [...read, cmd('addvar', x, this.context.origin.x), cmd('addvar', z, this.context.origin.z)];
+        // El Pokémon que sigue al jugador va pegado a él: vale la casilla del jugador.
+        const who = this.person(a);
+        return [who === 254 ? cmd('getplayerxy', x, z) : cmd('getobjectxy', who, x, z), cmd('addvar', x, this.context.origin.x), cmd('addvar', z, this.context.origin.z)];
       }
       case 'GetPlayerCoords': {
         const [x, z] = [variableName(a ?? ''), variableName(b ?? '')];
         return [cmd('getplayerxy', x, z), cmd('addvar', x, this.context.origin.x), cmd('addvar', z, this.context.origin.z)];
       }
       case 'GetPlayerFacing':
-        // El motor cuenta abajo 1, arriba 2, izquierda 3 y derecha 4; el original, arriba 0, abajo 1, izquierda 2 y derecha 3.
-        return [
-          ...this.into(PICK, cmd('specialvar', 'VAR_RESULT', 'GetPlayerFacingDirection')),
-          ...[1, 0, 2, 3].map((theirs, i) => cmd('call_if_eq', PICK, i + 1, this.helper(cmd('setvar', variableName(a ?? ''), theirs)))),
-        ];
+        return this.direction(a, ...this.into(PICK, cmd('specialvar', 'VAR_RESULT', 'GetPlayerFacingDirection')));
+      case 'GetObjectFacing': return this.direction(b, cmd('getobjectfacing', this.person(a), PICK));
       case 'GetPlayerGender': return this.into(a, cmd('checkplayergender'));
       case 'GetFriendSprite': {
         const to = variableName(a ?? '');

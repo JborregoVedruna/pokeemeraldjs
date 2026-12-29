@@ -76,12 +76,11 @@ describe('un HeartGold en miniatura, de principio a fin', () => {
   it('los guiones llaman a los suyos, a los de la base y a los propios', () => {
     const file = data<ScriptFile>('scripts');
     const labels = file.labels as Parameters<typeof lineOf>[0];
-    expect(lineOf(labels, 'Script_T20_000')).toBe('copyvar VAR_TEMP_0 VAR_PLACE_T20_SILVER_X; copyvar VAR_TEMP_1 VAR_PLACE_T20_SILVER_Y; addvar VAR_TEMP_0 32; addvar VAR_TEMP_1 0; message Text_0542_001; waitmessage; giveitem ITEM_POTION 1; '
+    expect(lineOf(labels, 'Script_T20_000')).toBe('getobjectxy obj_T20_silver VAR_TEMP_0 VAR_TEMP_1; addvar VAR_TEMP_0 32; addvar VAR_TEMP_1 0; message Text_0542_001; waitmessage; giveitem ITEM_POTION 1; '
       + 'setvar VAR_OBJ_GFX_ID_0 SPRITE_HERO; setvar VAR_A SPECIES_PIDGEY; setvar VAR_A MOVE_CUT; multichoice 0 0 MULTI_T20_0 1; end');
     expect(file.labels['Text_0542_001']).toEqual({ kind: 'text', text: 'Hello, {STR_VAR_1}!' });
     expect(file.multichoices['MULTI_T20_0']).toEqual(['YES']);
     expect(lineOf(labels, 'Script_0141_000')).toBe('finditem ITEM_POTION 1; end');
-    expect(lineOf(labels, 'Script_Enter_NewBark')).toBe('setvar VAR_PLACE_T20_SILVER_X 8; setvar VAR_PLACE_T20_SILVER_Y 10; goto Script_T20_001');
     expect(file.mapScripts['NewBark']).toEqual({ onTransition: 'Script_Lift_NewBark', onLoad: null, onResume: null, onFrame: [{ variable: 'VAR_SCENE', value: 2, script: 'Script_T20_001' }], onWarpInto: [] });
     expect(file.mapScripts['NewBarkPlayerHouse1F']).toMatchObject({ onLoad: 'Script_T20R0201_000', onTransition: 'Script_Respawn_NEW_BARK' });
     expect(file.constants['SPRITE_HERO']).toBeGreaterThan(100);

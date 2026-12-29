@@ -26,7 +26,7 @@ export const formatScriptText = (raw: string, ctx: TextContext): string[] => {
   const replaced = expandGlyphs(raw)
     .replace(/\{PLAYER\}/g, ctx.playerName)
     .replace(/\{RIVAL\}/g, ctx.rivalName)
-    .replace(/\{STR_VAR_([1-3])\}/g, (_m, n: string) => ctx.strVars[Number(n) - 1] ?? '')
+    .replace(/\{STR_VAR_(\d+)\}/g, (_m, n: string) => ctx.strVars[Number(n) - 1] ?? '')
     .replace(/\{[^}]*\}/g, (m) => (GLYPH_CODE.test(m) ? m : ''))
     .replace(/\\"/g, '"');
   return replaced

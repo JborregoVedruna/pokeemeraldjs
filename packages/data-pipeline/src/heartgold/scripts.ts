@@ -39,8 +39,6 @@ export interface ScriptMap {
   readonly name: string;
   readonly header: MapHeader;
   readonly origin: Origin;
-  /** Dónde está cada persona, por su nombre. */
-  readonly places: ReadonlyMap<string, { readonly x: number; readonly y: number }>;
 }
 
 export interface ScriptOptions {
@@ -106,23 +104,21 @@ export const buildScripts = (options: ScriptOptions, sprites: ReadonlyMap<string
   const multichoices: Record<string, readonly string[]> = { ...base.multichoices };
   const items = itemsByNumber(source);
   const ratings = dexRatings(source);
-  const translate = (bank: RawBank, textBank: string, origin: Origin, places: ScriptMap['places'] = new Map()): readonly ScriptCommand[] => {
+  const translate = (bank: RawBank, textBank: string, origin: Origin): void => {
     const named = [...eventConstants(source, bank.code)];
     const people = new Map(named.filter(([name]) => name.startsWith('obj_')).map(([name, n]) => [name, n + 1] as const));
     const done = translateBank({ ...bank, blocks: nameItems(bank.blocks, items) }, {
-      refs, messages: textBank, origin, people, places, missing, ratings, constants: new Map(named.filter(([name]) => /^[A-Z]/.test(name))),
+      refs, messages: textBank, origin, people, missing, ratings, constants: new Map(named.filter(([name]) => /^[A-Z]/.test(name))),
       item: (c) => itemId(c, machines), species: speciesId, move: moveId,
       map: (constant) => byConstant.get(constant) ?? null,
       message: (b, i) => fitText(messages.bank(b)[i] ?? '', glyphs).replace(/\\[nlp]/g, ' '),
     });
     Object.assign(labels, done.labels);
     Object.assign(multichoices, done.multichoices);
-    return done.onEnter;
   };
-  const onEnter = new Map<string, readonly ScriptCommand[]>();
   for (const map of maps) {
     const bank = banks.get(bankNumber(map.header.fields['scriptsBank'] ?? ''));
-    if (bank) onEnter.set(map.name, translate(bank, bankNumber(map.header.fields['msgBank'] ?? ''), map.origin, map.places));
+    if (bank) translate(bank, bankNumber(map.header.fields['msgBank'] ?? ''), map.origin);
   }
   for (const common of refs.banks) {
     const bank = banks.get(common.scripts);
@@ -148,12 +144,8 @@ export const buildScripts = (options: ScriptOptions, sprites: ReadonlyMap<string
   const mapScripts = Object.fromEntries(maps.flatMap((map) => {
     const h = headers.get(bankNumber(map.header.fields['scriptHeaderBank'] ?? ''));
     if (!h) return [];
-    const enter = onEnter.get(map.name) ?? [];
-    const transition = label(h.onTransition);
-    const first = `Script_Enter_${map.name}`;
-    if (enter.length > 0) labels[first] = { kind: 'script', commands: [...enter, { op: transition ? 'goto' : 'end', args: transition ? [transition] : [] } as ScriptCommand] };
     return [[map.name, {
-      onTransition: enter.length > 0 ? first : transition, onLoad: label(h.onLoad), onResume: label(h.onResume),
+      onTransition: label(h.onTransition), onLoad: label(h.onLoad), onResume: label(h.onResume),
       onFrame: h.onFrame.flatMap((f) => (label(f.script) ? [{ variable: variableName(f.variable), value: Number(f.value), script: label(f.script) ?? '' }] : [])), onWarpInto: [],
     }]];
   }));

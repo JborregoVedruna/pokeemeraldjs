@@ -340,6 +340,8 @@ export interface ScriptEnvironment {
   /** El número de especie del salvaje a la vista con ese local id (0: no es uno). */
   readonly wildSpecies?: (target: ObjectRef) => number;
   readonly positionOf?: (target: ObjectRef) => { readonly x: number; readonly y: number } | null;
+  /** Hacia dónde mira cada objeto. */
+  readonly facingOf?: (target: ObjectRef) => Direction | null;
   readonly player: PlayerState;
   readonly speciesName: (speciesConstant: string) => string;
   /** Local id numérico de un LOCALID_* del mapa actual (para usarlo como valor). */
@@ -1035,7 +1037,8 @@ export class ScriptEngine {
         case 'multichoice':
         case 'multichoicedefault':
         case 'multichoicegrid': {
-          const options = this.data.multichoices?.[String(a2)] ?? [];
+          // Una opción puede llevar huecos, como los textos.
+          const options = (this.data.multichoices?.[String(a2)] ?? []).map((option) => (option.includes('{STR_VAR_') ? formatScriptText(option, { playerName: player.data.name, rivalName: rivalNameOf(this.config, player.data), strVars })[0] ?? '' : option));
           if (options.length === 0) {
             temps['VAR_RESULT'] = 0;
             continue;
@@ -2125,6 +2128,16 @@ export class ScriptEngine {
         case 'getplayerxy':
           setVar(a0, player.position.x);
           setVar(a1, player.position.y);
+          continue;
+        // La casilla de alguien del mapa y hacia dónde mira; si no está, las del jugador.
+        case 'getobjectxy': {
+          const at = env.positionOf?.(target(a0)) ?? player.position;
+          setVar(a1, at.x);
+          setVar(a2, at.y);
+          continue;
+        }
+        case 'getobjectfacing':
+          setVar(a1, DIR_VALUE[env.facingOf?.(target(a0)) ?? player.facing]);
           continue;
         case 'setorcopyvar':
           setVar(a0, value(a1));

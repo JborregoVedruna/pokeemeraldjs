@@ -39,7 +39,7 @@ describe('textos', () => {
   });
 
   it('las marcas pasan a las del motor', () => {
-    expect(convertTags('{STRVAR_1 3, 0, 0} y {STRVAR_1 8, 4, 0}{PAUSE 15}{WAIT 3}{COLOR 1}{ALN_CENTER}')).toBe('{STR_VAR_1} y {STR_VAR_2}{PAUSE 15}{PAUSE 3}');
+    expect(convertTags('{STRVAR_1 3, 0, 0} y {STRVAR_1 8, 4, 0}{PAUSE 15}{WAIT 3}{COLOR 1}{ALN_CENTER}')).toBe('{STR_VAR_1} y {STR_VAR_6}{PAUSE 15}{PAUSE 3}');
     expect(measure('ab{STR_VAR_1}{PAUSE 3}', new Map([['a', 5]]))).toBe(71);
   });
 

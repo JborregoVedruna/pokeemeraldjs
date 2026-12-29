@@ -1421,3 +1421,5 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
   la primera de allí. Los dibujos son los del original, encogidos (`heartgold/cells.ts` lee los dibujos hechos de piezas de DS). También cuentan al
   guardar y en el menú principal.
 - **Día de la semana y hora de verdad** (`clock.weekday` y `clock.hour`): los del dispositivo. Antes cada partida empezaba en lunes.
+- **Tantos huecos de texto como hagan falta** (`STR_VAR_n`, también en las opciones de un menú; el 4 sigue siendo el texto ya montado) y órdenes
+  `getobjectxy` y `getobjectfacing`: dónde está cualquiera del mapa y hacia dónde mira. El extractor ya no lleva la cuenta en variables.
