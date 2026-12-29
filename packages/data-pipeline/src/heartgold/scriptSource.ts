@@ -86,7 +86,7 @@ export const readMapHeaders = (source: HeartGoldSource): ReadonlyMap<string, Raw
     const number = /^scr_seq_(\d{4})_\w*hdr\.s$/.exec(file)?.[1];
     if (!number) return [];
     const text = source.text(`${DIR}/${file}`);
-    const entry = (name: string): string | null => new RegExp(`InitScriptEntry_${name}\\s+(.+)`).exec(text)?.[1]?.trim() ?? null;
+    const entry = (name: string): string | null => new RegExp(`InitScriptEntry_${name}\\s+([^,\n]+)`).exec(text)?.[1]?.trim() ?? null;
     const onFrame = [...text.matchAll(/InitScriptGoToIfEqual\s+(.+)/g)].map((m) => {
       const [variable = '', value = '', script = ''] = splitArgs(m[1] ?? '');
       return { variable, value, script };

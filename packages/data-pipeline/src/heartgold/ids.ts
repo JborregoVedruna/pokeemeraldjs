@@ -46,3 +46,6 @@ export const itemId = (constant: string, machines: ReadonlyMap<string, string>):
   if (move) return `${name.slice(0, 2).toLowerCase()}_${move}`;
   return ITEMS[name.toLowerCase()] ?? name.toLowerCase();
 };
+
+/** Los nombres de las clases de entrenador. */
+export const CLASS_NAME_BANK = '0730';

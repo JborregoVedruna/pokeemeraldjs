@@ -75,6 +75,8 @@ export interface BattleSetup {
     /** Ni huir ni Rugido o Teletransporte. */
     readonly noRunning?: true;
     readonly noCatching?: true;
+    /** Concurso de capturas: solo se lanza esta bola, y quedan estas. */
+    readonly contest?: { readonly ball: string; readonly balls: number };
     /** Con la IA de los entrenadores, según su nivel. */
     readonly smart?: true;
     /** A quién ataca cada especie si va a su lado. */

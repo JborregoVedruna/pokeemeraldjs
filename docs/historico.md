@@ -1432,6 +1432,10 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
   `menus/PhoneScreen.ts`): se llama a los apuntados, se ordenan y se mueven, y ellos llaman cada diez minutos como mucho o cuando pasa algo (el huevo, las
   cajas llenas, cada cincuenta capturados…). Lo que dice cada uno son guiones que escribe el extractor (`heartgold/phone.ts`, `phoneScripts.ts` y
   `phoneConfig.ts`). Los entrenadores dan su número al vencerlos, quedan para otro combate y guardan regalos; los líderes quedan en el Dojo.
+- **Concurso de Captura de Bichos.** Martes, jueves y sábados: se entra con un Pokémon, 20 Balls y 20 minutos de los de verdad, y al acabar (tiempo, bolas,
+  derrota o RETIRARSE) se juzga lo capturado contra cinco rivales. En el motor es genérico y va por `GameConfig.catchContest` (`domain/catchContest`, acciones
+  `catch_contest.*`); en el combate, el sitio de la mochila es para lanzar la bola. El cambio de un capturado por otro se pregunta en el cuadro del combate y no en
+  una pantalla con las dos fichas. De paso: los mapas cuya cabecera lleva una coma detrás (solo el Parque Nacional) no hacían nada al entrar.
 - **Bonguris y las Balls de Kurt.** Los 31 árboles dan uno al día: en el mapa hay dos dibujos en el mismo sitio, el vacío y encima el del fruto, que se quita
   al cogerlo (bandera `FLAG_DAILY_APRICORN_<n>`). Los Bonguris van en la mochila, como en los juegos de GAME BOY; la Caja Bonguris los enseña, y a Kurt se le
   elige de cuáles y cuántos (`specials.collection`: `items.look`, `items.choose` e `items.total`). No se ve el fruto saltar hasta el jugador ni temblar el árbol.

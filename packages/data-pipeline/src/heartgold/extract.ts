@@ -20,6 +20,7 @@ import { Pickups, type EventFile } from './events';
 import { frameOf, isOutside, reachable, type Frame } from './frame';
 import texts from './game-en.json';
 import { radioConfig, readRadio } from './radio';
+import { JUDGING, readBugContest } from './bugContest';
 import { readSavings } from './savings';
 import { readPhone, type PhoneData } from './phone';
 import { phoneConfig } from './phoneConfig';
@@ -39,7 +40,8 @@ import { shopScripts } from './shops';
 import { SoundArchive, extractSoundtrack } from './sound';
 import { HeartGoldSource } from './source';
 import { TRADE_BANK, readTrades } from './trades';
-import { CLASS_NAME_BANK, extractTrainers } from './trainers';
+import { CLASS_NAME_BANK } from './ids';
+import { extractTrainers } from './trainers';
 import { UNKNOWN_TEXT, flagName } from './translate';
 import { HeartGoldWorld } from './world';
 
@@ -258,6 +260,11 @@ class HeartGoldExtraction {
     const radio = radioData && radioConfig({ data: radioData, headers: world.headers, mapName, bank: (n) => this.messages.bank(n), encounters: readEncounters(source), national: plain.pokedex.nationalFlag });
     // Los ahorros de mamá avisan por teléfono: sin él, tampoco.
     const savings = readSavings(source, this.machines);
+    // El concurso de bichos se juzga en el parque.
+    const park = world.places.get(world.byConstant.get(JUDGING.map)?.number ?? -1);
+    const corner = park && this.frame(park);
+    const contest = park && corner ? readBugContest(source, plain.pokedex.nationalFlag, { map: park.name, x: JUDGING.x - corner.x, y: JUDGING.z - corner.z }, (name) => this.refs.resolve(name)?.label ?? name) : null;
+    if (contest) Object.assign(plain, { catchContest: contest });
     const config = phone ? { ...plain, ...(savings ? { savings } : {}), ...(radio ? { radio: radio.config } : {}), phone: phone.config, ...(plain.startMenuNotes ? { startMenuNotes: { ...plain.startMenuNotes, phone: 'phone.note' } } : {}) } : plain;
     this.save('game_config', config);
     const own = Object.entries(TEXTS).filter(([k]) => k.startsWith('strings.')).map(([k, v]) => [k.slice(8), v] as const);

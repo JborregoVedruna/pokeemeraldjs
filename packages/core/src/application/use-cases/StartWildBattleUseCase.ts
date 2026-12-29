@@ -5,6 +5,7 @@ import { enterBattle } from './enterBattle';
 import { playerGimmicks } from '../../domain/battle/PlayerGimmicks';
 import { updateGymLeaderRematch } from '../../domain/trainer/Rematch';
 import type { PokemonData } from '../../domain/pokemon/PokemonInstance';
+import { activeContest } from '../../domain/catchContest/CatchContest';
 import { feederWithinRange, safariFeederNature } from '../../domain/pokeblock/Pokeblock';
 import type { Nature } from '../../domain/pokemon/Nature';
 import { markSeen, opponentsSentOut } from '../../domain/pokedex/Pokedex';
@@ -140,6 +141,8 @@ export class StartWildBattleUseCase {
       : undefined;
 
     const noRunning = featureOn(config, 'wild.noRunningFlag', player);
+    // En un concurso de capturas solo se lanzan sus bolas.
+    const contest = activeContest(player.data, config.catchContest);
     const place = this.session.battlePlace(config, null, String(encounter.slot.speciesId), encounter.method.startsWith('fishing'));
     const transition = this.engine.start({
       kind: 'wild',
@@ -154,6 +157,7 @@ export class StartWildBattleUseCase {
       canEscape: (options.canEscape ?? true) && !noRunning,
       wild: {
         ...(noRunning ? { noRunning: true } : {}),
+        ...(contest && config.catchContest ? { contest: { ball: config.catchContest.ball, balls: contest.balls } } : {}),
         ...(featureOn(config, 'wild.noCatchingFlag', player) ? { noCatching: true } : {}),
         ...(feature(config, 'wild.naturalEnemies') ? { naturalEnemies: config.naturalEnemies ?? {} } : {}),
         ...(featureOn(config, 'wild.smartFlag', player) ? { smart: true } : {}),

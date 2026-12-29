@@ -10,6 +10,8 @@ import { innerLabel, namedScript, textLabel, type ScriptRefs } from './refs';
 import { isMovement, stepsOf } from './movements';
 import type { RawBank, RawBlock, RawCommand } from './scriptSource';
 import { SAVINGS_VARS } from './savings';
+import { CONTEST_BANK, CONTEST_NAMES, type Contestant } from './bugContest';
+import { CLASS_NAME_BANK } from './ids';
 import { APRICORN_SCRIPTS, APRICORN_VARS, KURT } from './apricorns';
 
 /** Una marca ya traducida. */
@@ -41,6 +43,8 @@ export interface TranslateContext {
   readonly missing: (op: string) => void;
   /** Los contactos de la agenda, por su número: hay guiones que los nombran así. */
   readonly contacts?: readonly string[];
+  /** Los que se presentan al concurso de bichos, por su número. */
+  readonly contestants?: readonly Contestant[];
   /** Lo que opina el profesor de la Pokédex de la región y de la entera. */
   readonly ratings: readonly DexRating[];
 }
@@ -181,6 +185,15 @@ const withoutFades = (commands: readonly RawCommand[]): readonly RawCommand[] =>
   return ![1, 2, -1, -2, -3].some((step) => ON_MAP.has(commands[i + step]?.op ?? '') && commands.slice(Math.min(i, i + step) + 1, Math.max(i, i + step)).every((o) => /^(FadeScreen|WaitFade|RestoreOverworld)$/.test(o.op)));
 });
 
+/** Las órdenes que mueven a alguien cuyo número va en una variable. */
+const MOVES_PERSON = new Set(['MovePersonFacing', 'ChangeObjectMovement']);
+/** Los guiones que recorren a la gente contando desde un número suelto: en el motor, cada uno tiene uno más. */
+export const numberedPeople = (blocks: readonly RawBlock[]): readonly RawBlock[] => blocks.map((block, i) => {
+  // El número se pone en el mismo trozo en que se usa o en el de antes.
+  const who = new Set([block, blocks[i + 1]].flatMap((b) => (b?.commands ?? []).filter((c) => MOVES_PERSON.has(c.op) && c.args[0]?.startsWith('VAR_')).map((c) => c.args[0])));
+  return who.size === 0 ? block : { ...block, commands: block.commands.map((c) => (c.op === 'SetVar' && who.has(c.args[0]) && /^\d+$/.test(c.args[1] ?? '') ? { ...c, args: [c.args[0] ?? '', String(Number(c.args[1]) + 1)] } : c)) };
+});
+
 /** Traduce un banco. */
 class BankTranslator {
   readonly labels: Record<string, Label> = {};
@@ -200,7 +213,8 @@ class BankTranslator {
   private readonly bank: RawBank;
 
   constructor(bank: RawBank, private readonly context: TranslateContext) {
-    this.bank = { ...bank, blocks: [...bank.blocks, ...afterStatic(bank.blocks)] };
+    const blocks = numberedPeople(bank.blocks);
+    this.bank = { ...bank, blocks: [...blocks, ...afterStatic(blocks)] };
     this.code = bank.code;
     this.names = new Set(this.bank.blocks.map((b) => b.name));
   }
@@ -630,10 +644,12 @@ class BankTranslator {
       case 'GetPartyCount': return this.into(a, cmd('getpartysize'));
       case 'PartyCountNotEgg': return this.into(a, cmd('specialvar', 'VAR_RESULT', 'CountPartyNonEggMons'));
       case 'CountAliveMons': return this.into(a, cmd('specialvar', 'VAR_RESULT', 'CountPartyAliveNonEggMons'));
-      case 'GetPartyLeadAlive': case 'GetFollowPokePartyIndex': return [cmd('setvar', variableName(a ?? ''), 0)];
+      case 'GetPartyLeadAlive': return [cmd('specialvar', variableName(a ?? ''), 'GetFirstAbleMon')];
+      case 'GetFollowPokePartyIndex': return [cmd('setvar', variableName(a ?? ''), 0)];
       case 'GetPartyMonSpecies':
         return this.keeping(v(a), ...this.into(b, cmd('specialvar', 'VAR_RESULT', 'ScriptGetPartyMonSpecies')));
-      case 'NicknameInput': return [...this.keeping(v(a), cmd('special', 'ChangePokemonNickname'), cmd('waitstate')), cmd('setvar', variableName(b ?? ''), 0)];
+      // 255 es el del concurso de bichos.
+      case 'NicknameInput': return a === '255' ? [cmd('special', 'NameBugContestMon')] : [...this.keeping(v(a), cmd('special', 'ChangePokemonNickname'), cmd('waitstate')), cmd('setvar', variableName(b ?? ''), 0)];
       case 'ChooseStarter': return [cmd('special', 'ChooseStarter'), cmd('waitstate')];
       case 'SetStarterChoice': return [cmd('copyvar', STARTER, v(a))];
       case 'GetStarterChoice': return [cmd('copyvar', variableName(a ?? ''), STARTER)];
@@ -733,6 +749,22 @@ class BankTranslator {
       case 'GetKurtApricornQuantity': return [cmd('copyvar', variableName(a ?? ''), KURT.balls)];
       case 'GetKurtBall': return [cmd('copyvar', variableName(a ?? ''), KURT.ball)];
       case 'ClearKurtApricorn': return [cmd('setvar', KURT.balls, 0)];
+      // El concurso de bichos: empezar y acabar, quién se presenta, lo que queda, y los resultados (el puesto, el premio y lo que trae el jugador).
+      case 'BugContestAction': return [cmd('special', a === '0' ? 'StartBugContest' : 'EndBugContest')];
+      case 'IsBugContestantRegistered': return this.keeping(v(a), ...this.into(b, cmd('specialvar', 'VAR_RESULT', op)));
+      case 'BugContestGetTimeLeft': return [cmd('specialvar', PICK, 'GetBugContestTimeLeft'), cmd('buffernumberstring', slot(a), PICK)];
+      case 'BufferBugContestMonNick': return this.keeping(Number(a) + (Number(a) < 3 ? 0 : 1), ...this.into(b, cmd('specialvar', 'VAR_RESULT', 'BufferBugContestMon')));
+      case 'JudgeBugContest': return [cmd('special', op), ...[a, b, c].map((to, i) => cmd('copyvar', variableName(to ?? ''), `VAR_0x800${4 + i}`))];
+      // Quién ha quedado en un puesto: el nombre, lo que trae, su clase y los puntos.
+      case 'BufferBugContestWinner': return [
+        cmd('setvar', 'VAR_0x8004', Number(a)), cmd('special', 'GetBugContestEntry'), cmd('call_if_eq', 'VAR_0x8005', 255, this.helper(cmd('bufferstring', textSlot(0), '{PLAYER}'))),
+        ...(this.context.contestants ?? []).map((who, i) => cmd('call_if_eq', 'VAR_0x8005', i, this.helper(cmd('bufferstring', textSlot(0), textLabel(CONTEST_BANK, CONTEST_NAMES + i)), cmd('bufferstring', textSlot(2), textLabel(CLASS_NAME_BANK, who.trainerClass))))),
+        cmd('bufferspeciesname', textSlot(1), 'VAR_0x8006'), cmd('buffernumberstring', textSlot(3), 'VAR_0x8007'),
+      ];
+      // Las banderas por su número: solo las de los que se presentan.
+      case 'SetFlagVar': case 'ClearFlagVar':
+        if (this.code !== '0151') return this.unknown(op, args);
+        return (this.context.contestants ?? []).map((who) => cmd('call_if_eq', v(a), who.number, this.helper(cmd(op === 'SetFlagVar' ? 'setflag' : 'clearflag', who.flag))));
       // Lo que ha comprado mamá: si espera algo, qué es y recogerlo.
       case 'MomGiftCheck': return [cmd('setvar', variableName(a ?? ''), 0), cmd('call_if_ne', SAVINGS_VARS.waiting[0], 0, this.helper(cmd('setvar', variableName(a ?? ''), 1)))];
       case 'PeekMomGift': return [cmd('specialvar', KEEP, op)];
@@ -770,7 +802,7 @@ class BankTranslator {
 }
 
 /** Órdenes que en GBA no hacen falta: la pantalla de abajo, el Pokémon que sigue al jugador (que lo lleva el motor) y preparar o soltar cosas de DS. */
-const SILENT = /^(TouchscreenMenu(Show|Hide)|(Toggle|Wait)?FollowingPokemonMovement|FollowMon\w*|SetFollowMonInhibitState|SwapPlayerAndFollowMonPositions|WaitFade|RestoreOverworld|LeaveOverworld|NopVar490|Noop|Dummy\w*|DebugWatch|HoldMsg|ScrDef\w*|(Set|Wait)Signpost\w*|DoorAnimation\w*|StopSE|AddSpecialGameStat2?|IncGameStat|CheckFieldHeapFreeSize|SetSavedBottomScreenApp|(Add|Remove)WaitingIcon|ReopenStartMenuOnEnd|OpenMsg|ElevatorCurFloorBox|(Create|Remove)CameraTarget|SetPhoneCallTrigger|UnsetPhoneCallTrigger|ClearPhoneRematchSeeking|SetAvatarBits|UpdateAvatarState)$/;
+const SILENT = /^(ScriptOverlayCmd|TouchscreenMenu(Show|Hide)|(Toggle|Wait)?FollowingPokemonMovement|FollowMon\w*|SetFollowMonInhibitState|SwapPlayerAndFollowMonPositions|WaitFade|RestoreOverworld|LeaveOverworld|NopVar490|Noop|Dummy\w*|DebugWatch|HoldMsg|ScrDef\w*|(Set|Wait)Signpost\w*|DoorAnimation\w*|StopSE|AddSpecialGameStat2?|IncGameStat|CheckFieldHeapFreeSize|SetSavedBottomScreenApp|(Add|Remove)WaitingIcon|ReopenStartMenuOnEnd|OpenMsg|ElevatorCurFloorBox|(Create|Remove)CameraTarget|SetPhoneCallTrigger|UnsetPhoneCallTrigger|ClearPhoneRematchSeeking|SetAvatarBits|UpdateAvatarState)$/;
 
 /** Los guiones, movimientos y menús de un banco, con los nombres del juego. */
 export const translateBank = (bank: RawBank, context: TranslateContext): Translated => new BankTranslator(bank, context).run();

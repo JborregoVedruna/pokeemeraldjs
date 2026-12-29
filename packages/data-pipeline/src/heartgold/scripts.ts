@@ -10,6 +10,7 @@ import { bankNumber, scriptLabel, textLabel, type ScriptRefs } from './refs';
 import { readBanks, readMapHeaders, type RawBank } from './scriptSource';
 import type { HeartGoldSource } from './source';
 import { translateBank, variableName, type Label, type Origin } from './translate';
+import { readContestants } from './bugContest';
 
 /** Una marca de scripts.json. */
 export type AnyLabel = Label | { readonly kind: 'text'; readonly text: string };
@@ -85,8 +86,8 @@ const constantsOf = ({ source, machines, base }: ScriptOptions, labels: Readonly
   for (const [name, n] of source.constants('include/constants/species.h')) if (name.startsWith('SPECIES_')) own.set(`SPECIES_${speciesId(name).toUpperCase()}`, n);
   for (const [name, n] of source.constants('include/constants/moves.h')) if (name.startsWith('MOVE_')) own.set(`MOVE_${moveId(name).toUpperCase()}`, n);
   const out: Record<string, number> = { ...base.constants };
-  // Los objetos, todos: el motor también los pone en variables por su cuenta (lo que compra mamá, por ejemplo).
-  for (const [name, n] of own) if (name.startsWith('ITEM_') && !(name in out)) out[name] = n;
+  // Los objetos y las especies, todos: el motor también los pone en variables por su cuenta (lo que compra mamá o lo que se captura en el concurso).
+  for (const [name, n] of own) if (/^(ITEM|SPECIES)_/.test(name) && !(name in out)) out[name] = n;
   for (const label of Object.values(labels)) {
     if (label.kind !== 'script') continue;
     for (const c of label.commands) for (const arg of c.args) if (typeof arg === 'string' && !(arg in out) && own.has(arg)) out[arg] = own.get(arg) ?? 0;
@@ -109,11 +110,12 @@ export const buildScripts = (options: ScriptOptions, sprites: ReadonlyMap<string
   const multichoices: Record<string, readonly string[]> = { ...base.multichoices };
   const items = itemsByNumber(source);
   const ratings = dexRatings(source);
+  const contestants = readContestants(source);
   const translate = (bank: RawBank, textBank: string, origin: Origin): void => {
     const named = [...eventConstants(source, bank.code)];
     const people = new Map(named.filter(([name]) => name.startsWith('obj_')).map(([name, n]) => [name, n + 1] as const));
     const done = translateBank({ ...bank, blocks: nameItems(bank.blocks, items) }, {
-      refs, messages: textBank, origin, people, missing, ratings, ...(options.contacts ? { contacts: options.contacts } : {}), constants: new Map(named.filter(([name]) => /^[A-Z]/.test(name))),
+      refs, messages: textBank, origin, people, missing, ratings, contestants, ...(options.contacts ? { contacts: options.contacts } : {}), constants: new Map(named.filter(([name]) => /^[A-Z]/.test(name))),
       item: (c) => itemId(c, machines), species: speciesId, move: moveId,
       map: (constant) => byConstant.get(constant) ?? null,
       message: (b, i) => fitText(messages.bank(b)[i] ?? '', glyphs).replace(/\\[nlp]/g, ' '),

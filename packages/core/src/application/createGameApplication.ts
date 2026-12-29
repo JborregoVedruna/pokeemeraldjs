@@ -1,3 +1,4 @@
+import { activeContest } from '../domain/catchContest/CatchContest';
 import { TrainerTowerService } from './trainertower/TrainerTowerService';
 import { BringPickUseCase } from './use-cases/BringPickUseCase';
 import type { MoveId } from '../domain/pokemon/Move';
@@ -317,6 +318,9 @@ export const createGameApplication = (driven: DrivenPorts, services: DomainServi
       if (pikeWild) return done(await startWildBattle.execute(pikeWild.encounter, { opponent: pikeWild.mon, facility: true }));
     }
     if (encounter) {
+      // En un concurso de capturas salen los suyos.
+      const contestant = await scripts.contestEncounter(encounter);
+      if (contestant) return done(await startWildBattle.execute(contestant));
       // TryStartRoamerEncounter: en la ruta del errante, a veces es él (con Repelente, solo si su nivel lo deja).
       const walker = session.requirePlayer();
       const repel = repelLevel(walker);
@@ -567,6 +571,8 @@ export const createGameApplication = (driven: DrivenPorts, services: DomainServi
   bus.register('item.use_registered', async () => {
     const id = session.requirePlayer().data.registeredItem;
     if (!id) return err(domainError('item.none_registered', 'No hay ningún objeto registrado.'));
+    // En un concurso de capturas no se usa la mochila.
+    if (activeContest(session.requirePlayer().data, (await scripts.gameConfig()).catchContest)) return ok(undefined);
     const item = await ports.data.getItem(id as never).catch(() => null);
     if (item?.effect.kind === 'counter') return scripts.sayItemCount(item.effect.of);
     // Los que se usan en el estuche o eligiendo a un Pokémon abren su pantalla sin pasar por la mochila.
@@ -607,7 +613,8 @@ export const createGameApplication = (driven: DrivenPorts, services: DomainServi
   });
   bus.register('safari.retire', async () => {
     const config = await ports.data.getGameConfig().catch(() => null);
-    const script = config?.safari?.scripts.retire;
+    const contest = session.player ? activeContest(session.player.data, config?.catchContest) : null;
+    const script = contest ? config?.catchContest?.scripts.retire : config?.safari?.scripts.retire;
     if (script && session.mode === 'overworld' && !scripts.isRunning) {
       await scripts.run(script);
       // Tras el warp a la entrada, su ON_FRAME (salir andando del mostrador).

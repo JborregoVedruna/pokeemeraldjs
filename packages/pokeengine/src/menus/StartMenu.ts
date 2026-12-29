@@ -1,4 +1,4 @@
-import { isFrontierPlace } from '@pokejs/core';
+import { activeContest, contestMinutesLeft, isFrontierPlace } from '@pokejs/core';
 import { QUIET_WEATHER } from '../constants';
 import { text as tr, feature } from '@pokejs/core';
 import { runGbaMenu } from './GbaMenu';
@@ -36,16 +36,18 @@ export const runStartMenu = async (ctx: MenuContext, remembered: { index: number
     if (pyramid) entries.push('pokemon', 'bag', 'player', 'rest', 'pyramid_retire', 'options', 'exit');
     // BuildSafariZoneStartMenu: RETIRARSE primero, sin POKéNAV ni GUARDAR.
     const safari = !!config.safari && has(config.safari.flag);
+    // FieldSystem_GetStartMenuButtonInhibitFlags_BugContest: en un concurso de capturas, sin mochila ni guardar.
+    const contest = activeContest(player, config.catchContest);
     if (!pyramid) {
-      if (safari) entries.push('retire');
+      if (safari || contest) entries.push('retire');
       if (has(config.flags.pokedex)) entries.push('pokedex');
       if ((await ctx.app.dexNav.available()).inMenu) entries.push('dexnav');
       if (player.party.length > 0) entries.push('pokemon');
-      entries.push('bag');
+      if (!contest) entries.push('bag');
       if (!safari && has(config.flags.pokenav)) entries.push('pokenav');
       if (!safari && (await ctx.app.phone.available())) entries.push('phone');
       entries.push('player');
-      if (!safari || feature(config, 'overworld.safariSaving')) entries.push('save');
+      if (!contest && (!safari || feature(config, 'overworld.safariSaving'))) entries.push('save');
       entries.push('options', 'exit');
     }
     const labels = entries.map((e) =>
@@ -64,6 +66,12 @@ export const runStartMenu = async (ctx: MenuContext, remembered: { index: number
       ballsWindow.push(new GbaWindow(ctx.scene, { left: 1, top: 1, width: 9, height: 4 }, { depth: MENU_DEPTH + 10 }));
       ballsWindow.push(new GbaText(ctx.scene, 8, 8 + 1, tr('gText_SafariBallStock', { STR_VAR_1: String(player.safari?.balls ?? 0).padStart(2, ' ') }), { colors: TEXT_COLORS.dark }).setDepth(MENU_DEPTH + 11).setScrollFactor(0));
     }
+    if (contest && config.catchContest) {
+      // Las bolas y el tiempo que quedan.
+      const left = { balls: String(contest.balls), minutes: String(contestMinutesLeft(contest, config.catchContest, Date.now())) };
+      ballsWindow.push(new GbaWindow(ctx.scene, { left: 1, top: 1, width: 10, height: 4 }, { depth: MENU_DEPTH + 10 }));
+      ballsWindow.push(new GbaText(ctx.scene, 8, 8 + 1, tr('contest.balls', left), { colors: TEXT_COLORS.dark }).setDepth(MENU_DEPTH + 11).setScrollFactor(0));
+    }
     // La explicación de cada opción, si el juego las tiene.
     const notes = config.startMenuNotes;
     const note = notes ? new MenuNote(ctx.scene, MENU_DEPTH + 8) : null;
@@ -73,7 +81,7 @@ export const runStartMenu = async (ctx: MenuContext, remembered: { index: number
       left: 22, top: 1, width: 7, ...layout, wrap: true, startCloses: true,
       initial: Math.min(remembered.index, labels.length - 1), depth: MENU_DEPTH + 10,
       onMove: (index) => {
-        const key = notes?.[entries[index] ?? ''];
+        const key = contest && entries[index] === 'retire' ? 'contest.retire_note' : notes?.[entries[index] ?? ''];
         note?.show(key ? tr(key) : null);
       },
     });

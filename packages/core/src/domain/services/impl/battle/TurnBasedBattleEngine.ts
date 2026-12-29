@@ -198,6 +198,10 @@ export class TurnBasedBattleEngine implements BattleEngine {
     if (setup.roamer) draft.setField('roamer', 1);
     if (setup.wild?.noRunning) draft.setField('noRunning', 1);
     if (setup.wild?.noCatching) draft.setField('noCatching', 1);
+    if (setup.wild?.contest) {
+      draft.setField('contestBall', setup.wild.contest.ball);
+      draft.setField('contestBalls', setup.wild.contest.balls);
+    }
     if (setup.wild?.smart) draft.setField('smartWild', 1);
     if (setup.kind === 'wild' && opponentLeads.length > 1) {
       const enemies = setup.wild?.naturalEnemies ?? {};

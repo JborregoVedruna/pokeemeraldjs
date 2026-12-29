@@ -136,6 +136,9 @@ export class BattleWindows {
     this.message.setVisible(true).setText(text);
   }
 
+  /** Las bolas que quedan, si el menú las dice (`battle.menu.contest`). */
+  balls = 0;
+
   /**
    * Acción (BG0_Y = 160): devuelve 0 LUCHA, 1 MOCHILA, 2 POKéMON, 3 HUIR (en la Zona Safari, `menu` es
    * gText_SafariZoneMenu: BALL, POKéCUBO, ACERCARSE, HUIR).
@@ -150,7 +153,7 @@ export class BattleWindows {
     };
     put(8 + 1, 15 * 8 + 1, prompt, this.colors('message'));
     // gText_BattleMenu: "Battle{CLEAR_TO 56}Bag\nPokémon{CLEAR_TO 56}Run".
-    const [l1 = '', l2 = ''] = (rawText(menu) ?? '').replace(/{(?:PALETTE|COLOR)[^}]*}/g, '').split('\n');
+    const [l1 = '', l2 = ''] = (rawText(menu) ?? '').replace('{balls}', String(this.balls)).replace(/{(?:PALETTE|COLOR)[^}]*}/g, '').split('\n');
     const split = (line: string): [string, string] => {
       const m = /^(.*?)\{CLEAR_TO 56\}(.*)$/.exec(line);
       return m ? [m[1] ?? '', m[2] ?? ''] : [line, ''];

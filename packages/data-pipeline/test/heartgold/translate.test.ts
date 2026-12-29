@@ -38,7 +38,7 @@ const ORDERS: readonly (readonly [theirs: string, ours: string])[] = [
   ['GoToIfUnset FLAG_WAS_TOLD_ABOUT_POKERUS, _034D', 'goto_if_unset FLAG_WAS_TOLD_ABOUT_POKERUS Script_T20_At034D'],
   ['PartyCountNotEgg VAR_SPECIAL_x8006', 'copyvar VAR_0x8010 VAR_RESULT; specialvar VAR_RESULT CountPartyNonEggMons; copyvar VAR_0x8006 VAR_RESULT; copyvar VAR_RESULT VAR_0x8010'],
   ['PokeCenAnim VAR_SPECIAL_x8006', 'dofieldeffect FLDEFF_POKECENTER_HEAL; waitfieldeffect FLDEFF_POKECENTER_HEAL'],
-  ['GetPartyLeadAlive VAR_SPECIAL_x8008', 'setvar VAR_0x8008 0'],
+  ['GetPartyLeadAlive VAR_SPECIAL_x8008', 'specialvar VAR_0x8008 GetFirstAbleMon'],
   ['HealParty', 'special HealPlayerParty'],
   ['PartyHasPokerus VAR_SPECIAL_x8006', 'copyvar VAR_0x8010 VAR_RESULT; specialvar VAR_RESULT IsPokerusInParty; copyvar VAR_0x8006 VAR_RESULT; copyvar VAR_RESULT VAR_0x8010'],
   ['SetFlag FLAG_WAS_TOLD_ABOUT_POKERUS', 'setflag FLAG_WAS_TOLD_ABOUT_POKERUS'],

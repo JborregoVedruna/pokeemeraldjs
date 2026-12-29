@@ -488,6 +488,8 @@ export interface GameConfig {
     readonly baitAndRocks?: boolean;
     readonly scripts: { readonly timesUp: string; readonly retire: string; readonly outOfBalls: string; readonly outOfBallsMidBattle: string };
   };
+  /** Un concurso de capturas, si el juego lo tiene. */
+  readonly catchContest?: import('../catchContest/CatchContest').CatchContestConfig;
   /** Cmd_pickup: lo que recoge Recogida al ganar (tanto por ciento por tramos de diez niveles) y lo de Recogemiel. */
   readonly pickup?: { readonly items: readonly { readonly item: string; readonly percent: readonly number[] }[]; readonly honey: string };
   /** La dama de Lilycove (lady.c): gráfico por tipo, umbral de regalos, favores y preguntas. */

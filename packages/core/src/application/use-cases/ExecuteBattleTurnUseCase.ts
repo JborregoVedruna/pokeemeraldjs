@@ -98,7 +98,11 @@ export class ExecuteBattleTurnUseCase {
     const state = this.session.requireBattle();
     if (input.kind === 'catch' && input.itemId && this.session.requirePlayer().inventory.quantityOf(input.itemId) === 0) return err(domainError('battle.item_missing', `No te quedan ${input.itemId}`));
     const itemAction = input.kind === 'actions' ? input.actions.find((a) => a.kind === 'item' && a.actor.side === 'player') : undefined;
-    if (itemAction?.kind === 'item' && this.session.requirePlayer().inventory.quantityOf(itemAction.itemId) === 0) {
+    // Las bolas de un concurso de capturas no están en la mochila.
+    const contestBall = itemAction?.kind === 'item' && String(state.field?.['contestBall'] ?? '') === String(itemAction.itemId);
+    if (itemAction && !contestBall && state.field?.['contestBall'] !== undefined) return err(domainError('battle.illegal_action', 'En el concurso solo se usan sus bolas'));
+    if (contestBall && Number(state.field?.['contestBalls']) <= 0) return err(domainError('battle.item_missing', 'No quedan bolas del concurso'));
+    if (!contestBall && itemAction?.kind === 'item' && this.session.requirePlayer().inventory.quantityOf(itemAction.itemId) === 0) {
       return err(domainError('battle.item_missing', `No te quedan ${itemAction.itemId}`));
     }
     // Zona Safari: el Pokécubo elegido del estuche se gasta al lanzarlo (PokeblockAction_UseInBattle) y el salvaje
@@ -159,7 +163,8 @@ export class ExecuteBattleTurnUseCase {
     }
     await this.renderer.playSequence(events.slice(start));
     // Una bola apartada por el entrenador no se gasta.
-    if (itemAction?.kind === 'item' && !events.some((e) => e.type === 'battle.capture_attempted' && e.blocked && !e.spent)) await this.consumeItem(itemAction.itemId);
+    if (contestBall) next = this.spendContestBall(next);
+    else if (itemAction?.kind === 'item' && !events.some((e) => e.type === 'battle.capture_attempted' && e.blocked && !e.spent)) await this.consumeItem(itemAction.itemId);
     if (input.kind === 'catch' && input.itemId) await this.consumeItem(input.itemId);
     await this.renderer.updateBattle(next, { inventory: this.session.requirePlayer().data.inventory });
 
@@ -227,6 +232,19 @@ export class ExecuteBattleTurnUseCase {
     return learned.value.state;
   }
 
+  /** El concurso se queda con el recién capturado. */
+  private contestKeeps = false;
+
+  /** BugContestSwapMon: en un concurso solo se guarda uno, así que si ya hay otro se elige con cuál quedarse. El mote se pone al acabar. */
+  private async keepInContest(name: string): Promise<void> {
+    this.contestKeeps = true;
+    const kept = this.session.requirePlayer().data.catchContest?.mon;
+    if (!kept) return;
+    const names = { caught: name, kept: (await this.data.getSpecies(kept.speciesId)).name };
+    this.contestKeeps = await this.renderer.battleAsk(textPages('contest.swap', names));
+    await this.renderer.battleMessage(textPages(this.contestKeeps ? 'contest.swapped' : 'contest.not_swapped', names));
+  }
+
   /** Lo que se ha decidido con el recién capturado: su mote y, con el equipo lleno, a quién sustituye. */
   private caught: { readonly nickname: string | null; readonly swap: number | null } = { nickname: null, swap: null };
 
@@ -250,6 +268,7 @@ export class ExecuteBattleTurnUseCase {
       const national = !config.pokedex.nationalFlag || player.hasFlag(config.pokedex.nationalFlag) || base.regionalDex === undefined;
       await this.renderer.battleDexPage?.(String(species.id), String(national ? base.nationalDex : base.regionalDex).padStart(3, '0'), mon.shiny);
     }
+    if (state.field?.['contestBall'] !== undefined) return this.keepInContest(name);
     if (await this.renderer.battleAsk(textPages('STRINGID_GIVENICKNAMECAPTURED', { B_DEF_NAME: name }))) {
       const typed = (await this.renderer.battleAskName?.({ maxLength: 12, speciesId: String(mon.speciesId), speciesName: name, gender: mon.gender }) ?? '').trim();
       if (typed && typed.toUpperCase() !== name.toUpperCase()) this.caught = { ...this.caught, nickname: typed };
@@ -374,6 +393,16 @@ export class ExecuteBattleTurnUseCase {
     this.events.publish({ type: 'inventory.changed', itemId: item.id, quantity: removed.value.quantityOf(item.id), inventory: removed.value.toJSON() });
   }
 
+  /** Gasta una bola del concurso de capturas: en el combate y en lo que lleva el jugador. */
+  private spendContestBall(state: BattleState): BattleState {
+    const balls = Number(state.field?.['contestBalls']) - 1;
+    const player = this.session.requirePlayer();
+    if (player.data.catchContest) this.session.player = player.with({ catchContest: { ...player.data.catchContest, balls } });
+    const next = { ...state, field: { ...state.field, contestBalls: balls } };
+    this.session.battle = next;
+    return next;
+  }
+
   /** Vuelca el equipo resultante (PS, PP, EXP, capturas) al estado del jugador. */
   private async finish(state: BattleState): Promise<void> {
     // ActivateTera: el Teraorbe pierde la carga (B_FLAG_TERA_ORB_CHARGED) hasta que se cure al equipo.
@@ -427,13 +456,18 @@ export class ExecuteBattleTurnUseCase {
       this.session.halfParty = null;
     }
     let toBox: PokemonData | null = null;
+    let contestMon: PokemonData | null = null;
     if (outcome?.kind === 'caught') {
       const found = state.sides.opponent.party.find((p) => p.uid === outcome.pokemonUid);
       const { nickname, swap } = this.caught;
       this.caught = { nickname: null, swap: null };
       // Nota del entrenador: nivel y zona donde se capturó.
       const caught = found ? PokemonInstance.create({ ...found, ...(nickname ? { nickname } : {}), met: { level: found.level, mapSection: this.session.currentMap?.data.regionMapSection ?? null } }) : null;
-      if (caught && party.length < MAX_PARTY_SIZE) party = [...party, caught];
+      const contest = state.field?.['contestBall'] !== undefined ? this.session.requirePlayer().data.catchContest : undefined;
+      if (contest) {
+        // En un concurso no entra en el equipo: lo guardan los del concurso.
+        if (caught && this.contestKeeps) contestMon = caught.data;
+      } else if (caught && party.length < MAX_PARTY_SIZE) party = [...party, caught];
       else if (caught && swap !== null && party[swap]) {
         toBox = party[swap]!.data;
         party = party.map((p, k) => (k === swap ? caught : p));
@@ -455,6 +489,7 @@ export class ExecuteBattleTurnUseCase {
         const stored = Storage.storeMon(next, toBox);
         if (stored.ok) next = stored.value.player;
       }
+      if (contestMon && next.data.catchContest) next = next.with({ catchContest: { ...next.data.catchContest, mon: contestMon } });
       this.session.player = next;
       this.events.publish({ type: 'party.changed', party: next.data.party });
     }

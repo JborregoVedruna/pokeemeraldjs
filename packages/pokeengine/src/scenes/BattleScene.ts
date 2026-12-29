@@ -1082,9 +1082,12 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     try {
       for (;;) {
         this.showWeatherIndicator(state);
-        this.lastBall = this.showLastBall(state);
+        this.lastBall = state.field?.['contestBall'] === undefined ? this.showLastBall(state) : null;
         this.infoHint = this.battleInfo?.enabled ? new BattleInfoHint(this, state.format === 'double' || !!this.lastBall, DEPTH.ui - 3) : null;
-        const choice = await windows.chooseAction(prompt, this.actionCursor.get(ref.slot) ?? 0, canGoBack, 'gText_BattleMenu', state.kind === 'wild' && feature(this.catalog, 'battleUi.cursorToRun'));
+        // En un concurso de capturas, en vez de la mochila están sus bolas.
+        const contestBall = state.field?.['contestBall'];
+        windows.balls = Number(state.field?.['contestBalls'] ?? 0);
+        const choice = await windows.chooseAction(prompt, this.actionCursor.get(ref.slot) ?? 0, canGoBack, contestBall !== undefined ? 'battle.menu.contest' : 'gText_BattleMenu', state.kind === 'wild' && feature(this.catalog, 'battleUi.cursorToRun'));
         this.lastBall?.hide();
         this.lastBall = null;
         this.infoHint?.hide();
@@ -1098,6 +1101,10 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
         this.actionCursor.set(ref.slot, choice);
         let action: BattleAction | null = null;
         if (choice === 0) action = await this.chooseMove(ref, chosen);
+        else if (choice === 1 && contestBall !== undefined) {
+          if (windows.balls > 0) action = { kind: 'item', actor: ref, itemId: String(contestBall) as never, targetPartyIndex: null };
+          else await this.say(tr('battle.no_contest_balls'));
+        }
         // BattleScript_ActionSelectionItemsCantBeUsed (`battle.noBagVariable`).
         else if (choice === 1 && Number(state.field?.['noBag'] ?? 0) > 0) await this.say(tr('STRINGID_ITEMSCANTBEUSEDNOW'));
         else if (choice === 1) action = await this.chooseItem(ref);

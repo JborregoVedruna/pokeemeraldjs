@@ -93,6 +93,7 @@ import { PhoneService } from '../phone/PhoneService';
 import { RadioService } from '../radio/RadioService';
 import { phoneDaysPassed } from '../../domain/phone/Phone';
 import { radioDaysPassed, radioEffect } from '../../domain/radio/Radio';
+import { activeContest, contestMinutesLeft, contestMonToBox, contestWild, endCatchContest, firstAble, judgeContest, startCatchContest } from '../../domain/catchContest/CatchContest';
 import { collectGift, moveSavings, savingsLimit, waitingGift } from '../../domain/savings/Savings';
 import type { RecapService } from '../recap/RecapService';
 import type { TrainerHillService } from '../trainerhill/TrainerHillService';
@@ -1031,6 +1032,10 @@ export class ScriptRunner {
         const constant = quantity > 0 ? `ITEM_${String(offered[chosen]?.item.id).toUpperCase()}` : '';
         return engine.patch(run, { temps: { ...run.temps, VAR_0x8004: this.data?.constants?.[constant] ?? 0, VAR_0x8005: quantity } });
       }
+      case 'party.first_able': return (await this.engineReady()).patch(run, { temps: { ...run.temps, [resultVar ?? 'VAR_RESULT']: firstAble(this.session.requirePlayer().data.party) } });
+      case 'catch_contest.start': case 'catch_contest.end': case 'catch_contest.judge': case 'catch_contest.entry': case 'catch_contest.entered':
+      case 'catch_contest.time_left': case 'catch_contest.mon_name': case 'catch_contest.rename':
+        return this.catchContestSpecial(action, run, resultVar ?? null, silent);
       case 'savings.box': {
         // El cuadro con lo ahorrado y lo que se lleva encima.
         const { savings } = await this.gameConfig();
@@ -2084,6 +2089,14 @@ export class ScriptRunner {
         return;
       }
     }
+    // FieldSystem_UpdateBugContest: el concurso de capturas se acaba cuando pasa su tiempo.
+    const contestConfig = (await this.gameConfig()).catchContest;
+    const contest = activeContest(this.session.requirePlayer().data, contestConfig);
+    if (contest && contestConfig && contestMinutesLeft(contest, contestConfig, this.clock?.now() ?? Date.now()) === 0) {
+      await this.run(contestConfig.scripts.timeUp);
+      await this.checkFrameScripts();
+      return;
+    }
     // CountSSTidalStep: en el viaje del S.S. Tidal cada paso cuenta; al llegar, SSTidalCorridor_EventScript_ReachedStepCount.
     const cruise = (await this.gameConfig()).cruise;
     const sailor = this.session.requirePlayer();
@@ -2871,6 +2884,31 @@ export class ScriptRunner {
   /** El entrenador que ya está hecho para el próximo combate (la Torre Entrenador). */
   private readyTrainer: Trainer | null = null;
 
+  /** El que sale en el concurso de capturas en vez del de siempre; `null` si no hay concurso. */
+  async contestEncounter(encounter: WildEncounter): Promise<WildEncounter | null> {
+    const config = (await this.gameConfig()).catchContest;
+    const contest = activeContest(this.session.requirePlayer().data, config);
+    if (!contest || !config) return null;
+    const { species, level } = contestWild(contest, config, this.random);
+    return { ...encounter, slot: { ...encounter.slot, speciesId: SpeciesId(species) }, level };
+  }
+
+  /** Task_BugContestEncounter: tras un combate del concurso, se acaba si se ha perdido o si no quedan bolas. Dice si se ha acabado. */
+  private async contestAfterBattle(outcome: BattleOutcome | null): Promise<boolean> {
+    const config = (await this.gameConfig()).catchContest;
+    const contest = activeContest(this.session.requirePlayer().data, config);
+    if (!contest || !config) return false;
+    const lost = outcome?.kind === 'lose' || outcome?.kind === 'draw';
+    if (!lost && contest.balls > 0) return false;
+    // Con la última bola bien lanzada, lo dice la megafonía; si no, se va derecho a los resultados.
+    if (!lost && outcome?.kind === 'caught') {
+      this.playMapMusic();
+      await this.run(config.scripts.ballsUp);
+    } else await this.warp(config.judging.map, null, config.judging.x, config.judging.y);
+    await this.checkFrameScripts();
+    return true;
+  }
+
   /** Sigue con el script que pidió el combate, ya con su resultado. */
   async afterBattle(outcome: BattleOutcome | null): Promise<void> {
     this.session.lastBattleOutcome = outcome?.kind ?? null;
@@ -2896,6 +2934,7 @@ export class ScriptRunner {
         return;
       }
     }
+    if (await this.contestAfterBattle(outcome)) return;
     const pending = this.session.pendingTrainerBattle;
     this.session.pendingTrainerBattle = null;
     if (pending && !pending.frontier && !pending.facility && (await this.followers.healsAfterBattle(outcome))) {
@@ -6207,16 +6246,71 @@ export class ScriptRunner {
     await this.presenter.fadeIn(250);
   }
 
+  /** Lo de los guiones de un concurso de capturas (`GameConfig.catchContest`). */
+  private async catchContestSpecial(action: string, run: ScriptRun, resultVar: string | null, silent: boolean): Promise<ScriptRun> {
+    const engine = await this.engineReady();
+    const config = (await this.gameConfig()).catchContest;
+    const player = this.session.requirePlayer();
+    const contest = player.data.catchContest;
+    const now = new Date(this.clock?.now() ?? Date.now());
+    const index = run.temps['VAR_0x8004'] ?? player.getVar('VAR_0x8004');
+    /** El número de una especie o un objeto en los guiones. */
+    const number = (constant: string): number => this.data?.constants?.[constant.toUpperCase()] ?? 0;
+    /** El guion, con esas variables cambiadas. */
+    const answer = (temps: Record<string, number>): ScriptRun => engine.patch(run, { temps: { ...run.temps, ...temps } });
+    const result = resultVar ?? 'VAR_RESULT';
+    if (!config) return run;
+    if (action === 'catch_contest.start') {
+      this.session.player = startCatchContest(player, config, now.getDay(), now.getTime(), this.random);
+      await this.followers.update();
+      return run;
+    }
+    if (!contest) return answer({ [result]: 0 });
+    switch (action) {
+      case 'catch_contest.end':
+        this.session.player = endCatchContest(player);
+        this.events.publish({ type: 'party.changed', party: this.session.requirePlayer().data.party });
+        await this.followers.update();
+        return run;
+      case 'catch_contest.judge': {
+        // El puesto, el premio y la especie que trae el jugador (0, ninguna).
+        const judged = judgeContest(player, contest, config, this.random);
+        this.session.player = player.with({ catchContest: judged.contest });
+        return answer({ VAR_0x8004: judged.place, VAR_0x8005: number(`ITEM_${judged.prize}`), VAR_0x8006: contest.mon ? number(`SPECIES_${contest.mon.speciesId}`) : 0 });
+      }
+      case 'catch_contest.entry': {
+        // Quien quedó en ese puesto: el rival (255, el jugador), la especie y los puntos.
+        const entry = contest.ranking?.[index];
+        return answer({ VAR_0x8005: entry?.rival ?? 255, VAR_0x8006: entry?.species ? number(`SPECIES_${entry.species}`) : 0, VAR_0x8007: entry?.score ?? 0 });
+      }
+      case 'catch_contest.entered': return answer({ [result]: contest.rivals.some((r) => r.rival === index) ? 1 : 0 });
+      // Mientras no se acabe del todo, se dice que queda un minuto.
+      case 'catch_contest.time_left': return answer({ [result]: Math.max(1, contestMinutesLeft(contest, config, now.getTime())) });
+      case 'catch_contest.rename': {
+        if (contest.mon && !silent) this.session.player = player.with({ catchContest: { ...contest, mon: await this.typeNickname(contest.mon) } });
+        return run;
+      }
+      default: {
+        // Su nombre, y si va al PC.
+        const name = contest.mon ? contest.mon.nickname ?? this.speciesName(contest.mon.speciesId) : '';
+        return engine.patch(run, { temps: { ...run.temps, [result]: contestMonToBox(contest) ? 1 : 0 }, strVars: Object.assign([...run.strVars], { [index]: name }) });
+      }
+    }
+  }
+
   /** Pantalla de mote (special ChangePokemonNickname): del equipo o, con PC_MON_CHOSEN, de la caja. */
   private async renameMon(loc: StorageLoc): Promise<void> {
     const mon = Storage.monAt(this.session.requirePlayer(), loc);
-    if (!mon) return;
+    if (mon) this.session.player = Storage.replaceMonAt(this.session.requirePlayer(), loc, await this.typeNickname(mon));
+  }
+
+  /** Pide el mote de un Pokémon y lo devuelve ya con él. */
+  private async typeNickname(mon: PokemonData): Promise<PokemonData> {
     const speciesName = (await this.repository.getSpecies(mon.speciesId).catch(() => null))?.name ?? this.speciesName(mon.speciesId);
     // sMonNamingScreenTemplate: empieza vacía; dejarla vacía (o con espacios) mantiene el nombre que tenía.
     const typed = (await this.presenter.askText('', { initial: '', maxLength: NICKNAME_LENGTH, naming: { kind: 'mon', speciesId: mon.speciesId, speciesName: speciesName.toUpperCase(), gender: mon.gender } })).trim();
-    if (typed === '') return;
-    const nickname = typed === speciesName ? null : typed.slice(0, NICKNAME_LENGTH);
-    this.session.player = Storage.replaceMonAt(this.session.requirePlayer(), loc, { ...mon, nickname });
+    if (typed === '') return mon;
+    return { ...mon, nickname: typed === speciesName ? null : typed.slice(0, NICKNAME_LENGTH) };
   }
 
   // ------------------------------------------------------------ utilidades

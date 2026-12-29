@@ -26,8 +26,6 @@ export type TrainerEntry = Omit<Trainer, 'id'> & { readonly id: string };
 
 const NARC_FRONT = 'a/0/5/8';
 const NARC_BACK = 'a/0/0/6';
-/** Los nombres de las clases de entrenador. */
-export const CLASS_NAME_BANK = '0730';
 /** Lo que sale el resto si no está en su tabla (FieldBGM_GetEyesMeetForTrainer). */
 const DEFAULT_MEET = 'SEQ_GS_EYE_J_SHOUNEN';
 

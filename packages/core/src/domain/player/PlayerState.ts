@@ -192,6 +192,8 @@ export interface PlayerStateData {
     /** sPokeblockFeeders: los comederos con un Pokécubo puesto (se vacían al entrar y salir). */
     readonly feeders?: readonly PokeblockFeeder[];
   };
+  /** El concurso de capturas en marcha (`GameConfig.catchContest`). */
+  readonly catchContest?: import('../catchContest/CatchContest').CatchContestState;
   /** gSaveBlock1Ptr->berryBlenderRecords: la velocidad máxima (RPM × 100) con 2, 3 y 4 jugadores. */
   readonly blenderRecords?: readonly number[];
   /** Estuche de Pokécubos (gSaveBlock1Ptr->pokeblocks; se llena con la licuadora, FASE 20). */
