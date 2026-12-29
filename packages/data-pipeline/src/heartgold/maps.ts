@@ -1,6 +1,7 @@
 /** Un mapa de HeartGold entero, tal como lo lee el motor: su JSON, sus capas de Tiled y su hoja de casillas. */
 import type { EncounterTable, MapConnection, MapId, MapTile, TileBehavior, WorldMapData } from '@pokejs/core';
 import { BEHAVIORS, elevationOf } from './behaviors';
+import { deckOf, raiseBridges, waterNear } from './bridges';
 import { eventConstants } from './scripts';
 import { eventsOf, type EventFile, type Pickups } from './events';
 import { frameOf, isOutside, reachable, type Frame } from './frame';
@@ -10,7 +11,7 @@ import type { Place } from './matrix';
 import { mapName } from './names';
 import type { ScriptRefs } from './refs';
 import type { Scenery } from './scenery';
-import { MetatileBook, SHEET_COLUMNS, splitTile } from './tiles';
+import { columnsFor, MetatileBook, splitTile, tileMoments, type PieceAnimation } from './tiles';
 import type { HeartGoldWorld, Side } from './world';
 
 /** Comportamientos que ya sacan del mapa por sí solos; en una salida con otro, se sale al pisarla. */
@@ -49,6 +50,8 @@ export interface ExtractedMap {
   readonly data: WorldMapData;
   readonly tiled: unknown;
   readonly sheet: ReturnType<MetatileBook['sheet']>;
+  /** Lo que se mueve en la hoja. */
+  readonly animations: readonly PieceAnimation[];
 }
 
 /** El fichero de eventos de una cabecera. */
@@ -97,7 +100,9 @@ const tiledOf = (id: string, frame: Frame, ids: readonly number[], book: Metatil
     ],
     tilesets: [{
       firstgid: 1, name: id, image: `../tilesets/${id}.png`, imagewidth: sheet.width, imageheight: sheet.height, tilewidth: UNITS, tileheight: UNITS,
-      tilecount: sheet.count, columns: SHEET_COLUMNS, margin: 0, spacing: 0,
+      tilecount: sheet.count, columns: columnsFor(sheet.count), margin: 0, spacing: 0,
+      // Lo que se mueve va en un fichero junto a la imagen.
+      ...(book.animations().length > 0 ? { properties: [{ name: 'animations', type: 'string', value: `../tilesets/${id}.json` }] } : {}),
     }],
   };
 };
@@ -117,15 +122,21 @@ export const extractMap = (context: MapContext, place: Place): ExtractedMap => {
     const dynamic = w.anchor === 256 || !target || !world.places.has(target.number);
     return { x: w.x, z: w.z, destinationMap: (dynamic ? 'MAP_DYNAMIC' : mapName(w.header)) as MapId, destinationWarpId: dynamic ? 0 : w.anchor };
   });
-  const tiles = tilesOf(world, place, frame, new Set(warps.map((w) => `${w.x},${w.z}`)), open);
+  const flat = tilesOf(world, place, frame, new Set(warps.map((w) => `${w.x},${w.z}`)), open);
+  const tiles = raiseBridges(flat, frame.width);
 
   const view = scenery.draw(place);
   const [left, top] = [frame.x - place.column * LAND_SIZE, frame.z - place.row * LAND_SIZE];
   const walkable = (column: number, row: number): boolean => tiles[(row - top) * frame.width + column - left]?.collision === 0 && column >= left && column < left + frame.width;
   const book = new MetatileBook();
   const ids = tiles.map((_, i) => {
-    const { below, above } = splitTile(view, left + (i % frame.width), top + Math.floor(i / frame.width), walkable);
-    return book.add(below, above);
+    const [column, row] = [left + (i % frame.width), top + Math.floor(i / frame.width)];
+    const { below, above } = splitTile(view, column, row, walkable);
+    const moments = tileMoments(view, column, row, walkable);
+    if (flat[i]?.elevation !== 15) return book.add(below, above, moments);
+    // En un puente, lo que tapa es el tablero, que no se mueve aunque el agua de debajo sí.
+    const deck = deckOf(view, column, row, below, waterNear(view, flat, frame.width, i, left, top));
+    return book.add(below, deck, moments.map((m) => ({ ...m, above: deck })));
   });
   const sheet = book.sheet();
 
@@ -148,5 +159,5 @@ export const extractMap = (context: MapContext, place: Place): ExtractedMap => {
     weather: WEATHER[fields['weather'] ?? ''] ?? 'none', ...(fields['weather'] === DARK ? { requiresFlash: true } : {}),
     tiledAsset: `maps/${place.name}.tmj`,
   };
-  return { data, tiled: tiledOf(place.name, frame, ids, book, sheet), sheet };
+  return { data, tiled: tiledOf(place.name, frame, ids, book, sheet), sheet, animations: book.animations() };
 };

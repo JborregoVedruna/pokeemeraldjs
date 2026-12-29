@@ -24,6 +24,8 @@ export interface StepInput {
   readonly creep?: boolean;
   /** En los escalones de roca se va más despacio (ObjectMovingOnRockStairs). */
   readonly slowStairs?: boolean;
+  /** Se navega por debajo de los puentes. */
+  readonly surfUnderBridges?: boolean;
   /** Solo hay una bici, a velocidad fija (PlayerRideWaterCurrent: 6 fotogramas por paso) y sin saltitos. */
   readonly singleBike?: boolean;
   /** Movimiento forzado (rodar cuesta abajo): se avanza sin girarse. */

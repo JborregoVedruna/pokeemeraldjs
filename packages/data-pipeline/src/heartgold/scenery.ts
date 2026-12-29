@@ -3,6 +3,7 @@ import { NO_LAND, type Place } from './matrix';
 import { readModel, type Material, type Model } from './model';
 import { emptyView, project, type Placed, type View } from './project';
 import { texturesOf, type Texture, type TextureSet } from './textures';
+import { readWaves, waving, type Wave } from './waves';
 import type { HeartGoldWorld } from './world';
 
 /** Cuánto sube en pantalla cada unidad de altura. */
@@ -16,7 +17,11 @@ export class Scenery {
   private readonly sets = new Map<string, TextureSet | null>();
   private readonly painted = new Map<TextureSet, Map<string, Texture | null>>();
 
-  constructor(private readonly world: HeartGoldWorld) {}
+  private readonly waves: ReadonlyMap<string, Wave>;
+
+  constructor(private readonly world: HeartGoldWorld) {
+    this.waves = readWaves(world.source);
+  }
 
   /** Lo que se ve de un mapa, y a qué fila de casillas pertenece lo que se ve en cada punto. */
   draw(place: Place): View {
@@ -24,11 +29,12 @@ export class Scenery {
     const [width, height] = [place.columns * LAND_SIZE * UNITS, place.rows * LAND_SIZE * UNITS];
     const view = project(emptyView(width, height), placed, RISE);
     // Las rendijas que deja subir cada cosa por su lado se tapan con lo que hay justo ahí visto desde arriba.
-    const flat = project(emptyView(width, height), placed, 0);
+    const flat = project(emptyView(width, height, view.recipes), placed, 0);
     for (let i = 0; i < width * height; i++) {
       if (view.rgba[i * 4 + 3] !== 0 || flat.rgba[i * 4 + 3] === 0) continue;
       view.rgba.set(flat.rgba.subarray(i * 4, i * 4 + 4), i * 4);
       view.depth[i] = flat.depth[i] ?? 0;
+      view.moving[i] = flat.moving[i] ?? 0;
     }
     return view;
   }
@@ -93,7 +99,7 @@ export class Scenery {
         let done = this.painted.get(set);
         if (!done) this.painted.set(set, (done = new Map()));
         const key = `${texture}|${palette}`;
-        if (!done.has(key)) done.set(key, set.paint(texture, palette));
+        if (!done.has(key)) done.set(key, waving(this.waves, texture, set.paint(texture, palette), set.colorsOf(texture, palette)));
         return done.get(key) ?? null;
       }
       return null;

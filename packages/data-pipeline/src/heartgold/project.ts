@@ -1,5 +1,6 @@
 import type { Material, Model, Vertex } from './model';
 import type { Texture } from './textures';
+import { Recipes } from './waves';
 
 /** Un modelo colocado en el mapa: dónde (en unidades, 16 por casilla), a qué tamaño y cómo se pintan sus materiales. */
 export interface Placed {
@@ -20,10 +21,13 @@ export interface View {
   readonly level: Float32Array;
   /** Hasta dónde llega hacia abajo, en unidades, lo que se ve en cada punto: dónde pisa de verdad. */
   readonly depth: Float32Array;
+  /** De lo que se mueve, su receta (0: no se mueve). */
+  readonly moving: Int32Array;
+  readonly recipes: Recipes;
 }
 
-/** Una vista vacía. */
-export const emptyView = (width: number, height: number): View => ({ width, height, rgba: new Uint8Array(width * height * 4), level: new Float32Array(width * height).fill(-Infinity), depth: new Float32Array(width * height) });
+/** Una vista vacía. `recipes`: las de otra, para poder copiar trozos entre las dos. */
+export const emptyView = (width: number, height: number, recipes = new Recipes()): View => ({ width, height, rgba: new Uint8Array(width * height * 4), level: new Float32Array(width * height).fill(-Infinity), depth: new Float32Array(width * height), moving: new Int32Array(width * height), recipes });
 
 /** El punto de la textura en esa coordenada, repetida, en espejo o cortada en el borde. */
 const wrap = (v: number, size: number, repeat: boolean, flip: boolean): number => {
@@ -38,7 +42,7 @@ const wrap = (v: number, size: number, repeat: boolean, flip: boolean): number =
  * cada unidad (así se ven a la vez los tejados y las fachadas). Cada punto coge un solo punto de la textura, sin suavizar.
  */
 export const project = (view: View, placed: readonly Placed[], rise: number): View => {
-  const { width, height, rgba, level, depth } = view;
+  const { width, height, rgba, level, depth, moving, recipes } = view;
   // Lo translúcido que ya se ha mezclado en cada punto: en la raya que comparten dos triángulos no se mezcla dos veces.
   const mixed = new Int32Array(width * height);
   let layer = 0;
@@ -57,6 +61,7 @@ export const project = (view: View, placed: readonly Placed[], rise: number): Vi
       const [a, b, c] = flat;
       const area = (b.sx - a.sx) * (c.sy - a.sy) - (c.sx - a.sx) * (b.sy - a.sy);
       if (Math.abs(area) < 1e-6) continue;
+      const [edgeS, edgeT] = [Math.max(a.s, b.s, c.s) - 1e-3, Math.max(a.t, b.t, c.t) - 1e-3];
       const [x0, x1] = [Math.max(0, Math.floor(Math.min(a.sx, b.sx, c.sx))), Math.min(width - 1, Math.ceil(Math.max(a.sx, b.sx, c.sx)))];
       const [y0, y1] = [Math.max(0, Math.floor(Math.min(a.sy, b.sy, c.sy))), Math.min(height - 1, Math.ceil(Math.max(a.sy, b.sy, c.sy)))];
       for (let py = y0; py <= y1; py++) for (let px = x0; px <= x1; px++) {
@@ -70,19 +75,27 @@ export const project = (view: View, placed: readonly Placed[], rise: number): Vi
         const i = py * width + px;
         if (y < (level[i] ?? 0) - 1e-3) continue;
         let color: readonly number[] = [255, 255, 255, 255];
+        let frames: readonly (readonly number[])[] | null = null;
         if (texture) {
-          const u = wrap(mix((v) => v.s) + 1e-3, texture.width, material.repeatS, material.flipS);
-          const v = wrap(mix((q) => q.t) + 1e-3, texture.height, material.repeatT, material.flipT);
+          // Sin salirse del trozo de textura del triángulo: en su borde se vería el otro extremo.
+          const u = wrap(Math.min(mix((v) => v.s) + 1e-3, edgeS), texture.width, material.repeatS, material.flipS);
+          const v = wrap(Math.min(mix((q) => q.t) + 1e-3, edgeT), texture.height, material.repeatT, material.flipT);
           const from = (v * texture.width + u) * 4;
           color = [texture.rgba[from] ?? 0, texture.rgba[from + 1] ?? 0, texture.rgba[from + 2] ?? 0, texture.rgba[from + 3] ?? 0];
+          // El mismo punto en todos sus dibujos, si se mueve.
+          frames = texture.moving?.frames.map((f) => [0, 1, 2, 3].map((k) => f.rgba[from + k] ?? 0)) ?? null;
         }
         const alpha = ((color[3] ?? 0) / 255) * material.alpha;
-        if (alpha < 0.05 || (alpha < 0.97) !== translucent || (translucent && mixed[i] === own)) continue;
+        // Lo que en algún momento deja ver lo de detrás se pinta con lo translúcido.
+        const alphas = frames?.map((f) => ((f[3] ?? 0) / 255) * material.alpha) ?? [alpha];
+        if (alphas.every((v) => v < 0.05) || alphas.some((v) => v < 0.97) !== translucent || (translucent && mixed[i] === own)) continue;
         mixed[i] = own;
-        for (let k = 0; k < 3; k++) {
-          const tinted = (color[k] ?? 0) * mix((v) => v.tint[k] ?? 1);
-          rgba[i * 4 + k] = Math.round(tinted * alpha + (rgba[i * 4 + k] ?? 0) * (1 - alpha));
-        }
+        const tint = [0, 1, 2].map((k) => mix((v) => v.tint[k] ?? 1));
+        // La receta: lo que se mueve, encima de lo que había; y lo quieto, si deja ver algo que se mueve. Lo que lo tapa del todo la quita.
+        const before = translucent ? (moving[i] ?? 0) : 0;
+        const under = translucent ? [rgba[i * 4] ?? 0, rgba[i * 4 + 1] ?? 0, rgba[i * 4 + 2] ?? 0] : [0, 0, 0];
+        moving[i] = !frames && !before ? 0 : recipes.add(before, under, frames ? (texture?.moving ?? null) : null, (frames ?? [color]).map((f, n) => [...tint.map((t, k) => Math.round((f[k] ?? 0) * t)), alphas[n] ?? 0]));
+        for (let k = 0; k < 3; k++) rgba[i * 4 + k] = Math.round((color[k] ?? 0) * (tint[k] ?? 1) * alpha + (rgba[i * 4 + k] ?? 0) * (1 - alpha));
         rgba[i * 4 + 3] = 255;
         if (!translucent) {
           level[i] = y;

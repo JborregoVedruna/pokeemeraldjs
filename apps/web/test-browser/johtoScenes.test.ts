@@ -78,3 +78,33 @@ describe('Golpe Cabeza en el mapa', () => {
     expect(s.errors).toEqual([]);
   });
 });
+
+describe('los puentes de HeartGold', () => {
+  /** Una partida en la Ruta 26, en esa casilla del puente. */
+  const onBridge = (movementMode: string): Promise<Stage> => at('johto/05-gym-bugsy', {
+    heartgold: true, player: (player) => ({ ...player, movementMode, location: { mapId: 'Route26', position: { x: 19, y: 104 }, facing: 'down' } }),
+  });
+  type Scene = Phaser.Scene & { player: Sprite; layers: { above: Phaser.Tilemaps.TilemapLayer } };
+
+  it('quien anda por él se ve encima, y quien navega, debajo', async () => {
+    for (const [mode, over] of [['walk', true], ['surf', false]] as const) {
+      s = await onBridge(mode);
+      await s.run(120);
+      const scene = s.phaser.scene.getScene('OverworldScene') as unknown as Scene;
+      expect(scene.layers.above.getTileAt(19, 104)).not.toBeNull();
+      expect([mode, scene.player.depth > scene.layers.above.depth]).toEqual([mode, over]);
+      expect(s.errors).toEqual([]);
+      if (over) await s.destroy();
+    }
+  });
+
+  it('el mar se mueve', async () => {
+    s = await onBridge('surf');
+    await s.run(60);
+    const { above } = (s.phaser.scene.getScene('OverworldScene') as unknown as Scene).layers;
+    const shown = (): string => JSON.stringify((above.tileset[0] as unknown as { texCoordinates: object[] }).texCoordinates);
+    const before = shown();
+    await s.run(40);
+    expect(shown()).not.toBe(before);
+  });
+});

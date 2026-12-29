@@ -73,6 +73,17 @@ describe('un HeartGold en miniatura, de principio a fin', () => {
     expect(colorOf(10, 7)).toEqual([255, 255, 0, 255]);
   });
 
+  it('lo que se mueve va en un fichero junto a la hoja', () => {
+    const { tilesets: [sheet], layers } = JSON.parse(readFileSync(out('assets/maps/NewBark.tmj'), 'utf8')) as { layers: { data?: number[] }[]; tilesets: { properties?: { name: string; value: string }[] }[] };
+    expect(sheet!.properties).toEqual([{ name: 'animations', type: 'string', value: '../tilesets/NewBark.json' }]);
+    const { animations } = JSON.parse(readFileSync(out('assets/tilesets/NewBark.json'), 'utf8')) as { animations: { slot: number; clock: number; frames: number[] }[] };
+    const grass = animations.find((a) => a.slot === layers[0]!.data![25 * 32 + 2]! - 1)!;
+    expect([grass.clock, grass.frames[1], grass.frames[3]]).toEqual([0, 30, 30]);
+    const [first, second] = [grass.frames[0]!, grass.frames[2]!].map((piece) => pixel('assets/tilesets/NewBark.png', (piece % 32) * 16 + 8, Math.floor(piece / 32) * 16 + 8));
+    expect(first).toEqual([0, 255, 0, 255]);
+    expect(second).not.toEqual(first);
+  });
+
   it('los guiones llaman a los suyos, a los de la base y a los propios', () => {
     const file = data<ScriptFile>('scripts');
     const labels = file.labels as Parameters<typeof lineOf>[0];

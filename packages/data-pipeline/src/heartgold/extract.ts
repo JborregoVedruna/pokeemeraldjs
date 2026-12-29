@@ -147,10 +147,11 @@ class HeartGoldExtraction {
     };
     const places = [...this.world.places.values()].filter((place, i) => i % of === n && (only === null || place.name === only));
     for (const place of places) {
-      const { data, tiled, sheet } = extractMap(context, place);
+      const { data, tiled, sheet, animations } = extractMap(context, place);
       this.save(`maps/${place.name}`, data);
       this.write(`assets/maps/${place.name}.tmj`, JSON.stringify(tiled));
       this.write(`assets/tilesets/${place.name}.png`, encodeRgba(sheet.width, sheet.height, sheet.rgba));
+      if (animations.length > 0) this.write(`assets/tilesets/${place.name}.json`, JSON.stringify({ animations }));
     }
     this.log(`[maps] ${places.length} mapas`);
   }

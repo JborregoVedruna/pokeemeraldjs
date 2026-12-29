@@ -5,14 +5,25 @@ export interface Texture {
   readonly width: number;
   readonly height: number;
   readonly rgba: Uint8Array;
+  /** Si se mueve, todos sus dibujos (`waves.ts`). */
+  readonly moving?: MovingTexture;
+}
+
+/** Una textura que cambia de dibujo cada cierto tiempo (en fotogramas), una y otra vez. */
+export interface MovingTexture {
+  readonly name: string;
+  readonly steps: readonly { readonly frame: number; readonly time: number }[];
+  readonly frames: readonly Texture[];
 }
 
 /** Un bloque TEX0: sus texturas y sus paletas, por nombre. */
 export interface TextureSet {
   readonly textures: ReadonlyMap<string, { readonly param: number }>;
   readonly palettes: ReadonlyMap<string, number>;
-  /** Pinta una textura con una paleta. */
-  readonly paint: (texture: string, palette: string | null) => Texture | null;
+  /** Pinta una textura con una paleta, o con los colores de otro juego de texturas (`colors`). */
+  readonly paint: (texture: string, palette: string | null, colors?: (index: number) => number) => Texture | null;
+  /** Los colores (de 15 bits) con que se pinta esa textura. */
+  readonly colorsOf: (texture: string, palette: string | null) => (index: number) => number;
 }
 
 /** Un color de 15 bits en sus tres componentes de 8, como los enseña la consola. */
@@ -30,7 +41,13 @@ export const readTextures = (data: Buffer, at: number): TextureSet => {
   const textures = new Map(readDictionary(data, at + data.readUInt16LE(at + 0x0e)).map((e) => [e.name, { param: data.readUInt32LE(e.at) }]));
   const palettes = new Map(readDictionary(data, at + data.readUInt16LE(at + 0x34)).map((e) => [e.name, data.readUInt16LE(e.at) << 3]));
 
-  const paint = (name: string, paletteName: string | null): Texture | null => {
+  const colorsOf = (name: string, paletteName: string | null) => {
+    // La paleta pedida; si no está, la que se llama como la textura y, si tampoco, la primera.
+    const base = colors + (palettes.get(paletteName ?? '') ?? palettes.get(`${name}_pl`) ?? [...palettes.values()][0] ?? 0);
+    return (index: number): number => (base + index * 2 + 2 <= data.length ? data.readUInt16LE(base + index * 2) : 0);
+  };
+
+  const paint = (name: string, paletteName: string | null, color = colorsOf(name, paletteName)): Texture | null => {
     const texture = textures.get(name);
     if (!texture) return null;
     const { param } = texture;
@@ -39,9 +56,7 @@ export const readTextures = (data: Buffer, at: number): TextureSet => {
     const height = 8 << ((param >> 23) & 7);
     const format = (param >> 26) & 7;
     const clear0 = ((param >> 29) & 1) === 1;
-    const base = colors + (palettes.get(paletteName ?? '') ?? palettes.get(`${name}_pl`) ?? [...palettes.values()][0] ?? 0);
     const rgba = new Uint8Array(width * height * 4);
-    const color = (index: number): number => (base + index * 2 + 2 <= data.length ? data.readUInt16LE(base + index * 2) : 0);
     const put = (pixel: number, c: readonly [number, number, number], alpha: number): void => {
       rgba.set([...c, alpha], pixel * 4);
     };
@@ -82,7 +97,7 @@ export const readTextures = (data: Buffer, at: number): TextureSet => {
     }
     return { width, height, rgba };
   };
-  return { textures, palettes, paint };
+  return { textures, palettes, paint, colorsOf };
 };
 
 /** El bloque TEX0 de un fichero de Nitro (BMD0 o BTX0), o `null` si no lleva texturas. */

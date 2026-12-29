@@ -1423,3 +1423,7 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
 - **Día de la semana y hora de verdad** (`clock.weekday` y `clock.hour`): los del dispositivo. Antes cada partida empezaba en lunes.
 - **Tantos huecos de texto como hagan falta** (`STR_VAR_n`, también en las opciones de un menú; el 4 sigue siendo el texto ya montado) y órdenes
   `getobjectxy` y `getobjectfacing`: dónde está cualquiera del mapa y hacia dónde mira. El extractor ya no lleva la cuenta en variables.
+- **El agua, la orilla y las flores se mueven** (`heartgold/waves.ts`, de `data/fldtanime.narc`): cada punto del mapa dibujado recuerda de qué texturas
+  animadas depende y cada casilla sale con sus momentos, que anima el `TileAnimator` que ya había. Una hoja de más de 4096 puntos de alto va al doble de ancho.
+- **Puentes por encima y por debajo** (`heartgold/bridges.ts`): el tablero va en la capa de arriba y las alturas son las de GBA (4 en las cabeceras, 15 en
+  medio, 0 de paso). En el motor, `field.surfUnderBridges` (apagado en los demás juegos).

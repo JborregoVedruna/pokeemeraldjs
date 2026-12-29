@@ -130,6 +130,8 @@ export interface FieldConfig {
   };
   /** Con ella puesta, ni cartel del sitio ni vista previa. */
   readonly hidePopupFlag?: string;
+  /** Se navega por debajo de los puentes (`bridge_ocean` de elevación 15), y desde ellos no se sale al agua. */
+  readonly surfUnderBridges?: boolean;
   /** Solo hay una bici, siempre a la misma velocidad (MovePlayerOnStandardBike). */
   readonly singleBike?: boolean;
   /** Mientras está puesta, no se puede bajar de la bici (FLAG_SYS_CYCLING_ROAD). */

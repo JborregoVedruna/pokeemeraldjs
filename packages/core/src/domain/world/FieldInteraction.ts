@@ -29,7 +29,9 @@ export const waterScriptFor = (player: PlayerState, map: WorldMap, config: GameC
   const mode = player.data.movementMode;
   const front = player.position.step(player.facing);
   const frontTile = map.contains(front) ? map.tileAt(front) : null;
-  if (frontTile && mode !== 'surf' && mode !== 'underwater' && isSurfable(frontTile.behavior) && frontTile.behavior !== 'waterfall' && frontTile.behavior !== 'whirlpool') {
+  // Desde lo alto de un puente no se llega al agua (GetInteractedWaterScript pide la altura del suelo).
+  const onBridge = config.field.surfUnderBridges === true && mode !== 'surf' && map.contains(player.position) && map.tileAt(player.position).behavior === 'bridge_ocean';
+  if (frontTile && !onBridge && mode !== 'surf' && mode !== 'underwater' && isSurfable(frontTile.behavior) && frontTile.behavior !== 'waterfall' && frontTile.behavior !== 'whirlpool') {
     return scripts.surf && canUseFieldMove(player, config, 'FIELD_MOVE_SURF') ? scripts.surf : null;
   }
   if (frontTile?.behavior === 'waterfall' && mode === 'surf') {

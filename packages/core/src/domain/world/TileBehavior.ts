@@ -291,6 +291,9 @@ export const isPullDown = (b: TileBehavior): boolean => b === 'cycling_road_pull
 /** Las salidas que se activan empujando hacia un lado concreto, aunque haya sitio para seguir (IsArrowWarpMetatileBehavior). */
 export const ARROW_EXIT_DIRECTIONS: Partial<Record<TileBehavior, Direction>> = { shallow_water_exit_south: 'down', shallow_water_exit_north: 'up' };
 
+/** ¿Se puede pasar por debajo del puente en esa casilla? (Solo cuenta con `field.surfUnderBridges`.) */
+export const isUnderBridge = (tile: { readonly behavior: TileBehavior; readonly elevation: number }): boolean => tile.behavior === 'bridge_ocean' && tile.elevation === 15;
+
 /** Agua por la que se navega con Surf (TILE_FLAG_SURFABLE). */
 export const isSurfable = (behavior: TileBehavior): boolean =>
   behavior === 'deep_water' || behavior === 'fast_water' || behavior === 'pond_water' || behavior === 'dive_water' || behavior === 'calm_dive_water' || behavior === 'waterfall' || behavior === 'whirlpool' ||

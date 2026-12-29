@@ -376,3 +376,31 @@ describe('Movimientos de campo: aplicación', () => {
     expect(after.inventory.quantityOf(ItemId('hm_surf'))).toBe(1);
   });
 });
+
+describe('los puentes con paso por debajo (field.surfUnderBridges)', () => {
+  /** El lago con un puente de lado a lado en la fila 4: por encima se anda y por debajo se navega. */
+  const BRIDGE = new WorldMap(lakeData({
+    tiles: lakeTiles().map((t, i) => (Math.floor(i / 6) !== 4 ? t : { collision: Collision.Passable, elevation: i % 6 === 0 ? 4 : 15, behavior: 'bridge_ocean' as const })),
+  }));
+  const under = { map: BRIDGE, surfUnderBridges: true } as const;
+  const swimmer = (x: number, y: number) => makePlayer({ x, y }, 'down', [], { movementMode: 'surf' });
+
+  it('navegando se pasa por debajo y se sale por el otro lado', () => {
+    const below = step(swimmer(2, 3), 'down', under);
+    expect(below.player.position.toJSON()).toEqual({ x: 2, y: 4 });
+    expect(below.player.data.movementMode).toBe('surf');
+    expect(step(below.player, 'down', under).player.position.toJSON()).toEqual({ x: 2, y: 5 });
+  });
+
+  it('por la cabecera del puente no se pasa, ni por ninguna parte si el juego no lo tiene', () => {
+    expect(step(swimmer(0, 3), 'down', under).outcome.kind).toBe('blocked');
+    expect(step(swimmer(2, 3), 'down', { map: BRIDGE }).outcome.kind).toBe('blocked');
+  });
+
+  it('andando por encima no se cae al agua ni se sale a navegar', () => {
+    const walker = makePlayer({ x: 2, y: 4 }, 'down', [knowing(['surf'])], { flags: ['FLAG_BADGE_B'] });
+    expect(step(walker, 'down', under).outcome.kind).toBe('blocked');
+    expect(waterScriptFor(walker, BRIDGE, CONFIG)).toBe('Test_UseSurf');
+    expect(waterScriptFor(walker, BRIDGE, { ...CONFIG, field: { ...CONFIG.field, surfUnderBridges: true } })).toBeNull();
+  });
+});

@@ -60,6 +60,10 @@ const openTiles = (x0: number, z0: number, x1: number, z1: number, extra: Readon
   return { ...out, ...extra };
 };
 
+/** Lo que se mueve: la hierba, entre su primer color y el segundo, 15 fotogramas de DS cada uno. */
+const WAVES = Buffer.concat([u32(1), Buffer.from('grass'.padEnd(16, '\0')), Buffer.from([0, 15, 1, 15]), Buffer.alloc(32, 0xff)]);
+const WAVING_GRASS = nitroOf('BTX0', texBlock([0, 1].map((color, i) => ({ name: `grass.${i + 1}`, format: 4, texels: Buffer.alloc(64, color) })), [['p', [0, 0]]]));
+
 const header = (constant: string, fields: Readonly<Record<string, string>>): string => `    [${constant}] = {\n${Object.entries(fields).map(([k, v]) => `        .${k} = ${v},\n`).join('')}    },\n`;
 const outside = { areaDataBank: '0', matrixId: 'NARC_map_matrix_map_matrix_0000_EVERYWHERE_bin', regionNo: 'MAP_REGION_JOHTO', bikeAllowed: 'TRUE', escapeRopeAllowed: 'FALSE' } as const;
 const person = { movement: 0, type: 0, eventFlag: 'FLAG_NOTHING', facingDirection: 1, param0: 0, xRange: 0, yRange: 0 } as const;
@@ -95,6 +99,8 @@ export const miniGame = (): Record<string, string | Buffer> => {
       landOf(terrain, { tiles: openTiles(12, 12, 18, 18, { [18 * 32 + 14]: [0, false] }), plates: flat }),
     ),
     'files/a/0/4/2': narcOf(area, Buffer.concat([u16(5, 0, 0), Buffer.from([0, 0])])), 'files/a/0/4/4': narcOf(grass), 'files/a/0/7/0': narcOf(Buffer.from('nada')),
+    // La hierba se mueve: dos dibujos de medio segundo.
+    'files/data/fldtanime.narc': narcOf(WAVES, WAVING_GRASS),
     'files/a/0/4/0': narcOf(building, nitroOf('BMD0', squareModel('wind_1', 16, 0))), 'files/a/1/4/8': narcOf(building),
     [`${events}/057_T20.json`]: JSON.stringify({
       objects: [{ ...person, id: 'obj_T20_silver', spriteId: 'SPRITE_GSRIVEL', scriptId: '_EV_scr_seq_T20_000 + 1', x: 40, z: 10 }, { ...person, id: 'obj_T20_ball', spriteId: 'SPRITE_MONSTARBALL', scriptId: 'std_item', x: 41, z: 10 }, { ...person, id: 'obj_T20_mon', spriteId: 'SPRITE_FOLLOWER_MON_STATIC_MARILL', scriptId: 'std_nurse_joy', x: 42, z: 10 }, { ...person, id: 'obj_T20_x', spriteId: 'SPRITE_NOBODY', scriptId: 0, x: 43, z: 10 }],

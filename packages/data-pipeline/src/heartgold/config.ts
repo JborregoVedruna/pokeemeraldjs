@@ -101,7 +101,7 @@ export const gameConfig = (base: GameConfig, { source, spawns, place, sections, 
     // De 4 a 10, la mañana; hasta las 20, el día; después, la noche.
     timesOfDay: { morning: [4, 10], day: [10, 19], evening: [19, 20], night: [20, 4] } as GameConfig['timesOfDay'],
     field: {
-      ...field,
+      ...field, surfUnderBridges: true,
       // Lo que se pregunta ante un remolino o un árbol, y cómo suenan (SEQ_SE_DP_FW463 y SEQ_SE_GS_ZUTUKI).
       scripts: { ...field.scripts, whirlpool: FIELD_SCRIPTS.whirlpool, shakeTree: FIELD_SCRIPTS.headbutt }, whirlpoolSound: 'seq_se_dp_fw463', shakeTreeSound: 'seq_se_gs_zutuki',
       behaviorScripts: Object.fromEntries(Object.entries(field.behaviorScripts ?? {}).filter(([, b]) => !b.script.startsWith('CableClub_'))),

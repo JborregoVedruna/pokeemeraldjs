@@ -953,9 +953,9 @@ apagados en los otros dos juegos.
 
 1. **MT y tutores**: el catálogo no sabe quién aprende los ataques de cuarta generación por MT (Respiro, Onda Certera, Fuego Fatuo, Garra Umbría,
    Roca Afilada, Ida y Vuelta, Trampa Rocas…). La MT existe, pero ningún Pokémon la puede usar. ¿Se amplía el catálogo?
-2. **Agua sin movimiento** y puentes por los que se pasa por debajo: el agua es un dibujo fijo y el puente se dibuja siempre encima.
-3. **Música de combate de Kanto**: el motor tiene una sola música de combate salvaje por juego.
-4. **Nombre del protagonista**: en la pantalla de escribir el nombre, su dibujo sale cortado (la pantalla espera 16 de ancho y el de Johto mide 32).
+2. **Música de combate de Kanto**: el motor tiene una sola música de combate salvaje por juego.
+3. **Nombre del protagonista**: en la pantalla de escribir el nombre, su dibujo sale cortado (la pantalla espera 16 de ancho y el de Johto mide 32).
+4. **Navegar por debajo de los puentes en los otros juegos**: el motor ya sabe (`field.surfUnderBridges`) y HeartGold lo usa. En Esmeralda el original también deja (el puente de la Ruta 110), pero no se ha encendido para no cambiar ese juego sin que lo decida el usuario.
 
 **¿Se hacen, y cómo, en estilo GBA?**
 

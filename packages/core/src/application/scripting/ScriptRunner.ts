@@ -81,7 +81,7 @@ import { matchCallFlag, matchCallMessage } from '../../domain/pokenav/MatchCall'
 import type { BattleOutcome } from '../../domain/battle/BattleTypes';
 import type { Item } from '../../domain/items/Item';
 import { TilePosition } from '../../domain/world/TilePosition';
-import { Collision, isSurfable } from '../../domain/world/TileBehavior';
+import { Collision, isSurfable, isUnderBridge } from '../../domain/world/TileBehavior';
 import { canUseFieldMove, encounterMethodHere, fieldMoveExists } from '../../domain/world/FieldInteraction';
 import { isOnBike, type HallOfFameTeam, type PlayerState } from '../../domain/player/PlayerState';
 import { lapPuzzleStep } from '../../domain/world/LapPuzzle';
@@ -544,6 +544,8 @@ export class ScriptRunner {
     if (map.data.mapType === 'underwater') arrived = arrived.with({ movementMode: 'underwater' });
     // Donde no se puede ir en bici, se baja de ella (al entrar en casas, cuevas sin ciclismo…).
     else if (isOnBike(mode) && !map.data.allowCycling) arrived = arrived.with({ movementMode: 'walk' });
+    // Navegando bajo un puente se sigue navegando.
+    else if (mode === 'surf' && tile && config.field.surfUnderBridges && isUnderBridge(tile)) { /* nada que cambiar */ }
     else if ((mode === 'underwater' || mode === 'surf') && tile) arrived = arrived.with({ movementMode: isSurfable(tile.behavior) ? 'surf' : 'walk' });
     if (arrived !== player) this.session.player = arrived;
     this.followers.leavingMap();

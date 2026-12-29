@@ -164,6 +164,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
   private darkness: { layer: Phaser.GameObjects.Graphics; hole: Phaser.GameObjects.Graphics; radius: number } | null = null;
   private footstep: 1 | 2 = 1;
   /** Tabla de Surf bajo el jugador (visible mientras nada). */
+  /** Los puentes tienen un paso por debajo (`field.surfUnderBridges`). */
+  private deckBridges = false;
   private surfBlob: Phaser.GameObjects.Image | null = null;
   private bike: Phaser.GameObjects.Image | null = null;
   private bikeMode: 'mach_bike' | 'acro_bike' | null = null;
@@ -306,6 +308,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     // Personas y Pokémon del mapa, y el avatar del jugador (andar, correr, bicis, surf).
     this.gender = state.data.gender;
     const game = await (this.registry.get(REGISTRY_KEYS.app) as { queries?: { gameConfig(): Promise<GameConfig> } } | undefined)?.queries?.gameConfig().catch(() => null);
+    this.deckBridges = game?.field.surfUnderBridges === true;
     this.followerBobs = feature(game, 'followers.bobbing');
     this.popupStyle = game && feature(game, 'mapPopup.style') === 'bw' ? { time: feature(game, 'mapPopup.time'), color: feature(game, 'mapPopup.color'), transparent: feature(game, 'mapPopup.transparent') } : null;
     if (this.dialog) this.dialog.nameBoxRules = { dynamic: feature(game, 'nameBox.dynamicWidth'), max: feature(game, 'nameBox.maxWidth') };
@@ -2803,6 +2806,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
       const ty = Math.round(y / TILE_SIZE) - 1;
       const tile = tx >= 0 && ty >= 0 && tx < map.data.width && ty < map.data.height ? map.data.tiles[ty * map.data.width + tx] : undefined;
       const e = tile?.elevation;
+      // Quien aparece ya encima de un puente (al cargar la partida) va por arriba, salvo que esté navegando; no se apunta, que aún puede no saberse.
+      if (this.deckBridges && e === 15 && tile?.behavior === 'bridge_ocean' && actor.getData('elevation') === undefined && !(actor === this.player && this.surfing)) elevation = 4;
       if (e !== undefined && e !== 0 && e !== 15) {
         elevation = e;
         actor.setData('elevation', e);

@@ -156,7 +156,7 @@ export class MovePlayerUseCase {
     }
 
     const result = this.overworld.step(
-      { player, map, direction: input.direction, running: input.running, occupied, pushable, bikeSpeed: this.session.bikeSpeed, hop: input.hop ?? input.running, slide: input.slide ?? false, ...(input.creep ? { creep: true } : {}), ...(input.slowStairs ? { slowStairs: true } : {}), ...(field.singleBike ? { singleBike: true } : {}), ...(input.forced ? { forced: input.forced } : {}), encounters: await this.encounterContext(player, map, input.direction) },
+      { player, map, direction: input.direction, running: input.running, occupied, pushable, bikeSpeed: this.session.bikeSpeed, hop: input.hop ?? input.running, slide: input.slide ?? false, ...(input.creep ? { creep: true } : {}), ...(input.slowStairs ? { slowStairs: true } : {}), ...(field.singleBike ? { singleBike: true } : {}), ...(field.surfUnderBridges ? { surfUnderBridges: true } : {}), ...(input.forced ? { forced: input.forced } : {}), encounters: await this.encounterContext(player, map, input.direction) },
       this.random,
     );
     this.session.bikeSpeed = result.bikeSpeed ?? 0;

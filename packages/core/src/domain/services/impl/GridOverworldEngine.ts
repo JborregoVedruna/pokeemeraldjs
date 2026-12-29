@@ -1,7 +1,7 @@
 import type { DomainEvent } from '../../events/DomainEvent';
 import { isOnBike, type PlayerState } from '../../player/PlayerState';
 import type { Direction } from '../../world/Direction';
-import { ARROW_EXIT_DIRECTIONS, BEHAVIOR_SCRIPTS, Collision, LEDGE_DIRECTIONS, STAIR_WARP_DIRECTIONS, isDirectionBlocked, isSurfable, sideStairsLook, sideStairsStep, wildEncounterMethod, type BehaviorScripts, type TileBehavior } from '../../world/TileBehavior';
+import { ARROW_EXIT_DIRECTIONS, BEHAVIOR_SCRIPTS, Collision, LEDGE_DIRECTIONS, STAIR_WARP_DIRECTIONS, isDirectionBlocked, isSurfable, isUnderBridge, sideStairsLook, sideStairsStep, wildEncounterMethod, type BehaviorScripts, type TileBehavior } from '../../world/TileBehavior';
 import { TilePosition } from '../../world/TilePosition';
 import { isObjectVisible, type EncounterMethod, type EncounterTable, type MapEvent, type MapTile, type WorldMap } from '../../world/WorldMap';
 import { DIRECTION_DELTA } from '../../world/Direction';
@@ -178,7 +178,8 @@ export class GridOverworldEngine implements OverworldEngine {
 
     // 6) Colisiones: celda sólida, agua sin Surf, cascada hacia arriba (solo con Cascada), NPC o elevación.
     const surfing = mode === 'surf';
-    const water = isSurfable(targetTile.behavior);
+    //    Bajo un puente también hay agua, si el juego lo tiene así: la altura 15 es la que vale por encima y por debajo.
+    const water = isSurfable(targetTile.behavior) || (surfing && input.surfUnderBridges === true && isUnderBridge(targetTile));
     // Bajar del agua: con Surf se salta a tierra de elevación 3 (CanStopSurfing de field_player_avatar.c).
     if (surfing && !water && targetTile.collision === Collision.Passable && !occupied(target) && targetTile.elevation === 3) {
       player = player.moveTo(map.id, target, direction).with({ movementMode: 'walk' });
