@@ -37,6 +37,7 @@ export * from './pokemon/SizeRecord';
 export * from './world/Mirage';
 export * from './world/Dowsing';
 export * from './world/RockSmash';
+export * from './world/ShakeTrees';
 export * from './world/LapPuzzle';
 export * from './world/SpinTracker';
 export * from './items/EventTicket';

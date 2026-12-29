@@ -125,6 +125,10 @@ export const miniGame = (): Record<string, string | Buffer> => {
     'src/data/fieldmap/hidden_items.h': '', 'src/scrcmd_mart.c': '    { ITEM_POTION, 1 },\nconst u16 _uno[] = { ITEM_POTION };\nconst u16 *_0210FA3C[] = { _uno };\n', 'src/field_misc_util.c': '',
     'files/a/1/1/2': narcOf(u32(1, 1, 1, 1, 1, 1, 1, 9, 2, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 2, 0)),
     'files/fielddata/encountdata/gs_enc_data.json': JSON.stringify({ encounters: [{ map: 'R29', land: { rate: 25, mons: [{ level: 3, species: 'SPECIES_PIDGEY' }] }, surf: { rate: 0, mons: [] }, rock_smash: { rate: 0, mons: [] }, fishing: { old_rod: { rate: 0, mons: [] }, good_rod: { rate: 0, mons: [] }, super_rod: { rate: 0, mons: [] } } }] }),
+    // Un árbol de la Ruta 29 del que cae algo, otro de un mapa que no está y la ficha sin dibujos de medallas.
+    'files/arc/headbutt.json': JSON.stringify({ tables: ['R29', 'NADA'].map((Map) => ({ Map, CommonMons: [{ species: 'SPECIES_PIDGEY', minLevel: 2, maxLevel: 3 }], RareMons: [], SecretMons: [], Trees: [[{ x: 33, y: 1 }]], SecretTrees: [] })) }),
+    'src/field/headbutt.c': ['1', '2', '3', '4', '5Plus'].map((n) => `static const s8 sRareTreeLUT_${n}[][1] = {\n    { TREETYPE_COMMON },\n};\n`).join(''),
+    'files/a/0/4/9': narcOf(...Array.from({ length: 60 }, () => Buffer.alloc(0x40))),
     'files/a/0/5/8': pictures(4), 'files/a/0/0/6': pictures(4),
     'files/poketool/trainer/trainers.json': JSON.stringify({ trainers: [
       { class: 'TRAINERCLASS_YOUNGSTER', name: '-', items: [], ai_flags: 0, double: 0, party: [], messages: [] },

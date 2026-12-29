@@ -2,8 +2,8 @@ import type { TileBehavior } from '@pokejs/core';
 
 /** Qué es cada casilla de NDS (`metatile_behavior.h`) para el motor; lo que no está es suelo normal. */
 export const BEHAVIORS: Readonly<Record<number, TileBehavior>> = {
-  2: 'tall_grass', 3: 'long_grass', 8: 'cave', 11: 'cave',
-  16: 'pond_water', 17: 'fast_water', 19: 'waterfall', 21: 'deep_water', 22: 'puddle', 23: 'shallow_water', 29: 'puddle',
+  2: 'tall_grass', 3: 'long_grass', 6: 'shake_tree', 8: 'cave', 11: 'cave',
+  16: 'pond_water', 17: 'whirlpool', 19: 'waterfall', 21: 'deep_water', 22: 'puddle', 23: 'shallow_water', 29: 'puddle',
   32: 'ice', 33: 'sand', 45: 'puddle',
   48: 'impassable_east', 49: 'impassable_west', 50: 'impassable_north', 51: 'impassable_south',
   52: 'impassable_northeast', 53: 'impassable_northwest', 54: 'impassable_southeast', 55: 'impassable_southwest',

@@ -3245,6 +3245,27 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     restore?.();
   }
 
+  /** El jugador embiste el árbol de delante dos veces; a cada golpe tiembla el suelo y caen hojas de la copa. */
+  async playTreeShake(tree: TilePositionData, facing: Direction): Promise<void> {
+    const actor = this.player;
+    if (!actor) return;
+    // Hacia dónde se lanza: un tercio de casilla y vuelta.
+    const [dx, dy] = [facing === 'left' ? -5 : facing === 'right' ? 5 : 0, facing === 'up' ? -5 : facing === 'down' ? 5 : 0];
+    const { x, y } = actor;
+    for (let blow = 0; blow < 2; blow++) {
+      // Ida rápida, golpe y regreso a su sitio.
+      await new Promise<void>((resolve) => void this.tweens.add({ targets: actor, x: x + dx, y: y + dy, duration: 4 * FRAME_MS, yoyo: true, onComplete: () => resolve() }));
+      actor.setPosition(x, y);
+      this.cameras.main.shake(8 * FRAME_MS, 0.008);
+      // Las hojas, en el árbol y en la copa, que está una casilla más arriba.
+      void this.playFieldEffect('secret_power_tree', tree, 0);
+      void this.playFieldEffect('secret_power_tree', { x: tree.x, y: tree.y - 1 }, 4);
+      await this.wait(16 * FRAME_MS);
+    }
+    // Hasta que cae la última hoja: cinco dibujos de ocho fotogramas, menos lo que ya se ha esperado.
+    await this.wait(28 * FRAME_MS);
+  }
+
   /** Treparrocas: a lomos del Pokémon, tramo a tramo, levantando polvo (RockClimb_Ride). */
   async playRockClimb(step: { readonly kind: 'mount' | 'ride' | 'dismount'; readonly to: TilePositionData; readonly facing: Direction }): Promise<void> {
     if (!this.player) return;

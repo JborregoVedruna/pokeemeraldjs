@@ -53,7 +53,7 @@ export const canFish = (player: PlayerState, map: WorldMap): boolean => {
   const front = player.position.step(player.facing);
   if (!map.contains(front)) return false;
   const tile = map.tileAt(front);
-  if (tile.behavior === 'waterfall') return false;
+  if (tile.behavior === 'waterfall' || tile.behavior === 'whirlpool') return false;
   return isSurfable(tile.behavior) && tile.collision !== Collision.Blocked;
 };
 

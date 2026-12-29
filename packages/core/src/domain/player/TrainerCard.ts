@@ -25,3 +25,24 @@ export const trainerStars = (player: PlayerState, config: GameConfig, dex: Poked
     symbols.length > 0 && symbols.every((f) => player.hasFlag(f)),
   ].filter(Boolean).length;
 };
+
+/** Cuántas medallas caben a la vez en la ficha. */
+const BADGES_PER_PAGE = 8;
+
+/** Las flags de todas las medallas que se enseñan y se cuentan, en orden. */
+export const cardBadges = (config: Pick<GameConfig, 'flags' | 'trainerCard'>): readonly string[] => config.trainerCard.badges ?? config.flags.badges;
+
+/** Cuántas medallas se tienen. */
+export const badgeCount = (player: Pick<PlayerState, 'hasFlag'>, config: Pick<GameConfig, 'flags' | 'trainerCard'>): number =>
+  cardBadges(config).filter((flag) => player.hasFlag(flag)).length;
+
+/**
+ * Las medallas de la ficha por páginas de ocho: de cada una, si se tiene. La primera sale siempre; las demás, cuando se consigue alguna de ellas
+ * (como las de la segunda región en HeartGold).
+ */
+export const badgePages = (player: Pick<PlayerState, 'hasFlag'>, config: Pick<GameConfig, 'flags' | 'trainerCard'>): { readonly first: number; readonly owned: readonly boolean[] }[] => {
+  const all = cardBadges(config).map((flag) => player.hasFlag(flag));
+  // `first`: el número de la primera medalla de la página, que es también su sitio en la hoja de dibujos.
+  const pages = Array.from({ length: Math.max(1, Math.ceil(all.length / BADGES_PER_PAGE)) }, (_, i) => ({ first: i * BADGES_PER_PAGE, owned: all.slice(i * BADGES_PER_PAGE, (i + 1) * BADGES_PER_PAGE) }));
+  return pages.filter(({ first, owned }) => first === 0 || owned.some(Boolean));
+};

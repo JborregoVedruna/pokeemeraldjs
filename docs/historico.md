@@ -1408,3 +1408,16 @@ detalle, y lo que queda (menú de información del combate, Comandar: FASE 27), 
 
 - `showMapPreview` acepta `fade` (fotogramas al entrar y al irse); sin él, los 280 ms de antes. El pipeline lo lee de los fundidos de expansion:
   las cuevas entran en 12 y se van en 8; las que ni son cueva ni se funden con el mapa, 12 y 32.
+
+## HeartGold, segunda tanda (desde el 2026-12-29)
+
+En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
+
+- **Torbellino, Golpe Cabeza y Treparrocas fuera del combate.** Casillas nuevas `whirlpool` (navegando no se pasa si no es con el movimiento) y
+  `shake_tree`; `field.scripts.whirlpool` y `shakeTree` dicen qué guion sale al mirarlas (`heartgold/fieldMoves.ts`). Lo que cae del árbol lo decide
+  `domain/world/ShakeTrees.ts` con la tabla del original (`headbutt.json`): depende de la última cifra del número de entrenador. Treparrocas ya
+  estaba en el motor y solo se ha encendido.
+- **Ficha con cualquier número de medallas** (`trainerCard.badges`): de ocho en ocho, con izquierda y derecha. La página de Kanto sale al conseguir
+  la primera de allí. Los dibujos son los del original, encogidos (`heartgold/cells.ts` lee los dibujos hechos de piezas de DS). También cuentan al
+  guardar y en el menú principal.
+- **Día de la semana y hora de verdad** (`clock.weekday` y `clock.hour`): los del dispositivo. Antes cada partida empezaba en lunes.

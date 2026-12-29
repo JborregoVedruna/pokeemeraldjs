@@ -16,6 +16,7 @@ import { RELEARN_KINDS, RELEARN_TEXTS, activeRelearnKinds, hasRelearnKinds, rele
 import type { MoveRelearnerView } from '../ports/driven/IScriptPresenterPort';
 import { VsSeekerService } from '../world/VsSeekerService';
 import { DOWSING_SOUNDS, dowsingState, type DowsingState } from '../../domain/world/Dowsing';
+import { shakenSlots } from '../../domain/world/ShakeTrees';
 import { rockSmashItem, rockSmashResult } from '../../domain/world/RockSmash';
 import { DexNavService } from '../dexnav/DexNavService';
 import { VisibleWildService } from '../world/VisibleWildService';
@@ -955,6 +956,13 @@ export class ScriptRunner {
         const start = this.session.requirePlayer().data.clockStartDay ?? this.today();
         const weeks = Math.min(9999, Math.floor(Math.max(0, this.today() - start) / 7));
         return engine.patch(run, { temps: { ...run.temps, [resultVar ?? 'VAR_RESULT']: weeks } });
+      }
+      case 'clock.weekday':
+      case 'clock.hour': {
+        // El día de la semana (0, domingo) o la hora del dispositivo.
+        const engine = await this.engineReady();
+        const now = new Date(this.clock?.now() ?? Date.now());
+        return engine.patch(run, { temps: { ...run.temps, [resultVar ?? 'VAR_RESULT']: action === 'clock.hour' ? now.getHours() : now.getDay() } });
       }
       case 'battle.white_out':
         // SetCB2WhiteOut: se pierde sin combate (como tras una derrota) y el script ya no sigue.
@@ -4940,7 +4948,10 @@ export class ScriptRunner {
         const engine = await this.engineReady();
         // Con objetos en las rocas, ya se ha decidido que salga (rockSmashRNG).
         const guaranteed = feature(await this.gameConfig(), 'rockSmash.items') !== 'none';
-        const encounter = opts.silent ? null : this.overworld.rollEncounter(this.session.requirePlayer(), this.session.requireMap(), effect.method, this.random, { ...(guaranteed ? { guaranteed } : {}), context: await this.encounterContext(true) });
+        // Del árbol sacudido cae lo que diga su propia tabla, siempre que ahí viva alguien; de la roca, lo que diga el mapa.
+        const shaken = effect.method === 'shake_tree';
+        const where = shaken ? await this.shakenTreeMap() : this.session.requireMap();
+        const encounter = opts.silent || !where ? null : this.overworld.rollEncounter(this.session.requirePlayer(), where, effect.method, this.random, { ...(guaranteed || shaken ? { guaranteed: true } : {}), context: await this.encounterContext(true) });
         if (!encounter) return { ...same, run: engine.setResult(run, 0) };
         await Promise.all(pendingMoves);
         if (messageOpen) await this.presenter.closeMessage();
@@ -5390,6 +5401,28 @@ export class ScriptRunner {
         this.events.publish({ type: 'player.updated', player: player.toJSON() });
         return;
       }
+      case 'whirlpool': {
+        // Se cruza de lado a lado, montado en el Pokémon, hasta salir del remolino.
+        if (config.field.whirlpoolSound) this.audio.playSound(config.field.whirlpoolSound);
+        const { facing } = player;
+        for (let guard = 0; guard < 64; guard++) {
+          const target = player.position.step(facing);
+          // Al otro lado tiene que haber agua: si no, se queda en el borde.
+          if (!map.contains(target) || !isSurfable(map.tileAt(target).behavior)) break;
+          const event = { type: 'player.moved', from: player.position.toJSON(), to: target.toJSON(), facing, running: false } as const;
+          player = player.moveTo(map.id, target, facing);
+          this.session.player = player;
+          await this.presenter.play(event);
+          if (map.tileAt(target).behavior !== 'whirlpool') break;
+        }
+        this.events.publish({ type: 'player.updated', player: player.toJSON() });
+        return;
+      }
+      case 'shake_tree':
+        // El golpe suena al chocar; lo que caiga lo sortea después el guion (wild.shake_tree).
+        if (config.field.shakeTreeSound) this.audio.playSound(config.field.shakeTreeSound);
+        await this.presenter.playTreeShake?.(player.position.step(player.facing).toJSON(), player.facing);
+        return;
       case 'defog':
         // FieldMove_Defog: la niebla se va y no vuelve hasta que se entre otra vez en el mapa.
         this.audio.playSound('se_m_solar_beam');
@@ -5411,6 +5444,17 @@ export class ScriptRunner {
       case 'strength':
         return;
     }
+  }
+
+  /** El mapa con una sola tabla de encuentros: la del árbol que el jugador tiene delante. `null` si de él no cae nada. */
+  private async shakenTreeMap(): Promise<WorldMap | null> {
+    const { shakeTrees } = await this.gameConfig();
+    const map = this.session.requireMap();
+    const player = this.session.requirePlayer();
+    const { x, y } = player.position.step(player.facing);
+    // Qué vive en ese árbol depende del número de entrenador.
+    const slots = shakeTrees ? shakenSlots(shakeTrees, map.data.name, x, y, player.data.trainerId) : null;
+    return slots ? new WorldMap({ ...map.data, encounters: [{ method: 'shake_tree', rate: 100, slots }] }) : null;
   }
 
   /** Hierba que Corte siega alrededor del jugador (3×3, misma elevación: SetUpFieldMove_Cut). */
@@ -5962,6 +6006,16 @@ export class ScriptRunner {
       case 'FIELD_MOVE_ROCK_CLIMB': {
         const front = player.position.step(player.facing);
         return map.contains(front) && map.tileAt(front).behavior === 'rock_climb' ? runScript(scripts.rockClimb) : cantUse;
+      }
+      case 'FIELD_MOVE_WHIRLPOOL': {
+        // Solo navegando y con el remolino delante.
+        const front = player.position.step(player.facing);
+        return player.data.movementMode === 'surf' && map.contains(front) && map.tileAt(front).behavior === 'whirlpool' ? runScript(scripts.whirlpool) : cantUse;
+      }
+      case 'FIELD_MOVE_HEADBUTT': {
+        // Solo con un árbol de los que se sacuden delante.
+        const front = player.position.step(player.facing);
+        return map.contains(front) && map.tileAt(front).behavior === 'shake_tree' ? runScript(scripts.shakeTree) : cantUse;
       }
       case 'FIELD_MOVE_DEFOG':
         return /^fog_(horizontal|diagonal)$/.test(this.session.weather) ? runScript(scripts.defog) : cantUse;

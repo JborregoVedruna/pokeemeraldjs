@@ -946,32 +946,30 @@ con `&at=<Mapa>,x,y[,dirección]`, en otro sitio.
 
 ### Dudas por resolver
 
-Lo que se dejó apuntado mientras se hacía. Nada de esto se ha tocado en el motor ni en `core`, para no afectar a los otros dos juegos.
+Lo que se dejó apuntado mientras se hacía. Desde el 2026-12-29 se va resolviendo por el orden acordado; en el motor, solo con añadidos nuevos,
+apagados en los otros dos juegos.
 
 **Necesitaría algo nuevo en el motor:**
 
 1. **MT y tutores**: el catálogo no sabe quién aprende los ataques de cuarta generación por MT (Respiro, Onda Certera, Fuego Fatuo, Garra Umbría,
    Roca Afilada, Ida y Vuelta, Trampa Rocas…). La MT existe, pero ningún Pokémon la puede usar. ¿Se amplía el catálogo?
-2. **Torbellino, Treparrocas y Golpe Cabeza** fuera del combate: no hay acción de mapa para ellos.
-3. **16 medallas**: la ficha de entrenador y la cuenta de medallas son de 8. Las de Kanto se consiguen y valen para la historia, pero no se ven.
-4. **Día de la semana y hora en los guiones**: no hay orden para preguntar el día de verdad. Hoy cada partida empieza en lunes y cuenta desde ahí.
-5. **Cinco huecos de texto o más**: el motor tiene 3 (`STR_VAR_1` a `3`) y la DS usa más; se reparten entre los tres.
-6. **Dónde está un personaje** y otras preguntas del guion sobre el mapa: se resuelven con variables en los datos, no siempre igual que el original.
-7. **Agua sin movimiento** y puentes por los que se pasa por debajo: el agua es un dibujo fijo y el puente se dibuja siempre encima.
-8. **Música de combate de Kanto**: el motor tiene una sola música de combate salvaje por juego.
-9. **Nombre del protagonista**: en la pantalla de escribir el nombre, su dibujo sale cortado (la pantalla espera 16 de ancho y el de Johto mide 32).
+2. **Cinco huecos de texto o más**: el motor tiene 3 (`STR_VAR_1` a `3`) y la DS usa más; se reparten entre los tres.
+3. **Dónde está un personaje** y otras preguntas del guion sobre el mapa: se resuelven con variables en los datos, no siempre igual que el original.
+4. **Agua sin movimiento** y puentes por los que se pasa por debajo: el agua es un dibujo fijo y el puente se dibuja siempre encima.
+5. **Música de combate de Kanto**: el motor tiene una sola música de combate salvaje por juego.
+6. **Nombre del protagonista**: en la pantalla de escribir el nombre, su dibujo sale cortado (la pantalla espera 16 de ancho y el de Johto mide 32).
 
 **¿Se hacen, y cómo, en estilo GBA?**
 
-10. Pokéathlon (y su tienda y récords), Voltorb Flip y el Casino, concurso de captura de bichos, minijuegos táctiles.
-11. Pokégear: radio, agenda y revanchas por teléfono, y fotos. Las llamadas de la historia sí salen, en la ventana de llamadas de GBA.
-12. Bonguris y Pokéwalker, sellos de las Poké Ball, muebles de casa.
-13. Frente Batalla de HeartGold y Zona Safari personalizable.
-14. Tren magneto, cinemáticas de Ho-Oh, Lugia y los demás legendarios, película de introducción y mecanismos en 3D (la cascada de Aníbal, por ejemplo,
+7. Pokéathlon (y su tienda y récords), Voltorb Flip y el Casino, concurso de captura de bichos, minijuegos táctiles.
+8. Pokégear: radio, agenda y revanchas por teléfono, y fotos. Las llamadas de la historia sí salen, en la ventana de llamadas de GBA.
+9. Bonguris y Pokéwalker, sellos de las Poké Ball, muebles de casa.
+10. Frente Batalla de HeartGold y Zona Safari personalizable.
+11. Tren magneto, cinemáticas de Ho-Oh, Lugia y los demás legendarios, película de introducción y mecanismos en 3D (la cascada de Aníbal, por ejemplo,
     funciona pero no se ve moverse).
-15. El banco de mamá: se le puede decir que guarde dinero, pero no lo guarda.
-16. Traje del Team Rocket: se cuenta en la historia, pero el protagonista no cambia de ropa.
-17. Wi-Fi y Salón Unión (FASE MULTIJUGADOR).
+12. El banco de mamá: se le puede decir que guarde dinero, pero no lo guarda.
+13. Traje del Team Rocket: se cuenta en la historia, pero el protagonista no cambia de ropa.
+14. Wi-Fi y Salón Unión (FASE MULTIJUGADOR).
 
 **Detalles que no casan del todo:** las barreras de los controles de paso no tienen dibujo; el recuento de Oak no excluye a los singulares; el área de la
 Pokédex solo enseña Johto; la posición de las bolas y del monitor al curar es la de Rojo Fuego.

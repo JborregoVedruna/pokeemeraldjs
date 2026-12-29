@@ -75,6 +75,10 @@ export interface FieldScripts {
   readonly waterfall?: string;
   readonly waterfallBlocked?: string;
   readonly rockClimb?: string;
+  /** Con un remolino delante, navegando. */
+  readonly whirlpool?: string;
+  /** Con un árbol de los que se sacuden delante. */
+  readonly shakeTree?: string;
   readonly defog?: string;
   readonly dive?: string;
   /** EventScript_SprayWoreOff: al acabarse el Repelente (aviso y, si quedan, usar otro). */
@@ -105,6 +109,9 @@ export interface FieldConfig {
   readonly fieldMoveTargets: Readonly<Record<string, readonly string[]>>;
   /** Sonido de Destello. */
   readonly flashSound: string;
+  /** Los sonidos de cruzar un remolino y de sacudir un árbol. */
+  readonly whirlpoolSound?: string;
+  readonly shakeTreeSound?: string;
   /** Gráficos de objetos que se pueden empujar con Fuerza. */
   readonly pushableGraphics: readonly string[];
   /** Sonido al empujar con Fuerza. */
@@ -1030,6 +1037,8 @@ export interface GameConfig {
   /** Ficha de entrenador: flags de los logros que dan una estrella (además de la Pokédex regional). */
   readonly trainerCard: {
     readonly starFlags: readonly string[];
+    /** Todas las medallas que se enseñan, si hay más que las de `flags.badges` (las que cuentan para obedecer): la ficha las pasa de ocho en ocho. */
+    readonly badges?: readonly string[];
     /** También la dan la Pokédex nacional completa y estos récords (los dos a la vez), en vez de los cuadros y los símbolos. */
     readonly nationalStar?: boolean;
     readonly recordStar?: Readonly<Record<string, number>>;
@@ -1068,6 +1077,8 @@ export interface GameConfig {
   /** Revanchas de entrenadores (gRematchTable) y las llamadas del MATCH CALL (sin tabla, no hay revanchas). */
   /** Los objetos de las rocas (`rockSmash.items`). */
   readonly rockSmash?: import('../world/RockSmash').RockSmashConfig;
+  /** Los árboles de los que caen Pokémon al sacudirlos. */
+  readonly shakeTrees?: import('../world/ShakeTrees').ShakeTreesConfig;
   readonly rematch?: RematchConfig & {
     /** Flag del MATCH CALL (FLAG_HAS_MATCH_CALL): sin ella no se registra ni llama nadie. */
     readonly matchCallFlag: string;

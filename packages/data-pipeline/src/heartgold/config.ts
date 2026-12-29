@@ -1,10 +1,11 @@
 /** La configuración de HeartGold (`game_config.json`): la del juego de base, con lo suyo encima y sin lo que es solo de Kanto. */
-import type { GameConfig, InGameTrade, RoamersConfig } from '@pokejs/core';
+import type { GameConfig, InGameTrade, RoamersConfig, ShakeTreesConfig } from '@pokejs/core';
 import { visitedFlag } from './common';
 import { mapName } from './names';
 import { healId, type Spawn } from './region';
 import type { HeartGoldSource } from './source';
-import { ROAMER_VAR, WEEK, badgeFlag, SHINY_FLAG } from './translate';
+import { FIELD_SCRIPTS } from './fieldMoves';
+import { ROAMER_VAR, CLOCK, badgeFlag, SHINY_FLAG } from './translate';
 
 /** Las canciones de HeartGold, con el nombre que tienen en el juego. */
 export const songId = (name: string): string => name.toLowerCase();
@@ -13,6 +14,12 @@ export const songId = (name: string): string => name.toLowerCase();
 const FIELD_BADGES: Readonly<Record<string, string | null>> = {
   FIELD_MOVE_ROCK_SMASH: 'BADGE_ZEPHYR', FIELD_MOVE_CUT: 'BADGE_HIVE', FIELD_MOVE_STRENGTH: 'BADGE_PLAIN', FIELD_MOVE_SURF: 'BADGE_FOG', FIELD_MOVE_FLY: 'BADGE_STORM',
   FIELD_MOVE_WATERFALL: 'BADGE_RISING', FIELD_MOVE_ROCK_CLIMB: 'BADGE_EARTH', FIELD_MOVE_FLASH: null,
+};
+
+/** Los movimientos de fuera del combate que no tiene la base: Torbellino pide una medalla y Golpe Cabeza, ninguna. */
+const OWN_MOVES: GameConfig['fieldMoves'] = {
+  FIELD_MOVE_WHIRLPOOL: { move: 'whirlpool', unlockFlag: badgeFlag('BADGE_GLACIER') },
+  FIELD_MOVE_HEADBUTT: { move: 'headbutt', unlockFlag: null },
 };
 
 /** El tipo de cada gimnasio, por su ciudad (lo que comenta el Pokémon que acompaña). */
@@ -53,13 +60,15 @@ export interface ConfigParts {
   readonly sections: readonly string[];
   readonly trades: readonly InGameTrade[];
   readonly dexSize: number;
+  /** Los árboles de Golpe Cabeza. */
+  readonly shakeTrees: ShakeTreesConfig;
 }
 
 /** Una configuración de la que se sacan campos sueltos. */
 type Loose = Record<string, unknown> & GameConfig;
 
 /** La configuración entera. `base`: la del juego del que se parte. */
-export const gameConfig = (base: GameConfig, { source, spawns, place, sections, trades, dexSize }: ConfigParts): GameConfig => {
+export const gameConfig = (base: GameConfig, { source, spawns, place, sections, trades, dexSize, shakeTrees }: ConfigParts): GameConfig => {
   const home = healId(spawns[0] ?? { outside: 'MAP_NEW_BARK' });
   const rest = Object.fromEntries(Object.entries(base).filter(([key]) => !(KANTO_ONLY as readonly string[]).includes(key))) as Loose;
   const { specials, field, followers, fieldMoves, rematch } = base as Loose;
@@ -78,10 +87,12 @@ export const gameConfig = (base: GameConfig, { source, spawns, place, sections, 
       wildVictory: 'seq_gs_win2', trainerVictory: 'seq_gs_win1', caught: 'seq_gs_win2', caughtIntro: 'seq_me_pokeget', obtainItem: 'seq_me_item', heal: 'seq_me_asa',
       evolutionIntro: 'seq_gs_shinka', evolution: 'seq_gs_shinka', evolved: 'seq_me_shinkaome', levelUp: 'seq_me_lvup',
     } as unknown as GameConfig['audio'],
-    // La ficha y la portada cuentan ocho: las de Johto.
+    // Para obedecer cuentan las ocho de Johto.
     flags: { ...base.flags, badges: Array.from({ length: 8 }, (_, i) => badgeFlag(String(i))) },
-    fieldMoves: Object.fromEntries(Object.entries(fieldMoves).map(([id, move]) => [id, id in FIELD_BADGES ? { ...move, unlockFlag: FIELD_BADGES[id] ? badgeFlag(FIELD_BADGES[id]) : null } : { ...move, ...(id === 'FIELD_MOVE_DIVE' ? { unlockFlag: null } : {}) }])) as GameConfig['fieldMoves'],
-    trainerCard: { starFlags: ['FLAG_SYS_GAME_CLEAR'], nationalStar: true } as GameConfig['trainerCard'],
+    fieldMoves: { ...Object.fromEntries(Object.entries(fieldMoves).map(([id, move]) => [id, id in FIELD_BADGES ? { ...move, unlockFlag: FIELD_BADGES[id] ? badgeFlag(FIELD_BADGES[id]) : null } : { ...move, ...(id === 'FIELD_MOVE_DIVE' ? { unlockFlag: null } : {}) }])), ...OWN_MOVES } as GameConfig['fieldMoves'],
+    shakeTrees,
+    // En la ficha salen también las ocho de Kanto.
+    trainerCard: { starFlags: ['FLAG_SYS_GAME_CLEAR'], nationalStar: true, badges: Array.from({ length: 16 }, (_, i) => badgeFlag(String(i))) } as GameConfig['trainerCard'],
     playerPics: { male: 'trainers/ethan.png', female: 'trainers/lyra.png' },
     inGameTrades: trades,
     // La tragaperras de Rojo Fuego es de su Casino.
@@ -91,6 +102,8 @@ export const gameConfig = (base: GameConfig, { source, spawns, place, sections, 
     timesOfDay: { morning: [4, 10], day: [10, 19], evening: [19, 20], night: [20, 4] } as GameConfig['timesOfDay'],
     field: {
       ...field,
+      // Lo que se pregunta ante un remolino o un árbol, y cómo suenan (SEQ_SE_DP_FW463 y SEQ_SE_GS_ZUTUKI).
+      scripts: { ...field.scripts, whirlpool: FIELD_SCRIPTS.whirlpool, shakeTree: FIELD_SCRIPTS.headbutt }, whirlpoolSound: 'seq_se_dp_fw463', shakeTreeSound: 'seq_se_gs_zutuki',
       behaviorScripts: Object.fromEntries(Object.entries(field.behaviorScripts ?? {}).filter(([, b]) => !b.script.startsWith('CableClub_'))),
       surfMusic: 'seq_gs_naminori', bikeMusic: 'seq_gs_bicycle',
       flyDestinations: spawns.filter((s) => s.fly).map((s) => ({ name: place(s.outside).name, section: place(s.outside).section, visitedFlag: visitedFlag(healId(s)), healLocation: healId(s) })),
@@ -99,13 +112,13 @@ export const gameConfig = (base: GameConfig, { source, spawns, place, sections, 
     regionalDexSize: dexSize,
     pokedex: { ...base.pokedex, regionalName: 'JOHTO', regionalSize: dexSize },
     specials: {
-      ...specials, actions: { ...specials.actions, [WEEK.left]: 'weekly_gift.days_left', [WEEK.begin]: 'weekly_gift.set_received' }, weeklyGiftDayVar: WEEK.start,
+      ...specials, actions: { ...specials.actions, [FIELD_SCRIPTS.fall]: 'wild.shake_tree', [CLOCK.weekday]: 'clock.weekday', [CLOCK.hour]: 'clock.hour' },
       // Encender el PC cambia una casilla del suelo, que aquí va dibujado en el mapa.
       ignored: [...specials.ignored ?? [], 'DoPCTurnOnEffect', 'DoPCTurnOffEffect'], frontMetatile: {}, mapLocalIds: {}, demoBattles: {}, tileCycles: {}, flagSpecials: {}, travelMenu: undefined,
       continueAt: { AccessHallOfFamePC: 'EventScript_PCMainMenu' },
     } as unknown as GameConfig['specials'],
     // El Pokémon que va el primero acompaña al jugador, como en HeartGold.
-    features: { ...(base.features ?? {}), 'mapPreview.enabled': false, 'followers.enabled': true, 'shiny.alwaysFlag': SHINY_FLAG } as GameConfig['features'],
+    features: { ...(base.features ?? {}), 'mapPreview.enabled': false, 'followers.enabled': true, 'fieldMoves.rockClimb': true, 'shiny.alwaysFlag': SHINY_FLAG } as GameConfig['features'],
     mapPreviews: [],
     followers: { ...followers, gymMusic: ['seq_gs_gym'], gymTypes: GYMS, mapSections: sections, conditional: (followers?.conditional ?? []).filter((c) => !JSON.stringify(c).includes('"map_section"')) } as GameConfig['followers'],
     caps: {

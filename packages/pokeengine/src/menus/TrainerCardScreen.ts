@@ -1,7 +1,8 @@
 import type Phaser from 'phaser';
-import { CARD_PHOTO_EGG, PlayerState, pokedexSummary, text as tr, trainerStars } from '@pokejs/core';
+import { badgePages, CARD_PHOTO_EGG, PlayerState, pokedexSummary, text as tr, trainerStars } from '@pokejs/core';
 import { measureText } from '../gba/GbaFonts';
 import { TEXT_COLORS } from '../gba/GbaText';
+import { ScrollArrow } from '../gba/ScrollArrow';
 import { flipFrames, type FlipFrame } from './cardFlip';
 import { Layer, runFrames } from './frameScreen';
 import { BLACK, ScreenFade, everyFrame } from './screenFx';
@@ -53,7 +54,7 @@ const photoOf = (scene: Phaser.Scene, icon: string, tint: number): string => {
   return key;
 };
 
-/** Ficha de entrenador (trainer_card.c): A le da la vuelta y desde el reverso la cierra; B vuelve atrás. `color`: el del fundido. */
+/** Ficha de entrenador (trainer_card.c): A le da la vuelta y desde el reverso la cierra; B vuelve atrás. Con más de ocho medallas, izquierda y derecha las pasan. `color`: el del fundido. */
 export const runTrainerCard = async (ctx: MenuContext, color: number = BLACK): Promise<void> => {
   const { scene } = ctx;
   const config = await ctx.app.queries.gameConfig();
@@ -87,11 +88,17 @@ export const runTrainerCard = async (ctx: MenuContext, color: number = BLACK): P
   const canvas = scene.textures.exists(CARD) ? (scene.textures.get(CARD) as Phaser.Textures.CanvasTexture) : scene.textures.createCanvas(CARD, 240, 160)!;
   const flipping = layer.keep(scene.add.image(0, 0, CARD).setOrigin(0).setDepth(D + 1).setScrollFactor(0).setVisible(false));
 
+  // Las medallas, de ocho en ocho: se empieza por las últimas conseguidas. Con más de una página, dos flechas a los lados.
+  const pages = badgePages(state, config);
+  let page = pages.length - 1;
+  let arrows: ScrollArrow[] = [];
   let content = new Layer(scene, 'trainer_card', D + 3);
   let colon: { stop(): void } | null = null;
   const clear = (): void => {
     colon?.stop();
     colon = null;
+    arrows.forEach((arrow) => arrow.destroy());
+    arrows = [];
     content.destroy();
     content = new Layer(scene, 'trainer_card', D + 3);
   };
@@ -127,9 +134,13 @@ export const runTrainerCard = async (ctx: MenuContext, color: number = BLACK): P
     });
     content.image(portrait, at.portrait[0], at.portrait[1], D + 2, 0);
     for (let i = 0; i < stars; i++) content.image('star', 120 + 8 * i, 56, D + 2, 0);
-    config.flags.badges.slice(0, 8).forEach((flag, i) => {
-      if (state.hasFlag(flag)) content.image('badges', 32 + 24 * i, at.badges, D + 2, 0).setFrame(i);
+    const { first = 0, owned = [] } = pages[page] ?? {};
+    owned.forEach((has, i) => {
+      if (has) content.image('badges', 32 + 24 * i, at.badges, D + 2, 0).setFrame(first + i);
     });
+    // Solo la flecha del lado al que quedan páginas.
+    if (page > 0) arrows.push(new ScrollArrow(scene, 20, at.badges + 8, 'left', D + 3));
+    if (page < pages.length - 1) arrows.push(new ScrollArrow(scene, 224, at.badges + 8, 'right', D + 3));
   };
   const drawBack = (): void => {
     if (at.back.nameLeft !== undefined) content.text(data.name, at.back.nameLeft, 17, dark);
@@ -205,7 +216,17 @@ export const runTrainerCard = async (ctx: MenuContext, color: number = BLACK): P
   await fade.to(color, 0);
   se('se_rg_card_open');
   for (;;) {
-    const button = await runFrames(ctx, (b) => (b.new('a') ? 'a' : b.new('b') ? 'b' : undefined));
+    const button = await runFrames(ctx, (b) => (b.new('a') ? 'a' : b.new('b') ? 'b' : b.new('left') ? 'left' : b.new('right') ? 'right' : undefined));
+    // De lado, otra página de medallas (solo en el anverso y si la hay).
+    if (button === 'left' || button === 'right') {
+      const next = page + (button === 'left' ? -1 : 1);
+      if (back || !pages[next]) continue;
+      page = next;
+      se('se_select');
+      clear();
+      drawFront();
+      continue;
+    }
     if (back ? button === 'a' : button === 'b') break;
     await flip();
   }

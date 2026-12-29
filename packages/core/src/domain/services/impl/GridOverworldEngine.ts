@@ -191,6 +191,7 @@ export class GridOverworldEngine implements OverworldEngine {
       (water && !surfing && mode !== 'underwater') ||
       (surfing && !water) ||
       (surfing && targetTile.behavior === 'waterfall' && direction === 'up') ||
+      targetTile.behavior === 'whirlpool' ||
       occupied(target) ||
       (!surfing && mode !== 'underwater' && !elevationsCompatible(fromTile.elevation, targetTile.elevation)) ||
       !bikeCanEnter(mode, targetTile.behavior, direction, input.hop ?? false, fromTile.elevation)

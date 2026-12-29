@@ -1,6 +1,6 @@
 /** Los guiones que no son de ningún mapa de HeartGold pero hacen falta: la enfermera, dónde se despierta y qué ciudades se han visitado. */
 import type { HealLocation, ScriptCommand, WorldMapData } from '@pokejs/core';
-import { WEEK, badgeFlag } from './translate';
+import { CLOCK, badgeFlag } from './translate';
 import type { AnyLabel, MapScripts } from './scripts';
 
 /** Una orden de guion del motor. */
@@ -27,17 +27,19 @@ export const healScripts = (base: Readonly<Record<string, AnyLabel>>, nurse: str
   };
 };
 
-/**
- * El día de la semana, que en Johto decide quién está y qué abre. El motor sabe cuántos días faltan para que haga una semana desde uno
- * apuntado, y con eso se cuentan de siete en siete desde que empezó la partida, que siempre es lunes: no es el día de verdad.
- */
-export const weekScripts = (): Record<string, AnyLabel> => ({
-  [WEEK.script]: script(
-    cmd('specialvar', WEEK.today, WEEK.left), cmd('goto_if_eq', WEEK.today, 0, `${WEEK.script}_Monday`), cmd('goto_if_eq', WEEK.today, 1, `${WEEK.script}_Sunday`),
-    cmd('copyvar', 'VAR_0x800A', WEEK.today), cmd('setvar', WEEK.today, 8), cmd('subvar', WEEK.today, 'VAR_0x800A'), cmd('return'),
+/** Desde qué hora es cada momento del día, de la última a la primera (`sTimeOfDayByHour` de gf_rtc.c). Antes de la primera, madrugada. */
+const MOMENTS: readonly (readonly [hour: number, moment: number])[] = [[20, 3], [17, 2], [10, 1], [4, 0]];
+const LATE = 4;
+
+/** El guion que dice qué momento del día es, a partir de la hora del dispositivo: lo deja en VAR_RESULT. */
+export const clockScripts = (): Record<string, AnyLabel> => ({
+  [CLOCK.moment]: script(
+    cmd('specialvar', 'VAR_RESULT', CLOCK.hour),
+    // El primero cuya hora ya ha llegado.
+    ...MOMENTS.map(([hour, moment]) => cmd('goto_if_ge', 'VAR_RESULT', hour, `${CLOCK.moment}_${moment}`)),
+    cmd('setvar', 'VAR_RESULT', LATE), cmd('return'),
   ),
-  [`${WEEK.script}_Monday`]: script(cmd('special', WEEK.begin), cmd('setvar', WEEK.today, 1), cmd('return')),
-  [`${WEEK.script}_Sunday`]: script(cmd('setvar', WEEK.today, 0), cmd('return')),
+  ...Object.fromEntries(MOMENTS.map(([, moment]) => [`${CLOCK.moment}_${moment}`, script(cmd('setvar', 'VAR_RESULT', moment), cmd('return'))])),
 });
 
 /**

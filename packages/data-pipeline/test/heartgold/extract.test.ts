@@ -146,6 +146,9 @@ describe('un HeartGold en miniatura, de principio a fin', () => {
 
   it('la configuración parte de la base y pone lo suyo', () => {
     const config = data<Record<string, unknown>>('game_config');
+    // El árbol de la Ruta 29, contado desde la esquina del mapa; el del mapa que no está no sale.
+    expect(config['shakeTrees']).toMatchObject({ maps: { Route29: { slots: { common: [{ speciesId: 'pidgey', weight: 100 }] } } } });
+    expect(Object.keys((config['shakeTrees'] as { maps: object }).maps)).toEqual(['Route29']);
     expect(config).toMatchObject({
       starters: ['SPECIES_CHIKORITA', 'SPECIES_CYNDAQUIL', 'SPECIES_TOTODILE'], playerHome: { male: 'HEAL_LOCATION_NEW_BARK' }, regionalDexSize: 10, region: 'REGION_JOHTO', features: { 'followers.enabled': true, 'mapPreview.enabled': false },
       fieldMoves: { FIELD_MOVE_CUT: { unlockFlag: 'FLAG_BADGE02_GET' }, FIELD_MOVE_FLASH: { unlockFlag: null } }, inGameTrades: [{ nickname: 'ROCKY', species: 'pidgey', heldItem: 'potion' }],

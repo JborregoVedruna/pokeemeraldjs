@@ -105,6 +105,10 @@ export const TILE_BEHAVIORS = [
   'rock_stairs',
   /** Pared que se sube con Treparrocas. */
   'rock_climb',
+  /** Remolino: navegando no se pasa si no es con un movimiento. */
+  'whirlpool',
+  /** Árbol que se sacude de un cabezazo. */
+  'shake_tree',
   /** Escaleras que cambian de mapa empujando hacia ese lado (MB_UP_RIGHT_STAIR_WARP…) y escaleras mecánicas. */
   'stairs_up_right',
   'stairs_up_left',
@@ -289,7 +293,7 @@ export const ARROW_EXIT_DIRECTIONS: Partial<Record<TileBehavior, Direction>> = {
 
 /** Agua por la que se navega con Surf (TILE_FLAG_SURFABLE). */
 export const isSurfable = (behavior: TileBehavior): boolean =>
-  behavior === 'deep_water' || behavior === 'fast_water' || behavior === 'pond_water' || behavior === 'dive_water' || behavior === 'calm_dive_water' || behavior === 'waterfall' ||
+  behavior === 'deep_water' || behavior === 'fast_water' || behavior === 'pond_water' || behavior === 'dive_water' || behavior === 'calm_dive_water' || behavior === 'waterfall' || behavior === 'whirlpool' ||
   behavior === 'seaweed' || behavior === 'no_surfacing' || behavior === 'seaweed_no_surfacing' ||
   behavior === 'current_south' || behavior === 'current_north' || behavior === 'current_west' || behavior === 'current_east';
 

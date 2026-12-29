@@ -33,7 +33,9 @@ export interface MapConnection {
 
 export type EncounterMethod = 'land' | 'water' | 'rock_smash' | 'fishing_old' | 'fishing_good' | 'fishing_super'
   /** Los que solo salen buscándolos (hidden_mons, el DexNav); su tasa dice dónde: 0 en tierra, 1 en el agua. */
-  | 'hidden';
+  | 'hidden'
+  /** Los que caen de un árbol al sacudirlo (`ShakeTrees.ts`): no van en las tablas del mapa. */
+  | 'shake_tree';
 
 export interface EncounterSlot {
   readonly speciesId: SpeciesId;

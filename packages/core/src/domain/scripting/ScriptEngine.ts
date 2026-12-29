@@ -8,7 +8,7 @@ import { feederAt, flavorRelation } from '../pokeblock/Pokeblock';
 import { isMiragePresent } from '../world/Mirage';
 import { lapPuzzleStep } from '../world/LapPuzzle';
 import { DEFAULT_SIZE_RECORD, compareSize, formatSizeRecord, monSize } from '../pokemon/SizeRecord';
-import { trainerStars } from '../player/TrainerCard';
+import { cardBadges, trainerStars } from '../player/TrainerCard';
 import type { SpecialAction } from './SpecialActions';
 import type { PokedexSummary } from '../pokedex/Pokedex';
 import { PlayerState } from '../player/PlayerState';
@@ -153,7 +153,7 @@ export type ScriptEffect =
   /** Efecto de un movimiento de campo; `partySlot` es el Pokémon que lo usa. */
   | { readonly kind: 'field_effect'; readonly effect: FieldEffect; readonly partySlot: number; /** Sin la pose del jugador (lo hace el Pokémon que lo sigue). */ readonly noPose?: true }
   /** Encuentro salvaje especial (romper una roca con Golpe Roca…); VAR_RESULT = 1 si hay combate. */
-  | { readonly kind: 'wild_encounter'; readonly method: 'rock_smash' }
+  | { readonly kind: 'wild_encounter'; readonly method: 'rock_smash' | 'shake_tree' }
   /** showitemdescription y hideitemdescription: el objeto (null: se quita). */
   | { readonly kind: 'item_description'; readonly item: string | null }
   /** Specials de los árboles de bayas: los resuelve la aplicación con el estado del árbol. */
@@ -379,7 +379,7 @@ const RUNNER_ACTIONS: ReadonlySet<string> = new Set([
   'recap.rest',
   'sky_battle.try', 'mining.play', 'trash_cans.set', 'teleporter.housing', 'teleporter.cable', 'ferry.number', 'ferry.left_of_sailor', 'ferry.sail', 'cruise_ship.depart', 'exhibit.open', 'exhibit.close', 'trainer_tower.call', 'trainer_tower.outside_lobby', 'pokedex.mark_seen', 'dossier.unlock_note', 'dossier.set_look', 'pokedex.is_national', 'party.has_species', 'party.has_own_species', 'mon.massage', 'request.sample', 'trophies.update', 'starter_move.offer', 'starter_move.learned', 'slots.random_machine', 'starter.species', 'trainer_card.brags', 'pokedex.count', 'player.mount_bike', 'player.start_surfing', 'player.stop_surfing', 'player.fall',
   'item_ball.load', 'rock_smash.roll', 'rock_smash.item', 'dowsing.quiet', 'dowsing.update',
-  'clock.week_count', 'battle.white_out', 'music.fade_out', 'orb_effect.start', 'orb_effect.fade_out', 'camera.spawn', 'camera.remove',
+  'clock.week_count', 'clock.weekday', 'clock.hour', 'battle.white_out', 'music.fade_out', 'orb_effect.start', 'orb_effect.fade_out', 'camera.spawn', 'camera.remove',
   'follower.update', 'follower.remove', 'event_ticket.give', 'puzzle.step_limit', 'puzzle.step_limit_show', 'hide_and_seek.above_grass', 'hide_and_seek.clear_grass',
   'scene.play', 'thin_ice.restore', 'weekly_gift.days_left', 'weekly_gift.set_received',
   'spray.last_type', 'spray.count', 'spray.first', 'spray.menu', 'spray.apply',
@@ -413,7 +413,7 @@ const BRAILLE_CURSOR_X = 27;
 /** Valor propio de una tabla por nombre (sin mirar el prototipo: un special llamado "toString" no cuenta). */
 const ownValue = <T>(table: Readonly<Record<string, T>>, key: string): T | undefined => (Object.hasOwn(table, key) ? table[key] : undefined);
 
-export type FieldEffect = 'cut_tree' | 'cut_grass' | 'rock_smash' | 'strength' | 'surf' | 'waterfall' | 'dive' | 'rock_climb' | 'defog';
+export type FieldEffect = 'cut_tree' | 'cut_grass' | 'rock_smash' | 'strength' | 'surf' | 'waterfall' | 'dive' | 'rock_climb' | 'defog' | 'whirlpool' | 'shake_tree';
 
 const FIELD_EFFECTS: Readonly<Record<string, FieldEffect>> = {
   FLDEFF_USE_CUT_ON_TREE: 'cut_tree',
@@ -425,6 +425,8 @@ const FIELD_EFFECTS: Readonly<Record<string, FieldEffect>> = {
   FLDEFF_USE_DIVE: 'dive',
   FLDEFF_USE_ROCK_CLIMB: 'rock_climb',
   FLDEFF_DEFOG: 'defog',
+  FLDEFF_USE_WHIRLPOOL: 'whirlpool',
+  FLDEFF_SHAKE_TREE: 'shake_tree',
 };
 
 export type BerryTreeAction = 'data' | 'name' | 'count' | 'choose' | 'plant' | 'pick' | 'remove' | 'water' | 'water_anim'
@@ -786,8 +788,8 @@ export class ScriptEngine {
         case 'setflag': {
           if (typeof a0 !== 'string') continue;
           player = player.setFlag(a0);
-          // Las medallas son flags (las de config.flags.badges, en orden); además quedan en la lista de medallas.
-          const badge = this.config.flags.badges.indexOf(a0) + 1;
+          // Las medallas son flags (las que enseña la ficha, en orden); además quedan en la lista de medallas.
+          const badge = cardBadges(this.config).indexOf(a0) + 1;
           if (badge > 0 && !player.data.badges.includes(`badge${badge}`)) player = player.with({ badges: [...player.data.badges, `badge${badge}`] });
           continue;
         }
@@ -1554,6 +1556,7 @@ export class ScriptEngine {
           if (berry) return finish({ kind: 'berry_tree', action: berry });
           if (action === 'party.heal') return finish({ kind: 'heal_party' });
           if (action === 'wild.rock_smash') return finish({ kind: 'wild_encounter', method: 'rock_smash' });
+          if (action === 'wild.shake_tree') return finish({ kind: 'wild_encounter', method: 'shake_tree' });
           // Personaje que cambia de papel y frase de moda: el juego dice qué acción hace cada special.
           const npcAction = ownValue(this.config.rotatingNpc.specials, a0);
           if (npcAction) return finish({ kind: 'rotating_npc', action: npcAction });

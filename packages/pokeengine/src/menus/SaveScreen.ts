@@ -1,4 +1,4 @@
-import { errorText, text as tr } from '@pokejs/core';
+import { badgeCount, errorText, text as tr } from '@pokejs/core';
 import { GbaText, TEXT_COLORS, type TextColors } from '../gba/GbaText';
 import { GbaWindow } from '../gba/GbaWindow';
 import { PlayerState, pokedexSummary, type SaveSlotSummary } from '@pokejs/core';
@@ -38,7 +38,7 @@ export const runSave = async (ctx: MenuContext, write?: (slot: string) => Promis
   };
   const rows: [string, string][] = [
     [tr('gText_SavingPlayer'), data.name],
-    [tr('gText_SavingBadges'), String(config.flags.badges.filter((f) => state.hasFlag(f)).length)],
+    [tr('gText_SavingBadges'), String(badgeCount(state, config))],
     ...(hasDex ? [[tr('gText_SavingPokedex'), String(dex.regional.caught)] as [string, string]] : []),
     [tr('gText_SavingTime'), formatPlayTime(ctx.app.queries.playTimeMs())],
   ];

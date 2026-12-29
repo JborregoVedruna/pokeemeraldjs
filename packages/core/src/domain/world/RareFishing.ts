@@ -13,7 +13,7 @@ export const rareFishingSpot = (map: WorldMap, at: TilePositionData, rare: NonNu
   for (let y = 0; y < map.data.height && !found; y++) {
     for (let x = 0; x < map.data.width && !found; x++) {
       const behavior = map.tileAt(TilePosition.of(x, y)).behavior;
-      if (!isSurfable(behavior) || behavior === 'waterfall') continue;
+      if (!isSurfable(behavior) || behavior === 'waterfall' || behavior === 'whirlpool') continue;
       spot += 1;
       if (x === at.x && y === at.y) found = spot;
     }

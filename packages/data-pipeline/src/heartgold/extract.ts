@@ -8,10 +8,13 @@ import { distribute, filesIn } from '../lib/distribute';
 import { decodeIndexed, decodeOwnRgba, encodeRgba } from '../lib/png';
 import { mergeBank, samplesOf, songNames, type SoundBank } from './audio';
 import { extractCharacters, type Picture } from './characters';
-import { healScripts, visitScripts, weekScripts } from './common';
+import { healScripts, visitScripts, clockScripts } from './common';
 import { gameConfig } from './config';
 import { dexAreas, dexLayout } from './dex';
+import { badgePictures } from './badges';
 import { readEncounters } from './encounters';
+import { fieldMoveScripts } from './fieldMoves';
+import { readShakeTrees } from './headbutt';
 import { Pickups, type EventFile } from './events';
 import { frameOf, isOutside, reachable, type Frame } from './frame';
 import texts from './game-en.json';
@@ -221,6 +224,12 @@ class HeartGoldExtraction {
         return { name: this.sections.get(section) ?? '', section };
       },
       sections: [...this.sections.keys()], trades: readTrades(source, this.messages.bank(TRADE_BANK), national, itemNames), dexSize: Math.max(...Object.values(dex)),
+      // Los ficheros nombran cada mapa por su código (`R29`).
+      shakeTrees: readShakeTrees(source, (code) => {
+        const header = world.headers.find((h) => h.code === code);
+        const place = header && world.places.get(header.number);
+        return place ? { name: place.name, origin: this.frame(place) } : null;
+      }, (m) => this.warn(m)),
     });
     this.save('game_config', config);
     const own = Object.entries(TEXTS).filter(([k]) => k.startsWith('strings.')).map(([k, v]) => [k.slice(8), v] as const);
@@ -250,7 +259,7 @@ class HeartGoldExtraction {
       return header ? [{ name: place.name, header, origin: { x, z }, places: new Map(people.flatMap((e) => ('localIdName' in e && e.localIdName ? [[e.localIdName, e.at] as const] : []))) }] : [];
     });
     const missing = new Map<string, number>();
-    const own: Record<string, AnyLabel> = { ...trainers, ...shopScripts(source, machines, hasItem, { mart: standard('std_pokemart'), special: standard('std_special_mart') }), ...healScripts(base.labels, standard('std_nurse_joy'), MOM), ...weekScripts(), [UNKNOWN_TEXT]: { kind: 'text', text: '…' } };
+    const own: Record<string, AnyLabel> = { ...trainers, ...shopScripts(source, machines, hasItem, { mart: standard('std_pokemart'), special: standard('std_special_mart') }), ...healScripts(base.labels, standard('std_nurse_joy'), MOM), ...clockScripts(), ...fieldMoveScripts(), [UNKNOWN_TEXT]: { kind: 'text', text: '…' } };
     // De la base, lo que nombran la configuración y los mapas, y lo que llama el motor por su nombre.
     const events = extracted.flatMap((m) => m.events.flatMap((e) => ('scriptId' in e && e.scriptId ? [String(e.scriptId)] : [])));
     const named = [...JSON.stringify(config).matchAll(/"(\w+)"/g)].map((m) => m[1] ?? '');
@@ -265,6 +274,7 @@ class HeartGoldExtraction {
   private screens(characters: readonly Picture[]): void {
     const { source } = this;
     this.pictures(titlePictures(source, decodeIndexed));
+    this.pictures(badgePictures(source));
     for (const name of INTRO_ASSETS) this.write(`assets/intro/${name.replace('birch', 'professor')}.png`, readFileSync(join(this.dirs.intro, `assets/intro/${name}.png`)));
     // Los retratos de DS son del doble de alto: Oak es el de Rojo Fuego (con sitio debajo para que pise el foco), y los protagonistas, los de los combates.
     const oakPicture = decodeOwnRgba(readFileSync(join(this.dirs.base, 'assets/oak/oak.png')));

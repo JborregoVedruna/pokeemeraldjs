@@ -724,6 +724,8 @@ export interface IScriptPresenterPort {
    * El Pokémon que usa un movimiento de campo cruza la pantalla y grita (FLDEFF_FIELD_MOVE_SHOW_MON); con `pose`, antes el
    * jugador se quita la gorra (SetPlayerAvatarFieldMove).
    */
+  /** El jugador embiste el árbol que tiene delante y caen hojas; acaba cuando el árbol se queda quieto. */
+  playTreeShake?(tree: { readonly x: number; readonly y: number }, facing: Direction): Promise<void>;
   /** Treparrocas: subirse a la pared, un tramo (también en diagonal) o el salto de llegada. */
   playRockClimb?(step: { readonly kind: 'mount' | 'ride' | 'dismount'; readonly to: { readonly x: number; readonly y: number }; readonly facing: Direction }): Promise<void>;
   /** La pose de usar un movimiento de campo, sin ningún Pokémon (el Buscapelea). */

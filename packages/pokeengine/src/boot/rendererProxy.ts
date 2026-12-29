@@ -141,6 +141,7 @@ export const rendererProxy = (renderer: () => IRendererPort | null, onReset: () 
   setFlashLevel: (l, a) => renderer()?.setFlashLevel(l, a) ?? Promise.resolve(),
   setWeather: (w) => renderer()?.setWeather(w) ?? Promise.resolve(),
   showRegionMap: (v, fly) => renderer()?.showRegionMap(v, fly) ?? Promise.resolve(-1),
+  playTreeShake: (tree, facing) => renderer()?.playTreeShake?.(tree, facing) ?? Promise.resolve(),
   playRockClimb: (step) => renderer()?.playRockClimb?.(step) ?? Promise.resolve(),
   playPlayerPose: () => renderer()?.playPlayerPose?.() ?? Promise.resolve(),
   showDowsing: (v) => renderer()?.showDowsing?.(v) ?? Promise.resolve(),

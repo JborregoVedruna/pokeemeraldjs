@@ -563,6 +563,11 @@ export class PhaserRenderer implements IRendererPort {
     return this.overworld()?.showRegionMap(view, fly) ?? -1;
   }
 
+  /** El jugador embiste un árbol y caen hojas. */
+  async playTreeShake(...args: Parameters<OverworldScene['playTreeShake']>): Promise<void> {
+    await this.overworld()?.playTreeShake(...args);
+  }
+
   /** Un paso de Treparrocas. */
   async playRockClimb(step: Parameters<OverworldScene['playRockClimb']>[0]): Promise<void> {
     await this.overworld()?.playRockClimb(step);

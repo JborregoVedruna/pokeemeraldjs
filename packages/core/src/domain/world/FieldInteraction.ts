@@ -29,12 +29,15 @@ export const waterScriptFor = (player: PlayerState, map: WorldMap, config: GameC
   const mode = player.data.movementMode;
   const front = player.position.step(player.facing);
   const frontTile = map.contains(front) ? map.tileAt(front) : null;
-  if (frontTile && mode !== 'surf' && mode !== 'underwater' && isSurfable(frontTile.behavior) && frontTile.behavior !== 'waterfall') {
+  if (frontTile && mode !== 'surf' && mode !== 'underwater' && isSurfable(frontTile.behavior) && frontTile.behavior !== 'waterfall' && frontTile.behavior !== 'whirlpool') {
     return scripts.surf && canUseFieldMove(player, config, 'FIELD_MOVE_SURF') ? scripts.surf : null;
   }
   if (frontTile?.behavior === 'waterfall' && mode === 'surf') {
     return canUseFieldMove(player, config, 'FIELD_MOVE_WATERFALL') && player.facing === 'up' ? scripts.waterfall ?? null : scripts.waterfallBlocked ?? null;
   }
+  // El remolino y el árbol: preguntan aunque nadie sepa el movimiento (el script lo dice).
+  if (frontTile?.behavior === 'whirlpool' && mode === 'surf') return scripts.whirlpool ?? null;
+  if (frontTile?.behavior === 'shake_tree' && scripts.shakeTree) return scripts.shakeTree;
   // La pared de roca: pregunta aunque nadie sepa treparla (el script lo dice).
   if (frontTile?.behavior === 'rock_climb' && mode === 'walk' && fieldMoveExists(config, 'FIELD_MOVE_ROCK_CLIMB')) return scripts.rockClimb ?? null;
   const here = map.contains(player.position) ? map.tileAt(player.position) : null;

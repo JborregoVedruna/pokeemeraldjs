@@ -97,8 +97,8 @@ export const badgeFlag = (badge: string): string => {
   return `FLAG_BADGE${String(n + 1).padStart(2, '0')}_GET`;
 };
 
-/** El guion que dice qué día de la semana es y la variable donde lo deja (0, domingo). */
-export const WEEK = { script: 'Script_Weekday', today: 'VAR_WEEKDAY', start: 'VAR_WEEK_START', left: 'WeekDaysLeft', begin: 'WeekBegin' } as const;
+/** Lo que preguntan los guiones al reloj: el día de la semana (0, domingo), la hora y el momento del día (0 mañana, 1 día, 2 tarde, 3 noche y 4 madrugada). */
+export const CLOCK = { weekday: 'GetWeekday', hour: 'GetCurrentHour', moment: 'Script_TimeOfDay' } as const;
 /** La variable que dice a qué errante se suelta: 0, Raikou; 1, Entei; 2, Latias; 3, Latios. */
 export const ROAMER_VAR = 'VAR_ROAMER_RELEASED';
 
@@ -643,8 +643,8 @@ class BankTranslator {
       case 'SetObjectFacingAndUpdateDraw': return [cmd('turnobject', this.person(a), FACINGS[b ?? ''] ?? 'DIR_SOUTH')];
       case 'ChangeObjectMovement': case 'SetObjectMovementType': return [cmd('setobjectmovementtype', this.person(a), movementType(Number(b) || 0))];
       case 'SpinObject': return [];
-      case 'GetCurrentTimeOfDay': return [cmd('setvar', variableName(a ?? ''), 1)];
-      case 'GetCurrentHour': return [cmd('setvar', variableName(a ?? ''), 12)];
+      case 'GetCurrentTimeOfDay': return this.into(a, cmd('call', CLOCK.moment));
+      case 'GetCurrentHour': return [cmd('specialvar', variableName(a ?? ''), CLOCK.hour)];
       case 'GetPlayerState': return [cmd('setvar', variableName(a ?? ''), 0)];
       case 'NameRival': return [cmd('setvar', variableName(a ?? ''), 0)];
       case 'GiveRunningShoes': return [cmd('setflag', 'FLAG_SYS_B_DASH')];
@@ -662,8 +662,7 @@ class BankTranslator {
       case 'Surf': return [cmd('goto', 'EventScript_UseSurf')];
       case 'Waterfall': return [cmd('goto', 'EventScript_UseWaterfall')];
       case 'RockClimb': return [cmd('goto', 'EventScript_UseRockClimb')];
-      // El motor no dice qué día es: se llevan los de la semana del juego (weekScripts de common.ts).
-      case 'GetWeekday': return [cmd('call', WEEK.script), cmd('copyvar', variableName(a ?? ''), WEEK.today)];
+      case 'GetWeekday': return [cmd('specialvar', variableName(a ?? ''), CLOCK.weekday)];
       case 'CreateRoamer': return [cmd('setvar', ROAMER_VAR, Number(a)), cmd('special', 'InitRoamer')];
       // El motor hace seguidos el Salón de la Fama, los créditos y el guardado, así que va al final, cuando el guion ya lo ha dejado todo listo.
       case 'HOFCredits': return [cmd('special', 'EnterHallOfFame'), cmd('waitstate')];

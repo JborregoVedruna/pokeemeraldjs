@@ -117,6 +117,9 @@ export interface Game {
   at(): string;
 }
 
+/** A qué hora empiezan las partidas; una prueba puede ponerlo en otra (y dejarlo como estaba al acabar). */
+export const startTime = { at: Date.UTC(2026, 11, 23, 12) };
+
 const STEPS = [['up', 0, -1], ['down', 0, 1], ['left', -1, 0], ['right', 1, 0]] as const;
 /** El primer paso del camino más corto hasta (x, y). */
 const firstStep = (app: GameApplication, x: number, y: number): Spot['facing'] | null => {
@@ -209,7 +212,7 @@ export const startGame = async (save: string | null, answers: Answers = {}, seed
   const publisher = new InMemoryEventPublisher();
   publisher.subscribeAll((e) => events.push(e));
   // El reloj no se para: hay esperas (la TV, las bayas, las llamadas) que se miden con él.
-  let now = Date.UTC(2026, 11, 23, 12);
+  let now = startTime.at;
   const clock = { now: () => (now += 10), isoNow: () => new Date(now).toISOString() };
   const app = createGameApplication({ renderer, audio, data, storage: new InMemorySaveStorage(), events: publisher, random, clock }, services);
 

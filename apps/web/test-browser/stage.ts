@@ -30,10 +30,12 @@ export interface Stage extends RunningGame {
 export interface Label { readonly text: string; readonly x: number; readonly y: number }
 
 const saves = import.meta.glob('../../../packages/pokeemerald/saves/*.json', { import: 'default' });
+/** Las de HeartGold se piden con `johto/` delante. */
+const johtoSaves = import.meta.glob('../../../packages/pokeheartgold/saves/*.json', { import: 'default' });
 export const saveNames = Object.keys(saves).map((f) => f.split('/').pop()!.replace('.json', '')).sort();
 /** Una partida de prueba por su nombre. */
 export const readSave = async (name: string): Promise<{ player: Record<string, unknown> }> => {
-  const load = saves[`../../../packages/pokeemerald/saves/${name}.json`];
+  const load = name.startsWith('johto/') ? johtoSaves[`../../../packages/pokeheartgold/saves/${name.slice(6)}.json`] : saves[`../../../packages/pokeemerald/saves/${name}.json`];
   if (!load) throw new Error(`No existe la partida ${name}`);
   return structuredClone(await load()) as { player: Record<string, unknown> };
 };

@@ -2,7 +2,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import type { EncounterTable, WorldMapData } from '@pokejs/core';
 import { mergeBank, samplesOf, songNames, type SoundBank } from '../../src/heartgold/audio';
 import { elevationOf } from '../../src/heartgold/behaviors';
-import { healScripts, visitScripts, visitedFlag, weekScripts } from '../../src/heartgold/common';
+import { healScripts, visitScripts, visitedFlag, clockScripts } from '../../src/heartgold/common';
 import { dexAreas, dexLayout } from '../../src/heartgold/dex';
 import { readEncounters } from '../../src/heartgold/encounters';
 import { Pickups, eventsOf, graphicsOf, movementOf, movementType, type EventFile } from '../../src/heartgold/events';
@@ -216,10 +216,10 @@ describe('guiones propios', () => {
     expect(Object.keys(healScripts({}, 'N', 'm'))).toEqual(['N']);
   });
 
-  it('la semana empieza en lunes', () => {
-    const labels = weekScripts();
-    expect(line(labels, 'Script_Weekday')).toContain('setvar VAR_WEEKDAY 8; subvar VAR_WEEKDAY VAR_0x800A');
-    expect(line(labels, 'Script_Weekday_Monday')).toBe('special WeekBegin; setvar VAR_WEEKDAY 1; return');
+  it('el momento del día sale de la hora del dispositivo', () => {
+    const labels = clockScripts();
+    expect(line(labels, 'Script_TimeOfDay')).toBe('specialvar VAR_RESULT GetCurrentHour; goto_if_ge VAR_RESULT 20 Script_TimeOfDay_3; goto_if_ge VAR_RESULT 17 Script_TimeOfDay_2; goto_if_ge VAR_RESULT 10 Script_TimeOfDay_1; goto_if_ge VAR_RESULT 4 Script_TimeOfDay_0; setvar VAR_RESULT 4; return');
+    expect(line(labels, 'Script_TimeOfDay_3')).toBe('setvar VAR_RESULT 3; return');
   });
 
   it('al entrar en un sitio se apunta, antes de lo que ya hiciera', () => {
