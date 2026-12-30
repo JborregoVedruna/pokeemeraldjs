@@ -10228,7 +10228,7 @@
         "kind": "feint",
         "chance": 100,
         "params": {
-          "argument.brokeProtect": 0
+          "argument.brokeProtect": "B_MSG_FEINT"
         }
       }
     ],
@@ -17064,7 +17064,7 @@
         "kind": "feint",
         "chance": 100,
         "params": {
-          "argument.brokeProtect": 0
+          "argument.brokeProtect": "B_MSG_BROKE_THROUGH_PROTECT"
         }
       },
       {
@@ -17121,7 +17121,7 @@
         "kind": "feint",
         "chance": 100,
         "params": {
-          "argument.brokeProtect": 0
+          "argument.brokeProtect": "B_MSG_BROKE_THROUGH_PROTECT"
         }
       }
     ],
@@ -24667,7 +24667,7 @@
         "kind": "feint",
         "chance": 100,
         "params": {
-          "argument.brokeProtect": 0
+          "argument.brokeProtect": "B_MSG_BROKE_THROUGH_PROTECT"
         }
       }
     ],
@@ -29799,7 +29799,7 @@
         "kind": "feint",
         "chance": 100,
         "params": {
-          "argument.brokeProtect": 0
+          "argument.brokeProtect": "B_MSG_BROKE_THROUGH_PROTECT"
         }
       }
     ],

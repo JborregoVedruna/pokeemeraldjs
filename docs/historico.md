@@ -1535,3 +1535,9 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
 - El menú START de HeartGold no lleva las explicaciones de Rojo Fuego: con ocho opciones no caben.
 - **Vistas en pantalla las funciones que solo tenían tests:** combate aéreo, la IA jugando por el jugador, elegir equipo y combatir, volar desde el mapa, Oak con la chica y los
   créditos de Rojo Fuego hasta THE END (`test-browser/optionalScreens.test.ts`).
+- **Combate, varias cosas que no eran como en expansion** (salieron al escribir pruebas): Viento Afín no activaba Surcavientos ni Energía Eólica de los de su lado, y a un salvaje con
+  Ventosas, Perro Guardián o Arraigo se le echaba con Rugido (tampoco se decía por qué aguantaba con Arraigo). Pruebas nuevas de los casos raros: `battleCorners.test.ts`,
+  `battleBag.test.ts`, `frontierCorners.test.ts` y `lady.test.ts` (core), y `rareRoutines.test.ts`,
+  `rareCommands.test.ts` y `rareScripts.test.ts` (web). Con las protecciones: Amago, Golpe Umbrío y los demás que las atraviesan no las quitaban ni lo decían, y sí los paraban Vasta Guardia y
+  Anticipo; Escudo Tatami no hacía nada; Truco Defensa podía fallar al repetirse; el último en moverse podía protegerse; Llama Protectora paraba también los de estado; y las que cubren a todo el
+  lado decían el texto de protegerse uno. Con Lanzamiento: la Flecha Venenosa no envenenaba, las hierbas no hacían efecto y Polvo Escudo y la Capa Furtiva no lo paraban.

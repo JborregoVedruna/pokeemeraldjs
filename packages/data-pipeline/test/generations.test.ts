@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { SOURCE_ROOT } from '../src/config';
 import { ruleDefine } from '../src/extractors/features';
 import { changesByGeneration, differences, rulesIn } from '../src/extractors/generations';
+import { readMoves } from '../src/extractors/moves';
 import { SourceContext } from '../src/lib/SourceContext';
 import { layeredFile } from '../../pokeengine/files/layers.mjs';
 
@@ -25,6 +26,15 @@ describe('datos de otras generaciones', () => {
     expect(changesByGeneration('updatedMoveData', (g) => (g < 4 ? 'a' : g === 6 ? 'b' : g === CHAMPIONS ? 'a' : null))).toEqual([
       { rule: 'updatedMoveData', from: 1, to: 3, changes: 'a' }, { rule: 'updatedMoveData', from: 6, to: 6, changes: 'b' }, { rule: 'updatedMoveData', from: CHAMPIONS, to: CHAMPIONS, changes: 'a' },
     ]);
+  });
+
+  it.runIf(there)('los movimientos salen igual que en moves.json, y los que quitan la protección dicen con qué texto', () => {
+    const published = read<Move[]>('moves.json');
+    const broke = (list: readonly Move[]): [string, unknown][] => list.flatMap((m) => m.secondaryEffects.filter((e) => e.kind === 'feint').map((e): [string, unknown] => [String(m.id), e.params?.['argument.brokeProtect']]));
+    const now = broke(readMoves(new SourceContext(SOURCE_ROOT), new Set()));
+    expect(broke(published)).toEqual(now);
+    expect(now.filter(([, text]) => text === 'B_MSG_FEINT').map(([id]) => id)).toEqual(['feint']);
+    expect(now.filter(([, text]) => text === 'B_MSG_BROKE_THROUGH_PROTECT')).toHaveLength(4);
   });
 
   it('battle_generations.json: reglas y movimientos que existen, sin pisarse', () => {

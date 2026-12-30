@@ -61,7 +61,9 @@ const WRAP_TEXT: Readonly<Record<string, string>> = {
 };
 
 /** Protecciones que solo paran los movimientos que hacen daño (Escudo Real, Obstrucción, Telatrampa). */
-const DAMAGE_ONLY_PROTECT = new Set(['kings_shield', 'obstruct', 'silk_trap']);
+const DAMAGE_ONLY_PROTECT = new Set(['kings_shield', 'obstruct', 'silk_trap', 'burning_bulwark']);
+/** Los que protegen a todo el lado y no a uno (PROTECT_TYPE_SIDE). */
+const SIDE_PROTECT = ['wide_guard', 'quick_guard', 'crafty_shield', 'mat_block'] as const;
 
 /** Estados del combatiente que pasa Relevo (Baton Pass) al que entra. */
 const BATON_PASS_VOL = ['confusion', 'substitute', 'leechSeedBy', 'trappedBy', 'cursed', 'perish', 'ingrain', 'aquaRing', 'magnetRise', 'telekinesis', 'embargo', 'lockOn', 'healBlock', 'ability', 'noRetreat', 'octolock'];
@@ -1018,17 +1020,12 @@ export class MoveExecutor {
       }
       const protection = this.protectionAgainst(draft, userRef, targetRef, move);
       if (protection) {
-        if (move.secondaryEffects.some((e) => e.kind === 'feint')) {
-          this.breakProtection(draft, targetRef);
-          draft.message('STRINGID_FELLFORFEINT', this.pair(draft, userRef, targetRef));
-        } else {
-          draft.endAnimation();
-          draft.anim(targetRef, 'protected');
-          draft.message('protected', this.who(draft, targetRef));
-          if (this.makesContact(draft, userRef, move)) this.protectContact(draft, userRef, targetRef, protection);
-          if (move.effect.kind === 'recoil_if_miss') this.crash(draft, userRef, targetRef, move);
-          continue;
-        }
+        draft.endAnimation();
+        draft.anim(targetRef, 'protected');
+        draft.message('protected', this.who(draft, targetRef));
+        if (this.makesContact(draft, userRef, move)) this.protectContact(draft, userRef, targetRef, protection);
+        if (move.effect.kind === 'recoil_if_miss') this.crash(draft, userRef, targetRef, move);
+        continue;
       }
       // Habilidades que paran el movimiento (Absorbe Agua, Pararrayos, Insonorizar, Cuerpo Vívido…).
       if (this.abilities.blocksMove(draft, userRef, targetRef, move, this.moveType(draft, userRef, move))) continue;
@@ -1295,6 +1292,8 @@ export class MoveExecutor {
     switch (move.effect.kind) {
       case 'first_turn_only':
         // Sorpresa / Escaramuza: solo el primer turno en el campo.
+      case 'mat_block':
+        // Y Escudo Tatami.
         return (b?.turnsOnField ?? 0) > 0 ? true : null;
       case 'sucker_punch': {
         // Golpe Bajo: el objetivo tiene que ir a atacar y no haber actuado.
@@ -2101,6 +2100,9 @@ export class MoveExecutor {
       return;
     }
     switch (effect.kind) {
+      case 'feint':
+        this.breakProtection(draft, userRef, targetRef, String(effect.params?.['argument.brokeProtect'] ?? 'B_MSG_FEINT'));
+        return;
       case 'flinch':
         // Solo hace retroceder si el objetivo aún no ha actuado este turno.
         if (!draft.acted.has(refKey(ref)) && this.abilityOf(draft, ref) !== 'inner_focus' && activeGimmick(draft, ref) !== 'dynamax') draft.addVolatile(ref, 'flinch');
@@ -2467,17 +2469,24 @@ export class MoveExecutor {
         draft.addVolatile(userRef, 'focus_energy');
         draft.message('getting_pumped', this.who(draft, userRef));
         return;
+      case 'mat_block':
       case 'protect':
       case 'endure': {
         // Probabilidad que baja a un tercio con cada uso seguido (B_PROTECT_CHANCE Gen 6+).
         const method = String(move.effect.params?.['protectMethod'] ?? 'protect');
-        // Vasta Guardia y Anticipo solo fallan al repetirse en la 5.ª generación.
-        const free = (method === 'wide_guard' && gen(this.catalog, 'wideGuard') !== 5) || (method === 'quick_guard' && gen(this.catalog, 'quickGuard') !== 5);
-        if (!free && !this.keepsStreak(draft, userRef)) return fail();
-        if (method === 'wide_guard' || method === 'quick_guard' || method === 'crafty_shield') {
-          // Vasta Guardia, Anticipo y Truco Defensa protegen a todo el lado este turno.
+        // Si ya han actuado todos los demás, no queda de quién protegerse (IsLastMonToMove).
+        const last = move.effect.kind !== 'mat_block' && draft.activeRefs().every((ref) => refKey(ref) === refKey(userRef) || (draft.pokemon(ref)?.currentHp ?? 0) === 0 || draft.acted.has(refKey(ref)));
+        // Vasta Guardia y Anticipo solo fallan al repetirse en la 5.ª generación; Truco Defensa, nunca. Escudo Tatami solo sale una vez.
+        const free = (method === 'wide_guard' && gen(this.catalog, 'wideGuard') !== 5) || (method === 'quick_guard' && gen(this.catalog, 'quickGuard') !== 5) || method === 'crafty_shield' || method === 'mat_block';
+        if (last || (!free && !this.keepsStreak(draft, userRef))) {
+          // Al fallar se pierde la cuenta de las veces seguidas.
+          draft.setVol(userRef, 'protectStreak', undefined);
+          return fail();
+        }
+        if ((SIDE_PROTECT as readonly string[]).includes(method)) {
+          // Protegen a todo el lado este turno.
           draft.setField(`${method}:${userRef.side}`, draft.turn);
-          draft.message('protected_itself', this.who(draft, userRef));
+          draft.message('STRINGID_PROTECTEDTEAM', { ...atk, move: move.name });
           return;
         }
         draft.setVol(userRef, 'protectMethod', method);
@@ -2602,6 +2611,7 @@ export class MoveExecutor {
         if (conditions.tailwindTurns > 0) return fail();
         setSide(userRef.side, { tailwindTurns: gen(this.catalog, 'tailwindTurns') >= 5 ? 4 : 3 });
         draft.message('STRINGID_TAILWINDBLEW', { atk: this.nameOf(draft, userRef), atkSide: userRef.side });
+        this.abilities.tailwindStarted(draft, userRef.side, move);
         return;
       case 'spikes': {
         const c = draft.conditions[foeSide];
@@ -3632,13 +3642,18 @@ export class MoveExecutor {
     if (targetRef.side === userRef.side && targetRef.slot === userRef.slot) return null;
     // Los movimientos Z y Dinamax de daño atraviesan la protección (un cuarto del daño), salvo Maxibarrera.
     if (this.piercesProtection(move) && draft.vol(targetRef, 'protectMethod') !== 'max_guard') return null;
-    const side = targetRef.side;
-    if (draft.fieldNum(`wide_guard:${side}`) === draft.turn && draft.field[`wide_guard:${side}`] !== undefined && (move.target === 'all_opponents' || move.target === 'all_others') && move.category !== 'status') return 'wide_guard';
-    if (draft.fieldNum(`quick_guard:${side}`) === draft.turn && draft.field[`quick_guard:${side}`] !== undefined && move.priority > 0 && targetRef.side !== userRef.side) return 'quick_guard';
-    if (draft.fieldNum(`crafty_shield:${side}`) === draft.turn && draft.field[`crafty_shield:${side}`] !== undefined && move.category === 'status' && targetRef.side !== userRef.side) return 'crafty_shield';
+    const foe = targetRef.side !== userRef.side;
+    const guarded = (method: (typeof SIDE_PROTECT)[number]): boolean => draft.field[`${method}:${targetRef.side}`] !== undefined && draft.fieldNum(`${method}:${targetRef.side}`) === draft.turn;
+    // Truco Defensa para los de estado, también los que atraviesan lo demás.
+    if (guarded('crafty_shield') && move.category === 'status' && foe) return 'crafty_shield';
+    // MoveIgnoresProtect: Amago, Golpe Umbrío y los demás que atraviesan cualquier otra protección.
+    if (!move.flags.protectable) return null;
+    if (guarded('wide_guard') && (move.target === 'all_opponents' || move.target === 'all_others') && move.category !== 'status') return 'wide_guard';
+    if (guarded('quick_guard') && move.priority > 0 && foe) return 'quick_guard';
+    if (guarded('mat_block') && move.category !== 'status' && foe) return 'mat_block';
     // Puño Invisible y Taladro Perforante: los de contacto atraviesan la protección de uno (Gen 8-9).
     if (this.drillsThrough(draft, userRef, move) && draft.vol(targetRef, 'protectMethod') !== 'max_guard') return null;
-    if (!draft.hasVolatile(targetRef, 'protect') || !move.flags.protectable || targetRef.side === userRef.side) return null;
+    if (!draft.hasVolatile(targetRef, 'protect') || !foe) return null;
     const method = String(draft.vol(targetRef, 'protectMethod') ?? 'protect');
     if (DAMAGE_ONLY_PROTECT.has(method) && move.category === 'status') return null;
     return method;
@@ -3659,10 +3674,23 @@ export class MoveExecutor {
     return this.piercesProtection(move) && draft.hasVolatile(targetRef, 'protect') && draft.vol(targetRef, 'protectMethod') !== 'max_guard';
   }
 
-  /** Le quita la protección a quien se protegía (Amago). */
-  private breakProtection(draft: BattleDraft, targetRef: BattlerRef): void {
-    draft.removeVolatile(targetRef, 'protect');
-    for (const m of ['wide_guard', 'quick_guard', 'crafty_shield']) if (draft.fieldNum(`${m}:${targetRef.side}`) === draft.turn) draft.setField(`${m}:${targetRef.side}`, undefined);
+  /** HandleSetEffectFeint: el golpe deja sin protección a quien la tenía y a todo su lado (Amago, Golpe Umbrío…); si no había, no dice nada. */
+  private breakProtection(draft: BattleDraft, userRef: BattlerRef, targetRef: BattlerRef, text: string): void {
+    let broke = false;
+    // La suya, salvo Maxibarrera.
+    if (draft.hasVolatile(targetRef, 'protect') && draft.vol(targetRef, 'protectMethod') !== 'max_guard') {
+      draft.removeVolatile(targetRef, 'protect');
+      draft.setVol(targetRef, 'protectStreak', undefined);
+      broke = true;
+    }
+    // Las de todo el lado.
+    for (const method of SIDE_PROTECT) {
+      const key = `${method}:${targetRef.side}`;
+      if (draft.field[key] === undefined || draft.fieldNum(key) !== draft.turn) continue;
+      draft.setField(key, undefined);
+      broke = true;
+    }
+    if (broke) draft.message(text === 'B_MSG_FEINT' ? 'STRINGID_FELLFORFEINT' : 'STRINGID_BROKETHROUGHPROTECTION', this.pair(draft, userRef, targetRef));
   }
 
   /** Barbed: Barrera Espinosa daña 1/8, Escudo Real baja el Ataque, Búnker envenena, Obstrucción baja la Defensa… */
@@ -3782,7 +3810,8 @@ export class MoveExecutor {
   private flingEffect(draft: BattleDraft, userRef: BattlerRef, targetRef: BattlerRef): void {
     const id = draft.vol(userRef, 'usedItem');
     const item = typeof id === 'string' ? this.catalog.items.get(id) : undefined;
-    if (!item) return;
+    // Polvo Escudo y el Manto Opaco paran el efecto (IsMoveEffectBlockedByTarget).
+    if (!item || this.abilityOf(draft, targetRef) === 'shield_dust' || this.items.info(draft.pokemon(targetRef))?.effect === 'covert_cloak') return;
     switch (item.holdEffect) {
       case 'flame_orb':
         this.tryStatus(draft, targetRef, 'burn', STRUGGLE, false);
@@ -3793,22 +3822,30 @@ export class MoveExecutor {
       case 'light_ball':
         this.tryStatus(draft, targetRef, 'paralysis', STRUGGLE, false);
         return;
-      case 'poison_power':
-        this.tryStatus(draft, targetRef, 'poison', STRUGGLE, false);
+      case 'type_power':
+        // Flecha Venenosa.
+        if (item.holdType === 'poison') this.tryStatus(draft, targetRef, 'poison', STRUGGLE, false);
         return;
+      case 'mental_herb':
+        // Las hierbas le hacen su efecto a quien las recibe.
+        return this.lend(draft, targetRef, item.id, () => this.mentalHerb(draft, targetRef));
+      case 'white_herb':
+        return this.lend(draft, targetRef, item.id, () => this.items.whiteHerb(draft, targetRef, () => this.scr(draft, targetRef)));
       case 'flinch':
         if (!draft.acted.has(refKey(targetRef))) draft.addVolatile(targetRef, 'flinch');
         return;
       default:
-        if (item.pocket === 'berries') {
-          // El objetivo se come la baya lanzada.
-          const target = draft.pokemon(targetRef)!;
-          const own = target.heldItemId;
-          draft.updatePokemon(targetRef.side, target.uid, { heldItemId: item.id });
-          this.eatBerry(draft, targetRef);
-          draft.updatePokemon(targetRef.side, target.uid, { heldItemId: own });
-        }
+        // El objetivo se come la baya lanzada.
+        if (item.pocket === 'berries') this.lend(draft, targetRef, item.id, () => this.eatBerry(draft, targetRef));
     }
+  }
+
+  /** Usa `use` como si llevara ese objeto, y después vuelve a llevar el suyo. */
+  private lend(draft: BattleDraft, ref: BattlerRef, itemId: PokemonData['heldItemId'], use: () => void): void {
+    const mon = draft.pokemon(ref)!;
+    draft.updatePokemon(ref.side, mon.uid, { heldItemId: itemId });
+    use();
+    draft.updatePokemon(ref.side, mon.uid, { heldItemId: mon.heldItemId });
   }
 
   /** Bilis y Núcleo Castigo: ¿se le puede anular la habilidad? (no si ya lo está, si es de las que no se dejan o con Escudo Habilidad). */
@@ -4050,6 +4087,24 @@ export class MoveExecutor {
     draft.message('STRINGID_STOCKPILEDEFFECTWOREOFF', { atk: this.nameOf(draft, ref), atkSide: ref.side });
   }
 
+  /**
+   * HandleSetEffectRoar: ¿aguanta en el campo a quien lo quiere echar, sea salvaje o de un entrenador? (Dinamax, Comandar, Perro Guardián,
+   * Ventosas y Arraigo.) Si aguanta, ya se ha dicho por qué; Perro Guardián, con un ataque, se calla.
+   */
+  private staysIn(draft: BattleDraft, userRef: BattlerRef, targetRef: BattlerRef, move: Move): boolean {
+    const fails = (key = 'STRINGID_BUTITFAILED', params = {}): true => {
+      draft.message(key, params);
+      return true;
+    };
+    // DoesRoarFail: a uno de dos salvajes no se le echa mientras estén los dos, ni se echan entre ellos.
+    if (draft.kind === 'wild' && draft.isDouble && targetRef.side === 'opponent' && (userRef.side === 'opponent' || this.foesOf(draft, userRef).length > 1)) return fails();
+    if (isCommanderActive(draft, targetRef)) return fails();
+    if (this.abilityOf(draft, targetRef) === 'guard_dog') return move.category === 'status' ? fails() : true;
+    if (activeGimmick(draft, targetRef) === 'dynamax') return fails('STRINGID_MOVEBLOCKEDBYDYNAMAX');
+    if (targetRef.side !== userRef.side && this.abilities.resistsForceOut(draft, targetRef)) return true;
+    return draft.num(targetRef, 'ingrain') > 0 && fails('STRINGID_PKMNANCHOREDITSELF', { eff: this.nameOf(draft, targetRef), effSide: targetRef.side });
+  }
+
   /** Rugido / Remolino / Teletransporte: en un salvaje, se acaba el combate; contra un entrenador, sale otro al azar. */
   private forceOut(draft: BattleDraft, userRef: BattlerRef, targetRef: BattlerRef, move: Move): void {
     // Teletransporte (8.ª en adelante): el que tiene a quién sacar se cambia; el salvaje huye.
@@ -4057,19 +4112,16 @@ export class MoveExecutor {
       if (!this.requestSwitchOut(draft, userRef, false, false)) draft.message('STRINGID_BUTITFAILED', {});
       return;
     }
-    if (draft.kind === 'wild' && draft.fieldNum('noRunning') > 0) return void draft.message('STRINGID_BUTITFAILED', {});
-    if (draft.kind === 'wild') {
+    const wild = draft.kind === 'wild';
+    if (wild && draft.fieldNum('noRunning') > 0) return void draft.message('STRINGID_BUTITFAILED', {});
+    if (move.effect.kind !== 'teleport' && this.staysIn(draft, userRef, targetRef, move)) return;
+    if (wild) {
       if (move.effect.kind === 'teleport' && userRef.side === 'opponent') draft.message('STRINGID_WILDPKMNFLED', { buff1: this.nameOf(draft, userRef) });
       else if (move.effect.kind === 'teleport') draft.message('got_away_safely');
       draft.forcedEnd = move.effect.kind === 'teleport' && userRef.side === 'opponent' ? 'opponent_fled' : 'fled';
       return;
     }
     if (move.effect.kind === 'teleport') return void draft.message('STRINGID_BUTITFAILED', {});
-    if (activeGimmick(draft, targetRef) === 'dynamax') return void draft.message('STRINGID_MOVEBLOCKEDBYDYNAMAX', {});
-    if (isCommanderActive(draft, targetRef)) return void draft.message('STRINGID_BUTITFAILED', {});
-    if (targetRef.side !== userRef.side && this.abilities.resistsForceOut(draft, targetRef)) return;
-    const target = draft.pokemon(targetRef);
-    if (!target || draft.num(targetRef, 'ingrain') > 0) return void draft.message('STRINGID_BUTITFAILED', {});
     const bench = draft.parties[targetRef.side].filter((p) => p.currentHp > 0 && !p.isEgg && !draft.active[targetRef.side].some((b) => b?.pokemonUid === p.uid));
     const next = bench[this.random.nextInt(Math.max(1, bench.length))];
     if (!next) return void draft.message('STRINGID_BUTITFAILED', {});

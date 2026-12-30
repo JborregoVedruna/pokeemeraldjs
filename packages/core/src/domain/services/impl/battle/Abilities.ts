@@ -952,11 +952,7 @@ export class Abilities {
         break;
       case 'electromorphosis':
       case 'wind_power':
-        if (alive && (ability === 'electromorphosis' || this.isWind(move))) {
-          this.popup(draft, targetRef);
-          draft.setVol(targetRef, 'charged', 1);
-          draft.message('STRINGID_BEINGHITCHARGEDPKMNWITHPOWER', { eff: this.exec.nameOf(draft, targetRef), effSide: targetRef.side, move: move.name });
-        }
+        if (alive && (ability === 'electromorphosis' || this.isWind(move))) this.chargeUp(draft, targetRef, move);
         break;
       case 'cotton_down':
         this.popup(draft, targetRef);
@@ -1247,14 +1243,28 @@ export class Abilities {
     });
   }
 
-  /** ¿Huye siempre? (Fuga.) */
-  canAlwaysFlee(draft: BattleDraft, ref: BattlerRef): boolean {
-    return this.exec.abilityOf(draft, ref) === 'run_away';
+  /** BattleScript_WindPowerActivates: el siguiente movimiento Eléctrico pega el doble. */
+  private chargeUp(draft: BattleDraft, ref: BattlerRef, move: Move): void {
+    this.popup(draft, ref);
+    draft.setVol(ref, 'charged', 1);
+    draft.message('STRINGID_BEINGHITCHARGEDPKMNWITHPOWER', { eff: this.exec.nameOf(draft, ref), effSide: ref.side, move: move.name });
   }
 
-  /** Ventosas / Peso: no le pueden obligar a salir. */
+  /** BS_TryWindRiderPower: al levantarse Viento Afín, Surcavientos sube el ataque y Energía Eólica se carga, en todo el lado. */
+  tailwindStarted(draft: BattleDraft, side: BattlerRef['side'], move: Move): void {
+    for (const ref of draft.activeRefs(side)) {
+      if (!this.alive(draft, ref)) continue;
+      const ability = this.exec.abilityOf(draft, ref);
+      if (ability === 'wind_rider') {
+        this.popup(draft, ref);
+        this.stat(draft, ref, 'attack', 1);
+      } else if (ability === 'wind_power') this.chargeUp(draft, ref, move);
+    }
+  }
+
+  /** Ventosas: no le pueden obligar a salir. */
   resistsForceOut(draft: BattleDraft, ref: BattlerRef): boolean {
-    if (this.exec.abilityOf(draft, ref) === 'suction_cups' || this.exec.abilityOf(draft, ref) === 'guard_dog') {
+    if (this.exec.abilityOf(draft, ref) === 'suction_cups') {
       this.popup(draft, ref);
       draft.message('STRINGID_PKMNANCHORSITSELFWITH', { eff: this.exec.nameOf(draft, ref), effSide: ref.side });
       return true;

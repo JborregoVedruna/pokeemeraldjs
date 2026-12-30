@@ -220,8 +220,8 @@ const paramValue = (raw: string, resolve: (e: string) => string, evaluate: (e: s
   if (r === 'TRUE' || r === 'FALSE') return r === 'TRUE';
   // Listas de efectos al azar ({ MOVE_EFFECT_BURN, … }): "burn,paralysis"; MOVE_EFFECT_NONE solo las cierra.
   if (/^\{\s*MOVE_EFFECT_/.test(r)) return [...r.matchAll(/MOVE_EFFECT_(\w+)/g)].map((m) => (m[1] ?? '').toLowerCase()).filter((x) => x !== 'none').join(',');
-  // Textos (STRINGID_*) y estados de los semiinvulnerables (STATE_ON_AIR…): tal cual.
-  if (/^(STRINGID_|STATE_)[A-Z0-9_]+$/.test(r)) return r;
+  // Textos (STRINGID_*, B_MSG_*) y estados de los semiinvulnerables (STATE_ON_AIR…): tal cual.
+  if (/^(STRINGID_|B_MSG_|STATE_)[A-Z0-9_]+$/.test(r)) return r;
   if (/^[A-Z][A-Z0-9_]*$/.test(r) && CONSTANT_PREFIXES.test(r)) return r.replace(CONSTANT_PREFIXES, '').toLowerCase();
   try {
     return evaluate(r);
