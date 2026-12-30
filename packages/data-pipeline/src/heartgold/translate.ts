@@ -946,6 +946,13 @@ class BankTranslator {
       case 'GetRandomMissingBackdrop': return [cmd('wardrobe', 'random_backdrop', variableName(a ?? ''))];
       case 'BufferFashionName': return [cmd('wardrobe', 'name', 0, v(b), Number(a))];
       case 'BufferBackgroundName': return [cmd('wardrobe', 'backdrop_name', 0, v(b), Number(a))];
+      // El vestidor, la foto que queda en su marco y su título.
+      case 'OpenDressUp': return [cmd('wardrobe', 'dress', variableName(b ?? ''), v(a), v(c))];
+      case 'FashionEntryIsSaved': return [cmd('wardrobe', 'has_photo', variableName(b ?? ''), v(a))];
+      case 'OpenAccessoryPortrait': return [cmd('wardrobe', 'show_photo', variableName(b ?? ''), v(a))];
+      case 'PromptEasyChatOneWord': return a === '0' ? [cmd('wardrobe', 'title', variableName(b ?? ''), 0)] : this.unknown(op, args);
+      // Eso ya lo deja hecho el título: la palabra en la foto y en el primer hueco de texto.
+      case 'FashionEntrySetMailWord': case 'BufferEasyChatWord': return [];
       case 'GetShinyLeafCount': return [cmd('mon', 'token_count', variableName(b ?? ''), v(a))];
       case 'TryGiveShinyLeafCrown': return [cmd('mon', 'give_crown', 0, v(a))];
       case 'FollowMonAddMood': return [cmd('followermood', v(a))];

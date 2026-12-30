@@ -1,4 +1,5 @@
-import { EMPTY_WARDROBE, backdropsLeft, giftsFull, hasRoomFor, withAccessory, withBackdrop, type WardrobeData, type WardrobeState } from '../../domain/fashion/Wardrobe';
+import { SpeciesId } from '../../domain/pokemon/Species';
+import { EMPTY_WARDROBE, MON_SPOT, backdropsLeft, giftsFull, hasRoomFor, withAccessory, withBackdrop, type FashionPhoto, type WardrobeData, type WardrobeState } from '../../domain/fashion/Wardrobe';
 import { text, textPages } from '../../shared/Texts';
 import type { IAudioPort } from '../ports/driven/IAudioPort';
 import type { IDataRepositoryPort } from '../ports/driven/IDataRepositoryPort';
@@ -20,6 +21,11 @@ export class WardrobeService {
     private readonly presenter: IRendererPort,
     private readonly audio: IAudioPort,
     private readonly random: IRandomPort,
+    private readonly words: {
+      /** Pide una palabra del chat fácil con ese título, o `null` si se sale. */
+      ask(title: string): Promise<number | null>;
+      text(word: number): Promise<string>;
+    },
   ) {}
 
   /** Los que hay en el juego, o `null` si no tiene. */
@@ -53,7 +59,7 @@ export class WardrobeService {
   }
 
   /** Hace una orden de guion (`wardrobe <orden> <variable> …`). `null` si no la conoce o el juego no tiene accesorios. */
-  async run(name: string, [a = 0, b = 0]: readonly number[]): Promise<WardrobeOutcome | null> {
+  async run(name: string, [a = 0, b = 0]: readonly number[], silent = false): Promise<WardrobeOutcome | null> {
     const data = await this.data();
     if (!data) return null;
     const flag = (yes: boolean): WardrobeOutcome => ({ value: yes ? 1 : 0 });
@@ -74,7 +80,45 @@ export class WardrobeService {
       // Su nombre, en el hueco de texto `b`.
       case 'name': return { strVars: { [b]: text(`wardrobe.accessory.${a}`) } };
       case 'backdrop_name': return { strVars: { [b]: text(`wardrobe.backdrop.${a}`) } };
+      // Vestir al del hueco `a` (con `b`, se explica): si se ha guardado la foto. Verla, y si hay alguna en ese marco.
+      case 'dress': return flag(!silent && (await this.dress(a, b !== 0)));
+      case 'has_photo': return flag(this.state.photos?.[a] !== undefined);
+      case 'show_photo': {
+        const photo = this.state.photos?.[a];
+        if (!photo || silent) return flag(!photo);
+        await this.presenter.showFashionPhoto?.(photo, { picture: await this.picture(photo.mon), title: photo.word === undefined ? '' : await this.words.text(photo.word) });
+        return flag(false);
+      }
+      // El título de la foto del jugador: se escribe una palabra, que queda también en el hueco `a`.
+      case 'title': {
+        const word = silent ? null : await this.words.ask(text('wardrobe.ask_title'));
+        const photo = this.state.photos?.[0];
+        if (word === null || !photo) return flag(false);
+        this.state = { ...this.state, photos: { ...this.state.photos, 0: { ...photo, word } } };
+        return { value: 1, strVars: { [a]: await this.words.text(word) } };
+      }
       default: return null;
     }
+  }
+
+  /** Viste a un Pokémon del equipo y guarda la foto en el marco del jugador (Task_DressUp). */
+  private async dress(slot: number, tutorial: boolean): Promise<boolean> {
+    const mon = this.session.requirePlayer().data.party[slot];
+    if (!mon || !this.presenter.openDressUp) return false;
+    const { accessories, backdrops } = this.state;
+    const species = await this.repository.getSpecies(mon.speciesId);
+    const who = { speciesId: String(mon.speciesId), name: mon.nickname ?? species.name, ...(mon.shiny ? { shiny: true as const } : {}) };
+    const photo = await this.presenter.openDressUp({
+      picture: await this.picture(who), tutorial, start: { mon: who, at: MON_SPOT, backdrop: backdrops[0] ?? 0, items: [] },
+      accessories: Object.entries(accessories).filter(([, count]) => count > 0).map(([id, count]) => ({ id: Number(id), count })), backdrops,
+    });
+    if (photo) this.state = { ...this.state, photos: { ...this.state.photos, 0: photo } };
+    return photo !== null;
+  }
+
+  /** El retrato de una especie. */
+  private async picture({ speciesId, shiny }: FashionPhoto['mon']): Promise<string> {
+    const { sprites } = await this.repository.getSpecies(SpeciesId(speciesId));
+    return shiny ? sprites.frontShiny : sprites.front;
   }
 }

@@ -1,6 +1,6 @@
 import type { ScratchCardsView } from '../overworld/ScratchCardsScreen';
 import type { ScratchCard, TilePuzzleGame, TilePuzzleRules, MachineClip, MachineRide, CameraSpot, MapDescent, MapStage, MessageOptions, BringPickView, MiningController, SpeechInk, LineSlotsGame, PhotoAlbumController, SealCaseController, AreaBoardController, AreaObjectsController, MapMachine, FlipCardsGame, Film } from '@pokejs/core';
-import type { DexNavSearchView, DiplomaView } from '@pokejs/core';
+import type { DexNavSearchView, DiplomaView, DressUpController, FashionPhoto } from '@pokejs/core';
 import { playBattleTransition } from '../battle/BattleTransitions';
 import { EvolutionScene, openEvolution } from '../scenes/EvolutionScene';
 import type { BattleCatalog, WarpEffect, TradeView, EvolutionView, BattleTransitionView, DemoBattleStep, BardPerformance } from '@pokejs/core';
@@ -807,6 +807,16 @@ export class PhaserRenderer implements IRendererPort {
   /** Las cápsulas de las Poké Balls. */
   async openSealCase(box: SealCaseController, at: number): Promise<{ readonly capsule: number } | null> {
     return (await this.overworld()?.openSealCase(box, at)) ?? null;
+  }
+
+  /** Viste a un Pokémon. */
+  async openDressUp(box: DressUpController): Promise<FashionPhoto | null> {
+    return (await this.overworld()?.openDressUp(box)) ?? null;
+  }
+
+  /** La foto de un Pokémon vestido. */
+  async showFashionPhoto(photo: FashionPhoto, view: { readonly picture: string; readonly title: string }): Promise<void> {
+    await this.overworld()?.showFashionPhoto(photo, view);
   }
 
   /** El tablero de las zonas del Safari. */

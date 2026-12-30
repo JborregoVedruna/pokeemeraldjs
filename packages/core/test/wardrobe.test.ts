@@ -1,17 +1,17 @@
 import { describe, expect, it, vi } from 'vitest';
 import { WardrobeService } from '../src/application/fashion/WardrobeService';
-import { backdropsLeft, giftsFull, hasRoomFor, registerTexts, withAccessory, withBackdrop, type PlayerState, type WardrobeData } from '../src';
+import { MON_SPOT, backdropsLeft, giftsFull, hasRoomFor, registerTexts, withAccessory, withBackdrop, type PlayerState, type WardrobeData } from '../src';
 import { MapId, playerAt } from './playerAt';
 
 const data: WardrobeData = { limits: [9, 9, 1], backdrops: 3, giftBackdrops: 2, gifts: [1, 2], fanfare: 'tachán' };
 
 /** El servicio, con lo que se dice y lo que suena. */
-const start = (wardrobe: WardrobeData | null = data) => {
-  const session = { player: playerAt(MapId('Town')), requirePlayer(): PlayerState { return this.player; } };
+const start = (wardrobe: WardrobeData | null = data, screens: Record<string, unknown> = {}, word: number | null = 7) => {
+  const session = { player: playerAt(MapId('Town'), { party: [{ speciesId: 'uno', nickname: null, shiny: false }, { speciesId: 'uno', nickname: 'Ana', shiny: true }] }), requirePlayer(): PlayerState { return this.player; } };
   const said: string[][] = [];
   const playFanfare = vi.fn(async () => undefined);
-  const presenter = { showMessage: async (pages: string[]) => { said.push(pages); return true; }, closeMessage: async () => undefined };
-  const service = new WardrobeService(session as never, { ...(wardrobe ? { getWardrobe: async () => wardrobe } : {}) } as never, presenter as never, { playFanfare } as never, { nextInt: (n: number) => n - 1 } as never);
+  const presenter = { showMessage: async (pages: string[]) => { said.push(pages); return true; }, closeMessage: async () => undefined, ...screens };
+  const service = new WardrobeService(session as never, { ...(wardrobe ? { getWardrobe: async () => wardrobe } : {}), getSpecies: async () => ({ name: 'Uno', sprites: { front: 'f.png', frontShiny: 's.png' } }) } as never, presenter as never, { playFanfare } as never, { nextInt: (n: number) => n - 1 } as never, { ask: async () => word, text: async (word) => `palabra ${word}` });
   return { service, said, playFanfare };
 };
 
@@ -62,5 +62,39 @@ describe('los accesorios y los fondos', () => {
     const { service, said } = start(null);
     await service.receive(0);
     expect([await service.run('give', [0, 1]), said]).toEqual([null, []]);
+  });
+
+  it('viste a uno, guarda su foto y le pone título', async () => {
+    const seen: unknown[] = [];
+    const openDressUp = vi.fn(async (box: { start: object }) => ({ ...box.start, backdrop: 1 }));
+    const { service } = start(data, { openDressUp, showFashionPhoto: async (...all: unknown[]) => { seen.push(all); } });
+    service.state = { accessories: { 1: 3, 2: 0 }, backdrops: [2] };
+    expect(await service.run('has_photo', [0])).toEqual({ value: 0 });
+    // Sin foto, ni título ni nada que ver.
+    expect(await service.run('title', [0])).toEqual({ value: 0 });
+    expect(await service.run('show_photo', [0])).toEqual({ value: 1 });
+    expect(await service.run('dress', [1, 1])).toEqual({ value: 1 });
+    expect(openDressUp).toHaveBeenCalledWith({ picture: 's.png', tutorial: true, accessories: [{ id: 1, count: 3 }], backdrops: [2], start: { mon: { speciesId: 'uno', name: 'Ana', shiny: true }, at: MON_SPOT, backdrop: 2, items: [] } });
+    expect(await service.run('has_photo', [0])).toEqual({ value: 1 });
+    expect(await service.run('show_photo', [0])).toEqual({ value: 0 });
+    expect(await service.run('title', [2])).toEqual({ value: 1, strVars: { 2: 'palabra 7' } });
+    await service.run('show_photo', [0]);
+    expect(seen).toMatchObject([[{ backdrop: 1 }, { picture: 's.png', title: '' }], [{ word: 7 }, { title: 'palabra 7' }]]);
+    // La siguiente sustituye a la que había.
+    expect(await service.run('dress', [0, 0])).toEqual({ value: 1 });
+    expect(service.state.photos?.[0]).toMatchObject({ mon: { name: 'Uno' } });
+    expect(service.state.photos?.[0]?.word).toBeUndefined();
+  });
+
+  it('si no se guarda, no hay pantalla o corre en silencio, no cambia nada', async () => {
+    const openDressUp = vi.fn(async () => null);
+    const { service } = start(data, { openDressUp }, null);
+    expect(await service.run('dress', [0, 0])).toEqual({ value: 0 });
+    expect(await service.run('dress', [5, 0])).toEqual({ value: 0 });
+    expect(await service.run('dress', [0, 0], true)).toEqual({ value: 0 });
+    expect(await service.run('title', [0])).toEqual({ value: 0 });
+    expect(openDressUp).toHaveBeenCalledOnce();
+    expect(await start().service.run('dress', [0, 0])).toEqual({ value: 0 });
+    expect(service.state.photos).toBeUndefined();
   });
 });

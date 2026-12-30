@@ -51,7 +51,7 @@ import { extractItems, type ItemEntry } from './items';
 import { eventFile, extractMap, startsOf } from './maps';
 import { placeHas, type Place } from './matrix';
 import { TALK_FILE, followerPictures, followerScripts, followerTalkTexts, readFollowerTalk } from './followerTalk';
-import { hasWardrobe, readWardrobe, wardrobeTexts } from './wardrobe';
+import { hasWardrobe, readWardrobe, wardrobePictures, wardrobeTexts } from './wardrobe';
 import { Messages, fitText } from './messages';
 import { bounds, cut } from './pictures';
 import { starterTable, titlePictures } from './presentation';
@@ -382,7 +382,11 @@ class HeartGoldExtraction {
     // Lo que hace el que sigue al jugador al hablarle, y la Caja Moda.
     const talk = readFollowerTalk(source, [...this.sections.keys()], national);
     if (talk) this.save('follower_talk', talk);
-    if (hasWardrobe(source)) this.save('wardrobe', readWardrobe(source, (n) => this.messages.bank(n)));
+    if (hasWardrobe(source)) {
+      const wardrobe = readWardrobe(source, (n) => this.messages.bank(n));
+      this.save('wardrobe', wardrobe);
+      this.pictures(wardrobePictures(source, wardrobe));
+    }
     this.pictures(followerPictures(source));
     this.save('new_game', { flags: [...source.text('files/fielddata/script/scr_seq/scr_seq_0149.s').matchAll(/\bSetFlag (\w+)/g)].map((m) => flagName(m[1] ?? '')) });
     this.save('battle_setting', { ...this.base<Record<string, unknown>>('battle_setting'), playerBacks: { male: 'ethan', female: 'lyra' } });

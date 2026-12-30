@@ -154,6 +154,8 @@ import type { MoveLearnDialog, MoveLearnStyle } from '../pokemon/MoveLearnFlow';
 type HealPoint = { readonly mapId: string; readonly x: number; readonly y: number };
 
 const FRAME_MS = 1000 / 60;
+/** Las funciones de `wardrobe` que abren una pantalla. */
+const WARDROBE_SCREENS: ReadonlySet<string> = new Set(['dress', 'show_photo', 'title']);
 /** Las funciones de `mon` que abren una pantalla. */
 const MON_SCREENS: ReadonlySet<string> = new Set(['tutor_choose', 'choose_move', 'relearn', 'teach', 'show_bond']);
 /** Longitud máxima de un mote (POKEMON_NAME_LENGTH). */
@@ -215,7 +217,7 @@ export class ScriptRunner {
     private readonly startTrainerBattle: StartTrainerBattle = async () => false,
     private readonly clock: IClockPort | null = null,
   ) {
-    this.wardrobe = new WardrobeService(session, repository, presenter, audio, random);
+    this.wardrobe = new WardrobeService(session, repository, presenter, audio, random, { ask: (title) => this.easyChat.askWord(title), text: (word) => this.easyChat.wordOf(word) });
     this.followers = new FollowerService(session, repository, presenter, random, () => this.gameConfig(), { hour: () => this.hour(), mapMusic: () => this.mapMusic(), playSound: (id) => this.audio.playSound(id),
       day: () => new Date(this.clock?.now() ?? Date.now()).getDate(), playCry: (species) => this.audio.playCry(species), fanfare: (id) => void this.audio.playFanfare(id),
       giveAccessory: (id) => this.wardrobe.receive(id),
@@ -5135,7 +5137,13 @@ export class ScriptRunner {
       }
       case 'mon_order': return this.monOrder(effect, run, pendingMoves, messageOpen, opts);
       case 'wardrobe': {
-        const out = await this.wardrobe.run(effect.name, effect.args);
+        // Las que abren una pantalla esperan a que nadie se mueva y cierran el mensaje.
+        if (!opts.silent && WARDROBE_SCREENS.has(effect.name)) {
+          await Promise.all(pendingMoves);
+          if (messageOpen) await this.presenter.closeMessage();
+          messageOpen = false;
+        }
+        const out = await this.wardrobe.run(effect.name, effect.args, opts.silent);
         if (!out) this.events.publish({ type: 'script.unsupported', op: 'wardrobe', detail: effect.name });
         const stored = this.storeVar(run, effect.resultVar, out?.value);
         return { run: out?.strVars ? (await this.engineReady()).patch(stored, { strVars: out.strVars }) : stored, pendingMoves, messageOpen };

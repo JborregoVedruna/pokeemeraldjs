@@ -15,7 +15,32 @@ export interface WardrobeData {
 export interface WardrobeState {
   readonly accessories: Readonly<Record<string, number>>;
   readonly backdrops: readonly number[];
+  /** Las fotos guardadas, por el marco en el que están: en el 0, la del jugador. */
+  readonly photos?: Readonly<Record<number, FashionPhoto>>;
 }
+
+/** Cuántos accesorios se pueden poner a la vez. */
+export const MAX_PLACED = 10;
+
+/** Un accesorio puesto: cuál y dónde está su centro, desde la esquina del escenario. `behind`: por detrás del Pokémon. */
+export interface PlacedAccessory {
+  readonly id: number;
+  readonly x: number;
+  readonly y: number;
+  readonly behind?: true;
+}
+
+/** Un Pokémon vestido (SaveFashionDataSub): quién es, dónde está, el fondo, lo que lleva y la palabra del título. */
+export interface FashionPhoto {
+  readonly mon: { readonly speciesId: string; readonly name: string; readonly shiny?: true };
+  readonly at: { readonly x: number; readonly y: number };
+  readonly backdrop: number;
+  readonly items: readonly PlacedAccessory[];
+  readonly word?: number;
+}
+
+/** Dónde está el Pokémon al empezar: en medio, sobre el suelo del fondo. */
+export const MON_SPOT = { x: 56, y: 76 } as const;
 
 /** El que empieza sin nada. */
 export const EMPTY_WARDROBE: WardrobeState = { accessories: {}, backdrops: [] };

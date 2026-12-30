@@ -1,3 +1,4 @@
+import type { FashionPhoto } from '../../../domain/fashion/Wardrobe';
 import type { CameraSpot, MapDescent, MapStage } from '../../../domain/scene3d/MapStage';
 import type { Film } from '../../../domain/scene3d/Film';
 import type { FlipCardsGame } from '../../../domain/gamecorner/FlipCards';
@@ -451,6 +452,16 @@ export interface MessageOptions {
   readonly alone?: true;
 }
 
+/** Lo que necesita la pantalla de vestir a un Pokémon: su retrato, cómo empieza la foto y lo que tiene el jugador. */
+export interface DressUpController {
+  readonly picture: string;
+  readonly start: FashionPhoto;
+  readonly accessories: readonly { readonly id: number; readonly count: number }[];
+  readonly backdrops: readonly number[];
+  /** Es la primera vez: se explica. */
+  readonly tutorial: boolean;
+}
+
 /** Lo que pone un diploma. */
 export interface DiplomaView {
   readonly playerName: string;
@@ -892,6 +903,10 @@ export interface IScriptPresenterPort {
   openPhotoAlbum?(album: PhotoAlbumController, at: number): Promise<number | null>;
   /** Las cápsulas de las Poké Balls (ball_capsule_editor.c), desde la número `at`. Devuelve cuál se le quiere poner a un Pokémon, o `null` al salir. */
   openSealCase?(box: SealCaseController, at: number): Promise<{ readonly capsule: number } | null>;
+  /** Viste a un Pokémon (dress_up.c). Devuelve la foto que se guarda, o `null`. */
+  openDressUp?(box: DressUpController): Promise<FashionPhoto | null>;
+  /** Enseña una de esas fotos (accessory_portrait.c): el retrato del Pokémon y el título. */
+  showFashionPhoto?(photo: FashionPhoto, view: { readonly picture: string; readonly title: string }): Promise<void>;
   /** El tablero de las zonas del Safari (safari_area_customizer), hasta que se sale. */
   openAreaBoard?(board: AreaBoardController): Promise<void>;
   /** La lista de objetos que se pueden poner (safari_decoration): cuál se elige, o `null`. */

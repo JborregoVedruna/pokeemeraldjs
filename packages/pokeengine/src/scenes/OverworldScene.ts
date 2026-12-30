@@ -11,7 +11,9 @@ import { playFlipCards } from '../overworld/FlipCardsScreen';
 import { playTilePuzzle } from '../overworld/TilePuzzleScreen';
 import { playScratchCards, type ScratchCardsView } from '../overworld/ScratchCardsScreen';
 import { openAreaBoard, openAreaObjects } from '../overworld/SafariAreaScreens';
+import { openDressUp, showFashionPhoto } from '../overworld/DressUpScreen';
 import { openSealCase } from '../overworld/SealCaseScreen';
+import type { DressUpController, FashionPhoto } from '@pokejs/core';
 import { PHOTO_CENTER, openPhotoAlbum, showPhoto } from '../overworld/PhotoScreens';
 import { playLineSlots } from '../overworld/LineSlotsScreen';
 import { setTextRules } from '../menus/settings';
@@ -3319,6 +3321,16 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
   /** Las cápsulas de las Poké Balls (ver overworld/SealCaseScreen.ts). */
   openSealCase(box: SealCaseController, at: number): Promise<{ readonly capsule: number } | null> {
     return openSealCase(this.gameCornerHost(), box, at);
+  }
+
+  /** Viste a un Pokémon (ver overworld/DressUpScreen.ts). */
+  openDressUp(box: DressUpController): Promise<FashionPhoto | null> {
+    return openDressUp(this.gameCornerHost(), box);
+  }
+
+  /** La foto de un Pokémon vestido (ver overworld/DressUpScreen.ts). */
+  showFashionPhoto(photo: FashionPhoto, view: { readonly picture: string; readonly title: string }): Promise<void> {
+    return showFashionPhoto(this.gameCornerHost(), photo, view);
   }
 
   /** El tablero de las zonas del Safari (ver overworld/SafariAreaScreens.ts). */

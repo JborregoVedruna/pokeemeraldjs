@@ -69,7 +69,7 @@ describe('órdenes sueltas', () => {
   it('lo demás de los guiones', () => {
     expect(single('EnableMassOutbreaks')).toBe('setflag FLAG_MASS_OUTBREAKS');
     expect(single('CatchingTutorial')).toContain('{special CatchingTutorialWithEthan; waitstate');
-    expect([single('ShowCertificate 0'), single('ShowCertificate 2')]).toEqual(['special Special_ShowDiploma; waitstate', '']);
+    expect([single('ShowCertificate 0'), single('ShowCertificate 2')]).toEqual(['special Special_ShowDiploma; waitstate', 'mon show_bond 0 VAR_0x8006']);
     expect(single('CheckKyogreGroudonInParty VAR_SPECIAL_x8005')).toContain('count_species VAR_0x8005');
     expect(single('UnlockRandomTrendySaying VAR_SPECIAL_RESULT, 0')).toContain('special HipsterTryTeachWord');
     expect(single('CheckAllTrendySayingsUnlocked VAR_SPECIAL_RESULT')).toBe('setvar VAR_RESULT 0');
@@ -80,7 +80,8 @@ describe('órdenes sueltas', () => {
     expect(single('LanceFlyAway 8, 10')).toBe('playse SE_M_FLY; fadescreen 1; removeobject 9; removeobject 11; fadescreen 0');
     expect(single('OpenMailbox')).toBe('special BedroomPC; waitstate');
     expect(single('CountMailboxMessages VAR_SPECIAL_RESULT')).toBe('setvar VAR_RESULT 1');
-    for (const line of ['GetShinyLeafCount VAR_SPECIAL_x8006, VAR_SPECIAL_RESULT', 'ItemIsTMOrHM VAR_SPECIAL_x8004, VAR_SPECIAL_RESULT']) expect(single(line), line).toBe('setvar VAR_RESULT 0');
+    expect(single('GetShinyLeafCount VAR_SPECIAL_x8006, VAR_SPECIAL_RESULT')).toBe('mon token_count VAR_RESULT VAR_0x8006');
+    expect(single('ItemIsTMOrHM VAR_SPECIAL_x8004, VAR_SPECIAL_RESULT')).toBe('setvar VAR_RESULT 0');
   });
 
   it('el tutorial de captura lo da quien no juega, con el Marill del original', () => {

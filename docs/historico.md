@@ -1587,3 +1587,6 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
   (`FollowerTalk`, `follower_talk.json`; función del motor `followers.scenes`, apagada en los otros juegos). Su ánimo se guarda y se le pasa andando. Algunas dan accesorios de la Caja Moda
   (`Wardrobe`, `wardrobe.json`) y otras, una hoja brillante: se ven en su ficha, y con las cinco el amigo de Pueblo Primavera hace la corona y da el diploma, en la pantalla del de la Pokédex.
   **Arreglado de paso:** el diploma regional de Rojo Fuego y el de HeartGold decían HOENN. Pruebas en `followerTalk` y `wardrobe` (core y pipeline) y `johtoFollower` (e2e y Chromium).
+- **La Caja Moda (2026-12-30).** En el estudio del subterráneo de Ciudad Trigal se viste a un Pokémon del equipo con hasta diez accesorios y uno de los fondos, y la foto queda en el marco del jugador
+  con una palabra del chat fácil de título. En la DS se arrastra con el lápiz; aquí se elige en una lista y se coloca con la cruceta: SELECT lo pasa por detrás del Pokémon o vuelve a mover lo ya
+  puesto, y L y R cambian entre accesorios y fondos (`DressUpScreen.ts`, `Wardrobe.photos`, orden de guion `wardrobe`). Pruebas en `wardrobe` (core y pipeline) y `johtoFashion` (e2e y Chromium).

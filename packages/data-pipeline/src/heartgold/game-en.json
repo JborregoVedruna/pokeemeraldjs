@@ -55,5 +55,20 @@
   "strings.photos.captionMany": "Taken: {STR_VAR_1}, {STR_VAR_3}\nPhoto of: {STR_VAR_2} and friends",
   "strings.gText_Kanto": "JOHTO",
   "strings.gText_Diploma_Kanto": "JOHTO",
-  "strings.gText_NumericalModeKanto": "NUMERICAL MODE: JOHTO"
+  "strings.gText_NumericalModeKanto": "NUMERICAL MODE: JOHTO",
+  "strings.wardrobe.tab_accessory": "{L_BUTTON}{R_BUTTON} ACCESSORIES {STR_VAR_1}/{STR_VAR_2}",
+  "strings.wardrobe.tab_backdrop": "{L_BUTTON}{R_BUTTON} BACKDROPS",
+  "strings.wardrobe.help_list": "{A_BUTTON} CHOOSE  {SELECT_BUTTON} MOVE\n{START_BUTTON} DONE",
+  "strings.wardrobe.help_adjust": "Choose what to move.\n{A_BUTTON} PICK UP  {B_BUTTON} BACK",
+  "strings.wardrobe.help_carry": "{A_BUTTON} PUT  {B_BUTTON} TAKE OFF\n{SELECT_BUTTON} BEHIND / IN FRONT",
+  "strings.wardrobe.help_mon": "{A_BUTTON} PUT  {B_BUTTON} CANCEL",
+  "strings.wardrobe.full": "There is no more space.",
+  "strings.wardrobe.none": "You have no Accessories yet.",
+  "strings.wardrobe.ask_ready": "Is your POKéMON all dressed up?",
+  "strings.wardrobe.ask_save": "Would you like to save this design?",
+  "strings.wardrobe.tutorial_1": "Your Accessories are on the right.\nChoose one and place it on your POKéMON.",
+  "strings.wardrobe.tutorial_2": "You can put on ten Accessories.\nPress {SELECT_BUTTON} to move them again.",
+  "strings.wardrobe.tutorial_3": "With {L_BUTTON} and {R_BUTTON} you can change\nthe backdrop. Let's begin!",
+  "strings.wardrobe.ask_title": "The photo's title",
+  "strings.wardrobe.caption": "{STR_VAR_1}: {STR_VAR_2}"
 }

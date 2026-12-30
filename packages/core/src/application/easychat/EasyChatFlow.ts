@@ -2,7 +2,7 @@ import { EMPTY_INTERVIEWERS } from '../../domain/tv/Interviewers';
 import type { SpecialAction } from '../../domain/scripting/SpecialActions';
 import { EMPTY_GAME_CONFIG, type GameConfig } from '../../domain/config/GameConfig';
 import { newRotatingNpc } from '../../domain/npc/RotatingNpc';
-import { EC_EMPTY_WORD, availableGroups, phraseText, samePhrase, type EasyChatData, type EasyChatWord } from '../../domain/easychat/EasyChat';
+import { EC_EMPTY_WORD, availableGroups, phraseText, samePhrase, wordText, type EasyChatData, type EasyChatWord } from '../../domain/easychat/EasyChat';
 import {
   initTrendyPhrases,
   isTrendyPhraseBoring,
@@ -109,6 +109,19 @@ export class EasyChatFlow {
     const [first = 0, last = 0] = args.slice(PASSWORD_WORDS);
     const reward = passwordReward(rules, data, args.slice(0, PASSWORD_WORDS), player.data.trainerId);
     return { value: reward !== null && reward >= first && reward <= last ? reward : WRONG };
+  }
+
+  /** Deja escribir una sola palabra, de las que tiene el jugador (PromptEasyChatOneWord). `null`, si se sale o la deja vacía. */
+  async askWord(title: string): Promise<EasyChatWord | null> {
+    const { data, config } = await this.load();
+    const groups = availableGroups(data, config.easyChat, this.session.requirePlayer(), config.pokedex.nationalFlag);
+    const [word = EC_EMPTY_WORD] = (await this.presenter.composeEasyChat({ title, columns: 1, words: [EC_EMPTY_WORD], groups })) ?? [];
+    return word === EC_EMPTY_WORD ? null : word;
+  }
+
+  /** Lo que dice una palabra. */
+  async wordOf(word: EasyChatWord): Promise<string> {
+    return wordText((await this.load()).data, word);
   }
 
   /** Acciones de la frase de moda (cada juego asocia sus `special` en `easyChat.trendyPhrase.specials`). */
