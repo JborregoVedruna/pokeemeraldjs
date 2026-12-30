@@ -1,3 +1,4 @@
+import { disguisedAs, ILLUSION } from '../../../battle/Illusion';
 import { coachAfter } from './Coach';
 import type { ActiveBattler, BattleId, BattleOutcome, BattlePhase, BattlerRef, BattleSide, BattleState, SideConditions, SideId } from '../../../battle/BattleTypes';
 import type { WeatherState } from '../../../battle/Weather';
@@ -76,6 +77,8 @@ export class BattleDraft {
   upcoming: readonly BattlerRef[] = [];
   /** Cede Paso (el objetivo actúa ahora) y Último Lugar (al final). */
   reorder: { readonly ref: BattlerRef; readonly to: 'next' | 'last' } | null = null;
+  /** Cambio Banda: el lado cuyos dos Pokémon se acaban de cambiar de sitio. */
+  swapped: SideId | null = null;
   /** Turno a medias (fase awaiting_switch). */
   pending: BattleState['pending'] | null;
 
@@ -156,8 +159,25 @@ export class BattleDraft {
     this.events.push(...this.after.splice(0));
   }
 
+  /** Quien lleva una Ilusión sale y cambia de forma con el aspecto que enseña, no con el suyo. */
+  private disguise(event: DomainEvent): DomainEvent {
+    if (event.type !== 'battle.pokemon_sent_out' && event.type !== 'battle.form_changed') return event;
+    const other = this.illusion(event.at);
+    if (!other) return event;
+    const shown = disguisedAs(event.pokemon, other);
+    // Al salir se guardan los dos: la Pokédex apunta al de verdad.
+    return event.type === 'battle.pokemon_sent_out' ? { ...event, shown } : { ...event, pokemon: shown };
+  }
+
+  /** El compañero cuyo aspecto lleva puesto ese combatiente (Ilusión), o `null`. */
+  illusion(ref: BattlerRef): PokemonData | null {
+    const uid = this.vol(ref, ILLUSION);
+    return typeof uid === 'string' ? this.pokemonByUid(ref.side, uid as PokemonUid) : null;
+  }
+
   /** Apunta un suceso para que la pantalla lo cuente. */
-  emit(event: DomainEvent): void {
+  emit(told: DomainEvent): void {
+    const event = this.disguise(told);
     if (event.type !== 'battle.ability_popup' && event.type !== 'battle.move_used') this.releaseAnimation(event);
     this.events.push(event);
     if (this.field['coach'] !== undefined) coachAfter(this, event);

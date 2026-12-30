@@ -1,3 +1,4 @@
+import { dropIllusion } from './Illusions';
 import { slidesOnGimmick } from './SlideCues';
 import { feature } from '../../../config/Features';
 import { monStats } from '../../../pokemon/MonStats';
@@ -253,6 +254,12 @@ export class Gimmicks {
   private terastallize(draft: BattleDraft, ref: BattlerRef, atk: Record<string, string>): void {
     const type = this.teraType(draft, ref);
     draft.message('STRINGID_PKMNSTORINGENERGY', atk);
+    // BattleScript_IllusionOffAndTerastallization: si aparenta ser uno que cambia de forma al teracristalizar, no puede fingirlo.
+    const looks = draft.illusion(ref);
+    if (looks && this.catalog.species.get(looks.speciesId)?.formChanges?.some((c) => c.method === 'battle_terastallization')) {
+      dropIllusion(draft, this.exec, ref);
+      atk = { ...atk, atk: this.exec.nameOf(draft, ref) };
+    }
     const events = draft.events.length;
     const changed = this.exec.forms.tryChange(draft, ref, ['battle_terastallization'], { teraType: type });
     draft.events.length = events;

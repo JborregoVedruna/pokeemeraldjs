@@ -11,7 +11,7 @@ import { removePokeblock, safariPokeblockReaction } from '../../domain/pokeblock
 import { text, textPages } from '../../shared/Texts';
 import type { RandomSource } from '../../domain/services/RandomSource';
 import { pokerusAfterBattle, pokerusRules } from '../../domain/pokemon/Pokerus';
-import { adjustFriendship } from '../../domain/pokemon/Friendship';
+import { adjustFriendship, soothingItems } from '../../domain/pokemon/Friendship';
 import type { EvolutionService } from '../pokemon/EvolutionService';
 import { markCaught, markSeen, opponentsSentOut } from '../../domain/pokedex/Pokedex';
 import { ok, err, domainError, type Result } from '../../shared/Result';
@@ -72,6 +72,8 @@ export class ExecuteBattleTurnUseCase {
   /** Objetos que doblan el premio y bayas (se cargan al empezar a jugar el turno). */
   private doublePrize = new Set<string>();
   private berries = new Set<string>();
+  /** Los que, equipados, aumentan la amistad. */
+  private soothing: ReadonlySet<string> = new Set();
 
   /** Las flags de las medallas (para el dinero que se pierde). */
   private badgeFlags: readonly string[] = [];
@@ -84,6 +86,7 @@ export class ExecuteBattleTurnUseCase {
     this.badgeFlags = this.rules.flags.badges;
     if (this.berries.size > 0) return;
     const items = typeof this.data.getAllItems === 'function' ? await this.data.getAllItems().catch(() => new Map()) : new Map();
+    this.soothing = soothingItems(items.values());
     for (const item of items.values()) {
       if (item.holdEffect === 'double_prize') this.doublePrize.add(String(item.id));
       if (item.pocket === 'berries') this.berries.add(String(item.id));
@@ -431,8 +434,12 @@ export class ExecuteBattleTurnUseCase {
     const outcome = state.outcome;
     // Amistad: +por cada nivel subido, -1 si se debilitó (AdjustFriendship en el combate).
     const before = new Map(player.data.party.map((p) => [p.uid as string, p]));
-    const mapSection = this.session.currentMap?.data.regionMapSection ?? null;
+    const where = { mapSection: this.session.currentMap?.data.regionMapSection ?? null, soothing: this.soothing };
+    // El del rival de más nivel que queda en el campo: contra uno 30 niveles por encima, la derrota duele más.
+    const strongest = Math.max(0, ...state.sides.opponent.active.map((a) => state.sides.opponent.party.find((m) => m.uid === a?.pokemonUid)?.level ?? 0));
     const leveled: PokemonUid[] = [];
+    // En el Frente y las demás instalaciones la amistad no cambia (ShouldSkipFriendshipChange).
+    const facility = this.session.pendingTrainerBattle?.facility || this.session.pendingTrainerBattle?.frontier || Number(state.field?.['facility'] ?? 0) > 0;
     // Con compañero solo vuelven los Pokémon del jugador (los del compañero no son suyos).
     const side = state.sides.player;
     const partnered = !!side.trainerB && !!side.owners;
@@ -445,9 +452,9 @@ export class ExecuteBattleTurnUseCase {
       if (old?.heldItemId && gen(settings, 'restoreHeldBattleItems') >= 9 && p.heldItemId !== old.heldItemId && !this.berries.has(String(old.heldItemId))) mon = { ...mon, heldItemId: old.heldItemId };
       if (old && p.level > old.level) {
         leveled.push(p.uid);
-        for (let l = old.level; l < p.level; l++) mon = adjustFriendship(mon, 'grow_level', { mapSection });
+        for (let l = old.level; l < p.level && !facility; l++) mon = adjustFriendship(mon, 'grow_level', where);
       }
-      if (old && old.currentHp > 0 && p.currentHp === 0) mon = adjustFriendship(mon, 'faint_small', { mapSection });
+      if (!facility && old && old.currentHp > 0 && p.currentHp === 0) mon = adjustFriendship(mon, strongest - p.level > 29 ? 'faint_large' : 'faint_small', where);
       return mon;
     });
     // Pokérus: contagio y propagación al volver del combate.

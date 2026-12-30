@@ -32,30 +32,42 @@ const MODIFIERS: Readonly<Record<FriendshipEvent, readonly [number, number, numb
 export interface FriendshipContext {
   /** Zona del mapa actual: +1 si es donde se conoció (ITEM_FRIENDSHIP_MAPSEC_BONUS). */
   readonly mapSection?: string | null;
-  /** Objeto equipado que aumenta la amistad (Cascabel Alivio): x1,5 en las subidas. */
-  readonly friendshipBoost?: boolean;
-  /** Ball de lujo (ITEM_FRIENDSHIP_LUXURY_BONUS). */
-  readonly luxuryBall?: string;
+  /** Los objetos que, equipados, aumentan la amistad (HOLD_EFFECT_FRIENDSHIP_UP, el Cascabel Alivio): x1,5 en las subidas. */
+  readonly soothing?: ReadonlySet<string>;
 }
+
+/** La Ball cuyos Pokémon se encariñan antes (ITEM_FRIENDSHIP_LUXURY_BONUS). */
+const LUXURY_BALL = 'luxury_ball';
+
+/** Los objetos del catálogo que, equipados, aumentan la amistad. */
+export const soothingItems = (items: Iterable<{ readonly id: string; readonly holdEffect?: string }>): ReadonlySet<string> =>
+  new Set([...items].filter((item) => item.holdEffect === 'friendship_up').map((item) => String(item.id)));
+
+/** CalculateFriendshipBonuses: lo que sube o baja de verdad, con su objeto, su Ball y si está donde lo conociste. */
+const withBonuses = (mon: PokemonData, change: number, ctx: FriendshipContext): number => {
+  // Lo que no cambia nada tampoco recibe los añadidos.
+  if (change === 0) return 0;
+  // El objeto solo cuenta en las subidas; la Ball y el sitio, siempre.
+  let total = change > 0 && mon.heldItemId && ctx.soothing?.has(String(mon.heldItemId)) ? Math.floor((150 * change) / 100) : change;
+  if (mon.caughtBall === LUXURY_BALL) total += 1;
+  if (ctx.mapSection && mon.met?.mapSection === ctx.mapSection) total += 1;
+  return total;
+};
 
 /** AdjustFriendship de pokemon.c (la probabilidad del paseo la decide quien llama). */
 export const adjustFriendship = (mon: PokemonData, event: FriendshipEvent, ctx: FriendshipContext = {}): PokemonData => {
   const level = mon.friendship > 199 ? 2 : mon.friendship > 99 ? 1 : 0;
   const mod = MODIFIERS[event][level];
-  // CalculateFriendshipBonuses.
-  let bonus = mod > 0 && ctx.friendshipBoost ? Math.floor((150 * mod) / 100) : mod;
-  if (mod !== 0) {
-    if (ctx.luxuryBall && mon.caughtBall === ctx.luxuryBall) bonus += 1;
-    if (ctx.mapSection && mon.met?.mapSection === ctx.mapSection) bonus += 1;
-  }
-  const friendship = Math.max(0, Math.min(MAX_FRIENDSHIP, mon.friendship + bonus));
+  // Un huevo no tiene amistad: ese número son los ciclos que le faltan.
+  if (mon.isEgg) return mon;
+  const friendship = Math.max(0, Math.min(MAX_FRIENDSHIP, mon.friendship + withBonuses(mon, mod, ctx)));
   return friendship === mon.friendship ? mon : { ...mon, friendship };
 };
 
 /** Cambio de amistad de un objeto (hierbas y polvos medicinales: [baja, media, alta] según la amistad actual). */
-export const itemFriendship = (mon: PokemonData, change: readonly [number, number, number]): PokemonData => {
+export const itemFriendship = (mon: PokemonData, change: readonly [number, number, number], ctx: FriendshipContext = {}): PokemonData => {
   const level = mon.friendship > 199 ? 2 : mon.friendship > 99 ? 1 : 0;
-  const friendship = Math.max(0, Math.min(MAX_FRIENDSHIP, mon.friendship + (change[level] ?? 0)));
+  const friendship = Math.max(0, Math.min(MAX_FRIENDSHIP, mon.friendship + withBonuses(mon, change[level] ?? 0, ctx)));
   return friendship === mon.friendship ? mon : { ...mon, friendship };
 };
 

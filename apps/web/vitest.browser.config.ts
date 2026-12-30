@@ -14,10 +14,11 @@ export default defineProject({
   server: { fs: { allow: ['../..'] } },
   optimizeDeps: { include: ['phaser'] },
   test: {
+    // El micrófono es el de mentira de Chromium, que da un pitido por segundo, y se da permiso solo.
     name: 'browser',
     include: ['test-browser/**/*.test.ts'],
     testTimeout: 300_000,
     hookTimeout: 120_000,
-    browser: { enabled: true, provider: 'playwright', headless: true, screenshotFailures: false, viewport: { width: 960, height: 640 }, instances: [{ browser: 'chromium', launch: { args: ['--autoplay-policy=no-user-gesture-required', '--mute-audio'] } }] },
+    browser: { enabled: true, provider: 'playwright', headless: true, screenshotFailures: false, viewport: { width: 960, height: 640 }, instances: [{ browser: 'chromium', launch: { args: ['--autoplay-policy=no-user-gesture-required', '--mute-audio', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] } }] },
   },
 });

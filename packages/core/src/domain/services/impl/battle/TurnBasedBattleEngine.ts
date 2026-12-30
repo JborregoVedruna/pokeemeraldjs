@@ -1,3 +1,5 @@
+import { disguisedAs } from '../../../battle/Illusion';
+import { checkIllusions, illusionTarget, putOnIllusion } from './Illusions';
 import { evsPerStat } from '../../../pokemon/Stats';
 import { slidesAtStart, slidesAtTurnEnd, slidesOnFaint, slidesOnReplacement } from './SlideCues';
 import { PERMANENT } from '../../../battle/BattleOpening';
@@ -13,7 +15,7 @@ import { attemptCapture } from '../../../mechanics/Capture';
 import { tryEscape } from '../../../mechanics/Escape';
 import { cappedExp, type ExpCap } from '../../../mechanics/Caps';
 import { addEffortValues, effortGain, experienceGain, expForLevel, levelForExp } from '../../../mechanics/Experience';
-import { adjustFriendship, affectionHearts, itemFriendship } from '../../../pokemon/Friendship';
+import { adjustFriendship, affectionHearts, itemFriendship, soothingItems } from '../../../pokemon/Friendship';
 import { monStats } from '../../../pokemon/MonStats';
 import { BattleTypeChart } from './BattleTypeChart';
 import { applyStatStage } from '../../../mechanics/StatStages';
@@ -239,6 +241,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     if (setup.demo) draft.setField('demo', DEMO_RULES[setup.demo]);
     // FORM_CHANGE_BEGIN_BATTLE / _BEGIN_WILD_ENCOUNTER, antes de que salgan (el combate empieza ya con esas formas).
     applyBeginBattleForms(draft, this.catalog, setup.kind === 'wild');
+    for (const ref of draft.activeRefs()) putOnIllusion(draft, ref);
     draft.emit({ type: 'battle.started', battleId: state.id, state: draft.toState() });
     draft.message(setup.ghost ? (setup.ghost === 'unknown' ? 'battle_message.sText_GhostAppearedCantId' : 'battle_message.sText_TheGhostAppeared') : setup.kind === 'wild' ? (opponentLeads.length > 1 ? 'two_wild_appeared' : 'wild_appeared') : setup.opponentTrainerB ? 'two_trainers_challenge' : 'trainer_challenge', {
       pokemon: this.moves.nameOf(draft, OPPONENT),
@@ -317,11 +320,21 @@ export class TurnBasedBattleEngine implements BattleEngine {
       // TryPrimalReversion: justo antes de su habilidad.
       this.moves.gimmicks.primalReversion(draft, ref);
       this.moves.abilities.onEntry(draft, ref);
+      // Gas Reactivo al salir él, o ya en el campo: a los demás se les caen por orden de Velocidad.
+      this.revealIllusions(draft);
     }
     // ABILITYEFFECT_DEPENDS_ON_ALLY: el que sale puede ser quien da las órdenes o quien las recibe.
     tryCommander(draft, this.moves);
     for (const ref of ordered) this.moves.checkBerries(draft, ref);
     this.moves.abilities.terrainSeeds(draft);
+  }
+
+  /** Se les cae la Ilusión a los que ya no tienen esa habilidad, del más rápido al más lento. */
+  private revealIllusions(draft: BattleDraft): void {
+    // Casi nunca hay ninguna: así no se calculan las Velocidades para nada.
+    const wearing = draft.activeRefs().filter((ref) => draft.illusion(ref));
+    if (wearing.length === 0) return;
+    checkIllusions(draft, this.moves, wearing.sort((a, b) => this.effectiveSpeed(draft, b) - this.effectiveSpeed(draft, a)));
   }
 
   /** Todo lo que ese combatiente puede hacer este turno. */
@@ -581,6 +594,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
       const missed = this.stallTarget(draft, action);
       draft.upcoming = queue.filter((a) => a.kind === 'fight').map((a) => a.actor);
       this.perform(draft, action);
+      queue = this.afterAllySwitch(draft, queue);
       missed?.();
       if (action.kind === 'switch') draft.setField(`switchedInTurn:${action.actor.side}:${action.actor.slot}`, draft.turn);
       this.afterForcedEffects(draft);
@@ -822,7 +836,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
       const owners = draft.side('opponent').owners;
       const trainer = owners && ref.slot === 1 ? draft.side('opponent').trainerB : draft.side('opponent').trainer;
       const next = draft.pokemonByUid('opponent', uid);
-      if (next) draft.message('trainer_sent_out', { trainer: trainer?.name ?? '', trainerClass: trainer?.trainerClass ?? '', pokemon: next.nickname ?? this.catalog.species.get(next.speciesId)?.name ?? next.speciesId });
+      if (next) draft.message('trainer_sent_out', { trainer: trainer?.name ?? '', trainerClass: trainer?.trainerClass ?? '', pokemon: this.moves.entryName(draft, ref, next) });
     }
     this.sendOut(draft, ref, uid, batonPass);
     if (passed.stages) draft.updateBattler(ref, { stages: passed.stages });
@@ -879,7 +893,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     const next = draft.parties.opponent.find((p) => String(p.uid) === nextUid && canBattle(p)) ?? draft.parties.opponent.find((p) => canBattle(p));
     if (next) {
       const trainer = draft.side('opponent').trainer;
-      draft.message('trainer_sent_out', { trainer: trainer?.name ?? '', trainerClass: trainer?.trainerClass ?? '', pokemon: next.nickname ?? this.catalog.species.get(next.speciesId)?.name ?? next.speciesId });
+      draft.message('trainer_sent_out', { trainer: trainer?.name ?? '', trainerClass: trainer?.trainerClass ?? '', pokemon: this.moves.entryName(draft, OPPONENT, next) });
       this.sendOut(draft, { side: 'opponent', slot: 0 }, next.uid);
       this.switchInEffects(draft, [{ side: 'opponent', slot: 0 }]);
     }
@@ -1049,6 +1063,25 @@ export class TurnBasedBattleEngine implements BattleEngine {
     return speed;
   }
 
+  /**
+   * Cambio Banda: a los que faltan por actuar les sigue su acción a su sitio nuevo (gBattlerByTurnOrder). Los rivales atacan al
+   * sitio que habían elegido, salvo los que no se dejan despistar (Acérrimo, Hélice Caudal y Disparo Certero), que van a por quien era.
+   */
+  private afterAllySwitch(draft: BattleDraft, queue: BattleAction[]): BattleAction[] {
+    const side = draft.swapped;
+    if (!side) return queue;
+    draft.swapped = null;
+    const across = (ref: BattlerRef): BattlerRef => ({ side: ref.side, slot: 1 - ref.slot });
+    return queue.map((action) => {
+      // El del mismo lado: actúa él, desde donde está ahora.
+      if (action.actor.side === side) return { ...action, actor: across(action.actor) };
+      if (action.kind !== 'fight' || action.target.side !== side) return action;
+      const move = this.catalog.moves.get(draft.pokemon(action.actor)?.moves[action.moveSlot]?.moveId ?? '');
+      const steady = move?.effect.kind === 'snipe_shot' || ['stalwart', 'propeller_tail'].includes(this.moves.abilityOf(draft, action.actor));
+      return steady ? { ...action, target: across(action.target) } : action;
+    });
+  }
+
   /** Persecución de los rivales que aún no han actuado contra el que se retira. */
   private pursuit(draft: BattleDraft, leaving: BattlerRef, ordered: readonly BattleAction[]): void {
     // (`ordered`: las acciones que aún faltan.)
@@ -1062,6 +1095,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
       // Con Persecución, quien la usa activa su mecánica ahora.
       this.activateGimmick(draft, other);
       this.moves.execute(draft, other.actor, other.moveSlot, leaving);
+      this.revealIllusions(draft);
       draft.setVol(leaving, 'switchingOut', undefined);
     }
   }
@@ -1106,6 +1140,8 @@ export class TurnBasedBattleEngine implements BattleEngine {
         }
         const from = draft.events.length;
         this.moves.execute(draft, action.actor, action.moveSlot, action.target);
+        // Bilis, Abatidoras, Intercambio…: si su habilidad ya es otra, se le ve como es.
+        this.revealIllusions(draft);
         if (draft.rules?.arena) this.arenaScore(draft, action.actor, from);
         return;
       }
@@ -1386,7 +1422,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
     };
     const friendship = (change?: readonly [number, number, number]): void => {
       const mon = draft.pokemonByUid(side, target.uid);
-      if (change && mon) draft.updatePokemon(side, target.uid, { friendship: itemFriendship(mon, change).friendship });
+      if (change && mon) draft.updatePokemon(side, target.uid, { friendship: itemFriendship(mon, change, { soothing: soothingItems(this.catalog.items.values()) }).friendship });
     };
     switch (effect.kind) {
       case 'heal_hp': {
@@ -1426,7 +1462,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
       case 'stat_boost':
         // Objetos X: +2 (B_X_ITEMS_BUFF Gen 7+); también suben la amistad (FRIENDSHIP_EVENT_X_ITEM).
         if (activeRef) this.moves.changeStatBy(draft, activeRef, effect.stat, gen(this.catalog, 'xItemsBuff') >= 7 ? effect.stages : 1, null);
-        draft.updatePokemon(side, target.uid, { friendship: adjustFriendship(draft.pokemonByUid(side, target.uid)!, 'battle_item').friendship });
+        draft.updatePokemon(side, target.uid, { friendship: adjustFriendship(draft.pokemonByUid(side, target.uid)!, 'battle_item', { soothing: soothingItems(this.catalog.items.values()) }).friendship });
         break;
       case 'all_stats':
         // Setas Máximas: +1 a las cinco (sin precisión ni evasión).
@@ -1947,9 +1983,11 @@ export class TurnBasedBattleEngine implements BattleEngine {
       const next = (chosen ? draft.pokemonByUid('opponent', chosen) : null) ?? draft.parties.opponent.find((p) => canBattle(p));
       if (next && mine && mine.currentHp > 0 && bench) {
         draft.setField('shiftNext', String(next.uid));
+        // Se anuncia con el aspecto con el que va a salir.
+        const disguise = illusionTarget(draft, OPPONENT, next);
         draft.phase = 'awaiting_shift';
         draft.turn++;
-        draft.emit({ type: 'battle.shift_offer', battleId: draft.id, pokemon: next });
+        draft.emit({ type: 'battle.shift_offer', battleId: draft.id, pokemon: disguise ? disguisedAs(next, disguise) : next });
         return;
       }
     }
@@ -1978,7 +2016,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
       const next = (chosen ? draft.pokemonByUid('opponent', chosen) : null) ?? draft.parties.opponent.find((p, i) => canBattle(p) && (!owners || owners[i] === slot) && !draft.active.opponent.some((b) => b?.pokemonUid === p.uid));
       if (!next) continue;
       const trainer = owners && slot === 1 ? draft.side('opponent').trainerB : draft.side('opponent').trainer;
-      draft.message('trainer_sent_out', { trainer: trainer?.name ?? '', trainerClass: trainer?.trainerClass ?? '', pokemon: next.nickname ?? this.catalog.species.get(next.speciesId)?.name ?? next.speciesId });
+      draft.message('trainer_sent_out', { trainer: trainer?.name ?? '', trainerClass: trainer?.trainerClass ?? '', pokemon: this.moves.entryName(draft, ref, next) });
       this.sendOut(draft, ref, next.uid);
     }
     // El compañero saca al siguiente de los suyos en su hueco (como un entrenador rival).
@@ -1988,7 +2026,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
       const chosen = this.ai.chooseReplacement(draft, ref);
       const next = (chosen ? draft.pokemonByUid('player', chosen) : null) ?? draft.parties.player.find((p, i) => canBattle(p) && playerSide.owners?.[i] === 1 && !draft.active.player.some((b) => b?.pokemonUid === p.uid));
       if (next) {
-        draft.message('trainer_sent_out', { trainer: playerSide.trainerB.name, trainerClass: playerSide.trainerB.trainerClass, pokemon: next.nickname ?? this.catalog.species.get(next.speciesId)?.name ?? next.speciesId });
+        draft.message('trainer_sent_out', { trainer: playerSide.trainerB.name, trainerClass: playerSide.trainerB.trainerClass, pokemon: this.moves.entryName(draft, ref, next) });
         this.sendOut(draft, ref, next.uid);
       }
     }
@@ -2041,6 +2079,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
       const pending = draft.phase === 'resolving_turn' && draft.fieldNum('endedTurn') !== draft.turn;
       if (pending !== (gen(this.catalog, 'truant') === 3 && !pending && draft.fieldNum(`faintedAtEnd:${refKey(ref)}`) > 0)) draft.setVol(ref, 'truant', 1);
     }
+    putOnIllusion(draft, ref);
     const mon = draft.pokemonByUid(ref.side, uid);
     if (mon) draft.emit({ type: 'battle.pokemon_sent_out', battleId: draft.id, at: ref, pokemon: mon });
     draft.recordParticipation();

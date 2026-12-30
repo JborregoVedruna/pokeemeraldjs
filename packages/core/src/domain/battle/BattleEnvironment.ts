@@ -78,3 +78,6 @@ export const battleBackdrop = (input: BattleEnvironmentInput): BattleEnvironment
   if (input.battleScene) return input.own?.scenes[input.battleScene] ?? 'building';
   return battleEnvironment(input);
 };
+
+/** Las clases de entrenador cuyo combate es de los importantes (FRIENDSHIP_EVENT_LEAGUE_BATTLE): líderes, Alto Mando y Campeón. */
+export const LEAGUE_CLASSES: ReadonlySet<string> = new Set(['LEADER', 'ELITE FOUR', 'CHAMPION']);

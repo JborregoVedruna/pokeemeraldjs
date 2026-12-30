@@ -1,3 +1,6 @@
+import { adjustFriendship } from '../../domain/pokemon/Friendship';
+import { LEAGUE_CLASSES } from '../../domain/battle/BattleEnvironment';
+import { friendshipContext } from '../pokemon/friendshipContext';
 import { battleMusicFor } from '../../domain/services/battleMusic';
 import { gen } from '../../domain/config/BattleRules';
 import { feature, featureNumber } from '../../domain/config/Features';
@@ -74,8 +77,9 @@ export class StartTrainerBattleUseCase {
    * entrenadores que vieron al jugador a la vez (BATTLE_TYPE_TWO_OPPONENTS): cada uno con su equipo.
    */
   async execute(first: Trainer, other: Trainer | null = null, ally: Trainer | null = null, picked: PickedTeams | null = null): Promise<Result<BattleState>> {
-    const player = this.session.requirePlayer();
     const [trainer, second, partner] = picked ? [first, other, ally] : await this.prepare(first, other, ally);
+    await this.cheerUp(trainer);
+    const player = this.session.requirePlayer();
     if (!player.firstAblePokemon()) {
       return err(domainError('battle.no_able_pokemon', 'No tienes Pokémon en condiciones de luchar'));
     }
@@ -142,6 +146,15 @@ export class StartTrainerBattleUseCase {
   async teams(first: Trainer, other: Trainer | null, ally: Trainer | null): Promise<{ readonly trainer: Trainer; readonly second: Trainer | null; readonly partner: Trainer | null } & TrainerParties> {
     const [trainer, second, partner] = await this.prepare(first, other, ally);
     return { trainer, second, partner, ...(await this.parties(trainer, second, partner)) };
+  }
+
+  /** Los combates contra líderes, el Alto Mando y el Campeón unen al equipo (FRIENDSHIP_EVENT_LEAGUE_BATTLE), nada más empezar. */
+  private async cheerUp(trainer: Trainer): Promise<void> {
+    // En el Frente y las demás instalaciones la amistad no cambia (ShouldSkipFriendshipChange).
+    if (!LEAGUE_CLASSES.has(trainer.trainerClass) || this.session.pendingTrainerBattle?.frontier || this.session.pendingTrainerBattle?.facility) return;
+    const where = await friendshipContext(this.session, this.data);
+    const player = this.session.requirePlayer();
+    this.session.player = player.with({ party: player.data.party.map((mon) => adjustFriendship(mon, 'league_battle', where)) });
   }
 
   /** El equipo con el que lucharía un entrenador (CreateTrainerPartyForPlayer). */

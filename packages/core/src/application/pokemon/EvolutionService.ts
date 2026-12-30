@@ -1,3 +1,4 @@
+import { friendshipContext } from './friendshipContext';
 import { fieldGen } from '../../domain/config/FieldRules';
 import { monStats } from '../../domain/pokemon/MonStats';
 import { feature } from '../../domain/config/Features';
@@ -120,7 +121,7 @@ export class EvolutionService {
     const level = exp === undefined ? mon.level + 1 : Math.max(mon.level, levelForExp(species.growthRate, experience));
     const stats = monStats(species, { ...mon, level });
     const next = { ...mon, level, experience, stats, currentHp: mon.currentHp === 0 ? 0 : Math.min(stats.hp, mon.currentHp + (stats.hp - mon.stats.hp)) };
-    const raised = adjustFriendship(next, 'grow_level', { mapSection: this.session.currentMap?.data.regionMapSection ?? null });
+    const raised = adjustFriendship(next, 'grow_level', await friendshipContext(this.session, this.data));
     const updated = player.withParty(player.data.party.map((p, i) => PokemonInstance.create(i === index ? raised : p)));
     if (!updated.ok) return false;
     this.session.player = updated.value;

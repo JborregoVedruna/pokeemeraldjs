@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { writeBinary, writeJson } from '../lib/io';
+import { resolveConditionals } from '../lib/c/preprocessor';
 import { composeTilemap, loadPalette, PaletteRam, spriteRgba, type RgbaImage } from '../lib/gbaGraphics';
 import { decodeIndexed, encodeRgba, type Rgb } from '../lib/png';
 import { rgbInt } from '../lib/tiles';
@@ -154,7 +155,8 @@ export const pokedexScreenExtractor: Extractor = {
     const box = loadPalette(join(root, 'graphics/text_window/message_box.png'));
 
     // Dónde sale cada especie: `routes`, el mapa entero, y `spots` (cuevas y demás) con un círculo.
-    const area = src('src/pokedex_area_screen.c');
+    // Con sus #if resueltos para este juego: en Kanto no hay Feebas.
+    const area = resolveConditionals(src('src/pokedex_area_screen.c'), new Map(ctx.source.defines));
     const block = (name: string): string => new RegExp(`${name}\\[[^=]*=\\s*\\{([\\s\\S]*?)\\};`).exec(area)?.[1] ?? '';
     const moving = [...block('sMovingRegionMapSections').matchAll(/MAPSEC_\w+/g)].map((m) => m[0]);
     const landmarks = Object.fromEntries([...block('sLandmarkData').matchAll(/\{(MAPSEC_\w+),\s*(FLAG_\w+)\}/g)].map((m) => [m[1] ?? '', m[2] ?? '']));

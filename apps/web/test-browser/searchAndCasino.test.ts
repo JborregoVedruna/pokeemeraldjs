@@ -66,6 +66,14 @@ describe('el casino', () => {
   it('las tragaperras: tiempo de rodillo, el que explota, y sin fichas para apostar se dice', async () => {
     s = await at('09-mauville', { player: (p) => ({ ...p, coins: 7 }) });
     reelTimes({ spins: 3, explodes: false }, { spins: 0, explodes: true }, { spins: 0, explodes: false });
+    // Ni premios ni tiradas gratis: con buena suerte, las fichas no se acabarían nunca.
+    const real = SlotMachineGame.prototype.settle;
+    vi.spyOn(SlotMachineGame.prototype, 'settle').mockImplementation(function (this: SlotMachineGame) {
+      const before = this.coins;
+      const result = real.call(this);
+      Object.assign(this, { coins: before, bet: 0 });
+      return { ...result, payout: 0, replay: false, matches: [], lines: [], bonus: null };
+    });
     const bet: PadButton[] = ['up', 'a', 'a', 'a', 'a', 'down', 'a'];
     let i = 0;
     const read = await playThrough(s, 'las tragaperras', orders(s, ['playslotmachine', 0]), () => (i > 400 && i % 5 === 0 ? 'b' : bet[i++ % bet.length]!), { limit: 60_000 });

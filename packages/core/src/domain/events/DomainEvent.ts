@@ -25,7 +25,7 @@ export type BattleAnim =
   // Lo que ya está puesto al empezar el combate.
   | 'trick_room' | 'magic_room' | 'wonder_room' | 'tailwind' | 'rainbow' | 'sea_of_fire' | 'swamp' | 'totem_flare';
 /** Animación de un cambio de forma en combate. */
-export type FormChangeAnim = 'mega' | 'primal' | 'ultra_burst' | 'dynamax' | 'tera';
+export type FormChangeAnim = 'mega' | 'primal' | 'ultra_burst' | 'dynamax' | 'tera' | 'illusion_off';
 
 export type DomainEvent = OverworldEvent | BattleEvent | GameEvent;
 export type DomainEventType = DomainEvent['type'];
@@ -65,7 +65,7 @@ export type BattleEvent =
   | { readonly type: 'battle.catch_offer'; readonly battleId: BattleId }
   | { readonly type: 'battle.shift_offer'; readonly battleId: BattleId; readonly pokemon: PokemonData }
   | { readonly type: 'battle.action_rejected'; readonly battleId: BattleId; readonly action: BattleAction; readonly reason: string }
-  | { readonly type: 'battle.pokemon_sent_out'; readonly battleId: BattleId; readonly at: BattlerRef; readonly pokemon: PokemonData }
+  | { readonly type: 'battle.pokemon_sent_out'; readonly battleId: BattleId; readonly at: BattlerRef; readonly pokemon: PokemonData; /** Cómo se le ve, si lleva puesta una Ilusión. */ readonly shown?: PokemonData }
   | { readonly type: 'battle.pokemon_withdrawn'; readonly battleId: BattleId; readonly at: BattlerRef; readonly pokemonUid: PokemonUid }
   | { readonly type: 'battle.move_used'; readonly battleId: BattleId; readonly user: BattlerRef; readonly moveId: MoveId; readonly targets: readonly BattlerRef[] }
   /**

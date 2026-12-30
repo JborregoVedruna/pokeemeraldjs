@@ -483,12 +483,13 @@ function* mugshot(c: TransitionCanvas): TransitionFrames {
     scroll += 8;
   }
   c.input.sound('se_mugshot');
-  const opponents = m.opponents.map((pic, i) => ({ pic, x: pic.x - (i ? TW : 32), y: pic.y + 42, speed: 12, slow: false, stop: i ? 60 : 103 }));
-  const players = m.players.map((pic, i) => ({ pic, x: TW + (i ? TW : 32), y: 106, speed: -12, slow: false, stop: TW - (i ? 60 : 107) }));
+  // Los segundos (el otro rival y el compañero) esperan 128 px fuera de la pantalla, y pasan por detrás de los primeros.
+  const opponents = m.opponents.map((pic, i) => ({ pic, x: pic.x - (i ? 128 : 32), y: pic.y + 42, speed: 12, slow: false, stop: i ? 60 : 103 }));
+  const players = m.players.map((pic, i) => ({ pic, x: TW + (i ? 128 : 32), y: 106, speed: -12, slow: false, stop: TW - (i ? 60 : 107) }));
   const people = (): void => {
     draw();
-    for (const p of opponents) c.mugshot(p.pic, p.x, p.y, false);
-    for (const p of players) c.mugshot(p.pic, p.x, p.y, true);
+    for (const p of [...opponents].reverse()) c.mugshot(p.pic, p.x, p.y, false);
+    for (const p of [...players].reverse()) c.mugshot(p.pic, p.x, p.y, true);
   };
   for (const [group, sign] of [[opponents, 1], [players, -1]] as const) {
     while (group.length > 0 && group.some((p) => p.speed !== 0)) {

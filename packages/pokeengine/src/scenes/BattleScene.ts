@@ -7,7 +7,7 @@ import { animMachine, pictureOf, playAnimation, type AnimBattler, type AnimLaunc
 import { GENERAL_ANIMS, HIDES_HEALTHBOXES, statChangeArg } from '../battle/anims/generalAnims';
 import { getOptions } from '../menus/settings';
 import Phaser from 'phaser';
-import { type IAudioPort, appearanceSpeciesId, battleItemWorks, monSprites, errorText, text as tr, textPages, MAX_PARTY_SIZE, PlayerState, Storage, type BattleInfoConfig, type GameApplication, expForLevel, forcedMoveSlot, isCommanding, isTrappedIn, moveBlockReason, maxPp, usableGimmick, activeGimmickOf, BattleDraft, maxMoveFor, zEffectOf, zMoveFor, zMovePower, type BattleStat, type GimmickKind, type Move, type BattleAction, type BattleCatalog, type BattlerRef, type BattleState, type BattleViewContext, type DomainEvent, type FormChangeAnim, type IGameCommandBus, type PokemonData, type SideId, type BattleAnim, type MajorStatusKind, type Weather, ownMoveType, teraTypeOf, type PokemonType, LATEST_GENERATION, environmentValue, feature, gen } from '@pokejs/core';
+import { type IAudioPort, appearanceSpeciesId, illusionOf, shownPokemon, shownTypes, battleItemWorks, monSprites, errorText, text as tr, textPages, MAX_PARTY_SIZE, PlayerState, Storage, type BattleInfoConfig, type GameApplication, expForLevel, forcedMoveSlot, isCommanding, isTrappedIn, moveBlockReason, maxPp, usableGimmick, activeGimmickOf, BattleDraft, maxMoveFor, zEffectOf, zMoveFor, zMovePower, type BattleStat, type GimmickKind, type Move, type BattleAction, type BattleCatalog, type BattlerRef, type BattleState, type BattleViewContext, type DomainEvent, type FormChangeAnim, type IGameCommandBus, type PokemonData, type SideId, type BattleAnim, type MajorStatusKind, type Weather, ownMoveType, teraTypeOf, type PokemonType, LATEST_GENERATION, environmentValue, feature, gen } from '@pokejs/core';
 import { MON_ANIMATIONS_KEY, animateMon, type MonAnimationData } from '../battle/MonAnimation';
 import type { DemoBattleStep, DemoComment, DemoScript } from '@pokejs/core';
 import { introShade, playBattleIntro, playPartnerIntro, shinyStars, type IntroActor } from '../battle/BattleIntro';
@@ -107,7 +107,7 @@ const idOf = (ref: BattlerRef): number => ref.slot * 2 + (ref.side === 'opponent
 const STATUS_ANIM: Readonly<Record<Exclude<MajorStatusKind, 'none'>, BattleAnim>> = { sleep: 'sleep', poison: 'poison', toxic: 'poison', burn: 'burn', freeze: 'freeze', paralysis: 'paralysis', frostbite: 'frostbite' };
 /** Las animaciones de cada cambio de forma (B_ANIM_*). */
 const FORM_ANIMS: Readonly<Record<FormChangeAnim, readonly string[]>> = {
-  mega: ['mega_evolution'], primal: ['primal_reversion'], ultra_burst: ['ultra_burst'], dynamax: ['dynamax_growth'], tera: ['tera_charge', 'tera_activate'],
+  mega: ['mega_evolution'], primal: ['primal_reversion'], ultra_burst: ['ultra_burst'], dynamax: ['dynamax_growth'], tera: ['tera_charge', 'tera_activate'], illusion_off: ['illusion_off'],
 };
 /** Los movimientos que enseñan otra copia de un Pokémon (CreateAdditionalMonSpriteForMoveAnim, HandleSpeciesGfxDataChange). */
 const MOVES_WITH_COPIES: ReadonlySet<string> = new Set(['transform', 'role_play', 'snatch', 'mimic', 'memento', 'dragon_darts']);
@@ -398,7 +398,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
       // SpriteCB_WildMon: los salvajes entran en gris y recuperan su color al llegar.
       for (const slot of [0, 1]) {
         const ref: BattlerRef = { side: 'opponent', slot };
-        const mon = this.activeOf(state, ref);
+        const mon = this.shownAt(state, ref);
         if (!mon) continue;
         const sprite = this.placeSprite(ref, mon);
         const tone = introShade(this, sprite);
@@ -563,7 +563,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     await speak(comments.action);
     // LUCHA, MOCHILA o POKéMON.
     const option = action.kind === 'fight' ? 0 : action.kind === 'switch' ? 2 : 1;
-    const mon = this.activeOf(step.state, ref);
+    const mon = this.shownAt(step.state, ref);
     const still = mon && !step.returns ? this.startSelectionBounce(ref) : () => undefined;
     const choosing = windows.chooseAction(step.prompt ? tr(step.prompt) : tr('gText_WhatWillPkmnDo', { B_BUFF1: mon ? this.nameOfMon(mon) : '' }), this.actionCursor.get(ref.slot) ?? 0);
     await point(option, option === 0 ? waits.fight : waits.open);
@@ -846,7 +846,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     this.context = context;
     this.safariHud?.setBalls(Number(state.field?.['safariBalls'] ?? 0));
     for (const ref of this.activeRefs(state)) {
-      const mon = this.activeOf(state, ref);
+      const mon = this.shownAt(state, ref);
       if (mon) this.onField.set(keyOf(ref), mon);
     }
     if (state.phase === 'awaiting_actions') void this.chooseActions();
@@ -872,7 +872,9 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     const state = this.state;
     const trainer = state?.sides.opponent.trainer;
     const nextUid = String(state?.field?.['shiftNext'] ?? '');
-    const next = state?.sides.opponent.party.find((p) => String(p.uid) === nextUid);
+    // El que se ha anunciado puede venir con una Ilusión puesta.
+    const next = this.announced ?? state?.sides.opponent.party.find((p) => String(p.uid) === nextUid);
+    this.announced = null;
     const ask = tr('STRINGID_ENEMYABOUTTOSWITCHPKMN', {
       B_TRAINER1_NAME_WITH_CLASS: trainer ? [trainer.trainerClass, trainer.name].filter(Boolean).join(' ') : '',
       B_BUFF2: next ? this.nameOfMon(next) : '',
@@ -893,7 +895,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   async playEvent(event: DomainEvent): Promise<void> {
     switch (event.type) {
       case 'battle.pokemon_sent_out':
-        return this.sendOut(event.at, event.pokemon);
+        return this.sendOut(event.at, event.shown ?? event.pokemon);
       case 'battle.pokemon_withdrawn': {
         // sText_Trainer1WithdrewPkmn: el rival entrenador retira al suyo; el jugador, "¡X, vuelve!".
         const opp = this.state?.sides.opponent;
@@ -999,6 +1001,8 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
         return;
       // La pregunta la hace offerShift al llegar la fase awaiting_shift.
       case 'battle.shift_offer':
+        this.announced = event.pokemon;
+        return;
       case 'battle.catch_offer':
         return;
       // La elección la hace el caso de uso del turno (battleChooseFainted).
@@ -1103,7 +1107,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     if (!state || !windows) return null;
     const mine = this.activeOf(state, ref);
     if (Number(state.field?.['safari'] ?? 0) > 0) return this.chooseSafariAction(ref);
-    const prompt = this.partnerPlan(state) ?? tr('gText_WhatWillPkmnDo', { B_BUFF1: mine ? this.nameOfMon(mine) : '' });
+    const prompt = this.partnerPlan(state) ?? tr('gText_WhatWillPkmnDo', { B_BUFF1: mine ? this.nameOfMon(this.shownAt(state, ref) ?? mine) : '' });
     const stop = this.startSelectionBounce(ref);
     try {
       for (;;) {
@@ -1196,14 +1200,16 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   /** LoadTypeIcons: los tipos de todos los que están en pie, si toca (B_SHOW_TYPES); los que no se conocen, "???". */
   private showTypeIcons(state: BattleState, ref: BattlerRef): TypeIcons | null {
     const when = feature(this.catalog, 'battleUi.types');
-    const own = this.activeOf(state, ref);
+    const own = this.shownAt(state, ref);
     if (when === 'never' || (when === 'seen' && own && !this.known(when, own))) return null;
     const { queries } = this.registry.get(REGISTRY_KEYS.app) as GameApplication;
     const alive = this.activeRefs(state).filter((r) => (this.activeOf(state, r)?.currentHp ?? 0) > 0);
     return new TypeIcons(this, alive.map((r) => {
-      const mon = this.activeOf(state, r)!;
+      const mon = this.shownAt(state, r)!;
       const looks = this.looksLike(mon);
       const types = !this.known(when, mon) ? (['mystery'] as const)
+        // Con una Ilusión, los de quien aparenta ser, salvo que le hayan cambiado los suyos.
+        : illusionOf(state, r) ? shownTypes(state, r, this.catalog!.species)
         : looks !== String(mon.speciesId) ? this.catalog?.species.get(looks as never)?.types ?? [] : queries.moveAgainst(state, ref, mon.moves[0]!.moveId, r).against;
       return { ref: r, types, double: state.format === 'double' && state.sides[r.side].active.filter(Boolean).length > 1, bounce: () => this.huds.get(keyOf(r))?.dy ?? 0 };
     }), DEPTH.ui - 4);
@@ -1789,6 +1795,9 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     });
   }
 
+  /** El que va a sacar el rival, tal y como se le verá. */
+  private announced: PokemonData | null = null;
+
   /** Un fantasma sin identificar (1) o que está a punto de descubrirse (2): su dibujo es el del fantasma. */
   private ghost = 0;
 
@@ -1802,7 +1811,8 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     if (teraType) this.teraTypes.set(`${ref.side}:${mon.uid}`, teraType);
     // Transformación (silent): cambia de aspecto pero conserva su nombre.
     const previous = this.onField.get(keyOf(ref));
-    this.onField.set(keyOf(ref), silent && previous ? { ...mon, nickname: this.nameOfMon(previous) } : mon);
+    // Al deshacerse una Ilusión se le ve también su nombre de verdad (updatenick).
+    this.onField.set(keyOf(ref), silent && previous && anim !== 'illusion_off' ? { ...mon, nickname: this.nameOfMon(previous) } : mon);
     const key = this.spriteKey(mon, ref.side);
     const path = this.spritePath(mon, ref.side);
     if (path && !this.textures.exists(key)) {
@@ -1817,7 +1827,9 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     if (anim) await this.formChangeAnim(ref, mon, anim);
     // B_ANIM_FORM_CHANGE (Predicción, Cambio Táctico…).
     else if (!silent && getOptions().battleScene) await this.playAnim({ kind: 'general', id: 'form_change' }, ref, ref, { form: { ref, mon } });
-    if (this.textures.exists(key)) this.sprites.get(keyOf(ref))?.setTexture(key, 0);
+    // Detrás de un sustituto sigue viéndose el muñeco.
+    const sprite = this.sprites.get(keyOf(ref));
+    if (this.textures.exists(key) && !sprite?.texture.key.startsWith('battle:substitute')) sprite?.setTexture(key, 0);
     this.showHud(ref, this.onField.get(keyOf(ref)) ?? mon);
     // gText_PkmnTransformed (Transformación trae su propio texto).
     if (!silent) await this.say(tr('battle.transformed', { Pokemon: this.who(ref) }));
@@ -2080,7 +2092,7 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     const state = this.state;
     const partnerRef: BattlerRef = { side: ref.side, slot: 1 };
     const partner = state?.format === 'double' && ref.slot === 0 && !this.onField.has(keyOf(partnerRef)) && !this.onField.has(key)
-      ? this.activeOf(state, partnerRef)
+      ? this.shownAt(state, partnerRef)
       : null;
     const pair: [BattlerRef, PokemonData][] = [[ref, mon], ...(partner ? [[partnerRef, partner] as [BattlerRef, PokemonData]] : [])];
     if (partner) this.alreadySentOut.add(keyOf(partnerRef));
@@ -2536,6 +2548,15 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
   private activeOf(state: BattleState, ref: BattlerRef): PokemonData | null {
     const uid = state.sides[ref.side].active[ref.slot]?.pokemonUid;
     return uid ? state.sides[ref.side].party.find((p) => p.uid === uid) ?? null : null;
+  }
+
+  /** El Pokémon de ese sitio tal y como se le ve: con su Ilusión, y si se ha transformado, con el nombre de siempre. */
+  private shownAt(state: BattleState, ref: BattlerRef): PokemonData | null {
+    const mon = shownPokemon(state, ref);
+    const original = mon && !mon.nickname ? state.field?.[`original:${ref.side}:${mon.uid}`] : undefined;
+    if (!mon || typeof original !== 'string') return mon;
+    const { speciesId } = JSON.parse(original) as Pick<PokemonData, 'speciesId'>;
+    return { ...mon, nickname: this.catalog?.species.get(speciesId)?.name ?? null };
   }
 
   /** Hueco del campo en el que está el Pokémon con ese uid. */

@@ -823,13 +823,13 @@ export class Abilities {
     const chance30 = (): boolean => (gen(this.catalog, 'abilityTriggerChance') >= 4 ? this.random.nextInt(100) < 30 : this.random.nextInt(3) === 0);
     switch (ability) {
       case 'static':
-        if (contact && chance30() && this.exec.tryStatus(draft, userRef, 'paralysis', STRUGGLE, false)) this.popup(draft, targetRef);
+        if (contact && chance30() && this.exec.tryStatus(draft, userRef, 'paralysis', STRUGGLE, false, targetRef)) this.popup(draft, targetRef);
         break;
       case 'flame_body':
-        if (contact && chance30() && this.exec.tryStatus(draft, userRef, 'burn', STRUGGLE, false)) this.popup(draft, targetRef);
+        if (contact && chance30() && this.exec.tryStatus(draft, userRef, 'burn', STRUGGLE, false, targetRef)) this.popup(draft, targetRef);
         break;
       case 'poison_point':
-        if (contact && chance30() && this.exec.tryStatus(draft, userRef, 'poison', STRUGGLE, false)) this.popup(draft, targetRef);
+        if (contact && chance30() && this.exec.tryStatus(draft, userRef, 'poison', STRUGGLE, false, targetRef)) this.popup(draft, targetRef);
         break;
       case 'effect_spore': {
         if (!contact || this.exec.typesOf(user, draft, userRef).includes('grass') || this.exec.abilityOf(draft, userRef) === 'overcoat' || this.exec.items.info(user)?.effect === 'safety_goggles') break;
@@ -837,7 +837,7 @@ export class Abilities {
         const r = this.random.nextInt(spores >= 4 ? 100 : 300);
         const low = spores >= 5 ? 9 : 10;
         const kind: MajorStatusKind | null = r < low ? 'poison' : r < low + 10 ? 'paralysis' : r < 30 ? 'sleep' : null;
-        if (kind && this.exec.tryStatus(draft, userRef, kind, STRUGGLE, false)) this.popup(draft, targetRef);
+        if (kind && this.exec.tryStatus(draft, userRef, kind, STRUGGLE, false, targetRef)) this.popup(draft, targetRef);
         break;
       }
       case 'cute_charm':
@@ -1001,7 +1001,7 @@ export class Abilities {
         break;
       case 'spicy_spray':
         // Rociado Picante: quema al que le golpea.
-        if (alive && user.currentHp > 0 && this.exec.tryStatus(draft, userRef, 'burn', STRUGGLE, false)) this.popup(draft, targetRef);
+        if (alive && user.currentHp > 0 && this.exec.tryStatus(draft, userRef, 'burn', STRUGGLE, false, targetRef)) this.popup(draft, targetRef);
         break;
       case 'pickpocket':
         if (contact && alive && !stopped && !target.heldItemId && user.heldItemId && this.exec.abilityOf(draft, userRef) !== 'sticky_hold') {
@@ -1185,7 +1185,7 @@ export class Abilities {
     if (!by || refKey(by) === refKey(ref) || this.exec.abilityOf(draft, ref) !== 'synchronize') return;
     if (!['poison', 'toxic', 'paralysis', 'burn'].includes(kind)) return;
     this.popup(draft, ref);
-    this.exec.tryStatus(draft, by, kind === 'toxic' && gen(this.catalog, 'synchronizeToxic') < 5 ? 'poison' : kind, STRUGGLE, false);
+    this.exec.tryStatus(draft, by, kind === 'toxic' && gen(this.catalog, 'synchronizeToxic') < 5 ? 'poison' : kind, STRUGGLE, false, ref);
   }
 
   // ------------------------------------------------------------ precisión y crítico

@@ -3,6 +3,7 @@ import type { BattlerRef } from '../../../battle/BattleTypes';
 import type { AiSituation } from '../../../battle/CustomAi';
 import type { TrainerAiFlag } from '../../../trainer/Trainer';
 import type { Move } from '../../../pokemon/Move';
+import type { Species } from '../../../pokemon/Species';
 import type { PokemonData } from '../../../pokemon/PokemonInstance';
 import type { PokemonType } from '../../../pokemon/PokemonType';
 import type { BattleStat } from '../../../pokemon/Stats';
@@ -132,11 +133,14 @@ export class AiMind implements AiSituation {
       }
       const knowsMoves = this.has('omniscient') || this.has('move_omniscience');
       if (!knowsMoves) this.known.set(refKey(ref), mon.moves.flatMap((m) => catalog.moves.get(m.moveId) ?? []).filter((m) => seen.includes(String(m.id)) || this.assumes(mon, m)));
+      // SetBattlerData: si se cree su Ilusión, piensa con los tipos y las habilidades de quien aparenta ser.
+      const looks = this.believes(ref, mon, seen);
+      if (looks && this.view.vol(ref, 'types') === undefined) this.view.setVol(ref, 'types', looks.types.join(','));
       const patch: { -readonly [K in keyof PokemonData]?: PokemonData[K] } = {};
       const real = String(mon.abilityId);
       const shown = this.has('omniscient') || this.has('ability_omniscience') || this.view.field[`seenAbility:${mon.uid}`] === real || typeof this.view.vol(ref, 'ability') === 'string' || ['shadow_tag', 'magnet_pull', 'arena_trap'].includes(real);
       if (!shown) {
-        const species = catalog.species.get(mon.speciesId);
+        const species = looks ?? catalog.species.get(mon.speciesId);
         const options = [...(species?.abilities ?? []), ...(species?.hiddenAbility ? [species.hiddenAbility] : [])].filter((a) => a && String(a) !== 'none');
         const guess = options.length > 1 ? (this.has('weigh_ability_prediction') ? this.likeliest(options) : options[random.nextInt(options.length)]) : options[0];
         if (guess) patch.abilityId = guess;
@@ -182,6 +186,18 @@ export class AiMind implements AiSituation {
     if (total === 0) return options[this.tools.random.nextInt(options.length)];
     let roll = this.tools.random.nextInt(total);
     return options.find((_, i) => (roll -= weights[i]!) < 0);
+  }
+
+  /**
+   * ShouldFailForIllusion: la especie que cree tener delante, o `null` si no lleva una Ilusión o ya no cuela: ha visto la
+   * habilidad, o un movimiento que esa especie no puede aprender ni subiendo de nivel ni con una máquina o un tutor.
+   */
+  private believes(ref: BattlerRef, mon: PokemonData, seen: readonly string[]): Species | null {
+    const other = this.view.illusion(ref);
+    const species = other && this.tools.catalog.species.get(other.speciesId);
+    if (!species || this.view.field[`seenAbility:${mon.uid}`] === 'illusion') return null;
+    const learns = (id: string): boolean => species.levelUpMoves.some((m) => String(m.moveId) === id) || (species.teachableMoves ?? []).some((m) => String(m) === id);
+    return seen.every(learns) ? species : null;
   }
 
   /** ShouldRecordStatusMove: ¿supone que ese Pokémon tiene ese movimiento? La misma respuesta todo el combate. */

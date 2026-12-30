@@ -1,3 +1,4 @@
+import { friendshipContext } from '../pokemon/friendshipContext';
 import { AthleticEvent, ATHLETIC_FPS, ATHLETIC_STAT, type Athlete, type AthleticSetup } from '../../domain/athletics/AthleticEvent';
 import { dayStats, performanceOf } from '../../domain/athletics/AthleticDay';
 import {
@@ -516,7 +517,7 @@ export class AthleticsService {
     }
     // Lo de antes se olvida: solo cuenta el último. Y le gusta.
     const drink = juiceEffect(juice);
-    const happier = adjustFriendship(mon, 'vitamin', { mapSection: this.host.section() });
+    const happier = adjustFriendship(mon, 'vitamin', { ...(await friendshipContext(this.session, this.repository)), mapSection: this.host.section() });
     this.session.player = this.session.requirePlayer().with({ party: party.map((one, i) => (i === at ? { ...happier, drink } : one)) });
     this.host.partyChanged();
     /** Las características que cambian hacia un lado. */

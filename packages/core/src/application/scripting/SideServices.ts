@@ -1,5 +1,5 @@
 import type { GameConfig } from '../../domain/config/GameConfig';
-import { adjustFriendship } from '../../domain/pokemon/Friendship';
+import { adjustFriendship, type FriendshipContext } from '../../domain/pokemon/Friendship';
 import type { PokemonData } from '../../domain/pokemon/PokemonInstance';
 import type { Species } from '../../domain/pokemon/Species';
 import { setDossierLook, unlockDossierNote } from '../../domain/player/Dossier';
@@ -12,6 +12,8 @@ import type { IRandomPort } from '../ports/driven/IRandomPort';
 export interface SideServicesHost {
   config(): Promise<GameConfig>;
   species(): Promise<readonly Species[]>;
+  /** Dónde se está y los objetos que aumentan la amistad. */
+  friendship(): Promise<FriendshipContext>;
   moveName(id: string): Promise<string>;
   /** Número de un objeto o de un movimiento en los scripts (ITEM_*, MOVE_*). */
   number(prefix: 'ITEM_' | 'MOVE_', id: string): Promise<number>;
@@ -71,7 +73,8 @@ export class SideServices {
       case 'mon.massage': {
         // DaisyMassageServices.
         const chosen = value('VAR_0x8004');
-        const party = player.data.party.map((m, i) => (i === chosen ? adjustFriendship(m, 'massage', { mapSection: this.session.currentMap?.data.regionMapSection ?? null }) : m));
+        const where = await this.host.friendship();
+        const party = player.data.party.map((m, i) => (i === chosen ? adjustFriendship(m, 'massage', where) : m));
         this.session.player = player.with({ party });
         const steps = config.sideServices?.massageVar;
         if (steps) this.session.player = this.session.player.setVar(steps, 0);

@@ -48,6 +48,7 @@ export * from './world/SpinTracker';
 export * from './items/EventTicket';
 export * from './specialEvents/SpecialEvents';
 export * from './battle/BattleInfo';
+export * from './battle/Illusion';
 export * from './world/HideAndSeek';
 export * from './world/StepLimitPuzzle';
 export * from './world/Roamer';

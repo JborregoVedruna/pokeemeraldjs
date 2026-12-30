@@ -1626,3 +1626,11 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
   vuelven a ver en el Pase Frontera. `dynmultistack` enseña al lado el objeto o el Pokémon marcado. De noche se encienden las luces que tenga el mapa (`NightLights.ts`, `NightLightLayer.ts`). El pipeline saca
   todas las canciones, los personajes, los objetos y las fotos aunque ningún juego los use, así que lo que estaba solo en Rojo Fuego ha pasado al motor. Ajustes nuevos: `overworld.restlessPokemon` y
   `overworld.shadowIntensity` (las sombras iban más oscuras que en expansion). Pruebas en `recordedBattle`, `pictureMenus`, `restlessPokemon`, `nightLights` y `engineComplete`.
+- **La prueba de las tragaperras y el micrófono de Chatot (2026-12-30).** La de las tragaperras fallaba por el azar de la propia prueba, no por el juego: ahora la jugada va fijada. El micrófono se prueba en
+  Chromium con el falso que trae el navegador (`recordSecond`); con uno de verdad no se ha probado.
+- **Al día con expansion, hasta `12264780` (2026-12-30).** Dieciséis commits. Han traído cambios aquí: Sincronía devuelve el estado a quien lo causó de verdad (Búnker, Muro Llameante, Elec. Estática, Pico Cañón…,
+  con `by` en `tryStatus`); los retratos del segundo rival y del compañero entran desde 128 px; Feebas ya no sale en el ÁREA de Rojo Fuego; Tajo Metralla y Hachazo Pétreo no dejan trampas si quien golpea cae;
+  y los textos de Camelo, Ciclón Primavera y Arraigo y el orden de la Pokédex por peso y altura. Lo demás ya estaba bien o no afecta (combates en pareja, Palafin, Cobardía, Maldición, confusión), y tiene su prueba.
+  **Al comprobarlo salieron huecos que la comparación por nombres no veía, ya hechos:** la habilidad Ilusión (`Illusion.ts`, `Illusions.ts`); la amistad con Cascabel Alivio, Lujo Ball, líderes y Liga, y
+  las caídas ante rivales mucho mayores (`Friendship.ts`, `friendshipContext.ts`); Cambio Banda, con el que uno actuaba dos veces y su compañero ninguna; Camelo, que subía el Ataque y no el Ataque
+  Especial; y el Shuriken de Agua de Greninja Ash, siempre de 3 golpes. Pruebas en `illusion` (core y Chromium), `allySwitch`, `causesAndSwaps`, `friendship`, `friendshipBattle` y `kantoFeebas`.

@@ -180,7 +180,7 @@ export class BattleForms {
       if (!attacker || attacker.currentHp <= 0) return;
       if (this.exec.abilityOf(draft, userRef) !== 'magic_guard') this.exec.indirect(draft, userRef, Math.max(1, Math.floor(attacker.stats.hp / 4)));
       if ((draft.pokemon(userRef)?.currentHp ?? 0) <= 0) return;
-      if (before.includes('gorging')) this.exec.tryStatus(draft, userRef, 'paralysis', move, false);
+      if (before.includes('gorging')) this.exec.tryStatus(draft, userRef, 'paralysis', move, false, targetRef);
       else if (before.includes('gulping')) this.exec.changeStatBy(draft, userRef, 'defense', -1, targetRef);
     }
   }

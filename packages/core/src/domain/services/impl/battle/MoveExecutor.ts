@@ -1,3 +1,4 @@
+import { dropIllusion, illusionTarget } from './Illusions';
 import { noteHit } from './SlideCues';
 import { noCrits, spared, surelyHits } from './Coach';
 import { CHAMPIONS, gen } from '../../../config/BattleRules';
@@ -81,6 +82,12 @@ const STAT_NAME: Readonly<Record<string, string>> = { attack: 'Attack', defense:
 /** ¿Tiene el movimiento esa propiedad? */
 const has = (move: Move, trait: string): boolean => move.traits?.includes(trait) ?? false;
 
+/** Los golpes que da siempre esa especie con ese movimiento (Shuriken de Agua de Greninja Ash: 3); null = los de siempre. */
+const ownHits = (move: Move, user: PokemonData): number | null => {
+  const params = move.effect.kind === 'species_power_override' ? move.effect.params : undefined;
+  // Solo si es la especie que dicen los datos.
+  return params && params['speciesPowerOverride.species'] === String(user.speciesId) ? Number(params['speciesPowerOverride.numOfHits'] ?? 0) || null : null;
+};
 /** Golpes de los movimientos de 2 a 5 (generación 5+): 2 y 3 un 35 %, 4 y 5 un 15 %. */
 const multiHitCount = (random: RandomSource, generation: number): number => {
   // Antes de la 5.ª: 3/8, 3/8, 1/8 y 1/8.
@@ -925,7 +932,7 @@ export class MoveExecutor {
     }
     draft.setVol(userRef, 'lastFailed', undefined);
     if (targets.length === 0) {
-      draft.message('no_target');
+      draft.message(move.target === 'ally' ? 'STRINGID_BUTITFAILED' : 'no_target');
       return;
     }
     // Votos (Agua, Fuego y Planta): dos distintos en el mismo turno se hacen uno.
@@ -1425,7 +1432,7 @@ export class MoveExecutor {
     const loaded = this.items.info(user)?.effect === 'loaded_dice';
     const parentalBond = this.abilityOf(draft, userRef) === 'parental_bond' && !has(baseMove, 'parentalBondBanned') && !baseMove.strikeCount && !baseMove.multiHit && targetsCount === 1 && !this.isFixedDamage(baseMove) && !isTwoTurnMove(baseMove);
     const beaters = baseMove.effect.kind === 'beat_up' ? draft.parties[userRef.side].filter((p) => p.currentHp > 0 && !p.isEgg && (p.status.kind === 'none' || p.uid === user.uid)) : null;
-    const strikes = beaters ? beaters.filter((p) => p.status.kind === 'none').length : baseMove.strikeCount ?? (baseMove.multiHit ? (this.abilityOf(draft, userRef) === 'skill_link' ? 5 : loaded ? 4 + this.random.nextInt(2) : multiHitCount(this.random, gen(this.catalog, 'multiHitChance'))) : parentalBond ? 2 : 1);
+    const strikes = beaters ? beaters.filter((p) => p.status.kind === 'none').length : baseMove.strikeCount ?? (baseMove.multiHit ? ownHits(baseMove, user) ?? (this.abilityOf(draft, userRef) === 'skill_link' ? 5 : loaded ? 4 + this.random.nextInt(2) : multiHitCount(this.random, gen(this.catalog, 'multiHitChance'))) : parentalBond ? 2 : 1);
     let total = 0;
     let hits = 0;
     let lastEffectiveness = 1;
@@ -1593,7 +1600,7 @@ export class MoveExecutor {
     };
     const bond = own === 'parental_bond' && !has(base, 'parentalBondBanned') && !base.strikeCount && !base.multiHit && targetsCount === 1 && !isTwoTurnMove(base);
     const loaded = this.items.info(user)?.effect === 'loaded_dice';
-    const strikes = (roll: number): number => base.strikeCount ?? (base.multiHit ? (own === 'skill_link' ? 5 : roll === 85 ? (loaded ? 4 : 2) : roll === 100 ? 5 : loaded ? 4 : 3) : 1);
+    const strikes = (roll: number): number => base.strikeCount ?? (base.multiHit ? ownHits(base, user) ?? (own === 'skill_link' ? 5 : roll === 85 ? (loaded ? 4 : 2) : roll === 100 ? 5 : loaded ? 4 : 3) : 1);
     let resisted = false;
     const total = (roll: number): number => {
       let sum = 0;
@@ -1700,6 +1707,7 @@ export class MoveExecutor {
     const foresight = draft.fieldNum('inverse') === 0 && (draft.num(targetRef, 'foresight') > 0 || this.items.info(target)?.effect === 'ring_target');
     let effectiveness = this.catalog.typeChart.effectiveness(move.type, foresight && (move.type === 'normal' || move.type === 'fighting') ? targetTypes.filter((t) => t !== 'ghost') : targetTypes);
     if (move.type === 'mystery') effectiveness = 1;
+    this.noticeIllusion(draft, targetRef, move, effectiveness);
     // Lo que pueden comentar los entrenadores: un movimiento del tipo de quien lo usa.
     if (this.typesOf(user, draft, userRef).includes(move.type)) noteHit(draft, userRef, targetRef, 'stab_move');
 
@@ -1811,7 +1819,7 @@ export class MoveExecutor {
     if (dealt > 0) draft.setField(`rageFist:${target.uid}`, Math.min(6, draft.fieldNum(`rageFist:${target.uid}`) + 1));
     // Trampa Coraza se activa con un golpe físico; Pico Cañón quema al que lo toca mientras se calienta.
     if (dealt > 0 && move.category === 'physical' && targetRef.side !== userRef.side) draft.setVol(targetRef, 'shellTrapHit', 1);
-    if (dealt > 0 && draft.num(targetRef, 'beakBlast') > 0 && this.makesContact(draft, userRef, move)) this.tryStatus(draft, userRef, 'burn', move, false);
+    if (dealt > 0 && draft.num(targetRef, 'beakBlast') > 0 && this.makesContact(draft, userRef, move)) this.tryStatus(draft, userRef, 'burn', move, false, targetRef);
     // Mismo Destino: si cae, se lleva al atacante.
     if ((draft.pokemon(targetRef)?.currentHp ?? 1) === 0 && draft.num(targetRef, 'destinyBond') > 0 && activeGimmick(draft, userRef) !== 'dynamax' && targetRef.side !== userRef.side && (draft.pokemon(userRef)?.currentHp ?? 0) > 0) {
       draft.message('STRINGID_PKMNTOOKFOE', { def: this.nameOf(draft, targetRef), defSide: targetRef.side });
@@ -1853,6 +1861,8 @@ export class MoveExecutor {
     if (dealt > 0 && this.abilityOf(draft, userRef) === 'stench' && !move.secondaryEffects.some((e) => e.kind === 'flinch') && (draft.pokemon(targetRef)?.currentHp ?? 0) > 0 && !draft.acted.has(refKey(targetRef)) && this.random.nextInt(10) === 0) draft.addVolatile(targetRef, 'flinch');
     // Habilidades del que recibe el golpe (y del atacante) y al debilitarlo.
     this.abilities.afterHit(draft, userRef, targetRef, move, move.type, dealt, critical, hpBefore);
+    // Un golpe que le llega deshace su Ilusión, aunque lo tumbe.
+    if (dealt > 0) dropIllusion(draft, this, targetRef);
     this.mentalHerb(draft, userRef);
     if (dealt > 0 && (draft.pokemon(targetRef)?.currentHp ?? 1) === 0) {
       this.trackEvolution(draft, userRef, (c) => (c.kind === 'defeat_with_item' && String(target.speciesId) === c.speciesId && target.heldItemId === c.itemId ? 1 : 0));
@@ -2020,7 +2030,8 @@ export class MoveExecutor {
         }
         return;
       case 'ceaseless_edge': {
-        // Tajo Inmisericorde: Púas; Hachazo Pétreo: Trampa Rocas, en el lado del objetivo.
+        // Tajo Inmisericorde: Púas; Hachazo Pétreo: Trampa Rocas, en el lado del objetivo. Solo si quien golpea sigue en pie.
+        if (user.currentHp === 0) return;
         const c = draft.conditions[targetRef.side];
         if (c.spikesLayers < 3) {
           draft.conditions[targetRef.side] = { ...c, spikesLayers: c.spikesLayers + 1 };
@@ -2029,7 +2040,7 @@ export class MoveExecutor {
         return;
       }
       case 'stone_axe':
-        if (!draft.conditions[targetRef.side].stealthRock) {
+        if (user.currentHp > 0 && !draft.conditions[targetRef.side].stealthRock) {
           draft.conditions[targetRef.side] = { ...draft.conditions[targetRef.side], stealthRock: true };
           draft.message('STRINGID_POINTEDSTONESFLOAT', { def: '', defSide: targetRef.side });
         }
@@ -2490,11 +2501,10 @@ export class MoveExecutor {
       case 'confuse':
         this.confuse(draft, userRef, targetRef, true);
         return;
-      case 'swagger':
-      case 'flatter': {
-        // Contoneo: +2 Ataque y confunde; Camelo: +1 Ataque Especial y confunde.
+      case 'swagger': {
+        // Contoneo (+2 Ataque) y Camelo (+1 Ataque Especial) son el mismo efecto: lo que suben va en sus datos.
         if (!target) return;
-        this.changeStat(draft, targetRef, move.effect.kind === 'swagger' ? 'attack' : 'spAttack', move.effect.kind === 'swagger' ? 2 : 1);
+        for (const rise of move.secondaryEffects) this.applyStatParams(draft, targetRef, rise, 1);
         this.confuse(draft, userRef, targetRef, true);
         return;
       }
@@ -2957,6 +2967,7 @@ export class MoveExecutor {
         const mine = draft.active[userRef.side][userRef.slot]!;
         draft.active[userRef.side][userRef.slot] = draft.active[ally.side][ally.slot]!;
         draft.active[ally.side][ally.slot] = mine;
+        this.followSwap(draft, userRef.side);
         draft.emit({ type: 'battle.ally_switched', battleId: draft.id, side: userRef.side });
         draft.message('STRINGID_ALLYSWITCHPOSITION', { atk: this.nameOf(draft, ally), atkSide: ally.side, scr: this.nameOf(draft, userRef), scrSide: userRef.side });
         return;
@@ -3460,6 +3471,30 @@ export class MoveExecutor {
 
   // ------------------------------------------------------------- tanda 3b
 
+  /** SwapBattlerMoveData, TrySwapAttractBattlerIds: lo que se sabía de cada uno de los dos se va con él a su sitio nuevo. */
+  private followSwap(draft: BattleDraft, side: SideId): void {
+    const [a, b] = [`${side}:0`, `${side}:1`];
+    const other = (key: string): string => (key === a ? b : key === b ? a : key);
+    // Quién ha actuado ya, qué había elegido cada uno y a quién adelanta su Garra Rápida.
+    for (const set of [draft.acted, draft.quickClaw]) {
+      const keys = [...set].map(other);
+      set.clear();
+      for (const key of keys) set.add(key);
+    }
+    const plans = [...draft.planned];
+    draft.planned.clear();
+    for (const [key, plan] of plans) draft.planned.set(other(key), plan);
+    // De quién está enamorado cada rival y a quién lleva por los aires.
+    for (const ref of draft.activeRefs(side === 'player' ? 'opponent' : 'player'))
+      for (const key of ['infatuatedWith', 'skyDropTarget']) {
+        const at = draft.vol(ref, key);
+        if (typeof at === 'string') draft.setVol(ref, key, other(at));
+      }
+    for (const ref of draft.activeRefs(side)) draft.setVol(ref, 'swappedTurn', draft.turn);
+    // El motor cambia también lo que falta del turno.
+    draft.swapped = side;
+  }
+
   /** Tipo con el que golpea el movimiento (Bola Clima, Poder Oculto, tablas, Don Natural, Electrificación…). */
   moveType(draft: BattleDraft, userRef: BattlerRef, move: Move): PokemonType {
     const user = draft.pokemon(userRef);
@@ -3694,19 +3729,19 @@ export class MoveExecutor {
         draft.message('STRINGID_PKMNHURTSWITH', { atk: this.nameOf(draft, userRef), atkSide: userRef.side, def: this.nameOf(draft, targetRef), defSide: targetRef.side, buff1: this.catalog.moves.get('spiky_shield')?.name ?? 'Spiky Shield' });
         return;
       case 'kings_shield':
-        this.changeStat(draft, userRef, 'attack', gen(this.catalog, 'kingsShieldLowerAtk') >= 8 ? -1 : -2);
+        this.changeStatBy(draft, userRef, 'attack', gen(this.catalog, 'kingsShieldLowerAtk') >= 8 ? -1 : -2, targetRef);
         return;
       case 'obstruct':
-        this.changeStat(draft, userRef, 'defense', -2);
+        this.changeStatBy(draft, userRef, 'defense', -2, targetRef);
         return;
       case 'silk_trap':
-        this.changeStat(draft, userRef, 'speed', -1);
+        this.changeStatBy(draft, userRef, 'speed', -1, targetRef);
         return;
       case 'baneful_bunker':
-        this.tryStatus(draft, userRef, 'poison', STRUGGLE, false);
+        this.tryStatus(draft, userRef, 'poison', STRUGGLE, false, targetRef);
         return;
       case 'burning_bulwark':
-        this.tryStatus(draft, userRef, 'burn', STRUGGLE, false);
+        this.tryStatus(draft, userRef, 'burn', STRUGGLE, false, targetRef);
         return;
       default:
         return;
@@ -3932,7 +3967,8 @@ export class MoveExecutor {
     const blocked = (draft.num(userRef, 'transformed') > 0 && gen(this.catalog, 'transformUserFail') >= 5)
       || (draft.num(targetRef, 'transformed') > 0 && gen(this.catalog, 'transformTargetFail') >= 2)
       || (draft.num(targetRef, 'substitute') > 0 && gen(this.catalog, 'transformSubstituteFail') >= 5)
-      || (typeof draft.vol(targetRef, 'semi') === 'string' && gen(this.catalog, 'transformSemiInvFail') >= 2);
+      || (typeof draft.vol(targetRef, 'semi') === 'string' && gen(this.catalog, 'transformSemiInvFail') >= 2)
+      || draft.illusion(targetRef) !== null;
     if (!user || !target || blocked) return void draft.message('STRINGID_BUTITFAILED', {});
     this.saveOriginal(draft, userRef.side, user);
     const copy = this.statsOf(draft, targetRef)!;
@@ -4034,7 +4070,7 @@ export class MoveExecutor {
         // Un Pokémon de tipo Veneno las absorbe.
         draft.conditions[ref.side] = { ...draft.conditions[ref.side], toxicSpikesLayers: 0 };
         draft.message('STRINGID_TOXICSPIKESABSORBED', { eff: this.nameOf(draft, ref), effSide: ref.side });
-      } else if (c.safeguardTurns === 0) this.tryStatus(draft, ref, c.toxicSpikesLayers >= 2 ? 'toxic' : 'poison', STRUGGLE, false);
+      } else if (c.safeguardTurns === 0) this.tryStatus(draft, ref, c.toxicSpikesLayers >= 2 ? 'toxic' : 'poison', STRUGGLE, false, null);
     }
     if (c.stickyWeb && grounded && (draft.pokemon(ref)?.currentHp ?? 0) > 0) {
       draft.message('STRINGID_STICKYWEBSWITCHIN', { eff: this.nameOf(draft, ref), effSide: ref.side });
@@ -4152,7 +4188,8 @@ export class MoveExecutor {
         return pick ? [pick] : [];
       }
       case 'ally':
-        return ally ? [ally] : [];
+        // El que iba a ayudar a su compañero y ya no está donde lo eligió (Cambio Banda) se queda apuntándose a sí mismo: falla.
+        return ally && draft.num(userRef, 'swappedTurn') !== draft.turn ? [ally] : [];
       default: {
         const alive = (draft.pokemon(requested)?.currentHp ?? 0) > 0;
         if (alive && !(requested.side === userRef.side && requested.slot === userRef.slot)) return [requested];
@@ -4248,12 +4285,14 @@ export class MoveExecutor {
     return true;
   }
 
-  /** Intenta causarle un problema de estado. Devuelve si lo ha hecho; `announceFailure`: que diga por qué no. */
-  tryStatus(draft: BattleDraft, ref: BattlerRef, kind: MajorStatusKind, move: Move, announceFailure: boolean): boolean {
+  /**
+   * Intenta causarle un problema de estado. Devuelve si lo ha hecho; `announceFailure`: que diga por qué no; `by`: quién lo
+   * causa, si no es quien está usando el movimiento (Elec. Estática, Búnker…): a ese se lo devuelve Sincronía.
+   */
+  tryStatus(draft: BattleDraft, ref: BattlerRef, kind: MajorStatusKind, move: Move, announceFailure: boolean, by: BattlerRef | null = this.currentUser): boolean {
     const mon = draft.pokemon(ref);
     if (!mon) return false;
     // Corrosión: puede envenenar a los de tipo Veneno y Acero.
-    const by = this.currentUser;
     const corrosion = by && (kind === 'poison' || kind === 'toxic') && this.abilityOf(draft, by) === 'corrosion';
     const types = this.typesOf(mon, draft, ref).filter((t) => !corrosion || (t !== 'poison' && t !== 'steel'));
     if (this.abilities.statusImmune(draft, ref, kind)) {
@@ -4408,10 +4447,31 @@ export class MoveExecutor {
   nameOf(draft: BattleDraft, ref: BattlerRef): string {
     const mon = draft.pokemon(ref);
     if (!mon) return '';
+    // Con una Ilusión puesta, el nombre de quien aparenta ser.
+    const other = draft.illusion(ref);
+    if (other) return this.nameFrom(other);
     // Transformado: sigue llamándose como su especie de verdad.
     const original = draft.field[`original:${ref.side}:${mon.uid}`];
     const speciesId = typeof original === 'string' ? (JSON.parse(original) as { speciesId: string }).speciesId : mon.speciesId;
     return mon.nickname ?? this.catalog.species.get(speciesId)?.name ?? speciesId;
+  }
+
+  /** TryNoticeIllusionInTypeEffectiveness: si el golpe no hace lo que debería contra quien aparenta ser, la IA cae en la cuenta. */
+  private noticeIllusion(draft: BattleDraft, ref: BattlerRef, move: Move, effectiveness: number): void {
+    const other = draft.illusion(ref);
+    const looks = other && this.catalog.species.get(other.speciesId);
+    if (!other || !looks || move.type === 'mystery') return;
+    if (this.catalog.typeChart.effectiveness(move.type, looks.types) !== effectiveness) draft.setField(`seenAbility:${draft.pokemon(ref)!.uid}`, 'illusion');
+  }
+
+  /** El nombre de un Pokémon: su mote o, si no tiene, el de su especie. */
+  private nameFrom(mon: PokemonData): string {
+    return mon.nickname ?? this.catalog.species.get(mon.speciesId)?.name ?? String(mon.speciesId);
+  }
+
+  /** IllusionNickHack: el nombre con el que saldrá a ese sitio uno del equipo, antes de que salga. */
+  entryName(draft: BattleDraft, ref: BattlerRef, mon: PokemonData): string {
+    return this.nameFrom(illusionTarget(draft, ref, mon) ?? mon);
   }
 }
 

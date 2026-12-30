@@ -1,3 +1,4 @@
+import { friendshipContext } from '../pokemon/friendshipContext';
 import { fieldGen } from '../../domain/config/FieldRules';
 import { Doors } from '../world/Doors';
 import { checkRotatingGates, rotateOrientation } from '../../domain/world/RotatingGates';
@@ -81,14 +82,14 @@ export class MovePlayerUseCase {
   private config: GameConfig | null = null;
 
   /** Cuenta el paso; cada 128, la amistad del equipo puede subir (UpdateFriendshipStepCounter, 50 %). */
-  private walked(player: PlayerState): PlayerState {
+  private async walked(player: PlayerState): Promise<PlayerState> {
     const next = player.incrementStat('steps');
     const uid = player.data.party[0]?.uid ?? null;
     const before = this.session.leaderSteps;
     this.session.leaderSteps = { uid, count: before.uid === uid ? Math.min(0xffff, before.count + 1) : 1 };
     if (next.stat('steps') % 128 !== 0) return next;
-    const mapSection = this.session.currentMap?.data.regionMapSection ?? null;
-    const party = next.data.party.map((p) => (this.random.nextInt(2) === 0 ? adjustFriendship(p, 'walking', { mapSection }) : p));
+    const where = await friendshipContext(this.session, this.data);
+    const party = next.data.party.map((p) => (this.random.nextInt(2) === 0 ? adjustFriendship(p, 'walking', where) : p));
     return next.with({ party });
   }
 
@@ -314,7 +315,7 @@ export class MovePlayerUseCase {
 
     // Se publica primero (UI externa) y se espera a la animación: así el bus queda
     // ocupado durante el paso y mantener la tecla pulsada produce un movimiento fluido.
-    this.session.player = outcome.kind === 'moved' || outcome.kind === 'jumped_ledge' ? this.walked(result.player) : result.player;
+    this.session.player = outcome.kind === 'moved' || outcome.kind === 'jumped_ledge' ? await this.walked(result.player) : result.player;
     this.session.rememberOutdoor();
     this.events.publishAll(result.events);
     const alongside = outcome.kind === 'moved' || outcome.kind === 'jumped_ledge'

@@ -990,7 +990,7 @@ Las que cambian datos (`updatedMoveData`, `updatedMoveTypes`, `updatedMoveFlags`
 
 ## Comparación con `pokeemerald-expansion`
 
-Qué hay de expansion (1.18, commit `7d5c5cbb`) en el motor y qué falta, a 2026-12-30. Se ha comparado por nombres: especies, movimientos, objetos, órdenes de guion, `special`, `include/config`, sonidos y
+Qué hay de expansion (1.18, commit `12264780`) en el motor y qué falta, a 2026-12-30. Se ha comparado por nombres: especies, movimientos, objetos, órdenes de guion, `special`, `include/config`, sonidos y
 dibujos. **Migrado** es que está y tiene pruebas; **a medias**, que falta lo que se dice; **falta**, que no está. Alguna de las que faltan puede estar hecha con otro nombre: se confirma al ponerse con ella.
 
 ### Datos
@@ -1025,6 +1025,7 @@ dibujos. **Migrado** es que está y tiene pruebas; **a medias**, que falta lo qu
 | Frases del entrenador a mitad del combate (`trainer_slide.c`) | Migrado | Sus 25 momentos (primer golpe crítico, último Pokémon, pocos PS, Megaevolución…), por entrenador y dificultad, en `trainer_slides-en.json`. Expansion no trae ninguna escrita; las de HeartGold son las suyas |
 | Empezar con campo, clima, zonas, viento o trampas (`setstartingstatus` y «Starting Status» del entrenador) | Migrado | Lo del guion vale para un solo combate |
 | Potenciador de los Pokémon dominantes (`settotemboost`) | Migrado | |
+| Ilusión de Zoroark: nombre, dibujo, grito y tipos de otro del equipo hasta el primer golpe | Migrado | También engaña a la IA y a la pantalla de información del combate |
 | IA propia de cada juego (`setdynamicaifunc`, `setdynamicswitchaifunc`, `setdynamicmonchoiceaifunc`) | Migrado | En expansion es código C; aquí, funciones de TypeScript del juego (`GameDefinition.battleAi`) |
 | Grabar un combate y volver a verlo (`recorded_battle.c`) | Migrado | Los del Frente Batalla, desde el Pase Frontera. Se guarda lo que se vio, no el azar: se repite igual aunque cambien las reglas |
 
@@ -1032,7 +1033,7 @@ dibujos. **Migrado** es que está y tiene pruebas; **a medias**, que falta lo qu
 
 | Qué | Estado | Detalle |
 |---|---|---|
-| Equipo, cajas, ficha, evolución, cría, amistad, Pokérus, cintas y formas | Migrado | |
+| Equipo, cajas, ficha, evolución, cría, amistad, Pokérus, cintas y formas | Migrado | La amistad cuenta el Cascabel Alivio, la Lujo Ball, los líderes y la Liga, y caer ante un rival 30 niveles por encima |
 | Mentas, Cápsula y Parche Habilidad, caramelos de experiencia y de Dinamax | Migrado | |
 | Recordar movimientos, Pokédex normal y HGSS, DexNav | Migrado | |
 | Entrenamiento extremo (`canhypertrain`, `hypertrain` y su marca en la ficha) | Migrado | Lo pide un guion; ninguno de los juegos tiene aún quien lo haga |
@@ -1154,7 +1155,7 @@ y salen derechas (`CUT_CAVES` en `heartgold/scenery.ts`). En las demás no se no
 - Hecho: las paredes inclinadas junto a las cataratas, derechas; y en la Zona Safari, las copas de los árboles de una zona asoman en la de al lado.
 - Hechas: la voz de Chatot (el navegador pide permiso para usar el micrófono; sin él, no aprende nada); la Caja Moda, con botones (sin lo que solo hace con otros jugadores: los diez marcos con fotos de otros se quedan vacíos hasta la FASE MULTIJUGADOR); las hojas
   brillantes, con su corona y su diploma, y las escenas del Pokémon que sigue al jugador.
-- Todo lo que falta de expansion (tabla «Comparación»).
+- Hecho: todo lo que faltaba de expansion (tabla «Comparación»), salvo lo que allí se dice.
 - No se hacen: el Parque Compi y el Geonet.
 
 **Decidido (2026-12-30):** del código del motor que no usaba nadie se han quitado `MoveExecutor.isTrapped` y `requestSwitchOutPublic` (repetían `isTrappedIn` y `requestSwitchOut`); `Abilities.sideHas`, `hpBar` (`menus/ui.ts`) y `pickOption` (`menus/CursorList.ts`) se quedan, con sus pruebas, para otros juegos.

@@ -1,3 +1,4 @@
+import { friendshipContext } from '../pokemon/friendshipContext';
 import { evsPerStat, MAX_EV_PER_STAT } from '../../domain/pokemon/Stats';
 import { fieldGen } from '../../domain/config/FieldRules';
 import { monStats } from '../../domain/pokemon/MonStats';
@@ -119,7 +120,7 @@ export class UseItemUseCase {
         if (!removedTm.ok) return removedTm;
         inventory = removedTm.value;
       }
-      const learned = PokemonInstance.create(adjustFriendship(taught.value.data, 'learn_tmhm', { mapSection: this.session.currentMap?.data.regionMapSection ?? null }));
+      const learned = PokemonInstance.create(adjustFriendship(taught.value.data, 'learn_tmhm', await friendshipContext(this.session, this.data)));
       const nextParty = party.map((p, i) => (i === index ? learned : p));
       const withParty = player.withParty(nextParty);
       if (!withParty.ok) return withParty;
@@ -134,7 +135,7 @@ export class UseItemUseCase {
 
     let updated: PokemonInstance | null = null;
     const effect = item.effect;
-    const mapSection = this.session.currentMap?.data.regionMapSection ?? null;
+    const where = await friendshipContext(this.session, this.data);
     // Piedras y Caramelo Raro: su escena (evolución, subir de nivel) la lleva EvolutionService.
     if ((effect.kind === 'evolution' || effect.kind === 'level_up' || effect.kind === 'exp_candy') && target) {
       if (!this.evolution) return err(domainError('item.not_implemented', 'Sin escena de evolución'));
@@ -161,7 +162,7 @@ export class UseItemUseCase {
         const nextEvs = { ...evs, [effect.stat]: evs[effect.stat] + gain };
         const stats = monStats(species, { ...target.data, evs: nextEvs });
         const fed = { ...target.data, evs: nextEvs, stats, currentHp: target.data.currentHp === 0 ? 0 : Math.min(stats.hp, target.data.currentHp + (stats.hp - target.data.stats.hp)) };
-        const data = effect.friendship === undefined ? adjustFriendship(fed, 'vitamin', { mapSection }) : effect.friendship ? itemFriendship(fed, effect.friendship) : fed;
+        const data = effect.friendship === undefined ? adjustFriendship(fed, 'vitamin', where) : effect.friendship ? itemFriendship(fed, effect.friendship, where) : fed;
         updated = PokemonInstance.create(data);
         break;
       }
@@ -173,7 +174,7 @@ export class UseItemUseCase {
         const jumps = fieldGen(await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG), 'berryEvJump') === 4;
         const lowered = Math.max(0, evs[effect.stat] - effect.amount);
         const nextEvs = { ...evs, [effect.stat]: jumps ? Math.min(100, lowered) : lowered };
-        const friendlier = itemFriendship(target.data, effect.friendship);
+        const friendlier = itemFriendship(target.data, effect.friendship, where);
         if (nextEvs[effect.stat] === evs[effect.stat] && friendlier === target.data) break;
         const species = await this.data.getSpecies(target.data.speciesId);
         const stats = monStats(species, { ...target.data, evs: nextEvs });
@@ -219,14 +220,14 @@ export class UseItemUseCase {
         if (target.currentHp === target.maxHp && !cures) break;
         let next = target.restoreHp(effect.amount === 'full' ? target.maxHp : effect.fraction ? Math.floor(target.maxHp * effect.fraction) : effect.amount);
         if (cures) next = next.cureStatus();
-        updated = effect.friendship ? PokemonInstance.create(itemFriendship(next.data, effect.friendship)) : next;
+        updated = effect.friendship ? PokemonInstance.create(itemFriendship(next.data, effect.friendship, where)) : next;
         break;
       }
       case 'cure_status': {
         const kind = target?.data.status.kind;
         if (!target || kind === undefined || kind === 'none') break;
         if (effect.statuses === 'all' || effect.statuses.includes(kind)) updated = target.cureStatus();
-        if (updated && effect.friendship) updated = PokemonInstance.create(itemFriendship(updated.data, effect.friendship));
+        if (updated && effect.friendship) updated = PokemonInstance.create(itemFriendship(updated.data, effect.friendship, where));
         break;
       }
       case 'revive': {
@@ -241,7 +242,7 @@ export class UseItemUseCase {
         }
         if (!target || !target.isFainted) break;
         updated = target.restoreHp(Math.max(1, Math.floor(target.maxHp * effect.hpFraction)));
-        if (effect.friendship) updated = PokemonInstance.create(itemFriendship(updated.data, effect.friendship));
+        if (effect.friendship) updated = PokemonInstance.create(itemFriendship(updated.data, effect.friendship, where));
         break;
       }
       case 'restore_pp': {

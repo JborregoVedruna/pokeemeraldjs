@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { battleInfoEffects, battlerTypes, hasText, text as tr, type BattleCatalog, type BattleInfoConfig, type BattleInfoEffect, type BattlerRef, type BattleState, type PokemonData, feature } from '@pokejs/core';
+import { battleInfoEffects, battlerTypes, illusionOf, shownPokemon, hasText, text as tr, type BattleCatalog, type BattleInfoConfig, type BattleInfoEffect, type BattlerRef, type BattleState, type PokemonData, feature } from '@pokejs/core';
 import { fontHeight, fontToFit, measureText, wrapText, type GbaFontId } from '../gba/GbaFonts';
 import { GbaText, type TextColors } from '../gba/GbaText';
 import type { PadButton } from '../input/VirtualPad';
@@ -138,8 +138,7 @@ export class BattleInfoScreen {
 
   /** El combatiente de un hueco, si sigue en pie (CanViewCard). */
   private monOf(ref: BattlerRef): PokemonData | null {
-    const side = this.o.state.sides[ref.side];
-    const mon = side.party.find((p) => p.uid === side.active[ref.slot]?.pokemonUid);
+    const mon = shownPokemon(this.o.state, ref);
     return mon && mon.currentHp > 0 ? mon : null;
   }
 
@@ -147,6 +146,9 @@ export class BattleInfoScreen {
   private typesOf(ref: BattlerRef, mon: PokemonData): readonly string[] {
     const tera = /^tera_(\w+)$/.exec(this.o.indicator(ref, mon) ?? '')?.[1];
     if (tera && tera !== 'stellar') return [tera];
+    // Con una Ilusión, los de quien aparenta ser (GetBattlerVisualSpecies).
+    const other = illusionOf(this.o.state, ref);
+    if (other) return (this.o.catalog.species.get(other.speciesId)?.types ?? ['normal']).slice(0, 2);
     return battlerTypes(this.o.state, ref, this.o.catalog.species.get(mon.speciesId)?.types ?? ['normal']).slice(0, 2);
   }
 
@@ -327,7 +329,8 @@ export class BattleInfoScreen {
     if (ref.side === 'player' || feature(this.o.catalog, 'battleUi.foeInfo')) {
       const none = tr('battle_info.none');
       const item = mon.heldItemId ? this.o.catalog.items.get(mon.heldItemId)?.name ?? none : none;
-      const id = String(active.vol?.['ability'] ?? mon.abilityId);
+      // La habilidad también es la de quien aparenta ser.
+      const id = String(illusionOf(this.o.state, ref)?.abilityId ?? active.vol?.['ability'] ?? mon.abilityId);
       const ability = this.o.catalog.abilities?.get(id)?.name ?? none;
       for (const [y, label, value] of [[33, 'battle_info.held_item', item], [56, 'battle_info.ability', ability]] as const) {
         this.put(58, y, tr(label), 'short_narrow');
@@ -392,7 +395,9 @@ export class BattleInfoScreen {
     const ref = this.refs[this.selected]!;
     const mon = this.monOf(ref);
     // Sin texto no hay nada que enseñar (INFO_SLOW_START no lo tiene en el original).
-    this.effects = mon ? battleInfoEffects(this.o.state, ref, this.o.config, this.o.catalog.species.get(mon.speciesId)?.types ?? []).filter((e) => hasText(`battle_info.${e.id}.name`)) : [];
+    // Los tipos añadidos (Halloween…) se miran con su especie de verdad.
+    const own = this.o.state.sides[ref.side].party.find((p) => p.uid === mon?.uid);
+    this.effects = mon && own ? battleInfoEffects(this.o.state, ref, this.o.config, this.o.catalog.species.get(own.speciesId)?.types ?? []).filter((e) => hasText(`battle_info.${e.id}.name`)) : [];
     this.cursor = 0;
     this.scroll = 0;
     this.drawDetail();

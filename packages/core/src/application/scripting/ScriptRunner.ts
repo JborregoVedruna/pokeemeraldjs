@@ -1,3 +1,4 @@
+import { friendshipContext } from '../pokemon/friendshipContext';
 import { shiningLights } from '../../domain/world/NightLights';
 import { synchronizedNature } from '../../domain/world/LeadPokemon';
 import { NO_STATUS } from '../../domain/pokemon/StatusCondition';
@@ -261,6 +262,7 @@ export class ScriptRunner {
     this.side = new SideServices(session, random, {
       config: () => this.gameConfig(),
       species: () => this.allSpecies(),
+      friendship: () => friendshipContext(session, this.repository),
       moveName: async (id) => (await this.repository.getMove(id as MoveId).catch(() => null))?.name ?? id,
       number: async (prefix, id) => (await this.engineReady()).constant(`${prefix}${id.toUpperCase()}`) ?? 0,
     });
@@ -869,7 +871,7 @@ export class ScriptRunner {
         for (const { uid } of this.session.requirePlayer().data.party) {
           const mon = this.session.requirePlayer().data.party.find((m) => m.uid === uid);
           if (!mon || !poisonedOut(mon, config)) continue;
-          const cured = { ...(faints ? adjustFriendship(mon, 'faint_field_poison', { mapSection: this.session.currentMap?.data.regionMapSection ?? null }) : mon), status: NO_STATUS };
+          const cured = { ...(faints ? adjustFriendship(mon, 'faint_field_poison', await friendshipContext(this.session, this.repository)) : mon), status: NO_STATUS };
           const player = this.session.requirePlayer();
           this.session.player = player.with({ party: player.data.party.map((m) => (m.uid === uid ? cured : m)) });
           if (!silent) await this.presenter.showMessage(textPages(faints ? 'field.poison_fainted' : 'gText_PkmnFainted_FldPsn', { STR_VAR_1: mon.nickname ?? this.speciesName(mon.speciesId) }), { ask: 'none' });
