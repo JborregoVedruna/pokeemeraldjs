@@ -234,6 +234,22 @@ const ORDERS: readonly (readonly [theirs: string, ours: string])[] = [
   ['MovePersonFacing obj_T20_mama, 105, 0, VAR_TEMP_x4000, DIR_NADA', 'copyvar VAR_0x8013 VAR_TEMP_0; subvar VAR_0x8013 200; setobjectxyperm obj_T20_mama 5 VAR_0x8013; copyvar VAR_0x8013 VAR_TEMP_0; subvar VAR_0x8013 200; setobjectxy obj_T20_mama 5 VAR_0x8013'],
   ['SetObjectFacing obj_T20_mama, 9', 'turnobject obj_T20_mama DIR_SOUTH'],
   ['OrdenPerdida 1, VAR_SPECIAL_RESULT', 'setvar VAR_RESULT 0'],
+  ['CheckFlag FLAG_UNK, VAR_TEMP_x4000', 'setvar VAR_TEMP_0 0; call_if_set FLAG_UNK {setvar VAR_TEMP_0 1; return}'],
+  ['Lock obj_T20_mama', ''],
+  ['SpinObject obj_T20_mama', ''],
+  ['ShowPerson obj_T20_mama', 'addobject obj_T20_mama'],
+  ['MovePerson obj_T20_mama, 105, 210', 'setobjectxyperm obj_T20_mama 5 10; setobjectxy obj_T20_mama 5 10'],
+  ['AlphPuzzle 2', 'copyvar VAR_0x8012 VAR_0x8004; copyvar VAR_0x8004 2; special OpenTilePuzzle; waitstate; copyvar VAR_0x8004 VAR_0x8012'],
+  ['OpenAlphHiddenRoom 1', 'copyvar VAR_0x8012 VAR_0x8004; copyvar VAR_0x8004 1; special ShowPlaque; waitstate; copyvar VAR_0x8004 VAR_0x8012'],
+  ['FollowMonIsActive VAR_TEMP_x4000', 'setvar VAR_TEMP_0 0'],
+  ['GetPhoneBookRematch PHONE_CONTACT_BROCK, VAR_TEMP_x4000', 'setvar VAR_TEMP_0 0; call_if_set FLAG_PHONE_SEEKING_BROCK {setvar VAR_TEMP_0 1; return}'],
+  ['ClearPhoneRematchSeeking PHONE_CONTACT_BROCK', 'clearflag FLAG_PHONE_SEEKING_BROCK'],
+  ['SetPhoneCallTrigger 4', 'setflag FLAG_PHONE_4'],
+  ['UnsetPhoneCallTrigger 4', 'clearflag FLAG_PHONE_4'],
+  ['SetPokegearMapUnlockLevel 2', 'setvar VAR_POKEGEAR_MAP 2'],
+  ['GetSaveFileState VAR_TEMP_x4000', 'setvar VAR_TEMP_0 1'],
+  ['MsgFont3 msg_0014_00001', 'message Text_0014_001; waitmessage'],
+  ['VermilionGymCanCheck 5, VAR_TEMP_x4000', 'call_if_eq VAR_MACHINE_GATE_1 0 {setvar VAR_TEMP_0 0; call_if_eq VAR_MACHINE_CAN_1 5 {setvar VAR_TEMP_0 1; return}; return}; call_if_eq VAR_MACHINE_GATE_1 1 {setvar VAR_TEMP_0 3; call_if_eq VAR_MACHINE_CAN_2 5 {setvar VAR_TEMP_0 2; return}; call_if_eq VAR_MACHINE_GATE_2 1 {setvar VAR_TEMP_0 4; return}; return}'],
   ['OrdenPerdida 1', ''],
   ['FollowMonFacePlayer', ''],
 ];
@@ -241,6 +257,23 @@ const ORDERS: readonly (readonly [theirs: string, ours: string])[] = [
 describe('las órdenes de HeartGold', () => {
   it.each(ORDERS)('%s', (theirs, ours) => {
     expect(single(theirs)).toBe(ours);
+  });
+
+  it('los interruptores de Carmín: el segundo cae en un cubo que toca al primero', () => {
+    const line = single('ResampleVermilionGymCans');
+    // Los quince cubos, en tres filas de cinco.
+    for (let first = 0; first < 15; first++) {
+      const from = line.indexOf(`call_if_eq VAR_MACHINE_CAN_1 ${first} {`);
+      const next = line.indexOf(`call_if_eq VAR_MACHINE_CAN_1 ${first + 1} {`);
+      const beside = [...line.slice(from, next < 0 ? undefined : next).matchAll(/VAR_MACHINE_CAN_2 (\d+)/g)].map((m) => Number(m[1]));
+      const [x, y] = [first % 5, Math.floor(first / 5)];
+      expect(beside).toEqual(Array.from({ length: 15 }, (_, i) => i).filter((i) => Math.abs((i % 5) - x) + Math.abs(Math.floor(i / 5) - y) === 1));
+    }
+  });
+
+  it('alguien del teléfono dicho por su número', () => {
+    const contacts = ['PHONE_CONTACT_MOTHER', 'PHONE_CONTACT_JOEY'];
+    expect([1, 7].map((n) => single(`ClearPhoneRematchSeeking ${n}`, contextOf({ contacts })))).toEqual(['clearflag FLAG_PHONE_SEEKING_JOEY', 'clearflag FLAG_PHONE_SEEKING_']);
   });
 
   it('lo que no sabe hacer se apunta, salvo lo que en GBA no se ve', () => {
