@@ -1568,3 +1568,6 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
   `pret/pokefirered`). Cada juego pasa a tener una partida, como el original; si la suya está vacía y había otra en las ranuras de antes, se copia la más reciente sin borrar ninguna. Además: en
   Esmeralda se navega por debajo de los puentes, con sus salvajes; el cuentacuentos de Malvalona pregunta; y el ÁREA de la Pokédex de Rojo Fuego usa sus mapas. Pruebas en `specialEvents`, `saveSlots`, `waterBridges` y
   `itemCorners` y `dexArea` (Chromium).
+- **Eventos de HeartGold y `givemon` completo (2026-12-30).** El repartidor de las tiendas entrega la Piedra Misteriosa, un Pichu variocolor, Celebi, Shaymin y los dos Arceus, y con ellos salen las
+  escenas del original (Latios, Pichu Picoreja, Giovanni, la Gracídea y las Ruinas Sinjoh). `givemon` lee todos los datos de expansion: antes solo miraba la especie y el nivel, y el Castform del
+  Instituto Meteorológico venía sin su Agua Mística. Pruebas en `giftMon`, `gifts` y `johtoEvents`.

@@ -22,6 +22,7 @@ import { TUTOR_BANK, TUTOR_LINES, TUTOR_NUMBERS } from './moveTutors';
 import { FOSSIL_NAMES, monCommand, withDaycareMenu } from './monScripts';
 import { APRICORN_SCRIPTS, APRICORN_VARS, KURT } from './apricorns';
 import { SCRATCH_VARS } from './scratchCards';
+import { EVENT_MONS, SPIKY_EARED_PICHU } from './gifts';
 
 /** Una marca ya traducida. */
 export type Label = { readonly kind: 'script'; readonly commands: readonly ScriptCommand[] } | { readonly kind: 'movement'; readonly steps: readonly string[] };
@@ -45,6 +46,8 @@ export interface TranslateContext {
   /** Los números con nombre propio de sus guiones (`event_*.h`). */
   readonly constants: ReadonlyMap<string, number>;
   readonly item: (constant: string) => string;
+  /** La constante de un objeto por su número en el original. */
+  readonly itemName?: (number: number) => string | undefined;
   readonly species: (constant: string) => string;
   readonly move: (constant: string) => string;
   /** El nombre de otro mapa y su esquina, o `null` si no se saca. */
@@ -758,7 +761,11 @@ class BankTranslator {
       case 'SetVarAny': return [...this.into(PICK, cmd('random', args.length - 1)), ...this.oneOf(PICK, args.length - 1, (n) => [cmd('setvar', variableName(a ?? ''), v(args[n + 1]))])];
 
       // Equipo.
-      case 'GiveMon': return this.into(args[5], cmd('givemon', v(a), v(b), ...(c && c !== '0' && c !== 'ITEM_NONE' ? [v(c)] : [])));
+      case 'GiveMon': {
+        // Con objeto se escribe por su nombre, que cada juego los numera a su manera; Giratina es el único que se da en otra forma.
+        const item = c && c !== '0' && c !== 'ITEM_NONE' ? [v(this.context.itemName?.(Number(c)) ?? c)] : [];
+        return this.into(args[5], cmd('givemon', a === 'SPECIES_GIRATINA' && d === '1' ? 'SPECIES_GIRATINA_ORIGIN' : v(a), v(b), ...item));
+      }
       case 'GiveEgg': case 'GiveTogepiEgg': return [cmd('giveegg', op === 'GiveEgg' ? v(a) : 'SPECIES_TOGEPI')];
       case 'HealParty': return [cmd('special', 'HealPlayerParty')];
       case 'PokeCenAnim': return [cmd('dofieldeffect', HEAL_EFFECT), cmd('waitfieldeffect', HEAL_EFFECT)];
@@ -941,10 +948,19 @@ class BankTranslator {
       // El buzón del PC está en el menú de siempre.
       case 'CountMailboxMessages': return [cmd('setvar', variableName(a ?? ''), 1)];
       case 'OpenMailbox': return [cmd('special', 'BedroomPC'), cmd('waitstate')];
-      // Lo que solo pasa con la conexión o con un evento: no hay ninguno.
-      case 'FollowerPokeIsEventTrigger': return [cmd('setvar', variableName(c ?? ''), 0)];
-      case 'CheckEventKey': return [cmd('setvar', variableName(args.at(-1) ?? ''), 0)];
-      case 'GetPartySlotWithFatefulEncounter': return [cmd('setvar', variableName(a ?? ''), 255)];
+      // ¿Es el Pokémon de ese evento? (evento, hueco del equipo y dónde se contesta).
+      case 'FollowerPokeIsEventTrigger': return [cmd('mon', 'is_gift', variableName(c ?? ''), v(b), ...(EVENT_MONS[a ?? ''] ?? []))];
+      // La marca que dejaba en la partida un regalo de verdad: aquí lo es todo el que se tenga.
+      case 'CheckEventKey': return [cmd('setvar', variableName(args.at(-1) ?? ''), 1)];
+      // El repartidor: si tiene algo. Lo de recogerlo va en su propio guion (`giftScripts`).
+      case 'MysteryGift': return a === 'SCR_MG_HAS_GIFT' ? [cmd('specialvar', variableName(b ?? ''), 'ValidateSavedWonderCard')] : [];
+      case 'GiveSpikyEarPichu': return [SPIKY_EARED_PICHU];
+      // El viaje de Celebi: su grito, y todo se queda en blanco hasta llegar.
+      case 'CelebiTimeTravel': return [cmd('playmoncry', 'SPECIES_CELEBI', 0), cmd('delay', 30), cmd('fadescreen', 'FADE_TO_WHITE')];
+      // Los Unown rodean al jugador y el Huevo toma forma (la película es de DS): a oscuras, y luego el Huevo en su ventana con el grito del que sale.
+      case 'UnownCircle': return [cmd('delay', 60), cmd('fadescreen', 'FADE_TO_BLACK')];
+      case 'SinjohGetEggCutscene': return [cmd('showmonpic', 'SPECIES_EGG', 10, 3), cmd('delay', 90), cmd('playmoncry', SINJOH_LEGENDS[Number(a)] ?? '', 0), cmd('waitmoncry'), cmd('hidemonpic')];
+      case 'GetPartySlotWithFatefulEncounter': return [cmd('mon', 'gift_slot', variableName(a ?? ''), b === '492' ? 'SPECIES_SHAYMIN' : v(b))];
       case 'RandomChance': return [...this.into(b, cmd('random', 101)), cmd('setvar', PICK, 0), cmd('call_if_le', variableName(b ?? ''), v(a), this.helper(cmd('setvar', PICK, 1))), cmd('copyvar', variableName(b ?? ''), PICK)];
       case 'GetItemPocket': return this.into(b, cmd('checkitemtype', v(a)));
       // Lo que ha comprado mamá: si espera algo, qué es y recogerlo.
@@ -1051,8 +1067,11 @@ class BankTranslator {
   }
 }
 
+/** De quién es cada Huevo de las Ruinas Sinjoh. */
+const SINJOH_LEGENDS = ['SPECIES_DIALGA', 'SPECIES_PALKIA', 'SPECIES_GIRATINA'] as const;
+
 /** Órdenes que en GBA no hacen falta: la pantalla de abajo, el Pokémon que sigue al jugador (que lo lleva el motor) y preparar o soltar cosas de DS. */
-const SILENT = /^(ScriptOverlayCmd|PlayFieldMoveCutIn|StartFieldMoveEffect|FlashAction|FlashEffect|LoadPhoneDat|UpdateMapPropAnimsFromFlag96B|MapEventKeyAction|ProcessSoundplate|LoadEventSoundEffects|(Ecruteak|Fuchsia|Viridian)GymInit|EcruteakGym\w*|SetFlag99A|SetMysteryGiftActive|(Set|Clear)FlagUnk975|WaitButtonOrDpad|TryGiveShinyLeafCrown|SetSpawn|TouchscreenMenu(Show|Hide)|(Toggle|Wait)?FollowingPokemonMovement|FollowMon\w*|SetFollowMonInhibitState|SwapPlayerAndFollowMonPositions|WaitFade|RestoreOverworld|LeaveOverworld|NopVar490|Noop|Dummy\w*|DebugWatch|HoldMsg|ScrDef\w*|(Set|Wait)Signpost\w*|DoorAnimation\w*|StopSE|AddSpecialGameStat2?|IncGameStat|CheckFieldHeapFreeSize|SetSavedBottomScreenApp|(Add|Remove)WaitingIcon|ReopenStartMenuOnEnd|OpenMsg|ElevatorCurFloorBox|(Create|Remove)CameraTarget|SetPhoneCallTrigger|UnsetPhoneCallTrigger|ClearPhoneRematchSeeking|RocketCostumeFlagAction|LegendCutsceneClearBellAnimBegin)$/;
+const SILENT = /^(ScriptOverlayCmd|PlayFieldMoveCutIn|StartFieldMoveEffect|FlashAction|FlashEffect|LoadPhoneDat|UpdateMapPropAnimsFromFlag96B|MapEventKeyAction|ProcessSoundplate|LoadEventSoundEffects|(Ecruteak|Fuchsia|Viridian)GymInit|EcruteakGym\w*|SetFlag99A|SetMysteryGiftActive|(Set|Clear)FlagUnk975|WaitButtonOrDpad|TryGiveShinyLeafCrown|SetSpawn|TouchscreenMenu(Show|Hide)|(Toggle|Wait)?FollowingPokemonMovement|FollowMon\w*|SetFollowMonInhibitState|SwapPlayerAndFollowMonPositions|WaitFade|RestoreOverworld|LeaveOverworld|NopVar490|Noop|Dummy\w*|DebugWatch|HoldMsg|ScrDef\w*|(Set|Wait)Signpost\w*|DoorAnimation\w*|StopSE|AddSpecialGameStat2?|IncGameStat|CheckFieldHeapFreeSize|SetSavedBottomScreenApp|(Add|Remove)WaitingIcon|ReopenStartMenuOnEnd|OpenMsg|ElevatorCurFloorBox|(Create|Remove)CameraTarget|SetPhoneCallTrigger|UnsetPhoneCallTrigger|ClearPhoneRematchSeeking|RocketCostumeFlagAction|LegendCutsceneClearBellAnimBegin|MystriStageGymmickInit|SinjohSetChosenLegend|SinjohFreezeAllModels)$/;
 
 /** Los nombres con número que usan guiones que no los definen: los palos del Farfetch'd, cómo acabó el combate y los bolsillos (por el número que tienen en el motor). */
 const SHARED_VALUES: Readonly<Record<string, number>> = {

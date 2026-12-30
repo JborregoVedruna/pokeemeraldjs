@@ -80,8 +80,7 @@ describe('órdenes sueltas', () => {
     expect(single('LanceFlyAway 8, 10')).toBe('playse SE_M_FLY; fadescreen 1; removeobject 9; removeobject 11; fadescreen 0');
     expect(single('OpenMailbox')).toBe('special BedroomPC; waitstate');
     expect(single('CountMailboxMessages VAR_SPECIAL_RESULT')).toBe('setvar VAR_RESULT 1');
-    expect(single('GetPartySlotWithFatefulEncounter VAR_SPECIAL_RESULT')).toBe('setvar VAR_RESULT 255');
-    for (const line of ['FollowerPokeIsEventTrigger 1, 2, VAR_SPECIAL_RESULT', 'CheckEventKey 3, VAR_SPECIAL_RESULT', 'GetShinyLeafCount VAR_SPECIAL_x8006, VAR_SPECIAL_RESULT', 'ItemIsTMOrHM VAR_SPECIAL_x8004, VAR_SPECIAL_RESULT']) expect(single(line), line).toBe('setvar VAR_RESULT 0');
+    for (const line of ['GetShinyLeafCount VAR_SPECIAL_x8006, VAR_SPECIAL_RESULT', 'ItemIsTMOrHM VAR_SPECIAL_x8004, VAR_SPECIAL_RESULT']) expect(single(line), line).toBe('setvar VAR_RESULT 0');
   });
 
   it('el tutorial de captura lo da quien no juega, con el Marill del original', () => {

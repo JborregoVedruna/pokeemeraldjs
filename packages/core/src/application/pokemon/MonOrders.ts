@@ -306,6 +306,8 @@ export class MonOrders {
       case 'set_met': this.replace(slot, (one) => ({ ...one, met: { level: one.met?.level ?? 0, mapSection: String(a) } })); return {};
       case 'set_fateful': this.replace(slot, (one) => ({ ...one, fatefulEncounter: true })); return {};
       case 'fateful': return of((one) => (one.fatefulEncounter ? 1 : 0));
+      // ¿Es el de un evento? Si tiene que ser variocolor, dónde se consiguió (`METLOC_…`) y las especies que valen.
+      case 'is_gift': return { value: mon && !mon.isEgg && (Number(a) === 0 || mon.shiny) && mon.met?.mapSection === b && args.slice(2).some((one) => this.id('SPECIES_', one) === String(mon.speciesId)) ? 1 : 0 };
       case 'forget_move':
         if (mon && mon.moves.length > 1) this.replace(slot, (one) => ({ ...one, moves: one.moves.filter((_, i) => i !== Number(a)) }));
         return {};
@@ -369,6 +371,11 @@ export class MonOrders {
         return { value: types.some((type) => type === TYPE_NUMBERS[Number(a)]) ? 1 : 0 };
       }
       case 'seen': return { value: (this.session.requirePlayer().data.pokedex.seen as readonly string[]).includes(this.id('SPECIES_', a)) ? 1 : 0 };
+      // El hueco del primero de esa especie que sea de un evento; 255 si no hay ninguno (ScrCmd_GetPartySlotWithFatefulEncounter).
+      case 'gift_slot': {
+        const slot = this.party.findIndex((mon) => !mon.isEgg && mon.fatefulEncounter && String(mon.speciesId) === this.id('SPECIES_', a));
+        return { value: slot < 0 ? 255 : slot };
+      }
       case 'letters': return { value: this.letters().length };
       case 'alphabet': return { value: this.letters().filter((letter) => letter < ALPHABET).length === ALPHABET ? 1 : 0 };
       case 'lend': return { value: await this.lend(a, Number(b)) };

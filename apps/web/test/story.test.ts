@@ -69,7 +69,8 @@ describe('la historia, de verdad', () => {
     const game = await startGame(null);
     await facing(game, '18-route118', 'Route119_WeatherInstitute_2F', { x: 4, y: 6 }, { party: player(await startGame('18-route118')).party.slice(0, 3) });
     await talk(game);
-    expect(player(game).party.map((m) => String(m.speciesId))).toContain('castform');
+    // Con el objeto que lleva en el original.
+    expect(player(game).party.find((m) => String(m.speciesId) === 'castform')?.heldItemId).toBe('mystic_water');
   });
 
   it('Gabby y Ty luchan juntos', async () => {

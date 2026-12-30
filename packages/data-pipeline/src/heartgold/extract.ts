@@ -1,4 +1,5 @@
 /** Saca HeartGold del decompilado y lo deja en `packages/pokeheartgold/public`, con aspecto de GBA. */
+import { giftScripts } from './gifts';
 import { ROOMS, extractRoom, isRoomMap, readRooms } from './rooms';
 import type { RoomScript } from './roomScripts';
 import { translateRooms } from './roomTranslate';
@@ -389,7 +390,7 @@ class HeartGoldExtraction {
       return header ? [{ name: place.name, header, origin: { x, z } }] : [];
     });
     const missing = new Map<string, number>();
-    const own: Record<string, AnyLabel> = { ...trainers, ...shopScripts(source, machines, hasItem, { mart: standard('std_pokemart'), special: standard('std_special_mart') }), ...healScripts(base.labels, standard('std_nurse_joy'), MOM), ...clockScripts(), ...fieldMoveScripts(), ...apricornScripts(source), [UNKNOWN_TEXT]: { kind: 'text', text: '…' }, ...Object.fromEntries(RECORD_TEXTS.map((name) => [name, { kind: 'text' as const, text: TEXTS[`records.${name}`] ?? '' }])) };
+    const own: Record<string, AnyLabel> = { ...trainers, ...shopScripts(source, machines, hasItem, { mart: standard('std_pokemart'), special: standard('std_special_mart') }), ...healScripts(base.labels, standard('std_nurse_joy'), MOM), ...clockScripts(), ...fieldMoveScripts(), ...apricornScripts(source), ...giftScripts(), [UNKNOWN_TEXT]: { kind: 'text', text: '…' }, ...Object.fromEntries(RECORD_TEXTS.map((name) => [name, { kind: 'text' as const, text: TEXTS[`records.${name}`] ?? '' }])) };
     // De la base, lo que nombran la configuración y los mapas, y lo que llama el motor por su nombre.
     const events = extracted.flatMap((m) => m.events.flatMap((e) => ('scriptId' in e && e.scriptId ? [String(e.scriptId)] : [])));
     const named = [...JSON.stringify(config).matchAll(/"(\w+)"/g)].map((m) => m[1] ?? '');

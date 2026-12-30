@@ -1,4 +1,5 @@
 import type { PlayerStep } from '../use-cases/UpdateWorldUseCase';
+import { giftBall, giftShiny, giftTemplate, type GiftDetails } from '../../domain/scripting/GiftMon';
 import { SideServices } from './SideServices';
 import { FlipCardsGame } from '../../domain/gamecorner/FlipCards';
 import { LineSlotsGame, type LineSlotsRules } from '../../domain/gamecorner/LineSlots';
@@ -4698,7 +4699,7 @@ export class ScriptRunner {
       }
       case 'give_mon': {
         // VAR_RESULT: MON_GIVEN_TO_PARTY (0), MON_GIVEN_TO_PC (1) o MON_CANT_GIVE (2).
-        const result = await this.giveMon(speciesIdOf(effect.species), effect.level, effect.species, effect.egg === true);
+        const result = await this.giveMon(speciesIdOf(effect.species), effect.level, effect.species, effect.egg === true, effect.details);
         const engine = await this.engineReady();
         // SendMonToPC: la caja y el hueco del enviado quedan en VAR_MON_BOX_ID / VAR_MON_BOX_POS (para el mote).
         const boxed = result === 1 ? this.lastBoxedMon : null;
@@ -7103,19 +7104,25 @@ export class ScriptRunner {
     return this.speciesNames.get(id) ?? id.replace(/^./, (c) => c.toUpperCase());
   }
 
-  /** Le da un Pokémon o un huevo al jugador: al equipo o, si está lleno, al PC. */
-  private async giveMon(speciesId: string, level: number, speciesConstant = `SPECIES_${speciesId.toUpperCase()}`, egg = false): Promise<number> {
+  /** Le da un Pokémon o un huevo al jugador: al equipo o, si está lleno, al PC. `details`: lo que diga el guion de cómo es. */
+  private async giveMon(speciesId: string, level: number, speciesConstant = `SPECIES_${speciesId.toUpperCase()}`, egg = false, details: GiftDetails = {}): Promise<number> {
     const [species, moves] = await Promise.all([this.repository.getSpecies(SpeciesId(speciesId)), this.repository.getAllMoves()]);
     const player = this.session.requirePlayer();
     // CreateEgg: al nivel de eclosión, con los ciclos de huevo de la especie en la amistad y sin lugar de encuentro.
     const hatchLevel = (await this.gameConfig()).breeding?.hatchLevel ?? 5;
+    const at = egg ? hatchLevel : level;
+    // El color: el que diga el guion o, si no es un huevo, el que toque.
+    const forced = giftShiny(details);
+    const shiny = forced !== undefined ? { forced } : egg ? undefined : shinyOdds(await this.gameConfig(), player);
+    const template = Object.keys(details).length > 0 ? giftTemplate(species, at, details) : undefined;
     const mon = this.factory.create(
-      { species, level: egg ? hatchLevel : level, moves, originalTrainer: { name: player.data.name, id: player.data.trainerId }, ...(egg ? {} : { shiny: shinyOdds(await this.gameConfig(), player) }) },
+      { species, level: at, moves, originalTrainer: { name: player.data.name, id: player.data.trainerId }, ...(template ? { template } : {}), ...(shiny ? { shiny } : {}) },
       this.random,
     );
+    const ball = giftBall(details);
     const data = egg
-      ? { ...mon.toJSON(), isEgg: true, friendship: species.eggCycles, caughtBall: 'poke_ball', met: { level: 0, mapSection: this.session.currentMap?.data.regionMapSection ?? null } }
-      : { ...mon.toJSON(), caughtBall: 'poke_ball', met: { level, mapSection: this.session.currentMap?.data.regionMapSection ?? null } };
+      ? { ...mon.toJSON(), isEgg: true, friendship: species.eggCycles, caughtBall: ball, met: { level: 0, mapSection: this.session.currentMap?.data.regionMapSection ?? null } }
+      : { ...mon.toJSON(), caughtBall: ball, met: { level, mapSection: this.session.currentMap?.data.regionMapSection ?? null } };
     let given = 0;
     if (player.data.party.length < 6) {
       const result = player.withParty([...player.party, PokemonInstance.create(data)]);

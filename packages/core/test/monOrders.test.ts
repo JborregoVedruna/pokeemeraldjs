@@ -52,6 +52,21 @@ describe('lo que viene de un evento', () => {
   });
 });
 
+describe('el Pokémon de un evento', () => {
+  it('se busca por su especie el primero que lo sea, sin contar huevos', async () => {
+    const t = start([mon('pikachu'), mon('pikachu', { fatefulEncounter: true, isEgg: true }), mon('pikachu', { fatefulEncounter: true }), mon('squirtle')]);
+    expect([await t.value('gift_slot', 'SPECIES_PIKACHU'), await t.value('gift_slot', 'SPECIES_SQUIRTLE')]).toEqual([2, 255]);
+  });
+
+  it('lo es por su especie, por dónde se consiguió y, si se pide, por ser variocolor', async () => {
+    const met = { level: 5, mapSection: 'METLOC_X' };
+    const t = start([mon('pikachu', { met, shiny: true }), mon('pikachu', { met, shiny: false }), mon('squirtle', { met, shiny: true }), mon('pikachu', { shiny: true }), mon('pikachu', { met, shiny: true, isEgg: true })]);
+    const all = (shiny: number) => Promise.all([0, 1, 2, 3, 4, 5].map((slot) => t.value('is_gift', slot, shiny, 'METLOC_X', 'SPECIES_BULBASAUR', 'SPECIES_PIKACHU')));
+    // El huevo, el de otro sitio, el de otra especie y el hueco vacío no lo son nunca.
+    expect([await all(1), await all(0)]).toEqual([[1, 0, 0, 0, 0, 0], [1, 1, 0, 0, 0, 0]]);
+  });
+});
+
 describe('lo que se pregunta de un Pokémon', () => {
   it('sexo, tipos, naturaleza, amistad, esfuerzo y poder oculto', async () => {
     const t = start([mon('bulbasaur', { gender: 'male', friendship: 90, nature: 'lonely', evs: { hp: 1, attack: 2, defense: 3, speed: 4, spAttack: 5, spDefense: 6 } }), mon('pikachu', { gender: 'female' }), mon('ditto', { gender: 'genderless' as PokemonData['gender'] }), mon('squirtle', { isEgg: true })]);

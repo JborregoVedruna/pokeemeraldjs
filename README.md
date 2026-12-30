@@ -414,16 +414,24 @@ que se pone en ON pasa en la partida en la que se entre, hasta que ya haya pasad
 | `flags` | flags que se ponen al entrar en cada mapa mientras no haya pasado, si no lo entrega nadie sino que pasa en su sitio |
 | `doneFlags`, `doneItems` | con alguna de estas flags o de estos objetos, ya ha pasado. Sin ninguna, se repite |
 
-El personaje que reparte sabe si tiene algo con la acción `special_event.waiting`. En Esmeralda y Rojo Fuego es el repartidor de la planta de arriba de los Centros Pokémon:
+El personaje que reparte sabe si tiene algo con la acción `special_event.waiting`. En Esmeralda y Rojo Fuego es el repartidor de la planta de arriba de los Centros Pokémon, y en HeartGold, el de las tiendas:
 
-| Evento | Esmeralda | Rojo Fuego |
-|---|---|---|
-| Ticket Eón (Isla del Sur: Latias o Latios) | sí | |
-| Ticket Misti (Roca Ombligo: Ho-Oh y Lugia) | sí | sí |
-| Ticket Aurora (Isla Origen: Deoxys) | sí | sí |
-| Mapa Viejo (Isla Suprema: Mew) | sí | |
-| Huevo de Pichu que sabe Surf | sí | sí |
-| Cueva Cambiante: cada vez que se le habla, cambian sus salvajes | sí | sí |
+| Evento | Esmeralda | Rojo Fuego | HeartGold |
+|---|---|---|---|
+| Ticket Eón (Isla del Sur: Latias o Latios) | sí | | |
+| Ticket Misti (Roca Ombligo: Ho-Oh y Lugia) | sí | sí | |
+| Ticket Aurora (Isla Origen: Deoxys) | sí | sí | |
+| Mapa Viejo (Isla Suprema: Mew) | sí | | |
+| Huevo de Pichu que sabe Surf | sí | sí | |
+| Cueva Cambiante: cada vez que se le habla, cambian sus salvajes | sí | sí | |
+| Piedra Misteriosa (museo de Ciudad Plateada: Rocío Bondad y Latios) | | | sí |
+| Pichu variocolor (Encinar: Pichu Picoreja) | | | sí |
+| Celebi (Encinar, tras liberar la Torre Radio: el pasado de Giovanni) | | | sí |
+| Shaymin (floristería de Ciudad Trigal: Gracídea) | | | sí |
+| Arceus, y el de la Sala Origen (Ruinas Alfa: Ruinas Sinjoh, con Dialga, Palkia o Giratina) | | | sí |
+
+Los Pokémon de HeartGold se reparten con los movimientos de su nivel, porque el original no trae los que se regalaban; los niveles son nuestros (Pichu 30, Celebi y Shaymin 50, Arceus 100 y 80).
+La película de los Unown de las Ruinas Sinjoh es de DS: aquí la pantalla se oscurece y el Huevo sale en su ventana. Están en `heartgold/gifts.ts`.
 
 No se ofrecen el entrenador de la tarjeta e-Reader, las tarjetas de sellos ni las de combates: son de la FASE MULTIJUGADOR.
 
@@ -973,9 +981,9 @@ dibujos. **Migrado** es que está y tiene pruebas; **a medias**, que falta lo qu
 | Recordar movimientos, Pokédex normal y HGSS, DexNav | Migrado | |
 | Entrenamiento extremo (`canhypertrain`, `hypertrain` y su marca en la ficha) | **Falta** | Las Chapas están como objeto, pero no hay con quién usarlas |
 | Cambiar por guion el factor Gigamax, el teratipo, la naturaleza oculta o la habilidad | **Falta** | El combate ya los usa; falta poder cambiarlos |
-| Crear uno con todos sus datos (`createmon`) | A medias | Está `givemon`; falta crearlo para el rival o para cualquier hueco |
-| Cambiar por guion un movimiento, el estado, los PS o dónde se capturó (`setmonmove`, `setstatus1`, `setko`, `setmonmetlocation`) | **Falta** | HeartGold ya tiene sus propias órdenes para parte de esto (`mon …`) |
-| Marca de encuentro fatídico (`setmodernfatefulencounter`) | A medias | La llevan los salvajes de evento; falta ponerla por guion |
+| Crear uno con todos sus datos (`createmon`) | A medias | `givemon` está completo (objeto, bola, naturaleza, habilidad, sexo, EV, IV, movimientos, color, Gigamax, teratipo y huevo); falta crearlo para el rival o para cualquier hueco |
+| Cambiar por guion un movimiento, el estado, los PS o dónde se capturó (`setmonmove`, `setstatus1`, `setko`, `setmonmetlocation`) | A medias | Están `setmonmove` y `setmonmetlocation`; faltan el estado y los PS |
+| Marca de encuentro fatídico (`setmodernfatefulencounter`) | Migrado | |
 | Mirar los EV e IV del elegido, si es de una especie, y ver o apuntar en la Pokédex por guion | **Falta** | |
 
 ### Guiones
@@ -1105,8 +1113,7 @@ los dos primeros, que repiten lo que ya hay, y dejar los otros tres.
 10. El Frente Batalla (Torre, Fábrica, Mansión, Castillo y salón recreativo) está hecho, sin la grabación de combates, los récords de los amigos (los propios los dice un mensaje, no una pantalla) ni las partículas y la
     presentación propia de los jefes. Los modos con otros jugadores, y la Zona Safari de un amigo, son de la FASE MULTIJUGADOR.
 11. Los mecanismos de los gimnasios están hechos (ver el histórico). Solo cambia que el gimnasio de Iris no está a oscuras: al vencer a una médium se le
-    apaga la vela, pero no hay luz alrededor de cada una. La escena de Arceus en las
-    Ruinas Sinjoh y la de Celebi no están: son de Pokémon que solo se repartían en eventos.
+    apaga la vela, pero no hay luz alrededor de cada una. Las escenas de Arceus y de Celebi salen con EVENTS.
 14. Wi-Fi y Salón Unión (FASE MULTIJUGADOR).
 
 **Lo de la gente con los Pokémon:** los dos que se dejan en la guardería no se ven en el patio; las cartas de DS no están en el catálogo, así que la que lleva el
@@ -1117,7 +1124,7 @@ Spearow prestado es una de GBA y sin palabras.
 - *FASE MULTIJUGADOR*: Salón Unión, Wi-Fi, GTS, terminal global, avatares, mezcla de registros, combates por cable, Regalo Misterioso, clasificaciones con otros jugadores, los
   otros diez rivales de la Casa del Entrenador y las contraseñas de Primo (huevos y fondos de caja: ningún personaje las da, se repartían fuera del juego).
 - *No se hacen*: el Parque Compi (traía Pokémon de cartuchos de GBA), lo que solo es con el lápiz (Caja Moda y adornos de las fotos), grabar a Chatot con el micrófono, el Geonet,
-  las hojas brillantes (con su corona y su diploma), que solo se ven en el resumen de la DS, y lo de los Pokémon de eventos (Arceus, Celebi y Pichu Picoreja).
+  las hojas brillantes (con su corona y su diploma), que solo se ven en el resumen de la DS.
 - *Detalle*: el marinero del S.S. Aqua no se gira según de dónde se venga.
 
 **Detalles que no casan del todo:** en la Zona Safari, entre dos zonas

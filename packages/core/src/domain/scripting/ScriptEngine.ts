@@ -1,4 +1,5 @@
 import type { BringPickRequest } from '../battle/BringPick';
+import { readGift, type GiftDetails } from './GiftMon';
 import { fieldMoveExists } from '../world/FieldInteraction';
 import { feature, featureNumber } from '../config/Features';
 import { chooseVoice, type SpeechChoice } from '../config/SpeechColors';
@@ -259,7 +260,7 @@ export type ScriptEffect =
   | { readonly kind: 'wait_heal_machine' }
   | { readonly kind: 'wait_button' }
   | { readonly kind: 'set_warp'; readonly mapConstant: string; readonly warpId: number | null; readonly x: number | null; readonly y: number | null }
-  | { readonly kind: 'give_mon'; readonly species: string; readonly level: number ; /** giveegg: un huevo. */ readonly egg?: boolean }
+  | { readonly kind: 'give_mon'; readonly species: string; readonly level: number ; /** giveegg: un huevo. */ readonly egg?: boolean; /** Lo demás que diga givemon: objeto, bola, naturaleza, movimientos… */ readonly details?: GiftDetails }
   | { readonly kind: 'give_item'; readonly item: string; readonly quantity: number }
   /** Elegir el Pokémon inicial entre estos (SPECIES_*). */
   | { readonly kind: 'choose_starter'; readonly species: readonly string[] }
@@ -1278,7 +1279,14 @@ export class ScriptEngine {
           return finish({ kind: 'warp_hole', mapConstant: a0 === 'MAP_UNDEFINED' || a0 === undefined ? null : String(a0) });
         case 'givemon':
           temps['VAR_RESULT'] = 0;
-          return finish({ kind: 'give_mon', species: String(named('SPECIES_', a0)), level: value(a1) });
+          {
+            // Detrás de la especie y el nivel puede ir cualquier otro dato, por orden o por su nombre.
+            const details = readGift(cmd.args.slice(2), (arg, prefix) => {
+              const given = typeof arg === 'string' && arg.startsWith('VAR_') ? value(arg) : arg;
+              return typeof given === 'number' && prefix ? this.constantName(prefix, given) ?? given : given;
+            });
+            return finish({ kind: 'give_mon', species: String(named('SPECIES_', a0)), level: value(a1), ...(details.isEgg ? { egg: true } : {}), ...(Object.keys(details).length > 0 ? { details } : {}) });
+          }
         // giveegg (ScriptGiveEgg): un huevo de esa especie.
         case 'giveegg':
           temps['VAR_RESULT'] = 0;
