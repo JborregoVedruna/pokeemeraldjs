@@ -1545,3 +1545,5 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
   (species2, level2, item2): ahora el combate es doble. Los menús raros del combate, en `battleMenus.test.ts`. Al escribir
   una carta salía el título «PROFILE» y no lleva ninguno (`itemCorners.test.ts`). Más pantallas y rincones con pruebas: `mapCorners`, `sceneCorners`,
   `partyCorners`, `storageMenus` (Chromium), `proxies` (motor) y `ccCorners` (extractor).
+  `missingData` habla con todo el mundo faltando cada vez un dato distinto: se sigue o se dice cuál falta. Y reglas sueltas en `moveCorners`, `worldRules`,
+  `breedingCorners`, `tileSteps` (núcleo) y `bagCommands` y `escalators` (partida entera).
