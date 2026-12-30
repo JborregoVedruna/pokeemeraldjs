@@ -123,7 +123,7 @@ export const scriptsExtractor: Extractor = {
       for (const [name, macro] of parseMacros(text, [...text.matchAll(/\.macro\s+(\w+)/g)].map((m) => m[1] ?? '').filter((name) => !WHOLE_MACROS.test(name)))) macros.set(name, macro);
     }
 
-    for (const [name, macro] of safariMacros(source.version === 'firered' ? 'SAFARI_ACTIONS_FRLG' : 'SAFARI_ACTIONS_RSE', source.read('src/data/safaris.h'), source.enumValues(source.read('include/constants/safaris.h'), 'SAFARI_EVENT_NONE'))) macros.set(name, macro);
+    for (const [name, macro] of SAFARI_MACROS) macros.set(name, macro);
 
     // 1) Leer todas las etiquetas de los mapas exportados y de los scripts/textos comunes.
     const files = [
@@ -243,6 +243,8 @@ export const scriptsExtractor: Extractor = {
         for (const label of [script, 'EnterPokeballMovement', ...Object.values(messages).flatMap((m) => [m.script, ...m.list.map((x) => x.script)]), ...conditional.map((x) => x.script)]) if (label) roots.add(label);
       }
       if (config.visibleWild) roots.add(config.visibleWild.script);
+      // El de los árboles de frutos, para el juego que los ponga.
+      roots.add('ApricornTreeScript');
       for (const label of Object.values(config.dexNav?.scripts ?? {})) roots.add(label);
       for (const t of config.itemTargets ?? []) roots.add(t.script);
       for (const event of config.specialEvents ?? []) if (event.script) roots.add(event.script);
@@ -600,22 +602,14 @@ const parseMacros = (text: string, names: readonly string[]): Map<string, Macro>
 };
 
 /**
- * safari_enter, safari_exit y safari_exitnowarp (callnative de safari_zone.c) con lo que ya entiende el motor: la
- * variable del estado, los special de entrar y salir y el warp de salida de esa zona (sSafariZones). Solo hay una
- * zona en Esmeralda, así que la salida es la suya.
+ * safari_enter, safari_exit y safari_exitnowarp (callnative de safari_zone.c) con lo que ya entiende el motor: la variable del
+ * estado y las órdenes de entrar en esa zona y de salir de la que toque (`GameConfig.safari.zones`).
  */
-const safariMacros = (actions: string, zones: string, events: ReadonlyMap<string, number>): Map<string, Macro> => {
-  const zone = [...events.keys()].map((e) => new RegExp(`\\[${e}\\]\\s*=\\s*\\{([\\s\\S]*?)\\n    \\}`).exec(zones)?.[1]).find((b) => b?.includes(actions)) ?? '';
-  const map = /MAP_NUM\((MAP_\w+)\)/.exec(zone)?.[1];
-  const warp = /\.warpId\s*=\s*(\d+)/.exec(zone)?.[1] ?? '0';
-  if (!map) throw new Error('Zona Safari: sin warp de salida en src/data/safaris.h');
-  const macro = (body: readonly string[]): Macro => ({ params: [{ name: 'safariId', fallback: '' }], body });
-  return new Map([
-    ['safari_enter', macro(['setvar VAR_SAFARI_WARP_STATE, SAFARI_WARP_ENTERING', 'special EnterSafariMode'])],
-    ['safari_exitnowarp', macro(['special ExitSafariMode', `setwarp ${map}, ${warp}`])],
-    ['safari_exit', macro(['special ExitSafariMode', `warp ${map}, ${warp}`, 'waitstate'])],
-  ]);
-};
+const SAFARI_MACROS: ReadonlyMap<string, Macro> = new Map([
+  ['safari_enter', { params: [{ name: 'safariId', fallback: null }], body: ['setvar VAR_SAFARI_WARP_STATE, SAFARI_WARP_ENTERING', 'safari_zone_enter \\safariId'] }],
+  ['safari_exitnowarp', { params: [], body: ['safari_zone_exit 0'] }],
+  ['safari_exit', { params: [], body: ['safari_zone_exit 1', 'waitstate'] }],
+]);
 
 /** Expande una línea de macro: sustituye \arg y resuelve .if/.else/.endif según el argumento. */
 /**

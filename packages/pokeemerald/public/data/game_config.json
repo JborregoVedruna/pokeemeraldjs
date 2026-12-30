@@ -3282,6 +3282,7 @@
     {},
     {}
   ],
+  "fruitTrees": [],
   "inGameTrades": [
     {
       "nickname": "DOTS",
@@ -5194,9 +5195,42 @@
   },
   "safari": {
     "flag": "FLAG_SYS_SAFARI_MODE",
+    "number": 1,
     "balls": 30,
     "steps": 500,
     "catchMultiplier": 150,
+    "exit": {
+      "map": "Route121_SafariZoneEntrance",
+      "warp": 0
+    },
+    "zones": [
+      {
+        "number": 1,
+        "balls": 30,
+        "steps": 500,
+        "catchMultiplier": 150,
+        "exit": {
+          "map": "Route121_SafariZoneEntrance",
+          "warp": 0
+        }
+      },
+      {
+        "number": 2,
+        "balls": 30,
+        "steps": 600,
+        "catchMultiplier": 150,
+        "baitAndRocks": true,
+        "exit": {
+          "map": "FuchsiaCity_SafariZone_Entrance_Frlg",
+          "warp": 0
+        }
+      }
+    ],
+    "whiteout": {
+      "variable": "VAR_SAFARI_WARP_STATE",
+      "value": 6,
+      "text": "field_screen_effect.sText_PlayerScurriedFromSafari"
+    },
     "ball": "safari_ball",
     "scripts": {
       "timesUp": "SafariZone_EventScript_TimesUp",
@@ -23640,6 +23674,8 @@
       "CallFallarborTentFunction": "tent.arena",
       "CallSlateportTentFunction": "tent.factory",
       "OffsetCameraForBattle": "camera.offset_for_battle",
+      "ObjectEventInteractionGetApricornTreeData": "fruit_tree.look",
+      "ObjectEventInteractionPickApricornTree": "fruit_tree.pick",
       "ObjectEventInteractionGetBerryTreeData": "berry.data",
       "ObjectEventInteractionGetBerryName": "berry.name",
       "ObjectEventInteractionGetBerryCountString": "berry.count",

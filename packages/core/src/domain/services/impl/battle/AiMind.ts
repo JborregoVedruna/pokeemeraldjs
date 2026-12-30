@@ -1,5 +1,6 @@
 import { feature } from '../../../config/Features';
 import type { BattlerRef } from '../../../battle/BattleTypes';
+import type { AiSituation } from '../../../battle/CustomAi';
 import type { TrainerAiFlag } from '../../../trainer/Trainer';
 import type { Move } from '../../../pokemon/Move';
 import type { PokemonData } from '../../../pokemon/PokemonInstance';
@@ -90,8 +91,10 @@ export interface AiTools {
  * otro lado, solo los movimientos que les ha visto usar, la habilidad que se ha dejado ver (si no, supone una de las que
  * puede tener la especie) y el objeto que ya ha actuado. Todas las cuentas salen de esa versión del combate (`view`).
  */
-export class AiMind {
+export class AiMind implements AiSituation {
   readonly view: BattleDraft;
+  /** ¿Se está poniendo en el lugar de un rival? */
+  readonly guessing: boolean;
   readonly ally: BattlerRef | null;
   private readonly estimates = new Map<string, MoveEstimate>();
   private readonly known = new Map<string, readonly Move[]>();
@@ -109,6 +112,7 @@ export class AiMind {
     from: AiMind | null = null,
   ) {
     this.view = new BattleDraft(draft.toState());
+    this.guessing = from !== null && from.me.side !== me.side;
     const { moves, catalog, random } = tools;
     moves.items.look(this.view);
     this.ally = this.has('attacks_partner') ? null : moves.allyOf(this.view, me);

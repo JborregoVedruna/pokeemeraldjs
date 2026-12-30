@@ -1,3 +1,4 @@
+import { activeSafari, enterSafari, leaveSafari } from '../safari/SafariZones';
 import type { BringPickRequest } from '../battle/BringPick';
 import type { BattleOpening } from '../battle/BattleOpening';
 import { moreOrder, moreSpecial } from './MoreOrders';
@@ -444,7 +445,7 @@ export type PickMode = (typeof PICK_MODES)[number];
 const RUNNER_ACTIONS: ReadonlySet<string> = new Set([
   'help.set', 'help.backup', 'help.restore', 'help.from_map',
   'recap.rest', 'phone.prepare', 'phone.box_space', 'radio.playing', 'savings.box', 'savings.move', 'savings.gift', 'savings.collect', 'items.look', 'items.choose', 'items.total', 'catch_contest.start', 'catch_contest.end', 'catch_contest.judge', 'catch_contest.entry', 'catch_contest.entered', 'catch_contest.time_left', 'catch_contest.mon_name', 'catch_contest.rename', 'party.first_able', 'player.look_state', 'player.refresh_look', 'film.play', 'map_effect.show', 'map_effect.hide', 'camera.pan_to', 'object.descend', 'machine.ride', 'machine.move', 'photos.take', 'photos.full', 'seals.count', 'seals.give', 'seals.give_random', 'seals.name', 'safari_areas.check', 'safari_areas.place', 'safari_areas.front', 'safari_areas.remove', 'safari_areas.name', 'safari_areas.customize', 'safari_areas.passed', 'safari_areas.wait', 'safari_areas.leave', 'safari_areas.news',
-  'sky_battle.try', 'mining.play', 'tile_puzzle.open', 'plaque.show', 'scratch_cards.play', 'trash_cans.set', 'teleporter.housing', 'teleporter.cable', 'ferry.number', 'ferry.left_of_sailor', 'ferry.sail', 'cruise_ship.depart', 'exhibit.open', 'exhibit.close', 'trainer_tower.call', 'trainer_tower.outside_lobby', 'pokedex.mark_seen', 'dossier.unlock_note', 'dossier.set_look', 'pokedex.is_national', 'party.has_species', 'party.has_own_species', 'mon.massage', 'request.sample', 'trophies.update', 'starter_move.offer', 'starter_move.learned', 'slots.random_machine', 'starter.species', 'trainer_card.brags', 'pokedex.count', 'player.mount_bike', 'player.start_surfing', 'player.stop_surfing', 'player.fall',
+  'fruit_tree.look', 'fruit_tree.pick', 'sky_battle.try', 'mining.play', 'tile_puzzle.open', 'plaque.show', 'scratch_cards.play', 'trash_cans.set', 'teleporter.housing', 'teleporter.cable', 'ferry.number', 'ferry.left_of_sailor', 'ferry.sail', 'cruise_ship.depart', 'exhibit.open', 'exhibit.close', 'trainer_tower.call', 'trainer_tower.outside_lobby', 'pokedex.mark_seen', 'dossier.unlock_note', 'dossier.set_look', 'pokedex.is_national', 'party.has_species', 'party.has_own_species', 'mon.massage', 'request.sample', 'trophies.update', 'starter_move.offer', 'starter_move.learned', 'slots.random_machine', 'starter.species', 'trainer_card.brags', 'pokedex.count', 'player.mount_bike', 'player.start_surfing', 'player.stop_surfing', 'player.fall',
   'item_ball.load', 'rock_smash.roll', 'rock_smash.item', 'dowsing.quiet', 'dowsing.update',
   'clock.week_count', 'clock.weekday', 'clock.hour', 'battle.white_out', 'music.fade_out', 'orb_effect.start', 'orb_effect.fade_out', 'camera.spawn', 'camera.place', 'camera.remove',
   'follower.update', 'follower.remove', 'event_ticket.give', 'puzzle.step_limit', 'puzzle.step_limit_show', 'hide_and_seek.above_grass', 'hide_and_seek.clear_grass',
@@ -591,6 +592,11 @@ export class ScriptEngine {
     if (this.data.constants?.[name] !== undefined) return;
     this.extra.set(name, value);
     this.reverseConstants = null;
+  }
+
+  /** El número de una constante de los guiones; 0 si no se conoce. */
+  numberOf(name: string): number {
+    return this.data.constants?.[name] ?? this.extra.get(name) ?? 0;
   }
 
   /** Nombre de la constante con ese prefijo y ese valor (ITEM_, 732 -> ITEM_LETTER). */
@@ -1568,9 +1574,7 @@ export class ScriptEngine {
           if (action === 'party.load') return finish({ kind: 'half_party', action: 'clear' });
           // ---- Zona Safari (safari_zone.c) y el PC
           if ((action as string | undefined) === 'safari.enter' && this.config.safari) {
-            // EnterSafariMode: 30 bolas y 500 pasos (los comederos se vacían).
-            const safari = this.config.safari;
-            player = player.setFlag(safari.flag).incrementStat('entered_safari_zone').with({ safari: { balls: safari.balls, steps: safari.steps, caught: 0, pokeblocksUsed: 0 } });
+            player = enterSafari(player, this.config.safari);
             continue;
           }
           if ((action as string | undefined) === 'safari.feeder_in_front') {
@@ -1635,15 +1639,7 @@ export class ScriptEngine {
           }
           if ((action as string | undefined) === 'safari.feeder_place') return finish({ kind: 'field_special', action: 'safari.feeder_place' as SpecialAction });
           if ((action as string | undefined) === 'safari.exit' && this.config.safari) {
-            // ExitSafariMode: TryPutSafariFanClubOnAir (no sale en antena hasta pasar por mezcla de registros).
-            const s = player.data.safari;
-            const shows = player.data.tv?.shows ?? [];
-            if (s && !shows.some((x) => x.kind === 'safari_fan_club')) {
-              const show = { kind: 'safari_fan_club', active: false, data: { playerName: player.data.name, monsCaught: s.caught, pokeblocksUsed: s.pokeblocksUsed } };
-              player = player.with({ tv: { ...player.data.tv, shows: [...shows, show] } });
-            }
-            const { safari: _gone, ...rest } = player.data;
-            player = PlayerState.fromJSON({ ...rest }).clearFlag(this.config.safari.flag);
+            player = leaveSafari(player, this.config.safari);
             continue;
           }
           if ((action as string | undefined) === 'storage.has_free_space') {
@@ -2470,6 +2466,21 @@ export class ScriptEngine {
         case 'savebgm':
           continue;
         // Las puertas del mapa (ScrCmd_opendoor…): las dos primeras se mueven y suenan; las otras dos, de golpe.
+        // safari_zone_enter <zona> (EnterSafariMode): la partida de Safari empieza con las reglas de esa zona.
+        case 'safari_zone_enter':
+          if (this.config.safari) player = enterSafari(player, this.config.safari, value(a0));
+          continue;
+        // safari_zone_exit <0 o 1> (ScrCmd_safari_exit): se acaba y se va a su salida; con 0, solo queda dicho adónde.
+        case 'safari_zone_exit': {
+          const exit = activeSafari(this.config, player)?.exit ?? this.config.safari?.exit;
+          if (this.config.safari) player = leaveSafari(player, this.config.safari);
+          if (!exit) continue;
+          return finish({ kind: value(a0) === 0 ? 'set_warp' : 'warp', mapConstant: exit.map, warpId: exit.warp, x: null, y: null });
+        }
+        // getactivesafari: el número de la zona en la que está, o 0.
+        case 'getactivesafari':
+          setVar('VAR_RESULT', activeSafari(this.config, player)?.number ?? 0);
+          continue;
         case 'opendoor':
         case 'closedoor':
         case 'setdooropen':

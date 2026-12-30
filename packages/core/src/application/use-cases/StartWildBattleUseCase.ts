@@ -1,3 +1,4 @@
+import { activeSafari } from '../../domain/safari/SafariZones';
 import { battleMusicFor } from '../../domain/services/battleMusic';
 import { text } from '../../shared/Texts';
 import { battleProgress } from '../../domain/mechanics/Caps';
@@ -146,8 +147,9 @@ export class StartWildBattleUseCase {
     const mine = partner ? player.data.party.filter((m) => !m.isEgg && m.currentHp > 0).slice(0, options.partner?.whole ? 6 : 3) : player.data.party;
     const theirs = partner ? await this.partnerParty(partner, options.partner?.whole ? 6 : 3) : [];
     // Zona Safari (BATTLE_TYPE_SAFARI): con el modo safari activo, combate de Safari Balls.
-    const safari = config.safari && player.hasFlag(config.safari.flag) && player.data.safari
-      ? { balls: player.data.safari.balls, ball: config.safari.ball, catchMultiplier: config.safari.catchMultiplier ?? 100, ...(config.safari.baitAndRocks ? { baitAndRocks: true } : {}), playerName: player.data.name }
+    const zone = activeSafari(config, player);
+    const safari = config.safari && zone && !zone.ownTeam && player.data.safari
+      ? { balls: player.data.safari.balls, ball: config.safari.ball, catchMultiplier: zone.catchMultiplier ?? 100, ...(zone.baitAndRocks ? { baitAndRocks: true } : {}), playerName: player.data.name }
       : undefined;
 
     const noRunning = featureOn(config, 'wild.noRunningFlag', player);

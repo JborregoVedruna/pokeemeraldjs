@@ -64,6 +64,8 @@ export interface MapObjectEvent {
   readonly localIdName?: string;
   /** Árbol de bayas (MOVEMENT_TYPE_BERRY_TREE_GROWTH): número de árbol BERRY_TREE_*. */
   readonly berryTreeId?: number;
+  /** Árbol que da frutos cada día: su número en `GameConfig.fruitTrees`. */
+  readonly fruitTreeId?: number;
   /** Estado del árbol (solo en el mapa "efectivo" de la sesión): baya plantada y etapa. */
   readonly berryTree?: { readonly item: string; readonly stage: number } | null;
   /** El objeto que hay en una Poké Ball del suelo (ITEM_*) y cuántos. */

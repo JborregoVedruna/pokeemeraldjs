@@ -359,7 +359,9 @@ class HeartGoldExtraction {
     if (reserve && hasSafari(source)) {
       const script = (n: number): string => scriptLabel('0262', n);
       const areas = safariAreas(source, reserve.name, world.byConstant.get(SAFARI_MAP)?.fields['mapsec'] ?? '', { place: script(0), remove: script(1) }, safariCallFlag);
-      Object.assign(plain, { safari: { ...plain.safari, balls: 30, steps: 0, baitAndRocks: true, scripts: { timesUp: script(2), outOfBalls: script(3), outOfBallsMidBattle: script(5), retire: script(6) }, areas } });
+      // De la de base, solo lo que comparte: ni otras zonas ni su salida.
+      const { zones: _zones, whiteout: _whiteout, exit: _exit, number: _number, ...base } = plain.safari ?? {};
+      Object.assign(plain, { safari: { ...base, balls: 30, steps: 0, baitAndRocks: true, scripts: { timesUp: script(2), outOfBalls: script(3), outOfBallsMidBattle: script(5), retire: script(6) }, areas } });
       this.pictures(safariPictures(source));
     }
     // Las máquinas donde se ponen las Poké Balls. Si no se encuentran, se queda lo de la base.

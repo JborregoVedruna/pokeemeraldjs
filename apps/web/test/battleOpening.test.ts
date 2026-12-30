@@ -21,6 +21,12 @@ describe('un combate con cosas puestas', () => {
     expect(game.app.session.nextOpening).toBeUndefined();
   });
 
+  it('la IA propia del juego vale para el siguiente combate y solo para ese', async () => {
+    const { game, begun } = await start();
+    await orders(game, ['setdynamicaifunc', 'jefe'], ['setdynamicswitchaifunc', 'otra'], ['setdynamicswitchaifunc', 'NULL'], ['trainerbattle_no_intro', 'TRAINER_CALVIN_1', 'Pierde']);
+    expect([begun[0]!.field?.['customAi:score'], begun[0]!.field?.['customAi:switchTo'], game.app.session.nextOpening]).toEqual(['jefe', undefined, undefined]);
+  });
+
   it('si las trampas acaban con el salvaje, se gana sin elegir nada y se vuelve al mapa', async () => {
     const { game } = await start();
     await orders(game, ['setstartingstatus', 'STARTING_STATUS_STEALTH_ROCK_OPPONENT'], ['setstartingstatus', 'STARTING_STATUS_SPIKES_OPPONENT_L3'], ['setwildbattle', 'SPECIES_SHEDINJA', 3], ['dowildbattle']);

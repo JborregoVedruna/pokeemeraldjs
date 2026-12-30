@@ -1,6 +1,7 @@
 import { coached } from './Coach';
 import { matchupPoints } from '../../../battle/BringPick';
 import type { BattleAction, BattlerRef } from '../../../battle/BattleTypes';
+import type { CustomAi } from '../../../battle/CustomAi';
 import type { Move } from '../../../pokemon/Move';
 import type { PokemonData, PokemonUid } from '../../../pokemon/PokemonInstance';
 import type { PokemonType } from '../../../pokemon/PokemonType';
@@ -173,8 +174,22 @@ export class BattleAi {
     return best;
   }
 
-  /** La puntuación de cada movimiento contra cada objetivo posible: los rivales y, si puede salir a cuenta, el de al lado. */
+  /** La función propia del juego para esa decisión en este combate, si un guion la ha pedido (gDynamicAi*Func); no vale para adivinar al rival. */
+  private custom<K extends keyof CustomAi>(mind: AiMind, decision: K): CustomAi[K] | undefined {
+    const name = mind.guessing ? undefined : mind.view.field[`customAi:${decision}`];
+    return name === undefined ? undefined : this.tools.catalog.customAi?.[String(name)]?.[decision];
+  }
+
+  /** AI_DynamicFunc: la tabla de puntos, ya repasada por la función propia del juego. */
   private scoreTable(mind: AiMind, moves: readonly Move[]): { readonly target: BattlerRef; readonly scores: readonly number[] }[] {
+    const table = this.ownTable(mind, moves);
+    const score = this.custom(mind, 'score');
+    // Los puntos nunca bajan de cero; los -1 son objetivos que no valen y se quedan como están.
+    return score ? table.map(({ target, scores }) => ({ target, scores: scores.map((s, i) => (s < 0 ? s : Math.max(0, score(mind, moves[i]!, target, s)))) })) : table;
+  }
+
+  /** La puntuación de cada movimiento contra cada objetivo posible: los rivales y, si puede salir a cuenta, el de al lado. */
+  private ownTable(mind: AiMind, moves: readonly Move[]): { readonly target: BattlerRef; readonly scores: readonly number[] }[] {
     const scoring = new AiScoring(mind);
     const table: { target: BattlerRef; scores: readonly number[] }[] = [];
     for (const foe of mind.foes) {
@@ -239,6 +254,9 @@ export class BattleAi {
     if (switches.length === 0) return null;
     const foe = mind.foes[0]!;
     const to = (index: number | null): BattleAction | null => switches.find((a) => a.partyIndex === index) ?? null;
+    // gDynamicAiSwitchFunc: antes que nada, lo que diga la del juego.
+    const own = to(this.custom(mind, 'switchTo')?.(mind, switches.map((a) => a.partyIndex)) ?? null);
+    if (own) return own;
     const suited = this.mostSuitable(mind, switches.map((a) => a.partyIndex), true);
     /** El que mejor encaja o, si no hay ninguno claro, el último que le queda. */
     const relief = (): BattleAction => to(suited) ?? switches[switches.length - 1]!;
@@ -346,6 +364,9 @@ export class BattleAi {
    */
   private mostSuitable(mind: AiMind, indexes: readonly number[], optional: boolean): number | null {
     const { me, view } = mind;
+    // gDynamicAiMonChoiceFunc: el que elija la función del juego, si puede salir.
+    const own = this.custom(mind, 'choose')?.(mind, indexes, !optional) ?? null;
+    if (own !== null && indexes.includes(own)) return own;
     // AI_FLAG_SMART_MON_CHOICES: solo en individuales.
     if (mind.has('smart_mon_choices') && !view.isDouble) return this.smartest(mind, indexes, optional);
     const foe = mind.foes.find((f) => f.slot === me.slot) ?? mind.foes[0];

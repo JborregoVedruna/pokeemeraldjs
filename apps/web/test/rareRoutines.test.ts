@@ -159,6 +159,12 @@ describe('la Zona Safari de Hoenn', () => {
     patch(game, { safari: { ...player(game).data.safari!, ...safari } });
     return game;
   };
+  /** Cambia las reglas de la zona del juego. */
+  const tuned = async (game: Game, rules: object): Promise<void> => {
+    const config = await game.app.scripts.gameConfig();
+    // Los guiones leen la configuración una vez y se la quedan.
+    Object.assign(game.app.scripts, { config: { ...config, safari: { ...config.safari!, ...rules } }, engine: null });
+  };
   it('en el comedero de delante se pone un Pokécubo del estuche', async () => {
     const game = await inside({ choosePokeblock: async () => 0 });
     const block = { color: 'red', flavors: [20, 0, 0, 0, 0], feel: 10 };
@@ -176,6 +182,37 @@ describe('la Zona Safari de Hoenn', () => {
     for (let i = 0; i < 6 && player(game).data.safari; i++) await game.walk('down', 'up');
     expect(player(game).data.safari ?? null).toBeNull();
     expect(game.at()).toMatch(/^Route121_SafariZoneEntrance/);
+  });
+
+  it('un guion entra en la zona que diga, y sale por la suya', async () => {
+    const game = await inside();
+    const zones = [{ number: 7, balls: 12, steps: 40, exit: { map: 'LittlerootTown', warp: 0 } }];
+    await tuned(game, { zones });
+    expect(await read(game, [['getactivesafari']])).toBe(1);
+    await orders(game, ['safari_zone_exit', 0], ['safari_zone_enter', 7]);
+    expect(player(game).data.safari).toMatchObject({ zone: 7, balls: 12, steps: 40, caught: 0 });
+    expect(await read(game, [['getactivesafari']])).toBe(7);
+    await orders(game, ['safari_zone_exit', 1]);
+    expect(game.at()).toMatch(/^LittlerootTown/);
+    expect(await read(game, [['getactivesafari']])).toBe(0);
+  });
+
+  it('en una de la que no se escapa, ni Cuerda Huida ni Excavar', async () => {
+    const game = await inside();
+    const rope = () => game.app.scripts.useEscapeRope('escape_rope' as never, 'ROPE', 'items', true);
+    await tuned(game, { noEscape: true });
+    expect((await rope()).ok).toBe(false);
+  });
+
+  it('al caer todos queda apuntado; si la zona echa, se vuelve a su entrada', async () => {
+    const stays = await inside();
+    await orders(stays, ['special', 'SetCB2WhiteOut']);
+    expect([player(stays).getVar('VAR_SAFARI_WARP_STATE'), stays.at().startsWith('Route121')]).toEqual([6, false]);
+    const leaves = await inside();
+    await tuned(leaves, { leavesOnWhiteout: true });
+    await orders(leaves, ['special', 'SetCB2WhiteOut']);
+    expect(leaves.at()).toMatch(/^Route121_SafariZoneEntrance/);
+    expect(player(leaves).data.safari ?? null).toBeNull();
   });
 });
 

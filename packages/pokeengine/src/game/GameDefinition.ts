@@ -1,7 +1,7 @@
 import type Phaser from 'phaser';
 import type { MenuContext } from '../menus/ui';
 import type { ScreenFade } from '../menus/screenFx';
-import type { CreditsView } from '@pokejs/core';
+import type { CreditsView, CustomAi } from '@pokejs/core';
 import type { ProfessorIntroData } from '../menus/ProfessorIntro';
 import type { NewGameProfile } from '../menus/TitleScreen';
 import type { StarterScreenData } from '../menus/StarterScreen';
@@ -38,6 +38,11 @@ export interface GameDefinition {
    * ella. Acaba cuando se vuelve al mapa.
    */
   readonly scenes?: Readonly<Record<string, (ctx: MenuContext, variant: number) => Promise<void>>>;
+  /**
+   * Cómo decide la IA en combates concretos, por el nombre con el que la pide un guion (`setdynamicaifunc`, `setdynamicswitchaifunc` y
+   * `setdynamicmonchoiceaifunc`): cambiar los puntos de cada movimiento, cuándo se retira o a quién saca. Vale para un solo combate.
+   */
+  readonly battleAi?: Readonly<Record<string, CustomAi>>;
   /**
    * Los dibujos que se enseñan en una exposición (los fósiles del museo de Ciudad Plateada: `kabutops` y `aerodactyl`), por su especie:
    * la dirección de cada imagen, de 64×64. Si falta alguno, se enseña solo su texto.

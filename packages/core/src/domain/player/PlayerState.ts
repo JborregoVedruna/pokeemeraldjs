@@ -193,6 +193,8 @@ export interface PlayerStateData {
   readonly weatherCycleStage?: number;
   /** En la Zona Safari: bolas y pasos que quedan (gNumSafariBalls, gSafariZoneStepCounter), capturas y Pokécubos usados. */
   readonly safari?: {
+    /** En cuál está, si el juego tiene varias (sActiveSafari). */
+    readonly zone?: number;
     readonly balls: number;
     readonly steps: number;
     readonly caught: number;
@@ -219,6 +221,8 @@ export interface PlayerStateData {
   readonly dynamicWarp?: { readonly mapConstant: string; readonly warpId: number | null; readonly x: number | null; readonly y: number | null };
   /** Objeto clave registrado (botón SELECT). */
   readonly registeredItem?: string | null;
+  /** Los árboles de frutos de los que ya se ha cogido hoy (gSaveBlock3Ptr->apricornTrees). */
+  readonly pickedTrees?: readonly number[];
   /** Polvo de bayas (del Machaca Bayas) y mejores velocidades por número de jugadores (2..5). */
   readonly berryPowder?: number;
   /** Revanchas de entrenadores: quién la quiere y el contador de pasos (trainerRematches). */

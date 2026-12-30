@@ -1613,3 +1613,8 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
 - **Frases de los entrenadores en mitad del combate (2026-12-30).** De expansion (`trainer_slide.c`): el rival o el compañero entra, dice algo y se va, en 25 momentos y una vez cada uno. Los textos van por
   entrenador en `data/trainer_slides-en.json` de cada juego (`id`, o `id@hard` en otra dificultad; también compañeros y rivales del Frente) y se unen al cargar (`withSlides`). Cuándo toca lo decide
   `SlideCues.ts` y lo enseña `BattleScene.trainerSpeaks`. Expansion no trae ninguna escrita; HeartGold sí (al salir su último Pokémon y al quedarle la mitad de PS). Pruebas en `trainerSlides` (core, pipeline y Chromium).
+- **IA propia de cada juego (2026-12-30).** De expansion (`setdynamicaifunc`, `setdynamicswitchaifunc` y `setdynamicmonchoiceaifunc`): el juego registra sus funciones en `GameDefinition.battleAi` (`CustomAi`) y
+  un guion pide una, por su nombre, para el próximo combate. Ven lo mismo que la IA (`AiSituation`), no más. Pruebas en `customAi` (core) y `battleOpening` (web).
+- **Varias zonas Safari, árboles de frutos y tiendas con condiciones (2026-12-30).** De expansion. Safari (`SafariZones.ts`): `safari_enter <zona>` empieza con las reglas de esa zona, `safari_exit` lleva a su
+  salida y `getactivesafari` dice en cuál se está; una zona puede no dejar escapar, echar a la entrada si caen todos o combatir con el equipo propio. Árboles (`FruitTrees.ts`): dan frutos una vez al día
+  (`ApricornTreeScript`). Tiendas (`ShopCriteria.ts`): venden según medallas, banderas o variables. Pruebas en `rareRoutines`, `treesAndShops` (core y web), `safaris` y `fruitTrees` (pipeline).

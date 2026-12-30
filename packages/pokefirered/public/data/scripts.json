@@ -2373,15 +2373,8 @@
           ]
         },
         {
-          "op": "special",
+          "op": "safari_zone_exit",
           "args": [
-            "ExitSafariMode"
-          ]
-        },
-        {
-          "op": "setwarp",
-          "args": [
-            "FuchsiaCity_SafariZone_Entrance_Frlg",
             0
           ]
         },
@@ -2441,16 +2434,9 @@
       "kind": "script",
       "commands": [
         {
-          "op": "special",
+          "op": "safari_zone_exit",
           "args": [
-            "ExitSafariMode"
-          ]
-        },
-        {
-          "op": "warp",
-          "args": [
-            "FuchsiaCity_SafariZone_Entrance_Frlg",
-            0
+            1
           ]
         },
         {
@@ -3479,6 +3465,269 @@
       "steps": [
         "emote_exclamation_mark"
       ]
+    },
+    "ApricornTreeScript": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lock",
+          "args": []
+        },
+        {
+          "op": "faceplayer",
+          "args": []
+        },
+        {
+          "op": "message",
+          "args": [
+            "ApricornTree_Text_Intro"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "special",
+          "args": [
+            "ObjectEventInteractionGetApricornTreeData"
+          ]
+        },
+        {
+          "op": "goto_if_gt",
+          "args": [
+            "VAR_0x8005",
+            0,
+            "ApricornTree_EventScript_WantToPick"
+          ]
+        },
+        {
+          "op": "message",
+          "args": [
+            "ApricornTree_Text_Empty"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "ApricornTree_Text_Empty": {
+      "kind": "text",
+      "text": "There are no Apricorns…"
+    },
+    "ApricornTree_EventScript_WantToPick": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "buffernumberstring",
+          "args": [
+            "STR_VAR_2",
+            "VAR_0x8005"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "ApricornTree_Text_WantToPick",
+            "MSGBOX_YESNO"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            "YES",
+            "ApricornTree_EventScript_PickApricorn"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            "NO",
+            "ApricornTree_EventScript_CancelPickingApricorn"
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "ApricornTree_EventScript_PickApricorn"
+          ]
+        }
+      ]
+    },
+    "ApricornTree_EventScript_PickApricorn": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "special",
+          "args": [
+            "ObjectEventInteractionPickApricornTree"
+          ]
+        },
+        {
+          "op": "call",
+          "args": [
+            "EventScript_BufferPocketNameAndTryFanfare"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_0x8006",
+            0,
+            "ApricornTree_EventScript_PocketFull"
+          ]
+        },
+        {
+          "op": "message",
+          "args": [
+            "ApricornTree_Text_PickedTheApricorn"
+          ]
+        },
+        {
+          "op": "delay",
+          "args": [
+            10
+          ]
+        },
+        {
+          "op": "playfanfare",
+          "args": [
+            "MUS_OBTAIN_BERRY"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitfanfare",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "message",
+          "args": [
+            "ApricornTree_Text_PutAwayApricorn"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "ApricornTree_Text_PutAwayApricorn": {
+      "kind": "text",
+      "text": "{PLAYER} put away the\\n{STR_VAR_1} in\\lthe BAG's {STR_VAR_3} POCKET."
+    },
+    "ApricornTree_Text_PickedTheApricorn": {
+      "kind": "text",
+      "text": "{PLAYER} obtained\\n{STR_VAR_2} {STR_VAR_1}."
+    },
+    "ApricornTree_EventScript_PocketFull": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "message",
+          "args": [
+            "ApricornTree_Text_PocketFull"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "ApricornTree_Text_PocketFull": {
+      "kind": "text",
+      "text": "The BAG's {STR_VAR_3} POCKET is full.\\p{PLAYER} gave up on the\\n{STR_VAR_1}…"
+    },
+    "ApricornTree_EventScript_CancelPickingApricorn": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "message",
+          "args": [
+            "ApricornTree_Text_ApricornLeftUnpicked"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "ApricornTree_Text_ApricornLeftUnpicked": {
+      "kind": "text",
+      "text": "{PLAYER} gave up on the\\n{STR_VAR_1}…"
+    },
+    "ApricornTree_Text_WantToPick": {
+      "kind": "text",
+      "text": "…It's {STR_VAR_2} {STR_VAR_1}!\\nDo you want to pick the\\l{STR_VAR_1}?"
+    },
+    "ApricornTree_Text_Intro": {
+      "kind": "text",
+      "text": "It's an Apricorn Tree!"
     },
     "InteractWithOverworldWildEncounter": {
       "kind": "script",
@@ -124511,9 +124760,9 @@
           ]
         },
         {
-          "op": "special",
+          "op": "safari_zone_enter",
           "args": [
-            "EnterSafariMode"
+            "SAFARI_EVENT_KANTO"
           ]
         },
         {
@@ -125042,15 +125291,8 @@
           ]
         },
         {
-          "op": "special",
+          "op": "safari_zone_exit",
           "args": [
-            "ExitSafariMode"
-          ]
-        },
-        {
-          "op": "setwarp",
-          "args": [
-            "FuchsiaCity_SafariZone_Entrance_Frlg",
             0
           ]
         },

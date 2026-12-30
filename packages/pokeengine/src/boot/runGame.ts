@@ -81,7 +81,7 @@ export const runGame = async (options: RunGameOptions): Promise<RunningGame> => 
   const random = createBrowserRandom();
   const game = typeof options.game === 'function' ? await options.game(`${baseUrl}data/`) : options.game;
   useSettingsOf(game.saves);
-  const [{ services, catalog }, storage, strings] = await Promise.all([loadDomainServices(data, random), openSaveStorage(game.saves), data.getStrings().catch(() => ({}))]);
+  const [{ services, catalog }, storage, strings] = await Promise.all([loadDomainServices(data, random, game.battleAi), openSaveStorage(game.saves), data.getStrings().catch(() => ({}))]);
   // Los textos del juego (strings-en.json); los del motor ya vienen en core-en.json, ui-en.json y battle-en.json.
   registerTexts('en', strings);
   const app = createGameApplication(

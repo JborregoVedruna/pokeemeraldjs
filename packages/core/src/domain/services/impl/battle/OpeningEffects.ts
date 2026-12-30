@@ -109,6 +109,8 @@ const applyStatus = (draft: BattleDraft, exec: MoveExecutor, catalog: BattleCata
 
 /** FIRST_TURN_EVENTS_STARTING_STATUS y _TOTEM_BOOST: pone lo que el combate trae de antes, en el orden del original. */
 export const applyOpening = (draft: BattleDraft, exec: MoveExecutor, catalog: BattleCatalog, opening: BattleOpening): void => {
+  // Con qué IA propia se decide: se apunta en el campo y la busca BattleAi.
+  for (const [decision, name] of Object.entries(opening.ai ?? {})) draft.setField(`customAi:${decision}`, name);
   const place = (status: string): number => ORDER.findIndex((kind) => kind.test(status));
   for (const status of [...(opening.statuses ?? [])].sort((a, b) => place(a) - place(b))) applyStatus(draft, exec, catalog, status);
   for (const { at, stats } of opening.boosts ?? []) {

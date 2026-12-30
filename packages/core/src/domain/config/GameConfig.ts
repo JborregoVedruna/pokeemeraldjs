@@ -447,6 +447,10 @@ export interface GameConfig {
   /** Cómo salen las especies y los objetos al azar de los guiones (getrandomspecies, getrandomitem), por su número. */
   readonly randomSpecies?: readonly import('../pokemon/RandomPools').RandomSpeciesOption[];
   readonly randomItems?: readonly import('../pokemon/RandomPools').RandomItemOption[];
+  /** Los árboles que dan frutos cada día (apricorn_tree.c), por su número (`MapObjectEvent.fruitTreeId`). */
+  readonly fruitTrees?: readonly import('../berries/FruitTrees').FruitTree[];
+  /** Lo que las tiendas solo venden cuando se cumple algo (shop_criteria.c). */
+  readonly shopCriteria?: import('../items/ShopCriteria').ShopCriteria;
   /** Los códigos que puede escribir el jugador (EnterCode): cuántas letras caben y qué número da cada uno (GetCodeFeedback). */
   readonly secretCodes?: { readonly length: number; readonly codes: Readonly<Record<string, number>> };
   readonly storageName: { readonly default: string; readonly alternatives: readonly { readonly flag: string; readonly name: string }[] };
@@ -504,16 +508,14 @@ export interface GameConfig {
   readonly gimmicks?: Readonly<Partial<Record<GimmickKind, { readonly item: string }>>>;
   /** Fusiones y objetos que preguntan la forma (party_menu.c). */
   readonly formItems?: FormItemRules;
-  /** Zona Safari (safari_zone.c): bolas y pasos al entrar, la Safari Ball y los scripts que lanza el motor. */
-  readonly safari?: {
+  /** Zona Safari (safari_zone.c): las reglas de la del juego (bolas, pasos, salida…), la Safari Ball y los scripts que lanza el motor. */
+  readonly safari?: import('../safari/SafariZones').SafariRules & {
     readonly flag: string;
-    readonly balls: number;
-    readonly steps: number;
     readonly ball: string;
-    /** Multiplicador de captura de la zona, en tanto por ciento. */
-    readonly catchMultiplier?: number;
-    /** SAFARI_ACTIONS_FRLG: cebo y rocas. */
-    readonly baitAndRocks?: boolean;
+    /** sSafariZones: todas las que hay, si el juego tiene varias; en cuál se entra lo dice el guion (`safari_enter`). */
+    readonly zones?: readonly import('../safari/SafariZones').SafariRules[];
+    /** Al caer todos dentro: la variable que lo cuenta y su valor (SAFARI_WARP_WHITEOUT), y lo que se lee si se vuelve a la entrada. */
+    readonly whiteout?: { readonly variable: string; readonly value: number; readonly text: string };
     readonly scripts: { readonly timesUp: string; readonly retire: string; readonly outOfBalls: string; readonly outOfBallsMidBattle: string };
     /** La que se monta a gusto del jugador. En ella no se cuentan los pasos: solo se acaba al salir o al quedarse sin bolas. */
     readonly areas?: import('../safari/SafariAreas').SafariAreasConfig;

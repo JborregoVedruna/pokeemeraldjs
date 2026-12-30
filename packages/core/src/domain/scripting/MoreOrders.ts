@@ -1,4 +1,5 @@
 /** Órdenes de guion de expansion que no usa ningún juego del original: solo dicen lo que hay que hacer, sin tocar nada del intérprete. */
+import { CUSTOM_AI_ORDERS } from '../battle/CustomAi';
 import { battlerAtPosition, openingStatus, positionNumber } from '../battle/BattleOpening';
 import type { BattleStat } from '../pokemon/Stats';
 import { readGift } from './GiftMon';
@@ -162,6 +163,11 @@ export const moreOrder = (op: string, args: readonly ScriptArg[], { value, named
     // settotemboost <posición>, <ataque>, <defensa>, <velocidad>, <at. esp.>, <def. esp.>, <precisión>, <evasión>.
     case 'settotemboost':
       return boost(first, value, Object.fromEntries(STATS.flatMap((name, i) => (value(rest[i]) !== 0 ? [[name, value(rest[i])]] : []))));
+    // setdynamicaifunc <nombre> y sus dos parecidas: la IA propia del juego para el próximo combate (NULL, la de siempre).
+    case 'setdynamicaifunc':
+    case 'setdynamicswitchaifunc':
+    case 'setdynamicmonchoiceaifunc':
+      return { kind: 'battle_opening', opening: { ai: { [CUSTOM_AI_ORDERS[op]!]: first === 'NULL' ? '' : String(first) } } };
     default:
       return worldOrder(op, args, { value, named });
   }

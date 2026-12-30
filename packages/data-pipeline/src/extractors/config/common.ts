@@ -1,7 +1,9 @@
+import { fruitTrees } from '../../lib/fruitTrees';
 import type { BallMachine, BallMachineMonitor, FrontMetatile, GameConfig, GenderedText } from '@pokejs/core';
 import type { ExtractContext } from '../../lib/Extractor';
 import { gameCornerRules } from '../../lib/gameCorner';
 import { randomPools } from '../../lib/randomPools';
+import { safariZones } from '../../lib/safaris';
 import { tutorMoves } from '../../lib/tutors';
 import { battleInfoConfig } from '../battleInfo';
 import { bringPickConfig } from '../bringPick';
@@ -62,6 +64,8 @@ export const commonConfig = ({ source, warnings, metatile, dex, starters, newGam
   wallpapers: wallpaperRules(source),
   secretCodes: secretCodes(source),
   ...randomPools(source),
+  // Los árboles de Bonguris: en expansion, ninguno.
+  fruitTrees: fruitTrees(source.read('src/data/apricorns.h'), source.read('include/constants/apricorn_tree.h')),
   // Intercambios con personajes (src/data/trade.h).
   inGameTrades: inGameTrades(source),
   // MAX_COINS (include/constants/coins.h).
@@ -161,10 +165,13 @@ export const commonConfig = ({ source, warnings, metatile, dex, starters, newGam
   safari: {
     flag: 'FLAG_SYS_SAFARI_MODE',
     ...(() => {
-      // sSafariZones[SAFARI_EVENT_HOENN] (src/data/safaris.h).
-      const zone = (source.version === 'firered' ? /\[SAFARI_EVENT_KANTO\]\s*=\s*\{([\s\S]*?)\n    \}/ : /\[SAFARI_EVENT_HOENN\]\s*=\s*\{([\s\S]*?)\n    \}/).exec(source.read('src/data/safaris.h'))?.[1] ?? '';
-      const n = (field: string): number => Number(new RegExp(`\\.${field}\\s*=\\s*(\\d+)`).exec(zone)?.[1]);
-      return { balls: n('startingBalls'), steps: n('startingSteps'), catchMultiplier: n('catchMultiplier'), ...(zone.includes('SAFARI_ACTIONS_FRLG') ? { baitAndRocks: true } : {}) };
+      // sSafariZones (src/data/safaris.h): todas, y la de este juego como la de siempre.
+      const zones = safariZones(source.read('src/data/safaris.h'), source.enumValues(source.read('include/constants/safaris.h'), 'SAFARI_EVENT_NONE'), indexMapIds(source.root));
+      const own = zones.find((zone) => (zone.baitAndRocks === true) === (source.version === 'firered'));
+      if (!own) throw new Error('Zona Safari: sin zona de este juego en src/data/safaris.h');
+      // SAFARI_WARP_WHITEOUT: si caen todos dentro.
+      const value = Number(/SAFARI_WARP_WHITEOUT\s+(\d+)/.exec(source.read('include/constants/safaris.h'))?.[1]);
+      return { ...own, zones, whiteout: { variable: 'VAR_SAFARI_WARP_STATE', value, text: 'field_screen_effect.sText_PlayerScurriedFromSafari' } };
     })(),
     ball: 'safari_ball',
     scripts: {

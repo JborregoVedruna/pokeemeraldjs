@@ -1,5 +1,6 @@
 import type { BattleStat } from '../pokemon/Stats';
 import type { BattlerRef } from './BattleTypes';
+import type { CustomAiNames } from './CustomAi';
 
 /** Lo que un combate ya trae puesto al empezar: lo pide un guion (`setstartingstatus`, `settotemboost`) o el propio entrenador («Starting Status»). */
 export interface BattleOpening {
@@ -7,6 +8,8 @@ export interface BattleOpening {
   readonly statuses?: readonly string[];
   /** Los niveles con los que empieza cada uno (los Pokémon dominantes). */
   readonly boosts?: readonly { readonly at: BattlerRef; readonly stats: Partial<Readonly<Record<BattleStat, number>>> }[];
+  /** La IA propia del juego con la que se decide (`setdynamicaifunc` y las otras dos). */
+  readonly ai?: CustomAiNames;
 }
 
 /** El nombre de un estado inicial, por su constante. */
@@ -32,5 +35,8 @@ export const battlerAtPosition = (position: number): BattlerRef => ({ side: posi
 export const joinOpenings = (...all: readonly (BattleOpening | null | undefined)[]): BattleOpening | undefined => {
   const statuses = [...new Set(all.flatMap((one) => one?.statuses ?? []))];
   const boosts = all.flatMap((one) => one?.boosts ?? []);
-  return statuses.length + boosts.length > 0 ? { ...(statuses.length > 0 ? { statuses } : {}), ...(boosts.length > 0 ? { boosts } : {}) } : undefined;
+  // Lo último que se pide para cada decisión es lo que vale; una vacía la quita.
+  const ai = Object.fromEntries(Object.entries(Object.assign({}, ...all.map((one) => one?.ai)) as CustomAiNames).filter(([, name]) => name));
+  const has = { statuses: statuses.length > 0, boosts: boosts.length > 0, ai: Object.keys(ai).length > 0 };
+  return has.statuses || has.boosts || has.ai ? { ...(has.statuses ? { statuses } : {}), ...(has.boosts ? { boosts } : {}), ...(has.ai ? { ai } : {}) } : undefined;
 };

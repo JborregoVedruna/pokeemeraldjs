@@ -383,6 +383,7 @@ Lo que un juego le pasa al motor (`pokeengine/src/game/GameDefinition.ts`); todo
 | `start` (`NewGameStart`) | dónde empieza la partida, con cuánto dinero y qué flags | dentro del camión, con 3000 |
 | `starterScreen` (`StarterScreenData`) | pantalla de elegir inicial (`ChooseStarter`) | la mochila de Birch |
 | `scenes` | escenas de la historia a pantalla completa, por su nombre; las pide la acción `scene.play` y el nombre va en `GameConfig.specials.storyScene` | la de Rayquaza (`RayquazaScene.ts`) |
+| `battleAi` | cómo decide la IA en combates concretos (los puntos de cada movimiento, cuándo se retira y a quién saca), por el nombre con el que la pide un guion (`setdynamicaifunc jefe`); vale para un solo combate | no lo usa |
 | `credits` | los créditos, si no son los del motor | no lo usa (Rojo Fuego sí) |
 | `exhibits` | los dibujos de una exposición, por su especie (`{ kabutops, aerodactyl }`, de 64×64); sin ellos, solo el texto | no lo usa (es para el museo de Rojo Fuego, cuyos dibujos no están en expansion) |
 | `afterNewGame` | se llama ya en el mapa tras crear la partida | el camión de la mudanza (`EmeraldTruck.ts`) con `runOverworldCutscene` |
@@ -975,7 +976,7 @@ dibujos. **Migrado** es que está y tiene pruebas; **a medias**, que falta lo qu
 | Frases del entrenador a mitad del combate (`trainer_slide.c`) | Migrado | Sus 25 momentos (primer golpe crítico, último Pokémon, pocos PS, Megaevolución…), por entrenador y dificultad, en `trainer_slides-en.json`. Expansion no trae ninguna escrita; las de HeartGold son las suyas |
 | Empezar con campo, clima, zonas, viento o trampas (`setstartingstatus` y «Starting Status» del entrenador) | Migrado | Lo del guion vale para un solo combate |
 | Potenciador de los Pokémon dominantes (`settotemboost`) | Migrado | |
-| IA propia de cada juego (`setdynamicaifunc`) | **Falta** | En expansion es código C; aquí sería una función de TypeScript del juego |
+| IA propia de cada juego (`setdynamicaifunc`, `setdynamicswitchaifunc`, `setdynamicmonchoiceaifunc`) | Migrado | En expansion es código C; aquí, funciones de TypeScript del juego (`GameDefinition.battleAi`) |
 | Grabar un combate y volver a verlo (`recorded_battle.c`) | **Falta** | El Pase Frontera dice siempre que no hay ninguno |
 
 ### Pokémon
@@ -1016,9 +1017,9 @@ dibujos. **Migrado** es que está y tiene pruebas; **a medias**, que falta lo qu
 | Bayas, Pokécubos, concursos, bases secretas, televisión, PokéNav, casino, Safari, minería | Migrado | |
 | Islas de evento y Cueva Cambiante | Migrado | Se encienden en EVENTS, en el menú principal |
 | Apariciones masivas | Migrado | La de la televisión y las que pone, retoca o consulta un guion (`setstaticoutbreak`, `setdynamicoutbreak`, `editoutbreak`…). El mapa va por su nombre: `getmassoutbreakdata` no da su número |
-| Zona Safari | A medias | Una por juego; **falta** poder tener varias (`getactivesafari`) |
-| Árboles de Bonguris (`apricorn_tree.c`) | A medias | Solo en HeartGold, con sus guiones; falta la función del motor |
-| Tiendas cuyo surtido depende de medallas, banderas o variables (`shop_criteria.c`) | **Falta** | |
+| Zona Safari | Migrado | Las que se quieran, cada una con sus bolas, pasos, forma de combatir y salida (`GameConfig.safari.zones`); en cuál se entra lo dice el guion |
+| Árboles de Bonguris (`apricorn_tree.c`) | Migrado | Cada árbol, lo que da y cuánto, en `GameConfig.fruitTrees`; expansion no trae ninguno puesto y HeartGold usa sus propios guiones |
+| Tiendas cuyo surtido depende de medallas, banderas o variables (`shop_criteria.c`) | Migrado | En `GameConfig.shopCriteria`, por objeto; de fábrica, ninguna, como en expansion |
 
 ### Ajustes (`include/config`)
 

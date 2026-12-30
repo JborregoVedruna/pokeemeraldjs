@@ -11,6 +11,8 @@ export interface BattleCatalog {
   readonly moves: ReadonlyMap<string, Move>;
   readonly items: ReadonlyMap<string, Item>;
   readonly typeChart: TypeChart;
+  /** Las IA propias del juego, por su nombre (`GameDefinition.battleAi`). */
+  readonly customAi?: Readonly<Record<string, import('../../../battle/CustomAi').CustomAi>>;
   /** Nombres de las habilidades (textos {B_*_ABILITY}); opcional. */
   /** Las funciones opcionales del juego que tocan al combate. */
   readonly features?: import('../../../config/Features').FeatureConfig;

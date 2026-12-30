@@ -326,6 +326,7 @@ export const mapsExtractor: Extractor = {
             ...(movement && /^(wander|patrol|copy)$/.test(movement.kind) ? { range: { x: Math.max(1, o.movement_range_x ?? 0), y: Math.max(1, o.movement_range_y ?? 0) } } : {}),
             ...(/_(TREE_DISGUISE|MOUNTAIN_DISGUISE|BURIED)$/.test(o.movement_type) ? { disguise: (o.movement_type.endsWith('BURIED') ? 'buried' : o.movement_type.includes('TREE') ? 'tree' : 'mountain') as 'buried' | 'tree' | 'mountain' } : {}),
             ...(o.movement_type === 'MOVEMENT_TYPE_INVISIBLE' ? { invisible: true } : {}),
+            ...(o.graphics_id === 'OBJ_EVENT_GFX_APRICORN_TREE' ? { fruitTreeId: Number(o.trainer_sight_or_berry_tree_id) || 0 } : {}),
             ...(o.movement_type === 'MOVEMENT_TYPE_BERRY_TREE_GROWTH' ? { berryTreeId: berryTreeIds.get(o.trainer_sight_or_berry_tree_id) ?? (Number(o.trainer_sight_or_berry_tree_id) || 0) } : {}),
           };
         }),

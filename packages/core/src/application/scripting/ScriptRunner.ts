@@ -1,3 +1,6 @@
+import { onSale } from '../../domain/items/ShopCriteria';
+import { fruitsOn } from '../../domain/berries/FruitTrees';
+import { activeSafari, leaveSafari } from '../../domain/safari/SafariZones';
 import { joinOpenings } from '../../domain/battle/BattleOpening';
 import { encodeVoice } from '../../domain/audio/VoiceCry';
 import type { PlayerStep } from '../use-cases/UpdateWorldUseCase';
@@ -817,6 +820,29 @@ export class ScriptRunner {
         const mask = able.reduce((bits, yes, i) => bits | (yes ? 1 << i : 0), 0);
         this.session.player = (flag === ALWAYS ? player : player.setFlag(flag)).setVar(variable, mask);
         return engine.patch(run, { temps: { [resultVar ?? 'VAR_RESULT']: 1 } });
+      }
+      case 'fruit_tree.look':
+      case 'fruit_tree.pick': {
+        // El árbol con el que se habla: qué da (VAR_0x8004) y cuántos (VAR_0x8005).
+        const id = run.triggeredBy != null ? this.session.objects.get(run.triggeredBy)?.event.fruitTreeId ?? -1 : -1;
+        const tree = config.fruitTrees?.[id];
+        const engine = await this.engineReady();
+        const player = this.session.requirePlayer();
+        if (action as string === 'fruit_tree.look') {
+          // ObjectEventInteractionGetApricornTreeData: y el nombre, en plural si hay más de uno.
+          const count = fruitsOn(config.fruitTrees ?? [], player.data.pickedTrees ?? [], id, this.random);
+          const own = this.itemNames.get(tree?.item ?? '') ?? '';
+          const name = count === 1 ? own : this.itemPlurals.get(tree?.item ?? '') ?? `${own}s`;
+          return engine.patch(run, { temps: { VAR_0x8004: engine.numberOf(`ITEM_${(tree?.item ?? '').toUpperCase()}`), VAR_0x8005: count }, strVars: { 0: name } });
+        }
+        // ObjectEventInteractionPickApricornTree: si caben, a la bolsa los que se han visto, y hasta mañana no da más.
+        const count = run.temps['VAR_0x8005'] ?? 0;
+        const fits = !!tree && count > 0 && fitsInBag(player, ItemId(tree.item), count);
+        if (fits) {
+          await this.addItem(tree.item, count);
+          this.session.player = this.session.requirePlayer().with({ pickedTrees: [...(player.data.pickedTrees ?? []), id] });
+        }
+        return engine.patch(run, { temps: { VAR_0x8006: fits ? 1 : 0, VAR_RESULT: this.itemPockets.get(tree?.item ?? '') ?? 0 } });
       }
       case 'player.mount_bike': {
         // ForcePlayerOntoBike.
@@ -2333,6 +2359,8 @@ export class ScriptRunner {
     this.session.player = this.tv.daily(player, days);
     // El zumo se suaviza, y las tiendas de puntos vuelven a tener de todo.
     this.athletics.daysPassed(days);
+    // DailyResetApricornTrees: los árboles vuelven a tener frutos.
+    if (days > 0 && this.session.requirePlayer().data.pickedTrees) this.session.player = this.session.requirePlayer().with({ pickedTrees: [] });
     // Las zonas del Safari maduran con los días.
     await this.safariAreas.pass(days);
   }
@@ -4986,7 +5014,8 @@ export class ScriptRunner {
           // Las rebajas: con la noticia en su día y, según el juego, solo en un sitio o hablando con alguien.
           const news = (await this.gameConfig()).tv.pokeNews;
           const talked = run.triggeredBy !== null ? this.session.objects.get(run.triggeredBy)?.event.localIdName ?? null : null;
-          await mart.run(effect.items, !!news && this.tv.pokeNewsActive(news.sale, talked));
+          const { shopCriteria, flags } = await this.gameConfig();
+          await mart.run(onSale(effect.items, shopCriteria, this.session.requirePlayer(), flags.badges), !!news && this.tv.pokeNewsActive(news.sale, talked));
           this.recap?.leftShop();
         }
         return same;
@@ -5951,6 +5980,18 @@ export class ScriptRunner {
     this.session.player = resetBattleFeatures(config, this.session.requirePlayer());
     this.followers.onWhiteOut();
     this.events.publish({ type: 'party.changed', party: this.session.requirePlayer().data.party });
+    // Dentro de una zona Safari queda apuntado y, si es de las que echan, se vuelve a su entrada: lo que se diga allí lo pone su guion.
+    const { safari } = config;
+    const zone = activeSafari(config, player);
+    if (zone && safari?.whiteout) this.session.player = this.session.requirePlayer().setVar(safari.whiteout.variable, safari.whiteout.value);
+    if (safari && zone?.leavesOnWhiteout && zone.exit) {
+      this.session.player = leaveSafari(this.session.requirePlayer(), safari);
+      if (safari.whiteout) await this.presenter.showWhiteoutMessage?.(textPages(safari.whiteout.text, { PLAYER: player.data.name }));
+      await this.warp(zone.exit.map, zone.exit.warp, null, null);
+      this.events.publish({ type: 'player.updated', player: this.session.requirePlayer().toJSON() });
+      await this.checkFrameScripts();
+      return;
+    }
     const cutscene = config.field.whiteout?.cutscene;
     const withScene = cutscene && target && (target.healer || target.home);
     if (target) {
@@ -6696,7 +6737,7 @@ export class ScriptRunner {
     if (this.running || this.session.mode !== 'overworld') return err(domainError('item.busy', 'Ahora no se puede usar.'));
     const player = this.session.requirePlayer();
     const escape = player.data.escape;
-    if (!this.session.effectiveMap().data.allowEscaping || !escape || await this.dressed() || !(await this.followers.allows('leaveRoute'))) return err(domainError('item.cant_use', 'No se puede usar aquí.'));
+    if (activeSafari(await this.gameConfig(), player)?.noEscape || !this.session.effectiveMap().data.allowEscaping || !escape || await this.dressed() || !(await this.followers.allows('leaveRoute'))) return err(domainError('item.cant_use', 'No se puede usar aquí.'));
     // Con I_KEY_ESCAPE_ROPE la Cuerda Huida es un objeto clave que no se gasta.
     if (!reusable) {
       const removed = player.inventory.remove(pocket, itemId);
@@ -6820,7 +6861,7 @@ export class ScriptRunner {
         return runScript(scripts.flash);
       }
       case 'FIELD_MOVE_FLY': {
-        if (!(await this.followers.allows('leaveRoute'))) return cantUse;
+        if (activeSafari(config, player)?.noEscape || !(await this.followers.allows('leaveRoute'))) return cantUse;
         if (!config.field.flyMapTypes.includes(map.data.mapType ?? '')) return cantUse;
         if (!config.field.flyDestinations.some((d) => player.hasFlag(d.visitedFlag))) return cantUse;
         // Mapa de Vuelo del original (CB2_OpenFlyMap): todos los destinos, los no visitados en gris.
@@ -6838,7 +6879,7 @@ export class ScriptRunner {
         return escapeTo(await flyTarget(player.data.gender === 'female' ? destination.femaleHealLocation ?? destination.healLocation : destination.healLocation), 'fly');
       }
       case 'FIELD_MOVE_TELEPORT': {
-        if (!(await this.followers.allows('leaveRoute'))) return cantUse;
+        if (activeSafari(config, player)?.noEscape || !(await this.followers.allows('leaveRoute'))) return cantUse;
         if (!config.field.flyMapTypes.includes(map.data.mapType ?? '')) return cantUse;
         const home = genderedValue(config.playerHome, player.data.gender);
         const target = await flyTarget(player.data.respawn ?? home);
@@ -6847,7 +6888,7 @@ export class ScriptRunner {
         return escapeTo(target, 'teleport');
       }
       case 'FIELD_MOVE_DIG': {
-        if (!(await this.followers.allows('leaveRoute'))) return cantUse;
+        if (activeSafari(config, player)?.noEscape || !(await this.followers.allows('leaveRoute'))) return cantUse;
         if (!map.data.allowEscaping || !player.data.escape) return cantUse;
         await this.showFieldMon(mon);
         return escapeTo(player.data.escape, 'escape_rope');
