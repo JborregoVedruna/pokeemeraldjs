@@ -3270,9 +3270,10 @@ export class MoveExecutor {
         draft.message('STRINGID_PKMNPREVENTEDFROMHEALING', { def: this.nameOf(draft, targetRef), defSide: targetRef.side });
         return;
       case 'healing_wish':
+      case 'lunar_dance':
         // Deseo Cura / Danza Lunar: se debilita y el que entre en su sitio sale curado del todo.
         if (!this.canSwitchOut(draft, userRef)) return fail();
-        draft.setField(`healingWish:${refKey(userRef)}`, move.id === 'lunar_dance' ? 2 : 1);
+        draft.setField(`healingWish:${refKey(userRef)}`, move.effect.kind === 'lunar_dance' ? 2 : 1);
         this.dealDamage(draft, userRef, user.currentHp, 1, false);
         return;
       case 'imprison':
@@ -4351,13 +4352,13 @@ export class MoveExecutor {
         this.requestSwitchOut(draft, ref, false, false);
       }
     }
-    // Hierba Copia: el rival copia las subidas.
+    // Hierba Copia: el rival copia las subidas, enteras (gQueuedStatBoosts).
     if (raised.length > 0) {
       for (const foe of this.foesOf(draft, ref)) {
         if (this.items.info(draft.pokemon(foe))?.effect !== 'mirror_herb') continue;
         draft.message('STRINGID_MIRRORHERBCOPIED', this.scr(draft, foe));
         this.items.consume(draft, foe);
-        for (const st of raised) this.changeStatBy(draft, foe, st, draft.battler(ref)!.stages[st] > 0 ? 1 : 0, null);
+        for (const st of raised) this.changeStatBy(draft, foe, st, gained[st] ?? 1, null);
       }
       // Oportunista: copia las subidas del rival (sin que la copia se vuelva a copiar).
       if (!this.copying) {

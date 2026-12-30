@@ -1550,3 +1550,7 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
   `turnCorners` son los rincones del turno; `quietServices` (la tele, el cuentacuentos, el apostador del Frente, las llamadas) y `loneOrders`,
   las órdenes que solo usa algún guion suelto. `runnerCorners` juega sin alguna pantalla (`without` en `harness.ts`) y prueba la Fábrica, los aprendices y la
   Cueva Insular; `extractRun` y `commands`, las órdenes de extraer y validar.
+  `roulette` tira la ruleta miles de veces; `wildCorners`, el DexNav cuando algo sale mal y el Ditto que copia a un salvaje;
+  `searchAndCasino` (Chromium), el buscador de la Pokédex y el casino.
+  `battleExtras` sacó dos fallos: **Danza Lunar no hacía nada** (desde expansion 1.18 tiene efecto propio) y **la Hierba Copia subía siempre 1**
+  en vez de lo que hubiera subido el rival. Ahora una prueba usa todos los movimientos y falla si alguno se queda sin efecto.
