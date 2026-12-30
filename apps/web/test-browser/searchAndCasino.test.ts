@@ -95,6 +95,8 @@ describe('el casino', () => {
     let thrown = 0;
     vi.spyOn(RouletteGame.prototype, 'throwBall').mockImplementation(function (this: RouletteGame, ...args) {
       const result = real.apply(this, args);
+      // Desde la cuarta bola se va a cero: con buena suerte la partida no se acabaría nunca.
+      if (thrown >= 3) this.coins = 0;
       return { ...result, landing: 'helped' as never, helper: (thrown++ % 2) as never };
     });
     // A las preguntas, que sí; en el tablero, cada vez otra casilla.

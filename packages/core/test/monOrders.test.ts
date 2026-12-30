@@ -261,3 +261,29 @@ describe('el récord de tamaño', () => {
     expect(Number(`${said?.[0]}.${said?.[1]}`)).toBeCloseTo((species('pikachu').heightDm * 100) / 25.4, 0);
   });
 });
+
+describe('los que enseñan por Puntos de Batalla', () => {
+  // Una especie a la que se le pueden enseñar dos movimientos.
+  const [known, other] = ['tackle', 'growl'] as const;
+  copy('smeargle', 'pikachu', { teachableMoves: [known, other] });
+  const moveTutors = { 0: [{ move: known, cost: 40 }, { move: other, cost: 64 }, { move: 'nadie_lo_aprende', cost: 1 }] };
+  const constant = (name: string): number | undefined => (name === `MOVE_${other.toUpperCase()}` ? 7 : undefined);
+
+  it('se ofrece lo suyo que aprende la especie y aún no sabe, con su precio', async () => {
+    const chooseRow = vi.fn(async () => 0);
+    const t = start([mon('smeargle', {}, [known]), mon('smeargle', { isEgg: true })], { config: { ...CONFIG, moveTutors }, host: { chooseRow, constant } });
+    expect([await t.value('tutor_teaches', 0, 0), await t.value('tutor_teaches', 0, 9), await t.value('tutor_teaches', 1, 0), await t.value('tutor_teaches', 5, 0)]).toEqual([1, 0, 0, 0]);
+    expect(await t.value('tutor_choose', 0, 0)).toBe(7);
+    expect(chooseRow).toHaveBeenCalledWith([{ label: MOVES.get(other)?.name ?? other, value: '64' }]);
+    expect([await t.value('tutor_price', 0, `MOVE_${other.toUpperCase()}`), await t.value('tutor_price', 0, 'MOVE_NADA')]).toEqual([64, 0]);
+  });
+
+  it('al salir de la lista, sin pantalla o sin tutores, no se elige nada', async () => {
+    const config = { ...CONFIG, moveTutors };
+    const t = start([mon('smeargle', {}, [known])], { config, host: { chooseRow: async () => -1, constant } });
+    expect([await t.value('tutor_choose', 0, 0), (await t.silent('tutor_choose', 0, 0))?.value, await start([mon('smeargle')], { config }).value('tutor_choose', 0, 0)]).toEqual([0xfffe, 0xfffe, 0xfffe]);
+    // En un juego sin tutores de estos, ni se ofrecen ni cuestan.
+    const none = start([mon('smeargle')]);
+    expect([await none.value('tutor_teaches', 0, 0), await none.value('tutor_price', 0, 'MOVE_TACKLE')]).toEqual([0, 0]);
+  });
+});

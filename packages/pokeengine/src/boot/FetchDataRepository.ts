@@ -4,6 +4,7 @@ import {
   RuledData,
   itemWith,
   speciesWith,
+  taughtHere,
   scriptsWith,
   WorldMap,
   type Ability,
@@ -79,11 +80,28 @@ export class FetchDataRepository implements IDataRepositoryPort {
   async getSpecies(id: SpeciesId): Promise<Species> {
     return this.pick('species', await this.getAllSpecies(), id);
   }
-  /** Todas las especies: las del catálogo, con el número que tienen en la Pokédex regional del juego (`regional_dex.json`), si la hay. */
+  /** Lo que se puede enseñar en este juego: los movimientos de sus MT y MO, y los de sus tutores. */
+  private async taughtMoves(): Promise<ReadonlySet<string>> {
+    const [items, config] = await Promise.all([this.getAllItems(), this.getGameConfig().catch(() => null)]);
+    // Cada objeto que enseña un movimiento es una máquina.
+    const machines = [...items.values()].flatMap(({ effect }) => (effect.kind === 'teach_move' ? [String(effect.moveId)] : []));
+    return new Set([...machines, ...(config?.tutorMoves ?? [])]);
+  }
+
+  /**
+   * Todas las especies: las del catálogo, con el número que tienen en la Pokédex regional del juego (`regional_dex.json`), si la hay,
+   * y con lo que se les puede enseñar en él.
+   */
   async getAllSpecies(): Promise<ReadonlyMap<SpeciesId, Species>> {
-    this.species ??= Promise.all([this.changed<SpeciesId, Species>('species.json', speciesWith), this.json<Readonly<Record<string, number>>>('regional_dex.json').catch(() => ({}) as Readonly<Record<string, number>>)]).then(
-      ([all, regional]) => new Map([...all].map(([id, s]) => [id, regional[id] === undefined ? s : { ...s, regionalDex: regional[id] }])),
-    );
+    this.species ??= Promise.all([
+      this.changed<SpeciesId, Species>('species.json', speciesWith),
+      this.json<Readonly<Record<string, number>>>('regional_dex.json').catch(() => ({}) as Readonly<Record<string, number>>),
+      this.taughtMoves(),
+    ]).then(([all, regional, taught]) => new Map([...all].map(([id, s]) => {
+      // De la lista entera del catálogo, solo lo que enseña este juego.
+      const own = taughtHere(s, taught);
+      return [id, regional[id] === undefined ? own : { ...own, regionalDex: regional[id] }];
+    })));
     return this.species;
   }
   /** Un movimiento. Falla si no existe. */

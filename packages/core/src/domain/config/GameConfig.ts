@@ -458,6 +458,8 @@ export interface GameConfig {
   readonly unforgettableMoves: readonly string[];
   /** Los topes de nivel y de EV de cada momento de la historia (`caps.*`). */
   readonly caps?: { readonly level: readonly import('../mechanics/Caps').Milestone[]; readonly evs: readonly import('../mechanics/Caps').Milestone[] };
+  /** Los que enseñan por Puntos de Batalla: lo de cada uno, por su número, con lo que cuesta (`mon tutor_*`). */
+  readonly moveTutors?: Readonly<Record<string, readonly { readonly move: string; readonly cost: number }[]>>;
   /** Los movimientos que enseña algún tutor (gTutorMoves). */
   readonly tutorMoves?: readonly string[];
   /** Movimientos de campo: movimiento que hay que conocer y flag que lo desbloquea (null = siempre). */

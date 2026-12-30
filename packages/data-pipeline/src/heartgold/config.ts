@@ -6,6 +6,7 @@ import { readFilms } from './films';
 import { readMapStage } from './mapStage';
 import { readFlipCards } from './flipCards';
 import { tutorialCatch } from '../lib/demoBattles';
+import { readMoveTutors } from './moveTutors';
 import { LOTTERY, TUTORIALS } from './translate';
 import { CHAMBERS, PLAQUES, readTilePuzzles } from './tilePuzzle';
 import { OUTFITS, speciesId } from './ids';
@@ -116,6 +117,8 @@ export const gameConfig = (base: GameConfig, { source, spawns, place, sections, 
     rivalName: { male: 'SILVER', female: 'SILVER' },
     playerHome: { male: home, female: home },
     newGamePcItems: [],
+    // Los movimientos que enseña alguien son los suyos, no los del juego del que se parte.
+    ...readMoveTutors(source),
     // En sus guiones la pregunta va aparte del texto.
     askAfterText: true,
     audio: {

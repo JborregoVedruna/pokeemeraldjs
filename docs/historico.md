@@ -1557,4 +1557,9 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
   `runnerRest` y `stepCorners` (e2e): la Villa, el Domo, los reporteros, la bici, Golpe Roca, el PC lleno, la tragaperras de líneas, las baldosas,
   las puertas giratorias, las rocas que caen y los carteles. `smallCorners` y `ruleCorners` (core): reglas sueltas del dominio.
   `battleOddities` (core): Dinamax con sustituto, trampas de acero, Pulpoceración y Poder Oculto antiguo. `missingFiles` (pipeline): si al
-  decompilado le falta un fichero, el extractor lo dice y sigue.
+  decompilado le falta un fichero, el extractor lo dice y sigue. `askTheGame` y `towerWalks` (e2e): las consultas de las
+  pantallas, y los entrenadores de la Villa y de la Pirámide, con su salida. `brokenReads`: con una lectura
+  rota (objetos, mapas, frases, bayas…) se habla con todos los personajes de todas las partidas y nada se para. `dexnav`: R, el detector y las cuevas.
+- **MT y tutores para cualquier juego (2026-12-30).** `species.json` trae todo lo que se le puede enseñar a cada especie según expansion (antes, solo lo de las MT de Esmeralda) y cada juego
+  se queda con lo de sus máquinas y tutores al cargar (`taughtHere`). En HeartGold ya aprenden las 33 máquinas que no aprendía nadie, y enseñan los tres tutores del Frente (`moveTutors`,
+  `mon tutor_*`), que además no decían sus frases. Esmeralda y Rojo Fuego enseñan exactamente lo mismo que antes. Pruebas en `machines.test.ts`.

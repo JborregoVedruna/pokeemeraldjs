@@ -1,4 +1,4 @@
-import { TilePosition, dexNavLevel, dexNavShinyRolls, dexNavTiles, pickDexNavTile, type DexNavSearchView, type EncounterTable, type FeatureConfig } from '@pokejs/core';
+import { TilePosition, dexNavLevel, dexNavShinyRolls, dexNavTiles, pickDexNavTile, type DexNavSearchView, type EncounterTable, type FeatureConfig, type TileBehavior } from '@pokejs/core';
 import { describe, expect, it } from 'vitest';
 import { dataWith, startGame, type Answers, type Game } from './harness';
 
@@ -82,6 +82,115 @@ describe('DexNav', () => {
     expect(view).toMatchObject({ concealed: true });
     await g.send({ type: 'dexnav.search_registered' });
     expect(view).toMatchObject({ concealed: false });
+  });
+
+  /** Busca a un Wurmple en la Ruta 101, con esa ventana: la partida y lo último que se ha enseñado. */
+  const searching = async (extra: FeatureConfig = {}) => {
+    const shown: { view: DexNavSearchView | null } = { view: null };
+    const g = await route({ ...ON, 'encounters.random': false, ...extra }, { showDexNavSearch: async (v) => { shown.view = v; } });
+    // El servicio entero: las pantallas solo ven una parte.
+    const nav = g.app.dexNav as unknown as { readonly searching: boolean; register(species: string, area: string): void; pressR(): Promise<boolean>; end(): Promise<void>; afterStep(step: { rushes: boolean; creeps: boolean }): Promise<boolean> };
+    nav.register('wurmple', 'land');
+    // Con R en el mapa se busca al registrado.
+    for (let i = 0; i < 20 && !nav.searching; i++) await nav.pressR();
+    return { g, nav, shown };
+  };
+
+  it('con R se busca al registrado, y mientras dura no se empieza otra búsqueda', async () => {
+    const { nav, shown } = await searching();
+    expect(shown.view).toMatchObject({ species: 'wurmple', concealed: false });
+    expect(await nav.pressR()).toBe(false);
+    nav.register('', 'land');
+    await nav.end();
+    expect([shown.view, nav.searching]).toEqual([null, false]);
+  });
+
+  it('lo que se mueve depende de la casilla donde se esconde', async () => {
+    const { g, nav, shown } = await searching();
+    const map = g.app.session.requireMap();
+    const tile = map.data.tiles[shown.view!.at.y * map.data.width + shown.view!.at.x] as { behavior: TileBehavior };
+    const real = tile.behavior;
+    const seen: Record<string, string | undefined> = {};
+    try {
+      for (const behavior of ['long_grass', 'sand', 'ash_grass', 'mountain_top', 'normal'] as const) {
+        tile.behavior = behavior;
+        await nav.afterStep({ rushes: false, creeps: true });
+        seen[behavior] = shown.view?.effect;
+      }
+    } finally {
+      tile.behavior = real;
+    }
+    expect(seen).toEqual({ long_grass: 'shaking_long_grass', sand: 'sand_hole', ash_grass: 'shaking_grass', mountain_top: 'cave_dust', normal: 'sparkle' });
+  });
+
+  it('en una cueva se cambia de sitio al acercarse, dos veces como mucho; de cerca se sabe con qué ataca', async () => {
+    const { g, nav, shown } = await searching();
+    const { data: map } = g.app.session.requireMap();
+    const player = g.app.session.requirePlayer();
+    g.app.session.player = player.with({ dexNav: { ...player.data.dexNav!, searchLevels: { wurmple: 50 } } });
+    await nav.end();
+    const real = map.mapType!;
+    let most = 0;
+    let move: string | null = null;
+    try {
+      (map as { mapType: string }).mapType = 'underground';
+      // El sitio nuevo se sortea y muchas veces no hay (se escapa): se repite la búsqueda hasta verlo todo.
+      for (let tries = 0; tries < 300 && (most < 3 || !g.said.join().includes('got away')); tries++) {
+        for (let i = 0; i < 1000 && !nav.searching; i++) await nav.pressR();
+        expect(shown.view!.effect).toBe('cave_dust');
+        const spots = new Set<string>();
+        for (let i = 0; i < 6 && shown.view; i++) {
+          const { x, y } = shown.view.at;
+          spots.add(`${x},${y}`);
+          // Cada vez, a dos pasos de donde está ahora.
+          g.app.session.player = g.app.session.requirePlayer().moveTo(g.app.session.requirePlayer().mapId, TilePosition.of(x - 2, y), 'right');
+          await nav.afterStep({ rushes: false, creeps: true });
+          move ??= shown.view?.move ?? null;
+        }
+        most = Math.max(most, spots.size);
+        await nav.end();
+        g.app.session.player = player.with({ dexNav: { ...player.data.dexNav!, searchLevels: { wurmple: 50 } } });
+      }
+    } finally {
+      (map as { mapType: string }).mapType = real;
+    }
+    expect([most, typeof move]).toEqual([3, 'string']);
+    expect(g.said.join()).toContain('got away');
+  });
+
+  it('el del detector se pierde sin decir nada, y al acercarse se descubre solo', async () => {
+    const hidden: EncounterTable = { method: 'hidden', rate: 0, slots: [{ speciesId: 'ralts' as never, minLevel: 5, maxLevel: 5, weight: 100 }] };
+    /** Encuentra a uno escondido con el detector. */
+    const detect = async () => {
+      const { g, nav, shown } = await searching({ 'dexnav.detectorFlag': '*' });
+      await nav.end();
+      const tables = g.app.session.requireMap().data.encounters as EncounterTable[];
+      tables.push(hidden);
+      try {
+        for (let i = 0; i < 200 && !nav.searching; i++) {
+          g.app.session.player = g.app.session.requirePlayer().with({ dexNav: { chain: 9, registered: null, searchLevels: {}, steps: 99 } });
+          await nav.afterStep({ rushes: false, creeps: true });
+        }
+      } finally {
+        tables.pop();
+      }
+      expect(shown.view).toMatchObject({ concealed: true });
+      /** Se pone a esa distancia y da un paso. */
+      const step = async (far: number) => {
+        const { x, y } = shown.view!.at;
+        g.app.session.player = g.app.session.requirePlayer().moveTo(g.app.session.requirePlayer().mapId, TilePosition.of(x - far, y), 'right');
+        return nav.afterStep({ rushes: false, creeps: true });
+      };
+      return { g, shown, step };
+    };
+    const lost = await detect();
+    const talked = lost.g.said.length;
+    // Muy lejos: se va, sin aviso y sin romper la racha.
+    expect(await lost.step(60)).toBe(false);
+    expect([lost.shown.view, lost.g.said.length - talked, lost.g.app.session.requirePlayer().data.dexNav?.chain]).toEqual([null, 0, 9]);
+    const near = await detect();
+    await near.step(1);
+    expect(near.shown.view).toMatchObject({ concealed: false });
   });
 
   it('lo que no sale aquí no se encuentra', async () => {

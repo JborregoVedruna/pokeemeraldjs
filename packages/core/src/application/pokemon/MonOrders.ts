@@ -41,6 +41,8 @@ export interface MonOrdersHost {
   relearnable(slot: number): Promise<number>;
   /** La ficha para elegir un movimiento (con el nuevo, si lo hay); fuera de rango, ninguno. */
   chooseMove(mon: PokemonData, newMove: MoveId | null): Promise<number>;
+  /** Una lista con su precio al lado: la fila elegida, o -1. */
+  chooseRow?(rows: readonly { readonly label: string; readonly value: string }[]): Promise<number>;
   /** La zona del mapa en la que se está. */
   section(): string | null;
 }
@@ -53,6 +55,8 @@ const CONDITIONS = ['cool', 'beauty', 'cute', 'smart', 'tough', 'sheen'] as cons
 const NONE = 255;
 /** Los huecos del equipo y el tope de los valores que caben en un byte. */
 const [PARTY_SIZE, FULL] = [6, 255] as const;
+/** Lo que contesta la lista de un tutor al salir sin elegir. */
+const NO_LESSON = 0xfffe;
 /** Los movimientos que caben. */
 const MOVE_SLOTS = 4;
 /** Las letras de Unown que son letras, y no signos. */
@@ -116,6 +120,13 @@ export class MonOrders {
     if (!updated.ok) return;
     this.session.player = updated.value;
     this.host.partyChanged();
+  }
+
+  /** Lo que ese tutor le puede enseñar a uno (GetLearnableTutorMoves): lo suyo que aprende la especie y aún no sabe. */
+  private async lessons(mon: PokemonData | undefined, tutor: MonOrderArg | undefined): Promise<readonly { readonly move: string; readonly cost: number }[]> {
+    const all = (await this.host.config()).moveTutors?.[String(tutor)] ?? [];
+    const species = mon && !mon.isEgg ? await this.species(String(mon.speciesId)) : null;
+    return all.filter(({ move }) => (species?.teachableMoves ?? []).some((id) => String(id) === move) && !mon?.moves.some((known) => String(known.moveId) === move));
   }
 
   /** Pone al del hueco en una de las formas de su especie. */
@@ -294,6 +305,19 @@ export class MonOrders {
       case 'forget_move':
         if (mon && mon.moves.length > 1) this.replace(slot, (one) => ({ ...one, moves: one.moves.filter((_, i) => i !== Number(a)) }));
         return {};
+      // Los que enseñan por Puntos de Batalla: si le sirve alguno, elegirlo de la lista (su número) y lo que cuesta.
+      case 'tutor_teaches': return { value: (await this.lessons(mon, a)).length > 0 ? 1 : 0 };
+      case 'tutor_choose': {
+        const lessons = silent ? [] : await this.lessons(mon, a);
+        const names = await Promise.all(lessons.map(({ move }) => this.repository.getMove(MoveId(move)).then(({ name }) => name, () => move)));
+        const picked = lessons.length > 0 ? await this.host.chooseRow?.(lessons.map(({ cost }, i) => ({ label: names[i] ?? '', value: String(cost) }))) : undefined;
+        const lesson = lessons[picked ?? -1];
+        return { value: lesson ? this.host.constant(`MOVE_${lesson.move.toUpperCase()}`) ?? NO_LESSON : NO_LESSON };
+      }
+      case 'tutor_price': {
+        const wanted = this.id('MOVE_', a);
+        return { value: Object.values((await this.host.config()).moveTutors ?? {}).flat().find(({ move }) => move === wanted)?.cost ?? 0 };
+      }
       // Las que abren una pantalla: qué movimiento se elige (255, ninguno), recordar uno y enseñar uno.
       case 'choose_move': {
         if (silent || !mon) return { value: NONE };

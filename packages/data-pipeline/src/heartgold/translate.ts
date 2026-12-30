@@ -18,6 +18,7 @@ import { athleticsCommand } from './athleticsScripts';
 import { challengeCommand, splitMenu, withoutLink } from './challengeScripts';
 import { SWARMS } from './encounters';
 import { HOUSE_FLAGS, TRAINER_HOUSE } from './trainerHouse';
+import { TUTOR_BANK, TUTOR_LINES, TUTOR_NUMBERS } from './moveTutors';
 import { FOSSIL_NAMES, monCommand, withDaycareMenu } from './monScripts';
 import { APRICORN_SCRIPTS, APRICORN_VARS, KURT } from './apricorns';
 import { SCRATCH_VARS } from './scratchCards';
@@ -229,7 +230,7 @@ class BankTranslator {
   readonly multichoices: Record<string, readonly string[]> = {};
   private readonly code: string;
   private readonly names: ReadonlySet<string>;
-  /** Los textos que puede decir la última valoración de la Pokédex. */
+  /** Los textos que se dicen por su número: los de la última valoración de la Pokédex o los de quienes enseñan movimientos. */
   private rated: readonly number[] = [];
   /** Lo último que se comparó, el banco de textos ajeno y el menú que se está montando. */
   private compared: readonly [ScriptArg, ScriptArg] = ['VAR_RESULT', 0];
@@ -249,6 +250,7 @@ class BankTranslator {
     const blocks = queued(numberedPeople(withDaycareMenu(withoutLink(bank.code, bank.blocks))));
     this.bank = { ...bank, blocks: [...blocks, ...afterStatic(blocks)] };
     this.code = bank.code;
+    if (this.code === TUTOR_BANK) this.rated = TUTOR_LINES;
     this.names = new Set(this.bank.blocks.map((b) => b.name));
   }
 
@@ -292,6 +294,8 @@ class BankTranslator {
     if (text.startsWith('obj_')) return this.person(text, true);
     if (text.startsWith('ITEM_')) return `ITEM_${this.context.item(text).toUpperCase()}`;
     if (text.startsWith('SPECIES_')) return `SPECIES_${this.context.species(text).toUpperCase()}`;
+    // Quién enseña movimientos se llama MOVE_TUTOR_NPC_*, pero es un número.
+    if (text in TUTOR_NUMBERS) return TUTOR_NUMBERS[text as keyof typeof TUTOR_NUMBERS];
     if (text.startsWith('MOVE_')) return `MOVE_${this.context.move(text).toUpperCase()}`;
     // Las MT, por el movimiento que enseñan (TM_EXPLOSION).
     if (/^(TM|HM)_/.test(text)) return `ITEM_${text}`;
@@ -528,7 +532,7 @@ class BankTranslator {
 
       // Textos.
       case 'NPCMsg': case 'NonNPCMsg': case 'NPCMsgAutoScrollInLink': return this.message(this.text(a));
-      // El texto que dice una variable solo se sabe si es una valoración de la Pokédex.
+      // El texto que dice una variable solo se sabe si es una valoración de la Pokédex o lo dice un tutor.
       case 'NPCMsgVar': case 'NonNPCMsgVar': return /^msg_|^\d+$/.test(a ?? '') ? this.message(this.text(a)) : this.rated.map((n) => cmd('call_if_eq', variableName(a ?? ''), n, this.helper(...this.message(this.text(String(n))))));
       case 'SimpleNPCMsg':
         return [cmd('playse', 'SE_SELECT'), cmd('lockall'), cmd('faceplayer'), ...this.message(this.text(a)), cmd('waitbuttonpress'), cmd('closemessage'), cmd('releaseall')];

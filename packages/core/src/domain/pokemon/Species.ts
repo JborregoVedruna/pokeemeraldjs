@@ -140,7 +140,7 @@ export interface Species {
   /** No puede entrar en el Frente Batalla (isFrontierBanned). */
   readonly frontierBanned?: boolean;
   readonly levelUpMoves: readonly LevelUpMove[];
-  /** Movimientos que puede aprender con MT/MO (solo los de las máquinas exportadas). */
+  /** Lo que se le puede enseñar: en el catálogo, todo lo que sabe expansion; ya cargado, lo de las MT, MO y tutores del juego (`taughtHere`). */
   readonly teachableMoves?: readonly MoveId[];
   readonly evolutions: readonly Evolution[];
   readonly sprites: SpeciesSprites;

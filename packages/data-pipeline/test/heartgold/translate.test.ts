@@ -17,7 +17,7 @@ const ORDERS: readonly (readonly [theirs: string, ours: string])[] = [
   ['PlaySE SEQ_SE_DP_SELECT', 'playse SE_SELECT'],
   ['WaitButton', 'waitbuttonpress'],
   ['FadeScreen 6, 1, 0, RGB_BLACK', 'fadescreen FADE_TO_BLACK'],
-  ['SetVar VAR_SPECIAL_x8000, MOVE_TUTOR_NPC_FRONTIER_TOP_LEFT', 'setvar VAR_0x8000 MOVE_TUTOR_NPC_FRONTIER_TOP_LEFT'],
+  ['SetVar VAR_SPECIAL_x8000, MOVE_TUTOR_NPC_FRONTIER_TOP_LEFT', 'setvar VAR_0x8000 0'],
   ['AddVar VAR_SPECIAL_x8004, VAR_TEMP_x400F', 'addvar VAR_0x8004 VAR_TEMP_F'],
   ['PartySelectUI', 'special ChoosePartyMon; waitstate; copyvar VAR_0x8011 VAR_0x8004'],
   ['GetPartySelection VAR_SPECIAL_x8001', 'copyvar VAR_0x8001 VAR_0x8011; call_if_eq VAR_0x8011 6 {setvar VAR_0x8001 255; return}'],

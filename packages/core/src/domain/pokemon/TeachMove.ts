@@ -8,6 +8,13 @@ import type { Species } from './Species';
 export const canLearnByMachine = (species: Species, moveId: MoveId): boolean => species.teachableMoves?.includes(moveId) ?? false;
 
 /**
+ * La especie con lo que se le puede enseñar en este juego (`moves`: los de sus máquinas y tutores), como hace expansion al
+ * compilar cada juego (make_teachables.py). El catálogo trae la lista entera.
+ */
+export const taughtHere = (species: Species, moves: ReadonlySet<string>): Species =>
+  species.teachableMoves ? { ...species, teachableMoves: species.teachableMoves.filter((m) => moves.has(String(m))) } : species;
+
+/**
  * Enseña un movimiento (MT/MO). Con 4 movimientos hay que indicar cuál se
  * olvida; los de `unforgettable` (las MO del juego) no se pueden olvidar.
  */

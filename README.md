@@ -957,14 +957,15 @@ catarata salen inclinadas. Se anda igual; enderezarlas como en los interiores de
 
 **Necesitaría algo nuevo en el motor:**
 
-1. **MT y tutores**: el catálogo no sabe quién aprende los ataques de cuarta generación por MT (Respiro, Onda Certera, Fuego Fatuo, Garra Umbría,
-   Roca Afilada, Ida y Vuelta, Trampa Rocas…). La MT existe, pero ningún Pokémon la puede usar. ¿Se amplía el catálogo?
 3. **La pregunta suelta de Esmeralda**: un `yesnobox` que va aparte de su texto se daba por contestado que sí. En HeartGold ya pregunta (`askAfterText` en `game_config.json`). En
    Esmeralda solo lo usa el hombre del Centro Pokémon de Malvalona que cuenta historias, y sus dos respuestas llevan a lo mismo: no se ha encendido para no cambiar ese juego sin que lo decida el usuario.
 2. **Navegar por debajo de los puentes en los otros juegos**: el motor ya sabe (`field.surfUnderBridges`) y HeartGold lo usa. En Esmeralda el original también deja (el puente de la Ruta 110), pero no se ha encendido para no cambiar ese juego sin que lo decida el usuario.
 
 4. **El ÁREA de la Pokédex de Rojo Fuego** pinta el mapa y la rejilla de Hoenn debajo de las zonas de Kanto. HeartGold tenía el mismo fallo y ya está arreglado con los mapas de su
    región. En Rojo Fuego bastaría con poner `regionMaps: true` en su `pokedex_screen.json`; no se ha tocado para no cambiar ese juego sin que lo decida el usuario.
+
+5. **Código del motor que no usa nadie**: `MoveExecutor.isTrapped`, `MoveExecutor.requestSwitchOutPublic`, `Abilities.sideHas` y `hpBar` (`menus/ui.ts`). Salieron al medir la
+   cobertura. No se han quitado porque se acordó no borrar nada del motor sin preguntarlo. ¿Se quitan?
 
 **¿Se hacen, y cómo, en estilo GBA?**
 
@@ -982,14 +983,12 @@ catarata salen inclinadas. Se anda igual; enderezarlas como en los interiores de
 14. Wi-Fi y Salón Unión (FASE MULTIJUGADOR).
 
 **Lo de la gente con los Pokémon:** los dos que se dejan en la guardería no se ven en el patio; las cartas de DS no están en el catálogo, así que la que lleva el
-Spearow prestado es una de GBA y sin palabras; y quien enseña Golpe Cabeza en el Encinar solo se lo enseña, de momento, a los que lo aprenden subiendo de nivel (los
-demás dependen de la lista de las MT, que es lo primero tras HeartGold).
+Spearow prestado es una de GBA y sin palabras.
 
 **Lo que no está de los guiones del original** (lo dice el extractor al acabar; casi todo son órdenes de salas de conexión):
 
 - *FASE MULTIJUGADOR*: Salón Unión, Wi-Fi, GTS, terminal global, avatares, mezcla de registros, combates por cable, Regalo Misterioso, clasificaciones con otros jugadores, los
   otros diez rivales de la Casa del Entrenador y las contraseñas de Primo (huevos y fondos de caja: ningún personaje las da, se repartían fuera del juego).
-- *Con las MT* (lo primero tras HeartGold): los tutores del Frente.
 - *No se hacen*: el Parque Compi (traía Pokémon de cartuchos de GBA), lo que solo es con el lápiz (Caja Moda y adornos de las fotos), grabar a Chatot con el micrófono, el Geonet,
   las hojas brillantes (con su corona y su diploma), que solo se ven en el resumen de la DS, y lo de los Pokémon de eventos (Arceus, Celebi y Pichu Picoreja).
 - *Detalle*: el marinero del S.S. Aqua no se gira según de dónde se venga.

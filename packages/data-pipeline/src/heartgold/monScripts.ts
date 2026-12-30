@@ -129,6 +129,11 @@ export const monCommand = ({ op, args }: RawCommand, help: MonHelp): ScriptComma
     case 'GetMoveSelection': return a === '1' ? [cmd('copyvar', variable(b), PICKED.move)] : [];
     case 'MoveRelearnerInit': return [cmd('mon', 'relearn', PICKED.learned, v(a))];
     case 'MoveTutorInit': return [cmd('mon', 'teach', PICKED.learned, v(a), v(b))];
+    // Los que enseñan por Puntos de Batalla: si le pueden enseñar algo, la lista con los precios, cuánto cuesta y el cambio.
+    case 'GetTutorMoveListPageCount': return [mon('tutor_teaches', c, v(a), v(b))];
+    case 'MoveTutorChooseMove': return [mon('tutor_choose', d, v(a), v(b))];
+    case 'TutorMoveGetPrice': return [mon('tutor_price', b, 0, v(a))];
+    case 'TutorMoveTeachInSlot': return [mon('set_move', undefined, v(a), v(b), v(c))];
     case 'MoveRelearnerGetResult': return [cmd('copyvar', variable(a), PICKED.learned)];
     // Préstamos (el Shuckle de Orquídea y el Spearow con carta) y su devolución.
     case 'GiveLoanMon': return [mon('lend', undefined, v(a), v(b))];

@@ -56,8 +56,8 @@ export const speciesExtractor: Extractor = {
 
     const nationalDex = source.enumValues(source.read('include/constants/pokedex.h'), 'NATIONAL_DEX_NONE');
     const learnsets = parseLearnsets(ctx);
-    // Compatibilidad con MT/MO: all_learnables.json ∩ movimientos de las máquinas exportadas
-    // (lo mismo que genera el build en teachable_learnsets.h).
+    // Lo que se puede enseñar a cada especie sale entero (all_learnables.json). El build se queda con las máquinas y los tutores del
+    // juego (teachable_learnsets.h); aquí eso lo hace cada juego al cargar (taughtHere), así que el motor vale para cualquiera.
     const machineMoves = new Set(exportedMachines(source.root).values());
     // Los de los tutores también se pueden enseñar.
     for (const move of tutorMoves(source)) machineMoves.add(move);
@@ -164,9 +164,9 @@ export const speciesExtractor: Extractor = {
       // all_learnables.json usa el nombre real de la entrada (DEOXYS_NORMAL, RATTATA_ALOLA).
       const own = learnables[constant.replace(/^SPECIES_/, '')] ?? learnables[speciesConst(fields).replace(/^SPECIES_/, '')] ?? [];
       const teaching = resolve(get('teachingType', 'DEFAULT_LEARNING'));
-      const teachable = teaching === 'ALL_TEACHABLES'
-        ? [...machineMoves].filter((m) => !special.signatureTeachables.includes(m)).sort()
-        : [...new Set([...own, ...(teaching === 'TM_ILLITERATE' ? [] : special.universalMoves)])].filter((m) => machineMoves.has(m));
+      // Los que aprenden de todo (Mew) suman las máquinas y los tutores conocidos, menos los exclusivos de otros.
+      const everything = teaching === 'ALL_TEACHABLES' ? [...machineMoves].filter((m) => !special.signatureTeachables.includes(m)) : [];
+      const teachable = [...new Set([...own, ...everything, ...(teaching === 'TM_ILLITERATE' ? [] : special.universalMoves)])].sort();
       for (const m of teachable) state.requiredMoves.add(m);
 
       // Crianza: grupos huevo (MON_EGG_GROUPS) y movimientos huevo (eggMoveLearnset).

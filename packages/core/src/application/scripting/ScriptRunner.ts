@@ -152,7 +152,7 @@ type HealPoint = { readonly mapId: string; readonly x: number; readonly y: numbe
 
 const FRAME_MS = 1000 / 60;
 /** Las funciones de `mon` que abren una pantalla. */
-const MON_SCREENS: ReadonlySet<string> = new Set(['choose_move', 'relearn', 'teach']);
+const MON_SCREENS: ReadonlySet<string> = new Set(['tutor_choose', 'choose_move', 'relearn', 'teach']);
 /** Longitud máxima de un mote (POKEMON_NAME_LENGTH). */
 /** BattleOutcome -> B_OUTCOME_* de pokeemerald. */
 const BATTLE_OUTCOME: Readonly<Record<string, number>> = { win: 1, lose: 2, draw: 3, fled: 4, opponent_fled: 6, caught: 7, forfeited: 9 };
@@ -303,6 +303,7 @@ export class ScriptRunner {
       relearn: (slot) => this.teachRelearnerAt({ area: 'party', index: slot }, false, { kind: 'level', script: true }),
       relearnable: async (slot) => (await this.relearnableAt({ area: 'party', index: slot }, 'level', true)).length,
       chooseMove: (mon, newMove) => this.presenter.chooseMoveToForget({ mon, moveId: newMove ?? ('' as MoveId), unforgettable: [] }),
+      chooseRow: (rows) => this.presenter.chooseFromList({ rows, cancellable: true }),
     });
     this.tower = new BattleTowerService(session, repository, random);
     this.facilities = new FacilityService(session, random, this.tower);
