@@ -42,6 +42,8 @@ export interface FishingPlan {
   readonly bite: boolean;
   /** Fotogramas para pulsar A en cada ronda. */
   readonly reelFrames: number;
+  /** Sin minijuego (hasta la 2.ª generación): cuando pica, se espera a que se pulse A. */
+  readonly simple?: true;
 }
 
 /** Resultado del minijuego: enganchado, se escapó (no se pulsó a tiempo) o ni un mordisco. */
@@ -98,7 +100,7 @@ export const planFishing = (
   rod: FishingRod,
   rules: FishingRules,
   random: RandomSource,
-  options: { readonly hasMons: boolean; readonly stickyLead: boolean; readonly bonus?: number },
+  options: { readonly hasMons: boolean; readonly stickyLead: boolean; readonly bonus?: number; readonly simple?: boolean },
 ): FishingPlan => {
   const minRounds = 1 + random.nextInt(MIN_ROUNDS_EXTRA[rod]);
   const dotsFor = (round: number): number => {
@@ -111,6 +113,7 @@ export const planFishing = (
     const gen3Sticky = options.stickyLead && rules.stickyMode === 'gen3' && random.nextInt(100) < 85;
     bite = gen3Sticky || random.range(1, 100) <= biteOdds(rod, rules, options.stickyLead, options.bonus ?? 0);
   }
+  if (options.simple) return { rod, dots, bite, reelFrames: Number.MAX_SAFE_INTEGER, simple: true };
   if (bite) {
     // Tras cada A a tiempo: otra ronda si aún no se llega al mínimo o, en las dos primeras, al azar.
     for (let rounds = 1; ; rounds++) {

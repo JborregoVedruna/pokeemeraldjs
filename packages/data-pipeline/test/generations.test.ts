@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { BATTLE_RULES, CHAMPIONS, type GenerationData, type Move } from '@pokejs/core';
+import { BATTLE_RULES, CHAMPIONS, FIELD_RULES, type GenerationData, type Move } from '@pokejs/core';
 import { describe, expect, it } from 'vitest';
 import { SOURCE_ROOT } from '../src/config';
 import { ruleDefine } from '../src/extractors/features';
@@ -40,7 +40,7 @@ describe('datos de otras generaciones', () => {
   it('battle_generations.json: reglas y movimientos que existen, sin pisarse', () => {
     const data = read<GenerationData>('battle_generations.json');
     const ids = new Set(read<Move[]>('moves.json').map((m) => String(m.id)));
-    const known: ReadonlySet<string> = new Set(BATTLE_RULES);
+    const known: ReadonlySet<string> = new Set([...BATTLE_RULES, ...Object.keys(FIELD_RULES)]);
     for (const list of [data.moves, data.abilities, data.typeChart]) {
       expect(list.length).toBeGreaterThan(0);
       for (const c of list) expect([c.rule, known.has(c.rule), c.from >= 1 && c.from <= c.to && c.to <= CHAMPIONS]).toEqual([c.rule, true, true]);

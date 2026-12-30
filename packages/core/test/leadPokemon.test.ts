@@ -32,11 +32,17 @@ describe('el Pokémon que va en cabeza (wild_encounter.c, ow_abilities.c)', () =
     expect(scaresAway(withLead({ abilityId: 'intimidate' }), 15, seq(0))).toBe(true);
     expect(scaresAway(withLead({ abilityId: 'intimidate' }), 16, seq(0))).toBe(false);
     expect(repelLevel(withLead({ currentHp: 0 }, { repelStepsLeft: 5 }))).toBe(20);
+    // I_REPEL_INCLUDE_FAINTED: antes de la 6.ª generación, el que está sin PS no cuenta.
+    expect(repelLevel(withLead({ currentHp: 0 }, { repelStepsLeft: 5 }), { features: { 'mechanics.repelFainted': 5 } })).not.toBe(20);
   });
 
   it('Sincronía, Gran Encanto y los objetos de los salvajes', () => {
-    expect(synchronizedNature(withLead({ abilityId: 'synchronize' }), 'wild')).toBe('bold');
-    expect(synchronizedNature(withLead({ abilityId: 'synchronize' }), 'static')).toBeNull();
+    const nature = (generation: number, origin: 'wild' | 'static' | 'roamer' | 'gift', roll = 99, undiscovered = false, abilityId = 'synchronize') =>
+      synchronizedNature(withLead({ abilityId }), origin, { rules: { features: { 'mechanics.synchronizeNature': generation } }, random: seq(roll), undiscovered });
+    // En la 9.ª no hace nada; en la 8.ª, siempre con los salvajes; antes, la mitad de las veces.
+    expect([nature(9, 'wild'), nature(8, 'wild'), nature(5, 'wild', 49), nature(5, 'wild', 50), nature(8, 'wild', 0, false, 'none')]).toEqual([null, 'bold', 'bold', null, null]);
+    // Los regalos: en la 6.ª, solo los que no pueden criar; en la 7.ª, todos.
+    expect([nature(6, 'gift'), nature(6, 'gift', 99, true), nature(7, 'gift'), nature(8, 'gift')]).toEqual([null, 'bold', 'bold', null]);
     expect(synchronizedGender(withLead({ abilityId: 'cute_charm' }), 'static', seq(1))).toBe('male');
     expect(synchronizedGender(withLead({ abilityId: 'cute_charm' }), 'wild', seq(0))).toBeNull();
     const items = { common: 'x', rare: 'y' };

@@ -1,3 +1,5 @@
+import { evsPerStat, MAX_EV_PER_STAT } from '../../domain/pokemon/Stats';
+import { fieldGen } from '../../domain/config/FieldRules';
 import { monStats } from '../../domain/pokemon/MonStats';
 import { feature } from '../../domain/config/Features';
 import { evCap } from '../../domain/mechanics/Caps';
@@ -66,7 +68,8 @@ export class UseItemUseCase {
         return err(domainError(item.effect.kind === 'lure' ? 'item.lure_active' : 'item.repel_active', 'El efecto del anterior aún dura.'));
       const removedRepel = player.inventory.remove(item.pocket, item.id);
       if (!removedRepel.ok) return removedRepel;
-      this.session.player = player.withInventory(removedRepel.value).with({ repelStepsLeft: item.effect.steps, lastSpray: item.effect.kind });
+      const remembers = !!feature(await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG), 'items.lastSprayVariable');
+      this.session.player = player.withInventory(removedRepel.value).with({ repelStepsLeft: item.effect.steps, lastSpray: item.effect.kind, ...(remembers ? { lastSprayItem: String(item.id) } : {}) });
       this.events.publishAll([
         { type: 'item.used', itemId: item.id, targetUid: null, context: 'field' },
         { type: 'inventory.changed', itemId: item.id, quantity: removedRepel.value.quantityOf(item.id), inventory: removedRepel.value.toJSON() },
@@ -150,8 +153,10 @@ export class UseItemUseCase {
         const total = Object.values(evs).reduce((a, b) => a + b, 0);
         const rules = await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG);
         const most = feature(rules, 'caps.evItems') ? evCap(rules, player) : 510;
-        if (evs[effect.stat] >= effect.limit || total >= most) break;
-        const gain = Math.min(effect.amount, effect.limit - evs[effect.stat], most - total);
+        // Las que llegan hasta el tope llegan al de la generación elegida.
+        const limit = effect.limit === MAX_EV_PER_STAT ? evsPerStat(rules) : effect.limit;
+        if (evs[effect.stat] >= limit || total >= most) break;
+        const gain = Math.min(effect.amount, limit - evs[effect.stat], most - total);
         const species = await this.data.getSpecies(target.data.speciesId);
         const nextEvs = { ...evs, [effect.stat]: evs[effect.stat] + gain };
         const stats = monStats(species, { ...target.data, evs: nextEvs });
@@ -164,7 +169,10 @@ export class UseItemUseCase {
         // Quita EV y sube la amistad; si no cambia ninguna de las dos, no tiene efecto.
         if (!target) break;
         const evs = target.data.evs;
-        const nextEvs = { ...evs, [effect.stat]: Math.max(0, evs[effect.stat] - effect.amount) };
+        // I_BERRY_EV_JUMP: en la 4.ª generación, los que pasan de 100 bajan de golpe a 100.
+        const jumps = fieldGen(await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG), 'berryEvJump') === 4;
+        const lowered = Math.max(0, evs[effect.stat] - effect.amount);
+        const nextEvs = { ...evs, [effect.stat]: jumps ? Math.min(100, lowered) : lowered };
         const friendlier = itemFriendship(target.data, effect.friendship);
         if (nextEvs[effect.stat] === evs[effect.stat] && friendlier === target.data) break;
         const species = await this.data.getSpecies(target.data.speciesId);
@@ -296,7 +304,11 @@ export class UseItemUseCase {
         : tryFormChange(mon, 'item_use', speciesOf, { itemUsed: item.id, night });
       if (changed === mon) return err(domainError('item.no_effect', 'No tendría ningún efecto'));
       if (menu?.forget) changed = { ...changed, moves: changed.moves.filter((m) => !menu.forget!.includes(String(m.moveId))) };
-      learns = menu?.options[input.choice ?? 0]?.move ?? null;
+      const option = menu?.options[input.choice ?? 0];
+      learns = option?.move ?? null;
+      // I_ROTOM_CATALOG_THUNDER_SHOCK: hasta la 8.ª generación, el movimiento de la forma base solo se aprende si no queda ninguno.
+      const base = !speciesOf(changed.speciesId)?.baseSpecies;
+      if (learns && base && fieldGen(config, 'formMenuBaseMove') < 9 && changed.moves.length > 0) learns = null;
       next = party.map((p, i) => (i === index ? changed : p));
     }
     this.session.player = player.with({ party: next, ...(item.effect.kind === 'fusion' ? { fusions } : {}) });

@@ -259,6 +259,8 @@ export interface TextWindowLine {
 
 export interface StorageController {
   readonly mode: StorageMode;
+  /** Con un Pokémon en la mano, B solo avisa (si no, lo deja donde está la mano). */
+  readonly keepsHeldOnB?: boolean;
   readonly boxCount: number;
   current(): number;
   setCurrent(box: number): void;

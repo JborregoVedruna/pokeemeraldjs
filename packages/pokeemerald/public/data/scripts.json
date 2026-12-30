@@ -15254,6 +15254,314 @@
       "kind": "text",
       "text": "Light is filtering down from above.\\nA POKéMON may be able to surface."
     },
+    "EventScript_FieldPoison": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lockall",
+          "args": []
+        },
+        {
+          "op": "special",
+          "args": [
+            "TryFieldPoisonWhiteOut"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            1,
+            "EventScript_FieldWhiteOut"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            2,
+            "EventScript_FrontierFieldWhiteOut"
+          ]
+        },
+        {
+          "op": "releaseall",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "EventScript_FrontierFieldWhiteOut": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "message",
+          "args": [
+            "gText_PlayerWhitedOut"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            16
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "CallBattlePikeFunction"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            1,
+            "BattleFrontier_BattlePike_EventScript_Retire"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            12
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "CallBattlePyramidFunction"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            1,
+            "BattleFrontier_BattlePyramid_EventScript_WarpToLobbyLost"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            2,
+            "BattleFrontier_BattlePyramid_EventScript_WarpToLobbyLost"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            10
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "CallTrainerHillFunction"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            1,
+            "TrainerHill_1F_EventScript_Lost"
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "Script_FadeOutMapMusic"
+          ]
+        },
+        {
+          "op": "fadescreen",
+          "args": [
+            "FADE_TO_BLACK"
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "SetCB2WhiteOut"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "TrainerHill_1F_EventScript_Lost": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            12
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "CallTrainerHillFunction"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            5
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "CallTrainerHillFunction"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_TEMP_1",
+            1
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "BattleFrontier_BattlePike_EventScript_Retire": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8004",
+            2
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8005",
+            0
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_0x8006",
+            4
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "CallFrontierUtilFunc"
+          ]
+        },
+        {
+          "op": "warp",
+          "args": [
+            "BattleFrontier_BattlePikeLobby",
+            5,
+            6
+          ]
+        },
+        {
+          "op": "waitstate",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "gText_PlayerWhitedOut": {
+      "kind": "text",
+      "text": "{PLAYER} is out of usable\\nPOKéMON!\\p{PLAYER} whited out!"
+    },
+    "EventScript_FieldWhiteOut": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "message",
+          "args": [
+            "gText_PlayerWhitedOut"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "special",
+          "args": [
+            "Script_FadeOutMapMusic"
+          ]
+        },
+        {
+          "op": "fadescreen",
+          "args": [
+            "FADE_TO_BLACK"
+          ]
+        },
+        {
+          "op": "call_if_set",
+          "args": [
+            "FLAG_WHITEOUT_TO_LAVARIDGE",
+            "EventScript_SetRespawnLavaridgePkmnCenter"
+          ]
+        },
+        {
+          "op": "special",
+          "args": [
+            "SetCB2WhiteOut"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "EventScript_SetRespawnLavaridgePkmnCenter": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setrespawn",
+          "args": [
+            "HEAL_LOCATION_LAVARIDGE_TOWN"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
     "EventScript_SprayWoreOff": {
       "kind": "script",
       "commands": [
@@ -66603,54 +66911,6 @@
         }
       ]
     },
-    "BattleFrontier_BattlePike_EventScript_Retire": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8004",
-            2
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8005",
-            0
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8006",
-            4
-          ]
-        },
-        {
-          "op": "special",
-          "args": [
-            "CallFrontierUtilFunc"
-          ]
-        },
-        {
-          "op": "warp",
-          "args": [
-            "BattleFrontier_BattlePikeLobby",
-            5,
-            6
-          ]
-        },
-        {
-          "op": "waitstate",
-          "args": []
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
     "BattleFrontier_BattlePikeThreePathRoom_Text_RetireFromChallenge": {
       "kind": "text",
       "text": "Do you wish to retire from your\\nBattle Choice challenge?"
@@ -107640,48 +107900,6 @@
             "VAR_RESULT",
             9,
             "TrainerHill_1F_EventScript_Lost"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "TrainerHill_1F_EventScript_Lost": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8004",
-            12
-          ]
-        },
-        {
-          "op": "special",
-          "args": [
-            "CallTrainerHillFunction"
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_0x8004",
-            5
-          ]
-        },
-        {
-          "op": "special",
-          "args": [
-            "CallTrainerHillFunction"
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_TEMP_1",
-            1
           ]
         },
         {

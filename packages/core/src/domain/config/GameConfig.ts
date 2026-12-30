@@ -86,6 +86,8 @@ export interface FieldScripts {
   readonly dive?: string;
   /** EventScript_SprayWoreOff: al acabarse el Repelente (aviso y, si quedan, usar otro). */
   readonly repelWoreOff?: string;
+  /** El del veneno que debilita (o se cura) al andar, hasta la 4.ª generación. */
+  readonly fieldPoison?: string;
   readonly emerge?: string;
   /** Desde el menú del equipo: cortar el árbol de delante o la hierba, romper la roca, Fuerza, Destello… */
   readonly cutTree?: string;
@@ -316,6 +318,8 @@ export interface BreedingConfig {
   readonly ovalCharm: string;
   /** sBreedingSpecialMoveItemTable: la cría aprende `move` si un padre lleva `item`. */
   readonly specialMoveItems?: readonly { readonly offspring: string; readonly item: string; readonly move: string }[];
+  /** sIncenseBabyTable: las crías que antes de la 9.ª generación pedían un incienso. */
+  readonly incenseBabies?: import('../breeding/Daycare').BreedingRules['incenseBabies'] & {};
   readonly texts: {
     /** sCompatibilityMessages, de más a menos compatibles. */
     readonly compatibility: readonly string[];

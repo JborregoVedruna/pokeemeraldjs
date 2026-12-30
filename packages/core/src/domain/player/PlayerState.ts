@@ -144,6 +144,8 @@ export interface PlayerStateData {
   readonly repelStepsLeft: number;
   /** De qué son esos pasos (el bit REPEL_LURE_MASK de VAR_REPEL_STEP_COUNT): sin él, de un repelente. */
   readonly lastSpray?: 'repel' | 'lure';
+  /** Con `items.lastSprayVariable`: cuál fue el último, para ofrecerlo el primero. */
+  readonly lastSprayItem?: string;
   readonly playTimeMs: number;
   /** La hora del mundo, si corre solo mientras se juega (`clock.playTime`). */
   readonly worldClockMs?: number;

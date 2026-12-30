@@ -1618,3 +1618,7 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
 - **Varias zonas Safari, árboles de frutos y tiendas con condiciones (2026-12-30).** De expansion. Safari (`SafariZones.ts`): `safari_enter <zona>` empieza con las reglas de esa zona, `safari_exit` lleva a su
   salida y `getactivesafari` dice en cuál se está; una zona puede no dejar escapar, echar a la entrada si caen todos o combatir con el equipo propio. Árboles (`FruitTrees.ts`): dan frutos una vez al día
   (`ApricornTreeScript`). Tiendas (`ShopCriteria.ts`): venden según medallas, banderas o variables. Pruebas en `rareRoutines`, `treesAndShops` (core y web), `safaris` y `fruitTrees` (pipeline).
+- **Reglas por generación fuera del combate (2026-12-30).** De expansion, 33 ajustes que antes llevaban un valor fijo (`mechanics.*`, `FieldRules.ts`): correr bajo techo, veneno al andar (`FieldPoison.ts`), menú y botón B
+  de las cajas, Sincronía y demás habilidades del primero, crianza, evoluciones, EV, repelentes, pesca y movimientos de concurso (por `battle_generations.json`). Y sueltos: comederos y capturas críticas del Safari,
+  menú de repelentes, 1 PS de base, metros y kilos, y huecos de la Pokédex. Al hacerlo salieron cuatro fallos, ya arreglados: las evoluciones por amistad no pedían ninguna (se extraían con 0 en vez de 160), los
+  legendarios no traían sus tres IV perfectos, Kadabra no evolucionaba con la Piedra Eterna y al evolucionar a nivel 1 se aprendían los movimientos de nivel 1. Pruebas en `fieldRules` (core, web y Chromium).

@@ -112,6 +112,9 @@ export const configTools = (ctx: ExtractContext, warnings: string[]) => {
     ovalCharm: 'oval_charm',
     // Script que lanza el motor al eclosionar un huevo (TryStartStepCountScript).
     hatchScript: 'EventScript_EggHatch',
+    // sIncenseBabyTable: { SPECIES_WOBBUFFET, ITEM_LAX_INCENSE, SPECIES_WYNAUT }.
+    incenseBabies: [...(/sIncenseBabyTable\[\]\s*=\s*\{([\s\S]*?)\n\};/.exec(source.read('src/daycare.c'))?.[1] ?? '').matchAll(/SPECIES_(\w+),\s*ITEM_(\w+),\s*SPECIES_(\w+)/g)]
+      .map((m) => ({ parent: (m[1] ?? '').toLowerCase(), item: (m[2] ?? '').toLowerCase(), baby: (m[3] ?? '').toLowerCase() })),
     specialMoveItems: breedingSpecialMoves(source).map(({ offspring, item, move }) => ({ offspring, item, move })),
     texts: {
       compatibility: ['gDaycareText_GetAlongVeryWell', 'gDaycareText_GetAlong', 'gDaycareText_DontLikeOther', 'gDaycareText_PlayOther'],

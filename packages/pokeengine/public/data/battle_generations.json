@@ -9583,6 +9583,1510 @@
           ]
         }
       }
+    },
+    {
+      "rule": "contestCategories",
+      "from": 1,
+      "to": 5,
+      "changes": {
+        "acupressure": {
+          "contest": {
+            "category": "cool"
+          }
+        },
+        "aqua_jet": {
+          "contest": {
+            "category": "beauty"
+          }
+        },
+        "aqua_tail": {
+          "contest": {
+            "category": "cute"
+          }
+        },
+        "assurance": {
+          "contest": {
+            "category": "beauty"
+          }
+        },
+        "astonish": {
+          "contest": {
+            "category": "smart"
+          }
+        },
+        "avalanche": {
+          "contest": {
+            "category": "cool"
+          }
+        },
+        "barrage": {
+          "contest": {
+            "category": "tough"
+          }
+        },
+        "blaze_kick": {
+          "contest": {
+            "category": "beauty"
+          }
+        },
+        "brave_bird": {
+          "contest": {
+            "category": "cute"
+          }
+        },
+        "brine": {
+          "contest": {
+            "category": "smart"
+          }
+        },
+        "bug_bite": {
+          "contest": {
+            "category": "tough"
+          }
+        },
+        "bug_buzz": {
+          "contest": {
+            "category": "cute"
+          }
+        },
+        "bulk_up": {
+          "contest": {
+            "category": "beauty"
+          }
+        },
+        "bullet_punch": {
+          "contest": {
+            "category": "smart"
+          }
+        },
+        "captivate": {
+          "contest": {
+            "category": "beauty"
+          }
+        },
+        "chatter": {
+          "contest": {
+            "category": "smart"
+          }
+        },
+        "close_combat": {
+          "contest": {
+            "category": "smart"
+          }
+        },
+        "copycat": {
+          "contest": {
+            "category": "cool"
+          }
+        },
+        "cosmic_power": {
+          "contest": {
+            "category": "cool"
+          }
+        },
+        "defog": {
+          "contest": {
+            "category": "beauty"
+          }
+        },
+        "dig": {
+          "contest": {
+            "category": "smart"
+          }
+        },
+        "discharge": {
+          "contest": {
+            "category": "cool"
+          }
+        },
+        "dizzy_punch": {
+          "contest": {
+            "category": "cool"
+          }
+        },
+        "doom_desire": {
+          "contest": {
+            "category": "cool"
+          }
+        },
+        "double_hit": {
+          "contest": {
+            "category": "smart"
+          }
+        },
+        "double_slap": {
+          "contest": {
+            "category": "tough"
+          }
+        },
+        "draco_meteor": {
+          "contest": {
+            "category": "smart"
+          }
+        },
+        "dragon_pulse": {
+          "contest": {
+            "category": "smart"
+          }
+        },
+        "dragon_rush": {
+          "contest": {
+            "category": "cool"
+          }
+        },
+        "drain_punch": {
+          "contest": {
+            "category": "beauty"
+          }
+        },
+        "earth_power": {
+          "contest": {
+            "category": "smart"
+          }
+        },
+        "egg_bomb": {
+          "contest": {
+            "category": "tough"
+          }
+        },
+        "embargo": {
+          "contest": {
+            "category": "cute"
+          }
+        },
+        "ember": {
+          "contest": {
+            "category": "beauty"
+          }
+        },
+        "fake_tears": {
+          "contest": {
+            "category": "smart"
+          }
+        },
+        "feint": {
+          "contest": {
+            "category": "beauty"
+          }
+        },
+        "fire_fang": {
+          "contest": {
+            "category": "beauty"
+          }
+        },
+        "fire_punch": {
+          "contest": {
+            "category": "beauty"
+          }
+        },
+        "flare_blitz": {
+          "contest": {
+            "category": "smart"
+          }
+        },
+        "flash_cannon": {
+          "contest": {
+            "category": "smart"
+          }
+        },
+        "fling": {
+          "contest": {
+            "category": "tough"
+          }
+        },
+        "gastro_acid": {
+          "contest": {
+            "category": "beauty"
+          }
+        },
+        "giga_impact": {
+          "contest": {
+            "category": "beauty"
+          }
+        },
+        "grass_knot": {
+          "contest": {
+            "category": "smart"
+          }
+        },
+        "gravity": {
+          "contest": {
+            "category": "beauty"
+          }
+        },
+        "guard_swap": {
+          "contest": {
+            "category": "cute"
+          }
+        },
+        "gunk_shot": {
+          "contest": {
+            "category": "cool"
+          }
+        },
+        "gyro_ball": {
+          "contest": {
+            "category": "beauty"
+          }
+        },
+        "hammer_arm": {
+          "contest": {
+            "category": "cool"
+          }
+        },
+        "heal_block": {
+          "contest": {
+            "category": "cute"
+          }
+        },
+        "healing_wish": {
+          "contest": {
+            "category": "cute"
+          }
+        },
+        "heart_swap": {
+          "contest": {
+            "category": "cool"
+          }
+        },
+        "judgment": {
+          "contest": {
+            "category": "smart"
+          }
+        },
+        "leaf_storm": {
+          "contest": {
+            "category": "cute"
+          }
+        },
+        "lick": {
+          "contest": {
+            "category": "tough"
+          }
+        },
+        "magnet_rise": {
+          "contest": {
+            "category": "cute"
+          }
+        },
+        "me_first": {
+          "contest": {
+            "category": "cute"
+          }
+        },
+        "metal_burst": {
+          "contest": {
+            "category": "beauty"
+          }
+        },
+        "miracle_eye": {
+          "contest": {
+            "category": "cute"
+          }
+        },
+        "mirror_shot": {
+          "contest": {
+            "category": "cute"
+          }
+        },
+        "mud_bomb": {
+          "contest": {
+            "category": "smart"
+          }
+        },
+        "nasty_plot": {
+          "contest": {
+            "category": "cute"
+          }
+        },
+        "natural_gift": {
+          "contest": {
+            "category": "cool"
+          }
+        },
+        "night_slash": {
+          "contest": {
+            "category": "beauty"
+          }
+        },
+        "ominous_wind": {
+          "contest": {
+            "category": "smart"
+          }
+        },
+        "payback": {
+          "contest": {
+            "category": "cool"
+          }
+        },
+        "poison_jab": {
+          "contest": {
+            "category": "smart"
+          }
+        },
+        "power_swap": {
+          "contest": {
+            "category": "beauty"
+          }
+        },
+        "power_trick": {
+          "contest": {
+            "category": "cool"
+          }
+        },
+        "power_whip": {
+          "contest": {
+            "category": "beauty"
+          }
+        },
+        "psycho_shift": {
+          "contest": {
+            "category": "cool"
+          }
+        },
+        "punishment": {
+          "contest": {
+            "category": "smart"
+          }
+        },
+        "rage": {
+          "contest": {
+            "category": "cool"
+          }
+        },
+        "rain_dance": {
+          "contest": {
+            "category": "tough"
+          }
+        },
+        "roar_of_time": {
+          "contest": {
+            "category": "cool"
+          }
+        },
+        "rollout": {
+          "contest": {
+            "category": "tough"
+          }
+        },
+        "roost": {
+          "contest": {
+            "category": "cool"
+          }
+        },
+        "seed_bomb": {
+          "contest": {
+            "category": "smart"
+          }
+        },
+        "seed_flare": {
+          "contest": {
+            "category": "cool"
+          }
+        },
+        "shadow_claw": {
+          "contest": {
+            "category": "cute"
+          }
+        },
+        "shadow_force": {
+          "contest": {
+            "category": "smart"
+          }
+        },
+        "smelling_salts": {
+          "contest": {
+            "category": "smart"
+          }
+        },
+        "soft_boiled": {
+          "contest": {
+            "category": "beauty"
+          }
+        },
+        "spacial_rend": {
+          "contest": {
+            "category": "tough"
+          }
+        },
+        "substitute": {
+          "contest": {
+            "category": "smart"
+          }
+        },
+        "switcheroo": {
+          "contest": {
+            "category": "cool"
+          }
+        },
+        "tailwind": {
+          "contest": {
+            "category": "smart"
+          }
+        },
+        "thunder_fang": {
+          "contest": {
+            "category": "smart"
+          }
+        },
+        "trick_room": {
+          "contest": {
+            "category": "cute"
+          }
+        },
+        "vacuum_wave": {
+          "contest": {
+            "category": "smart"
+          }
+        },
+        "wake_up_slap": {
+          "contest": {
+            "category": "smart"
+          }
+        },
+        "weather_ball": {
+          "contest": {
+            "category": "smart"
+          }
+        },
+        "worry_seed": {
+          "contest": {
+            "category": "beauty"
+          }
+        },
+        "wring_out": {
+          "contest": {
+            "category": "smart"
+          }
+        },
+        "x_scissor": {
+          "contest": {
+            "category": "beauty"
+          }
+        },
+        "zen_headbutt": {
+          "contest": {
+            "category": "beauty"
+          }
+        }
+      }
+    },
+    {
+      "rule": "contestEffects",
+      "from": 1,
+      "to": 5,
+      "changes": {
+        "absorb": {
+          "contest": {
+            "effect": "startle_prev_mon"
+          }
+        },
+        "acid": {
+          "contest": {
+            "effect": "badly_startle_front_mon"
+          }
+        },
+        "acid_armor": {
+          "contest": {
+            "effect": "improve_condition_prevent_nervousness"
+          }
+        },
+        "air_cutter": {
+          "contest": {
+            "effect": "startle_mons_same_type_appeal"
+          }
+        },
+        "amnesia": {
+          "contest": {
+            "effect": "improve_condition_prevent_nervousness"
+          }
+        },
+        "arm_thrust": {
+          "contest": {
+            "effect": "startle_mon_with_judges_attention"
+          }
+        },
+        "aromatherapy": {
+          "contest": {
+            "effect": "better_if_last"
+          }
+        },
+        "aurora_beam": {
+          "contest": {
+            "effect": "startle_mons_same_type_appeal"
+          }
+        },
+        "barrage": {
+          "contest": {
+            "effect": "better_if_same_type"
+          }
+        },
+        "baton_pass": {
+          "contest": {
+            "effect": "make_following_mons_nervous"
+          }
+        },
+        "beat_up": {
+          "contest": {
+            "effect": "badly_startle_mons_with_good_appeals"
+          }
+        },
+        "belly_drum": {
+          "contest": {
+            "effect": "improve_condition_prevent_nervousness"
+          }
+        },
+        "bide": {
+          "contest": {
+            "effect": "avoid_startle"
+          }
+        },
+        "bite": {
+          "contest": {
+            "effect": "badly_startle_prev_mons"
+          }
+        },
+        "blaze_kick": {
+          "contest": {
+            "effect": "highly_appealing"
+          }
+        },
+        "blizzard": {
+          "contest": {
+            "effect": "highly_appealing"
+          }
+        },
+        "bone_club": {
+          "contest": {
+            "effect": "startle_mon_with_judges_attention"
+          }
+        },
+        "bone_rush": {
+          "contest": {
+            "effect": "highly_appealing"
+          }
+        },
+        "bonemerang": {
+          "contest": {
+            "effect": "highly_appealing"
+          }
+        },
+        "brick_break": {
+          "contest": {
+            "effect": "badly_startle_front_mon"
+          }
+        },
+        "bubble": {
+          "contest": {
+            "effect": "startle_prev_mons"
+          }
+        },
+        "bubble_beam": {
+          "contest": {
+            "effect": "badly_startle_prev_mons"
+          }
+        },
+        "bullet_seed": {
+          "contest": {
+            "effect": "badly_startle_mons_with_good_appeals"
+          }
+        },
+        "calm_mind": {
+          "contest": {
+            "effect": "avoid_startle_once"
+          }
+        },
+        "camouflage": {
+          "contest": {
+            "effect": "affected_by_prev_appeal"
+          }
+        },
+        "charge": {
+          "contest": {
+            "effect": "better_if_same_type"
+          }
+        },
+        "charm": {
+          "contest": {
+            "effect": "startle_mons_same_type_appeal"
+          }
+        },
+        "comet_punch": {
+          "contest": {
+            "effect": "better_if_same_type"
+          }
+        },
+        "confuse_ray": {
+          "contest": {
+            "effect": "scramble_next_turn_order"
+          }
+        },
+        "confusion": {
+          "contest": {
+            "effect": "startle_prev_mon"
+          }
+        },
+        "constrict": {
+          "contest": {
+            "effect": "startle_prev_mon"
+          }
+        },
+        "counter": {
+          "contest": {
+            "effect": "avoid_startle_once"
+          }
+        },
+        "crabhammer": {
+          "contest": {
+            "effect": "affected_by_prev_appeal"
+          }
+        },
+        "cut": {
+          "contest": {
+            "effect": "badly_startle_mons_with_good_appeals"
+          }
+        },
+        "detect": {
+          "contest": {
+            "effect": "avoid_startle_once"
+          }
+        },
+        "dig": {
+          "contest": {
+            "effect": "avoid_startle"
+          }
+        },
+        "dizzy_punch": {
+          "contest": {
+            "effect": "badly_startle_front_mon"
+          }
+        },
+        "double_kick": {
+          "contest": {
+            "effect": "better_if_same_type"
+          }
+        },
+        "double_slap": {
+          "contest": {
+            "effect": "startle_mon_with_judges_attention"
+          }
+        },
+        "double_team": {
+          "contest": {
+            "effect": "avoid_startle_once"
+          }
+        },
+        "dragon_breath": {
+          "contest": {
+            "effect": "badly_startle_prev_mons"
+          }
+        },
+        "dragon_claw": {
+          "contest": {
+            "effect": "startle_mons_same_type_appeal"
+          }
+        },
+        "dragon_energy": {
+          "contest": {
+            "effect": "better_when_later"
+          }
+        },
+        "dragon_rage": {
+          "contest": {
+            "effect": "better_when_later"
+          }
+        },
+        "drill_peck": {
+          "contest": {
+            "effect": "highly_appealing"
+          }
+        },
+        "earthquake": {
+          "contest": {
+            "effect": "badly_startle_prev_mons"
+          }
+        },
+        "endure": {
+          "contest": {
+            "effect": "avoid_startle_once"
+          }
+        },
+        "eruption": {
+          "contest": {
+            "effect": "better_when_later"
+          }
+        },
+        "extrasensory": {
+          "contest": {
+            "effect": "badly_startle_front_mon"
+          }
+        },
+        "fake_out": {
+          "contest": {
+            "effect": "startle_mons_same_type_appeal"
+          }
+        },
+        "fire_blast": {
+          "contest": {
+            "effect": "highly_appealing"
+          }
+        },
+        "flame_wheel": {
+          "contest": {
+            "effect": "highly_appealing"
+          }
+        },
+        "fly": {
+          "contest": {
+            "effect": "avoid_startle"
+          }
+        },
+        "focus_energy": {
+          "contest": {
+            "effect": "badly_startle_prev_mons"
+          }
+        },
+        "focus_punch": {
+          "contest": {
+            "effect": "next_appeal_later"
+          }
+        },
+        "foresight": {
+          "contest": {
+            "effect": "worsen_condition_of_prev_mons"
+          }
+        },
+        "frustration": {
+          "contest": {
+            "effect": "excite_audience_in_any_contest"
+          }
+        },
+        "fury_attack": {
+          "contest": {
+            "effect": "startle_mon_with_judges_attention"
+          }
+        },
+        "fury_swipes": {
+          "contest": {
+            "effect": "startle_mon_with_judges_attention"
+          }
+        },
+        "future_sight": {
+          "contest": {
+            "effect": "dont_excite_audience"
+          }
+        },
+        "giga_drain": {
+          "contest": {
+            "effect": "startle_mon_with_judges_attention"
+          }
+        },
+        "glare": {
+          "contest": {
+            "effect": "badly_startle_prev_mons"
+          }
+        },
+        "grass_whistle": {
+          "contest": {
+            "effect": "badly_startle_prev_mons"
+          }
+        },
+        "grudge": {
+          "contest": {
+            "effect": "better_when_later"
+          }
+        },
+        "gust": {
+          "contest": {
+            "effect": "scramble_next_turn_order"
+          }
+        },
+        "hail": {
+          "contest": {
+            "effect": "badly_startle_prev_mons"
+          }
+        },
+        "headbutt": {
+          "contest": {
+            "effect": "startle_prev_mon"
+          }
+        },
+        "heal_bell": {
+          "contest": {
+            "effect": "better_if_last"
+          }
+        },
+        "heat_wave": {
+          "contest": {
+            "effect": "highly_appealing"
+          }
+        },
+        "helping_hand": {
+          "contest": {
+            "effect": "make_following_mons_nervous"
+          }
+        },
+        "howl": {
+          "contest": {
+            "effect": "improve_condition_prevent_nervousness"
+          }
+        },
+        "hydro_pump": {
+          "contest": {
+            "effect": "highly_appealing"
+          }
+        },
+        "hyper_fang": {
+          "contest": {
+            "effect": "badly_startle_front_mon"
+          }
+        },
+        "hyper_voice": {
+          "contest": {
+            "effect": "badly_startle_prev_mons"
+          }
+        },
+        "ice_beam": {
+          "contest": {
+            "effect": "startle_mons_same_type_appeal"
+          }
+        },
+        "icicle_spear": {
+          "contest": {
+            "effect": "startle_mons_same_type_appeal"
+          }
+        },
+        "imprison": {
+          "contest": {
+            "effect": "worsen_condition_of_prev_mons"
+          }
+        },
+        "ingrain": {
+          "contest": {
+            "effect": "avoid_startle"
+          }
+        },
+        "iron_tail": {
+          "contest": {
+            "effect": "badly_startle_front_mon"
+          }
+        },
+        "karate_chop": {
+          "contest": {
+            "effect": "affected_by_prev_appeal"
+          }
+        },
+        "kinesis": {
+          "contest": {
+            "effect": "dont_excite_audience"
+          }
+        },
+        "knock_off": {
+          "contest": {
+            "effect": "badly_startle_front_mon"
+          }
+        },
+        "leaf_blade": {
+          "contest": {
+            "effect": "affected_by_prev_appeal"
+          }
+        },
+        "leech_life": {
+          "contest": {
+            "effect": "startle_prev_mon"
+          }
+        },
+        "leech_seed": {
+          "contest": {
+            "effect": "startle_prev_mons"
+          }
+        },
+        "leer": {
+          "contest": {
+            "effect": "dont_excite_audience"
+          }
+        },
+        "lick": {
+          "contest": {
+            "effect": "badly_startle_front_mon"
+          }
+        },
+        "light_screen": {
+          "contest": {
+            "effect": "avoid_startle"
+          }
+        },
+        "lock_on": {
+          "contest": {
+            "effect": "dont_excite_audience"
+          }
+        },
+        "low_kick": {
+          "contest": {
+            "effect": "badly_startle_front_mon"
+          }
+        },
+        "luster_purge": {
+          "contest": {
+            "effect": "startle_prev_mon"
+          }
+        },
+        "magic_coat": {
+          "contest": {
+            "effect": "avoid_startle"
+          }
+        },
+        "mega_drain": {
+          "contest": {
+            "effect": "badly_startle_front_mon"
+          }
+        },
+        "mega_kick": {
+          "contest": {
+            "effect": "highly_appealing"
+          }
+        },
+        "mega_punch": {
+          "contest": {
+            "effect": "highly_appealing"
+          }
+        },
+        "megahorn": {
+          "contest": {
+            "effect": "better_if_same_type"
+          }
+        },
+        "meteor_mash": {
+          "contest": {
+            "effect": "better_if_same_type"
+          }
+        },
+        "metronome": {
+          "contest": {
+            "effect": "repetition_not_boring"
+          }
+        },
+        "milk_drink": {
+          "contest": {
+            "effect": "better_if_same_type"
+          }
+        },
+        "mind_reader": {
+          "contest": {
+            "effect": "dont_excite_audience"
+          }
+        },
+        "minimize": {
+          "contest": {
+            "effect": "avoid_startle_once"
+          }
+        },
+        "mirror_coat": {
+          "contest": {
+            "effect": "avoid_startle_once"
+          }
+        },
+        "mist_ball": {
+          "contest": {
+            "effect": "badly_startle_front_mon"
+          }
+        },
+        "mud_shot": {
+          "contest": {
+            "effect": "badly_startle_prev_mons"
+          }
+        },
+        "mud_slap": {
+          "contest": {
+            "effect": "startle_mon_with_judges_attention"
+          }
+        },
+        "mud_sport": {
+          "contest": {
+            "effect": "highly_appealing"
+          }
+        },
+        "muddy_water": {
+          "contest": {
+            "effect": "startle_mon_with_judges_attention"
+          }
+        },
+        "needle_arm": {
+          "contest": {
+            "effect": "badly_startle_front_mon"
+          }
+        },
+        "night_shade": {
+          "contest": {
+            "effect": "startle_mons_same_type_appeal"
+          }
+        },
+        "octazooka": {
+          "contest": {
+            "effect": "startle_mon_with_judges_attention"
+          }
+        },
+        "odor_sleuth": {
+          "contest": {
+            "effect": "worsen_condition_of_prev_mons"
+          }
+        },
+        "outrage": {
+          "contest": {
+            "effect": "jams_others_but_miss_one_turn"
+          }
+        },
+        "pain_split": {
+          "contest": {
+            "effect": "badly_startle_front_mon"
+          }
+        },
+        "pay_day": {
+          "contest": {
+            "effect": "better_when_audience_excited"
+          }
+        },
+        "petal_dance": {
+          "contest": {
+            "effect": "jams_others_but_miss_one_turn"
+          }
+        },
+        "pin_missile": {
+          "contest": {
+            "effect": "startle_mon_with_judges_attention"
+          }
+        },
+        "poison_fang": {
+          "contest": {
+            "effect": "worsen_condition_of_prev_mons"
+          }
+        },
+        "poison_gas": {
+          "contest": {
+            "effect": "worsen_condition_of_prev_mons"
+          }
+        },
+        "protect": {
+          "contest": {
+            "effect": "avoid_startle"
+          }
+        },
+        "psybeam": {
+          "contest": {
+            "effect": "scramble_next_turn_order"
+          }
+        },
+        "psychic": {
+          "contest": {
+            "effect": "badly_startle_prev_mons"
+          }
+        },
+        "psywave": {
+          "contest": {
+            "effect": "badly_startle_mons_with_good_appeals"
+          }
+        },
+        "pursuit": {
+          "contest": {
+            "effect": "badly_startle_mons_with_good_appeals"
+          }
+        },
+        "rage": {
+          "contest": {
+            "effect": "repetition_not_boring"
+          }
+        },
+        "raging_fury": {
+          "contest": {
+            "effect": "jams_others_but_miss_one_turn"
+          }
+        },
+        "rapid_spin": {
+          "contest": {
+            "effect": "avoid_startle_once"
+          }
+        },
+        "razor_leaf": {
+          "contest": {
+            "effect": "affected_by_prev_appeal"
+          }
+        },
+        "recover": {
+          "contest": {
+            "effect": "startle_mons_same_type_appeal"
+          }
+        },
+        "recycle": {
+          "contest": {
+            "effect": "repetition_not_boring"
+          }
+        },
+        "reflect": {
+          "contest": {
+            "effect": "avoid_startle"
+          }
+        },
+        "refresh": {
+          "contest": {
+            "effect": "improve_condition_prevent_nervousness"
+          }
+        },
+        "rest": {
+          "contest": {
+            "effect": "avoid_startle_once"
+          }
+        },
+        "return": {
+          "contest": {
+            "effect": "excite_audience_in_any_contest"
+          }
+        },
+        "revenge": {
+          "contest": {
+            "effect": "next_appeal_later"
+          }
+        },
+        "reversal": {
+          "contest": {
+            "effect": "better_if_last"
+          }
+        },
+        "roar": {
+          "contest": {
+            "effect": "scramble_next_turn_order"
+          }
+        },
+        "rock_blast": {
+          "contest": {
+            "effect": "better_if_same_type"
+          }
+        },
+        "rock_slide": {
+          "contest": {
+            "effect": "badly_startle_prev_mons"
+          }
+        },
+        "rock_smash": {
+          "contest": {
+            "effect": "better_with_good_condition"
+          }
+        },
+        "rock_throw": {
+          "contest": {
+            "effect": "better_if_same_type"
+          }
+        },
+        "rock_tomb": {
+          "contest": {
+            "effect": "dont_excite_audience"
+          }
+        },
+        "rolling_kick": {
+          "contest": {
+            "effect": "badly_startle_prev_mons"
+          }
+        },
+        "rollout": {
+          "contest": {
+            "effect": "dont_excite_audience"
+          }
+        },
+        "sacred_fire": {
+          "contest": {
+            "effect": "highly_appealing"
+          }
+        },
+        "safeguard": {
+          "contest": {
+            "effect": "avoid_startle"
+          }
+        },
+        "sand_attack": {
+          "contest": {
+            "effect": "startle_mon_with_judges_attention"
+          }
+        },
+        "sandstorm": {
+          "contest": {
+            "effect": "scramble_next_turn_order"
+          }
+        },
+        "scary_face": {
+          "contest": {
+            "effect": "startle_mon_with_judges_attention"
+          }
+        },
+        "screech": {
+          "contest": {
+            "effect": "badly_startle_prev_mons"
+          }
+        },
+        "seismic_toss": {
+          "contest": {
+            "effect": "startle_mons_same_type_appeal"
+          }
+        },
+        "shadow_ball": {
+          "contest": {
+            "effect": "shift_judge_attention"
+          }
+        },
+        "signal_beam": {
+          "contest": {
+            "effect": "scramble_next_turn_order"
+          }
+        },
+        "skull_bash": {
+          "contest": {
+            "effect": "badly_startle_front_mon"
+          }
+        },
+        "slam": {
+          "contest": {
+            "effect": "startle_mons_same_type_appeal"
+          }
+        },
+        "slash": {
+          "contest": {
+            "effect": "affected_by_prev_appeal"
+          }
+        },
+        "sleep_talk": {
+          "contest": {
+            "effect": "repetition_not_boring"
+          }
+        },
+        "sludge": {
+          "contest": {
+            "effect": "badly_startle_front_mon"
+          }
+        },
+        "smelling_salts": {
+          "contest": {
+            "effect": "startle_prev_mon"
+          }
+        },
+        "smog": {
+          "contest": {
+            "effect": "badly_startle_prev_mons"
+          }
+        },
+        "smokescreen": {
+          "contest": {
+            "effect": "shift_judge_attention"
+          }
+        },
+        "snatch": {
+          "contest": {
+            "effect": "badly_startle_mons_with_good_appeals"
+          }
+        },
+        "snowscape": {
+          "contest": {
+            "effect": "badly_startle_prev_mons"
+          }
+        },
+        "soft_boiled": {
+          "contest": {
+            "effect": "highly_appealing"
+          }
+        },
+        "solar_beam": {
+          "contest": {
+            "effect": "highly_appealing"
+          }
+        },
+        "sonic_boom": {
+          "contest": {
+            "effect": "better_if_same_type"
+          }
+        },
+        "spark": {
+          "contest": {
+            "effect": "badly_startle_front_mon"
+          }
+        },
+        "spike_cannon": {
+          "contest": {
+            "effect": "startle_mon_with_judges_attention"
+          }
+        },
+        "spit_up": {
+          "contest": {
+            "effect": "highly_appealing"
+          }
+        },
+        "spite": {
+          "contest": {
+            "effect": "better_when_later"
+          }
+        },
+        "steel_wing": {
+          "contest": {
+            "effect": "better_if_same_type"
+          }
+        },
+        "stockpile": {
+          "contest": {
+            "effect": "avoid_startle_once"
+          }
+        },
+        "stomp": {
+          "contest": {
+            "effect": "badly_startle_front_mon"
+          }
+        },
+        "strength": {
+          "contest": {
+            "effect": "startle_mons_same_type_appeal"
+          }
+        },
+        "supersonic": {
+          "contest": {
+            "effect": "scramble_next_turn_order"
+          }
+        },
+        "surf": {
+          "contest": {
+            "effect": "affected_by_prev_appeal"
+          }
+        },
+        "swagger": {
+          "contest": {
+            "effect": "better_if_first"
+          }
+        },
+        "swallow": {
+          "contest": {
+            "effect": "improve_condition_prevent_nervousness"
+          }
+        },
+        "sweet_scent": {
+          "contest": {
+            "effect": "badly_startle_prev_mons"
+          }
+        },
+        "taunt": {
+          "contest": {
+            "effect": "make_following_mons_nervous"
+          }
+        },
+        "terrain_pulse": {
+          "contest": {
+            "effect": "highly_appealing"
+          }
+        },
+        "thief": {
+          "contest": {
+            "effect": "appeal_as_good_as_prev_ones"
+          }
+        },
+        "thrash": {
+          "contest": {
+            "effect": "jams_others_but_miss_one_turn"
+          }
+        },
+        "thunder": {
+          "contest": {
+            "effect": "startle_prev_mons"
+          }
+        },
+        "thunder_wave": {
+          "contest": {
+            "effect": "badly_startle_mons_with_good_appeals"
+          }
+        },
+        "tri_attack": {
+          "contest": {
+            "effect": "startle_prev_mons"
+          }
+        },
+        "trick": {
+          "contest": {
+            "effect": "better_if_same_type"
+          }
+        },
+        "triple_kick": {
+          "contest": {
+            "effect": "highly_appealing"
+          }
+        },
+        "twineedle": {
+          "contest": {
+            "effect": "startle_prev_mon"
+          }
+        },
+        "twister": {
+          "contest": {
+            "effect": "scramble_next_turn_order"
+          }
+        },
+        "uproar": {
+          "contest": {
+            "effect": "scramble_next_turn_order"
+          }
+        },
+        "vital_throw": {
+          "contest": {
+            "effect": "next_appeal_later"
+          }
+        },
+        "water_pulse": {
+          "contest": {
+            "effect": "scramble_next_turn_order"
+          }
+        },
+        "water_sport": {
+          "contest": {
+            "effect": "highly_appealing"
+          }
+        },
+        "water_spout": {
+          "contest": {
+            "effect": "better_when_later"
+          }
+        },
+        "waterfall": {
+          "contest": {
+            "effect": "better_if_last"
+          }
+        },
+        "weather_ball": {
+          "contest": {
+            "effect": "highly_appealing"
+          }
+        },
+        "whirlwind": {
+          "contest": {
+            "effect": "scramble_next_turn_order"
+          }
+        },
+        "will_o_wisp": {
+          "contest": {
+            "effect": "badly_startle_front_mon"
+          }
+        },
+        "wing_attack": {
+          "contest": {
+            "effect": "better_if_same_type"
+          }
+        },
+        "wish": {
+          "contest": {
+            "effect": "dont_excite_audience"
+          }
+        },
+        "withdraw": {
+          "contest": {
+            "effect": "avoid_startle"
+          }
+        },
+        "zap_cannon": {
+          "contest": {
+            "effect": "highly_appealing"
+          }
+        }
+      }
     }
   ],
   "abilities": [

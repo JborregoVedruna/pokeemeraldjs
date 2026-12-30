@@ -1,4 +1,4 @@
-import { PlayerState, pokedexListing, pokedexSummary, type PokedexListing } from '@pokejs/core';
+import { PlayerState, feature, pokedexListing, pokedexSummary, type PokedexListing } from '@pokejs/core';
 import { CAUGHT_IMAGES, INFO_IMAGES, runCaughtPage, runInfoPages } from './pokedex/infoPages';
 import { LIST_IMAGES, runListPage } from './pokedex/listPage';
 import { SEARCH_IMAGES, runSearchPage } from './pokedex/searchPage';
@@ -40,7 +40,7 @@ export const runPokedex = async (ctx: MenuContext): Promise<void> => {
     ctx, data, player, national, ...dexSets(ctx, player.pokedex), summary: pokedexSummary(state, ctx.catalog.species.values(), config.regionalDexSize),
     ...current, ...memory, config, skin, screen: 'area', results: false, areaTime: ctx.app.session.encounterTime?.now ?? 'day',
   };
-  const list = (): PokedexListing => pokedexListing({ species: ctx.catalog.species.values(), seen: dex.seen, caught: dex.caught, mode: dex.mode, order: dex.order, tables: data.orders });
+  const list = (): PokedexListing => pokedexListing({ species: ctx.catalog.species.values(), seen: dex.seen, caught: dex.caught, mode: dex.mode, order: dex.order, tables: data.orders, gaps: feature(config, 'pokedex.gaps') });
   ctx.audio?.setMusicLevel?.(0.5);
   const leaveHelp = ctx.help('pokedex');
   try {

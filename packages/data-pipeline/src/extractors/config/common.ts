@@ -195,6 +195,7 @@ export const commonField = ({ source, metatile, flyDestinations }: ConfigTools) 
     dive: 'EventScript_UseDive',
     // UpdateRepelCounter (wild_encounter.c): al llegar a 0 pasos.
     repelWoreOff: 'EventScript_SprayWoreOff',
+    fieldPoison: 'EventScript_FieldPoison',
     emerge: 'EventScript_UseDiveUnderwater',
     // Desde el menú del equipo (CreateFieldMoveTask y FieldCallback_* de pokeemerald).
     cutTree: 'EventScript_UseCut',

@@ -1,3 +1,4 @@
+import { fieldGen } from '../../domain/config/FieldRules';
 import type { CoachTexts } from '../../domain/services/BattleEngine';
 import { healsAfter } from '../../domain/battle/BringPick';
 import { isSaving, saveWinnings } from '../../domain/savings/Savings';
@@ -544,11 +545,14 @@ export class ExecuteBattleTurnUseCase {
 
   /** Cmd_pickup: los que no llevan nada pueden acabar con un objeto (Recogida, un 10 %; Recogemiel, un 5 % por tramo de diez niveles). */
   private async pickUpItems(facility: boolean): Promise<void> {
-    const pickup = (await this.data.getGameConfig().catch(() => null))?.pickup;
+    const config = await this.data.getGameConfig().catch(() => null);
+    const pickup = config?.pickup;
     // En las instalaciones del Frente, lo que llevan vuelve a ser lo de antes al salir.
     if (!pickup || facility) return;
     const player = this.session.requirePlayer();
     const party = player.data.party.map((mon) => {
+      // P_SHUCKLE_BERRY_JUICE: en la 2.ª generación, una de cada dieciséis veces fermenta la baya que lleva.
+      if (String(mon.speciesId) === 'shuckle' && mon.heldItemId === 'oran_berry' && fieldGen(config, 'heldBerryJuice') === 2 && this.random.nextInt(16) === 0) return { ...mon, heldItemId: ItemId('berry_juice') };
       if (mon.isEgg || mon.heldItemId) return mon;
       const tier = Math.min(9, Math.floor((mon.level - 1) / 10));
       let item: string | undefined;

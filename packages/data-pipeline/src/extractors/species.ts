@@ -275,6 +275,8 @@ export const speciesExtractor: Extractor = {
         ...(isTrue(fields, 'isSubLegendary') ? { subLegendary: true as const } : {}),
         ...(isTrue(fields, 'isParadox') ? { paradox: true as const } : {}),
         ...(NEVER_RANDOM.some((name) => isTrue(fields, name)) ? { neverRandom: true as const } : {}),
+        // LEGENDARY_PERFECT_IV_COUNT (3 desde la 6.ª generación; el motor los quita en las de antes) o todos (NUM_STATS).
+        ...(fields.has('perfectIVCount') ? { perfectIvs: get('perfectIVCount').trim() === 'NUM_STATS' ? 6 : 3 } : {}),
         // isFrontierBanned: no puede entrar en el Frente Batalla (AppendIfValid de frontier_util.c).
         ...(fields.has('isSkyBattleBanned') ? { skyBattleBanned: true } : {}),
         ...(isTrue(fields, 'isFrontierBanned') ? { frontierBanned: true } : {}),
@@ -414,7 +416,8 @@ const parseConditions = (raw: string, resolve: (e: string) => string, evaluate: 
     const [kind = '', a = '', b = '', c = ''] = braceList(group).map((x) => resolve(x.trim()));
     const time = (t: string) => constToId(t, 'TIME_') as 'morning' | 'day' | 'evening' | 'night';
     switch (kind) {
-      case 'IF_MIN_FRIENDSHIP': return { kind: 'min_friendship', value: evaluate(a) };
+      // FRIENDSHIP_EVO_THRESHOLD (pokemon.c): 160 desde la 8.ª generación; el motor pone 220 en las de antes.
+      case 'IF_MIN_FRIENDSHIP': return { kind: 'min_friendship', value: a === 'FRIENDSHIP_EVO_THRESHOLD' ? 160 : evaluate(a) };
       case 'IF_HOLD_ITEM': return { kind: 'hold_item', itemId: constToId(a, 'ITEM_') };
       case 'IF_KNOWS_MOVE': return { kind: 'knows_move', moveId: constToId(a, 'MOVE_') };
       case 'IF_KNOWS_MOVE_TYPE': return { kind: 'knows_move_type', type: constToId(a, 'TYPE_') };

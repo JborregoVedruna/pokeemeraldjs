@@ -1,3 +1,4 @@
+import { fieldGen } from '../../domain/config/FieldRules';
 import { activeSafari } from '../../domain/safari/SafariZones';
 import { battleMusicFor } from '../../domain/services/battleMusic';
 import { text } from '../../shared/Texts';
@@ -107,14 +108,14 @@ export class StartWildBattleUseCase {
     // PickWildMonNature: en la Zona Safari, con un comedero a 5 casillas o menos, suele salir una naturaleza a la
     // que le gusta su Pokécubo.
     let nature: Nature | null = null;
-    if (config.safari && player.hasFlag(config.safari.flag)) {
+    if (config.safari && player.hasFlag(config.safari.flag) && !feature(config, 'feeders.disabled')) {
       const feeders = player.data.safari?.feeders ?? [];
       const roll = this.random.nextInt(100);
-      const near = roll < 80 ? feederWithinRange(feeders, String(player.mapId), player.position.x, player.position.y) : -1;
+      const near = roll < feature(config, 'feeders.natureChance') ? feederWithinRange(feeders, String(player.mapId), player.position.x, player.position.y) : -1;
       nature = near >= 0 ? safariFeederNature(feeders[near]!.pokeblock, { nextInt: () => 0 }, this.random) : null;
     }
     const origin = options.origin ?? 'wild';
-    nature ??= synchronizedNature(player, origin);
+    nature ??= synchronizedNature(player, origin, { rules: config, random: this.random });
     const gender = synchronizedGender(player, origin, this.random);
     const shiny = shinyOdds(config, player, { inPyramid: options.facility === true, ...(encounter.method.startsWith('fishing') ? { fishingChain: this.session.fishingChain } : {}) });
     /** CreateWildMon y SetWildMonHeldItem (ni los legendarios ni los de la Pirámide y el Pike llevan objeto salvaje). */
@@ -123,7 +124,7 @@ export class StartWildBattleUseCase {
       const wanted = { speciesId: kind.id, level: from.level, ...(nature ? { nature } : {}), ...(gender ? { gender } : {}) };
       const made = ready ?? this.factory.create({ species: kind, level: from.level, moves, shiny, ...(nature || gender ? { template: wanted } : {}) }, this.random).toJSON();
       const own = ready && ready.speciesId !== kind.id ? await this.data.getSpecies(ready.speciesId) : kind;
-      const held = made.heldItemId ?? item ?? (options.legendary || options.facility ? null : wildHeldItem(own.wildItems, player, this.random));
+      const held = made.heldItemId ?? item ?? (options.legendary || options.facility ? null : wildHeldItem(own.wildItems, player, this.random, config));
       // La letra de los Unown sale entre las que se han soltado; con su canción en la radio, a menudo una que falta.
       const letters = config.letterWilds && String(kind.id) === 'unown' && !ready ? wildLetters(config.letterWilds, player, String(player.mapId)) : [];
       const heard = this.session.radioSong !== null && this.session.radioSong === config.letterWilds?.song;
@@ -155,7 +156,7 @@ export class StartWildBattleUseCase {
     const noRunning = featureOn(config, 'wild.noRunningFlag', player);
     // En un concurso de capturas solo se lanzan sus bolas.
     const contest = activeContest(player.data, config.catchContest);
-    const place = this.session.battlePlace(config, null, String(encounter.slot.speciesId), encounter.method.startsWith('fishing'));
+    const place = this.session.battlePlace(config, null, String(encounter.slot.speciesId), encounter.method.startsWith('fishing') && fieldGen(config, 'fishingEnvironment') >= 4);
     // Lo que pidió el guion para este combate (setstartingstatus, settotemboost).
     const opening = this.session.nextOpening;
     this.session.nextOpening = undefined;

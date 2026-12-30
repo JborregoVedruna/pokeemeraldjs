@@ -31,6 +31,8 @@ export const SPECIAL_ACTIONS = [
   // ---- bayas, polvo de bayas
   'berry.data', 'berry.name', 'berry.count', 'berry.choose', 'berry.plant', 'berry.pick', 'berry.remove', 'berry.water',
   'fruit_tree.look', 'fruit_tree.pick',
+  // ---- el veneno al andar: dice a quién ha dejado sin PS (o a quién se le ha pasado) y si hay que volver al último Centro
+  'party.field_poison',
   'sky_battle.try', 'mining.play',
   // ---- el puzle de piezas VAR_0x8004 (al resolverlo pone su bandera), y el cartel dibujado VAR_0x8004 hasta pulsar un botón
   'tile_puzzle.open', 'plaque.show',

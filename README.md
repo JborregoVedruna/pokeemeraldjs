@@ -665,6 +665,53 @@ se les da su nombre (`FLAG_…`, `VAR_…`); a las de flag, también `*` para qu
 | `pokedex.machinesByNumber` | Las MT, por su número | no | `HGSS_SORT_TMS_BY_NUM` |
 | `pokedex.eggMovesForEvolutions` | Los movimientos huevo también en sus evoluciones | no | `HGSS_SHOW_EGG_MOVES_FOR_EVOS` |
 
+**Reglas por generación fuera del combate** (`mechanics.*`, de 1 a 9, la generación cuya versión se usa; `FieldRules.ts`) **y otros ajustes:**
+
+| Función | Qué hace | Por defecto | `#define` |
+|---|---|---|---|
+| `mechanics.runningIndoors` | Correr bajo techo: desde la 4.ª | 9 | `OW_RUNNING_INDOORS` |
+| `mechanics.poisonDamage` | El veneno al andar: hasta la 3.ª quita 1 PS cada cuatro pasos y debilita; en la 4.ª deja a 1 PS y se pasa; desde la 5.ª, nada | 9 | `OW_POISON_DAMAGE` |
+| `mechanics.pcMenuOrder` | El orden del menú de las cajas: sacar, dejar y mover (3.ª); dejar, sacar y mover (4.ª a 6.ª); mover, dejar y sacar | 9 | `OW_PC_MOVE_ORDER` |
+| `mechanics.pcButtonB` | B, con un Pokémon en la mano: hasta la 3.ª solo avisa; desde la 4.ª lo deja donde está | 9 | `OW_PC_PRESS_B` |
+| `mechanics.pcReleasedItem` | El objeto del que se libera: desde la 8.ª vuelve a la mochila | 9 | `OW_PC_RELEASE_ITEM` |
+| `mechanics.synchronizeNature` | Sincronía en cabeza: con qué salvajes y regalos copia la naturaleza (desde la 9.ª, con ninguno) | 9 | `OW_SYNCHRONIZE_NATURE` |
+| `mechanics.superLuck` | Afortunado en cabeza: desde la 8.ª, los salvajes llevan más objetos | 9 | `OW_SUPER_LUCK` |
+| `mechanics.infiltrator` | Allanamiento en cabeza: desde la 8.ª, menos encuentros | 9 | `OW_INFILTRATOR` |
+| `mechanics.harvest` | Cosecha en cabeza: desde la 8.ª atrae a los de planta | 9 | `OW_HARVEST` |
+| `mechanics.lightningRod` | Pararrayos en cabeza: desde la 8.ª atrae a los eléctricos | 9 | `OW_LIGHTNING_ROD` |
+| `mechanics.stormDrain` | Colector en cabeza: desde la 8.ª atrae a los de agua | 9 | `OW_STORM_DRAIN` |
+| `mechanics.flashFire` | Absorbe Fuego en cabeza: desde la 8.ª atrae a los de fuego | 9 | `OW_FLASH_FIRE` |
+| `mechanics.evolutionLevelOneMoves` | Al evolucionar a nivel 1, sus movimientos de nivel 1: desde la 8.ª no se aprenden | 9 | `P_EVOLUTION_LEVEL_1_LEARN` |
+| `mechanics.friendshipEvolution` | La amistad para evolucionar: 220 o, desde la 8.ª, 160 | 9 | `P_FRIENDSHIP_EVO_THRESHOLD` |
+| `mechanics.splitEvolutionBall` | Shedinja: desde la 4.ª gasta una Poké Ball de la mochila | 9 | `P_SHEDINJA_BALL` |
+| `mechanics.everstoneExceptions` | Kadabra: desde la 4.ª evoluciona aunque lleve la Piedra Eterna | 9 | `P_KADABRA_EVERSTONE` |
+| `mechanics.maleSpeciesOffspring` | Nidoran macho y Volbeat con Ditto: desde la 5.ª también dan hembras | 9 | `P_NIDORAN_M_DITTO_BREED` |
+| `mechanics.incenseBreeding` | Las crías que pedían incienso: desde la 9.ª nacen sin él | 9 | `P_INCENSE_BREEDING` |
+| `mechanics.ballInheritance` | La Ball de la cría: siempre la normal; en la 6.ª, la de la madre; desde la 7.ª, también la del padre | 9 | `P_BALL_INHERITANCE` |
+| `mechanics.moveInheritance` | Los movimientos de la cría: hasta la 5.ª, los del padre (también los de MT); desde la 6.ª, los de huevo de los dos | 9 | `P_MOVE_INHERITANCE` |
+| `mechanics.natureInheritance` | La naturaleza con la Piedra Eterna: en la 3.ª y la 4.ª, la mitad de las veces; desde la 5.ª, siempre | 9 | `P_NATURE_INHERITANCE` |
+| `mechanics.abilityInheritance` | La habilidad de la cría: en la 5.ª, la de la madre con un macho; desde la 6.ª, también con Ditto | 9 | `P_ABILITY_INHERITANCE` |
+| `mechanics.eggMoveTransfer` | Pasarse movimientos huevo en la guardería: en la 8.ª, los de la misma especie; desde la 9.ª, con la Hierba Copia | 9 | `P_EGG_MOVE_TRANSFER` |
+| `mechanics.evCap` | El tope de EV por característica: 255 o, desde la 6.ª, 252 | 9 | `P_EV_CAP` |
+| `mechanics.legendaryIvs` | Los legendarios: desde la 6.ª, tres IV perfectos | 9 | `P_LEGENDARY_PERFECT_IVS` |
+| `mechanics.berryEvJump` | Las bayas que bajan EV: en la 4.ª, de más de 100 se baja a 100 | 9 | `I_BERRY_EV_JUMP` |
+| `mechanics.formMenuBaseMove` | El Catálogo Rotom, al volver a la forma normal: desde la 9.ª enseña su movimiento | 9 | `I_ROTOM_CATALOG_THUNDER_SHOCK` |
+| `mechanics.heldBerryJuice` | La Baya Aranja de Shuckle: en la 2.ª puede volverse Zumo de Baya tras un combate | 9 | `P_SHUCKLE_BERRY_JUICE` |
+| `mechanics.repelFainted` | El Repelente: desde la 6.ª cuenta el primero del equipo aunque esté debilitado | 9 | `I_REPEL_INCLUDE_FAINTED` |
+| `mechanics.fishingMinigame` | Pescar: hasta la 2.ª se pulsa A sin prisa; en la 3.ª, a tiempo | 3 | `I_FISHING_MINIGAME` |
+| `mechanics.fishingEnvironment` | El fondo del combate al pescar: desde la 4.ª, el del agua | 9 | `I_FISHING_ENVIRONMENT` |
+| `mechanics.contestCategories` | La categoría de los movimientos en los concursos | 9 | `C_UPDATED_MOVE_CATEGORIES` |
+| `mechanics.contestEffects` | El efecto de los movimientos en los concursos | 9 | `C_UPDATED_MOVE_EFFECTS` |
+| `feeders.disabled` | Los comederos de la Zona Safari no hacen nada | no | `OW_DISABLE_POKEFEEDERS` |
+| `feeders.natureChance` | Cada cuántas veces (de 100) manda en la naturaleza el Pokécubo del comedero | 80 | `OW_POKEFEEDER_FORCE_NATURE_CHANCE` |
+| `safari.criticalCapture` | Capturas críticas en la Zona Safari | sí | `OW_ALLOW_CRITICAL_CAPTURE_SAFARI` |
+| `pc.chooseFromBoxes` | Al pedir un Pokémon, se puede elegir también de las cajas | sí | `OW_CHOOSE_FROM_PC_AND_PARTY` |
+| `items.sprayMenu` | Al acabarse un repelente, un menú con los que hay | sí | `I_REPEL_LURE_MENU` |
+| `items.lastSprayVariable` | Variable donde queda el último repelente usado, que se ofrece el primero | sin variable | `I_VAR_LAST_REPEL_LURE_USED` |
+| `pokemon.singleHp` | El que tenga 1 PS de base tiene siempre 1 PS, como Shedinja | no | `P_BASE_HP_1_SHEDINJA_HANDLING` |
+| `pokedex.units` | Las medidas: pies y libras (`imperial`) o metros y kilos (`metric`) | imperial | `UNITS` |
+| `pokedex.gaps` | Los huecos sin ver: todos (`all`), uno por grupo (`one`), los de los lados (`around`) o ninguno (`none`) | all | `P_SKIP_POKEDEX_GAPS` |
+
 </details>
 
 <details><summary>Bayas</summary>
@@ -1026,8 +1073,9 @@ dibujos. **Migrado** es que está y tiene pruebas; **a medias**, que falta lo qu
 | Qué | Estado | Detalle |
 |---|---|---|
 | Combate, funciones opcionales, dificultad, interfaz, encuentros, DexNav, Pokédex, acompañantes | Migrado | Explicados en «Funciones opcionales» |
-| Los que el motor lleva con un valor fijo, el que trae expansion | A medias | Funcionan, pero **no se pueden cambiar**: pesca (`I_FISHING_*`), correr en interiores, veneno al andar, herencia en la cría, IV de los legendarios, tope de EV, fósiles como objetos clave, comederos del Safari, unidades de medida y huecos de la Pokédex |
-| Movimientos de concurso actualizados (`C_UPDATED_*`) | **Falta** | |
+| Los que antes iban con un valor fijo (pesca, correr en interiores, veneno al andar, cría, IV y EV, PC, comederos, unidades, huecos de la Pokédex…) | Migrado | `mechanics.*` y los de su tabla en «Funciones opcionales» |
+| Movimientos de concurso actualizados (`C_UPDATED_*`) | Migrado | `mechanics.contestCategories` y `mechanics.contestEffects` |
+| Precios y efectos de los objetos por generación (`I_PRICE`, `I_SELL_VALUE_FRACTION`, `I_KEY_FOSSILS`, `I_HEALTH_RECOVERY`…) y datos de las especies (`P_UPDATED_*`) | Al extraer | Salen con el valor que tenga expansion: para cambiarlos se cambia el `#define` y se vuelve a extraer |
 
 ### En otra fase o fuera
 

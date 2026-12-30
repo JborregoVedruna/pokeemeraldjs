@@ -18,10 +18,10 @@ describe('funciones opcionales de expansion', () => {
     const rows = new Map([...readme.matchAll(/^\| `([\w.]+)` \| (.+?) \| (.+?) \| `(\w+)` \|\r?$/gm)].map((m) => [m[1] ?? '', { value: m[3] ?? '', define: m[4] ?? '' }]));
     const wrong = Object.entries(FEATURES).filter(([id, spec]) => {
       if (id.startsWith('rules.')) return !readme.includes('`' + id.slice('rules.'.length) + '`');
-      const source = FEATURE_DEFINES[id as keyof typeof FEATURES] as string | { readonly define: string };
+      const source = FEATURE_DEFINES[id as keyof typeof FEATURES] as string | { readonly define?: string; readonly generation?: string };
       const value = spec.kind === 'switch' ? (spec.default ? 'sí' : 'no') : spec.kind === 'flag' ? 'sin flag' : spec.default === null ? 'sin variable' : String(spec.default);
       const row = rows.get(id);
-      return !row || row.define !== (typeof source === 'string' ? source : source.define) || row.value.replace(/ \(.*$/, '').replace(/`/g, '') !== value;
+      return !row || row.define !== (typeof source === 'string' ? source : source.define ?? source.generation) || row.value.replace(/ \(.*$/, '').replace(/`/g, '') !== value;
     });
     expect(wrong.map(([id]) => id)).toEqual([]);
   });

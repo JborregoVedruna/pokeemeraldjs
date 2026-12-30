@@ -815,7 +815,7 @@ export class ChallengeService {
 
 /** El mismo Pokémon a otro nivel, con sus estadísticas de ese nivel y los PS que le faltaran. */
 export const atLevel = (mon: PokemonData, level: number, species: Species): PokemonData => {
-  const stats = calculateStats(species.baseStats, trainedIvs(mon), mon.evs, level, statNature(mon), String(mon.speciesId) === 'shedinja');
+  const stats = calculateStats(species.baseStats, trainedIvs(mon), mon.evs, level, statNature(mon), String(mon.speciesId) === 'shedinja' || !!species.singleHp);
   return { ...mon, level, experience: expForLevel(species.growthRate, level), stats, currentHp: Math.min(stats.hp, Math.max(mon.currentHp > 0 ? 1 : 0, mon.currentHp + stats.hp - mon.stats.hp)) };
 };
 

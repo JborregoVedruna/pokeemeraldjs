@@ -1,3 +1,4 @@
+import { fieldGen, type FieldRuled } from '../config/FieldRules';
 import { feature, type FeatureConfig } from '../config/Features';
 import type { Brand } from '../../shared/Brand';
 import type { AbilityId } from './Ability';
@@ -160,6 +161,10 @@ export interface Species {
   readonly eggGroups?: readonly string[];
   /** Vuela, pero no lucha en los combates aéreos de X e Y (`skyBattle.strict`). */
   readonly skyBattleBanned?: true;
+  /** Cuántos de sus IV son siempre perfectos (perfectIVCount): los legendarios, tres desde la 6.ª generación. */
+  readonly perfectIvs?: number;
+  /** Con `pokemon.singleHp`: tiene siempre 1 PS. */
+  readonly singleHp?: true;
   /** Con `stats.friendshipBoost`, su amistad le sube las estadísticas. */
   readonly friendshipBoost?: true;
   /** Movimientos huevo (eggMoveLearnset): los que puede heredar de sus padres al criar. */
@@ -203,10 +208,43 @@ export interface SpeciesSprites {
   readonly female?: Partial<Pick<SpeciesSprites, 'front' | 'frontShiny' | 'frontFrames' | 'back' | 'backShiny' | 'icon' | 'overworld' | 'overworldShiny'>>;
 }
 
-/** Una especie con los dibujos que piden las funciones opcionales. */
+/** LEGENDARY_PERFECT_IV_COUNT: los IV perfectos que se dan desde la 6.ª generación. */
+const LEGENDARY_IVS = 3;
+
+/** Lo que cambia en una especie con la generación elegida para cada regla de fuera del combate. */
+const speciesByGeneration = (species: Species, rules: FieldRuled): Species => {
+  let out = species;
+  // P_LEGENDARY_PERFECT_IVS: antes de la 6.ª, los legendarios no los tienen (los que los tienen todos, sí).
+  if (species.perfectIvs === LEGENDARY_IVS && fieldGen(rules, 'legendaryIvs') < 6) {
+    const { perfectIvs: _none, ...rest } = out;
+    out = rest;
+  }
+  const older = fieldGen(rules, 'friendshipEvolution') < 8;
+  const free = fieldGen(rules, 'splitEvolutionBall') < 4;
+  if (!older && !free) return out;
+  return {
+    ...out,
+    evolutions: out.evolutions.map((evo) => {
+      if (!evo.conditions) return evo;
+      // P_FRIENDSHIP_EVO_THRESHOLD: 220 de amistad en vez de 160. P_SHEDINJA_BALL: sin la Ball de la mochila.
+      const conditions = evo.conditions
+        .filter((c) => !(free && evo.method.kind === 'split' && c.kind === 'bag_item_count'))
+        .map((c) => (older && c.kind === 'min_friendship' && c.value === FRIENDSHIP_EVOLUTION.now ? { ...c, value: FRIENDSHIP_EVOLUTION.before } : c));
+      return { ...evo, conditions };
+    }),
+  };
+};
+/** FRIENDSHIP_EVO_THRESHOLD: la amistad que hace evolucionar, desde la 8.ª generación y antes. */
+const FRIENDSHIP_EVOLUTION = { now: 160, before: 220 } as const;
+
+/** Una especie con lo que piden las funciones opcionales: sus reglas y sus dibujos. */
 export const speciesWith = (base: Species, features: FeatureConfig | undefined): Species => {
   const from = features ? { features } : {};
-  const species: Species = feature(from, 'stats.friendshipBoost') ? { ...base, friendshipBoost: true } : base;
+  const ruled = speciesByGeneration(base, from);
+  const single = feature(from, 'pokemon.singleHp') && ruled.baseStats.hp === 1;
+  const boost = feature(from, 'stats.friendshipBoost');
+  // Si no cambia nada, la misma ficha.
+  const species: Species = !single && !boost ? ruled : { ...ruled, ...(single ? { singleHp: true as const } : {}), ...(boost ? { friendshipBoost: true as const } : {}) };
   const { gba } = species;
   const sprites = gba?.sprites && feature(from, 'graphics.gbaSprites');
   const icon = gba?.icon && feature(from, 'graphics.gbaIcons') ? gba.icon : null;

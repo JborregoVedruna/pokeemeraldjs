@@ -1,3 +1,4 @@
+import { fieldGen, type FieldRuled } from '../config/FieldRules';
 import { monStats } from '../pokemon/MonStats';
 import type { Item } from '../items/Item';
 import { expForLevel, levelForExp } from '../mechanics/Experience';
@@ -51,6 +52,10 @@ export interface BreedingRules {
   readonly scatterbugForm: string;
   /** sBreedingSpecialMoveItemTable: la cría aprende `move` si un padre lleva `item`. */
   readonly specialMoveItems: readonly { readonly offspring: string; readonly item: string; readonly move: string }[];
+  /** sIncenseBabyTable: antes de la 9.ª generación, sin su incienso no nace la cría (`baby`) sino `parent`. */
+  readonly incenseBabies?: readonly { readonly parent: string; readonly item: string; readonly baby: string }[];
+  /** La generación de cada regla de la guardería. */
+  readonly features?: NonNullable<FieldRuled['features']>;
 }
 
 export const DEFAULT_BREEDING_RULES: BreedingRules = {
@@ -99,23 +104,29 @@ export const daycareCost = (slot: DaycareSlot, catalog: BreedingCatalog, cap = 1
 
 /**
  * StorePokemonInDaycare: entra en el primer hueco con 0 pasos (y, si puede, vuelve a su forma base:
- * FORM_CHANGE_DEPOSIT). Con dos dentro, se pasan movimientos huevo si uno lleva Hierba Copia (Gen 9).
+ * FORM_CHANGE_DEPOSIT). Con dos dentro, se pasan los movimientos huevo (transferEggMoves).
  */
-export const depositInDaycare = (daycare: DaycareData, mon: PokemonData, catalog: BreedingCatalog): DaycareData => {
+export const depositInDaycare = (daycare: DaycareData, mon: PokemonData, catalog: BreedingCatalog, rules: FieldRuled = DEFAULT_BREEDING_RULES): DaycareData => {
   if (daycare.slots.length >= DAYCARE_MON_COUNT) return daycare;
   const species = catalog.species.get(mon.speciesId);
   const into = species ? (species.formChanges ?? []).find((c) => c.method === 'deposit' && c.into !== species.id)?.into : undefined;
   const target = into ? catalog.species.get(into) : undefined;
   const stored = species && target ? withForm(mon, species, target) : mon;
   let slots = [...daycare.slots, { mon: stored, steps: 0 }];
-  if (slots.length === DAYCARE_MON_COUNT) slots = transferEggMoves(slots, catalog);
+  if (slots.length === DAYCARE_MON_COUNT) slots = transferEggMoves(slots, catalog, rules);
   return { ...daycare, slots };
 };
 
-/** TransferEggMoves (EGG_MOVE_TRANSFER Gen 9): quien lleva Hierba Copia y tiene un hueco aprende los movimientos huevo del otro. */
-const transferEggMoves = (slots: DaycareSlot[], catalog: BreedingCatalog): DaycareSlot[] => {
+/**
+ * TransferEggMoves: quien tiene un hueco aprende los movimientos huevo del otro. En la 9.ª generación, si lleva Hierba Copia; en la
+ * 8.ª, si los dos son de la misma especie; antes, nunca.
+ */
+const transferEggMoves = (slots: DaycareSlot[], catalog: BreedingCatalog, rules: FieldRuled): DaycareSlot[] => {
+  const generation = fieldGen(rules, 'eggMoveTransfer');
+  if (generation < 8) return slots;
   const give = (receiver: PokemonData, giver: PokemonData): PokemonData => {
-    if (receiver.moves.length >= MAX_MOVES || holdEffectOf(catalog, receiver) !== 'mirror_herb') return receiver;
+    if (receiver.moves.length >= MAX_MOVES) return receiver;
+    if (generation >= 9 ? holdEffectOf(catalog, receiver) !== 'mirror_herb' : baseOf(receiver.speciesId, catalog) !== baseOf(giver.speciesId, catalog)) return receiver;
     const eggMoves = catalog.species.get(eggSpeciesOf(receiver.speciesId, catalog))?.eggMoves ?? [];
     let moves = [...receiver.moves];
     for (const slot of giver.moves) {
@@ -265,8 +276,14 @@ const isForeignRegional = (id: string, catalog: BreedingCatalog): boolean => {
   return (base?.forms ?? []).some((f) => REGIONAL_KINDS.has(catalog.species.get(f)?.formKind ?? ''));
 };
 
-/** sGenderDivergentSpecies: estas especies tienen una pareja macho/hembra (NIDORAN_M_DITTO_BREED Gen 5+). */
+/** sGenderDivergentSpecies: estas especies tienen una pareja, la hembra y el macho; hasta la 4.ª generación, el macho solo cría a los suyos. */
 const GENDER_DIVERGENT: readonly (readonly [string, string])[] = [['nidoran_f', 'nidoran_m'], ['illumise', 'volbeat']];
+
+/** ¿Es hembra? */
+const isFemale = (mon: PokemonData, catalog: BreedingCatalog): boolean => {
+  const species = catalog.species.get(mon.speciesId);
+  return !!species && genderFor(species.genderRatio, mon.personality) === 'female';
+};
 
 /** Padres: [madre, padre] (la hembra o, con Ditto, el otro), como DetermineEggSpeciesAndParentSlots. */
 const parentSlots = (slots: readonly DaycareSlot[], catalog: BreedingCatalog): [number, number] => {
@@ -279,7 +296,7 @@ const parentSlots = (slots: readonly DaycareSlot[], catalog: BreedingCatalog): [
   return parents;
 };
 
-/** DetermineEggSpeciesAndParentSlots (sin inciensos: P_INCENSE_BREEDING Gen 9). */
+/** DetermineEggSpeciesAndParentSlots y AlterEggSpeciesWithIncenseItem. */
 export const determineEggSpecies = (
   slots: readonly DaycareSlot[],
   catalog: BreedingCatalog,
@@ -300,7 +317,7 @@ export const determineEggSpecies = (
   else if (isForeignRegional(motherEgg, catalog)) species = baseOf(motherEgg, catalog);
   else species = motherEgg;
   for (const pair of GENDER_DIVERGENT) {
-    if (pair.includes(species)) {
+    if (species === pair[0] || (species === pair[1] && fieldGen(rules, 'maleSpeciesOffspring') >= 5)) {
       species = pair[random.nextInt(100) < 50 ? 1 : 0];
       break;
     }
@@ -312,6 +329,9 @@ export const determineEggSpecies = (
   else if (species === 'sinistea_antique' || species === 'poltchageist_artisan' || species === 'mimikyu_totem_disguised' || species === 'togedemaru_totem') {
     species = base;
   }
+  // P_INCENSE_BREEDING: antes de la 9.ª generación, si ninguno lleva el incienso, nace ya crecido.
+  const incense = fieldGen(rules, 'incenseBreeding') < 9 ? rules.incenseBabies?.find((b) => b.baby === species) : undefined;
+  if (incense && !slots.some((s) => s.mon.heldItemId === incense.item)) species = incense.parent;
   // Ditto hace de "madre" si el otro es macho.
   const motherSpecies = catalog.species.get(motherMon.speciesId);
   if (isDitto(fatherMon.speciesId) && motherSpecies && genderFor(motherSpecies.genderRatio, motherMon.personality) !== 'female') {
@@ -320,10 +340,23 @@ export const determineEggSpecies = (
   return { species, mother, father };
 };
 
-/** GetChildNature (NATURE_INHERITANCE Gen 5): con Piedra Eterna, la naturaleza de quien la lleva (si las dos, una al azar). */
-export const childNature = (slots: readonly DaycareSlot[], catalog: BreedingCatalog, random: RandomSource): Nature | null => {
-  const holders = slots.map((s, i) => (holdEffectOf(catalog, s.mon) === 'prevent_evolve' ? i : -1)).filter((i) => i >= 0);
-  if (holders.length === 0) return null;
+/** GetEligibleParentToPassNatureVanilla: en la 3.ª generación la pasa el Ditto (si son dos, uno al azar) o, si no hay, la hembra. */
+const oldNatureParent = (slots: readonly DaycareSlot[], catalog: BreedingCatalog, random: RandomSource): number => {
+  const dittos = slots.flatMap((s, i) => (isDitto(s.mon.speciesId) ? [i] : []));
+  if (dittos.length === DAYCARE_MON_COUNT) return random.nextInt(2);
+  return dittos[0] ?? slots.findIndex((s) => isFemale(s.mon, catalog));
+};
+
+/**
+ * GetChildNature: con Piedra Eterna, la naturaleza de quien la lleva (si las dos, una al azar). Hasta la 4.ª generación, solo la mitad
+ * de las veces; en la 3.ª, además, solo la de uno de los padres; antes no había naturalezas que pasar.
+ */
+export const childNature = (slots: readonly DaycareSlot[], catalog: BreedingCatalog, random: RandomSource, rules: FieldRuled = DEFAULT_BREEDING_RULES): Nature | null => {
+  const generation = fieldGen(rules, 'natureInheritance');
+  if (generation < 3) return null;
+  const parent = generation === 3 ? oldNatureParent(slots, catalog, random) : null;
+  const holders = slots.map((s, i) => (holdEffectOf(catalog, s.mon) === 'prevent_evolve' && (parent === null || parent === i) ? i : -1)).filter((i) => i >= 0);
+  if (holders.length === 0 || (generation < 5 && random.nextInt(2) !== 0)) return null;
   const slot = holders.length === DAYCARE_MON_COUNT ? random.nextInt(2) : holders[0] ?? 0;
   return slots[slot]?.mon.nature ?? null;
 };
@@ -374,8 +407,13 @@ export const inheritIvs = (slots: readonly DaycareSlot[], base: IndividualValues
   return ivs as unknown as IndividualValues;
 };
 
-/** InheritPokeball (BALL_INHERITANCE Gen 7): la de la madre (o del que no es Ditto); misma especie, de uno al azar. */
-export const inheritedBall = (slots: readonly DaycareSlot[], catalog: BreedingCatalog, random: RandomSource): string => {
+/**
+ * InheritPokeball: la de la madre (o del que no es Ditto); si son de la misma especie, la de uno al azar. En la 6.ª generación, solo la
+ * de la madre; antes, siempre una Poké Ball.
+ */
+export const inheritedBall = (slots: readonly DaycareSlot[], catalog: BreedingCatalog, random: RandomSource, rules: FieldRuled = DEFAULT_BREEDING_RULES): string => {
+  const generation = fieldGen(rules, 'ballInheritance');
+  if (generation < 6 || (generation === 6 && !slots.some((s) => isFemale(s.mon, catalog)))) return 'poke_ball';
   let slot = -1;
   slots.forEach((s, i) => {
     const species = catalog.species.get(s.mon.speciesId);
@@ -383,7 +421,7 @@ export const inheritedBall = (slots: readonly DaycareSlot[], catalog: BreedingCa
     if (slot < 0 && !isDitto(s.mon.speciesId)) slot = i;
   });
   const [a, b] = slots;
-  if (a && b && baseOf(a.mon.speciesId, catalog) === baseOf(b.mon.speciesId, catalog)) slot = random.nextInt(100) < 50 ? 1 : 0;
+  if (generation >= 7 && a && b && baseOf(a.mon.speciesId, catalog) === baseOf(b.mon.speciesId, catalog)) slot = random.nextInt(100) < 50 ? 1 : 0;
   const ball = slots[Math.max(0, slot)]?.mon.caughtBall ?? 'poke_ball';
   return ball === 'master_ball' || ball === 'cherish_ball' || ball === 'strange_ball' ? 'poke_ball' : ball;
 };
@@ -395,8 +433,16 @@ const abilitySlot = (mon: PokemonData, species: Species | undefined): number => 
   return Math.max(0, species.abilities.indexOf(mon.abilityId));
 };
 
-/** InheritAbility (ABILITY_INHERITANCE Gen 6+): el hueco de la madre (o del que no es Ditto): 80 % (oculta, 60 %). */
-export const inheritedAbilitySlot = (slots: readonly DaycareSlot[], catalog: BreedingCatalog, random: RandomSource): number | null => {
+/**
+ * InheritAbility: el hueco de la madre (o del que no es Ditto), un 80 % de las veces (la oculta, un 60 %). En la 5.ª generación, solo
+ * la de la madre con un macho, siempre un 80 %; antes no se heredaba.
+ */
+export const inheritedAbilitySlot = (slots: readonly DaycareSlot[], catalog: BreedingCatalog, random: RandomSource, rules: FieldRuled = DEFAULT_BREEDING_RULES): number | null => {
+  const generation = fieldGen(rules, 'abilityInheritance');
+  if (generation < 5) return null;
+  // Con Ditto (que no tiene sexo) no hay una hembra y un macho.
+  const couple = slots.some((s) => isFemale(s.mon, catalog)) && slots.some((s) => catalog.species.get(s.mon.speciesId) && genderFor(catalog.species.get(s.mon.speciesId)!.genderRatio, s.mon.personality) === 'male');
+  if (generation === 5 && !couple) return null;
   let slot = -1;
   slots.forEach((s, i) => {
     const species = catalog.species.get(s.mon.speciesId);
@@ -406,18 +452,21 @@ export const inheritedAbilitySlot = (slots: readonly DaycareSlot[], catalog: Bre
   const parent = slots[slot]?.mon;
   if (!parent) return null;
   const inherit = abilitySlot(parent, catalog.species.get(parent.speciesId));
-  if (random.nextInt(100) >= (inherit === 2 ? 60 : 80)) return null;
+  if (random.nextInt(100) >= (inherit === 2 && generation > 5 ? 60 : 80)) return null;
   return inherit;
 };
 
-/** BuildEggMoveset (MOVE_INHERITANCE Gen 6+): iniciales, comunes de los dos que aprende por nivel, huevo del padre y de la madre. */
+/**
+ * BuildEggMoveset: los iniciales, los comunes de los dos que aprende por nivel y los de huevo del padre y de la madre. Hasta la 5.ª
+ * generación: los de huevo del padre, los de máquina del padre y los comunes de los dos.
+ */
 export const eggMoveset = (
   species: Species,
   father: PokemonData,
   mother: PokemonData,
   level: number,
   catalog: BreedingCatalog,
-  specialMoveItems: BreedingRules['specialMoveItems'] = DEFAULT_BREEDING_RULES.specialMoveItems,
+  rules: Pick<BreedingRules, 'specialMoveItems' | 'features'> = DEFAULT_BREEDING_RULES,
 ): MoveId[] => {
   let moves: MoveId[] = defaultMoveset(species, level);
   const add = (move: MoveId): void => {
@@ -427,11 +476,21 @@ export const eggMoveset = (
   const fatherMoves = father.moves.map((m) => m.moveId);
   const motherMoves = mother.moves.map((m) => m.moveId);
   const levelUp = new Set(species.levelUpMoves.map((m) => m.moveId as string));
-  for (const m of fatherMoves) if (motherMoves.includes(m) && levelUp.has(m)) add(m);
   const eggMoves = new Set((species.eggMoves ?? []) as readonly string[]);
-  for (const m of fatherMoves) if (eggMoves.has(m)) add(m);
-  for (const m of motherMoves) if (eggMoves.has(m)) add(m);
-  for (const special of specialMoveItems) {
+  // GiveParentSharedLevelUpMoves, GiveParentEggMoves y GiveParentTmMoves.
+  const shared = (): void => fatherMoves.filter((m) => motherMoves.includes(m) && levelUp.has(m)).forEach(add);
+  const fromEgg = (known: readonly MoveId[]): void => known.filter((m) => eggMoves.has(m)).forEach(add);
+  if (fieldGen(rules, 'moveInheritance') < 6) {
+    const machines = new Set([...catalog.items.values()].flatMap((i) => (i.effect.kind === 'teach_move' ? [String(i.effect.moveId)] : [])));
+    fromEgg(fatherMoves);
+    fatherMoves.filter((m) => machines.has(m) && species.teachableMoves?.includes(m)).forEach(add);
+    shared();
+  } else {
+    shared();
+    fromEgg(fatherMoves);
+    fromEgg(motherMoves);
+  }
+  for (const special of rules.specialMoveItems) {
     if (special.offspring === species.id && (father.heldItemId === special.item || mother.heldItemId === special.item) && catalog.moves.has(special.move)) {
       add(special.move as MoveId);
     }
@@ -457,13 +516,13 @@ export const createDaycareEgg = (
   const fatherMon = slots[father]?.mon;
   if (!species || !motherMon || !fatherMon) return null;
   const personality = random.nextUint32();
-  const nature = childNature(slots, catalog, random) ?? natureFromPersonality(personality);
+  const nature = childNature(slots, catalog, random, rules) ?? natureFromPersonality(personality);
   const rolled = {} as Record<keyof IndividualValues, number>;
   for (const stat of STAT_NAMES) rolled[stat] = random.nextInt(32);
   const ivs = inheritIvs(slots, rolled, catalog, random);
-  const ball = inheritedBall(slots, catalog, random);
-  const moveIds = eggMoveset(species, fatherMon, motherMon, rules.hatchLevel, catalog, rules.specialMoveItems);
-  const inherited = inheritedAbilitySlot(slots, catalog, random);
+  const ball = inheritedBall(slots, catalog, random, rules);
+  const moveIds = eggMoveset(species, fatherMon, motherMon, rules.hatchLevel, catalog, rules);
+  const inherited = inheritedAbilitySlot(slots, catalog, random, rules);
   const slot = inherited ?? (personality & 1) % Math.max(1, species.abilities.length);
   const abilityId = (slot === 2 ? species.hiddenAbility : species.abilities[slot]) ?? species.abilities[0] ?? species.hiddenAbility;
   const stats = monStats(species, { ivs, evs: { hp: 0, attack: 0, defense: 0, speed: 0, spAttack: 0, spDefense: 0 }, level: rules.hatchLevel, nature, friendship: species.baseFriendship });

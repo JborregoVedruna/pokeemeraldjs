@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import { text as tr, type PokedexEntry, type PokedexListing, type Species } from '@pokejs/core';
+import { feature, text as tr, type PokedexEntry, type PokedexListing, type Species } from '@pokejs/core';
 import { measureText } from '../../gba/GbaFonts';
 import { everyFrame } from '../screenFx';
 import type { MenuContext } from '../ui';
@@ -41,6 +41,12 @@ const weight = (hg: number): { readonly text: string; readonly x: number } => {
   return { text: `${text} lbs.`, x: Math.max(0, 6 - text.length) * measureText('normal', '0') };
 };
 
+/** ConvertMeasurementToMetricString: metros o kilos con un decimal, alineados por la derecha. */
+const metric = (tenths: number, unit: string): { readonly text: string; readonly x: number } => {
+  const text = (tenths / 10).toFixed(1);
+  return { text: `${text}${unit}`, x: Math.max(0, 5 - text.length) * measureText('normal', '0') };
+};
+
 /** Dónde va cada dato de la ficha: el de siempre y el del estilo HGSS (GetMeasurementTextPositions). */
 const INFO_LAYOUT = {
   classic: { number: [0x60, 0x19], name: 114, category: [0x64, 0x29], labels: 96, values: 129, height: 57, weight: 73, text: 95, footprint: [200, 64] },
@@ -48,7 +54,7 @@ const INFO_LAYOUT = {
 } as const;
 
 /** PrintMonInfo: número, nombre, categoría, medidas, descripción y huella (de lo no capturado, interrogantes). */
-export const printMonInfo = (layer: Layer, dex: Pick<DexView, 'data' | 'skin' | 'results' | 'national'>, s: Species, number: number, digits: number, owned: boolean): void => {
+export const printMonInfo = (layer: Layer, dex: Pick<DexView, 'data' | 'skin' | 'results' | 'national'> & Partial<Pick<DexView, 'config'>>, s: Species, number: number, digits: number, owned: boolean): void => {
   const colors = dexColors(dex);
   const at = dex.skin ? INFO_LAYOUT.hgss : INFO_LAYOUT.classic;
   const put = (value: string, x: number, y: number, title = false): void => void layer.text(value, x, y, { colors: title && dex.skin ? colors.white : colors.text });
@@ -59,8 +65,9 @@ export const printMonInfo = (layer: Layer, dex: Pick<DexView, 'data' | 'skin' | 
   put(tr('pokedex.sText_HTHeight'), at.labels, at.height);
   put(tr('pokedex.sText_WTWeight'), at.labels, at.weight);
   const unknown = (key: string): string => tr(key).replace(/\{CLEAR_TO \d+\}/g, '');
-  const h = owned ? height(s.heightDm) : { text: unknown('pokedex.sText_UnkHeight'), x: 12 };
-  const w = owned ? weight(s.weightHg) : { text: unknown('pokedex.sText_UnkWeight'), x: 0 };
+  const inMeters = !!dex.config && feature(dex.config, 'pokedex.units') === 'metric';
+  const h = owned ? (inMeters ? metric(s.heightDm, 'm') : height(s.heightDm)) : { text: unknown(inMeters ? 'pokedex.sText_UnkHeightMetric' : 'pokedex.sText_UnkHeight'), x: inMeters ? 0 : 12 };
+  const w = owned ? (inMeters ? metric(s.weightHg, 'kg.') : weight(s.weightHg)) : { text: unknown(inMeters ? 'pokedex.sText_UnkWeightMetric' : 'pokedex.sText_UnkWeight'), x: 0 };
   put(h.text, at.values + h.x, at.height);
   put(w.text, at.values + w.x, at.weight);
   if (owned && s.description) {

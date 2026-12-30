@@ -1,9 +1,9 @@
 import { breathe } from '../lib/breathe';
 import { join } from 'node:path';
-import { BATTLE_RULES, CHAMPIONS, type BattleRule, type DataPatch, type GenerationChange, type GenerationData } from '@pokejs/core';
+import { BATTLE_RULES, CHAMPIONS, type BattleRule, type FieldRule, type DataPatch, type GenerationChange, type GenerationData } from '@pokejs/core';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { writeJson } from '../lib/io';
-import { ruleDefine } from './features';
+import { FIELD_DEFINES, ruleDefine } from './features';
 import { exportedSpeciesOf, readMoves } from './moves';
 import { readAbilities } from './abilities';
 import { readTypeChart } from './typeChart';
@@ -12,16 +12,22 @@ import { SOURCE_PATHS } from '../config';
 type Source = ExtractContext['source'];
 type Entry = { readonly id: string };
 
+type AnyRule = BattleRule | FieldRule;
+/** Las de los concursos, que también cambian los datos de los movimientos. */
+const CONTEST_RULES = ['contestCategories', 'contestEffects'] as const;
+/** El `#define` de una regla. */
+const defineOf = (rule: AnyRule): string => (rule in FIELD_DEFINES ? FIELD_DEFINES[rule as FieldRule] : ruleDefine(rule as BattleRule));
+
 /** Las reglas que cambian los datos enteros; de las demás que salen en esos ficheros solo cuenta la descripción (el resto lo hace el motor). */
-const DATA_RULES: ReadonlySet<BattleRule> = new Set(['updatedMoveData', 'updatedMoveTypes', 'updatedMoveFlags', 'sketchBans', 'healBlocking', 'updatedAbilityData']);
+const DATA_RULES: ReadonlySet<AnyRule> = new Set<AnyRule>(['updatedMoveData', 'updatedMoveTypes', 'updatedMoveFlags', 'sketchBans', 'healBlocking', 'updatedAbilityData', ...CONTEST_RULES]);
 
 /** `GEN_3`, `GEN_CHAMPIONS`: el valor del `#define` de cada generación. */
 const generationName = (generation: number): string => (generation === CHAMPIONS ? 'GEN_CHAMPIONS' : `GEN_${generation}`);
 
 /** Las reglas que se miran en un fichero del original. */
-export const rulesIn = (source: Source, file: string): readonly BattleRule[] => {
+export const rulesIn = (source: Source, file: string): readonly AnyRule[] => {
   const text = source.read(file);
-  return BATTLE_RULES.filter((rule) => new RegExp(`\\b${ruleDefine(rule)}\\b`).test(text));
+  return [...BATTLE_RULES, ...CONTEST_RULES].filter((rule) => new RegExp(`\\b${defineOf(rule)}\\b`).test(text));
 };
 
 /** Los campos en los que `next` no es como `base` (`null`, los que ya no tiene). `only`: solo esos. */
@@ -32,9 +38,16 @@ export const differences = <T extends object>(base: T, next: T, only?: readonly 
   return changed.length === 0 ? null : (Object.fromEntries(changed.map((k) => [k, read(next, k) ?? null])) as DataPatch<T>);
 };
 
+/** Las dos reglas de los concursos cambian el mismo campo: de cada una, solo lo suyo (su categoría o su efecto), para poder juntarlas. */
+const contestPart = <T extends object>(rule: AnyRule, base: T, patch: DataPatch<T> | null): DataPatch<T> | null => {
+  const contest = (patch as { contest?: object } | null)?.contest;
+  const before = (base as { contest?: object }).contest;
+  return !contest || !before || !(CONTEST_RULES as readonly string[]).includes(rule) ? patch : ({ ...patch, contest: differences(before, contest) } as unknown as DataPatch<T>);
+};
+
 /** Une las generaciones seguidas en las que una regla cambia lo mismo. `read`: lo que cambia en una generación (o `null`). */
-export const changesByGeneration = <T>(rule: BattleRule, read: (generation: number) => T | null): GenerationChange<T>[] => {
-  const out: { rule: BattleRule; from: number; to: number; changes: T }[] = [];
+export const changesByGeneration = <T>(rule: AnyRule, read: (generation: number) => T | null): GenerationChange<T>[] => {
+  const out: { rule: AnyRule; from: number; to: number; changes: T }[] = [];
   for (let generation = 1; generation <= CHAMPIONS; generation++) {
     const changes = read(generation);
     if (changes === null) continue;
@@ -51,10 +64,10 @@ const listChanges = async <T extends Entry>(source: Source, file: string, base: 
   for (const rule of rulesIn(source, file)) {
     await breathe();
     out.push(...changesByGeneration(rule, (generation) => {
-      const next = new Map(read(source.with({ [ruleDefine(rule)]: generationName(generation) })).map((e) => [e.id, e]));
+      const next = new Map(read(source.with({ [defineOf(rule)]: generationName(generation) })).map((e) => [e.id, e]));
       const changes = base.flatMap((e) => {
         const other = next.get(e.id);
-        const patch = other ? differences(e, other, DATA_RULES.has(rule) ? undefined : ['description']) : null;
+        const patch = other ? contestPart(rule, e, differences(e, other, DATA_RULES.has(rule) ? undefined : ['description'])) : null;
         return patch ? [[e.id, patch] as const] : [];
       });
       return changes.length > 0 ? Object.fromEntries(changes) : null;

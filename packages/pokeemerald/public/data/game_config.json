@@ -2982,6 +2982,53 @@
     "scatterbugForm": "scatterbug_fancy",
     "ovalCharm": "oval_charm",
     "hatchScript": "EventScript_EggHatch",
+    "incenseBabies": [
+      {
+        "parent": "wobbuffet",
+        "item": "lax_incense",
+        "baby": "wynaut"
+      },
+      {
+        "parent": "marill",
+        "item": "sea_incense",
+        "baby": "azurill"
+      },
+      {
+        "parent": "snorlax",
+        "item": "full_incense",
+        "baby": "munchlax"
+      },
+      {
+        "parent": "chansey",
+        "item": "luck_incense",
+        "baby": "happiny"
+      },
+      {
+        "parent": "mr_mime",
+        "item": "odd_incense",
+        "baby": "mime_jr"
+      },
+      {
+        "parent": "chimecho",
+        "item": "pure_incense",
+        "baby": "chingling"
+      },
+      {
+        "parent": "sudowoodo",
+        "item": "rock_incense",
+        "baby": "bonsly"
+      },
+      {
+        "parent": "roselia",
+        "item": "rose_incense",
+        "baby": "budew"
+      },
+      {
+        "parent": "mantine",
+        "item": "wave_incense",
+        "baby": "mantyke"
+      }
+    ],
     "specialMoveItems": [
       {
         "offspring": "pichu",
@@ -22078,6 +22125,7 @@
       "defog": "EventScript_UseDefog",
       "dive": "EventScript_UseDive",
       "repelWoreOff": "EventScript_SprayWoreOff",
+      "fieldPoison": "EventScript_FieldPoison",
       "emerge": "EventScript_UseDiveUnderwater",
       "cutTree": "EventScript_UseCut",
       "cutGrass": "EventScript_UseCutGrass",
@@ -23674,6 +23722,7 @@
       "CallFallarborTentFunction": "tent.arena",
       "CallSlateportTentFunction": "tent.factory",
       "OffsetCameraForBattle": "camera.offset_for_battle",
+      "TryFieldPoisonWhiteOut": "party.field_poison",
       "ObjectEventInteractionGetApricornTreeData": "fruit_tree.look",
       "ObjectEventInteractionPickApricornTree": "fruit_tree.pick",
       "ObjectEventInteractionGetBerryTreeData": "berry.data",

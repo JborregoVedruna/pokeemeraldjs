@@ -1,3 +1,4 @@
+import { fieldGen } from '../../domain/config/FieldRules';
 import { monStats } from '../../domain/pokemon/MonStats';
 import { feature } from '../../domain/config/Features';
 import { levelCap } from '../../domain/mechanics/Caps';
@@ -63,6 +64,7 @@ export class EvolutionService {
       weather: this.session.weather,
       leaderSteps: this.session.leaderSteps.count,
       ...(criticalHits ? { criticalHits } : {}),
+      ignoresEverstone: (id) => id === 'kadabra' && fieldGen(config, 'everstoneExceptions') >= 4,
       bagCount: (itemId) => player.inventory.quantityOf(ItemId(itemId)),
       moveType: (moveId) => moves.get(moveId as MoveId)?.type,
       holdEffect: (itemId) => (items.get(itemId as never) as { holdEffect?: string } | undefined)?.holdEffect,
@@ -180,7 +182,9 @@ export class EvolutionService {
     await this.presenter.showMessage(textPages('gText_CongratsPkmnEvolved', { STR_VAR_1: name, STR_VAR_2: to.name }), { ask: 'none', waitForButton: true });
     await this.presenter.closeMessage();
     // Movimientos de evolución (nivel 0) y los de su nivel actual en la nueva forma.
-    for (const learn of to.levelUpMoves.filter((m) => m.level === 0 || m.level === evolved.level)) {
+    // P_EVOLUTION_LEVEL_1_LEARN: desde la 8.ª generación, los de nivel 1 no se aprenden al evolucionar.
+    const skipsFirst = fieldGen(config, 'evolutionLevelOneMoves') >= 8;
+    for (const learn of to.levelUpMoves.filter((m) => m.level === 0 || (m.level === evolved.level && !(skipsFirst && m.level === 1)))) {
       await this.learnMove(uid, learn.moveId, 'battle');
     }
     await this.leave();

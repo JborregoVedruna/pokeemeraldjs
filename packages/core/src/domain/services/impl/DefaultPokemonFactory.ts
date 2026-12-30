@@ -60,6 +60,9 @@ export class DefaultPokemonFactory implements PokemonFactory {
 
     const rolled = {} as Record<keyof IndividualValues, number>;
     for (const stat of STAT_NAMES) rolled[stat] = template?.ivs?.[stat] ?? random.nextInt(MAX_IV + 1);
+    // SetBoxMonPerfectIVs: algunos de los que han salido al azar pasan a ser perfectos (los que se piden, no).
+    const free = STAT_NAMES.filter((stat) => template?.ivs?.[stat] === undefined);
+    for (let left = species.perfectIvs ?? 0; left > 0 && free.length > 0; left--) rolled[free.splice(random.nextInt(free.length), 1)[0]!] = MAX_IV;
     const ivs: IndividualValues = rolled;
     const evs = { ...statBlock(0), ...template?.evs };
 

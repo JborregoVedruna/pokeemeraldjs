@@ -46,7 +46,7 @@ export class RoamerService {
     const slot = index >= 0 ? index : roamers.length;
     if (slot >= config.max) return false;
     const [species, moves] = await Promise.all([this.data.getSpecies(speciesId as never), this.data.getAllMoves()]);
-    const nature = synchronizedNature(player, 'roamer');
+    const nature = synchronizedNature(player, 'roamer', { rules: await this.data.getGameConfig(), random: this.random });
     const mon = this.factory.create({ species, level, moves, ...(nature ? { template: { speciesId: species.id, level, nature } } : {}) }, this.random).toJSON();
     roamers[slot] = { mon, active: true };
     this.session.player = player.with({ roamers });

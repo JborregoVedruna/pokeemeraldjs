@@ -422,7 +422,7 @@ export class GridOverworldEngine implements OverworldEngine {
       : wildLevel(player, slot.minLevel, slot.maxLevel, random);
 
     // El Repelente y las habilidades que espantan (WILD_CHECK_REPEL, WILD_CHECK_KEEN_EYE) no cuentan en los forzados.
-    if (!options.guaranteed && (level < (repelLevel(player) ?? 0) || scaresAway(player, level, random))) return null;
+    if (!options.guaranteed && (level < (repelLevel(player, context.rules) ?? 0) || scaresAway(player, level, random))) return null;
     return { method, slot, level };
   }
 }

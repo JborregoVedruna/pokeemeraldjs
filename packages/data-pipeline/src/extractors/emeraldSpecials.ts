@@ -257,6 +257,7 @@ export const EMERALD_SPECIAL_ACTIONS: GameConfig['specials']['actions'] = {
   CallFallarborTentFunction: 'tent.arena',
   CallSlateportTentFunction: 'tent.factory',
   OffsetCameraForBattle: 'camera.offset_for_battle',
+  TryFieldPoisonWhiteOut: 'party.field_poison',
   ObjectEventInteractionGetApricornTreeData: 'fruit_tree.look',
   ObjectEventInteractionPickApricornTree: 'fruit_tree.pick',
   ObjectEventInteractionGetBerryTreeData: 'berry.data',

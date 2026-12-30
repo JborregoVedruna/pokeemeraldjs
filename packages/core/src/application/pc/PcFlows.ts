@@ -1,3 +1,4 @@
+import { fieldGen, type FieldRuled } from '../../domain/config/FieldRules';
 import { MailService } from '../mail/MailService';
 import { text as t, texts } from '../../shared/Texts';
 import type { Item } from '../../domain/items/Item';
@@ -28,6 +29,8 @@ interface PcDeps {
   readonly species?: ReadonlyMap<SpeciesId, Species>;
   /** Fusiones: un Pokémon fusionado no se puede liberar. */
   readonly fusions?: readonly FusionRule[];
+  /** La generación de cada regla de las cajas. */
+  readonly rules?: FieldRuled;
   /** Fondos de las cajas (menú FONDO). */
   readonly wallpapers?: WallpaperRules;
   /** El PC de adornos de la habitación (decoration.c, DoPlayerRoomDecorationMenu); sin él, el juego no tiene adornos. */
@@ -143,16 +146,20 @@ export class PokemonStorageFlow extends PcFlow {
    * descripción de cada opción; las cuatro primeras abren la pantalla de las cajas.
    */
   private async runOriginal(open: (c: StorageController) => Promise<void>): Promise<void> {
-    // OW_PC_MOVE_ORDER = GEN_LATEST (Gen 7+): MOVER POKéMON, DEJAR, SACAR, MOVER OBJETOS, ¡HASTA LUEGO!
-    const options = ['move', 'deposit', 'withdraw', 'items'] as const;
+    // OW_PC_MOVE_ORDER: desde la 7.ª generación, MOVER POKéMON, DEJAR y SACAR; de la 4.ª a la 6.ª, DEJAR, SACAR y MOVER; antes, SACAR,
+    // DEJAR y MOVER. Detrás, siempre MOVER OBJETOS y ¡HASTA LUEGO!
+    const generation = fieldGen(this.deps.rules, 'pcMenuOrder');
+    const first = generation >= 7 ? ['move', 'deposit', 'withdraw'] as const : generation >= 4 ? ['deposit', 'withdraw', 'move'] as const : ['withdraw', 'deposit', 'move'] as const;
+    const options = [...first, 'items'] as const;
+    const labels = [...options, 'exit'] as const;
     let choice = 0;
     for (;;) {
       await this.prompt(t('gText_WhatWouldYouLike'));
-      choice = await this.deps.presenter.choose('', texts(['storage.menu_move', 'storage.menu_deposit', 'storage.menu_withdraw', 'storage.menu_items', 'storage.menu_exit']), {
+      choice = await this.deps.presenter.choose('', texts(labels.map((o) => `storage.menu_${o}`)), {
         cancellable: true,
         initial: choice,
         window: { left: 1, top: 1, width: 17, height: 10 },
-        descriptions: texts(['storage.desc_move', 'storage.desc_deposit', 'storage.desc_withdraw', 'storage.desc_items', 'storage.desc_exit']),
+        descriptions: texts(labels.map((o) => `storage.desc_${o}`)),
       });
       const mode = options[choice];
       if (!mode) return;
@@ -202,6 +209,8 @@ export class PokemonStorageFlow extends PcFlow {
     const wallpaperOf = (box: number): number => this.player.data.boxWallpapers?.[box] ?? (rules ? defaultWallpaper(rules, box) : 0);
     return {
       mode,
+      // OW_PC_PRESS_B: hasta la 3.ª generación, B no deja al que se lleva en la mano.
+      ...(fieldGen(this.deps.rules, 'pcButtonB') < 4 ? { keepsHeldOnB: true } : {}),
       boxCount: Storage.TOTAL_BOXES,
       current: () => Storage.currentBox(this.player),
       setCurrent: (box) => this.commit(this.player.with({ currentBox: box })),
@@ -270,9 +279,9 @@ export class PokemonStorageFlow extends PcFlow {
         const taken = spot === 'held' ? ok({ player: this.player, mon }) : Storage.takeMon(this.player, spot);
         if (!taken.ok) return fail(errorOf(taken.error.code));
         if (spot === 'held') held = null;
-        // OW_PC_RELEASE_ITEM = GEN_LATEST (Gen 8+): el objeto que llevaba vuelve a la mochila.
+        // OW_PC_RELEASE_ITEM: desde la 8.ª generación, el objeto que llevaba vuelve a la mochila.
         let after = taken.value.player;
-        const carried = mon.heldItemId ? await this.item(mon.heldItemId) : null;
+        const carried = mon.heldItemId && fieldGen(this.deps.rules, 'pcReleasedItem') >= 8 ? await this.item(mon.heldItemId) : null;
         if (carried) {
           const back = after.inventory.add(carried.pocket, carried.id, 1);
           if (back.ok) after = after.withInventory(back.value);

@@ -1,3 +1,8 @@
+import { synchronizedNature } from '../../domain/world/LeadPokemon';
+import { NO_STATUS } from '../../domain/pokemon/StatusCondition';
+import { adjustFriendship } from '../../domain/pokemon/Friendship';
+import { POISON_STEPS, poisonedOut, poisonHurtsWalking, poisonParty } from '../../domain/world/FieldPoison';
+import { fieldGen } from '../../domain/config/FieldRules';
 import { onSale } from '../../domain/items/ShopCriteria';
 import { fruitsOn } from '../../domain/berries/FruitTrees';
 import { activeSafari, leaveSafari } from '../../domain/safari/SafariZones';
@@ -553,6 +558,30 @@ export class ScriptRunner {
     return true;
   }
 
+  /** Los pasos desde la última vez que dolió el veneno (VAR_POISON_STEP_COUNTER). */
+  private poisonSteps = 0;
+
+  /** UpdatePoisonStepCounter: cada cuatro pasos, los envenenados pierden 1 PS. Devuelve si ha salido su guion. */
+  async poisonStep(): Promise<boolean> {
+    const config = await this.gameConfig();
+    if (this.running || this.session.mode !== 'overworld' || !poisonHurtsWalking(config)) return false;
+    // En las bases secretas no cuenta.
+    if (this.session.requireMap().data.mapType === 'secret_base') return false;
+    this.poisonSteps = (this.poisonSteps + 1) % POISON_STEPS;
+    if (this.poisonSteps !== 0) return false;
+    const player = this.session.requirePlayer();
+    const { party, hurt, done } = poisonParty(player.data.party, config);
+    if (hurt === 0) return false;
+    this.session.player = player.with({ party });
+    this.audio.playSound('se_field_poison');
+    this.events.publish({ type: 'party.changed', party });
+    // FLDPSN_FNT: alguno se ha quedado sin PS o se le ha pasado.
+    const script = config.field.scripts.fieldPoison;
+    if (done === 0 || !script) return false;
+    await this.run(script);
+    return true;
+  }
+
   /** El teléfono con agenda, si el juego lo tiene. */
   readonly phone: PhoneService;
 
@@ -820,6 +849,26 @@ export class ScriptRunner {
         const mask = able.reduce((bits, yes, i) => bits | (yes ? 1 << i : 0), 0);
         this.session.player = (flag === ALWAYS ? player : player.setFlag(flag)).setVar(variable, mask);
         return engine.patch(run, { temps: { [resultVar ?? 'VAR_RESULT']: 1 } });
+      }
+      case 'party.field_poison': {
+        // Task_TryFieldPoisonWhiteOut: uno a uno, los que el veneno ha dejado sin PS (hasta la 3.ª generación) o a los que se les pasa.
+        const faints = fieldGen(config, 'poisonDamage') < 4;
+        for (const { uid } of this.session.requirePlayer().data.party) {
+          const mon = this.session.requirePlayer().data.party.find((m) => m.uid === uid);
+          if (!mon || !poisonedOut(mon, config)) continue;
+          const cured = { ...(faints ? adjustFriendship(mon, 'faint_field_poison', { mapSection: this.session.currentMap?.data.regionMapSection ?? null }) : mon), status: NO_STATUS };
+          const player = this.session.requirePlayer();
+          this.session.player = player.with({ party: player.data.party.map((m) => (m.uid === uid ? cured : m)) });
+          if (!silent) await this.presenter.showMessage(textPages(faints ? 'field.poison_fainted' : 'gText_PkmnFainted_FldPsn', { STR_VAR_1: mon.nickname ?? this.speciesName(mon.speciesId) }), { ask: 'none' });
+        }
+        if (!silent) await this.presenter.closeMessage();
+        // Sin nadie en pie: FLDPSN_WHITEOUT, o FLDPSN_FRONTIER_WHITEOUT en las instalaciones, que tienen su propio final.
+        const player = this.session.requirePlayer();
+        const engine = await this.engineReady();
+        const facility = isFrontierPlace(config.frontier, this.session.currentMap?.id, 'pyramidFloor', 'pyramidTop', 'pikePaths', 'pikeNormal', 'pikeWild');
+        // FLDPSN_NO_WHITEOUT (0), FLDPSN_WHITEOUT (1) y FLDPSN_FRONTIER_WHITEOUT (2).
+        const lost = player.firstAblePokemon() ? 0 : facility || (config.trainerHill && (await this.trainerHill?.inChallenge(config.trainerHill))) ? 2 : 1;
+        return engine.patch(run, { temps: { VAR_RESULT: lost } });
       }
       case 'fruit_tree.look':
       case 'fruit_tree.pick': {
@@ -1377,7 +1426,7 @@ export class ScriptRunner {
         const engine = await this.engineReady();
         const strVars = [...run.strVars];
         const block = chosen >= 0 ? blocks[chosen] : undefined;
-        if (block && player.data.safari) {
+        if (block && player.data.safari && !feature(config, 'feeders.disabled')) {
           // PokeblockAction_UseOnPokeblockFeeder: se pone en el comedero y se gasta del estuche.
           const { dx, dy } = { up: { dx: 0, dy: -1 }, down: { dx: 0, dy: 1 }, left: { dx: -1, dy: 0 }, right: { dx: 1, dy: 0 } }[player.facing];
           const feeders = placeOnFeeder(player.data.safari.feeders ?? [], String(player.mapId), player.position.x + dx, player.position.y + dy, block);
@@ -1828,7 +1877,7 @@ export class ScriptRunner {
           if (!sp) return [0, 0, 0, 0, 0, 0];
           const ivs = { hp: iv, attack: iv, defense: iv, speed: iv, spAttack: iv, spDefense: iv };
           const evs = { hp: 0, attack: 0, defense: 0, speed: 0, spAttack: 0, spDefense: 0, ...mon.evs };
-          const st = calculateStats(sp.baseStats, ivs, evs as never, level, mon.nature as never, mon.speciesId === 'shedinja');
+          const st = calculateStats(sp.baseStats, ivs, evs as never, level, mon.nature as never, mon.speciesId === 'shedinja' || !!sp.singleHp);
           // CalcDomeMonStats guarda las estadísticas (menos los PS) en un u8.
           return [st.hp, st.attack & 0xff, st.defense & 0xff, st.speed & 0xff, st.spAttack & 0xff, st.spDefense & 0xff];
         };
@@ -2255,10 +2304,13 @@ export class ScriptRunner {
     const number = (id: string): number => this.data?.constants?.[`ITEM_${id.toUpperCase()}`] ?? 0;
     const player = this.session.requirePlayer();
     const owned = sprays.filter((id) => player.inventory.quantityOf(ItemId(id)) > 0);
+    // I_VAR_LAST_REPEL_LURE_USED: el último que se usó va el primero, si queda.
+    const used = feature(config, 'items.lastSprayVariable') ? owned.indexOf(player.data.lastSprayItem ?? '') : -1;
+    if (used > 0) owned.unshift(...owned.splice(used, 1));
     const temps: Record<string, number> = { ...run.temps };
     const result = resultVar ?? 'VAR_RESULT';
     if (action === 'spray.last_type') temps[result] = number(sprays[0] ?? 'repel');
-    else if (action === 'spray.count') temps[result] = owned.length;
+    else if (action === 'spray.count') temps[result] = feature(config, 'items.sprayMenu') ? owned.length : Math.min(1, owned.length);
     else if (action === 'spray.first') temps[result] = owned[0] ? number(owned[0]) : 0;
     else if (action === 'spray.menu') {
       // DrawSprayMenu: los que hay (sus números en VAR_0x8004 y siguientes), CANCEL al final y VAR_0x8003 = cuántos.
@@ -2276,7 +2328,10 @@ export class ScriptRunner {
       const id = sprays.find((s) => number(s) === chosenNumber);
       const item = id ? await this.repository.getItem(ItemId(id)).catch(() => null) : null;
       const steps = item && (item.effect.kind === 'repel' || item.effect.kind === 'lure') ? item.effect.steps : 0;
-      this.session.player = this.session.requirePlayer().with({ repelStepsLeft: steps });
+      const variable = feature(config, 'items.lastSprayVariable');
+      let sprayed = this.session.requirePlayer().with({ repelStepsLeft: steps, ...(id && variable ? { lastSprayItem: id } : {}) });
+      if (typeof variable === 'string') sprayed = sprayed.setVar(variable, chosenNumber);
+      this.session.player = sprayed;
     }
     return engine.patch(run, { temps });
   }
@@ -2829,7 +2884,7 @@ export class ScriptRunner {
     const config = await this.gameConfig();
     const onAir = radioEffect(config.radio, this.session.radioSong);
     return {
-      ignoreAbility, time: this.session.encounterTime, flute: onAir?.rate ?? fluteOf(player, config.field.fluteFlags), broadcast: onAir?.broadcast ?? null, weather: this.session.weather,
+      rules: config, ignoreAbility, time: this.session.encounterTime, flute: onAir?.rate ?? fluteOf(player, config.field.fluteFlags), broadcast: onAir?.broadcast ?? null, weather: this.session.weather,
       leadHoldEffect: held?.holdEffect ?? null, typesOf: (id) => types.get(id) ?? [],
     };
   }
@@ -4977,6 +5032,7 @@ export class ScriptRunner {
         await this.ensureVisible();
         const { formItems, wallpapers, secretBases, seals: sealsConfig } = await this.gameConfig();
         const deps = {
+          rules: await this.gameConfig(),
           species: await this.repository.getAllSpecies(), fusions: formItems?.fusions ?? [], session: this.session, repository: this.repository, presenter: this.presenter, audio: this.audio, events: this.events, wallpapers,
           ...(this.recap ? { recap: this.recap } : {}),
           // Las cápsulas salen siempre que el juego tenga sellos; sin ninguno, se dice.
@@ -6601,8 +6657,8 @@ export class ScriptRunner {
       // Con un guion solo evolucionan los del equipo.
       for (const mon of boxed) if (mode === 'evolution' || !(await this.suits(mode, mon, moveId, temps))) excluded.add(mon.uid as string);
     }
-    if (this.presenter.runPokemonStorage) {
-      const deps = { session: this.session, repository: this.repository, presenter: this.presenter, audio: this.audio, events: this.events, wallpapers: (await this.gameConfig()).wallpapers };
+    if (this.presenter.runPokemonStorage && feature(await this.gameConfig(), 'pc.chooseFromBoxes')) {
+      const deps = { session: this.session, repository: this.repository, presenter: this.presenter, audio: this.audio, events: this.events, wallpapers: (await this.gameConfig()).wallpapers, rules: await this.gameConfig() };
       return new PokemonStorageFlow(deps).chooseMon((mon) => excluded.has(mon.uid as string), mode === 'daycare');
     }
     const party = player.data.party;
@@ -6692,7 +6748,7 @@ export class ScriptRunner {
     const rules = config.fishing;
     const lead = player.data.party.find((m) => m.currentHp > 0) ?? player.data.party[0];
     const stickyLead = !!lead && rules.stickyAbilities.includes(lead.abilityId as string);
-    const plan = planFishing(rod, rules, this.random, { hasMons: hasFishingMons(map, rod, this.session.encounterTime), stickyLead, bonus: fishingBonus(config, player, map, timeOfDay(this.hour(), config.timesOfDay)) });
+    const plan = planFishing(rod, rules, this.random, { hasMons: hasFishingMons(map, rod, this.session.encounterTime), stickyLead, bonus: fishingBonus(config, player, map, timeOfDay(this.hour(), config.timesOfDay)), simple: fieldGen(config, 'fishingMinigame') <= 2 });
     this.running = true;
     let result: FishingResult;
     try {
@@ -7386,7 +7442,11 @@ export class ScriptRunner {
     // El color: el que diga el guion o, si no es un huevo, el que toque.
     const forced = giftShiny(details);
     const shiny = forced !== undefined ? { forced } : egg ? undefined : shinyOdds(await this.gameConfig(), player);
-    const template = Object.keys(details).length > 0 ? giftTemplate(species, at, details) : undefined;
+    const asked = Object.keys(details).length > 0 ? giftTemplate(species, at, details) : undefined;
+    // En la 6.ª y la 7.ª generación, Sincronía también cuenta en los regalos, si el guion no pide una naturaleza.
+    const nature = egg || details.nature !== undefined ? null
+      : synchronizedNature(player, 'gift', { rules: await this.gameConfig(), random: this.random, undiscovered: species.eggGroups?.[0] === 'no_eggs_discovered' });
+    const template = nature ? { ...(asked ?? giftTemplate(species, at, details)), nature } : asked;
     const mon = this.factory.create(
       { species, level: at, moves, originalTrainer: { name: player.data.name, id: player.data.trainerId }, ...(template ? { template } : {}), ...(shiny ? { shiny } : {}) },
       this.random,

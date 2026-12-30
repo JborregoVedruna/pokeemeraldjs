@@ -1,3 +1,4 @@
+import { evsPerStat } from '../../../pokemon/Stats';
 import { slidesAtStart, slidesAtTurnEnd, slidesOnFaint, slidesOnReplacement } from './SlideCues';
 import { PERMANENT } from '../../../battle/BattleOpening';
 import { applyOpening } from './OpeningEffects';
@@ -1285,7 +1286,8 @@ export class TurnBasedBattleEngine implements BattleEngine {
         maxHp: wild.stats.hp, currentHp: wild.currentHp, level: wild.level, catchRate, status: wild.status, ballMultiplier: multiplier, flatBonus, guaranteed: sure || base >= 255,
         rules: this.catalog,
         ...(context.badges !== undefined ? { badges: context.badges } : {}),
-        ...(context.dexSize ? { critical: { caught: context.caught ?? 0, dexSize: context.dexSize, charm: context.charm ?? false, owned: context.owned ?? false } } : {}),
+        // OW_ALLOW_CRITICAL_CAPTURE_SAFARI.
+        ...(context.dexSize && (draft.field['safariBalls'] === undefined || feature(this.catalog, 'safari.criticalCapture')) ? { critical: { caught: context.caught ?? 0, dexSize: context.dexSize, charm: context.charm ?? false, owned: context.owned ?? false } } : {}),
       },
       this.random,
     );
@@ -2142,7 +2144,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
       const mon = draft.pokemonByUid('player', uid);
       if (!mon) continue;
       draft.setField(`trained:${uid}`, 1);
-      const evs = addEffortValues(mon.evs, effortGain(species.evYield, mon.heldItemId ? this.catalog.items.get(mon.heldItemId) : undefined, pokerus && !!mon.pokerus), evLimit);
+      const evs = addEffortValues(mon.evs, effortGain(species.evYield, mon.heldItemId ? this.catalog.items.get(mon.heldItemId) : undefined, pokerus && !!mon.pokerus), evLimit, evsPerStat(this.catalog));
       // B_MAX_LEVEL_EV_GAINS: al nivel 100 aún gana EV.
       if (mon.level >= 100) {
         if (gen(this.catalog, 'maxLevelEvGains') >= 5) draft.updatePokemon('player', uid, { evs });

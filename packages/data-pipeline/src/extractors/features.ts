@@ -1,4 +1,4 @@
-import { ALWAYS, BATTLE_RULES, FEATURES, type BattleRule, type FeatureConfig, type FeatureId } from '@pokejs/core';
+import { ALWAYS, BATTLE_RULES, FEATURES, type BattleRule, type FeatureConfig, type FeatureId, type FieldRule } from '@pokejs/core';
 import type { ExtractContext } from '../lib/Extractor';
 
 /**
@@ -13,8 +13,35 @@ const GENERATIONS = { GEN_3: 'gen3', GEN_4: 'gen4', GEN_5: 'gen5', GEN_6_XY: 'ge
 export const ruleDefine = (rule: BattleRule): string => `B_${rule.replace(/[A-Z]/g, '_$&').toUpperCase()}`;
 const RULE_DEFINES = Object.fromEntries(BATTLE_RULES.map((id) => [`rules.${id}`, { generation: ruleDefine(id) }])) as unknown as Readonly<Record<`rules.${BattleRule}`, Rule>>;
 
+/** El `#define` de cada regla de fuera del combate. */
+export const FIELD_DEFINES: Readonly<Record<FieldRule, string>> = {
+  runningIndoors: 'OW_RUNNING_INDOORS', poisonDamage: 'OW_POISON_DAMAGE',
+  pcMenuOrder: 'OW_PC_MOVE_ORDER', pcButtonB: 'OW_PC_PRESS_B', pcReleasedItem: 'OW_PC_RELEASE_ITEM',
+  synchronizeNature: 'OW_SYNCHRONIZE_NATURE', superLuck: 'OW_SUPER_LUCK', infiltrator: 'OW_INFILTRATOR', harvest: 'OW_HARVEST',
+  lightningRod: 'OW_LIGHTNING_ROD', stormDrain: 'OW_STORM_DRAIN', flashFire: 'OW_FLASH_FIRE',
+  evolutionLevelOneMoves: 'P_EVOLUTION_LEVEL_1_LEARN', friendshipEvolution: 'P_FRIENDSHIP_EVO_THRESHOLD', splitEvolutionBall: 'P_SHEDINJA_BALL', everstoneExceptions: 'P_KADABRA_EVERSTONE',
+  maleSpeciesOffspring: 'P_NIDORAN_M_DITTO_BREED', incenseBreeding: 'P_INCENSE_BREEDING', ballInheritance: 'P_BALL_INHERITANCE', moveInheritance: 'P_MOVE_INHERITANCE',
+  natureInheritance: 'P_NATURE_INHERITANCE', abilityInheritance: 'P_ABILITY_INHERITANCE', eggMoveTransfer: 'P_EGG_MOVE_TRANSFER',
+  evCap: 'P_EV_CAP', legendaryIvs: 'P_LEGENDARY_PERFECT_IVS', berryEvJump: 'I_BERRY_EV_JUMP',
+  formMenuBaseMove: 'I_ROTOM_CATALOG_THUNDER_SHOCK', heldBerryJuice: 'P_SHUCKLE_BERRY_JUICE', repelFainted: 'I_REPEL_INCLUDE_FAINTED',
+  fishingMinigame: 'I_FISHING_MINIGAME', fishingEnvironment: 'I_FISHING_ENVIRONMENT',
+  contestCategories: 'C_UPDATED_MOVE_CATEGORIES', contestEffects: 'C_UPDATED_MOVE_EFFECTS',
+};
+/** Las mismas, como funciones. */
+const FIELD_FEATURE_DEFINES = Object.fromEntries(Object.entries(FIELD_DEFINES).map(([id, define]) => [`mechanics.${id}`, { generation: define }])) as unknown as Readonly<Record<`mechanics.${FieldRule}`, Rule>>;
+
 export const FEATURE_DEFINES: Readonly<Record<FeatureId, Rule>> = {
   ...RULE_DEFINES,
+  ...FIELD_FEATURE_DEFINES,
+  'feeders.disabled': 'OW_DISABLE_POKEFEEDERS',
+  'feeders.natureChance': 'OW_POKEFEEDER_FORCE_NATURE_CHANCE',
+  'safari.criticalCapture': 'OW_ALLOW_CRITICAL_CAPTURE_SAFARI',
+  'pc.chooseFromBoxes': 'OW_CHOOSE_FROM_PC_AND_PARTY',
+  'items.sprayMenu': 'I_REPEL_LURE_MENU',
+  'items.lastSprayVariable': 'I_VAR_LAST_REPEL_LURE_USED',
+  'pokemon.singleHp': 'P_BASE_HP_1_SHEDINJA_HANDLING',
+  'pokedex.units': { define: 'UNITS', choices: { UNITS_IMPERIAL: 'imperial', UNITS_METRIC: 'metric' } },
+  'pokedex.gaps': { define: 'P_SKIP_POKEDEX_GAPS', choices: { DONT_SKIP_GAPS: 'all', SKIP_GAPS_EXCEPT_ONE: 'one', SKIP_GAPS_EXCEPT_BEFORE_AFTER: 'around', SKIP_ALL_GAPS: 'none' } },
   'followers.enabled': 'OW_FOLLOWERS_ENABLED',
   'followers.bobbing': 'OW_FOLLOWERS_BOBBING',
   'followers.pokeballs': 'OW_FOLLOWERS_POKEBALLS',

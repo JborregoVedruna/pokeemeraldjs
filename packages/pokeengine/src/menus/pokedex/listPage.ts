@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import { text as tr, type PokedexEntry, type PokedexListing, type Species } from '@pokejs/core';
+import { feature, text as tr, type PokedexEntry, type PokedexListing, type Species } from '@pokejs/core';
 import { fontToFit } from '../../gba/GbaFonts';
 import { GbaText } from '../../gba/GbaText';
 import { everyFrame } from '../screenFx';
@@ -70,7 +70,8 @@ export const runListPage = async (dex: DexView, listing: PokedexListing, fade: D
       const y = i * ROW;
       const style = { font: 'narrow', colors: colors.text } as const;
       const name = e.seen && e.species ? e.species.name : tr('pokedex.sText_TenDashes');
-      const number = String(e.number).padStart(digits, '0');
+      // Con un hueco por grupo, su número son guiones.
+      const number = !e.seen && feature(dex.config, 'pokedex.gaps') === 'one' ? '-'.repeat(digits) : String(e.number).padStart(digits, '0');
       const line: Phaser.GameObjects.GameObject[] = [
         new GbaText(scene, skin ? 20 : 18 * 8, y + 1, skin ? number : `{NO}${number}`, style),
         new GbaText(scene, skin ? 43 : 22 * 8, y + 1, name, { ...style, font: fontToFit(name, 'narrow', skin ? 63 : 50) }),

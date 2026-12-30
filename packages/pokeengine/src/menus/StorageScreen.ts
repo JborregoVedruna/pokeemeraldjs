@@ -606,8 +606,8 @@ export const runStorage = async (ctx: MenuContext, c: StorageController): Promis
         continue;
       }
       if (b === 'b') {
-        // OW_PC_PRESS_B = GEN_LATEST (Gen 4+): con un Pokémon en la mano, B lo deja donde está la mano.
-        if (c.holding() && spotOf()) {
+        // OW_PC_PRESS_B: desde la 4.ª generación, con un Pokémon en la mano, B lo deja donde está la mano.
+        if (c.holding() && !c.keepsHeldOnB && spotOf()) {
           await dropHeld();
           continue;
         }

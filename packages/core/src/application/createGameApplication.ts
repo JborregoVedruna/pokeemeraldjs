@@ -309,6 +309,8 @@ export const createGameApplication = (driven: DrivenPorts, services: DomainServi
         return ok(undefined);
       }
     }
+    // El veneno al andar (UpdatePoisonStepCounter), hasta la 4.ª generación.
+    if (session.requirePlayer().stat('steps') !== stepsBefore && (await scripts.poisonStep())) return ok(undefined);
     // Pasos de la guardería y de los huevos (TryStartStepCountScript): si eclosiona uno, no hay encuentro.
     if (session.requirePlayer().stat('steps') !== stepsBefore && (await scripts.daycareStep())) return ok(undefined);
     // Revanchas y llamadas del MATCH CALL (TryStartMatchCall, después de los huevos).
@@ -334,7 +336,7 @@ export const createGameApplication = (driven: DrivenPorts, services: DomainServi
       if (contestant) return done(await startWildBattle.execute(contestant));
       // TryStartRoamerEncounter: en la ruta del errante, a veces es él (con Repelente, solo si su nivel lo deja).
       const walker = session.requirePlayer();
-      const repel = repelLevel(walker);
+      const repel = repelLevel(walker, await scripts.gameConfig());
       const roamer = await roamers.tryEncounter(String(walker.mapId), repel);
       if (roamer) return done(await startWildBattle.execute(encounter, { opponent: roamer, roamer: true }));
       // DoMassOutbreakEncounterTest + SetUpMassOutbreakEncounter: en la hierba de la ruta del brote, su Pokémon con sus

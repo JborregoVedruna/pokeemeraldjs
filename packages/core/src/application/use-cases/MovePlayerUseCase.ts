@@ -1,3 +1,4 @@
+import { fieldGen } from '../../domain/config/FieldRules';
 import { Doors } from '../world/Doors';
 import { checkRotatingGates, rotateOrientation } from '../../domain/world/RotatingGates';
 import { radioEffect } from '../../domain/radio/Radio';
@@ -101,6 +102,7 @@ export class MovePlayerUseCase {
     const onAir = radioEffect(this.config?.radio, this.session.radioSong);
     const behavior = (at: TilePosition) => (map.contains(at) ? map.tileAt(at).behavior : null);
     return {
+      ...(this.config ? { rules: this.config } : {}),
       immune: this.session.wildImmunitySteps < WILD_IMMUNITY_STEPS,
       time: this.session.encounterTime,
       disabled: !feature(this.config, 'encounters.random') || featureOn(this.config, 'encounters.disabledFlag', player),
@@ -165,7 +167,8 @@ export class MovePlayerUseCase {
     }
 
     const result = this.overworld.step(
-      { player, map, direction: input.direction, running: input.running, occupied, pushable, bikeSpeed: this.session.bikeSpeed, hop: input.hop ?? input.running, slide: input.slide ?? false, ...(input.creep ? { creep: true } : {}), ...(input.slowStairs ? { slowStairs: true } : {}), ...(field.singleBike ? { singleBike: true } : {}), ...(field.surfUnderBridges ? { surfUnderBridges: true } : {}), ...(input.forced ? { forced: input.forced } : {}), encounters: await this.encounterContext(player, map, input.direction) },
+      // IsRunningDisallowed: en la 3.ª generación, bajo techo no se corre.
+      { player, map, direction: input.direction, running: input.running && (map.data.allowRunning !== false || fieldGen(this.config, 'runningIndoors') !== 3), occupied, pushable, bikeSpeed: this.session.bikeSpeed, hop: input.hop ?? input.running, slide: input.slide ?? false, ...(input.creep ? { creep: true } : {}), ...(input.slowStairs ? { slowStairs: true } : {}), ...(field.singleBike ? { singleBike: true } : {}), ...(field.surfUnderBridges ? { surfUnderBridges: true } : {}), ...(input.forced ? { forced: input.forced } : {}), encounters: await this.encounterContext(player, map, input.direction) },
       this.random,
     );
     this.session.bikeSpeed = result.bikeSpeed ?? 0;

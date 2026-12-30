@@ -89,7 +89,7 @@ export class VisibleWildService {
   async collides(): Promise<boolean> {
     const config = await this.gameConfig();
     const player = this.session.requirePlayer();
-    return !(feature(config, 'visibleWild.repelStopsCollision') && repelLevel(player) !== null);
+    return !(feature(config, 'visibleWild.repelStopsCollision') && repelLevel(player, config) !== null);
   }
 
   // ------------------------------------------------------------------ el mapa
@@ -170,7 +170,7 @@ export class VisibleWildService {
   /** Los que ya no se ven, y los que ahuyenta el Repelente. */
   private async leave(): Promise<void> {
     const player = this.session.requirePlayer();
-    const repel = repelLevel(player);
+    const repel = repelLevel(player, await this.repository.getGameConfig());
     const at = player.position;
     for (const [id, creature] of [...this.creatures]) {
       const o = this.session.objects.get(id);
@@ -212,7 +212,7 @@ export class VisibleWildService {
     if (ready === undefined && wildEncounterMethod(tile.behavior, mode === 'surf' ? 'surf' : mode === 'underwater' ? 'underwater' : 'land') === null) return false;
     const info = await this.pick(config, at, zone, ready ?? null);
     if (!info || (feature(config, 'visibleWild.specialOnly') && info.category === 'wild')) return false;
-    if (info.level < (repelLevel(player) ?? 0) || scaresAway(player, info.level, this.random)) return false;
+    if (info.level < (repelLevel(player, config) ?? 0) || scaresAway(player, info.level, this.random)) return false;
     this.species ??= (await this.repository.getAllSpecies()) as ReadonlyMap<string, Species>;
     if (!this.species.get(info.species)?.sprites.overworld) return false;
     if (full) await this.despawn(slot!);

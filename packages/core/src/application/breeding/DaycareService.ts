@@ -74,8 +74,8 @@ export class DaycareService {
 
   /** Lo que el juego dice de la guardería, y las reglas de crianza de la generación elegida. */
   private async breeding(): Promise<{ config: BreedingConfig | null; rules: BreedingRules }> {
-    const config = (await this.gameConfig()).breeding ?? null;
-    return { config, rules: config ? { eggCycleLength: config.eggCycleLength, hatchLevel: config.hatchLevel, incubatorAbilities: config.incubatorAbilities, scatterbugForm: config.scatterbugForm, specialMoveItems: config.specialMoveItems ?? DEFAULT_BREEDING_RULES.specialMoveItems } : DEFAULT_BREEDING_RULES };
+    const { breeding: config = null, features } = await this.gameConfig();
+    return { config, rules: config ? { eggCycleLength: config.eggCycleLength, hatchLevel: config.hatchLevel, incubatorAbilities: config.incubatorAbilities, scatterbugForm: config.scatterbugForm, specialMoveItems: config.specialMoveItems ?? DEFAULT_BREEDING_RULES.specialMoveItems, ...(config.incenseBabies ? { incenseBabies: config.incenseBabies } : {}), ...(features ? { features } : {}) } : DEFAULT_BREEDING_RULES };
   }
 
   /** Especies, movimientos y objetos, que hacen falta para criar. */
@@ -195,7 +195,7 @@ export class DaycareService {
           if (!updated.ok) return none;
           without = updated.value;
         }
-        this.session.player = this.setDaycare(this.forgetVoice(without), depositInDaycare(daycare, mon, catalog));
+        this.session.player = this.setDaycare(this.forgetVoice(without), depositInDaycare(daycare, mon, catalog, await this.gameConfig()));
         return none;
       }
       // gStringVar1 = mote, gStringVar2 = coste; VAR_0x8005 = coste.

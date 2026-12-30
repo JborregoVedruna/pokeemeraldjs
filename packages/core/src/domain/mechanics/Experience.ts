@@ -83,11 +83,11 @@ export const effortGain = (yielded: EffortValues, item: { readonly holdEffect?: 
   })) as unknown as EffortValues;
 
 /** Suma los EV de rendimiento respetando los topes (252 por stat y, en total, 510 o el tope del juego). */
-export const addEffortValues = (current: EffortValues, gain: EffortValues, max: number = MAX_EV_TOTAL): EffortValues => {
+export const addEffortValues = (current: EffortValues, gain: EffortValues, max: number = MAX_EV_TOTAL, perStat: number = MAX_EV_PER_STAT): EffortValues => {
   let total = STAT_NAMES.reduce((acc, s) => acc + current[s], 0);
   const next = { ...current } as Record<keyof EffortValues, number>;
   for (const stat of STAT_NAMES) {
-    const room = Math.min(MAX_EV_PER_STAT - next[stat], max - total);
+    const room = Math.min(perStat - next[stat], max - total);
     const add = Math.max(0, Math.min(gain[stat], room));
     next[stat] += add;
     total += add;

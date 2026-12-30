@@ -1,4 +1,5 @@
 import { RULE_FEATURES } from './BattleRules';
+import { FIELD_FEATURES } from './FieldRules';
 import type { PlayerState } from '../player/PlayerState';
 
 /**
@@ -43,6 +44,24 @@ export const ALWAYS = '*';
 export const FEATURES = {
   // ---- la generación de cada regla de combate
   ...RULE_FEATURES,
+  // ---- y la de cada regla de fuera del combate (FieldRules.ts)
+  ...FIELD_FEATURES,
+  /** Los comederos del Safari: que no sirvan y la probabilidad (%) de que influyan en la naturaleza. */
+  'feeders.disabled': onOff(),
+  'feeders.natureChance': amount(80),
+  /** En el Safari puede haber capturas críticas. */
+  'safari.criticalCapture': onOff(true),
+  /** chooseboxmon enseña también las cajas; si no, solo el equipo. */
+  'pc.chooseFromBoxes': onOff(true),
+  /** Al gastarse el Repelente se elige cuál usar; si no, se ofrece el primero. Con una variable, el último que se usó. */
+  'items.sprayMenu': onOff(true),
+  'items.lastSprayVariable': variable(),
+  /** Los que solo tienen 1 PS de base se tratan todos como Shedinja: siempre 1 PS. */
+  'pokemon.singleHp': onOff(),
+  /** Las medidas de la Pokédex, en pies y libras o en metros y kilos. */
+  'pokedex.units': choice('imperial', ['imperial', 'metric']),
+  /** Los huecos de la Pokédex: se ven todos, uno por grupo, los de al lado de uno visto o ninguno. */
+  'pokedex.gaps': choice('all', ['all', 'one', 'around', 'none']),
   // ---- quien sigue al jugador: su Pokémon (OW_FOLLOWERS_*) o un personaje (follower_npc.h)
   'followers.enabled': onOff(),
   'followers.bobbing': onOff(true),

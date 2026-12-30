@@ -8288,6 +8288,7 @@
     "category": "Mouse",
     "description": "",
     "neverRandom": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 0,
@@ -14123,6 +14124,7 @@
     "category": "Mouse",
     "description": "",
     "neverRandom": true,
+    "perfectIvs": 6,
     "levelUpMoves": [
       {
         "level": 1,
@@ -21705,7 +21707,7 @@
         "conditions": [
           {
             "kind": "min_friendship",
-            "value": 0
+            "value": 160
           }
         ]
       }
@@ -25132,7 +25134,7 @@
         "conditions": [
           {
             "kind": "min_friendship",
-            "value": 0
+            "value": 160
           }
         ]
       }
@@ -46766,6 +46768,7 @@
     "category": "Bone Keeper",
     "description": "",
     "neverRandom": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 0,
@@ -49593,7 +49596,7 @@
         "conditions": [
           {
             "kind": "min_friendship",
-            "value": 0
+            "value": 160
           }
         ]
       }
@@ -57288,7 +57291,7 @@
         "conditions": [
           {
             "kind": "min_friendship",
-            "value": 0
+            "value": 160
           },
           {
             "kind": "knows_move_type",
@@ -57305,7 +57308,7 @@
         "conditions": [
           {
             "kind": "min_friendship",
-            "value": 0
+            "value": 160
           },
           {
             "kind": "time",
@@ -57323,7 +57326,7 @@
         "conditions": [
           {
             "kind": "min_friendship",
-            "value": 0
+            "value": 160
           },
           {
             "kind": "time",
@@ -57761,6 +57764,7 @@
     "category": "Evolution",
     "description": "",
     "neverRandom": true,
+    "perfectIvs": 6,
     "levelUpMoves": [
       {
         "level": 1,
@@ -61596,6 +61600,7 @@
     "category": "Freeze",
     "description": "Articuno is a legendary bird Pokémon that\ncan control ice. The flapping of its wings\nchills the air. As a result, it is said that\nwhen this Pokémon flies, snow will fall.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -61858,6 +61863,7 @@
     "category": "Cruel",
     "description": "It fires beams that immobilize opponents\nas if they had been frozen solid.\nIts feather-like blades of psychic energy\nrip through thick iron sheets like paper.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -62064,6 +62070,7 @@
     "category": "Electric",
     "description": "Zapdos is a legendary bird Pokémon that\nhas the ability to control electricity.\nIt usually lives in thunderclouds. It gains\npower if it is stricken by lightning bolts.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -62324,6 +62331,7 @@
     "category": "Strong Legs",
     "description": "When its feathers rub together, they\nproduce a crackling sound like the\nzapping of electricity. Apparently, it runs\nthrough the mountains at over 180 mph.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -62538,6 +62546,7 @@
     "category": "Flame",
     "description": "Moltres is a legendary bird Pokémon\nthat can control fire. If injured, it is said\nto dip its body in the molten magma of\na volcano to burn and heal itself.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -62794,6 +62803,7 @@
     "category": "Malevolent",
     "description": "This Pokémon's sinister, flame-like aura\nwill consume the spirit of any creature\nit hits. Victims become burned-out\nshadows of themselves.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -64202,6 +64212,7 @@
     "category": "Genetic",
     "description": "A Pokémon that was created by genetic\nmanipulation. However, even though the\nscientific power of humans made its body,\nthey failed to give it a warm heart.",
     "restrictedLegendary": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -64572,6 +64583,7 @@
     "description": "Psychic power has augmented its muscles.\nIt has a grip strength of one ton and can\nsprint a hundred meters in two seconds\nflat!",
     "restrictedLegendary": true,
     "neverRandom": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -64911,6 +64923,7 @@
     "description": "Despite its diminished size, its mental\npower has grown phenomenally. With a mere\nthought, it can smash a skyscraper to\nsmithereens.",
     "restrictedLegendary": true,
     "neverRandom": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -65252,6 +65265,7 @@
     "category": "New Species",
     "description": "A Mew is said to possess the genes of all\nPokémon. It is capable of making itself\ninvisible at will, so it entirely avoids\nnotice even if it approaches people.",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -72222,7 +72236,7 @@
         "conditions": [
           {
             "kind": "min_friendship",
-            "value": 0
+            "value": 160
           }
         ]
       }
@@ -72732,7 +72746,7 @@
         "conditions": [
           {
             "kind": "min_friendship",
-            "value": 0
+            "value": 160
           }
         ]
       }
@@ -72998,7 +73012,7 @@
         "conditions": [
           {
             "kind": "min_friendship",
-            "value": 0
+            "value": 160
           }
         ]
       }
@@ -73301,7 +73315,7 @@
         "conditions": [
           {
             "kind": "min_friendship",
-            "value": 0
+            "value": 160
           }
         ]
       }
@@ -97342,6 +97356,7 @@
     "category": "Thunder",
     "description": "Raikou embodies the speed of lightning.\nIts roars send shock waves shuddering\nthrough the air and ground as if\nlightning bolts were crashing down.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -97607,6 +97622,7 @@
     "category": "Volcano",
     "description": "Entei embodies the passion of magma.\nIt is thought to have been born in the\neruption of a volcano. It blasts fire that\nconsumes all that it touches.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -97871,6 +97887,7 @@
     "category": "Aurora",
     "description": "Suicune embodies the compassion of\na pure spring of water. It runs across\nthe land with gliding elegance. It has the\npower to purify dirty water.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -99354,6 +99371,7 @@
     "category": "Diving",
     "description": "Lugia is so powerful even a light\nfluttering of its wings can blow apart\nhouses. As a result, it chooses to live out\nof sight deep under the sea.",
     "restrictedLegendary": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -99645,6 +99663,7 @@
     "category": "Rainbow",
     "description": "Its feathers--which glow in seven colors\ndepending on the angle at which they are\nstruck by light--are thought to bring joy.\nIt is said to live at the foot of a rainbow.",
     "restrictedLegendary": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -99921,6 +99940,7 @@
     "category": "Time Travel",
     "description": "This Pokémon came from the future by\ncrossing over time. It is thought that so\nlong as Celebi appears, a bright and\nshining future awaits us.",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -114454,7 +114474,7 @@
         "conditions": [
           {
             "kind": "min_friendship",
-            "value": 0
+            "value": 160
           }
         ]
       }
@@ -141069,6 +141089,7 @@
     "category": "Rock Peak",
     "description": "A Pokémon that is made entirely of rocks\nand boulders. If parts of its body chip off\nin battle, Regirock repairs itself by\nadding new rocks.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -141323,6 +141344,7 @@
     "category": "Iceberg",
     "description": "Its entire body is made of Antarctic ice.\nAfter extensive studies, researchers\nbelieve the ice was formed during an\nice age.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -141573,6 +141595,7 @@
     "category": "Iron",
     "description": "Its body is harder than any other kind of\nmetal. The body metal is composed of a\nmysterious substance. Not only is it hard,\nit shrinks and stretches flexibly.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -141838,6 +141861,7 @@
     "category": "Eon",
     "description": "They make a small herd of only several\nmembers. They rarely make contact with\npeople or other Pokémon. They disappear\nif they sense enemies.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -142155,6 +142179,7 @@
     "description": "Its body is smaller than Mega Latios's\nbody. It is more agile and can make very\nsharp turns. When it Mega Evolves, its\ndefensive strength grows substantially.",
     "subLegendary": true,
     "neverRandom": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -142441,6 +142466,7 @@
     "category": "Eon",
     "description": "Even in hiding, it can detect the locations\nof others and sense their emotions since\nit has telepathy. Its intelligence allows\nit to understand human languages.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -142752,6 +142778,7 @@
     "description": "It's larger than Mega Latias, and can\nachieve higher speeds in flight.\nThis Pokémon can use its speed in battle\nto unleash a flurry of attacks.",
     "subLegendary": true,
     "neverRandom": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -143031,6 +143058,7 @@
     "category": "Sea Basin",
     "description": "Kyogre has appeared in mythology as the\ncreator of the sea. After long years of\nfeuding with Groudon, it took to sleep at\nthe bottom of the sea.",
     "restrictedLegendary": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -143287,6 +143315,7 @@
     "description": "When Kyogre roared, water poured forth\nand the seas spread outward.\nDark clouds enshrouded the world,\nand the deluge fell upon all…",
     "restrictedLegendary": true,
     "neverRandom": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -143512,6 +143541,7 @@
     "category": "Continent",
     "description": "Groudon has appeared in mythology as the\ncreator of the land. It sleeps in magma\nunderground and is said to make volcanoes\nerupt on awakening.",
     "restrictedLegendary": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -143803,6 +143833,7 @@
     "description": "When Groudon howled, the earth swelled and\nthe land grew wide. The sun blazed atop\nand all the world around the creature\nwas enveloped in incandescent heat.",
     "restrictedLegendary": true,
     "neverRandom": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -144063,6 +144094,7 @@
     "category": "Sky High",
     "description": "A Pokémon that flies endlessly in the\nozone layer. It is said it would descend\nto the ground if Kyogre and Groudon\nwere to fight.",
     "restrictedLegendary": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -144360,6 +144392,7 @@
     "description": "Particles stream from the filaments that\nextend from its jaw. They can control the\ndensity and humidity of the air, allowing\nRayquaza to manipulate the weather.",
     "restrictedLegendary": true,
     "neverRandom": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -144630,6 +144663,7 @@
     "category": "Wish",
     "description": "Jirachi is said to make wishes come true.\nWhile it sleeps, a tough crystalline shell\nenvelops the body to protect it from\nenemies.",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -144906,6 +144940,7 @@
     "category": "DNA",
     "description": "Deoxys emerged from a virus that came\nfrom space. It is highly intelligent and\ncan shoot lasers from the crystalline\norgan on its chest.",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -145202,6 +145237,7 @@
     "category": "DNA",
     "description": "This Deoxys has transformed into its\naggressive guise. It can fool enemies\nby altering its appearance.",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -145496,6 +145532,7 @@
     "category": "DNA",
     "description": "When it changes form, an aurora\nappears. It absorbs attacks by\naltering its cellular structure.",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -145799,6 +145836,7 @@
     "category": "DNA",
     "description": "A Pokémon that mutated from an\nextraterrestrial virus exposed to a laser\nbeam. Its body is configured for superior \nagility and speed.",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -150864,7 +150902,7 @@
         "conditions": [
           {
             "kind": "min_friendship",
-            "value": 0
+            "value": 160
           },
           {
             "kind": "time",
@@ -157759,7 +157797,7 @@
         "conditions": [
           {
             "kind": "min_friendship",
-            "value": 0
+            "value": 160
           }
         ]
       }
@@ -159488,7 +159526,7 @@
         "conditions": [
           {
             "kind": "min_friendship",
-            "value": 0
+            "value": 160
           },
           {
             "kind": "time",
@@ -163226,7 +163264,7 @@
         "conditions": [
           {
             "kind": "min_friendship",
-            "value": 0
+            "value": 160
           }
         ]
       }
@@ -163496,7 +163534,7 @@
         "conditions": [
           {
             "kind": "min_friendship",
-            "value": 0
+            "value": 160
           },
           {
             "kind": "time",
@@ -174785,6 +174823,7 @@
     "category": "Knowledge",
     "description": "Known as ”The Being of Knowledge,”\naccording to some sources, this Pokémon\nprovided people with the intelligence\nnecessary to solve various problems.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -175061,6 +175100,7 @@
     "category": "Emotion",
     "description": "Although it slumbers at the bottom of a\nlake, its spirit is said to leave its body\nand flitter on the water surface. It\ntaught humans of sorrow, pain, and joy.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -175336,6 +175376,7 @@
     "category": "Willpower",
     "description": "This Pokémon is said to have endowed\nhumans with the determination needed to\ndo things. It is thought that Uxie, Mesprit\nand Azelf all came from the same egg.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -175627,6 +175668,7 @@
     "category": "Temporal",
     "description": "A Pokémon spoken of in legend.\nIt completely controls the flow of time.\nIt uses its power to travel at will\nthrough the past and future.",
     "restrictedLegendary": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -175872,6 +175914,7 @@
     "category": "Temporal",
     "description": "Radiant light caused Dialga to take on a\nform bearing a striking resemblance to the\ncreator Pokémon. It wields such a colossal\nstrength that this might be its true form.",
     "restrictedLegendary": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -176117,6 +176160,7 @@
     "category": "Spatial",
     "description": "Palkia has the ability to distort space.\nIts total control over the boundaries of\nspace enable it to transport itself to\nfaraway places and other dimensions.",
     "restrictedLegendary": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -176364,6 +176408,7 @@
     "category": "Spatial",
     "description": "It soars across the sky in a form that\nresembles the creator of all things.\nPerhaps this imitation of appearance is a\nstrategy for gaining Arceus's powers.",
     "restrictedLegendary": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -176611,6 +176656,7 @@
     "category": "Lava Dome",
     "description": "Boiling blood, like magma, circulates\nthrough its body. It dwells in volcanic\ncaves, using its cross-shaped feet\nto crawl on ceilings and walls.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -176856,6 +176902,7 @@
     "description": "It's said that if it goes all out, it\ncan heat its body up to temperatures\nover 1.8 million degrees Fahrenheit.\nThis heat keeps enemies at bay.",
     "subLegendary": true,
     "neverRandom": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -177093,6 +177140,7 @@
     "category": "Colossal",
     "description": "There is an enduring legend that\nstates this Pokémon shaped Regirock,\nRegice, and Registeel out of clay, ice,\nand magma.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -177320,6 +177368,7 @@
     "category": "Renegade",
     "description": "This Pokémon is said to live in a world\non the reverse side of ours, where common\nknowledge is distorted and strange.\nIt was banished for its violence.",
     "restrictedLegendary": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -177572,6 +177621,7 @@
     "category": "Renegade",
     "description": "Giratina loses its legs upon changing into\nthis form. It's believed it hails from a\nworld where the heavens and the earth\nare as one.",
     "restrictedLegendary": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -177822,6 +177872,7 @@
     "category": "Lunar",
     "description": "Those who sleep holding one of\nCresselia's feathers are assured of\njoyful dreams. It is said to represent\nthe crescent moon.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -178045,6 +178096,7 @@
     "category": "Sea Drifter",
     "description": "When the water warms, they inflate the\nflotation sac on their heads and drift\nlanguidly on the sea in packs.\nIt always returns to where it was born.",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -178240,6 +178292,7 @@
     "category": "Seafaring",
     "description": "Water makes up 80% of its body.\nIt starts its life with a wondrous power\nthat permits it to bond with any kind\nof Pokémon.",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -178457,6 +178510,7 @@
     "category": "Pitch-Black",
     "description": "It chases people and Pokémon from its\nterritory by causing them to experience\ndeep, nightmarish slumbers. However,\nit means no harm.",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -178697,6 +178751,7 @@
     "description": "Its dark power blocks out the sun,\nplunging the surrounding area into\ndarkness. There is no escaping its\nevil eye.",
     "mythical": true,
     "neverRandom": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -178935,6 +178990,7 @@
     "category": "Gratitude",
     "description": "The flowers all over its body bloom if it is\nlovingly hugged and senses gratitude. It\ndissolves toxins in the air to transform\nruined land into a lush field of flowers.",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -179177,6 +179233,7 @@
     "category": "Gratitude",
     "description": "Upon taking in the scent of a particular\nrare flower, Shaymin is enveloped in light\nand its tiny body transforms, confering\nthe power of flight upon it.",
     "mythical": true,
+    "perfectIvs": 3,
     "skyBattleBanned": true,
     "frontierBanned": true,
     "levelUpMoves": [
@@ -179410,6 +179467,7 @@
     "category": "Alpha",
     "description": "",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -180014,6 +180072,7 @@
     "category": "Alpha",
     "description": "",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -180601,6 +180660,7 @@
     "category": "Alpha",
     "description": "",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -181188,6 +181248,7 @@
     "category": "Alpha",
     "description": "",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -181775,6 +181836,7 @@
     "category": "Alpha",
     "description": "",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -182362,6 +182424,7 @@
     "category": "Alpha",
     "description": "",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -182949,6 +183012,7 @@
     "category": "Alpha",
     "description": "",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -183536,6 +183600,7 @@
     "category": "Alpha",
     "description": "",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -184123,6 +184188,7 @@
     "category": "Alpha",
     "description": "",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -184710,6 +184776,7 @@
     "category": "Alpha",
     "description": "",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -185297,6 +185364,7 @@
     "category": "Alpha",
     "description": "",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -185884,6 +185952,7 @@
     "category": "Alpha",
     "description": "",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -186471,6 +186540,7 @@
     "category": "Alpha",
     "description": "",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -187058,6 +187128,7 @@
     "category": "Alpha",
     "description": "",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -187645,6 +187716,7 @@
     "category": "Alpha",
     "description": "",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -188232,6 +188304,7 @@
     "category": "Alpha",
     "description": "",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -188819,6 +188892,7 @@
     "category": "Alpha",
     "description": "",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -189406,6 +189480,7 @@
     "category": "Alpha",
     "description": "",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -189994,6 +190069,7 @@
     "category": "Victory",
     "description": "This Pokémon brings victory.\nIt is said that Trainers with Victini\nalways win, regardless of the type\nof encounter.",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -198057,7 +198133,7 @@
         "conditions": [
           {
             "kind": "min_friendship",
-            "value": 0
+            "value": 160
           }
         ]
       }
@@ -201759,7 +201835,7 @@
         "conditions": [
           {
             "kind": "min_friendship",
-            "value": 0
+            "value": 160
           }
         ]
       }
@@ -229860,6 +229936,7 @@
     "category": "Iron Will",
     "description": "It has a body and heart of steel. This\nlegendary Pokémon battled against humans\nto protect Pokémon. Its personality\nis calm and composed.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -230080,6 +230157,7 @@
     "category": "Cavern",
     "description": "Spoken of in legend, this Pokémon used\nits phenomenal power to destroy a castle\nin its effort to protect Pokémon that had\nlost their homes in a war among humans.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -230293,6 +230371,7 @@
     "category": "Grassland",
     "description": "Its head sprouts horns as sharp as blades.\nLegends say this Pokémon used\nwhirlwind-like movements to confound\nand swiftly cut its opponents.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -230515,6 +230594,7 @@
     "category": "Cyclone",
     "description": "Tornadus expels massive energy from\nits tail, causing severe storms.\nIts power can blow entire houses away.\nIt zooms through the sky at 200 mph.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -230767,6 +230847,7 @@
     "category": "Cyclone",
     "description": "An example of what is known as a\n“form change”. Tornadus has been\nsighted crossing the ocean while in this\nform.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -231019,6 +231100,7 @@
     "category": "Bolt Strike",
     "description": "The spikes on its tail discharge immense\nbolts of lightning. Countless charred\nremains mar the landscape of places\nthrough which Thundurus has passed.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -231283,6 +231365,7 @@
     "category": "Bolt Strike",
     "description": "It pulverizes foes into nothingness\nwith showers of devastatingly\npowerful lightning bolts launched\nfrom the string of orbs on its tail.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -231546,6 +231629,7 @@
     "category": "Vast White",
     "description": "This Pokémon appears in legends. It\nsends flames into the air from its tail,\nburning up everything around it. It helps\nthose who want to build a world of truth.",
     "restrictedLegendary": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -231780,6 +231864,7 @@
     "category": "Deep Black",
     "description": "This legendary Pokémon can scorch the\nworld with lightning. It has a generator\nthat creates electricity in its tail. It\nassists those with strong ideals.",
     "restrictedLegendary": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -232021,6 +232106,7 @@
     "category": "Abundance",
     "description": "The energy that comes pouring from its\ntail increases the nutrition in the soil,\ngranting bountiful crops. It has been\nhailed as “The Guardian of the Fields.”",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -232272,6 +232358,7 @@
     "category": "Abundance",
     "description": "Landorus soars through the sky in\nthis form, bestowing plentiful\nharvests upon the land and earning the\npeople's reverence.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -232522,6 +232609,7 @@
     "category": "Boundary",
     "description": "This legendary ice Pokémon waits for a\nhero to fill in the missing parts of its\nbody with truth or ideals. Its body became\nfrozen when its energy leaked out.",
     "restrictedLegendary": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -232756,6 +232844,7 @@
     "description": "The sameness of Reshiram's and\nKyurem's genes allowed Kyurem to\nabsorb Reshiram. Kyurem can now use the\npower of both fire and ice.",
     "restrictedLegendary": true,
     "neverRandom": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -232989,6 +233078,7 @@
     "description": "The sameness of Zekrom's and\nKyurem's genes allowed Kyurem to absorb\nZekrom. Kyurem can now use the\npower of both electricity and ice.",
     "restrictedLegendary": true,
     "neverRandom": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -233221,6 +233311,7 @@
     "category": "Colt",
     "description": "When it is resolute, its body fills with\npower and it becomes swifter. It crosses\nthe world, running over the surfaces of\noceans and rivers.",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -233466,6 +233557,7 @@
     "category": "Colt",
     "description": "The power that lay hidden in its\nbody now covers its horn, turning it\ninto a sword that can slice through\nanything.",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -233714,6 +233806,7 @@
     "category": "Melody",
     "description": "The melodies sung by Meloetta have the\npower to make Pokémon that hear them\nhappy or sad. Many famous songs have been\ninspired by the tunes that Meloetta plays.",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -233997,6 +234090,7 @@
     "category": "Melody",
     "description": "Meloetta's melodies are sung with\na special vocalization method that can\ncontrol the feelings of those who hear it.",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -234275,6 +234369,7 @@
     "category": "Paleozoic",
     "description": "",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -234542,6 +234637,7 @@
     "category": "Paleozoic",
     "description": "",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -234805,6 +234901,7 @@
     "category": "Paleozoic",
     "description": "",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -235068,6 +235165,7 @@
     "category": "Paleozoic",
     "description": "",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -235331,6 +235429,7 @@
     "category": "Paleozoic",
     "description": "",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -269980,6 +270079,7 @@
     "category": "Life",
     "description": "",
     "restrictedLegendary": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -270221,6 +270321,7 @@
     "category": "Life",
     "description": "",
     "restrictedLegendary": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -270462,6 +270563,7 @@
     "category": "Destruction",
     "description": "When its life comes to an end, its wings\nand tail spread wide and glow red, and\nit absorbs the life energy of every living\nthing and turns into a cocoon.",
     "restrictedLegendary": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -270689,6 +270791,7 @@
     "category": "Order",
     "description": "",
     "restrictedLegendary": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -270941,6 +271044,7 @@
     "category": "Order",
     "description": "",
     "restrictedLegendary": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -271197,6 +271301,7 @@
     "category": "Order",
     "description": "",
     "restrictedLegendary": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -271444,6 +271549,7 @@
     "category": "Order",
     "description": "",
     "restrictedLegendary": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -271700,6 +271806,7 @@
     "category": "Order",
     "description": "This is Zygarde's perfected form.\nFrom the orifice on its chest, it\nradiates high-powered energy that\neliminates everything.",
     "restrictedLegendary": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -272172,6 +272279,7 @@
     "category": "Jewel",
     "description": "A sudden transformation of Carbink,\nits pink, glimmering body is said to be\nthe loveliest sight in the whole world.\nIt creates diamonds between its hands.",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -272427,6 +272535,7 @@
     "description": "The impurities upon its body's surface\nhave fallen away, sparkling so brilliantly\nthat cannot be observed directly.\nIt is known as “the Royal Pink Princess”.",
     "mythical": true,
     "neverRandom": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -272679,6 +272788,7 @@
     "category": "Mischief",
     "description": "In its true form, it possess a huge amount\nof power. When its powers are sealed away,\nit is transformed into a much smaller form.\nIt teleports things to a secret place.",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -272955,6 +273065,7 @@
     "category": "Djinn",
     "description": "It is the true form of Hoopa, which has had\nits power sealed away. The rings it carries\nhave the power to bend dimensions and are\nable to seize anything in the world.",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -273222,6 +273333,7 @@
     "category": "Steam",
     "description": "It lets out billows of steam from the arms\non its back and disappears into the dense\nfog. It's said to live in mountains where\nhumans do not tread.",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -276871,6 +276983,7 @@
     "category": "Stakeout",
     "description": "",
     "neverRandom": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -277728,6 +277841,7 @@
     "category": "Stag Beetle",
     "description": "",
     "neverRandom": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 0,
@@ -280134,6 +280248,7 @@
     "category": "Bee Fly",
     "description": "",
     "neverRandom": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 0,
@@ -283341,6 +283456,7 @@
     "category": "Water Bubble",
     "description": "",
     "neverRandom": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -283991,6 +284107,7 @@
     "category": "Bloom Sickle",
     "description": "",
     "neverRandom": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 0,
@@ -285124,6 +285241,7 @@
     "category": "Toxic Lizard",
     "description": "",
     "neverRandom": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 0,
@@ -288452,6 +288570,7 @@
     "category": "Synthetic",
     "description": "Due to the danger that this synthetic\nPokémon may go on a rampage, it wears a\ncontrol mask to restrain its capabilities.\nIt has some hidden special power.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -288579,7 +288698,7 @@
         "conditions": [
           {
             "kind": "min_friendship",
-            "value": 0
+            "value": 160
           }
         ]
       }
@@ -288656,6 +288775,7 @@
     "category": "Synthetic",
     "description": "",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 0,
@@ -289083,6 +289203,7 @@
     "category": "Synthetic",
     "description": "",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 0,
@@ -289493,6 +289614,7 @@
     "category": "Synthetic",
     "description": "",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 0,
@@ -289903,6 +290025,7 @@
     "category": "Synthetic",
     "description": "",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 0,
@@ -290313,6 +290436,7 @@
     "category": "Synthetic",
     "description": "",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 0,
@@ -290723,6 +290847,7 @@
     "category": "Synthetic",
     "description": "",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 0,
@@ -291133,6 +291258,7 @@
     "category": "Synthetic",
     "description": "",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 0,
@@ -291543,6 +291669,7 @@
     "category": "Synthetic",
     "description": "",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 0,
@@ -291953,6 +292080,7 @@
     "category": "Synthetic",
     "description": "",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 0,
@@ -292363,6 +292491,7 @@
     "category": "Synthetic",
     "description": "",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 0,
@@ -292773,6 +292902,7 @@
     "category": "Synthetic",
     "description": "",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 0,
@@ -293183,6 +293313,7 @@
     "category": "Synthetic",
     "description": "",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 0,
@@ -293593,6 +293724,7 @@
     "category": "Synthetic",
     "description": "",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 0,
@@ -294003,6 +294135,7 @@
     "category": "Synthetic",
     "description": "",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 0,
@@ -294413,6 +294546,7 @@
     "category": "Synthetic",
     "description": "",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 0,
@@ -294823,6 +294957,7 @@
     "category": "Synthetic",
     "description": "",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 0,
@@ -295233,6 +295368,7 @@
     "category": "Synthetic",
     "description": "",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 0,
@@ -295643,6 +295779,7 @@
     "category": "Synthetic",
     "description": "",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 0,
@@ -300517,6 +300654,7 @@
     "category": "Roly-Poly",
     "description": "",
     "neverRandom": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -301291,6 +301429,7 @@
     "category": "Disguise",
     "description": "",
     "neverRandom": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -301560,6 +301699,7 @@
     "category": "Disguise",
     "description": "",
     "neverRandom": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -303499,6 +303639,7 @@
     "category": "Scaly",
     "description": "",
     "neverRandom": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 0,
@@ -303762,6 +303903,7 @@
     "category": "Land Spirit",
     "description": "It confuses its enemies by flying too\nquickly for the eye to follow. It has a\nhair-trigger temper but forgets what\nmade it angry an instant later.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -303988,6 +304130,7 @@
     "category": "Land Spirit",
     "description": "A fragrant aroma of flowers follows it.\nAs it flutters about, it scatters its\nstrangely glowing scales. Touching them\nis said to restore good health.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -304211,6 +304354,7 @@
     "category": "Land Spirit",
     "description": "It causes vegetation to grow, and then\nit absorbs energy from the growth.\nIt pulls large trees up by the roots and\nswings them around at its enemies.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -304444,6 +304588,7 @@
     "category": "Land Spirit",
     "description": "People say it can create pure water that\nwill wash away any corruption. The dense\nfog it creates brings the downfall and\ndestruction of its confused enemies.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -304670,6 +304815,7 @@
     "category": "Nebula",
     "description": "In ages past, it was called the child of\nthe stars. It's said to be a Pokémon from\nanother world, but no specific details\nare known.",
     "restrictedLegendary": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -304766,6 +304912,7 @@
     "category": "Protostar",
     "description": "Motionless as if dead, its body is faintly\nwarm to the touch. There's something\naccumulating around the black core\nwithin its hard shell.",
     "restrictedLegendary": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -304883,6 +305030,7 @@
     "category": "Sunne",
     "description": "It is said to live in another world.\nThe intense light it radiates from the\nsurface of its body can make the darkest\nof nights light up like midday.",
     "restrictedLegendary": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -305122,6 +305270,7 @@
     "category": "Moone",
     "description": "When its third eye activates, away it flies\nto another world. This Pokémon devours\nlight, drawing the moonless dark veil of\nnight over the brightness of day.",
     "restrictedLegendary": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -305355,6 +305504,7 @@
     "category": "Parasite",
     "description": "One of several mysterious Ultra Beasts.\nIt's unclear whether or not this Pokémon\nis sentient, but sometimes it can be\nobserved behaving like a young girl.",
     "ultraBeast": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -305579,6 +305729,7 @@
     "category": "Swollen",
     "description": "This life-form called an Ultra Beast\nappeared from another world. It shows\noff its body, but whether that display\nis a boast or a threat remains unclear.",
     "ultraBeast": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -305792,6 +305943,7 @@
     "category": "Lissome",
     "description": "One of the dangerous Ultra Beasts,\nit refuses to touch anything, perhaps\nbecause it senses some uncleanness\nin this world.",
     "ultraBeast": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -306005,6 +306157,7 @@
     "category": "Glowing",
     "description": "One of the mysterious life-forms known\nas Ultra Beasts. Astonishing electric\nshocks emanate from its entire body,\naccording to witnesses.",
     "ultraBeast": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -306211,6 +306364,7 @@
     "category": "Launch",
     "description": "It appeared from the Ultra Wormhole.\nOne kind of Ultra Beast, witnesses saw\nit flying across the sky by expelling gas\nfrom its two arms.",
     "ultraBeast": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -306424,6 +306578,7 @@
     "category": "Drawn Sword",
     "description": "This Ultra Beast came from the\nUltra Wormhole. It seems not to attack\nenemies on its own, but its sharp body is\na dangerous weapon in itself.",
     "ultraBeast": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -306617,6 +306772,7 @@
     "category": "Junkivore",
     "description": "A dangerous Ultra Beast, it has gobbled\nmountains and swallowed whole buildings,\naccording to reports. But for some reason\nits droppings have never been found.",
     "ultraBeast": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -306844,6 +307000,7 @@
     "category": "Prism",
     "description": "Reminiscent of the Ultra Beasts, this\nlife-form, apparently asleep underground,\nis thought to have come from another\nworld in ancient times.",
     "restrictedLegendary": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -307088,6 +307245,7 @@
     "description": "This is its form while it is devouring\nthe light of Solgaleo. It pounces on\nfoes and then slashes them with the\nclaws on its four limbs and back.",
     "restrictedLegendary": true,
     "neverRandom": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -307346,6 +307504,7 @@
     "description": "This is its form while it's\ndevouring the light of Lunala. It grasps\nfoes in its giant claws and rips them\napart with brute force.",
     "restrictedLegendary": true,
     "neverRandom": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -307604,6 +307763,7 @@
     "description": "The light pouring out from all over\nits body affects living things and\nnature, impacting them in various\nways.",
     "restrictedLegendary": true,
     "neverRandom": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -307844,6 +308004,7 @@
     "category": "Artificial",
     "description": "This artificial Pokémon, constructed more\nthan 500 years ago, can understand human\nspeech but cannot itself speak. Its true\nself is its Soul-Heart, an artificial soul.",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -308122,6 +308283,7 @@
     "category": "Artificial",
     "description": "This is its form from almost 500\nyears ago. Its body is nothing more\nthan a container-its artificial heart\nis the actual life-form.",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -308398,6 +308560,7 @@
     "description": "This is Magearna once a previously hidden\nmode activates. The emotions Magearna had\nbegun to feel now hide away as it fells\nfoe after foe.",
     "mythical": true,
     "neverRandom": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -308670,6 +308833,7 @@
     "description": "A mechanism to remove Magearna's\nlimitations has lain secretly within\nMagearna for 500 years. This mechanism\nis triggered by a Mega Stone.",
     "mythical": true,
     "neverRandom": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -308941,6 +309105,7 @@
     "category": "Gloomdwellr",
     "description": "Able to conceal itself in the shadows of\nothers, it never appears before humans,\nso its very existence is the stuff of myth.\nThis Pokémon is craven and cowering.",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -309181,6 +309346,7 @@
     "category": "Poison Pin",
     "description": "This Ultra Beast is well enough\nliked to be chosen as a\nfirst partner in its own world.",
     "ultraBeast": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -309372,6 +309538,7 @@
     "category": "Poison Pin",
     "description": "It stores hundreds of liters of poisonous\nliquid inside its body. It is one of the\norganisms known as UBs.",
     "ultraBeast": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 0,
@@ -309605,6 +309772,7 @@
     "category": "Rampart",
     "description": "It appeared from an Ultra Wormhole. Each\none appears to be made up of many life-\nforms stacked one on top of each other.",
     "ultraBeast": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -309818,6 +309986,7 @@
     "category": "Fireworks",
     "description": "It slithers toward people and explode\nits head without warning. It is\none kind of Ultra Beast.",
     "ultraBeast": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -310031,6 +310200,7 @@
     "category": "Thunderclap",
     "description": "It approaches its enemies at the speed\nof lightning, then tears them limb from\nlimb with its sharp claws.",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -310291,6 +310461,7 @@
     "description": "It stores up 10 lightning strikes' worth\nof electricity. When it stops limiting\nitself, it's in the strongest class of\nelectric Pokémon.",
     "mythical": true,
     "neverRandom": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -310545,6 +310716,7 @@
     "category": "Hex Nut",
     "description": "It melts particles of iron and other metals\nfound in the subsoil, so it can absorb them\ninto its body of molten steel.",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -310680,6 +310852,7 @@
     "category": "Hex Nut",
     "description": "Revered long ago for its capacity to\ncreate iron from nothing, for some reason\nit has come back to life after 3,000 years.",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -310896,6 +311069,7 @@
     "description": "In a distant land, there are\nlegends about a cyclopean giant. In fact,\nthe giant was a Melmetal that was\nflooded with Gigantamax energy.",
     "mythical": true,
     "neverRandom": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -342697,7 +342871,7 @@
         "conditions": [
           {
             "kind": "min_friendship",
-            "value": 0
+            "value": 160
           },
           {
             "kind": "time",
@@ -347045,6 +347219,7 @@
     "category": "Warrior",
     "description": "Known as a legendary hero, this Pokémon\nabsorbs metal particles, transforming\nthem into a weapon it uses to battle.",
     "restrictedLegendary": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -347274,6 +347449,7 @@
     "category": "Warrior",
     "description": "Able to cut down anything with a\nsingle strike, it became known as the\nFairy King's Sword, and it inspired\nawe in friend and foe alike.",
     "restrictedLegendary": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -347501,6 +347677,7 @@
     "category": "Warrior",
     "description": "In times past, it worked together with a\nking of the people to save the Galar\nregion. It absorbs metal that it then\nuses in battle.",
     "restrictedLegendary": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -347731,6 +347908,7 @@
     "category": "Warrior",
     "description": "Its ability to deflect any attack\nled to it being known as the Fighting\nMaster's Shield. It was feared and\nrespected by all.",
     "restrictedLegendary": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -347960,6 +348138,7 @@
     "category": "Gigantic",
     "description": "The core on its chest absorbs energy\nemanating from the lands of the Galar\nregion. This energy is what allows\nEternatus to stay active.",
     "restrictedLegendary": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -348163,6 +348342,7 @@
     "category": "Gigantic",
     "description": "As a result of Rose's meddling,\nEternatus absorbed all the energy in\nthe Galar region. It's now in a state\nof power overload.",
     "restrictedLegendary": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -348360,6 +348540,7 @@
     "category": "Wushu",
     "description": "Kubfu trains hard to perfect its moves.\nThe moves it masters will determine which\nform it takes when it evolves.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -348583,6 +348764,7 @@
     "category": "Wushu",
     "description": "This form of Urshifu is a strong believer\nin the one-hit KO. Its strategy is to leap\nin close to foes and land a devastating\nblow with a hardened fist.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 0,
@@ -348832,6 +349014,7 @@
     "description": "People call it the embodiment of\nrage. It's said that this Pokémon's\nterrifying expression and shout will\nrid the world of malevolence.",
     "subLegendary": true,
     "neverRandom": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 0,
@@ -349000,6 +349183,7 @@
     "category": "Wushu",
     "description": "This form of Urshifu is a strong\nbeliever in defeating foes by raining\nmany blows down on them. Its\nstrikes are nonstop, flowing like a river.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 0,
@@ -349243,6 +349427,7 @@
     "description": "As it waits for the right moment to\nunleash its Gigantamax power, this\nPokémon maintains a perfect one-\nlegged stance. It won't even twitch.",
     "subLegendary": true,
     "neverRandom": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 0,
@@ -349411,6 +349596,7 @@
     "category": "Rogue Monkey",
     "description": "Within dense forests, this Pokémon lives\nin a pack with others of its kind. It's\nincredibly aggressive, and the other\nPokémon of the forest fear it.",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -349651,6 +349837,7 @@
     "category": "Rogue Monkey",
     "description": "This Zarude's special strength\nstems from its love and care for an\norphaned human child that the Pokémon\nhas raised.",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -349889,6 +350076,7 @@
     "category": "Electron",
     "description": "This Pokémon is a cluster of electrical\nenergy. It's said that removing the rings\non Regieleki's body will unleash the\nPokémon's latent power.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -350081,6 +350269,7 @@
     "category": "Dragon Orb",
     "description": "An academic theory proposes that\nRegidrago's arms were once the head of an\nancient dragon Pokémon. The theory\nremains unproven.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -350266,6 +350455,7 @@
     "category": "Wild Horse",
     "description": "Glastrier emits intense cold from its\nhooves. It's also a belligerent Pokémon--\nanything it wants, it takes by force.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -350462,6 +350652,7 @@
     "category": "Swift Horse",
     "description": "It probes its surroundings with all its\nsenses save one--it doesn't use its sense\nof sight. Spectrier's kicks are said to\nseparate soul from body.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -350654,6 +350845,7 @@
     "category": "King",
     "description": "Calyrex is a merciful Pokémon, capable of\nproviding healing and blessings. It\nreigned over the Galar region in times\nof yore.",
     "restrictedLegendary": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -350879,6 +351071,7 @@
     "description": "According to lore, this Pokémon\nshowed no mercy to those who got in\nits way, yet it would heal its\nopponents' wounds after battle.",
     "restrictedLegendary": true,
     "neverRandom": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -351201,6 +351394,7 @@
     "description": "It's said that Calyrex and a\nPokémon that had bonded with it ran all\nacross the Galar region to bring green\nto the wastelands.",
     "restrictedLegendary": true,
     "neverRandom": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -353308,6 +353502,7 @@
     "category": "Love-Hate",
     "description": "Its arrival brings an end to the winter.\nAccording to legend, this Pokémon's love\ngives rise to the budding of fresh life\nacross the land.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -353538,6 +353733,7 @@
     "category": "Love-Hate",
     "description": "From the clouds, it descends upon\nthose who treat any form of life\nwith disrespect and metes out\nwrathful, ruthless punishment.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -376578,6 +376774,7 @@
     "category": "Ruinous",
     "description": "The grudge of a person punished\nfor writing the king's evil deeds upon\nwooden tablets has clad itself in\ndead leaves to become a Pokémon.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -376793,6 +376990,7 @@
     "category": "Ruinous",
     "description": "This Pokémon can control 100 tons\nof fallen snow. It plays around\ninnocently by leaping in and out of\navalanches it has caused.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -377000,6 +377198,7 @@
     "category": "Ruinous",
     "description": "It slowly brings its exceedingly\nheavy head down upon the ground,\nsplitting the earth open with huge\nfissures that run over 160 feet deep.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -377204,6 +377403,7 @@
     "category": "Ruinous",
     "description": "It controls flames burning at over\n5,400 degrees Fahrenheit. It\ncasually swims through the sea of lava it\ncreates by melting rock and sand.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -377895,6 +378095,7 @@
     "category": "Paradox",
     "description": "This Pokémon resembles Cyclizar,\nbut it is far burlier and more\nferocious. Nothing is known about its\necology or other features.",
     "restrictedLegendary": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -378119,6 +378320,7 @@
     "category": "Paradox",
     "description": "This seems to be the Iron Serpent\nmentioned in an Violet Book. The\nIron Serpent is said to have turned the\nland to ash with its lightning.",
     "restrictedLegendary": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -379716,6 +379918,7 @@
     "category": "Retainer",
     "description": "After all its muscles were stimulated\nby the toxic chain around its neck,\nOkidogi transformed and gained\na powerful physique.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -379915,6 +380118,7 @@
     "category": "Retainer",
     "description": "The chain is made from toxins that\nenhance capabilities. It stimulated\nMunkidori's brain and caused the\nPokémon's psychic powers to bloom.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -380109,6 +380313,7 @@
     "category": "Retainer",
     "description": "Fezandipiti owes its beautiful looks and\nlovely voice to the toxic stimulants\nemanating from the chain wrapped around\nits body.",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -380313,6 +380518,7 @@
     "category": "Mask",
     "description": "",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -380585,6 +380791,7 @@
     "category": "Mask",
     "description": "",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -380850,6 +381057,7 @@
     "category": "Mask",
     "description": "",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -381115,6 +381323,7 @@
     "category": "Mask",
     "description": "",
     "subLegendary": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -381380,6 +381589,7 @@
     "description": "",
     "subLegendary": true,
     "neverRandom": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -381646,6 +381856,7 @@
     "description": "",
     "subLegendary": true,
     "neverRandom": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -381912,6 +382123,7 @@
     "description": "",
     "subLegendary": true,
     "neverRandom": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -382178,6 +382390,7 @@
     "description": "",
     "subLegendary": true,
     "neverRandom": true,
+    "perfectIvs": 3,
     "levelUpMoves": [
       {
         "level": 1,
@@ -383724,6 +383937,7 @@
     "category": "Tera",
     "description": "Terapagos protects itself using its\npower to transform energy into hard\ncrystals. This Pokémon is the source\nof the Terastal phenomenon.",
     "restrictedLegendary": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -383947,6 +384161,7 @@
     "category": "Tera",
     "description": "The shell is made of crystallized\nTerastal energy. When struck by a move,\nthis shell absorbs the move's energy\nand transfers it to Terapagos.",
     "restrictedLegendary": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -384169,6 +384384,7 @@
     "description": "An old expedition journal describes the\nsight of this Pokémon buried in the,\ndepths of the earth as resembling a\nplanet floating in space.",
     "restrictedLegendary": true,
     "neverRandom": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {
@@ -384391,6 +384607,7 @@
     "category": "Subjugation",
     "description": "It feeds others toxic mochi that\ndraw out desires and capabilities.\nThose who eat the mochi fall under\nPecharunt's control, chained to its will.",
     "mythical": true,
+    "perfectIvs": 3,
     "frontierBanned": true,
     "levelUpMoves": [
       {

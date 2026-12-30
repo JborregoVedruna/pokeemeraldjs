@@ -23,6 +23,8 @@ export interface EvolutionContext {
   readonly moveType: (moveId: string) => string | undefined;
   /** Efecto del objeto equipado (HOLD_EFFECT_*): "prevent_evolve" = Piedra Eterna. */
   readonly holdEffect: (itemId: string) => string | undefined;
+  /** P_KADABRA_EVERSTONE: a quién no le hace nada la Piedra Eterna. */
+  readonly ignoresEverstone?: (speciesId: string) => boolean;
   readonly speciesTypes?: (speciesId: string) => readonly string[];
   /** WEATHER_* del mapa, en minúsculas. */
   readonly weather?: string;
@@ -105,7 +107,7 @@ const conditionsMet = (mon: PokemonData, evo: Evolution, ctx: EvolutionContext):
  * Un objeto equipado que lo impide (Piedra Eterna) bloquea todo salvo las piedras.
  */
 export const evolutionTarget = (mon: PokemonData, species: Species, trigger: EvolutionTrigger, ctx: EvolutionContext): SpeciesId | null => {
-  if (trigger.kind !== 'item' && mon.heldItemId && ctx.holdEffect(mon.heldItemId) === 'prevent_evolve') return null;
+  if (trigger.kind !== 'item' && mon.heldItemId && !ctx.ignoresEverstone?.(String(mon.speciesId)) && ctx.holdEffect(mon.heldItemId) === 'prevent_evolve') return null;
   for (const evo of species.evolutions) {
     const m = evo.method;
     const matches =
