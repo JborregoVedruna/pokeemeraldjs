@@ -39,6 +39,20 @@ describe('Pokédex al estilo HGSS', () => {
     expect(how('milcery')[0]).toBe('alcremie: Spin CW <5s, holds Sweet, Day.');
   });
 
+  it('todas las evoluciones de todas las especies dicen lo que piden, sin claves sueltas', () => {
+    const kinds = new Set<string>();
+    for (const s of species.values()) {
+      for (const line of evolutionLines(s, species)) {
+        const text = evolutionText(line, names);
+        expect(text, `${s.id} → ${line.into.id}`).toMatch(/^.*\S.*\.$/);
+        expect(text, `${s.id} → ${line.into.id}`).not.toMatch(/undefined|pokedex_plus_hgss|gTypesInfo_|\[object/);
+        kinds.add(line.evolution.method.kind);
+        line.evolution.conditions?.forEach((c) => kinds.add(c.kind));
+      }
+    }
+    for (const kind of ['level', 'item', 'trade', 'gender', 'min_friendship', 'attack_vs_defense', 'in_map', 'knows_move', 'critical_hits', 'used_move', 'recoil_damage', 'nature', 'region', 'overworld_steps']) expect([...kinds]).toContain(kind);
+  });
+
   it('de dónde sale: la cadena, sus dos orígenes o la especie de la que es Mega', () => {
     expect(preEvolutions(mon('sceptile'), species).map((p) => p.from.id)).toEqual(['treecko', 'grovyle']);
     expect(preEvolutions(mon('gholdengo'), species)).toHaveLength(2);

@@ -4,7 +4,7 @@ import itemsAll from '../../../packages/pokeengine/public/data/items.json';
 import abilitiesAll from '../../../packages/pokeengine/public/data/abilities.json';
 import {
   DefaultDamageCalculator, DefaultPokemonFactory, SeededRandom, TurnBasedBattleEngine,
-  type BattleAction, type BattleCatalog, type BattleState, type DomainEvent, type Item, type Move, type PokemonData, type RandomSource, type Species,
+  type BattleAction, type BattleCatalog, type BattleSetup, type BattleState, type DomainEvent, type GimmickKind, type Item, type Move, type PokemonData, type RandomSource, type Species,
 } from '../src';
 import { MidRandom, TYPE_CHART } from './helpers';
 
@@ -22,24 +22,25 @@ export const mon = (id: string, moves: string[], { held, ability = 'none', hp = 
   return { ...made, abilityId: ability, heldItemId: held ?? null, currentHp: Math.max(1, Math.floor(made.stats.hp * hp)), ...(status ? { status: status === 'sleep' ? { kind: 'sleep', turnsLeft: 3 } : { kind: status } } : {}) } as PokemonData;
 };
 /** Juega unos turnos: cada uno, los movimientos del jugador (uno por puesto) o las acciones que se digan (`act`). */
-export const play = (player: PokemonData[], opponent: PokemonData[], { turns = 1, double = false, random = new MidRandom() as RandomSource, slots = [0, 0] as readonly number[], act = null as ((state: BattleState, turn: number) => BattleAction[] | null) | null, catalog = CAT, kind = 'wild' as BattleState['kind'] } = {}) => {
+export const play = (player: PokemonData[], opponent: PokemonData[], { turns = 1, double = false, random = new MidRandom() as RandomSource, slots = [0, 0] as readonly number[], act = null as ((state: BattleState, turn: number) => BattleAction[] | null) | null, catalog = CAT, kind = 'wild' as BattleState['kind'], setup = {} as Partial<BattleSetup>, gimmick = null as GimmickKind | null } = {}) => {
   const engine = new TurnBasedBattleEngine(catalog, new DefaultDamageCalculator(), random);
-  const first = engine.start({ kind, format: double ? 'double' : 'single', playerParty: player, opponentParty: opponent, opponentTrainer: kind === 'trainer' ? { id: 'T', trainerClass: 'LASS', name: 'ANA', gender: 'female', party: [], items: [], aiFlags: [], doubleBattle: double, baseReward: 0, sprite: '', introText: null, defeatText: null, encounterMusic: null, battleMusic: '' } as never : null, initialWeather: { weather: 'none', turnsLeft: null } });
+  const first = engine.start({ kind, format: double ? 'double' : 'single', playerParty: player, opponentParty: opponent, opponentTrainer: kind === 'trainer' ? { id: 'T', trainerClass: 'LASS', name: 'ANA', gender: 'female', party: [], items: [], aiFlags: [], doubleBattle: double, baseReward: 0, sprite: '', introText: null, defeatText: null, encounterMusic: null, battleMusic: '' } as never : null, initialWeather: { weather: 'none', turnsLeft: null }, ...(gimmick ? { gimmicks: [gimmick] } : {}), ...setup });
   let state: BattleState = first.state;
   const events: DomainEvent[] = [...first.events];
   for (let t = 0; t < turns && state.phase === 'awaiting_actions'; t++) {
-    const actions: BattleAction[] = act?.(state, t) ?? (double ? [0, 1] : [0]).map((slot) => ({ kind: 'fight', actor: { side: 'player', slot: slot as 0 | 1 }, moveSlot: slots[slot] ?? 0, target: { side: 'opponent', slot: slot as 0 | 1 } }));
+    const actions: BattleAction[] = act?.(state, t) ?? (double ? [0, 1] : [0]).map((slot) => ({ kind: 'fight', actor: { side: 'player', slot: slot as 0 | 1 }, moveSlot: slots[slot] ?? 0, target: { side: 'opponent', slot: slot as 0 | 1 }, ...(gimmick && t === 0 && slot === 0 ? { gimmick } : {}) }));
     const r = engine.submitActions(state, actions);
     if (!r.ok) throw new Error(r.error.message);
     state = r.value.state;
     events.push(...r.value.events);
   }
   return {
-    engine, state, me: state.sides.player.party[0]!, foe: state.sides.opponent.party[0]!, mine: state.sides.player.active[0]!, theirs: state.sides.opponent.active[0]!,
+    engine, state, events, me: state.sides.player.party[0]!, foe: state.sides.opponent.party[0]!, mine: state.sides.player.active[0]!, theirs: state.sides.opponent.active[0]!,
     said: events.flatMap((e) => (e.type === 'battle.message' ? [e.key] : [])),
   };
 };
 /** Quien no hace nada. */
+export { MidRandom };
 export const calm = ['splash'];
 /** Un azar que siempre sale igual: `at`, entre 0 y 1. */
 export class Always extends MidRandom {

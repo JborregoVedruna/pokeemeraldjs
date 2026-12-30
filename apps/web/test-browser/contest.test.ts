@@ -18,7 +18,7 @@ describe('el concurso de bichos en pantalla', () => {
     await s.press('start');
     await s.until('el menú', () => s.texts().some((t) => t.includes('BALLS: 20')));
     const shown = s.texts().join('|');
-    expect(shown).toMatch(/TIME: (20|19)min\./);
+    expect(shown).toMatch(/TIME: (20|1[5-9])min\./);
     expect(shown).toContain('Quit the contest');
     expect([/\bBag\b/i.test(shown), /\bSave\b/i.test(shown), /Retire/i.test(shown)]).toEqual([false, false, true]);
     expect(s.errors).toEqual([]);

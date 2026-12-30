@@ -29,6 +29,19 @@ describe('animaciones de los Pokémon', () => {
     for (const s of Object.values(data.species)) if (s.back) expect(data.backSets[s.back]).toHaveLength(3);
   });
 
+  it('las demás de la tabla también existen y se acaban, y una inventada no', () => {
+    // Las que hoy no usa ninguna especie, sacadas de la propia tabla (sMonAnimFunctions).
+    const table = readFileSync(join(__dirname, '../src/battle/monPoses.ts'), 'utf8').split('const ANIMATIONS')[1]!;
+    const ids = [...table.matchAll(/\b([A-Z][A-Z0-9_]+): /g)].map((m) => m[1]!);
+    expect(ids.length).toBeGreaterThan(100);
+    for (const id of ids) {
+      const frames = run(id);
+      expect(frames, id).toBeGreaterThan(5);
+      expect(frames, id).toBeLessThan(1000);
+    }
+    expect(monPoses('NOTHING')).toBeNull();
+  });
+
   it('el deslizamiento de lado va y vuelve a su sitio', () => {
     const poses = [...monPoses('H_SLIDE')!];
     expect(poses).toHaveLength(41);

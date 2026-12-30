@@ -3164,6 +3164,8 @@ export class MoveExecutor {
         draft.recordDuration('terrain', userRef.side, draft.fieldNum('terrainTurns'));
         draft.emit({ type: 'battle.terrain_changed', battleId: draft.id, terrain });
         draft.message({ electric: 'STRINGID_TERRAINBECOMESELECTRIC', grassy: 'STRINGID_TERRAINBECOMESGRASSY', misty: 'STRINGID_TERRAINBECOMESMISTY', psychic: 'STRINGID_TERRAINBECOMESPSYCHIC' }[terrain] ?? 'STRINGID_BUTITFAILED', {});
+        // Lo que se activa con el campo (BattleScript_ActivateTerrainEffects): las semillas y Mimetismo.
+        this.abilities.terrainSeeds(draft);
         return;
       }
       case 'grudge':
