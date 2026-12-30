@@ -210,13 +210,7 @@ export const trainersExtractor: Extractor = {
       // Espaldas de los compañeros: con la paleta de su sprite frontal (gTrainerPalette_*), 64×64 por fotograma.
       let backSprite = '';
       const back = backOf.get(pic);
-      if (partner && back && png && existsSync(join(root, back)) && existsSync(join(root, png))) {
-        const plte = readChunks(readFileSync(join(root, png))).find((c) => c.type === 'PLTE');
-        const colors = plte ? Array.from({ length: plte.data.length / 3 }, (_, i) => [plte.data[i * 3] ?? 0, plte.data[i * 3 + 1] ?? 0, plte.data[i * 3 + 2] ?? 0] as const) : [];
-        backSprite = `trainers/back/${pic.replace(/^TRAINER_PIC_/, '').toLowerCase()}.png`;
-        const bytes = readFileSync(join(root, back));
-        writeBinary(join(ctx.assetsDir, backSprite), colors.length > 0 ? repalette(bytes, colors) : bytes);
-      }
+      if (partner && back && png && existsSync(join(root, back)) && existsSync(join(root, png))) backSprite = saveBack(ctx, pic, back, png);
 
       list.push({
         id: id as TrainerId,
@@ -299,6 +293,13 @@ export const trainersExtractor: Extractor = {
     }
     const healOut = join(ctx.dataDir, 'heal_locations.json');
     writeJson(healOut, healLocations);
+    // Y las fotos y espaldas de todos los demás que trae expansion, los use o no un juego.
+    const { sprite } = facilityKit(ctx, picOf);
+    for (const [pic, png] of picOf) {
+      if (!sprite(pic)) warnings.push(`Sin foto: ${pic}`);
+      const back = backOf.get(pic);
+      if (back && existsSync(join(root, back)) && existsSync(join(root, png))) saveBack(ctx, pic, back, png);
+    }
     return { name: 'trainers', outputs: [out, partnersOut, ...facilitiesOut, healOut], count: trainers.length, warnings };
   },
 };
@@ -359,6 +360,17 @@ const facilityKit = (
     return path;
   };
   return { facility, word, music, sprite };
+};
+
+/** Guarda a un entrenador de espaldas, con los colores de su foto. Devuelve su ruta. */
+const saveBack = (ctx: ExtractContext, pic: string, back: string, png: string): string => {
+  const { root } = ctx.source;
+  const plte = readChunks(readFileSync(join(root, png))).find((c) => c.type === 'PLTE');
+  const colors = plte ? Array.from({ length: plte.data.length / 3 }, (_, i) => [plte.data[i * 3] ?? 0, plte.data[i * 3 + 1] ?? 0, plte.data[i * 3 + 2] ?? 0] as const) : [];
+  const path = `trainers/back/${pic.replace(/^TRAINER_PIC_/, '').toLowerCase()}.png`;
+  const bytes = readFileSync(join(root, back));
+  writeBinary(join(ctx.assetsDir, path), colors.length > 0 ? repalette(bytes, colors) : bytes);
+  return path;
 };
 
 /** Los datos de la Colina Entrenador. */

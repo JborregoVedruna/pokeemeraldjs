@@ -1,0 +1,38 @@
+{
+  "id": "ph_face_blend",
+  "voicegroup": "bard",
+  "volume": 127,
+  "priority": 4,
+  "ppq": 24,
+  "tempos": [
+    [
+      0,
+      500000
+    ]
+  ],
+  "loopStart": null,
+  "loopEnd": null,
+  "endTick": 54,
+  "tracks": [
+    [
+      [
+        0,
+        1,
+        3
+      ],
+      [
+        0,
+        2,
+        127
+      ],
+      [
+        0,
+        0,
+        60,
+        127,
+        54
+      ]
+    ]
+  ],
+  "player": 2
+}

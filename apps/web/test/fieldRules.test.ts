@@ -104,12 +104,29 @@ describe('el PC', () => {
       expect.stringMatching(/^WITHDRAW.*DEPOSIT.*MOVE/i), expect.stringMatching(/^DEPOSIT.*WITHDRAW.*MOVE/i), expect.stringMatching(/^MOVE.*DEPOSIT.*WITHDRAW/i),
     ]);
   });
+
+  it('al soltar a uno, el objeto que llevaba vuelve a la mochila desde la 8.ª generación', async () => {
+    const left = async (generation: number): Promise<number> => {
+      let asked = false;
+      const game = await start({ 'mechanics.pcReleasedItem': generation }, {
+        choose: async () => (asked ? -1 : ((asked = true), 0)),
+        runPokemonStorage: async (pc: { release(spot: object): Promise<unknown> }) => void (await pc.release({ area: 'box', box: 0, index: 0 })),
+      } as never);
+      const mon = { ...player(game).data.party[0]!, uid: 'caja', heldItemId: 'leftovers' as never };
+      game.app.session.player = player(game).with({ boxes: Array.from({ length: 14 }, (_, i) => Array.from({ length: 30 }, (_, k) => (i + k === 0 ? mon : null))) as never });
+      const before = player(game).inventory.quantityOf('leftovers' as never);
+      await orders(game, ['special', 'ShowPokemonStorageSystemPC']);
+      expect(player(game).data.boxes[0]?.[0] ?? null).toBeNull();
+      return player(game).inventory.quantityOf('leftovers' as never) - before;
+    };
+    expect([await left(7), await left(9)]).toEqual([0, 1]);
+  });
 });
 
 describe('objetos y evoluciones', () => {
   const evs = (hp: number) => ({ hp, attack: 0, defense: 0, speed: 0, spAttack: 0, spDefense: 0 });
   /** Usa ese objeto con el primero del equipo. */
-  const use = async (features: FeatureConfig, item: string, mon: Partial<PokemonData>): Promise<PokemonData> => {
+  const use = async (features: FeatureConfig, item: string, mon: Partial<PokemonData>, more: object = {}): Promise<PokemonData> => {
     const game = await start(features);
     // El catálogo de objetos lee la configuración del repositorio.
     const repository = (game.app.scripts as unknown as { repository: { getGameConfig(): Promise<object> } }).repository;
@@ -117,9 +134,13 @@ describe('objetos y evoluciones', () => {
     repository.getGameConfig = async () => config;
     party(game, (m) => ({ ...m, ...mon }), 1);
     await orders(game, ['additem', `ITEM_${item.toUpperCase()}`, 1]);
-    await game.app.commands.dispatch({ type: 'item.use', itemId: item as never, targetUid: player(game).data.party[0]!.uid });
+    await game.app.commands.dispatch({ type: 'item.use', itemId: item as never, targetUid: player(game).data.party[0]!.uid, ...more });
+    learnt = game.app.session.pendingFormMove?.moveId ?? null;
     return player(game).data.party[0]!;
   };
+  /** Lo que se le enseña al último después de cambiar de forma. */
+  let learnt: string | null = null;
+
 
   it('las bayas que bajan EV: diez o, en la 4.ª generación, de golpe a 100', async () => {
     const after = async (generation: number, hp: number) => (await use({ 'mechanics.berryEvJump': generation }, 'pomeg_berry', { evs: evs(hp), friendship: 0 })).evs.hp;
@@ -142,6 +163,16 @@ describe('objetos y evoluciones', () => {
     };
     const [now, before] = [await learnt(9), await learnt(7)];
     expect(before).toBeGreaterThan(now);
+  });
+
+  it('el Catálogo Rotom, de vuelta a su forma base, enseña Impactrueno siempre o, hasta la 8.ª, solo si no le queda ninguno', async () => {
+    const taught = async (generation: number, ...moves: string[]): Promise<[string, string | null]> => {
+      const mon = await use({ 'mechanics.formMenuBaseMove': generation }, 'rotom_catalog', { speciesId: 'rotom_heat' as never, moves: moves.map((moveId) => ({ moveId: moveId as never, currentPp: 5, ppUps: 0 })) as never }, { choice: 0 });
+      return [String(mon.speciesId), learnt];
+    };
+    expect(await taught(9, 'overheat', 'uproar')).toEqual(['rotom', 'thunder_shock']);
+    expect(await taught(8, 'overheat', 'uproar')).toEqual(['rotom', null]);
+    expect(await taught(8, 'overheat')).toEqual(['rotom', 'thunder_shock']);
   });
 
   it('la Baya Aranja de Shuckle se vuelve Zumo de Baya en la 2.ª generación', async () => {

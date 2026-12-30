@@ -1,0 +1,49 @@
+{
+  "id": "se_rg_shop",
+  "voicegroup": "frlg_sfx",
+  "volume": 80,
+  "priority": 5,
+  "ppq": 24,
+  "tempos": [
+    [
+      0,
+      483870
+    ]
+  ],
+  "loopStart": null,
+  "loopEnd": null,
+  "endTick": 30,
+  "tracks": [
+    [
+      [
+        0,
+        1,
+        8
+      ],
+      [
+        0,
+        2,
+        127
+      ],
+      [
+        0,
+        3,
+        64
+      ],
+      [
+        0,
+        4,
+        0
+      ],
+      [
+        0,
+        0,
+        60,
+        120,
+        30
+      ]
+    ]
+  ],
+  "player": 1,
+  "reverb": 50
+}

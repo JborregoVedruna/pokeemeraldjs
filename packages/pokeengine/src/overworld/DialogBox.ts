@@ -4,7 +4,7 @@ import { DEPTH, REGISTRY_KEYS } from '../constants';
 import { enterHelp } from '../help/enterHelp';
 import type { InputSource } from '../input/KeyboardInput';
 import type { PadButton } from '../input/VirtualPad';
-import type { BattleCatalog, ListRequest, NamingRequest, QuantityRequest } from '@pokejs/core';
+import type { BattleCatalog, ListRequest, MenuPicture, NamingRequest, QuantityRequest } from '@pokejs/core';
 import { DialogMenu } from './DialogMenu';
 import { ListMenu } from './ListMenu';
 import { AmountPicker } from './AmountPicker';
@@ -251,6 +251,7 @@ export class DialogBox {
       readonly descriptions?: readonly string[];
       readonly visible?: number;
       readonly icons?: readonly (string | null)[];
+      readonly pictures?: readonly (MenuPicture | null)[];
       readonly descriptionWindow?: { readonly left: number; readonly top: number; readonly width: number; readonly height: number };
       readonly anchor?: { readonly left: number; readonly top: number };
     } = {},
@@ -285,12 +286,28 @@ export class DialogBox {
         windowText = new GbaText(this.scene, descriptionWindow.left * 8, descriptionWindow.top * 8 + 1, '', { colors: TEXT_COLORS.dark }).setDepth(DEPTH.ui + 11).setScrollFactor(0);
         extras.push(windowText);
       }
-      const describe = descriptions || icons ? (i: number): void => {
+      // MultichoiceDynamicEventShowSprite_OnInit: la ventana del dibujo, dos casillas a la derecha del menú.
+      const { pictures } = settings;
+      const beside = { left: settings.window.left + settings.window.width + 2, top: settings.window.top };
+      let picture: Phaser.GameObjects.Image | null = null;
+      if (pictures) {
+        extras.push(new GbaWindow(this.scene, { ...beside, width: 4, height: 4 }, { depth: DEPTH.ui + 10 }), { destroy: () => picture?.destroy() });
+        await this.loadIcons(pictures.map((p) => p?.path ?? null));
+      }
+      const describe = descriptions || icons || pictures ? (i: number): void => {
         if (descriptions && windowText) windowText.setText(descriptions[i] ?? '');
         else if (descriptions) {
           // La descripción de la opción marcada, en el cuadro (como el menú del PC).
           this.open();
           this.text.setText(descriptions[i] ?? '');
+        }
+        if (pictures) {
+          // Centrado en la ventana; de los de dos fotogramas, el primero.
+          picture?.destroy();
+          const shown = pictures[i];
+          const at = { x: beside.left * 8 + 16 - (shown?.size ?? 0) / 2, y: beside.top * 8 + 16 - (shown?.size ?? 0) / 2 };
+          picture = shown && this.scene.textures.exists(`items:${shown.path}`)
+            ? this.scene.add.image(at.x, at.y, `items:${shown.path}`).setOrigin(0).setCrop(0, 0, shown.size, shown.size).setDepth(DEPTH.ui + 12).setScrollFactor(0) : null;
         }
         if (icons) {
           icon?.destroy();

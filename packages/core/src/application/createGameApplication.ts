@@ -1,3 +1,4 @@
+import { RecordedBattleUseCase } from './use-cases/RecordedBattleUseCase';
 import { passwordPhrase } from '../domain/passwords/Passwords';
 import { activeContest } from '../domain/catchContest/CatchContest';
 import { TrainerTowerService } from './trainertower/TrainerTowerService';
@@ -164,7 +165,9 @@ export const createGameApplication = (driven: DrivenPorts, services: DomainServi
   const session = new GameSession();
   // Lo que se cuenta al continuar la partida: ve pasar lo que se enseña en el mapa.
   const recap = new RecapService(session, driven.data, driven.clock);
-  const ports: DrivenPorts = { ...driven, renderer: recap.tap(driven.renderer) };
+  // Los combates de las instalaciones se graban, por si se quieren volver a ver.
+  const recorded = new RecordedBattleUseCase(session, driven.data, driven.renderer, driven.audio);
+  const ports: DrivenPorts = { ...driven, renderer: recorded.tap(recap.tap(driven.renderer)) };
   const bus = new GameCommandBus();
   /** La hora del mundo: la del dispositivo o, si el juego lo pide, la que ha corrido jugando. */
   const worldClock = new PlayClock(ports.clock, session, ports.data);
@@ -203,6 +206,8 @@ export const createGameApplication = (driven: DrivenPorts, services: DomainServi
   evolution.onSceneClosed = () => scripts.playMapMusic();
   const demoBattle = new DemoBattleUseCase(session, ports.data, services.pokemonFactory, services.battle, ports.random, ports.renderer, ports.audio);
   scripts.demoBattle = (demo) => demoBattle.execute(demo);
+  scripts.recordedBattle = () => recorded.play();
+  scripts.frontier.recordBattle = () => recorded.save();
   // Los errantes (roamer.c): se mueven al cambiar de mapa y se actualizan al acabar su combate.
   const roamers = new RoamerService(session, ports.data, ports.random, services.pokemonFactory);
   scripts.roamers = roamers;

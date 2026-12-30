@@ -65,8 +65,12 @@ export const audioExtractor: Extractor = {
     const root = ctx.source.root;
     const outDir = join(ctx.assetsDir, 'audio');
 
-    // 1) Canciones necesarias: música de los mapas exportados, las de los scripts y las del motor.
-    const wanted = new Set<string>(ENGINE_SONGS);
+    // sound/song_table.inc: en qué reproductor suena cada canción (MUSIC_PLAYER_BGM, SE1, SE2, SE3).
+    const players = new Map([...ctx.source.read('sound/song_table.inc').matchAll(/^\s*song\s+(\w+),\s*MUSIC_PLAYER_(BGM|SE(\d))/gm)].map((m) => [m[1] ?? '', Number(m[3] ?? 0)]));
+    const config = parseMidiConfig(ctx.source.read(`${MIDI_DIR}/midi.cfg`));
+    // 1) Las canciones: todas las de la tabla (el motor lo trae todo, lo use o no un juego) y las que piden los mapas, los scripts y el
+    // motor, que si faltan se avisa.
+    const wanted = new Set<string>([...ENGINE_SONGS, ...[...players.keys()].filter((id) => config.has(`${id}.mid`) && existsSync(join(root, MIDI_DIR, `${id}.mid`)))]);
     const mapsDir = join(ctx.dataDir, 'maps');
     for (const f of readdirSync(mapsDir).filter((n) => n.endsWith('.json'))) {
       const music = (JSON.parse(readFileSync(join(mapsDir, f), 'utf8')) as { music: string | null }).music;
@@ -149,9 +153,6 @@ export const audioExtractor: Extractor = {
       if (trainers.length > 0) wanted.add('mus_victory_trainer');
     }
 
-    const config = parseMidiConfig(ctx.source.read(`${MIDI_DIR}/midi.cfg`));
-    // sound/song_table.inc: en qué reproductor suena cada canción (MUSIC_PLAYER_BGM, SE1, SE2, SE3).
-    const players = new Map([...ctx.source.read('sound/song_table.inc').matchAll(/^\s*song\s+(\w+),\s*MUSIC_PLAYER_(BGM|SE(\d))/gm)].map((m) => [m[1] ?? '', Number(m[3] ?? 0)]));
     const songs: SongData[] = [];
     // MUS_NONE: sin música.
     wanted.delete('mus_none');

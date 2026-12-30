@@ -81,6 +81,7 @@ export * from './safari/SafariAreas';
 export * from './safari/SafariZones';
 export * from './berries/FruitTrees';
 export * from './world/FieldPoison';
+export * from './battle/BattleRecord';
 export * from './items/ShopCriteria';
 export * from './world/MapBlocks';
 export * from './player/Outfit';

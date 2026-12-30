@@ -1,0 +1,18 @@
+{
+  "id": "mus_dummy",
+  "voicegroup": "dummy",
+  "volume": 127,
+  "priority": 0,
+  "ppq": 24,
+  "tempos": [
+    [
+      0,
+      500000
+    ]
+  ],
+  "loopStart": null,
+  "loopEnd": null,
+  "endTick": 0,
+  "tracks": [],
+  "reverb": 40
+}

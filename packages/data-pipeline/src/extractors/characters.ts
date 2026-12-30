@@ -116,6 +116,10 @@ export const charactersExtractor: Extractor = {
       for (const name of Object.keys(constants)) if (name.startsWith('OBJ_EVENT_GFX_')) wanted.add(name.replace(/^OBJ_EVENT_GFX_/, '').toLowerCase());
     }
 
+    // Y todos los demás que trae expansion, los use o no un juego; los que no son personas ni tienen hoja propia no avisan.
+    const asked = new Set(wanted);
+    for (const id of gfx) wanted.add(id);
+
     const sprites: Record<string, { sheet: string; frameWidth: number; frameHeight: number; shadow?: 's' | 'm' | 'l'; tracks?: Tracks }> = {};
     const save = (id: string, frames: readonly RgbaFrame[], base: number, look: { readonly shadow?: 's' | 'm' | 'l'; readonly tracks?: Tracks } = {}): void => {
       const sheet = standardSheet(frames, base);
@@ -126,10 +130,10 @@ export const charactersExtractor: Extractor = {
     for (const id of [...wanted].sort()) {
       const g = reader.read(id);
       if (!g) {
-        warnings.push(`Sin gráficos para ${id}`);
+        if (asked.has(id)) warnings.push(`Sin gráficos para ${id}`);
         continue;
       }
-      if (g.inanimate) continue;
+      if (g.inanimate || !g.frames[0]) continue;
       save(id, g.frames, 0, g);
       // El avatar normal lleva detrás los fotogramas de correr (andar + correr en la misma imagen).
       if (g.frames.length >= 18) save(`${id}_running`, g.frames, 9, g);
@@ -180,6 +184,13 @@ export const charactersExtractor: Extractor = {
       const path = `characters/shadow_${size}.png`;
       writeBinary(join(ctx.assetsDir, path), encodeRgba(img.width, img.height, img.rgba));
       shadows[size] = path;
+    }
+    // Las luces de la noche (gFieldEffectLightTemplates), cada una con su paleta.
+    for (const [look, name, palette] of [['ball', 'light', 'light'], ['center_sign', 'poke_center_light', 'neon_light'], ['mart_sign', 'mart_light', 'neon_light']] as const) {
+      const file = join(source.root, `graphics/object_events/pics/misc/${name}.png`);
+      if (!existsSync(file)) continue;
+      const img = spriteRgba(file, loadPalette(join(source.root, `graphics/object_events/palettes/${palette}.pal`)));
+      writeBinary(join(ctx.assetsDir, `field_effects/light_${look}.png`), encodeRgba(img.width, img.height, img.rgba));
     }
     const index: CharacterSpriteIndex = { sprites, gfx, player, ...(Object.keys(shadows).length === 3 ? { shadows: shadows as Record<'s' | 'm' | 'l', string> } : {}) };
     const file = join(ctx.assetsDir, 'characters', 'index.json');

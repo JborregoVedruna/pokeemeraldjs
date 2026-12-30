@@ -1,4 +1,12 @@
 {
+  "apricorn_tree": {
+    "sprite": "field_props/apricorn_tree.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1,
+    "shadow": "s",
+    "tracks": "none"
+  },
   "azurill_doll": {
     "sprite": "field_props/azurill_doll.png",
     "frameWidth": 16,
@@ -119,6 +127,14 @@
     "shadow": "s",
     "tracks": "none"
   },
+  "breakable_rock_frlg": {
+    "sprite": "field_props/breakable_rock_frlg.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 4,
+    "shadow": "s",
+    "tracks": "none"
+  },
   "brendan_decorating": {
     "sprite": "field_props/brendan_decorating.png",
     "frameWidth": 16,
@@ -150,8 +166,24 @@
     "shadow": "s",
     "tracks": "none"
   },
+  "clipboard": {
+    "sprite": "field_props/clipboard.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1,
+    "shadow": "s",
+    "tracks": "none"
+  },
   "cuttable_tree": {
     "sprite": "field_props/cuttable_tree.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 4,
+    "shadow": "s",
+    "tracks": "none"
+  },
+  "cuttable_tree_frlg": {
+    "sprite": "field_props/cuttable_tree_frlg.png",
     "frameWidth": 16,
     "frameHeight": 16,
     "frames": 4,
@@ -213,6 +245,14 @@
     "shadow": "s",
     "tracks": "none"
   },
+  "fossil_frlg": {
+    "sprite": "field_props/fossil_frlg.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1,
+    "shadow": "s",
+    "tracks": "none"
+  },
   "grass_cushion": {
     "sprite": "field_props/grass_cushion.png",
     "frameWidth": 16,
@@ -225,6 +265,14 @@
     "sprite": "field_props/gulpin_doll.png",
     "frameWidth": 16,
     "frameHeight": 16,
+    "frames": 1,
+    "shadow": "s",
+    "tracks": "none"
+  },
+  "gym_sign": {
+    "sprite": "field_props/gym_sign.png",
+    "frameWidth": 16,
+    "frameHeight": 32,
     "frames": 1,
     "shadow": "s",
     "tracks": "none"
@@ -261,6 +309,14 @@
     "shadow": "s",
     "tracks": "none"
   },
+  "lapras_doll": {
+    "sprite": "field_props/lapras_doll.png",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 1,
+    "shadow": "s",
+    "tracks": "none"
+  },
   "lotad_doll": {
     "sprite": "field_props/lotad_doll.png",
     "frameWidth": 16,
@@ -292,6 +348,14 @@
     "shadow": "s",
     "tracks": "none"
   },
+  "meteorite": {
+    "sprite": "field_props/meteorite.png",
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "frames": 1,
+    "shadow": "s",
+    "tracks": "none"
+  },
   "moving_box": {
     "sprite": "field_props/moving_box.png",
     "frameWidth": 16,
@@ -302,6 +366,14 @@
   },
   "mudkip_doll": {
     "sprite": "field_props/mudkip_doll.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1,
+    "shadow": "s",
+    "tracks": "none"
+  },
+  "old_amber": {
+    "sprite": "field_props/old_amber.png",
     "frameWidth": 16,
     "frameHeight": 16,
     "frames": 1,
@@ -332,8 +404,32 @@
     "shadow": "s",
     "tracks": "none"
   },
+  "poke_ball": {
+    "sprite": "field_props/poke_ball.png",
+    "frameWidth": 16,
+    "frameHeight": 32,
+    "frames": 5,
+    "shadow": "m",
+    "tracks": "none"
+  },
+  "pokedex": {
+    "sprite": "field_props/pokedex.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1,
+    "shadow": "s",
+    "tracks": "none"
+  },
   "pushable_boulder": {
     "sprite": "field_props/pushable_boulder.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1,
+    "shadow": "s",
+    "tracks": "none"
+  },
+  "pushable_boulder_frlg": {
+    "sprite": "field_props/pushable_boulder_frlg.png",
     "frameWidth": 16,
     "frameHeight": 16,
     "frames": 1,
@@ -369,8 +465,32 @@
     "shadow": "s",
     "tracks": "none"
   },
+  "ruby": {
+    "sprite": "field_props/ruby.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1,
+    "shadow": "s",
+    "tracks": "none"
+  },
+  "sapphire": {
+    "sprite": "field_props/sapphire.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1,
+    "shadow": "s",
+    "tracks": "none"
+  },
   "seedot_doll": {
     "sprite": "field_props/seedot_doll.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1,
+    "shadow": "s",
+    "tracks": "none"
+  },
+  "sign": {
+    "sprite": "field_props/sign.png",
     "frameWidth": 16,
     "frameHeight": 16,
     "frames": 1,
@@ -433,6 +553,22 @@
     "shadow": "s",
     "tracks": "none"
   },
+  "town_map": {
+    "sprite": "field_props/town_map.png",
+    "frameWidth": 32,
+    "frameHeight": 16,
+    "frames": 1,
+    "shadow": "s",
+    "tracks": "none"
+  },
+  "trainer_tips": {
+    "sprite": "field_props/trainer_tips.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1,
+    "shadow": "s",
+    "tracks": "none"
+  },
   "treecko_doll": {
     "sprite": "field_props/treecko_doll.png",
     "frameWidth": 16,
@@ -454,6 +590,54 @@
     "frameHeight": 48,
     "frames": 1,
     "shadow": "m",
+    "tracks": "none"
+  },
+  "unused_magnemite_doll": {
+    "sprite": "field_props/unused_magnemite_doll.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1,
+    "shadow": "s",
+    "tracks": "none"
+  },
+  "unused_natu_doll": {
+    "sprite": "field_props/unused_natu_doll.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1,
+    "shadow": "s",
+    "tracks": "none"
+  },
+  "unused_pikachu_doll": {
+    "sprite": "field_props/unused_pikachu_doll.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1,
+    "shadow": "s",
+    "tracks": "none"
+  },
+  "unused_porygon2_doll": {
+    "sprite": "field_props/unused_porygon2_doll.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1,
+    "shadow": "s",
+    "tracks": "none"
+  },
+  "unused_squirtle_doll": {
+    "sprite": "field_props/unused_squirtle_doll.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1,
+    "shadow": "s",
+    "tracks": "none"
+  },
+  "unused_wooper_doll": {
+    "sprite": "field_props/unused_wooper_doll.png",
+    "frameWidth": 16,
+    "frameHeight": 16,
+    "frames": 1,
+    "shadow": "s",
     "tracks": "none"
   },
   "water_cushion": {

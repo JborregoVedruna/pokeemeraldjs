@@ -1622,3 +1622,7 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
   de las cajas, Sincronía y demás habilidades del primero, crianza, evoluciones, EV, repelentes, pesca y movimientos de concurso (por `battle_generations.json`). Y sueltos: comederos y capturas críticas del Safari,
   menú de repelentes, 1 PS de base, metros y kilos, y huecos de la Pokédex. Al hacerlo salieron cuatro fallos, ya arreglados: las evoluciones por amistad no pedían ninguna (se extraían con 0 en vez de 160), los
   legendarios no traían sus tres IV perfectos, Kadabra no evolucionaba con la Piedra Eterna y al evolucionar a nivel 1 se aprendían los movimientos de nivel 1. Pruebas en `fieldRules` (core, web y Chromium).
+- **Combates grabados, luces de noche y todo lo común en el motor (2026-12-30).** De expansion. Los combates del Frente se graban (`RecordedBattleUseCase.ts`, `BattleRecord.ts`: lo que se enseñó, unos 75 KB) y se
+  vuelven a ver en el Pase Frontera. `dynmultistack` enseña al lado el objeto o el Pokémon marcado. De noche se encienden las luces que tenga el mapa (`NightLights.ts`, `NightLightLayer.ts`). El pipeline saca
+  todas las canciones, los personajes, los objetos y las fotos aunque ningún juego los use, así que lo que estaba solo en Rojo Fuego ha pasado al motor. Ajustes nuevos: `overworld.restlessPokemon` y
+  `overworld.shadowIntensity` (las sombras iban más oscuras que en expansion). Pruebas en `recordedBattle`, `pictureMenus`, `restlessPokemon`, `nightLights` y `engineComplete`.

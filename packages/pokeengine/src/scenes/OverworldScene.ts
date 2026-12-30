@@ -25,6 +25,7 @@ import { arriveWith, fieldMovePose, leaveWith, showMonBand, type PlayerFxHost } 
 import { lookSpecies } from '../menus/ui';
 import { isOutdoorMapType, type DoorLook, type DoorView, type PokemonData, type WarpEffect } from '@pokejs/core';
 import { DoorLayer } from '../overworld/DoorLayer';
+import { NightLightLayer } from '../overworld/NightLightLayer';
 import { MENU_BLOCKING_KEY, chooseMoveToForget, openMenu, readMail, runMoveRelearner } from './MenuScene';
 import {
   text as tr,
@@ -91,6 +92,8 @@ import { CableCarSprites, CABLE_CAR_FRAMES } from '../overworld/CableCarSprites'
 import type { VirtualPad } from '../input/VirtualPad';
 import type { EventPlayable } from './EventPlayable';
 
+/** Con esta intensidad, la sombra de los personajes es negra del todo. */
+const SHADOW_BLACK = 16;
 const PLAYER_TEXTURE = 'pokejs.player';
 const ITEM_TEXTURE = 'pokejs.item';
 const SURF_TEXTURE = 'pokejs.surf_blob';
@@ -180,6 +183,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
   /** La oscuridad de un mapa en el que alumbran los personajes. */
   private candles: LightLayer | null = null;
   /** Las puertas que se abren, sobre el suelo y bajo los personajes. */
+  /** Las luces que se encienden de noche. */
+  readonly nightLights = new NightLightLayer({ scene: this, load: (queue) => this.loadOnce(queue) });
   private readonly doors = new DoorLayer({ scene: this, load: (queue) => this.loadOnce(queue), wait: (ms) => this.wait(ms), above: () => this.layers.above }, DEPTH.ground + 0.5);
   /** Las partículas que sueltan los guiones. */
   particles = new ParticleFx(this);
@@ -281,6 +286,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     this.updateFollower();
     this.updateInPlace();
     this.updateShadows();
+    this.nightLights.update(!!this.player && this.tweens.isTweening(this.player));
     this.grass.update(delta);
     this.ground.update(delta);
     this.tiles.update(delta);
@@ -340,6 +346,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     const game = await (this.registry.get(REGISTRY_KEYS.app) as { queries?: { gameConfig(): Promise<GameConfig> } } | undefined)?.queries?.gameConfig().catch(() => null);
     this.deckBridges = game?.field.surfUnderBridges === true;
     this.followerBobs = feature(game, 'followers.bobbing');
+    this.restlessPokemon = feature(game, 'overworld.restlessPokemon');
+    this.shadowAlpha = feature(game, 'overworld.shadowIntensity') / SHADOW_BLACK;
     this.popupStyle = game && feature(game, 'mapPopup.style') === 'bw' ? { time: feature(game, 'mapPopup.time'), color: feature(game, 'mapPopup.color'), transparent: feature(game, 'mapPopup.transparent') } : null;
     if (this.dialog) this.dialog.nameBoxRules = { dynamic: feature(game, 'nameBox.dynamicWidth'), max: feature(game, 'nameBox.maxWidth') };
     setTextRules({
@@ -483,6 +491,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     this.candles?.destroy();
     this.candles = null;
     this.doors.clear();
+    this.nightLights.clear();
     this.tilemap?.destroy();
     this.layers = { below: null, above: null, cover: null };
     this.tilemap = null;
@@ -533,7 +542,9 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     if (event.wild) actor.setData('wild', true);
     if (event.movement?.kind === 'in_place') actor.setData('inPlace', event.movement.pace);
     if (event.disguise === 'tree' || event.disguise === 'mountain') void this.putDisguise(actor, `${event.disguise}_disguise`);
-    if (event.follower || event.wild) actor.setData('follower', event.follower ?? 'pokemon');
+    // MovementType_Wander_Step3: los Pokémon que van de un lado a otro, salvajes o no, andan en el sitio mientras esperan.
+    const restless = this.restlessPokemon && (event.wild || (event.movement?.kind === 'wander' && !!this.monSheet(gfx)));
+    if (event.follower || restless) actor.setData('follower', event.follower ?? 'pokemon');
     this.mapObjects.set(event.localId, actor);
     if (event.onSurfBlob && this.textures.exists(charTexture('surf_blob'))) {
       const blob = this.add.sprite(x, y + 2, charTexture('surf_blob'), 0).setOrigin(0.5, 1);
@@ -2001,6 +2012,10 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
 
   /** Ajustes de quien sigue al jugador (GameConfig), leídos al montar el mapa. */
   private followerBobs = false;
+  /** OW_MON_WANDER_WALK: los Pokémon que van de un lado a otro no paran quietos. */
+  private restlessPokemon = true;
+  /** OW_SHADOW_INTENSITY: lo que tapa la sombra de los personajes, de 0 a 1. */
+  private shadowAlpha = 0.25;
 
   /** El Pokémon que sigue al jugador no para quieto (UpdateMonMoveInPlace) y el acompañante lleva debajo el suyo en el agua. */
   private updateFollower(): void {
@@ -2057,7 +2072,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
       seen.add(actor);
       let shadow = this.shadows.get(actor);
       if (!shadow) {
-        shadow = this.add.image(0, 0, `shadow:${size}`).setAlpha(0.35);
+        shadow = this.add.image(0, 0, `shadow:${size}`).setAlpha(this.shadowAlpha);
         this.shadows.set(actor, shadow);
       }
       shadow.setPosition(actor.x, actor.y - 4).setDepth(actor.depth - 0.5).setVisible(true);

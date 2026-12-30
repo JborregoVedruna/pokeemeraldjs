@@ -1,5 +1,5 @@
 import type { ScratchCardsView } from '../overworld/ScratchCardsScreen';
-import type { ScratchCard, TilePuzzleGame, TilePuzzleRules, MachineClip, MachineRide, CameraSpot, MapDescent, MapStage, MessageOptions, BringPickView, MiningController, SpeechInk, LineSlotsGame, PhotoAlbumController, SealCaseController, AreaBoardController, AreaObjectsController, MapMachine, FlipCardsGame, Film } from '@pokejs/core';
+import type { NightLight, ScratchCard, TilePuzzleGame, TilePuzzleRules, MachineClip, MachineRide, CameraSpot, MapDescent, MapStage, MessageOptions, BringPickView, MiningController, SpeechInk, LineSlotsGame, PhotoAlbumController, SealCaseController, AreaBoardController, AreaObjectsController, MapMachine, FlipCardsGame, Film } from '@pokejs/core';
 import type { DexNavSearchView, DiplomaView, DressUpController, FashionPhoto } from '@pokejs/core';
 import { playBattleTransition } from '../battle/BattleTransitions';
 import { EvolutionScene, openEvolution } from '../scenes/EvolutionScene';
@@ -423,6 +423,11 @@ export class PhaserRenderer implements IRendererPort {
   /** Tiñe el mapa según la hora; `null`, sin tinte. */
   setTimeTint(tint: readonly [number, number, number] | null): void {
     this.overworld()?.setTimeTint(tint);
+  }
+
+  /** Enciende estas luces del mapa y apaga las demás. */
+  setNightLights(lights: readonly NightLight[]): void {
+    void this.overworld()?.nightLights.show(lights);
   }
 
   /** El texto en negro tras perder. */

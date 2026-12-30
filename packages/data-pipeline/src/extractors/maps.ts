@@ -1,3 +1,4 @@
+import { isNightLight, nightLightsOf } from '../lib/nightLights';
 import { parseJascPal } from '../lib/pal';
 import type { Rgb } from '../lib/png';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
@@ -329,7 +330,8 @@ export const mapsExtractor: Extractor = {
             ...(o.graphics_id === 'OBJ_EVENT_GFX_APRICORN_TREE' ? { fruitTreeId: Number(o.trainer_sight_or_berry_tree_id) || 0 } : {}),
             ...(o.movement_type === 'MOVEMENT_TYPE_BERRY_TREE_GROWTH' ? { berryTreeId: berryTreeIds.get(o.trainer_sight_or_berry_tree_id) ?? (Number(o.trainer_sight_or_berry_tree_id) || 0) } : {}),
           };
-        }),
+        // Las luces de la noche no son personajes: van aparte (nightLights).
+        }).filter((_, index) => !isNightLight(objects[index]!.graphics_id)),
         ...(raw.coord_events ?? [])
           .filter((c) => c.type === 'trigger' && c.script)
           .map((c): MapEvent => ({
@@ -464,6 +466,7 @@ export const mapsExtractor: Extractor = {
         regionName: raw.region_map_section ? (regionNames.get(raw.region_map_section) ?? null) : null,
         showMapName: raw.show_map_name ?? false,
         ...(raw.region_map_section ? { regionMapSection: raw.region_map_section } : {}),
+        ...(objects.some((o) => isNightLight(o.graphics_id)) ? { nightLights: nightLightsOf(objects) } : {}),
         ...(raw.map_type ? { mapType: constToId(raw.map_type, 'MAP_TYPE_') } : {}),
         // Escena de combate del mapa (gimnasio, Alto Mando…) para el fondo del combate.
         ...(sandyMaps.has(raw.id) ? { sandyBattles: true as const } : {}),

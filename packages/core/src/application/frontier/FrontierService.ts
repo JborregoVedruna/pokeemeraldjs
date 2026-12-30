@@ -54,6 +54,9 @@ export class FrontierService {
     return this.session.pendingTrainerBattle?.trainerId === config.frontierBrainTrainer || this.lastWasBrain;
   }
 
+  /** Guarda el último combate en la partida y dice si había alguno (lo pone createGameApplication). */
+  recordBattle: (() => boolean) | null = null;
+
   /** Si el último combate de instalación fue contra el Ás (para GiveBattlePoints tras volver). */
   lastWasBrain = false;
 
@@ -230,9 +233,9 @@ export class FrontierService {
         return {};
       }
       case f['saveBattle']:
-        // SaveRecordBattle: no hay grabación de combates (la del Frente se ve con otros jugadores: FASE MULTIJUGADOR).
+        // SaveRecordBattle: el último combate se guarda y no se puede volver a pedir hasta el siguiente.
         this.save({ ...state, disableRecordBattle: true });
-        return { temps: { VAR_RESULT: 0 } };
+        return { temps: { VAR_RESULT: this.recordBattle?.() ? 1 : 0 } };
       case f['resetSketchMoves']:
         // ResetSketchedMoves: los movimientos aprendidos con Esquema durante el reto vuelven a ser Esquema.
         return {};

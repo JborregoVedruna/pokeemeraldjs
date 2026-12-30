@@ -114,6 +114,13 @@ describe('los menús que monta el guion', () => {
     expect(shown).toEqual([[['Uno', 'Dos'], { left: 2, top: 3 }, undefined, true, 1]]);
   });
 
+  it('con DYN_MULTICHOICE_CB_SHOW_*, el objeto o el Pokémon de la opción marcada', async () => {
+    const seen: unknown[] = [];
+    const game = await startGame('02-oldale', { choose: async (_prompt: string, _options: readonly string[], settings: { pictures?: unknown }) => { seen.push(settings.pictures); return 0; } } as never);
+    await orders(game, ['dynmultipush', 'Poción', 'ITEM_POTION'], ['dynmultipush', 'Nada', 0], ['dynmultistack', 0, 0, 0, 6, 0, 0, 'DYN_MULTICHOICE_CB_SHOW_ITEM']);
+    await orders(game, ['dynmultipush', 'Treecko', 'SPECIES_TREECKO'], ['dynmultistack', 0, 0, 0, 6, 0, 0, 2]);
+    expect(seen).toEqual([[{ path: expect.stringMatching(/potion/), size: 24 }, null], [{ path: expect.stringMatching(/treecko/), size: 32 }]]);
+  });
   it('dynmultistack, con lo que se ha ido apuntando: en su orden o por su número, y con lista larga', async () => {
     const { game, shown } = await menus(0);
     const push: Order[] = [['dynmultipush', 'Tres', 30], ['dynmultipush', 'Uno', 10], ['dynmultipush', 'Dos', 20]];

@@ -247,6 +247,8 @@ export interface WorldMapData {
   readonly cutGrass?: readonly MetatileChange[];
   /** Si al entrar se muestra el cartel con el nombre de la zona (show_map_name). */
   readonly showMapName?: boolean;
+  /** Las luces que se encienden de noche. */
+  readonly nightLights?: readonly import('./NightLights').NightLight[];
   /** Lo grande que cambia de sitio (plataformas, verjas…). */
   readonly machines?: readonly import('./MapMachines').MapMachine[];
   /** Los huecos del mapa en los que el jugador elige qué va, y los Pokémon de cada trozo (`GameConfig.safari.areas`). */

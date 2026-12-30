@@ -10,7 +10,7 @@ import { dirname, join } from 'node:path';
 import type { CharacterSpriteIndex } from '../extractors/characters';
 import { distribute, filesIn } from '../lib/distribute';
 import { decodeIndexed, decodeOwnRgba, encodeRgba } from '../lib/png';
-import { mergeBank, samplesOf, songNames, type SoundBank } from './audio';
+import { mergeBank, songNames, type SoundBank } from './audio';
 import { extractCharacters, type Picture } from './characters';
 import { ballMachines } from './ballMachines';
 import { healScripts, visitScripts, clockScripts } from './common';
@@ -472,25 +472,15 @@ class HeartGoldExtraction {
   private sound(): void {
     const { dirs } = this;
     const data = filesIn(join(dirs.out, 'data')).filter((f) => !/^(match_call|contest|strings-en|items)\.json$/.test(f)).map((f) => readFileSync(join(dirs.out, 'data', f), 'utf8')).join('\n');
-    const { own, shared } = songNames(data);
+    const own = songNames(data);
     const archive = new SoundArchive(readFileSync(join(dirs.source, 'files/data/sound/gs_sound_data.sdat')));
     const track = extractSoundtrack(archive, own, (name) => this.warn(`sin canción ${name}`));
     for (const song of track.songs) this.write(`assets/audio/songs/${song.id}.json`, JSON.stringify(song));
     for (const { name, wav } of track.waves) this.write(`assets/audio/samples/${name}.wav`, wav);
-    // De la base, solo lo que se oye: lo suyo que no tiene el motor.
-    const base = json<SoundBank>(join(dirs.base, 'assets/audio/bank.json'));
-    const audio = join(dirs.base, 'assets/audio');
-    const extra = filesIn(join(audio, 'songs')).map((f) => f.replace(/\.json$/, ''));
-    const kept = extra.filter((id) => shared.includes(id));
-    const groups = kept.map((id) => json<{ voicegroup: string }>(join(audio, `songs/${id}.json`)).voicegroup);
-    for (const id of kept) this.write(`assets/audio/songs/${id}.json`, readFileSync(join(audio, `songs/${id}.json`)));
-    for (const sample of samplesOf(base, groups)) {
-      const file = join(audio, `samples/${sample}.wav`);
-      if (existsSync(file)) this.write(`assets/audio/samples/${sample}.wav`, readFileSync(file));
-    }
-    const gone = new Set(extra.filter((id) => !kept.includes(id)));
-    this.write('assets/audio/bank.json', JSON.stringify(mergeBank(base, track, base.songs.filter((id) => !gone.has(id)))));
-    this.log(`[sound] ${track.songs.length} canciones y ${track.waves.length} muestras; de la base, ${kept.length}`);
+    // Lo demás ya está entero en el motor: su banco, con lo de este juego añadido.
+    const base = json<SoundBank>(join(dirs.engine, 'assets/audio/bank.json'));
+    this.write('assets/audio/bank.json', JSON.stringify(mergeBank(base, track)));
+    this.log(`[sound] ${track.songs.length} canciones y ${track.waves.length} muestras`);
   }
 }
 

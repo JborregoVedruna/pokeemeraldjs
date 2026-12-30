@@ -180,7 +180,7 @@ export type ScriptEffect =
   | { readonly kind: 'rotating_tiles'; readonly action: 'turn' | 'free' }
   /** Menú de opciones (multichoice): la elección queda en VAR_RESULT (127 = cancelado con B). */
   /** `initial: 'keep'`: donde diga `scrollMenuStart` (el ascensor empieza en su piso). */
-  | { readonly kind: 'multichoice'; readonly options: readonly string[]; readonly cancellable: boolean; readonly initial: number | 'keep'; /** Su esquina y las filas que se ven a la vez (los menús que monta el guion). */ readonly anchor?: { readonly left: number; readonly top: number }; readonly visible?: number; /** Lo que devuelve cada opción (sin poner, su posición). */ readonly values?: readonly number[]; /** ShowScrollableMultichoice: la lista SCROLL_MULTI_* (su ventana y lo que la acompaña). */ readonly scrollMenu?: number }
+  | { readonly kind: 'multichoice'; readonly options: readonly string[]; readonly cancellable: boolean; /** El dibujo de la opción marcada, al lado del menú: el objeto o el Pokémon de cada una. */ readonly pictures?: MenuPictures; readonly initial: number | 'keep'; /** Su esquina y las filas que se ven a la vez (los menús que monta el guion). */ readonly anchor?: { readonly left: number; readonly top: number }; readonly visible?: number; /** Lo que devuelve cada opción (sin poner, su posición). */ readonly values?: readonly number[]; /** ShowScrollableMultichoice: la lista SCROLL_MULTI_* (su ventana y lo que la acompaña). */ readonly scrollMenu?: number }
   /** Clima: setweather lo pone en cola, doweather lo aplica, resetweather vuelve al del mapa. */
   | { readonly kind: 'weather'; readonly action: 'set' | 'apply' | 'reset'; readonly weather: string | null }
   /** setflashlevel / animateflash: oscuridad del mapa (0 = luz normal … 8 = a oscuras). */
@@ -545,6 +545,16 @@ export const PARTY_SLOT_CANCEL = 6;
 export type ChosenMon = { readonly area: 'party'; readonly index: number } | { readonly area: 'box'; readonly box: number; readonly index: number };
 
 const MAX_INSTRUCTIONS = 10_000;
+/** De qué es el dibujo de cada opción de un menú y quién es (por su identificador; null, ninguno). */
+export interface MenuPictures {
+  readonly of: 'item' | 'species';
+  readonly ids: readonly (string | null)[];
+}
+/** DYN_MULTICHOICE_CB_SHOW_ITEM y _SHOW_PKMN: los menús que enseñan lo que se marca (por su nombre o por su número). */
+const PICTURED_MENUS: Readonly<Record<string, { readonly of: MenuPictures['of']; readonly prefix: string }>> = {
+  DYN_MULTICHOICE_CB_SHOW_ITEM: { of: 'item', prefix: 'ITEM_' }, 1: { of: 'item', prefix: 'ITEM_' },
+  DYN_MULTICHOICE_CB_SHOW_PKMN: { of: 'species', prefix: 'SPECIES_' }, 2: { of: 'species', prefix: 'SPECIES_' },
+};
 /** DYN_MULTICHOICE_DEFAULT_MAX_BEFORE_SCROLL. */
 const DYNAMIC_ROWS = 6;
 
@@ -1227,9 +1237,12 @@ export class ScriptEngine {
           // Sin nada que enseñar, sigue como si nada.
           if (shown.length === 0) continue;
           const perPage = rows === 0xff || rows === 0 ? DYNAMIC_ROWS : rows;
+          // sDynamicListMenuEventCollections: al lado, el objeto o el Pokémon que lleva el número de cada opción.
+          const pictured = PICTURED_MENUS[String(cmd.args[stacked ? 6 : 5])];
+          const ids = pictured && shown.map((item) => this.constantName(pictured.prefix, item.value)?.slice(pictured.prefix.length).toLowerCase() ?? null);
           return finish({
             kind: 'multichoice', options: shown.map((item) => item.text), cancellable: !ignoreB, initial: Math.max(0, shown.findIndex((item) => item.value === start)),
-            values: shown.map((item) => item.value), anchor: { left: value(a0), top: value(a1) }, ...(shown.length > perPage ? { visible: perPage } : {}),
+            values: shown.map((item) => item.value), anchor: { left: value(a0), top: value(a1) }, ...(pictured && ids ? { pictures: { of: pictured.of, ids } } : {}), ...(shown.length > perPage ? { visible: perPage } : {}),
           });
         }
         // Las del ascensor antiguo: en expansion no hacen nada.

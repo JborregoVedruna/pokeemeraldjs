@@ -204,6 +204,20 @@ describe('la Zona Safari de Hoenn', () => {
     expect((await rope()).ok).toBe(false);
   });
 
+  it('en una en la que se lucha con el equipo, un combate normal', async () => {
+    const wild = async (rules: object): Promise<number> => {
+      const game = await inside();
+      await tuned(game, rules);
+      // El combate lee la configuración del repositorio.
+      const config = await game.app.scripts.gameConfig();
+      (game.app.scripts as unknown as { repository: { getGameConfig(): Promise<object> } }).repository.getGameConfig = async () => config;
+      void orders(game, ['setwildbattle', 'SPECIES_PIKACHU', 5], ['dowildbattle']).catch(() => undefined);
+      for (let i = 0; i < 50 && !game.app.session.battle; i++) await new Promise((ok) => setTimeout(ok, 5));
+      return Number(game.app.session.battle!.field?.['safariBalls'] ?? 0);
+    };
+    expect([(await wild({})) > 0, await wild({ ownTeam: true })]).toEqual([true, 0]);
+  });
+
   it('al caer todos queda apuntado; si la zona echa, se vuelve a su entrada', async () => {
     const stays = await inside();
     await orders(stays, ['special', 'SetCB2WhiteOut']);

@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import type { FieldPropSprite } from '@pokejs/core';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
 import { writeBinary, writeJson } from '../lib/io';
-import { shadowSizeOf, tracksOf } from '../lib/objectEvents';
+import { objectEventGfxIds, shadowSizeOf, tracksOf } from '../lib/objectEvents';
 import { parseJascPal } from '../lib/pal';
 import { decodeIndexed, encodeRgba } from '../lib/png';
 
@@ -39,6 +39,11 @@ export const fieldPropsExtractor: Extractor = {
       for (const d of (JSON.parse(readFileSync(decorationsFile, 'utf8')) as { decorations: { graphicsId?: string }[] }).decorations) if (d.graphicsId) used.add(d.graphicsId);
     }
 
+    // Y todos los demás que trae expansion, los use o no un juego (de esos no se avisa si no tienen hoja propia, como las luces).
+    const asked = new Set(used);
+    for (const id of objectEventGfxIds(source.read('include/constants/event_objects.h'))) used.add(id.replace(/^OBJ_EVENT_GFX_/, '').toLowerCase());
+    for (const id of SKIP) used.delete(id);
+
     const pointers = source.read('src/data/object_events/object_event_graphics_info_pointers.h');
     const infos = source.read('src/data/object_events/object_event_graphics_info.h');
     const picTables = source.read('src/data/object_events/object_event_pic_tables.h');
@@ -63,7 +68,7 @@ export const fieldPropsExtractor: Extractor = {
       const picPath = pic ? new RegExp(`${pic}\\[\\]\\s*=\\s*INCGFX_U(?:16|32)\\("([^"]+)\\.png"`).exec(graphics)?.[1] : undefined;
       const pal = palettePath(field('paletteTag'));
       if (!picPath || !pal || !existsSync(join(source.root, `${picPath}.png`))) {
-        warnings.push(`Sin sprite para ${id}`);
+        if (asked.has(id)) warnings.push(`Sin sprite para ${id}`);
         continue;
       }
       const { header, pixels } = decodeIndexed(readFileSync(join(source.root, `${picPath}.png`)));

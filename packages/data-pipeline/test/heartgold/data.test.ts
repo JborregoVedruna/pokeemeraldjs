@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import type { EncounterTable, WorldMapData } from '@pokejs/core';
-import { mergeBank, samplesOf, songNames, type SoundBank } from '../../src/heartgold/audio';
+import { mergeBank, songNames, type SoundBank } from '../../src/heartgold/audio';
 import { elevationOf } from '../../src/heartgold/behaviors';
 import { healScripts, visitScripts, visitedFlag, clockScripts } from '../../src/heartgold/common';
 import { dexAreas } from '../../src/heartgold/dex';
@@ -318,14 +318,10 @@ describe('qué suena', () => {
   };
 
   it('las canciones se reconocen por su nombre', () => {
-    expect(songNames('{"a":"SEQ_GS_X","b":"seq_gs_x","c":"mus_heal","d":"SE_PIN","e":"otra"}')).toEqual({ own: ['SEQ_GS_X'], shared: ['mus_heal', 'se_pin'] });
-  });
-
-  it('las muestras de un grupo y de los grupos a los que lleva', () => {
-    expect([...samplesOf(bank, ['a'])].sort()).toEqual(['s1', 's2']);
+    expect(songNames('{"a":"SEQ_GS_X","b":"seq_gs_x","c":"mus_heal","d":"SE_PIN","e":"otra"}')).toEqual(['SEQ_GS_X']);
   });
 
   it('el banco final junta los dos', () => {
-    expect(mergeBank(bank, { songs: [{ id: 'mus_a' }], voicegroups: { hg: {} }, samples: { n: {} }, waves: [] } as never, ['mus_b'])).toMatchObject({ songs: ['mus_a', 'mus_b'], otro: 1, voicegroups: { hg: {} }, samples: { s1: { rate: 1 }, n: {} } });
+    expect(mergeBank(bank, { songs: [{ id: 'mus_a' }], voicegroups: { hg: {} }, samples: { n: {} }, waves: [] } as never)).toMatchObject({ songs: ['mus_a', 'mus_b'], otro: 1, voicegroups: { hg: {} }, samples: { s1: { rate: 1 }, n: {} } });
   });
 });

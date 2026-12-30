@@ -1,3 +1,4 @@
+import type { NightLight } from '../../../domain/world/NightLights';
 import type { FashionPhoto } from '../../../domain/fashion/Wardrobe';
 import type { CameraSpot, MapDescent, MapStage } from '../../../domain/scene3d/MapStage';
 import type { Film } from '../../../domain/scene3d/Film';
@@ -534,6 +535,9 @@ export interface AreaObjectsController {
   readonly objects: readonly { readonly id: number; readonly name: string; readonly about: string; readonly look: AreaObjectLook; readonly problem: 'full' | 'land' | 'water' | 'space' | null }[];
 }
 
+/** Un dibujo al lado de un menú: su fichero y el lado de su primer fotograma. */
+export interface MenuPicture { readonly path: string; readonly size: number }
+
 export interface IScriptPresenterPort {
   /** Muestra las páginas y espera a que el jugador avance. Con ask = 'yesno' devuelve la respuesta. */
   /** `waitForButton: false` deja la última página escrita sin esperar a A (para que siga un menú). */
@@ -565,6 +569,8 @@ export interface IScriptPresenterPort {
       readonly visible?: number;
       /** El icono (ruta del asset) de cada opción, en su ventana de 4×4 en (2, 9) (servicio de canje del Frente). */
       readonly icons?: readonly (string | null)[];
+      /** El dibujo de la opción marcada, en una ventana de 4×4 a la derecha del menú (MultichoiceDynamicEventShowSprite). */
+      readonly pictures?: readonly (MenuPicture | null)[];
       /**
        * Menú con la esquina del original y el ancho de sus opciones (ScriptMenu_AdjustLeftCoordFromWidth: si no cabe,
        * se arrima a la derecha; el marco empieza una casilla más allá: CreateAndShowWindow del Aprendiz).
@@ -773,6 +779,8 @@ export interface IScriptPresenterPort {
   clearParticles?(group: string): Promise<void>;
   /** Tinte del mapa según la hora (OW_ENABLE_DNS): multiplicador por canal de 0 a 256, o null sin tinte. */
   setTimeTint?(tint: readonly [number, number, number] | null): void;
+  /** Enciende estas luces del mapa y apaga las demás (UpdateLightSprite). */
+  setNightLights?(lights: readonly NightLight[]): void;
   /** FieldCB_RushInjuredPokemonToCenter: el texto blanco sobre la pantalla en negro tras perder (espera A). */
   showWhiteoutMessage?(pages: readonly string[]): Promise<void>;
   /** SpawnCameraObject: la cámara pasa a seguir a un objeto invisible en esa casilla. */

@@ -158,6 +158,10 @@ export const FEATURES = {
   // ---- mapa, reloj y textos
   'overworld.hideRepeatPopup': onOff(),
   'overworld.slowStairs': onOff(),
+  /** Los Pokémon del mapa que van de un lado a otro mueven las patas también mientras esperan. */
+  'overworld.restlessPokemon': onOff(true),
+  /** Lo oscura que es la sombra de los personajes: de 0 (no se ve) a 16 (negra). */
+  'overworld.shadowIntensity': amount(4),
   /** Los combates dobles valen con un solo Pokémon. */
   'overworld.doublesWithOneMon': onOff(),
   /** Con ella, los entrenadores no retan al jugador hasta que les habla. */

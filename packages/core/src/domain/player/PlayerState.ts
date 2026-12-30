@@ -161,6 +161,8 @@ export interface PlayerStateData {
   readonly roamers?: readonly import('../world/Roamer').RoamerData[];
   /** El Frente Batalla (gSaveBlock2Ptr->frontier). */
   readonly frontier?: import('../frontier/Frontier').FrontierState;
+  /** El combate de una instalación que ha pedido guardar, para verlo en el Pase (RecordedBattleSave). */
+  readonly battleRecord?: import('../battle/BattleRecord').BattleRecord;
   /** El reto de la Colina Entrenador y sus mejores tiempos (trainer_hill.c). */
   readonly trainerHill?: import('../trainerhill/TrainerHill').TrainerHillState;
   /** Los retos de la Torre Entrenador (trainer_tower.c). */

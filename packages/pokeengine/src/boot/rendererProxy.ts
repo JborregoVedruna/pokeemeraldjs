@@ -80,6 +80,7 @@ export const rendererProxy = (renderer: () => IRendererPort | null, onReset: () 
     await new Promise(() => undefined);
   },
   setTimeTint: (t) => renderer()?.setTimeTint?.(t),
+  setNightLights: (l) => renderer()?.setNightLights?.(l),
   showWhiteoutMessage: (p) => renderer()?.showWhiteoutMessage?.(p) ?? Promise.resolve(),
   moveCameraObject: (s) => renderer()?.moveCameraObject?.(s) ?? Promise.resolve(),
   removeCameraObject: () => renderer()?.removeCameraObject?.() ?? Promise.resolve(),

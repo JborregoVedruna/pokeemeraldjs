@@ -1,5 +1,11 @@
 {
   "sprites": {
+    "agatha": {
+      "sheet": "characters/agatha.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
     "anabel": {
       "sheet": "characters/anabel.png",
       "frameWidth": 16,
@@ -24,6 +30,12 @@
       "frameHeight": 32,
       "shadow": "m"
     },
+    "articuno": {
+      "sheet": "characters/articuno.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
     "artist": {
       "sheet": "characters/artist.png",
       "frameWidth": 16,
@@ -42,14 +54,69 @@
       "frameHeight": 16,
       "shadow": "m"
     },
+    "balding_man": {
+      "sheet": "characters/balding_man.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "bard": {
+      "sheet": "characters/bard.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
     "beauty": {
       "sheet": "characters/beauty.png",
       "frameWidth": 16,
       "frameHeight": 32,
       "shadow": "m"
     },
+    "beauty_frlg": {
+      "sheet": "characters/beauty_frlg.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "biker": {
+      "sheet": "characters/biker.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "shadow": "m",
+      "tracks": "bike"
+    },
+    "bill": {
+      "sheet": "characters/bill.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
     "black_belt": {
       "sheet": "characters/black_belt.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "black_belt_frlg": {
+      "sheet": "characters/black_belt_frlg.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "blaine": {
+      "sheet": "characters/blaine.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "blue": {
+      "sheet": "characters/blue.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "boy": {
+      "sheet": "characters/boy.png",
       "frameWidth": 16,
       "frameHeight": 32,
       "shadow": "m"
@@ -98,6 +165,16 @@
       "shadow": "m",
       "tracks": "bike"
     },
+    "brendan_field_move": {
+      "sheet": "characters/brendan_field_move.png",
+      "frameWidth": 32,
+      "frameHeight": 32
+    },
+    "brendan_fishing": {
+      "sheet": "characters/brendan_fishing.png",
+      "frameWidth": 32,
+      "frameHeight": 32
+    },
     "brendan_mach_bike": {
       "sheet": "characters/brendan_mach_bike.png",
       "frameWidth": 32,
@@ -129,8 +206,38 @@
       "frameHeight": 32,
       "shadow": "m"
     },
+    "brendan_watering": {
+      "sheet": "characters/brendan_watering.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "brock": {
+      "sheet": "characters/brock.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "bruno": {
+      "sheet": "characters/bruno.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
     "bug_catcher": {
       "sheet": "characters/bug_catcher.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "bug_catcher_frlg": {
+      "sheet": "characters/bug_catcher_frlg.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "cable_club_receptionist": {
+      "sheet": "characters/cable_club_receptionist.png",
       "frameWidth": 16,
       "frameHeight": 32,
       "shadow": "m"
@@ -147,6 +254,60 @@
       "frameHeight": 32,
       "shadow": "m"
     },
+    "camper_frlg": {
+      "sheet": "characters/camper_frlg.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "captain": {
+      "sheet": "characters/captain.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "celebi": {
+      "sheet": "characters/celebi.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "shadow": "m"
+    },
+    "celio": {
+      "sheet": "characters/celio.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "channeler": {
+      "sheet": "characters/channeler.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "chansey": {
+      "sheet": "characters/chansey.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "shadow": "m"
+    },
+    "chef": {
+      "sheet": "characters/chef.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "clefairy": {
+      "sheet": "characters/clefairy.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "shadow": "m"
+    },
+    "clerk": {
+      "sheet": "characters/clerk.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
     "contest_judge": {
       "sheet": "characters/contest_judge.png",
       "frameWidth": 16,
@@ -157,6 +318,30 @@
       "sheet": "characters/cook.png",
       "frameWidth": 16,
       "frameHeight": 32,
+      "shadow": "m"
+    },
+    "cooltrainer_f": {
+      "sheet": "characters/cooltrainer_f.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "cooltrainer_m": {
+      "sheet": "characters/cooltrainer_m.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "crush_girl": {
+      "sheet": "characters/crush_girl.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "cubone": {
+      "sheet": "characters/cubone.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
       "shadow": "m"
     },
     "cycling_triathlete_f": {
@@ -173,8 +358,32 @@
       "shadow": "m",
       "tracks": "bike"
     },
+    "daisy": {
+      "sheet": "characters/daisy.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
     "deoxys": {
       "sheet": "characters/deoxys.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "deoxys_a": {
+      "sheet": "characters/deoxys_a.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "deoxys_d": {
+      "sheet": "characters/deoxys_d.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "deoxys_n": {
+      "sheet": "characters/deoxys_n.png",
       "frameWidth": 32,
       "frameHeight": 32,
       "shadow": "m"
@@ -185,6 +394,12 @@
       "frameHeight": 32,
       "shadow": "m"
     },
+    "doduo": {
+      "sheet": "characters/doduo.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "shadow": "m"
+    },
     "drake": {
       "sheet": "characters/drake.png",
       "frameWidth": 16,
@@ -193,6 +408,18 @@
     },
     "dusclops": {
       "sheet": "characters/dusclops.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "entei": {
+      "sheet": "characters/entei.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "shadow": "m"
+    },
+    "erika": {
+      "sheet": "characters/erika.png",
       "frameWidth": 16,
       "frameHeight": 32,
       "shadow": "m"
@@ -215,6 +442,24 @@
       "frameHeight": 32,
       "shadow": "m"
     },
+    "fat_man_frlg": {
+      "sheet": "characters/fat_man_frlg.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "fearow": {
+      "sheet": "characters/fearow.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "shadow": "m"
+    },
+    "fisher": {
+      "sheet": "characters/fisher.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
     "fisherman": {
       "sheet": "characters/fisherman.png",
       "frameWidth": 16,
@@ -233,8 +478,26 @@
       "frameHeight": 32,
       "shadow": "m"
     },
+    "gba_kid": {
+      "sheet": "characters/gba_kid.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
     "gentleman": {
       "sheet": "characters/gentleman.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "gentleman_frlg": {
+      "sheet": "characters/gentleman_frlg.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "giovanni": {
+      "sheet": "characters/giovanni.png",
       "frameWidth": 16,
       "frameHeight": 32,
       "shadow": "m"
@@ -263,6 +526,55 @@
       "frameHeight": 32,
       "shadow": "m"
     },
+    "green_bike": {
+      "sheet": "characters/green_bike.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "shadow": "m",
+      "tracks": "bike"
+    },
+    "green_field_move": {
+      "sheet": "characters/green_field_move.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "green_fish": {
+      "sheet": "characters/green_fish.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "green_normal": {
+      "sheet": "characters/green_normal.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "green_normal_running": {
+      "sheet": "characters/green_normal_running.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "green_surf": {
+      "sheet": "characters/green_surf.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "green_vs_seeker": {
+      "sheet": "characters/green_vs_seeker.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "green_vs_seeker_bike": {
+      "sheet": "characters/green_vs_seeker_bike.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
     "greta": {
       "sheet": "characters/greta.png",
       "frameWidth": 16,
@@ -287,6 +599,13 @@
       "frameHeight": 32,
       "shadow": "m"
     },
+    "gym_guy": {
+      "sheet": "characters/gym_guy.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m",
+      "tracks": "bike"
+    },
     "hex_maniac": {
       "sheet": "characters/hex_maniac.png",
       "frameWidth": 16,
@@ -295,6 +614,12 @@
     },
     "hiker": {
       "sheet": "characters/hiker.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "hiker_frlg": {
+      "sheet": "characters/hiker_frlg.png",
       "frameWidth": 16,
       "frameHeight": 32,
       "shadow": "m"
@@ -311,10 +636,28 @@
       "frameHeight": 32,
       "shadow": "m"
     },
+    "jigglypuff": {
+      "sheet": "characters/jigglypuff.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "shadow": "m"
+    },
     "juan": {
       "sheet": "characters/juan.png",
       "frameWidth": 16,
       "frameHeight": 32,
+      "shadow": "m"
+    },
+    "kabuto": {
+      "sheet": "characters/kabuto.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "shadow": "m"
+    },
+    "kangaskhan": {
+      "sheet": "characters/kangaskhan.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
       "shadow": "m"
     },
     "kecleon": {
@@ -335,6 +678,12 @@
       "frameHeight": 32,
       "shadow": "s"
     },
+    "koga": {
+      "sheet": "characters/koga.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
     "kyogre_asleep": {
       "sheet": "characters/kyogre_asleep.png",
       "frameWidth": 32,
@@ -353,8 +702,70 @@
       "frameHeight": 32,
       "shadow": "m"
     },
+    "lance": {
+      "sheet": "characters/lance.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "lapras": {
+      "sheet": "characters/lapras.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "shadow": "m"
+    },
     "lass": {
       "sheet": "characters/lass.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "lass_frlg": {
+      "sheet": "characters/lass_frlg.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "latias": {
+      "sheet": "characters/latias.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "shadow": "m",
+      "tracks": "none"
+    },
+    "latios": {
+      "sheet": "characters/latios.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "shadow": "m",
+      "tracks": "none"
+    },
+    "leaf": {
+      "sheet": "characters/leaf.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "link_brendan": {
+      "sheet": "characters/link_brendan.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "link_brendan_running": {
+      "sheet": "characters/link_brendan_running.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "link_may": {
+      "sheet": "characters/link_may.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "link_may_running": {
+      "sheet": "characters/link_may_running.png",
       "frameWidth": 16,
       "frameHeight": 32,
       "shadow": "m"
@@ -365,8 +776,32 @@
       "frameHeight": 32,
       "shadow": "m"
     },
+    "link_rs_brendan": {
+      "sheet": "characters/link_rs_brendan.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "link_rs_may": {
+      "sheet": "characters/link_rs_may.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
     "little_boy": {
       "sheet": "characters/little_boy.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "shadow": "m"
+    },
+    "little_boy_3": {
+      "sheet": "characters/little_boy_3.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "shadow": "m"
+    },
+    "little_boy_frlg": {
+      "sheet": "characters/little_boy_frlg.png",
       "frameWidth": 16,
       "frameHeight": 16,
       "shadow": "m"
@@ -377,8 +812,26 @@
       "frameHeight": 16,
       "shadow": "m"
     },
+    "little_girl_frlg": {
+      "sheet": "characters/little_girl_frlg.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "shadow": "m"
+    },
     "liza": {
       "sheet": "characters/liza.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "lorelei": {
+      "sheet": "characters/lorelei.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "lt_surge": {
+      "sheet": "characters/lt_surge.png",
       "frameWidth": 16,
       "frameHeight": 32,
       "shadow": "m"
@@ -395,6 +848,18 @@
       "frameHeight": 32,
       "shadow": "m"
     },
+    "machoke": {
+      "sheet": "characters/machoke.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "shadow": "m"
+    },
+    "machop": {
+      "sheet": "characters/machop.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "shadow": "m"
+    },
     "magma_member_f": {
       "sheet": "characters/magma_member_f.png",
       "frameWidth": 16,
@@ -403,6 +868,12 @@
     },
     "magma_member_m": {
       "sheet": "characters/magma_member_m.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "man": {
+      "sheet": "characters/man.png",
       "frameWidth": 16,
       "frameHeight": 32,
       "shadow": "m"
@@ -469,6 +940,16 @@
       "shadow": "m",
       "tracks": "bike"
     },
+    "may_field_move": {
+      "sheet": "characters/may_field_move.png",
+      "frameWidth": 32,
+      "frameHeight": 32
+    },
+    "may_fishing": {
+      "sheet": "characters/may_fishing.png",
+      "frameWidth": 32,
+      "frameHeight": 32
+    },
     "may_mach_bike": {
       "sheet": "characters/may_mach_bike.png",
       "frameWidth": 32,
@@ -500,14 +981,56 @@
       "frameHeight": 32,
       "shadow": "m"
     },
+    "may_watering": {
+      "sheet": "characters/may_watering.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "meowth": {
+      "sheet": "characters/meowth.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "shadow": "m"
+    },
     "mew": {
       "sheet": "characters/mew.png",
       "frameWidth": 16,
       "frameHeight": 32,
       "shadow": "m"
     },
+    "mewtwo": {
+      "sheet": "characters/mewtwo.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "shadow": "m"
+    },
+    "mg_deliveryman": {
+      "sheet": "characters/mg_deliveryman.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "misty": {
+      "sheet": "characters/misty.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "moltres": {
+      "sheet": "characters/moltres.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
     "mom": {
       "sheet": "characters/mom.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "mom_frlg": {
+      "sheet": "characters/mom_frlg.png",
       "frameWidth": 16,
       "frameHeight": 32,
       "shadow": "m"
@@ -519,10 +1042,34 @@
       "shadow": "m",
       "tracks": "none"
     },
+    "mr_fuji": {
+      "sheet": "characters/mr_fuji.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
     "mystery_gift_man": {
       "sheet": "characters/mystery_gift_man.png",
       "frameWidth": 16,
       "frameHeight": 32,
+      "shadow": "m"
+    },
+    "nidoran_f": {
+      "sheet": "characters/nidoran_f.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "shadow": "m"
+    },
+    "nidoran_m": {
+      "sheet": "characters/nidoran_m.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "shadow": "m"
+    },
+    "nidorino": {
+      "sheet": "characters/nidorino.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
       "shadow": "m"
     },
     "ninja_boy": {
@@ -549,9 +1096,33 @@
       "frameHeight": 32,
       "shadow": "m"
     },
+    "nurse_frlg": {
+      "sheet": "characters/nurse_frlg.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
     "old_man": {
       "sheet": "characters/old_man.png",
       "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "old_man_1": {
+      "sheet": "characters/old_man_1.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "old_man_2": {
+      "sheet": "characters/old_man_2.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "old_man_lying_down": {
+      "sheet": "characters/old_man_lying_down.png",
+      "frameWidth": 32,
       "frameHeight": 32,
       "shadow": "m"
     },
@@ -559,6 +1130,18 @@
       "sheet": "characters/old_woman.png",
       "frameWidth": 16,
       "frameHeight": 32,
+      "shadow": "m"
+    },
+    "old_woman_frlg": {
+      "sheet": "characters/old_woman_frlg.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "omanyte": {
+      "sheet": "characters/omanyte.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
       "shadow": "m"
     },
     "phoebe": {
@@ -573,10 +1156,40 @@
       "frameHeight": 32,
       "shadow": "m"
     },
+    "picnicker_frlg": {
+      "sheet": "characters/picnicker_frlg.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "pidgeot": {
+      "sheet": "characters/pidgeot.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "shadow": "m"
+    },
+    "pidgey": {
+      "sheet": "characters/pidgey.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "shadow": "m"
+    },
     "pikachu": {
       "sheet": "characters/pikachu.png",
       "frameWidth": 16,
       "frameHeight": 16,
+      "shadow": "m"
+    },
+    "pikachu_frlg": {
+      "sheet": "characters/pikachu_frlg.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "shadow": "m"
+    },
+    "poke_maniac_frlg": {
+      "sheet": "characters/poke_maniac_frlg.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
       "shadow": "m"
     },
     "pokefan_f": {
@@ -591,6 +1204,18 @@
       "frameHeight": 32,
       "shadow": "m"
     },
+    "policeman": {
+      "sheet": "characters/policeman.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "poliwrath": {
+      "sheet": "characters/poliwrath.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "shadow": "m"
+    },
     "poochyena": {
       "sheet": "characters/poochyena.png",
       "frameWidth": 32,
@@ -603,10 +1228,34 @@
       "frameHeight": 32,
       "shadow": "m"
     },
+    "prof_oak": {
+      "sheet": "characters/prof_oak.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
     "psychic_m": {
       "sheet": "characters/psychic_m.png",
       "frameWidth": 16,
       "frameHeight": 32,
+      "shadow": "m"
+    },
+    "psyduck": {
+      "sheet": "characters/psyduck.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "shadow": "m"
+    },
+    "quinty_plump": {
+      "sheet": "characters/quinty_plump.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "shadow": "l"
+    },
+    "raikou": {
+      "sheet": "characters/raikou.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
       "shadow": "m"
     },
     "rayquaza": {
@@ -619,6 +1268,61 @@
       "sheet": "characters/rayquaza_still.png",
       "frameWidth": 64,
       "frameHeight": 64,
+      "shadow": "m"
+    },
+    "red": {
+      "sheet": "characters/red.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "red_bike": {
+      "sheet": "characters/red_bike.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "shadow": "m",
+      "tracks": "bike"
+    },
+    "red_field_move": {
+      "sheet": "characters/red_field_move.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "red_fish": {
+      "sheet": "characters/red_fish.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "red_normal": {
+      "sheet": "characters/red_normal.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "red_normal_running": {
+      "sheet": "characters/red_normal_running.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "red_surf": {
+      "sheet": "characters/red_surf.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "red_vs_seeker": {
+      "sheet": "characters/red_vs_seeker.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "red_vs_seeker_bike": {
+      "sheet": "characters/red_vs_seeker_bike.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
       "shadow": "m"
     },
     "reporter_f": {
@@ -639,6 +1343,33 @@
       "frameHeight": 32,
       "shadow": "m"
     },
+    "rival_brendan_acro_bike": {
+      "sheet": "characters/rival_brendan_acro_bike.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "shadow": "m",
+      "tracks": "bike"
+    },
+    "rival_brendan_acro_bike_running": {
+      "sheet": "characters/rival_brendan_acro_bike_running.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "shadow": "m",
+      "tracks": "bike"
+    },
+    "rival_brendan_field_move": {
+      "sheet": "characters/rival_brendan_field_move.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "rival_brendan_mach_bike": {
+      "sheet": "characters/rival_brendan_mach_bike.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "shadow": "m",
+      "tracks": "bike"
+    },
     "rival_brendan_normal": {
       "sheet": "characters/rival_brendan_normal.png",
       "frameWidth": 16,
@@ -651,6 +1382,39 @@
       "frameHeight": 32,
       "shadow": "m"
     },
+    "rival_brendan_surfing": {
+      "sheet": "characters/rival_brendan_surfing.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "rival_may_acro_bike": {
+      "sheet": "characters/rival_may_acro_bike.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "shadow": "m",
+      "tracks": "bike"
+    },
+    "rival_may_acro_bike_running": {
+      "sheet": "characters/rival_may_acro_bike_running.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "shadow": "m",
+      "tracks": "bike"
+    },
+    "rival_may_field_move": {
+      "sheet": "characters/rival_may_field_move.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "rival_may_mach_bike": {
+      "sheet": "characters/rival_may_mach_bike.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "shadow": "m",
+      "tracks": "bike"
+    },
     "rival_may_normal": {
       "sheet": "characters/rival_may_normal.png",
       "frameWidth": 16,
@@ -659,6 +1423,30 @@
     },
     "rival_may_normal_running": {
       "sheet": "characters/rival_may_normal_running.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "rival_may_surfing": {
+      "sheet": "characters/rival_may_surfing.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "rocker": {
+      "sheet": "characters/rocker.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "rocket_f": {
+      "sheet": "characters/rocket_f.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "rocket_m": {
+      "sheet": "characters/rocket_m.png",
       "frameWidth": 16,
       "frameHeight": 32,
       "shadow": "m"
@@ -687,14 +1475,32 @@
       "frameHeight": 32,
       "shadow": "m"
     },
+    "sabrina": {
+      "sheet": "characters/sabrina.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
     "sailor": {
       "sheet": "characters/sailor.png",
       "frameWidth": 16,
       "frameHeight": 32,
       "shadow": "m"
     },
+    "sailor_frlg": {
+      "sheet": "characters/sailor_frlg.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
     "school_kid_m": {
       "sheet": "characters/school_kid_m.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "scientist": {
+      "sheet": "characters/scientist.png",
       "frameWidth": 16,
       "frameHeight": 32,
       "shadow": "m"
@@ -717,6 +1523,19 @@
       "frameHeight": 32,
       "shadow": "m"
     },
+    "seagallop": {
+      "sheet": "characters/seagallop.png",
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "shadow": "m",
+      "tracks": "none"
+    },
+    "seel": {
+      "sheet": "characters/seel.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "shadow": "m"
+    },
     "sidney": {
       "sheet": "characters/sidney.png",
       "frameWidth": 16,
@@ -729,11 +1548,42 @@
       "frameHeight": 16,
       "shadow": "m"
     },
+    "slowbro": {
+      "sheet": "characters/slowbro.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "shadow": "m"
+    },
+    "slowpoke": {
+      "sheet": "characters/slowpoke.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "shadow": "m"
+    },
+    "snorlax": {
+      "sheet": "characters/snorlax.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "spearow": {
+      "sheet": "characters/spearow.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "shadow": "m"
+    },
     "spenser": {
       "sheet": "characters/spenser.png",
       "frameWidth": 16,
       "frameHeight": 32,
       "shadow": "m"
+    },
+    "ss_anne": {
+      "sheet": "characters/ss_anne.png",
+      "frameWidth": 128,
+      "frameHeight": 64,
+      "shadow": "m",
+      "tracks": "none"
     },
     "ss_tidal": {
       "sheet": "characters/ss_tidal.png",
@@ -761,8 +1611,26 @@
       "frameHeight": 32,
       "shadow": "m"
     },
+    "suicune": {
+      "sheet": "characters/suicune.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "shadow": "m"
+    },
     "swimmer_f": {
       "sheet": "characters/swimmer_f.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "swimmer_f_land": {
+      "sheet": "characters/swimmer_f_land.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "swimmer_f_water": {
+      "sheet": "characters/swimmer_f_water.png",
       "frameWidth": 16,
       "frameHeight": 32,
       "shadow": "m"
@@ -773,8 +1641,26 @@
       "frameHeight": 32,
       "shadow": "m"
     },
+    "swimmer_m_land": {
+      "sheet": "characters/swimmer_m_land.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "swimmer_m_water": {
+      "sheet": "characters/swimmer_m_water.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
     "tate": {
       "sheet": "characters/tate.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "teachy_tv_host": {
+      "sheet": "characters/teachy_tv_host.png",
       "frameWidth": 16,
       "frameHeight": 32,
       "shadow": "m"
@@ -785,8 +1671,20 @@
       "frameHeight": 32,
       "shadow": "m"
     },
+    "trainer_tower_dude": {
+      "sheet": "characters/trainer_tower_dude.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
     "tuber_f": {
       "sheet": "characters/tuber_f.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "shadow": "m"
+    },
+    "tuber_f_frlg": {
+      "sheet": "characters/tuber_f_frlg.png",
       "frameWidth": 16,
       "frameHeight": 16,
       "shadow": "m"
@@ -797,8 +1695,20 @@
       "frameHeight": 16,
       "shadow": "m"
     },
+    "tuber_m_land": {
+      "sheet": "characters/tuber_m_land.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "shadow": "m"
+    },
     "tuber_m_swimming": {
       "sheet": "characters/tuber_m_swimming.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "shadow": "m"
+    },
+    "tuber_m_water": {
+      "sheet": "characters/tuber_m_water.png",
       "frameWidth": 16,
       "frameHeight": 16,
       "shadow": "m"
@@ -821,6 +1731,12 @@
       "frameHeight": 32,
       "shadow": "m"
     },
+    "union_room_receptionist": {
+      "sheet": "characters/union_room_receptionist.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
     "vigoroth_carrying_box": {
       "sheet": "characters/vigoroth_carrying_box.png",
       "frameWidth": 32,
@@ -831,6 +1747,12 @@
       "sheet": "characters/vigoroth_facing_away.png",
       "frameWidth": 32,
       "frameHeight": 32,
+      "shadow": "m"
+    },
+    "voltorb": {
+      "sheet": "characters/voltorb.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
       "shadow": "m"
     },
     "wallace": {
@@ -851,6 +1773,12 @@
       "frameHeight": 32,
       "shadow": "m"
     },
+    "wigglytuff": {
+      "sheet": "characters/wigglytuff.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "shadow": "m"
+    },
     "wingull": {
       "sheet": "characters/wingull.png",
       "frameWidth": 16,
@@ -869,14 +1797,32 @@
       "frameHeight": 32,
       "shadow": "m"
     },
+    "woman_1_frlg": {
+      "sheet": "characters/woman_1_frlg.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
     "woman_2": {
       "sheet": "characters/woman_2.png",
       "frameWidth": 16,
       "frameHeight": 32,
       "shadow": "m"
     },
+    "woman_2_frlg": {
+      "sheet": "characters/woman_2_frlg.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
     "woman_3": {
       "sheet": "characters/woman_3.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "woman_3_frlg": {
+      "sheet": "characters/woman_3_frlg.png",
       "frameWidth": 16,
       "frameHeight": 32,
       "shadow": "m"
@@ -893,9 +1839,33 @@
       "frameHeight": 32,
       "shadow": "m"
     },
+    "worker_f": {
+      "sheet": "characters/worker_f.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "worker_m": {
+      "sheet": "characters/worker_m.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
     "youngster": {
       "sheet": "characters/youngster.png",
       "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "youngster_frlg": {
+      "sheet": "characters/youngster_frlg.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "shadow": "m"
+    },
+    "zapdos": {
+      "sheet": "characters/zapdos.png",
+      "frameWidth": 32,
       "frameHeight": 32,
       "shadow": "m"
     },
@@ -910,26 +1880,6 @@
       "frameWidth": 16,
       "frameHeight": 16,
       "shadow": "m"
-    },
-    "brendan_fishing": {
-      "sheet": "characters/brendan_fishing.png",
-      "frameWidth": 32,
-      "frameHeight": 32
-    },
-    "may_fishing": {
-      "sheet": "characters/may_fishing.png",
-      "frameWidth": 32,
-      "frameHeight": 32
-    },
-    "brendan_field_move": {
-      "sheet": "characters/brendan_field_move.png",
-      "frameWidth": 32,
-      "frameHeight": 32
-    },
-    "may_field_move": {
-      "sheet": "characters/may_field_move.png",
-      "frameWidth": 32,
-      "frameHeight": 32
     },
     "surf_blob": {
       "sheet": "characters/surf_blob.png",

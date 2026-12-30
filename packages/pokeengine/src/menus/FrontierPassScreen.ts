@@ -46,6 +46,8 @@ export interface FrontierPassOptions {
   /** Los símbolos de cada instalación (0 ninguno, 1 plata, 2 oro). */
   readonly symbols: readonly number[];
   readonly battlePoints: number;
+  /** Hay un combate guardado que ver. */
+  readonly recorded?: boolean;
 }
 
 /** Espera ese tiempo. */
@@ -74,11 +76,16 @@ export const runFrontierPass = async (ctx: MenuContext, opts: FrontierPassOption
   let cursor = { x: 176, y: inFrontier ? 48 : 104 };
 
   for (;;) {
-    const choice = await passScreen(ctx, depth, stars, opts, cursor);
+    const choice = await passScreen(ctx, depth, stars, { ...opts, recorded: !!data.battleRecord }, cursor);
     cursor = choice.cursor;
     if (choice.area === Area.Map) await frontierMap(ctx, depth, inFrontier);
     else if (choice.area === Area.Card) await runTrainerCard(ctx, WHITE);
-    else return;
+    else if (choice.area === Area.Record) {
+      // PlayRecordedBattle: el combate tapa el pase y, al acabar, se vuelve a él.
+      await ctx.inWorld(async () => ctx.app.scripts.recordedBattle?.());
+      cursor = { x: cursor.x, y: cursor.y };
+      continue;
+    } else return;
     // CB2_ReshowFrontierPass: vuelve con el zoom hacia fuera.
     cursor = { ...cursor, zoomOut: choice.area } as typeof cursor;
   }
@@ -133,7 +140,7 @@ const passScreen = async (
   let area = areaAt(start.x - 5, start.y + 5);
   const show = (a: Area): void => {
     // PrintAreaDescription: sin combate grabado, el texto de "no hay"; UpdateAreaHighlight: el recuadro resaltado.
-    description.setText(a === Area.Record ? tr(DESCRIPTIONS[0] ?? '') : a === Area.Nothing ? '' : tr(DESCRIPTIONS[a] ?? ''));
+    description.setText(a === Area.Record && !opts.recorded ? tr(DESCRIPTIONS[0] ?? '') : a === Area.Nothing ? '' : tr(DESCRIPTIONS[a] ?? ''));
     mapBox.setTexture(textureKey(P(a === Area.Map ? `map_hl_${stars}` : `map_${stars}`)));
     cardBox.setTexture(textureKey(P(a === Area.Card ? `card_hl_${stars}` : `card_${stars}`)));
     cancel.setTexture(textureKey(P(a === Area.Cancel ? 'cancel_hl' : 'cancel')));
@@ -191,14 +198,19 @@ const passScreen = async (
         break;
       }
       if (area === Area.Record) ctx.sound('select');
+      if (area === Area.Record && opts.recorded) {
+        result = area;
+        break;
+      }
       if (area === Area.Cancel) break;
     }
   } finally {
     stopTimer.remove();
   }
-  if (result) await zoom(result, false);
+  if (result && result !== Area.Record) await zoom(result, false);
   else {
-    ctx.audio?.playSound('se_pc_off');
+    // El combate grabado empieza con la pantalla en negro; al salir, además, suena.
+    if (!result) ctx.audio?.playSound('se_pc_off');
     await fade.to(BLACK, 1, 16);
   }
   const end = { x: cursor.x, y: cursor.y };

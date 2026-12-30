@@ -124,6 +124,8 @@ export const FEATURE_DEFINES: Readonly<Record<FeatureId, Rule>> = {
   'berries.colors': { define: 'OW_BERRY_COLORS', choices: GENERATIONS },
   'overworld.hideRepeatPopup': 'OW_HIDE_REPEAT_MAP_POPUP',
   'overworld.slowStairs': 'SLOW_MOVEMENT_ON_STAIRS',
+  'overworld.restlessPokemon': 'OW_MON_WANDER_WALK',
+  'overworld.shadowIntensity': 'OW_SHADOW_INTENSITY',
   'overworld.doublesWithOneMon': 'OW_DOUBLE_APPROACH_WITH_ONE_MON',
   'overworld.noTrainerSightFlag': 'OW_FLAG_NO_TRAINER_SEE',
   'overworld.safariSaving': 'OW_ALLOW_SAFARI_SAVING',

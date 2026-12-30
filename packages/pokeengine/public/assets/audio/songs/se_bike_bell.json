@@ -1,0 +1,39 @@
+{
+  "id": "se_bike_bell",
+  "voicegroup": "rs_sfx_2",
+  "volume": 90,
+  "priority": 4,
+  "ppq": 24,
+  "tempos": [
+    [
+      0,
+      500000
+    ]
+  ],
+  "loopStart": null,
+  "loopEnd": null,
+  "endTick": 96,
+  "tracks": [
+    [
+      [
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        2,
+        127
+      ],
+      [
+        0,
+        0,
+        60,
+        127,
+        96
+      ]
+    ]
+  ],
+  "player": 1,
+  "reverb": 50
+}

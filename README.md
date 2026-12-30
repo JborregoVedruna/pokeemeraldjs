@@ -740,6 +740,8 @@ se les da su nombre (`FLAG_…`, `VAR_…`); a las de flag, también `*` para qu
 |---|---|---|---|
 | `overworld.hideRepeatPopup` | El cartel del nombre no sale si el sitio es el mismo | no | `OW_HIDE_REPEAT_MAP_POPUP` |
 | `overworld.slowStairs` | Se anda más despacio en las escaleras | no | `SLOW_MOVEMENT_ON_STAIRS` |
+| `overworld.restlessPokemon` | Los Pokémon del mapa que van de un lado a otro andan en el sitio mientras esperan | sí | `OW_MON_WANDER_WALK` |
+| `overworld.shadowIntensity` | Lo oscura que es la sombra de los personajes, de 0 a 16 | 4 | `OW_SHADOW_INTENSITY` |
 | `overworld.doublesWithOneMon` | Se puede luchar en dobles con un solo Pokémon | no | `OW_DOUBLE_APPROACH_WITH_ONE_MON` |
 | `overworld.noTrainerSightFlag` | Los entrenadores no retan hasta que se les habla | sin flag | `OW_FLAG_NO_TRAINER_SEE` |
 | `overworld.safariSaving` | Se puede guardar en la Zona Safari | no | `OW_ALLOW_SAFARI_SAVING` |
@@ -1003,9 +1005,9 @@ dibujos. **Migrado** es que está y tiene pruebas; **a medias**, que falta lo qu
 | Objetos | Migrado | 823; de las MT, las 58 que expansion define (TM51 a TM100 son huecos vacíos) |
 | Tabla de tipos y naturalezas | Migrado | |
 | Mapas de Hoenn y de Kanto | Migrado | 920 de 939; los 19 que faltan no tienen acceso y no se migran |
-| Canciones y efectos | A medias | De 529, 392 en el motor, 65 solo en el paquete de un juego y **72 en ninguno** (`se_bike_bell`, `se_ship`, `mus_route111`, `mus_abnormal_weather`…) |
-| Personajes del mapa | A medias | De 387, 148 en el motor, 114 solo en un juego y 125 en ninguno con ese nombre (muchos son muñecos u objetos que van por otro sitio; hay que revisarlos) |
-| Fotos de entrenador | A medias | De 180, 89 en el motor, 61 solo en un juego y **30 en ninguno** (`brendan_rs`, `may_rs`, `champion_steven_frlg`…) |
+| Canciones y efectos | Migrado | Las 530 que tienen partitura, todas en el motor |
+| Personajes y objetos del mapa | Migrado | Todos en el motor, los use o no un juego |
+| Fotos de entrenador, de frente y de espaldas | Migrado | Todas en el motor |
 
 ### Combate
 
@@ -1024,7 +1026,7 @@ dibujos. **Migrado** es que está y tiene pruebas; **a medias**, que falta lo qu
 | Empezar con campo, clima, zonas, viento o trampas (`setstartingstatus` y «Starting Status» del entrenador) | Migrado | Lo del guion vale para un solo combate |
 | Potenciador de los Pokémon dominantes (`settotemboost`) | Migrado | |
 | IA propia de cada juego (`setdynamicaifunc`, `setdynamicswitchaifunc`, `setdynamicmonchoiceaifunc`) | Migrado | En expansion es código C; aquí, funciones de TypeScript del juego (`GameDefinition.battleAi`) |
-| Grabar un combate y volver a verlo (`recorded_battle.c`) | **Falta** | El Pase Frontera dice siempre que no hay ninguno |
+| Grabar un combate y volver a verlo (`recorded_battle.c`) | Migrado | Los del Frente Batalla, desde el Pase Frontera. Se guarda lo que se vio, no el azar: se repite igual aunque cambien las reglas |
 
 ### Pokémon
 
@@ -1045,7 +1047,7 @@ dibujos. **Migrado** es que está y tiene pruebas; **a medias**, que falta lo qu
 | Qué | Estado | Detalle |
 |---|---|---|
 | Las órdenes y `special` que usan los guiones de Esmeralda y Rojo Fuego | Migrado | Salvo las de cable e inalámbrico |
-| Menús montados sobre la marcha (`dynmultichoice`, `dynmultipush`, `dynmultistack`) | Migrado | Las del ascensor (`addelevmenuitem`, `showelevmenu`) no hacen nada, igual que en expansion: los ascensores van con su menú propio. Sin hacer: los avisos al mover el cursor (`DYN_MULTICHOICE_CB_*`), que enseñan un objeto o un Pokémon |
+| Menús montados sobre la marcha (`dynmultichoice`, `dynmultipush`, `dynmultistack`) | Migrado | También los que enseñan al lado el objeto o el Pokémon marcado (`DYN_MULTICHOICE_CB_SHOW_*`). Las órdenes del ascensor (`addelevmenuitem`, `showelevmenu`) no hacen nada, igual que en expansion: los ascensores van con su menú propio |
 | Especie, objeto o elemento al azar (`getrandomspecies`, `getrandomitem`, `randomelement`, `randompercentage`) | Migrado | Las reglas de cada juego salen de `random_mon_generator.h` (`GameConfig.randomSpecies` y `randomItems`); en expansion vienen vacías: vale cualquiera |
 | Dónde está, de dónde sale y hacia dónde mira un personaje, y si hay alguien en una casilla | Migrado | |
 | `waitmovementall`, `setmetatileinrange`, `warpteleport`, `addpcitem`, `removeallitem`, `removedecoration`, `mappreview`, `showplayer`, `stoporasdowsing` | Migrado | |
@@ -1063,6 +1065,7 @@ dibujos. **Migrado** es que está y tiene pruebas; **a medias**, que falta lo qu
 | Acompañantes, Pokémon que siguen al jugador y salvajes a la vista | Migrado | Funciones opcionales |
 | Bayas, Pokécubos, concursos, bases secretas, televisión, PokéNav, casino, Safari, minería | Migrado | |
 | Islas de evento y Cueva Cambiante | Migrado | Se encienden en EVENTS, en el menú principal |
+| Día y noche: el tinte del mapa y las luces (`OBJ_EVENT_GFX_LIGHT_SPRITE`) | Migrado | Farolas y carteles del Centro y de la tienda que se encienden de noche: `nightLights` en el mapa. Expansion no pone ninguna. Las ventanas que se iluminan y las paletas de noche (`lightPalettes`, `swapPalettes`) no están: ningún tileset de expansion las usa |
 | Apariciones masivas | Migrado | La de la televisión y las que pone, retoca o consulta un guion (`setstaticoutbreak`, `setdynamicoutbreak`, `editoutbreak`…). El mapa va por su nombre: `getmassoutbreakdata` no da su número |
 | Zona Safari | Migrado | Las que se quieran, cada una con sus bolas, pasos, forma de combatir y salida (`GameConfig.safari.zones`); en cuál se entra lo dice el guion |
 | Árboles de Bonguris (`apricorn_tree.c`) | Migrado | Cada árbol, lo que da y cuánto, en `GameConfig.fruitTrees`; expansion no trae ninguno puesto y HeartGold usa sus propios guiones |

@@ -1,3 +1,4 @@
+import { shiningLights } from '../../domain/world/NightLights';
 import { synchronizedNature } from '../../domain/world/LeadPokemon';
 import { NO_STATUS } from '../../domain/pokemon/StatusCondition';
 import { adjustFriendship } from '../../domain/pokemon/Friendship';
@@ -33,7 +34,7 @@ import { teraCharge } from '../../domain/battle/PlayerGimmicks';
 import { resetBattleFeatures, canSkyBattle } from '../../domain/mechanics/Caps';
 import type { Move } from '../../domain/pokemon/Move';
 import { RELEARN_KINDS, RELEARN_TEXTS, activeRelearnKinds, hasRelearnKinds, relearnableMoves, type RelearnKind } from '../../domain/pokemon/Relearner';
-import type { MoveRelearnerView } from '../ports/driven/IScriptPresenterPort';
+import type { MenuPicture, MoveRelearnerView } from '../ports/driven/IScriptPresenterPort';
 import { VsSeekerService } from '../world/VsSeekerService';
 import { DOWSING_SOUNDS, dowsingState, type DowsingState } from '../../domain/world/Dowsing';
 import { shakenSlots } from '../../domain/world/ShakeTrees';
@@ -146,7 +147,7 @@ import { encounterTime, shinyOdds, tablesAt } from '../../domain/world/Encounter
 import { ROD_ENCOUNTER_METHOD, canFish, fishingBonus, hasFishingMons, planFishing, type FishingResult, type FishingRod } from '../../domain/world/Fishing';
 import { isObjectVisible, WorldMap, type MetatileChange } from '../../domain/world/WorldMap';
 import { ok, err, domainError, type Result } from '../../shared/Result';
-import type { FieldEffect } from '../../domain/scripting/ScriptEngine';
+import type { FieldEffect, MenuPictures } from '../../domain/scripting/ScriptEngine';
 import type { MapId, MapObjectEvent } from '../../domain/world/WorldMap';
 import type { GameSession } from '../session/GameSession';
 import type { IDataRepositoryPort } from '../ports/driven/IDataRepositoryPort';
@@ -558,6 +559,16 @@ export class ScriptRunner {
     return true;
   }
 
+  /** El dibujo de cada opción de un menú que las enseña al lado. */
+  private async menuPictures({ of, ids }: MenuPictures): Promise<readonly (MenuPicture | null)[]> {
+    if (of === 'item') {
+      const items = await this.repository.getAllItems();
+      return ids.map((id) => { const icon = id ? items.get(ItemId(id))?.icon : null; return icon ? { path: icon, size: 24 } : null; });
+    }
+    const species = await this.repository.getAllSpecies();
+    return ids.map((id) => { const icon = id ? species.get(SpeciesId(speciesIdOf(`SPECIES_${id.toUpperCase()}`)))?.sprites.icon : null; return icon ? { path: icon, size: 32 } : null; });
+  }
+
   /** Los pasos desde la última vez que dolió el veneno (VAR_POISON_STEP_COUNTER). */
   private poisonSteps = 0;
 
@@ -675,6 +686,8 @@ export class ScriptRunner {
 
   /** Los combates que solo se miran (DemoBattleUseCase; lo pone createGameApplication): `false` si se ha dejado a medias. */
   demoBattle: ((demo: DemoBattleConfig) => Promise<boolean>) | null = null;
+  /** Vuelve a poner el combate guardado en la partida (lo pone createGameApplication). */
+  recordedBattle: (() => Promise<void>) | null = null;
 
   /** `fadeMs`: la de antes se apaga primero (Overworld_ChangeMusicTo…); sin él, cambia en el acto (PlayNewMapMusic). */
   playMapMusic(fadeMs = 0): void {
@@ -3211,9 +3224,26 @@ export class ScriptRunner {
       if (tint.every((v) => v >= 256)) tint = null;
     }
     const key = tint ? tint.join(',') : '';
-    if (!force && key === this.lastTint) return;
-    this.lastTint = key;
-    this.presenter.setTimeTint?.(tint);
+    if (force || key !== this.lastTint) {
+      this.lastTint = key;
+      this.presenter.setTimeTint?.(tint);
+    }
+    this.updateNightLights(config, force);
+  }
+
+  /** Las luces encendidas la última vez, para no repetirlo. */
+  private lastLights = '';
+
+  /** UpdateLightSprite: de noche se encienden las luces del mapa que no estén escondidas. */
+  private updateNightLights(config: GameConfig, force: boolean): void {
+    const night = timeOfDay(new Date(this.clock?.now() ?? Date.now()).getHours(), config.timesOfDay) === 'night';
+    const player = this.session.requirePlayer();
+    const lights = shiningLights(this.session.currentMap?.data.nightLights, night, (flag) => player.hasFlag(flag));
+    const key = lights.map(({ at }) => `${at.x},${at.y}`).join(' ');
+    // Al montar otro mapa se dice siempre: las de antes ya no están.
+    if (!force && key === this.lastLights) return;
+    this.lastLights = key;
+    this.presenter.setNightLights?.(lights);
   }
 
   /** Destino de `setwarp` (sWarpDestination): lo usa quien llame después a WarpIntoMap. */
@@ -5016,7 +5046,8 @@ export class ScriptRunner {
         await this.ensureVisible();
         const initial = effect.initial === 'keep' ? this.session.scrollMenuStart : effect.initial;
         this.session.scrollMenuStart = 0;
-        const index = await this.presenter.choose('', effect.options, { cancellable: effect.cancellable, initial, ...(effect.anchor ? { anchor: effect.anchor } : {}), ...(effect.visible ? { visible: effect.visible } : {}), ...(effect.scrollMenu !== undefined ? await this.scrollMenuSettings(effect.scrollMenu, effect.options) : {}) });
+        const pictures = effect.pictures ? await this.menuPictures(effect.pictures) : null;
+        const index = await this.presenter.choose('', effect.options, { cancellable: effect.cancellable, initial, ...(pictures ? { pictures } : {}), ...(effect.anchor ? { anchor: effect.anchor } : {}), ...(effect.visible ? { visible: effect.visible } : {}), ...(effect.scrollMenu !== undefined ? await this.scrollMenuSettings(effect.scrollMenu, effect.options) : {}) });
         // MULTI_B_PRESSED = 127, como en el original; si las opciones tienen valor propio, ese (GetLilycoveSSTidalSelection).
         return { ...same, run: (await this.engineReady()).setResult(run, index < 0 ? 127 : (effect.values?.[index] ?? index)) };
       }

@@ -188,7 +188,8 @@ describe('un HeartGold en miniatura, de principio a fin', () => {
     expect(bank.songs).toContain('seq_gs_town');
     expect(existsSync(out('assets/audio/songs/seq_gs_town.json'))).toBe(true);
     expect(existsSync(out('assets/audio/samples/hg_0_0_60.wav'))).toBe(true);
-    expect(bank.songs).not.toContain('mus_pallet');
+    // Las del motor siguen todas.
+    expect(bank.songs).toEqual(expect.arrayContaining(['mus_heal', 'se_bike_bell']));
   });
 });
 

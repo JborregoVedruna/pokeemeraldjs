@@ -13,6 +13,7 @@ export * from './FieldProps';
 export * from './FieldInteraction';
 export * from './TimeOfDay';
 export * from './Fishing';
+export * from './NightLights';
 export * from './RotatingGates';
 export * from './LeadPokemon';
 export * from './HiddenItems';
