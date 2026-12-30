@@ -414,6 +414,10 @@ que se pone en ON pasa en la partida en la que se entre, hasta que ya haya pasad
 | `flags` | flags que se ponen al entrar en cada mapa mientras no haya pasado, si no lo entrega nadie sino que pasa en su sitio |
 | `doneFlags`, `doneItems` | con alguna de estas flags o de estos objetos, ya ha pasado. Sin ninguna, se repite |
 
+Si el juego tiene **contraseñas** (`passwords` de `game_config.json`; `core/src/domain/passwords`), van al final de la lista: cuatro palabras del chat fácil por premio, que cambian con el número
+del entrenador, así que hace falta una partida guardada. En HeartGold se le dicen a Primo, en el Centro Pokémon de Ciudad Malva, y dan ocho fondos de caja y los huevos de Mareep, Wooper y Slugma.
+Los guiones las usan con `password write <resultado> <variables…>`, `password check <resultado> <las cuatro> <primer premio> <último>` y `password wallpaper <resultado> <fondo>`.
+
 El personaje que reparte sabe si tiene algo con la acción `special_event.waiting`. En Esmeralda y Rojo Fuego es el repartidor de la planta de arriba de los Centros Pokémon, y en HeartGold, el de las tiendas:
 
 | Evento | Esmeralda | Rojo Fuego | HeartGold |
@@ -1091,8 +1095,8 @@ catarata salen inclinadas. Se anda igual; enderezarlas como en los interiores de
 - Hecho: en Esmeralda se navega por debajo de los puentes (Rutas 110, 119 y 120) y el cuentacuentos de Malvalona pregunta de verdad; el ÁREA de la Pokédex de Rojo Fuego usa los mapas de Kanto y las Islas Sete.
 - Hecho: las cuatro porterías del Pokéathlon y las estatuas de piedra; el gimnasio de Iris, a oscuras, con luz alrededor de cada vela.
 - Hecho: los dos de la guardería pasean por el jardín de la casa; la señal de los Unown saca antes las letras que faltan; el marinero del S.S. Aqua se gira; la carta del Spearow, con su texto.
+- Hecho: las contraseñas de Primo: EVENTS las dice, y se le escriben a Primo como en el original.
 - Enderezar las paredes inclinadas junto a las cataratas y quitar la franja cortada entre zonas del Safari, mapa a mapa.
-- Las contraseñas de Primo: EVENTS las dice, y se le escriben a Primo como en el original.
 - Las hojas brillantes (con su corona y su diploma), la Caja Moda (con botones) y Chatot con el micrófono, adaptados a GBA.
 - Todo lo que falta de expansion (tabla «Comparación»).
 - No se hacen: el Parque Compi y el Geonet.
@@ -1117,7 +1121,7 @@ Spearow prestado es una de GBA, con el texto de la suya.
 **Lo que no está de los guiones del original** (lo dice el extractor al acabar; casi todo son órdenes de salas de conexión):
 
 - *FASE MULTIJUGADOR*: Salón Unión, Wi-Fi, GTS, terminal global, avatares, mezcla de registros, combates por cable, Regalo Misterioso, clasificaciones con otros jugadores, los
-  otros diez rivales de la Casa del Entrenador y las contraseñas de Primo (huevos y fondos de caja: ningún personaje las da, se repartían fuera del juego).
+  otros diez rivales de la Casa del Entrenador.
 - *No se hacen*: el Parque Compi (traía Pokémon de cartuchos de GBA), lo que solo es con el lápiz (Caja Moda y adornos de las fotos), grabar a Chatot con el micrófono, el Geonet,
   las hojas brillantes (con su corona y su diploma), que solo se ven en el resumen de la DS.
 

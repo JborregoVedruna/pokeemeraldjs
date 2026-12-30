@@ -5,7 +5,7 @@ import type { PlayerState } from '../../domain/player/PlayerState';
 import type { PokemonData } from '../../domain/pokemon/PokemonInstance';
 import { ItemId } from '../../domain/items/Item';
 import * as Storage from '../../domain/storage/PokemonStorage';
-import { defaultWallpaper, friendsWallpaperId, wallpaperName, type WallpaperRules } from '../../domain/storage/Wallpaper';
+import { defaultWallpaper, friendsWallpaperId, wallpaperName, wallpaperThemes, type WallpaperRules } from '../../domain/storage/Wallpaper';
 import type { MoveId } from '../../domain/pokemon/Move';
 import type { Species, SpeciesId } from '../../domain/pokemon/Species';
 import { fusionRole, type FusionRule } from '../../domain/pokemon/Fusion';
@@ -315,13 +315,7 @@ export class PokemonStorageFlow extends PcFlow {
         recap?.gaveItem(mon, String(item.id), mon.heldItemId ?? null, 'pc');
         return done([t('storage.item_is_held', { item: item.name })]);
       },
-      wallpaperThemes: () => {
-        if (!rules) return [];
-        let id = 0;
-        const themes = rules.sets.map((set) => ({ name: set.name, wallpapers: set.wallpapers.map((name) => ({ id: id++, name })) }));
-        if (this.player.data.walda?.unlocked === true) themes.push({ name: rules.friendsName, wallpapers: [{ id: friendsWallpaperId(rules), name: rules.friendsName }] });
-        return themes;
-      },
+      wallpaperThemes: () => (rules ? wallpaperThemes(rules, this.player.data) : []),
       setWallpaper: (box, id) => {
         if (!rules) return;
         const list = Array.from({ length: Storage.TOTAL_BOXES }, (_, i) => wallpaperOf(i));
@@ -423,20 +417,14 @@ export class PokemonStorageFlow extends PcFlow {
       await this.prompt(rules ? t('pc.box_with_wallpaper', { box: Storage.boxName(this.player, box), wallpaper: wallpaperName(rules, current) }) : Storage.boxName(this.player, box));
       const action = await this.deps.presenter.choose('', texts(rules ? ['pc.menu_wallpaper', 'pc.menu_name', 'gText_Cancel'] : ['pc.menu_name', 'gText_Cancel']), { cancellable: true });
       if (rules && action === 0) {
-        const friends = this.player.data.walda?.unlocked === true;
-        const sets = [...rules.sets.map((s) => s.name), ...(friends ? [rules.friendsName] : [])];
+        const themes = wallpaperThemes(rules, this.player.data);
         await this.prompt(t('pc.pick_a_theme'));
-        const set = await this.deps.presenter.choose('', sets, { cancellable: true });
-        if (set < 0) continue;
-        let id: number;
-        if (set >= rules.sets.length) id = friendsWallpaperId(rules);
-        else {
-          const chosen = rules.sets[set];
-          if (!chosen) continue;
-          const pick = await this.deps.presenter.choose('', chosen.wallpapers, { cancellable: true });
-          if (pick < 0) continue;
-          id = rules.sets.slice(0, set).reduce((n, s) => n + s.wallpapers.length, 0) + pick;
-        }
+        const chosen = themes[await this.deps.presenter.choose('', themes.map(({ name }) => name), { cancellable: true })];
+        if (!chosen) continue;
+        // El grupo de Walda solo tiene uno: no se pregunta cuál.
+        const alone = chosen.wallpapers[0]?.id === friendsWallpaperId(rules);
+        const id = chosen.wallpapers[alone ? 0 : await this.deps.presenter.choose('', chosen.wallpapers.map(({ name }) => name), { cancellable: true })]?.id;
+        if (id === undefined) continue;
         const list = Array.from({ length: Storage.TOTAL_BOXES }, (_, i) => this.player.data.boxWallpapers?.[i] ?? defaultWallpaper(rules, i));
         list[box] = id;
         this.commit(this.player.with({ boxWallpapers: list }));

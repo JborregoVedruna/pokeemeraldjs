@@ -70,7 +70,8 @@ const runTitleAndMenu = async (ctx: MenuContext, sequence: TitleSequence, fade: 
       }
       if (entry === 'events') {
         fade.set(BLACK, 0);
-        await runEvents(ctx, (await ctx.app.queries.gameConfig()).specialEvents ?? []);
+        const { specialEvents, passwords } = await ctx.app.queries.gameConfig();
+        await runEvents(ctx, specialEvents ?? [], passwords);
         fade.set(BLACK, 1);
         continue;
       }

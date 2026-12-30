@@ -11,11 +11,16 @@ import {
   type TrendyPhrase,
   type TrendyPhraseAction,
 } from '../../domain/easychat/TrendyPhrase';
+import { PASSWORD_WORDS, passwordGroups, passwordReward } from '../../domain/passwords/Passwords';
+import { text as t } from '../../shared/Texts';
 import type { ScriptRun } from '../../domain/scripting/ScriptEngine';
 import type { GameSession } from '../session/GameSession';
 import type { IDataRepositoryPort } from '../ports/driven/IDataRepositoryPort';
 import type { IRandomPort } from '../ports/driven/IRandomPort';
 import type { IRendererPort } from '../ports/driven/IRendererPort';
+
+/** Lo que contesta una contraseña que no vale. */
+const WRONG = 255;
 
 /** Lo que el flujo devuelve al script: variables, STR_VAR y si queda un mensaje abierto. */
 export interface EasyChatOutcome {
@@ -78,6 +83,32 @@ export class EasyChatFlow {
       default:
         return none;
     }
+  }
+
+  /**
+   * Las órdenes de las contraseñas. Contestan un número y, al escribir, las palabras: `write` deja escribir tantas como variables le
+   * den (PromptEasyChat; 0, si se sale), `check` dice qué premio da la contraseña si está entre los dos últimos números (255, si no) y
+   * `wallpaper` se queda con ese fondo de caja (ScrCmd_PrimoPasswordCheck1: 0, si ya lo tenía; si no, uno más que su número).
+   */
+  async password(action: 'write' | 'check' | 'wallpaper', args: readonly number[]): Promise<{ readonly value: number; readonly words?: readonly EasyChatWord[] }> {
+    const { data, config: { passwords: rules } } = await this.load();
+    const player = this.session.requirePlayer();
+    if (action === 'wallpaper') {
+      const [n = WRONG] = args;
+      if (n === WRONG) return { value: WRONG };
+      const owned = player.data.bonusWallpapers ?? [];
+      if (owned.includes(n)) return { value: 0 };
+      this.session.player = player.with({ bonusWallpapers: [...owned, n] });
+      return { value: n + 1 };
+    }
+    if (!rules) return { value: action === 'write' ? 0 : WRONG };
+    if (action === 'write') {
+      const words = await this.presenter.composeEasyChat({ title: t(rules.title), columns: 2, words: args.map(() => EC_EMPTY_WORD), groups: passwordGroups(rules, data) });
+      return words ? { value: 1, words } : { value: 0 };
+    }
+    const [first = 0, last = 0] = args.slice(PASSWORD_WORDS);
+    const reward = passwordReward(rules, data, args.slice(0, PASSWORD_WORDS), player.data.trainerId);
+    return { value: reward !== null && reward >= first && reward <= last ? reward : WRONG };
   }
 
   /** Acciones de la frase de moda (cada juego asocia sus `special` en `easyChat.trendyPhrase.specials`). */

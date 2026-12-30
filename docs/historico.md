@@ -1579,3 +1579,6 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
   `ChallengeData.brainShowcases` dicen los dibujos). Las partículas de las salas se pintan al extraer y las sueltan los guiones con la orden `particles` (`ParticleFx`): el estallido con el que llega
   Thorton, las luces de la máquina del arcade, los destellos del Castillo y los de la Mansión. Los récords salen en su pantalla, con la ventana del Frente de Esmeralda: la racha y la mejor marca, los
   cambios de la Fábrica, los puntos del Castillo y, en la Mansión, los de cada Pokémon. Pruebas en `johtoFrontier` (Chromium), `challengeRecords`, `challengeService` y `challengeShows`.
+- **Las contraseñas de Primo (2026-12-30).** EVENTS dice las cuatro palabras de cada premio para la partida guardada, y Primo las pide de dos en dos, como en el original: ocho fondos de caja y tres
+  huevos. La cuenta es la de `primo_password.c`, pero con las palabras del chat fácil de GBA, así que las contraseñas de un cartucho no valen aquí. Los fondos de regalo son un añadido del motor
+  (`wallpapers.bonus` y `bonusWallpapers` de la partida). Pruebas en `passwords` (core y pipeline) y `johtoPasswords` (e2e y Chromium).

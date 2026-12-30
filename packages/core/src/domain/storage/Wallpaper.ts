@@ -12,6 +12,8 @@ export interface WallpaperRules {
   readonly sets: readonly { readonly name: string; readonly wallpapers: readonly string[] }[];
   /** Nombre del grupo del fondo de Walda. */
   readonly friendsName: string;
+  /** Fondos que se consiguen de uno en uno, y cómo se llama su grupo. */
+  readonly bonus?: { readonly name: string; readonly wallpapers: readonly string[] };
   readonly walda: {
     /** Las 32 letras válidas (índice = valor de 5 bits). */
     readonly letters: string;
@@ -32,6 +34,20 @@ export interface WaldaState {
 /** Id del fondo de Walda (tras los normales). */
 export const friendsWallpaperId = (rules: WallpaperRules): number => rules.sets.reduce((n, s) => n + s.wallpapers.length, 0);
 
+/** El id del fondo de regalo número `n`: van detrás del de Walda. */
+export const bonusWallpaperId = (rules: WallpaperRules, n: number): number => friendsWallpaperId(rules) + 1 + n;
+
+/** Los grupos de fondos que puede poner el jugador: los normales, el de Walda y los de regalo que tenga. */
+export const wallpaperThemes = (rules: WallpaperRules, player: { readonly walda?: WaldaState; readonly bonusWallpapers?: readonly number[] }): { readonly name: string; readonly wallpapers: readonly { readonly id: number; readonly name: string }[] }[] => {
+  let id = 0;
+  const themes = rules.sets.map((set) => ({ name: set.name, wallpapers: set.wallpapers.map((name) => ({ id: id++, name })) }));
+  if (player.walda?.unlocked === true) themes.push({ name: rules.friendsName, wallpapers: [{ id: friendsWallpaperId(rules), name: rules.friendsName }] });
+  // Los de regalo, en su orden, se tengan en el que se tengan.
+  const owned = (rules.bonus?.wallpapers ?? []).flatMap((name, n) => (player.bonusWallpapers?.includes(n) ? [{ id: bonusWallpaperId(rules, n), name }] : []));
+  if (rules.bonus && owned.length > 0) themes.push({ name: rules.bonus.name, wallpapers: owned });
+  return themes;
+};
+
 /** Fondo por defecto de cada caja (ResetPokemonStorageSystem: caja i -> fondo i % total). */
 export const defaultWallpaper = (rules: WallpaperRules, box: number): number => box % Math.max(1, friendsWallpaperId(rules));
 
@@ -43,7 +59,8 @@ export const wallpaperName = (rules: WallpaperRules, id: number): string => {
     if (n < set.wallpapers.length) return set.wallpapers[n] ?? '';
     n -= set.wallpapers.length;
   }
-  return '';
+  // Tras los normales va el de Walda, y después los de regalo.
+  return rules.bonus?.wallpapers[n - 1] ?? '';
 };
 
 /** El bit que ocupa ese lugar, contando desde el más alto de cada byte. */

@@ -43,6 +43,7 @@ import { athleticsTexts, extractAthletics } from './athletics';
 import { hasAthletics } from './athleticsScripts';
 import { athleticsPictures } from './athleticsPictures';
 import { brainShowcases, roomParticles } from './challengeShows';
+import { bonusWallpaperNames, bonusWallpapers } from './passwords';
 import { boardPictures, boardTexts } from './challengeBoards';
 import { SAFARI_MAP, hasSafari, safariAreas, safariPictures, safariTexts } from './safariZone';
 import { itemId, readMachines, speciesId } from './ids';
@@ -364,6 +365,9 @@ class HeartGoldExtraction {
     Object.assign(plain, { field: { ...plain.field, ballMachines: { ...plain.field.ballMachines, ...balls.machines } } });
     // Las dos pantallas propias del Frente Batalla.
     this.pictures(boardPictures(source));
+    // Los fondos de caja que dan las contraseñas de Primo.
+    this.pictures(bonusWallpapers(source));
+    Object.assign(plain, { wallpapers: { ...plain.wallpapers, bonus: { name: TEXTS['wallpapers.bonus'] ?? '', wallpapers: bonusWallpaperNames((n) => this.messages.bank(n)) } } });
     // Los dibujos de las pruebas.
     if (hasAthletics(source)) this.pictures(athleticsPictures(source));
     const config = phone ? { ...plain, ...(savings ? { savings } : {}), ...(radio ? { radio: radio.config } : {}), phone: phone.config } : plain;

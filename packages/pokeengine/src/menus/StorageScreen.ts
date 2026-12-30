@@ -46,6 +46,9 @@ const cursorXY = (c: Cursor): { x: number; y: number } => {
   }
 };
 
+/** El fondo de Walda, que no tiene dibujo propio: detrás van los de regalo. */
+const WALDA = 16;
+
 /**
  * Pantalla del PC de Pokémon del original (pokemon_storage_system.c):
  * - el fondo que se desplaza en diagonal (BG3), el panel de DATOS PKMN a la izquierda con el Pokémon marcado
@@ -65,7 +68,9 @@ export const runStorage = async (ctx: MenuContext, c: StorageController): Promis
     for (const name of IMAGES) if (!scene.textures.exists(IMG(name))) scene.load.image(IMG(name), ctx.asset(`storage/${name}.png`));
     loadMarkings(ctx, 'storage');
     for (const name of ['hand_cursor', 'hand_cursor_auto']) if (!scene.textures.exists(IMG(name))) scene.load.spritesheet(IMG(name), ctx.asset(`storage/${name}.png`), { frameWidth: 32, frameHeight: 32 });
-    for (let w = 0; w < 16; w++) if (!scene.textures.exists(IMG(`wallpaper_${w}`))) scene.load.image(IMG(`wallpaper_${w}`), ctx.asset(`storage/wallpaper_${w}.png`));
+    // Los fondos de siempre y los de regalo que se tengan (el de Walda no tiene dibujo).
+    const extra = c.wallpaperThemes().flatMap(({ wallpapers }) => wallpapers.flatMap(({ id }) => (id > WALDA ? [id] : [])));
+    for (const w of [...Array(WALDA).keys(), ...extra]) if (!scene.textures.exists(IMG(`wallpaper_${w}`))) scene.load.image(IMG(`wallpaper_${w}`), ctx.asset(`storage/wallpaper_${w}.png`));
   });
   const arrowTex = scene.textures.get(IMG('arrow'));
   if (!arrowTex.has('left')) {
@@ -103,7 +108,8 @@ export const runStorage = async (ctx: MenuContext, c: StorageController): Promis
     destroyAll(boxObjects);
     boxObjects = [];
     const box = c.current();
-    const wallpaper = Math.min(15, c.wallpaper(box));
+    const wanted = c.wallpaper(box);
+    const wallpaper = wanted === WALDA ? WALDA - 1 : wanted;
     boxObjects.push(scene.add.image(80, 16, IMG(`wallpaper_${wallpaper}`)).setOrigin(0).setDepth(D + 2).setScrollFactor(0));
     // Título (GetBoxTitleBaseX: 240 - 64 - ancho/2) en y = 28 (centro del sprite de 16 px).
     const title = new GbaText(scene, 0, 28 - 7, c.boxName(box), { colors: colors.title }).setDepth(D + 4).setScrollFactor(0);

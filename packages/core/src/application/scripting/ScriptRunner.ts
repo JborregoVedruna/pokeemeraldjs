@@ -5489,6 +5489,15 @@ export class ScriptRunner {
         const patched = (await this.engineReady()).patch(run, { temps: outcome.temps, strVars: outcome.strVars });
         return { run: patched, pendingMoves: [], messageOpen: outcome.messageOpen || (messageOpen && !keepMessage && effect.action !== 'easy_chat.screen') };
       }
+      case 'password': {
+        // Al escribir, la pantalla tapa el mapa: antes se cierra el cuadro de texto.
+        if (opts.silent) return same;
+        if (messageOpen && effect.action === 'write') await this.presenter.closeMessage();
+        const { value, words } = await this.easyChat.password(effect.action, effect.args);
+        // Las palabras, cada una a su variable; y el resultado.
+        const written = (words ?? []).reduce((now, word, i) => this.storeVar(now, effect.vars[i] ?? null, word), run);
+        return { run: this.storeVar(written, effect.resultVar, value), pendingMoves, messageOpen: messageOpen && effect.action !== 'write' };
+      }
       case 'trendy_phrase': {
         if (opts.silent) return same;
         const outcome = await this.easyChat.trendy(effect.action, run);

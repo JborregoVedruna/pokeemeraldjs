@@ -13,6 +13,7 @@ import type { TimesOfDay } from '../world/TimeOfDay';
 import type { EasyChatRules } from '../easychat/EasyChat';
 import type { SlotMachineRules } from '../gamecorner/SlotMachine';
 import type { RouletteRules } from '../gamecorner/Roulette';
+import type { PasswordRules } from '../passwords/Passwords';
 import type { WallpaperRules } from '../storage/Wallpaper';
 import type { RotatingNpcAction } from '../npc/RotatingNpc';
 import type { TrendyPhraseAction } from '../easychat/TrendyPhrase';
@@ -437,6 +438,8 @@ export interface GameConfig {
   /** Objeto que regalan las tiendas por cada 10 Balls (null = ninguno). */
   readonly martBonusItem: string | null;
   /** Nombre del PC de almacenamiento ("SOMEONE'S PC"…) y los que lo sustituyen al activar una flag. */
+  /** Contraseñas que dan un premio al escribirlas; EVENTOS las dice. */
+  readonly passwords?: PasswordRules;
   /** Fondos de las cajas del PC y la frase de Walda. */
   readonly wallpapers: WallpaperRules;
   readonly storageName: { readonly default: string; readonly alternatives: readonly { readonly flag: string; readonly name: string }[] };

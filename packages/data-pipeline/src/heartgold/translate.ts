@@ -923,6 +923,10 @@ class BankTranslator {
       // La lotería: el número de hoy.
       // Los récords del Frente: cada instalación, con su número de siempre.
       case 'OpenFrontierRecords': return Object.entries(RECORD_ROOMS).map(([n, facility]) => cmd('call_if_eq', v(b), Number(n), this.helper(cmd('challenge', 'records', 0, facility, v(a)))));
+      // Las contraseñas de Primo: se escriben de dos en dos palabras; las hay de fondos de caja (0 a 7) y de huevos (8 a 10).
+      case 'PromptEasyChat': return [cmd('password', 'write', variableName(a ?? ''), variableName(b ?? ''), variableName(c ?? ''))];
+      case 'PrimoPasswordCheck1': return [cmd('password', 'check', variableName(a ?? ''), ...args.slice(1, 5).map(v), 0, 7), cmd('password', 'wallpaper', variableName(a ?? ''), variableName(a ?? ''))];
+      case 'PrimoPasswordCheck2': return [cmd('password', 'check', variableName(a ?? ''), ...args.slice(1, 5).map(v), 8, 10)];
       // Las tarjetas de rascar dejan lo que ha tocado en unas variables, de donde lo coge el guion.
       case 'ScratchOffCard': return [cmd('special', 'PlayScratchCards'), cmd('waitstate')];
       case 'GetScratchOffPrize': return [cmd('copyvar', variableName(b ?? ''), SCRATCH_VARS.items[Number(a)] ?? ''), cmd('copyvar', variableName(c ?? ''), SCRATCH_VARS.counts[Number(a)] ?? '')];

@@ -1,4 +1,5 @@
 /** La configuración de HeartGold (`game_config.json`): la del juego de base, con lo suyo encima y sin lo que es solo de Kanto. */
+import { PASSWORDS } from './passwords';
 import { giftEvents } from './gifts';
 import type { GameConfig, InGameTrade, LetterWildsConfig, RoamersConfig, ShakeTreesConfig, SwarmsConfig } from '@pokejs/core';
 import { APRICORNS, APRICORN_SCRIPTS } from './apricorns';
@@ -183,6 +184,7 @@ export const gameConfig = (base: GameConfig, { source, spawns, place, sections, 
     roamers: readRoamers(source),
     eventTickets: [],
     specialEvents: giftEvents(),
+    passwords: PASSWORDS,
     films: readFilms(source),
     mapStage: readMapStage(source),
     outfits: Object.entries(OUTFITS).map(([id, { flag, state, male, female, handing }]) => ({

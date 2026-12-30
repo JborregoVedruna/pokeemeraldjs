@@ -249,6 +249,8 @@ export type ScriptEffect =
   /** FldEff_PokecenterHeal: las bolas en la máquina, el monitor y la sintonía; y esperar a que acabe. */
   /** Ventana de récords de un minijuego (specials.recordBoards). */
   | { readonly kind: 'records_board'; readonly board: string }
+  /** Contraseñas: escribir dos palabras (`vars`: dónde se dejan), leer el premio de unas (`words`) o quedarse con el fondo de caja que dan. */
+  | { readonly kind: 'password'; readonly action: 'write' | 'check' | 'wallpaper'; readonly resultVar: string; readonly vars: readonly string[]; readonly args: readonly number[] }
   /** Partículas sobre el mapa: soltar las de un emisor, esperar a que acaben o quitar las de su grupo. */
   | { readonly kind: 'particles'; readonly action: 'play' | 'wait' | 'clear'; readonly group: string; readonly emitter: string; readonly mirrored: boolean }
   | { readonly kind: 'heal_machine'; readonly machine: string }
@@ -849,6 +851,9 @@ export class ScriptEngine {
         case 'trywondercardscript':
           jump(env.eventGift?.() ?? undefined, true);
           continue;
+        // Contraseñas (Passwords.ts): <write|check|wallpaper> <resultado> <variables o números…>.
+        case 'password':
+          return finish({ kind: 'password', action: a0 as 'write' | 'check' | 'wallpaper', resultVar: String(a1), vars: cmd.args.slice(2).map(String), args: cmd.args.slice(2).map(value) });
         // Partículas: <play|wait|clear> [grupo] [emisor] [en espejo]. El emisor puede venir en una variable.
         case 'particles':
           return finish({ kind: 'particles', action: a0 as 'play' | 'wait' | 'clear', group: String(a1 ?? ''), emitter: String(value(cmd.args[2])), mirrored: value(cmd.args[3]) === 1 });

@@ -1,3 +1,4 @@
+import { passwordPhrase } from '../domain/passwords/Passwords';
 import { activeContest } from '../domain/catchContest/CatchContest';
 import { TrainerTowerService } from './trainertower/TrainerTowerService';
 import { BringPickUseCase } from './use-cases/BringPickUseCase';
@@ -86,6 +87,8 @@ export interface GameQueries {
   listSaves(): Promise<readonly SaveSlotSummary[]>;
   /** La partida de una ranura tal cual (para exportarla a un JSON). */
   exportSave(slot: string): Promise<SaveData | null>;
+  /** Las contraseñas que dan premio en la partida de esa ranura, con el nombre de cada premio; `null`, si aún no hay partida. */
+  passwords(slot: string): Promise<readonly { readonly name: string; readonly words: readonly string[] }[] | null>;
   /** Textos del original por símbolo (strings-en.json), para la interfaz. */
   strings(): Promise<Readonly<Record<string, string>>>;
   /** Pantalla de nombre del original (disposición y textos). */
@@ -649,6 +652,11 @@ export const createGameApplication = (driven: DrivenPorts, services: DomainServi
   const queries: GameQueries = {
     listSaves: () => saves.list(),
     exportSave: (slot) => saves.export(slot),
+    passwords: async (slot) => {
+      // Llevan dentro el número del entrenador: cada partida tiene las suyas.
+      const [save, { passwords }, data] = await Promise.all([saves.export(slot), scripts.gameConfig(), ports.data.getEasyChat()]);
+      return save && passwords ? passwords.rewards.map((name, reward) => ({ name, words: passwordPhrase(passwords, data, reward, save.player.trainerId) })) : null;
+    },
     strings: () => ports.data.getStrings?.().catch(() => ({})) ?? Promise.resolve({}),
     namingScreen: () => ports.data.getNamingScreen?.().catch(() => null) ?? Promise.resolve(null),
     gameConfig: () => scripts.gameConfig(),

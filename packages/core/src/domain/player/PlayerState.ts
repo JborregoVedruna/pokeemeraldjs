@@ -108,6 +108,8 @@ export interface PlayerStateData {
   readonly boxNames?: readonly string[];
   /** Fondo de cada caja (id de WallpaperRules; sin valor = el de por defecto). */
   readonly boxWallpapers?: readonly number[];
+  /** Los fondos de caja de regalo que tiene (WallpaperRules.bonus). */
+  readonly bonusWallpapers?: readonly number[];
   /** Frase de Walda y el fondo que ha dado (walda_phrase.c). */
   readonly walda?: WaldaState;
   /** Árboles de bayas por número de árbol (BERRY_TREE_*). */
