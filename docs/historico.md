@@ -1548,4 +1548,5 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
   `missingData` habla con todo el mundo faltando cada vez un dato distinto: se sigue o se dice cuál falta. Y reglas sueltas en `moveCorners`, `worldRules`,
   `breedingCorners`, `tileSteps` (núcleo) y `bagCommands` y `escalators` (partida entera).
   `turnCorners` son los rincones del turno; `quietServices` (la tele, el cuentacuentos, el apostador del Frente, las llamadas) y `loneOrders`,
-  las órdenes que solo usa algún guion suelto.
+  las órdenes que solo usa algún guion suelto. `runnerCorners` juega sin alguna pantalla (`without` en `harness.ts`) y prueba la Fábrica, los aprendices y la
+  Cueva Insular; `extractRun` y `commands`, las órdenes de extraer y validar.

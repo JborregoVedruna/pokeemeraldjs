@@ -60,6 +60,8 @@ export const readSave = (name: string): unknown => {
 
 /** Lo que hace el jugador ante cada pantalla; por defecto dice que sí, elige lo primero y cierra las demás. */
 export type Answers = Partial<IRendererPort> & {
+  /** Las pantallas que no tiene quien dibuja: el juego se las tiene que arreglar sin ellas. */
+  readonly without?: readonly (keyof IRendererPort)[];
   /** Lo que hace en su turno de combate; sin nada, ataca. */
   readonly turn?: (battle: BattleState) => BattleAction[] | null;
 };
@@ -195,12 +197,13 @@ export const startGame = async (save: string | null, answers: Answers = {}, seed
   };
   const SPEAKING = new Set(['showMessage', 'battleMessage', 'battleAsk', 'choose', 'showWhiteoutMessage', 'showMatchCall']);
   // Las pantallas que aquí no se abren: así los casos de uso siguen por los menús sencillos.
-  const missing = new Set(['then', 'runMartBuy', 'runMartSell', 'runPokemonStorage']);
+  const missing = new Set<string>(['then', 'runMartBuy', 'runMartSell', 'runPokemonStorage']);
+  const without = new Set<string>(answers.without ?? []);
   const renderer = new Proxy({}, {
     get: (_t, name) => {
       // Esta contesta en el momento, sin esperas.
       if (name === 'openRecap') return chosen[name];
-      if (typeof name !== 'string' || (missing.has(name) && !chosen[name])) return undefined;
+      if (typeof name !== 'string' || without.has(name) || (missing.has(name) && !chosen[name])) return undefined;
       return async (...args: unknown[]) => {
         calls.push(name);
         if (calls.length > MAX_CALLS) throw new Error(`No acaba nunca: ${calls.slice(-6).join(', ')} (${said.slice(-2).join(' / ')})`);
