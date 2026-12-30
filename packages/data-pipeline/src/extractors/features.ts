@@ -149,6 +149,7 @@ export const FEATURE_DEFINES: Readonly<Record<FeatureId, Rule>> = {
   'summary.ivEvBoxOnly': 'P_SUMMARY_SCREEN_IV_EV_BOX_ONLY',
   'summary.ivEvLabels': 'P_SUMMARY_SCREEN_IV_EV_TILESET',
   'summary.ivValues': 'P_SUMMARY_SCREEN_IV_EV_VALUES',
+  'summary.hyperTrained': 'P_SUMMARY_SCREEN_IV_HYPERTRAIN',
   'summary.ivOnly': 'P_SUMMARY_SCREEN_IV_ONLY',
   'summary.evOnly': 'P_SUMMARY_SCREEN_EV_ONLY',
   'summary.teraType': { define: 'P_SHOW_TERA_TYPE', from: 'GEN_9' },

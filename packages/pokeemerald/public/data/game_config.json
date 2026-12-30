@@ -3267,6 +3267,12 @@
       "defaultPhrase": "PEEKABOO!"
     }
   },
+  "secretCodes": {
+    "length": 11,
+    "codes": {
+      "SampleCode": 1
+    }
+  },
   "inGameTrades": [
     {
       "nickname": "DOTS",
@@ -23655,6 +23661,14 @@
       "TryBufferWaldaPhrase": "wallpaper_phrase.buffer",
       "DoWaldaNamingScreen": "wallpaper_phrase.naming",
       "TryGetWallpaperWithWaldaPhrase": "wallpaper_phrase.unlock",
+      "Script_GetChosenMonOffensiveEVs": "mon.offensive_evs",
+      "Script_GetChosenMonDefensiveEVs": "mon.defensive_evs",
+      "Script_GetChosenMonOffensiveIVs": "mon.offensive_ivs",
+      "Script_GetChosenMonDefensiveIVs": "mon.defensive_ivs",
+      "SetHiddenNature": "mon.set_mint",
+      "SetAbility": "mon.set_ability",
+      "EnterCode": "code.enter",
+      "GetCodeFeedback": "code.check",
       "GetSlotMachineId": "slots.machine_luck",
       "PlayRoulette": "roulette.play",
       "BufferTMHMMoveName": "tm.buffer_move_name",

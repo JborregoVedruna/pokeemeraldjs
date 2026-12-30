@@ -1,6 +1,6 @@
 import type { BringPickRequest } from '../battle/BringPick';
 import type { BattleOpening } from '../battle/BattleOpening';
-import { moreOrder } from './MoreOrders';
+import { moreOrder, moreSpecial } from './MoreOrders';
 import { readGift, type GiftDetails } from './GiftMon';
 import { fieldMoveExists } from '../world/FieldInteraction';
 import { feature, featureNumber } from '../config/Features';
@@ -129,6 +129,16 @@ export type ScriptEffect =
       /** Arena Batalla (y la Carpa de Fallarbor): tres turnos y juicio. */
       readonly arena?: boolean;
     }
+  /** createmon: uno con todos sus datos, para el jugador (en ese hueco; fuera del equipo, donde quepa) o para el próximo rival salvaje. */
+  | { readonly kind: 'create_mon'; readonly foe: boolean; readonly slot: number; readonly species: string; readonly level: number; readonly details: GiftDetails }
+  /** setwilddoubleflag: el próximo combate salvaje es contra dos. */
+  | { readonly kind: 'wild_double' }
+  /** pickpartymon: VAR_0x8004, el hueco del primero del equipo que vale para eso (`chooseboxmon`), o PARTY_SLOT_CANCEL. */
+  | { readonly kind: 'pick_party_mon'; readonly mode: number }
+  /** EnterCode: el jugador escribe un código, que queda en STR_VAR_2. */
+  | { readonly kind: 'enter_code' }
+  /** GetCodeFeedback: lo que da el código escrito (VAR_RESULT; 0, no es ninguno). */
+  | { readonly kind: 'check_code'; readonly code: string }
   /** setstartingstatus y settotemboost: lo que tendrá puesto el próximo combate. */
   | { readonly kind: 'battle_opening'; readonly opening: BattleOpening }
   /** signmsg / normalmsg: los mensajes, con el marco de los carteles o con el normal. */
@@ -207,7 +217,7 @@ export type ScriptEffect =
   | { readonly kind: 'metatile_remap'; readonly special: string; readonly selected: number }
   /** Elegir un Pokémon del equipo (chooseboxmon / ChoosePartyMon): VAR_0x8004 = posición o PARTY_SLOT_CANCEL. */
   /** `party`: el menú del equipo (ChoosePartyMon, ChooseContestMon); los demás, el PC (chooseboxmon). */
-  | { readonly kind: 'choose_party_mon'; readonly mode: 'normal' | 'trade' | 'move_tutor' | 'daycare' | 'party'; readonly move: string | null; /** Cuántos movimientos puede recordar, en VAR_0x8005. */ readonly relearn?: boolean }
+  | { readonly kind: 'choose_party_mon'; readonly mode: PickMode | 'party'; readonly move: string | null; /** VAR_RESULT dice si el elegido es de esa especie (checkspecies_choose). */ readonly species?: string; /** Cuántos movimientos puede recordar, en VAR_0x8005. */ readonly relearn?: boolean }
   /** Elegir la mitad del equipo para un combate con pareja (VAR_RESULT = 1 si se eligió) u olvidar la elección. */
   | { readonly kind: 'half_party'; readonly action: 'choose' | 'clear' }
   /** giverandomberry: una baya al azar entre dos (por orden de bayas), a la mochila (VAR_RESULT = cabe). */
@@ -408,6 +418,10 @@ export interface ScriptStep {
   /** null = el script ha terminado. */
   readonly effect: ScriptEffect | null;
 }
+
+/** Para qué se elige un Pokémon (enum PcMonSelectionType, SELECT_PC_MON_*): quién vale en cada caso. */
+export const PICK_MODES = ['normal', 'trade', 'daycare', 'move_tutor', 'move_deleter', 'relearner', 'evolution'] as const;
+export type PickMode = (typeof PICK_MODES)[number];
 
 /** Acciones que necesitan el reloj o la escena y las resuelve el runner (con `resultVar` si vienen de un specialvar). */
 const RUNNER_ACTIONS: ReadonlySet<string> = new Set([
@@ -1298,7 +1312,7 @@ export class ScriptEngine {
         case 'chooseboxmon': {
           // SELECT_PC_MON_*: 1 intercambio, 3 tutor de movimientos (el movimiento está en VAR_0x8005).
           // SELECT_PC_MON_DAYCARE (2): no se pueden elegir huevos.
-          const mode = value(a0) === 3 ? 'move_tutor' : value(a0) === 1 ? 'trade' : value(a0) === 2 ? 'daycare' : 'normal';
+          const mode = PICK_MODES[value(a0)] ?? 'normal';
           return finish({ kind: 'choose_party_mon', mode, move: mode === 'move_tutor' ? this.constantName('MOVE_', value('VAR_0x8005')) ?? null : null });
         }
         case 'setstepcallback':
@@ -1332,6 +1346,9 @@ export class ScriptEngine {
           if (typeof a0 !== 'string') continue;
           // La acción genérica que el juego asocia a este special (GameConfig.specials.actions).
           const action = this.specialAction(a0);
+          // Los que solo traducen sus variables a otra orden (MoreOrders.ts).
+          const extra = action ? moreSpecial(action, value) : null;
+          if (extra) return finish(extra.kind === 'check_code' ? { ...extra, code: strVars[1] ?? '' } : extra);
           {
             // Specials que el juego describe con datos (game_config.json).
             const specials = this.config.specials;
@@ -2388,7 +2405,7 @@ export class ScriptEngine {
           continue;
         default: {
           // Las que solo traducen sus argumentos (MoreOrders.ts).
-          const more = moreOrder(cmd.op, cmd.args, { value, named });
+          const more = moreOrder(cmd.op, cmd.args, { value, named: (prefix, arg) => (typeof arg === 'number' ? this.constantName(prefix, arg) ?? arg : named(prefix, arg)) });
           if (more) return finish(more);
           return finish({ kind: 'unsupported', op: cmd.op, detail: cmd.args.join(', ') });
         }

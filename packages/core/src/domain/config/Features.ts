@@ -213,6 +213,7 @@ export const FEATURES = {
   'summary.ivEvBoxOnly': onOff(),
   'summary.ivEvLabels': onOff(),
   'summary.ivValues': onOff(),
+  'summary.hyperTrained': onOff(true),
   'summary.ivOnly': onOff(),
   'summary.evOnly': onOff(),
   'summary.teraType': onOff(),

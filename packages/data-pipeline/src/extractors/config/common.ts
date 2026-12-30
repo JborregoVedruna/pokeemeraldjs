@@ -52,6 +52,7 @@ export const commonConfig = ({ source, warnings, metatile, dex, starters, newGam
   // I_PREMIER_BALL_BONUS: una Premier Ball por cada 10 Balls.
   martBonusItem: 'premier_ball',
   wallpapers: wallpaperRules(source),
+  secretCodes: secretCodes(source),
   // Intercambios con personajes (src/data/trade.h).
   inGameTrades: inGameTrades(source),
   // MAX_COINS (include/constants/coins.h).
@@ -447,6 +448,16 @@ const inGameTrades = (source: ExtractContext['source']): GameConfig['inGameTrade
       requestedSpecies: id(field('requestedSpecies'), 'SPECIES_'),
     };
   });
+};
+
+/** Los códigos que se escriben (GetCodeFeedback): el texto de cada uno y el número que deja; el de muestra es el único que trae expansion. */
+const secretCodes = (source: ExtractContext['source']): NonNullable<GameConfig['secretCodes']> => {
+  const body = /void GetCodeFeedback\(void\)\s*\{([\s\S]*?)\n\}/.exec(source.read('src/field_specials.c'))?.[1] ?? '';
+  const texts = new Map([...body.matchAll(/u8 (\w+)\[\]\s*=\s*_\("([^"]*)"\)/g)].map((m) => [m[1] ?? '', m[2] ?? '']));
+  return {
+    length: Number(/#define\s+CODE_NAME_LENGTH\s+(\d+)/.exec(source.read('include/constants/global.h'))?.[1] ?? 11),
+    codes: Object.fromEntries([...body.matchAll(/StringCompare\(gStringVar2, (\w+)\)\)\s*gSpecialVar_Result = (\d+)/g)].map((m) => [texts.get(m[1] ?? '') ?? '', Number(m[2])])),
+  };
 };
 
 /**

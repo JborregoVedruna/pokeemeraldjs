@@ -314,3 +314,59 @@ describe('los que enseñan por Puntos de Batalla', () => {
     expect([await none.value('tutor_teaches', 0, 0), await none.value('tutor_price', 0, 'MOVE_TACKLE')]).toEqual([0, 0]);
   });
 });
+
+describe('lo que expansion deja cambiar por guion', () => {
+  const ivs = { hp: 1, attack: 2, defense: 3, speed: 4, spAttack: 5, spDefense: 6 };
+
+  it('entrena al extremo: suben sus estadísticas y sus PS, menos si está debilitado', async () => {
+    const low = { hp: 30, attack: 1, defense: 1, speed: 1, spAttack: 1, spDefense: 1 };
+    const t = start([mon('pikachu', { ivs, stats: low, currentHp: 20 }), mon('pikachu', { ivs, stats: low, currentHp: 0 })]);
+    const [before] = t.party();
+    expect([await t.value('can_hyper_train', 0, 'STAT_HP'), await t.value('can_hyper_train', 0, 'STAT_NADA'), await t.value('can_hyper_train', 5, 0)]).toEqual([1, 0, 0]);
+    for (const slot of [0, 1, 5]) await t.run('hyper_train', slot, 'STAT_HP');
+    await t.run('hyper_train', 0, 9);
+    const [one, fainted] = t.party();
+    expect([one!.stats.hp > before!.stats.hp, one!.currentHp - before!.currentHp, fainted!.currentHp, await t.value('can_hyper_train', 0, 0)]).toEqual([true, one!.stats.hp - before!.stats.hp, 0, 0]);
+  });
+
+  it('Gigamax, teratipo, naturaleza de menta y habilidad', async () => {
+    const t = start([mon('pikachu')]);
+    expect([await t.value('gigantamax', 0), await t.value('toggle_gigantamax', 0), await t.value('gigantamax', 0), await t.value('toggle_gigantamax', 5)]).toEqual([0, 1, 1, 0]);
+    // Eléctrico, el 14 en expansion.
+    expect([await t.value('tera_type', 0), await t.value('tera_type', 5)]).toEqual([14, 0]);
+    await t.run('set_tera_type', 0, 'TYPE_STELLAR');
+    expect(await t.value('tera_type', 0)).toBe(20);
+    await t.run('set_tera_type', 0, 11);
+    expect(await t.value('tera_type', 0)).toBe(11);
+    for (const none of [0, 'TYPE_NONE']) await t.run('set_tera_type', 0, none);
+    await t.run('set_mint', 0, 3);
+    await t.run('set_mint', 0, 99);
+    await t.run('set_ability', 0, 2);
+    await t.run('set_ability', 5, 0);
+    expect(t.party()[0]).toMatchObject({ teraType: 'fire', mintNature: 'adamant', abilityId: species('pikachu').hiddenAbility ?? t.party()[0]!.abilityId });
+  });
+
+  it('el estado, a uno o a todos los que pueden luchar, y dejarlo sin PS', async () => {
+    const t = start([mon('pikachu'), mon('squirtle', { currentHp: 0 }), mon('pikachu', { isEgg: true })]);
+    await t.run('set_status', 1, 'STATUS1_BURN');
+    await t.run('set_status', 6, 'STATUS1_POISON');
+    expect(t.party().map((one) => one.status.kind)).toEqual(['poison', 'burn', 'none']);
+    await t.run('set_ko', 0);
+    expect(t.party()[0]!.currentHp).toBe(0);
+  });
+
+  it('enseña sus IV o sus EV, y dice si se lleva a uno de una especie', async () => {
+    const t = start([mon('pikachu', { ivs })]);
+    expect(await t.run('show_stats', 0, 'ivs', 'attack', 'spAttack', 'speed')).toEqual({ strVars: { 0: '2', 1: '5', 2: '4' } });
+    expect(await t.run('show_stats', 5, 'evs', 'hp')).toEqual({ strVars: { 0: '0' } });
+    expect([await t.value('in_party', 'SPECIES_PIKACHU'), await t.value('in_party', 'SPECIES_ROTOM')]).toEqual([1, 0]);
+  });
+
+  it('mira y apunta en la Pokédex: una forma cuenta como su especie', async () => {
+    const t = start([mon('pikachu')]);
+    expect([await t.value('dex_seen', 'SPECIES_ROTOM'), await t.value('dex_set_seen', 'SPECIES_ROTOM_HEAT'), await t.value('dex_seen', 'SPECIES_ROTOM'), await t.value('dex_caught', 'SPECIES_ROTOM')]).toEqual([0, 0, 1, 0]);
+    await t.run('dex_set_caught', 'SPECIES_SQUIRTLE');
+    await t.run('dex_set_caught', 'SPECIES_NADA');
+    expect([await t.value('dex_seen', 'SPECIES_SQUIRTLE'), await t.value('dex_caught', 'SPECIES_SQUIRTLE'), await t.value('dex_seen', 'SPECIES_NADA')]).toEqual([1, 1, 0]);
+  });
+});

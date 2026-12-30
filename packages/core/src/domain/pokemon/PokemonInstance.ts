@@ -4,7 +4,7 @@ import type { AbilityId } from './Ability';
 import type { Nature } from './Nature';
 import type { MoveSlot } from './Move';
 import type { SpeciesId } from './Species';
-import type { EffortValues, IndividualValues, StatBlock } from './Stats';
+import type { EffortValues, IndividualValues, StatBlock, StatName } from './Stats';
 import { NO_STATUS, type MajorStatus } from './StatusCondition';
 
 export type PokemonUid = Brand<string, 'PokemonUid'>;
@@ -32,6 +32,8 @@ export interface PokemonData {
   readonly abilityId: AbilityId;
   readonly ivs: IndividualValues;
   readonly evs: EffortValues;
+  /** Entrenadas al extremo (MON_DATA_HYPER_TRAINED_*): cuentan como si su IV fuera el máximo. */
+  readonly hyperTrained?: readonly StatName[];
   /** Stats calculados (se recalculan al subir de nivel o cambiar EVs). */
   readonly stats: StatBlock;
   readonly currentHp: number;

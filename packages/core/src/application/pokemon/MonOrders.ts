@@ -1,14 +1,19 @@
 import type { GameConfig, InGameTrade } from '../../domain/config/GameConfig';
 import { EC_EMPTY_WORD } from '../../domain/easychat/EasyChat';
 import { isMailItem } from '../../domain/items/Mail';
-import { markCaught } from '../../domain/pokedex/Pokedex';
+import { markCaught, markSeen } from '../../domain/pokedex/Pokedex';
 import { unownLetter, withForm } from '../../domain/pokemon/FormChanges';
 import { MoveId, maxPp, type Move } from '../../domain/pokemon/Move';
+import { canHyperTrain, hyperTrain } from '../../domain/pokemon/HyperTraining';
+import { monStats } from '../../domain/pokemon/MonStats';
 import { NATURES, natureFromPersonality } from '../../domain/pokemon/Nature';
 import { PokemonInstance, canBattle, type PokemonData } from '../../domain/pokemon/PokemonInstance';
 import { monSize, sizeHash, sizeInTenths } from '../../domain/pokemon/SizeRecord';
 import { TOKENS, tokenCount } from '../../domain/world/FollowerTalk';
 import { SpeciesId, type Species } from '../../domain/pokemon/Species';
+import { STAT_NAMES, type StatName } from '../../domain/pokemon/Stats';
+import { statusFromBits } from '../../domain/pokemon/StatusCondition';
+import { teraTypeOf } from '../../domain/services/impl/battle/Gimmicks';
 import { hiddenPowerType } from '../../domain/services/impl/battle/MoveEffects';
 import type { PokemonFactory } from '../../domain/services/PokemonFactory';
 import type { IDataRepositoryPort } from '../ports/driven/IDataRepositoryPort';
@@ -52,6 +57,10 @@ export interface MonOrdersHost {
 
 /** El número de cada tipo en los juegos de GBA y de DS; el hada va detrás. */
 const TYPE_NUMBERS = ['normal', 'fighting', 'flying', 'poison', 'ground', 'rock', 'bug', 'ghost', 'steel', 'mystery', 'fire', 'water', 'grass', 'electric', 'psychic', 'ice', 'dragon', 'dark', 'fairy'] as const;
+/** Las características por su número en expansion (STAT_HP, STAT_ATK…): la velocidad va antes que las especiales. */
+const STATS: Readonly<Record<string, StatName>> = { STAT_HP: 'hp', STAT_ATK: 'attack', STAT_DEF: 'defense', STAT_SPEED: 'speed', STAT_SPATK: 'spAttack', STAT_SPDEF: 'spDefense' };
+/** Una característica, por su nombre o por su número. */
+const statOf = (arg: MonOrderArg | undefined): StatName | undefined => (typeof arg === 'string' ? STATS[arg] ?? STAT_NAMES.find((name) => name === arg) : STAT_NAMES[arg ?? -1]);
 /** Los valores de concurso, en el orden de sus números. */
 const CONDITIONS = ['cool', 'beauty', 'cute', 'smart', 'tough', 'sheen'] as const;
 /** No se ha elegido nada (o no hay ninguno). */
@@ -123,6 +132,79 @@ export class MonOrders {
     if (!updated.ok) return;
     this.session.player = updated.value;
     this.host.partyChanged();
+  }
+
+  /** Lo cambia y vuelve a calcular sus estadísticas (CalculateMonStats); los PS, sin pasar de los nuevos. */
+  private async reshape(slot: number, change: (mon: PokemonData) => PokemonData): Promise<void> {
+    const mon = this.party[slot];
+    const species = mon ? await this.species(String(mon.speciesId)) : null;
+    if (!mon || !species) return;
+    const next = change(mon);
+    const stats = monStats(species, next);
+    // Lo que suben los PS se le da también (si no está debilitado).
+    const currentHp = next.currentHp === 0 ? 0 : Math.max(1, Math.min(stats.hp, next.currentHp + Math.max(0, stats.hp - next.stats.hp)));
+    this.replace(slot, () => ({ ...next, stats, currentHp }));
+  }
+
+  /** El número de un tipo en los guiones de expansion (TYPE_*): normal, el 1. */
+  private typeNumber(type: string): number {
+    return this.host.constant(`TYPE_${type.toUpperCase()}`) ?? (type === 'stellar' ? TYPE_NUMBERS.length + 1 : TYPE_NUMBERS.indexOf(type as (typeof TYPE_NUMBERS)[number]) + 1);
+  }
+
+  /** El tipo de un argumento, por su nombre o por su número; vacío si no lo hay. */
+  private typeId(arg: MonOrderArg | undefined): string {
+    return typeof arg === 'number' ? TYPE_NUMBERS[arg - 1] ?? (arg === TYPE_NUMBERS.length + 1 ? 'stellar' : '') : this.id('TYPE_', arg);
+  }
+
+  /** Lo que se le hace o se le mira y expansion trae para guiones propios (script_pokemon_util.c). `null`: no es una de esas. */
+  private async trainMon(name: string, slot: number, args: readonly MonOrderArg[]): Promise<MonOrderOutcome | null> {
+    const mon = this.party[slot];
+    const [a] = args;
+    const stat = statOf(a);
+    switch (name) {
+      // Entrenamiento extremo: si se puede con esa característica, y hacerlo.
+      case 'can_hyper_train': return { value: mon && stat && canHyperTrain(mon, stat) ? 1 : 0 };
+      case 'hyper_train':
+        if (stat) await this.reshape(slot, (one) => hyperTrain(one, stat));
+        return {};
+      // El factor Gigamax: si lo tiene, y ponérselo o quitárselo (a un singular no se puede).
+      case 'gigantamax': return { value: mon?.gigantamaxFactor ? 1 : 0 };
+      case 'toggle_gigantamax': {
+        if (!mon || (await this.species(String(mon.speciesId)))?.mythical) return { value: 0 };
+        this.replace(slot, (one) => ({ ...one, gigantamaxFactor: !one.gigantamaxFactor }));
+        return { value: 1 };
+      }
+      // El teratipo.
+      case 'tera_type': {
+        const species = mon ? await this.species(String(mon.speciesId)) : null;
+        return { value: mon && species ? this.typeNumber(teraTypeOf(mon, { species: new Map([[mon.speciesId, species]]) })) : 0 };
+      }
+      case 'set_tera_type': {
+        const type = this.typeId(a);
+        if (type && type !== 'none') this.replace(slot, (one) => ({ ...one, teraType: type }));
+        return {};
+      }
+      // La naturaleza que cuenta para las estadísticas, como con una menta, y la habilidad de su especie que diga el número.
+      case 'set_mint': {
+        const nature = NATURES[Number(a)];
+        if (nature) await this.reshape(slot, (one) => ({ ...one, mintNature: nature }));
+        return {};
+      }
+      case 'set_ability': {
+        const species = mon ? await this.species(String(mon.speciesId)) : null;
+        const ability = species ? [species.abilities[0], species.abilities[1], species.hiddenAbility][Number(a)] : null;
+        if (ability) this.replace(slot, (one) => ({ ...one, abilityId: ability }));
+        return {};
+      }
+      // El estado: fuera del equipo, a todos los que no estén debilitados (menos los huevos).
+      case 'set_status':
+        for (const [i, one] of this.party.entries()) if (slot < PARTY_SIZE ? i === slot : canBattle(one)) this.replace(i, (it) => ({ ...it, status: statusFromBits(a ?? 0) }));
+        return {};
+      case 'set_ko': this.replace(slot, (one) => ({ ...one, currentHp: 0 })); return {};
+      // Tres de sus IV o de sus EV, a los tres primeros huecos de texto.
+      case 'show_stats': return { strVars: Object.fromEntries(args.slice(1).map((which, i) => [i, String((a === 'evs' ? mon?.evs : mon?.ivs)?.[statOf(which) ?? 'hp'] ?? 0)])) };
+      default: return null;
+    }
   }
 
   /** Lo que ese tutor le puede enseñar a uno (GetLearnableTutorMoves): lo suyo que aprende la especie y aún no sabe. */
@@ -374,6 +456,18 @@ export class MonOrders {
         return { value: types.some((type) => type === TYPE_NUMBERS[Number(a)]) ? 1 : 0 };
       }
       case 'seen': return { value: (this.session.requirePlayer().data.pokedex.seen as readonly string[]).includes(this.id('SPECIES_', a)) ? 1 : 0 };
+      // La Pokédex, con la especie base si es una forma: si se ha visto o capturado, y apuntarlo (Scrcmd_getsetpokedexflag).
+      case 'dex_seen': case 'dex_caught': {
+        const { seen, caught } = this.session.requirePlayer().data.pokedex;
+        return { value: ((name === 'dex_seen' ? seen : caught) as readonly string[]).includes(await pokedexId(this.repository, this.id('SPECIES_', a))) ? 1 : 0 };
+      }
+      case 'dex_set_seen': case 'dex_set_caught': {
+        const id = await pokedexId(this.repository, this.id('SPECIES_', a));
+        if (await this.species(id)) this.session.player = name === 'dex_set_seen' ? markSeen(this.session.requirePlayer(), [id]) : markCaught(this.session.requirePlayer(), id);
+        return { value: 0 };
+      }
+      // Si lleva a uno de esa especie, con esa misma forma (CheckPartyHasSpecies).
+      case 'in_party': return { value: this.party.some((mon) => !mon.isEgg && String(mon.speciesId) === this.id('SPECIES_', a)) ? 1 : 0 };
       // El hueco del primero de esa especie que sea de un evento; 255 si no hay ninguno (ScrCmd_GetPartySlotWithFatefulEncounter).
       case 'gift_slot': {
         const slot = this.party.findIndex((mon) => !mon.isEgg && mon.fatefulEncounter && String(mon.speciesId) === this.id('SPECIES_', a));
@@ -413,7 +507,7 @@ export class MonOrders {
       default:
     }
     if (/_species$/.test(name)) return this.ofSpecies(name, args);
-    return this.ofMon(name, Number(a), args.slice(1), silent);
+    return (await this.trainMon(name, Number(a), args.slice(1))) ?? this.ofMon(name, Number(a), args.slice(1), silent);
   }
 
   /** Las que preguntan por una especie, con todas sus formas. */

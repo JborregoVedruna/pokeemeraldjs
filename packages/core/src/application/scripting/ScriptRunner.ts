@@ -83,7 +83,7 @@ import type { DecorationData } from '../../domain/decoration/Decoration';
 import { MoveId, maxPp } from '../../domain/pokemon/Move';
 import { natureFromPersonality } from '../../domain/pokemon/Nature';
 import type { MovementStep } from '../../domain/scripting/Movement';
-import { isTempVar, PARTY_SLOT_CANCEL, PC_MON_CHOSEN, ScriptEngine, fitsInBag, VIRTUAL_OBJECT_BASE, type AudioAction, type ObjectRef, type ScriptEffect, type ScriptRun } from '../../domain/scripting/ScriptEngine';
+import { isTempVar, PARTY_SLOT_CANCEL, PC_MON_CHOSEN, ScriptEngine, fitsInBag, PICK_MODES, VIRTUAL_OBJECT_BASE, type AudioAction, type ObjectRef, type PickMode, type ScriptEffect, type ScriptRun } from '../../domain/scripting/ScriptEngine';
 import type { MapScriptTableEntry, ScriptData } from '../../domain/scripting/ScriptData';
 import { isOutdoorMapType } from '../../domain/world/RegionMap';
 import { AmbientCries } from '../world/AmbientCries';
@@ -159,6 +159,8 @@ const FRAME_MS = 1000 / 60;
 /** Las funciones de `wardrobe` que abren una pantalla. */
 const WARDROBE_SCREENS: ReadonlySet<string> = new Set(['dress', 'show_photo', 'title']);
 /** Las funciones de `mon` que abren una pantalla. */
+/** Las letras que caben en un código, si el juego no dice otra cosa (CODE_NAME_LENGTH). */
+const CODE_LENGTH = 11;
 const MON_SCREENS: ReadonlySet<string> = new Set(['tutor_choose', 'choose_move', 'relearn', 'teach', 'show_bond']);
 /** Longitud máxima de un mote (POKEMON_NAME_LENGTH). */
 /** BattleOutcome -> B_OUTCOME_* de pokeemerald. */
@@ -4609,6 +4611,8 @@ export class ScriptRunner {
         if (loc?.area === 'box') Object.assign(temps, { VAR_MON_BOX_ID: loc.box, VAR_MON_BOX_POS: loc.index });
         // CB2_ChooseMonForMoveRelearner: cuántos movimientos puede recordar.
         if (effect.relearn && loc) temps['VAR_0x8005'] = (await this.relearnableMoves(temps)).length;
+        // checkspecies_choose: si el elegido es de la que se pide.
+        if (effect.species) temps['VAR_RESULT'] = loc && String(Storage.monAt(this.session.requirePlayer(), loc)?.speciesId) === speciesIdOf(effect.species) ? 1 : 0;
         // SELECT_PC_MON_MOVE_TUTOR: MoveTutor_AfterChooseBoxMon enseña el movimiento (VAR_RESULT = si lo aprendió).
         if (effect.mode === 'move_tutor') temps['VAR_RESULT'] = loc && effect.move ? ((await this.tutorMove(loc, effect.move)) ? 1 : 0) : 0;
         return { run: engine.patch(run, { temps }), pendingMoves: [], messageOpen: false };
@@ -4641,10 +4645,12 @@ export class ScriptRunner {
         /** El encuentro y el objeto de uno de los que ha preparado el guion. */
         const found = (id: string, level: number): WildEncounter => ({ method: 'land', slot: { speciesId: SpeciesId(id), minLevel: level, maxLevel: level, weight: 100 }, level });
         const held = (item: string | null): string | null => (item ? String(item).replace(/^ITEM_/, '').toLowerCase() : null);
+        // Con `createmon` y `setwilddoubleflag`, el segundo es el que se preparó.
+        const made = this.takeFoes();
         const { second } = effect;
         const started = await this.startBattle(
           found(species, effect.level),
-          { canEscape: true, origin: 'static', heldItem: held(effect.item), ...(second ? { second: { encounter: found(speciesIdOf(second.species), second.level), heldItem: held(second.item) } } : {}), ...(effect.ghost ? { ghost: true } : {}), ...(effect.legendary ? { legendary: true } : {}), ...(effect.fateful ? { fateful: true } : {}), ...(music ? { music } : {}) },
+          { canEscape: true, origin: 'static', heldItem: held(effect.item), ...(second ? { second: { encounter: found(speciesIdOf(second.species), second.level), heldItem: held(second.item) } } : made.second ? { second: { encounter: found(String(made.second.speciesId), made.second.level), heldItem: null, opponent: made.second } } : {}), ...(effect.ghost ? { ghost: true } : {}), ...(effect.legendary ? { legendary: true } : {}), ...(effect.fateful ? { fateful: true } : {}), ...(music ? { music } : {}) },
         );
         if (!started) {
           this.session.suspendedScript = null;
@@ -4654,12 +4660,18 @@ export class ScriptRunner {
       }
       case 'prepared_wild': {
         // dowildbattle sin setwildbattle: el que ha dejado listo el DexNav.
-        const ready = await this.dexNav.take();
+        const made = this.takeFoes();
+        const found = (mon: PokemonData): WildEncounter => ({ method: 'land', slot: { speciesId: mon.speciesId, minLevel: mon.level, maxLevel: mon.level, weight: 100 }, level: mon.level });
+        // Los que ha dejado hechos el guion con `createmon`; si no, el del DexNav.
+        const ready = made.first ? { encounter: found(made.first), mon: made.first } : await this.dexNav.take();
         if (!ready) return same;
         await Promise.all(pendingMoves);
         if (messageOpen) await this.presenter.closeMessage();
         this.session.suspendedScript = run;
-        const started = await this.startBattle(ready.encounter, { canEscape: true, opponent: ready.mon });
+        const started = await this.startBattle(ready.encounter, {
+          canEscape: true, opponent: ready.mon, ...(made.first ? { origin: 'static' as const } : {}),
+          ...(made.second ? { second: { encounter: found(made.second), heldItem: null, opponent: made.second } } : {}),
+        });
         if (!started) this.session.suspendedScript = null;
         return { run, pendingMoves: [], messageOpen: false, suspend: started };
       }
@@ -5137,6 +5149,37 @@ export class ScriptRunner {
         });
         return { run: patched, pendingMoves: [], messageOpen: /open_bag|open_case|show_question|get_answer|set_custom/.test(effect.action) ? false : messageOpen };
       }
+      case 'create_mon': {
+        // createmon: 0, en el equipo; 1, en el PC; 2, no se ha podido.
+        const id = speciesIdOf(effect.species);
+        if (!effect.foe) {
+          const result = await this.giveMon(id, effect.level, effect.species, !!effect.details.isEgg, effect.details, effect.slot);
+          return { ...same, run: (await this.engineReady()).setResult(run, result) };
+        }
+        if (effect.slot < 6) this.createdFoes[effect.slot] = await this.makeMon(id, effect.level, effect.details, !!effect.details.isEgg);
+        return { ...same, run: (await this.engineReady()).setResult(run, effect.slot < 6 ? 0 : 2) };
+      }
+      case 'wild_double': this.wildDouble = true; return same;
+      case 'pick_party_mon': {
+        const mode = PICK_MODES[effect.mode] ?? 'normal';
+        const engine = await this.engineReady();
+        const move = mode === 'move_tutor' ? engine.constantName('MOVE_', run.temps['VAR_0x8005'] ?? 0) : undefined;
+        let slot = PARTY_SLOT_CANCEL;
+        for (const [i, mon] of this.session.requirePlayer().data.party.entries()) {
+          if (!(await this.suits(mode, mon, move ? MoveId(move.replace(/^MOVE_/, '').toLowerCase()) : null, run.temps))) continue;
+          slot = i;
+          break;
+        }
+        return { ...same, run: engine.patch(run, { temps: { VAR_0x8004: slot } }) };
+      }
+      case 'enter_code': {
+        await Promise.all(pendingMoves);
+        if (messageOpen) await this.presenter.closeMessage();
+        const maxLength = (await this.gameConfig()).secretCodes?.length ?? CODE_LENGTH;
+        const typed = opts.silent ? '' : await this.presenter.askText('', { initial: '', maxLength, naming: { kind: 'code' } });
+        return { run: (await this.engineReady()).patch(run, { strVars: { 1: typed } }), pendingMoves: [], messageOpen: false };
+      }
+      case 'check_code': return { ...same, run: (await this.engineReady()).setResult(run, (await this.gameConfig()).secretCodes?.codes[effect.code] ?? 0) };
       case 'battle_opening':
         // Se junta con lo que ya se hubiera pedido para el mismo combate.
         this.session.nextOpening = joinOpenings(this.session.nextOpening, effect.opening);
@@ -6145,7 +6188,7 @@ export class ScriptRunner {
   }
 
   /** Servicio de evolución (aprender movimientos con su aviso de olvidar), lo pone la aplicación. */
-  evolution: Pick<import('../pokemon/EvolutionService').EvolutionService, 'special'> & { learnMove(uid: PokemonUid, moveId: MoveId, style?: MoveLearnStyle, ui?: MoveLearnDialog, fullPp?: boolean): Promise<boolean> } | null = null;
+  evolution: Pick<import('../pokemon/EvolutionService').EvolutionService, 'special' | 'wouldEvolve'> & { learnMove(uid: PokemonUid, moveId: MoveId, style?: MoveLearnStyle, ui?: MoveLearnDialog, fullPp?: boolean): Promise<boolean> } | null = null;
   private lastTrade: TradeView | null = null;
   /** Dónde acabó el último Pokémon regalado que fue al PC (SendMonToPC). */
   private lastBoxedMon: { box: number; index: number } | null = null;
@@ -6373,11 +6416,49 @@ export class ScriptRunner {
     return this.evolution.learnMove(mon.uid, moveId, 'box');
   }
 
+  /** ¿Vale ese Pokémon para eso? (sPcMonSelectionTypes): los huevos, casi nunca. */
+  private async suits(mode: PickMode | 'party', mon: PokemonData, moveId: MoveId | null, temps: Readonly<Record<string, number>>): Promise<boolean> {
+    if (mode === 'normal' || mode === 'party') return true;
+    if (mon.isEgg) return false;
+    switch (mode) {
+      // Para un intercambio, la especie que se pide (VAR_0x8009).
+      case 'trade': return (this.speciesNumbers.get(mon.speciesId as string) ?? -1) === (temps['VAR_0x8009'] ?? -2);
+      case 'move_tutor': {
+        if (!moveId) return true;
+        const species = await this.repository.getSpecies(mon.speciesId).catch(() => null);
+        return !mon.moves.some((m) => m.moveId === moveId) && !!species?.teachableMoves?.includes(moveId);
+      }
+      // Para olvidar hace falta saber dos; para recordar, que quede alguno.
+      case 'move_deleter': return mon.moves.length > 1;
+      case 'relearner': {
+        const [config, species, items] = await Promise.all([this.gameConfig(), this.repository.getAllSpecies(), this.repository.getAllItems()]);
+        const kind = RELEARN_KINDS[temps['MOVE_RELEARNER_STATE'] ?? 0] ?? 'level';
+        return relearnableMoves(kind, mon, { config, player: this.session.requirePlayer(), species, items, script: true }).length > 0;
+      }
+      case 'evolution': {
+        const trigger = (await this.engineReady()).constantName('EVO_TRIGGER_', temps['VAR_0x8005'] ?? 0);
+        return !!trigger && !!(await this.evolution?.wouldEvolve(mon, { kind: 'script', trigger: trigger.replace(/^EVO_TRIGGER_/, '').toLowerCase() }));
+      }
+      default: return true;
+    }
+  }
+
+  /** Los rivales que ha preparado `createmon`, por su hueco, y si el próximo combate salvaje es contra dos (sIsScriptedWildDouble). */
+  private createdFoes: PokemonData[] = [];
+  private wildDouble = false;
+
+  /** El segundo rival de un combate de guion, si lo ha preparado con `createmon` y ha pedido que sea contra dos; lo preparado se gasta. */
+  private takeFoes(): { readonly first: PokemonData | undefined; readonly second: PokemonData | undefined } {
+    const [first, second] = [this.createdFoes[0], this.wildDouble ? this.createdFoes[1] : undefined];
+    [this.createdFoes, this.wildDouble] = [[], false];
+    return { first, second };
+  }
+
   /**
    * chooseboxmon (OW_CHOOSE_FROM_PC_AND_PARTY): con la pantalla de las cajas se elige del equipo o del PC; sin
    * ella, de una lista del equipo. Los no válidos para el modo salen translúcidos (y en la guardería no se eligen).
    */
-  private async chooseMon(mode: 'normal' | 'trade' | 'move_tutor' | 'daycare' | 'party', move: string | null, temps: Readonly<Record<string, number>>): Promise<StorageLoc | null> {
+  private async chooseMon(mode: PickMode | 'party', move: string | null, temps: Readonly<Record<string, number>>): Promise<StorageLoc | null> {
     // ChoosePartyMon / ChooseContestMon: el menú del equipo ("Choose a POKéMON.").
     if (mode === 'party' && this.presenter.choosePartyMon) {
       const index = await this.presenter.choosePartyMon();
@@ -6388,17 +6469,10 @@ export class ScriptRunner {
     // Los filtros de chooseboxmon.c, calculados antes de abrir (la pantalla los pide sin esperar).
     const excluded = new Set<string>();
     if (mode !== 'normal') {
-      const all = [...player.data.party, ...Array.from({ length: Storage.TOTAL_BOXES }, (_, b) => Storage.boxContents(player, b)).flat()];
-      for (const mon of all) {
-        let invalid = false;
-        if (mode === 'daycare') invalid = !!mon.isEgg;
-        else if (mode === 'trade') invalid = !!mon.isEgg || (this.speciesNumbers.get(mon.speciesId as string) ?? -1) !== (temps['VAR_0x8009'] ?? -2);
-        else if (moveId) {
-          const species = await this.repository.getSpecies(mon.speciesId).catch(() => null);
-          invalid = !!mon.isEgg || mon.moves.some((m) => m.moveId === moveId) || !species?.teachableMoves?.includes(moveId);
-        }
-        if (invalid) excluded.add(mon.uid as string);
-      }
+      const boxed = Array.from({ length: Storage.TOTAL_BOXES }, (_, b) => Storage.boxContents(player, b)).flat();
+      for (const mon of player.data.party) if (!(await this.suits(mode, mon, moveId, temps))) excluded.add(mon.uid as string);
+      // Con un guion solo evolucionan los del equipo.
+      for (const mon of boxed) if (mode === 'evolution' || !(await this.suits(mode, mon, moveId, temps))) excluded.add(mon.uid as string);
     }
     if (this.presenter.runPokemonStorage) {
       const deps = { session: this.session, repository: this.repository, presenter: this.presenter, audio: this.audio, events: this.events, wallpapers: (await this.gameConfig()).wallpapers };
@@ -7170,8 +7244,8 @@ export class ScriptRunner {
     return this.speciesNames.get(id) ?? id.replace(/^./, (c) => c.toUpperCase());
   }
 
-  /** Le da un Pokémon o un huevo al jugador: al equipo o, si está lleno, al PC. `details`: lo que diga el guion de cómo es. */
-  private async giveMon(speciesId: string, level: number, speciesConstant = `SPECIES_${speciesId.toUpperCase()}`, egg = false, details: GiftDetails = {}): Promise<number> {
+  /** El Pokémon que describe un guion (CreateMonFromTemplate), recién conseguido aquí. */
+  private async makeMon(speciesId: string, level: number, details: GiftDetails, egg: boolean): Promise<PokemonData> {
     const [species, moves] = await Promise.all([this.repository.getSpecies(SpeciesId(speciesId)), this.repository.getAllMoves()]);
     const player = this.session.requirePlayer();
     // CreateEgg: al nivel de eclosión, con los ciclos de huevo de la especie en la amistad y sin lugar de encuentro.
@@ -7186,12 +7260,21 @@ export class ScriptRunner {
       this.random,
     );
     const ball = giftBall(details);
-    const data = egg
+    return egg
       ? { ...mon.toJSON(), isEgg: true, friendship: species.eggCycles, caughtBall: ball, met: { level: 0, mapSection: this.session.currentMap?.data.regionMapSection ?? null } }
       : { ...mon.toJSON(), caughtBall: ball, met: { level, mapSection: this.session.currentMap?.data.regionMapSection ?? null } };
+  }
+
+  /** Le da un Pokémon o un huevo al jugador: al equipo o, si está lleno, al PC. `details`: lo que diga el guion de cómo es. */
+  private async giveMon(speciesId: string, level: number, speciesConstant = `SPECIES_${speciesId.toUpperCase()}`, egg = false, details: GiftDetails = {}, slot = 6): Promise<number> {
+    const [species, data] = [await this.repository.getSpecies(SpeciesId(speciesId)), await this.makeMon(speciesId, level, details, egg)];
+    const player = this.session.requirePlayer();
     let given = 0;
-    if (player.data.party.length < 6) {
-      const result = player.withParty([...player.party, PokemonInstance.create(data)]);
+    // Con un hueco del equipo (`createmon`), en ese, aunque haya otro; si no, donde quepa.
+    if (slot < player.data.party.length || player.data.party.length < 6) {
+      const party = [...player.party];
+      party[Math.min(slot, party.length)] = PokemonInstance.create(data);
+      const result = player.withParty(party);
       if (result.ok) this.session.player = result.value;
     } else {
       const stored = Storage.storeMon(player, data);

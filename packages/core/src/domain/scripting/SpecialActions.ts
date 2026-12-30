@@ -156,6 +156,9 @@ export const SPECIAL_ACTIONS = [
   'thin_ice.restore',
   // ---- el regalo semanal (GetDaysUntilPacifidlogTMAvailable / SetPacifidlogTMReceivedDay) y la isla Espejismo
   'weekly_gift.days_left', 'weekly_gift.set_received', 'mirage.is_present',
+  // ---- lo que se mira o se cambia del elegido (VAR_0x8004) en guiones propios: tres IV o EV a los textos, la naturaleza de
+  // la menta y la habilidad (VAR_RESULT), y los códigos que escribe el jugador
+  'mon.offensive_evs', 'mon.defensive_evs', 'mon.offensive_ivs', 'mon.defensive_ivs', 'mon.set_mint', 'mon.set_ability', 'code.enter', 'code.check',
   // ---- repelentes al acabarse (sprays.c): el tipo, cuántos hay, el primero, el menú y usar el elegido
   'spray.last_type', 'spray.count', 'spray.first', 'spray.menu', 'spray.apply',
 ] as const;

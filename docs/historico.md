@@ -1601,3 +1601,6 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
   Se pide con `BattleSetup.opening` (`BattleOpening.ts`) y lo pone `OpeningEffects.ts` antes de que actúen las habilidades de salida: campos, zonas, Viento Afín, lo de los Votos, trampas (que hieren ya a
   los primeros) y clima, por unos turnos o para siempre. Un combate que así ya queda decidido se cierra como cualquier otro (`ExecuteBattleTurnUseCase.settle`). Las órdenes que ningún juego del original
   usa van en `MoreOrders.ts`. Pruebas en `battleOpening` (core y web), `battleInfo` y `startingStatuses`.
+- **Pokémon por guion (2026-12-30).** De expansion: entrenamiento extremo (`hyperTrained`, `trainedIvs`: cuenta como 31 sin cambiar los IV), Gigamax, teratipo, naturaleza de menta, habilidad, estado y PS,
+  Pokédex, `checkspecies`, IV y EV en textos, `createmon` (para el jugador o para el rival, también dos), `setwilddoubleflag`, `pickpartymon` y códigos escritos (`secretCodes`). `chooseboxmon` ya aparta también a
+  los que no pueden olvidar, recordar o evolucionar. En `MonOrders.ts` y `MoreOrders.ts`; pruebas en `hyperTraining`, `monOrders` y `customMons`.

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { expForLevel, feature, featureOn, fieldMoveType, pokerusShown, rawText, teraTypeOf, text as tr, type PokemonData, shownSpecies, statsShown, type TeamSheet } from '@pokejs/core';
+import { expForLevel, feature, featureOn, fieldMoveType, pokerusShown, rawText, teraTypeOf, text as tr, type PokemonData, shownSpecies, statsShown, type TeamSheet, trainedIvs } from '@pokejs/core';
 import { GLYPH_BASE, measureText } from '../gba/GbaFonts';
 import { animateFront, speciesAnimation } from '../battle/MonAnimation';
 import { GbaText, type TextColors } from '../gba/GbaText';
@@ -369,7 +369,11 @@ export const runSummary = async (ctx: MenuContext, initialParty: readonly Pokemo
       if (sheet && (skills === 'evs' ? !sheet.evs : skills === 'ivs' && !sheet.ivs)) return tr('summary.unknown_short');
       if (sheet && skills === 'stats' && !statsShown(sheet)) return unknown;
       if (skills === 'evs') return String(mon.evs[stat]);
-      if (skills === 'ivs') return feature(catalog, 'summary.ivValues') ? String(mon.ivs[stat]) : ivGrade(mon.ivs[stat]);
+      if (skills === 'ivs') {
+        // GetAdjustedIvData: lo entrenado al extremo, con el máximo.
+        const iv = (feature(catalog, 'summary.hyperTrained') ? trainedIvs(mon) : mon.ivs)[stat];
+        return feature(catalog, 'summary.ivValues') ? String(iv) : ivGrade(iv);
+      }
       return stat === 'hp' ? `${mon.currentHp}/${mon.stats.hp}` : String(mon.stats[stat]);
     };
     STAT_ORDER.forEach((stat, i) => putRight(i < 3 ? 16 * 8 + 46 : 27 * 8 + 20, 7 * 8 + 1 + (i % 3) * 16, value(stat), i === 0 ? 0 : statColor(stat)));

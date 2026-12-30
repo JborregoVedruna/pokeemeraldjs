@@ -442,6 +442,8 @@ export interface GameConfig {
   readonly passwords?: PasswordRules;
   /** Fondos de las cajas del PC y la frase de Walda. */
   readonly wallpapers: WallpaperRules;
+  /** Los códigos que puede escribir el jugador (EnterCode): cuántas letras caben y qué número da cada uno (GetCodeFeedback). */
+  readonly secretCodes?: { readonly length: number; readonly codes: Readonly<Record<string, number>> };
   readonly storageName: { readonly default: string; readonly alternatives: readonly { readonly flag: string; readonly name: string }[] };
   /** Flags del sistema que usa el motor. */
   readonly flags: {

@@ -759,6 +759,7 @@ se les da su nombre (`FLAG_…`, `VAR_…`); a las de flag, también `*` para qu
 | `summary.ivEvBoxOnly` | Solo desde el PC | no | `P_SUMMARY_SCREEN_IV_EV_BOX_ONLY` |
 | `summary.ivEvLabels` | Con su rótulo | no | `P_SUMMARY_SCREEN_IV_EV_TILESET` |
 | `summary.ivValues` | Los IV en número y no en letra | no | `P_SUMMARY_SCREEN_IV_EV_VALUES` |
+| `summary.hyperTrained` | Lo entrenado al extremo sale con el IV máximo | sí | `P_SUMMARY_SCREEN_IV_HYPERTRAIN` |
 | `summary.ivOnly` | Solo los IV | no | `P_SUMMARY_SCREEN_IV_ONLY` |
 | `summary.evOnly` | Solo los EV | no | `P_SUMMARY_SCREEN_EV_ONLY` |
 | `summary.teraType` | Ver el teratipo | no | `P_SHOW_TERA_TYPE` |
@@ -983,12 +984,12 @@ dibujos. **Migrado** es que está y tiene pruebas; **a medias**, que falta lo qu
 | Equipo, cajas, ficha, evolución, cría, amistad, Pokérus, cintas y formas | Migrado | |
 | Mentas, Cápsula y Parche Habilidad, caramelos de experiencia y de Dinamax | Migrado | |
 | Recordar movimientos, Pokédex normal y HGSS, DexNav | Migrado | |
-| Entrenamiento extremo (`canhypertrain`, `hypertrain` y su marca en la ficha) | **Falta** | Las Chapas están como objeto, pero no hay con quién usarlas |
-| Cambiar por guion el factor Gigamax, el teratipo, la naturaleza oculta o la habilidad | **Falta** | El combate ya los usa; falta poder cambiarlos |
-| Crear uno con todos sus datos (`createmon`) | A medias | `givemon` está completo (objeto, bola, naturaleza, habilidad, sexo, EV, IV, movimientos, color, Gigamax, teratipo y huevo); falta crearlo para el rival o para cualquier hueco |
-| Cambiar por guion un movimiento, el estado, los PS o dónde se capturó (`setmonmove`, `setstatus1`, `setko`, `setmonmetlocation`) | A medias | Están `setmonmove` y `setmonmetlocation`; faltan el estado y los PS |
+| Entrenamiento extremo (`canhypertrain`, `hypertrain` y su marca en la ficha) | Migrado | Lo pide un guion; ninguno de los juegos tiene aún quien lo haga |
+| Cambiar por guion el factor Gigamax, el teratipo, la naturaleza oculta o la habilidad | Migrado | |
+| Crear uno con todos sus datos (`givemon`, `createmon`) | Migrado | Para el jugador, en el hueco que se diga, o para el próximo rival salvaje (uno o dos) |
+| Cambiar por guion un movimiento, el estado, los PS o dónde se capturó (`setmonmove`, `setstatus1`, `setko`, `setmonmetlocation`) | Migrado | |
 | Marca de encuentro fatídico (`setmodernfatefulencounter`) | Migrado | |
-| Mirar los EV e IV del elegido, si es de una especie, y ver o apuntar en la Pokédex por guion | **Falta** | |
+| Mirar los EV e IV del elegido, si es de una especie, y ver o apuntar en la Pokédex por guion | Migrado | |
 
 ### Guiones
 
@@ -1002,7 +1003,7 @@ dibujos. **Migrado** es que está y tiene pruebas; **a medias**, que falta lo qu
 | Condiciones para que un entrenador no te vea (`cant_see`) | **Falta** | |
 | Leer la hora (`gettime`, `gettimeofday`) y guardar sin preguntar (`forcesave`) | **Falta** | |
 | Nombre y clase de un entrenador en un texto (`buffertrainername`) | **Falta** | |
-| Códigos secretos escritos por el jugador (`EnterCode`) | **Falta** | |
+| Códigos secretos escritos por el jugador (`EnterCode`) | Migrado | Cada juego dice los suyos en `GameConfig.secretCodes`; de fábrica, el de muestra de expansion |
 
 ### Mundo y sistemas
 

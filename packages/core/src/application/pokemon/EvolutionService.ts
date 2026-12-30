@@ -219,6 +219,11 @@ export class EvolutionService {
     return evolved;
   }
 
+  /** ¿Evolucionaría con eso? (GetEvolutionTargetSpecies con CHECK_EVO: sin hacerlo). */
+  async wouldEvolve(mon: PokemonData, trigger: EvolutionTrigger): Promise<boolean> {
+    return !mon.isEgg && (await this.target(mon, trigger)) !== null;
+  }
+
   /** Al salir de la escena vuelve la música del mapa (Overworld_PlaySpecialMapMusic); la pone la aplicación. */
   onSceneClosed: (() => void) | null = null;
 

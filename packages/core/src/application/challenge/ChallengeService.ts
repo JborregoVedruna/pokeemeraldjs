@@ -1,3 +1,4 @@
+import { trainedIvs } from '../../domain/pokemon/HyperTraining';
 import { applyEvent, arcadeBoard, eventColor, ARCADE_EVENT, conditionPoints, majorStatus, type ArcadeBody } from '../../domain/challenge/Arcade';
 import { addCastlePoints, castleEarned, castleRevive, CASTLE_PASS, CASTLE_START, ppLeft } from '../../domain/challenge/Castle';
 import {
@@ -814,12 +815,12 @@ export class ChallengeService {
 
 /** El mismo Pokémon a otro nivel, con sus estadísticas de ese nivel y los PS que le faltaran. */
 export const atLevel = (mon: PokemonData, level: number, species: Species): PokemonData => {
-  const stats = calculateStats(species.baseStats, mon.ivs, mon.evs, level, statNature(mon), String(mon.speciesId) === 'shedinja');
+  const stats = calculateStats(species.baseStats, trainedIvs(mon), mon.evs, level, statNature(mon), String(mon.speciesId) === 'shedinja');
   return { ...mon, level, experience: expForLevel(species.growthRate, level), stats, currentHp: Math.min(stats.hp, Math.max(mon.currentHp > 0 ? 1 : 0, mon.currentHp + stats.hp - mon.stats.hp)) };
 };
 
 /** La plantilla de un Pokémon ya hecho, para que lo lleve el rival. */
 const ownTemplate = (mon: PokemonData): TrainerPokemonTemplate => ({
-  speciesId: mon.speciesId, level: mon.level, abilityId: String(mon.abilityId), nature: mon.nature, ivs: mon.ivs, evs: mon.evs, moves: mon.moves.map((slot) => slot.moveId),
+  speciesId: mon.speciesId, level: mon.level, abilityId: String(mon.abilityId), nature: mon.nature, ivs: trainedIvs(mon), evs: mon.evs, moves: mon.moves.map((slot) => slot.moveId),
   ...(mon.nickname ? { nickname: mon.nickname } : {}), ...(mon.heldItemId ? { heldItemId: mon.heldItemId as ItemId } : {}),
 });
