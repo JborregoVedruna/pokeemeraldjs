@@ -1594,3 +1594,6 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
   partida como en la DS: 2.000 muestras de 16 niveles (`VoiceCry.ts`, `voiceCry`; orden de guion `voicecry`), subidas al máximo porque el micrófono del navegador da poco volumen; si no se oye nada, no
   aprende nada. Se olvida al dejar al último Chatot en la guardería. Lo que confunde el ataque sigue siendo lo de expansion (100 %), no lo de la DS, que dependía de la voz. Pruebas en `voiceCry` (core y
   Chromium), `recordSecond` (Chromium, con un pitido de verdad), `johtoChatot` y `fieldMoves`.
+- **Las cuevas de HeartGold, derechas (2026-12-30).** Una pared que pasa por suelos a distinta altura se corta por sus bordes y cada trozo se levanta desde el suyo (`heartgold/cuts.ts`), así que ya
+  no sale inclinada junto a las cataratas. Se hace en catorce cuevas elegidas mirándolas una a una (`CUT_CAVES`); las casillas no cambian, solo el dibujo. Y en la Zona Safari, lo que asoma de una zona
+  por los lados (las copas de los árboles) se ve en la de al lado: `MapBlocks.sides`, como `seams` para lo de debajo. Pruebas en `cuts`, `safariZone` y `safariAreas`.

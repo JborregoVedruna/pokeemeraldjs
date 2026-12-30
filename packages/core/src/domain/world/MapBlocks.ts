@@ -22,6 +22,8 @@ export interface MapBlocks {
   readonly blocks: readonly MapBlock[];
   /** Las últimas filas de un trozo, donde asoma lo alto del de debajo: por los dos trozos (`3/7`) o por el trozo y lo fijo (`3/fence`). */
   readonly seams: Readonly<Record<string, readonly number[]>>;
+  /** Las columnas de los lados de un trozo donde asoma algo del que tiene pegado: por los dos trozos (`3/7`), la primera (el otro está a la izquierda) o la última. */
+  readonly sides?: { readonly left: Readonly<Record<string, readonly number[]>>; readonly right: Readonly<Record<string, readonly number[]>> };
   /** Los números de la hoja que tienen algo por encima del jugador. */
   readonly covers: readonly number[];
 }
@@ -37,9 +39,18 @@ export const fillBlocks = (data: WorldMapData, blocks: MapBlocks, chosen: readon
     // Las filas de abajo cambian según lo que haya debajo.
     const seam = blocks.seams[`${kind}/${typeof below === 'number' ? chosen[below] ?? 0 : below}`] ?? [];
     const from = size * size - seam.length;
+    /** La columna de un lado, según el trozo que haya en el hueco pegado a él. */
+    const side = (name: 'left' | 'right', dx: number): readonly number[] => {
+      const next = spots.findIndex((s) => s.x === x + dx && s.y === y);
+      return next < 0 ? [] : blocks.sides?.[name][`${kind}/${chosen[next] ?? 0}`] ?? [];
+    };
+    const [left, right] = [side('left', -size), side('right', size)];
     block.metatileIds.forEach((id, i) => {
       const at = (y + Math.floor(i / size)) * data.width + x + (i % size);
-      ids[at] = (i >= from ? seam[i - from] : id) ?? id;
+      // Manda lo que asoma por abajo; si ahí no asoma nada, lo que asome por ese lado.
+      const under = (i >= from ? seam[i - from] : id) ?? id;
+      const beside = i % size === 0 ? left[Math.floor(i / size)] : i % size === size - 1 ? right[Math.floor(i / size)] : undefined;
+      ids[at] = under === id ? beside ?? id : under;
       tiles[at] = blocks.tiles[block.tiles[i] ?? 0] ?? (tiles[at] as MapTile);
     });
   });

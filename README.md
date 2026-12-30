@@ -1087,8 +1087,8 @@ con `&at=<Mapa>,x,y[,dirección]`, en otro sitio.
 Lo que se dejó apuntado mientras se hacía. Desde el 2026-12-29 se va resolviendo por el orden acordado; en el motor, solo con añadidos nuevos,
 apagados en los otros dos juegos.
 
-**Solo de aspecto:** en algunas cuevas de roca (sobre todo las Cataratas Tohjo y el fondo de las Islas Remolino) las paredes que bajan junto a una
-catarata salen inclinadas. Se anda igual; enderezarlas como en los interiores deja cortes en otras cuevas, así que queda como está.
+**Solo de aspecto:** las paredes de catorce cuevas de roca (las Cataratas Tohjo, el fondo de las Islas Remolino, Mt. Mortar, el Monte Plateado, la Cueva Celeste…) se cortan donde cambia el suelo
+y salen derechas (`CUT_CAVES` en `heartgold/scenery.ts`). En las demás no se nota o salía peor, y se dejan. En las Cataratas Tohjo queda algún pico suelto en el borde, fuera de por donde se anda.
 
 **Decidido el 2026-12-30** (se hace después de EVENTOS y antes de lo que falta de expansion):
 
@@ -1096,7 +1096,7 @@ catarata salen inclinadas. Se anda igual; enderezarlas como en los interiores de
 - Hecho: las cuatro porterías del Pokéathlon y las estatuas de piedra; el gimnasio de Iris, a oscuras, con luz alrededor de cada vela.
 - Hecho: los dos de la guardería pasean por el jardín de la casa; la señal de los Unown saca antes las letras que faltan; el marinero del S.S. Aqua se gira; la carta del Spearow, con su texto.
 - Hecho: las contraseñas de Primo: EVENTS las dice, y se le escriben a Primo como en el original.
-- Enderezar las paredes inclinadas junto a las cataratas y quitar la franja cortada entre zonas del Safari, mapa a mapa.
+- Hecho: las paredes inclinadas junto a las cataratas, derechas; y en la Zona Safari, las copas de los árboles de una zona asoman en la de al lado.
 - Hechas: la voz de Chatot (el navegador pide permiso para usar el micrófono; sin él, no aprende nada); la Caja Moda, con botones (sin lo que solo hace con otros jugadores: los diez marcos con fotos de otros se quedan vacíos hasta la FASE MULTIJUGADOR); las hojas
   brillantes, con su corona y su diploma, y las escenas del Pokémon que sigue al jugador.
 - Todo lo que falta de expansion (tabla «Comparación»).
@@ -1125,8 +1125,7 @@ Spearow prestado es una de GBA, con el texto de la suya.
   otros diez rivales de la Casa del Entrenador.
 - *No se hacen*: el Parque Compi (traía Pokémon de cartuchos de GBA), lo que solo es con el lápiz (los adornos de las fotos), el Geonet.
 
-**Detalles que no casan del todo:** en la Zona Safari, entre dos zonas
-pegadas de lado se pierde una franja de 2 a 4 puntos de las copas de los árboles de la de al lado. Los premios Pokémon del casino que cambian según la versión
+**Detalles que no casan del todo:** los premios Pokémon del casino que cambian según la versión
 (Ekans y Sandshrew) son los de HeartGold: los dos se encuentran salvajes. Gulpin y Mawile solo salen en las apariciones masivas, que anuncia la radio.
 
 ## Histórico

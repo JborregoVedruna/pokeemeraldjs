@@ -76,8 +76,10 @@ describe('la Zona Safari, sacada entera', () => {
     // Un adorno alto al norte del trozo de debajo, que asoma en las últimas filas del de encima.
     const tall = nitroOf('BMD0', squareModel('alto', 32, 40, 'wall'), texBlock([{ name: 'wall', format: 4, texels: Buffer.alloc(64, 1) }], [['grass_pl', [0, rgb(31, 31, 0)]]]));
     const place = Buffer.concat([u32(0), u32(0, 40 * 4096, -240 * 4096), u32(0, 0, 0), u32(4096, 4096, 4096), u32(0, 0)]);
+    // Otro en su borde derecho, que asoma en el trozo de al lado.
+    const edge = Buffer.concat([u32(0), u32(250 * 4096, 40 * 4096, 0), u32(0, 0, 0), u32(4096, 4096, 4096), u32(0, 0)]);
     const lands: Buffer[] = Array.from({ length: FIRST }, () => landOf(terrain, { tiles: open(), plates: flat }));
-    lands.push(landOf(terrain, { tiles: open({ 1: [16, false], 2: [2, false], 3: [0, true] }), plates: steps }), landOf(terrain, { tiles: open(), plates: flat, buildings: [place] }));
+    lands.push(landOf(terrain, { tiles: open({ 1: [16, false], 2: [2, false], 3: [0, true] }), plates: steps }), landOf(terrain, { tiles: open(), plates: flat, buildings: [place, edge] }));
     const matrix = matrixOf(3, 3, [...Array<number>(6).fill(0xffff), 5, 5, 5]);
     // Las láminas de las pantallas: vacías menos los colores.
     const palette = paletteOf(...Array.from({ length: 256 }, (_, i) => i & 31));
@@ -110,6 +112,10 @@ describe('la Zona Safari, sacada entera', () => {
     // La zona B lleva algo alto arriba: cambia las últimas filas de quien esté encima.
     expect(Object.keys(blocks!.seams)).toContain('0/1');
     expect(blocks!.seams['0/1']).toHaveLength(3 * 32);
+    // Y otro en el borde: cambia la primera columna de quien la tenga a la izquierda, y nada más.
+    expect(Object.keys(blocks!.sides!.left)).toContain('0/1');
+    expect(blocks!.sides!.left['0/1']).toHaveLength(32);
+    expect(blocks!.sides!.right).not.toHaveProperty('0/1');
     // De entrada, el mapa trae el primer conjunto.
     expect(metatileIds!.slice(0, 4)).toEqual(blocks!.blocks[0]!.metatileIds.slice(0, 4));
     expect(blockWild).toHaveLength(2);

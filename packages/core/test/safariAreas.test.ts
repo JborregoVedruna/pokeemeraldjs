@@ -22,6 +22,16 @@ const state = (extra: Partial<SafariAreasState> = {}): SafariAreasState => ({ ..
 describe('un mapa hecho de trozos', () => {
   const data = { width: 6, height: 8, tiles: Array.from({ length: 48 }, () => tile(1)), metatileIds: Array<number>(48).fill(10), metatiles: { 5: { above: true } } } as unknown as WorldMapData;
 
+  it('por los lados asoma lo del trozo pegado; abajo manda lo que asoma del de debajo', () => {
+    // Dos huecos, uno al lado del otro.
+    const row: MapBlocks = { ...blocks, spots: [{ x: 0, y: 0, below: 'wall' }, { x: 4, y: 0, below: 'wall' }], seams: { '0/wall': [10, 10, 10, 77] }, sides: { left: { '1/0': [60, 61, 62, 63] }, right: { '0/1': [70, 71, 72, 73] } } };
+    const wide = { ...data, width: 8, height: 4, tiles: data.tiles.slice(0, 32), metatileIds: Array<number>(32).fill(10) } as WorldMapData;
+    const middle = (chosen: number[]): number[][] => [0, 1, 2, 3].map((y) => [...fillBlocks(wide, row, chosen).metatileIds!.slice(y * 8 + 3, y * 8 + 5)]);
+    expect(middle([0, 1])).toEqual([[70, 60], [71, 61], [72, 62], [77, 63]]);
+    // Con otra zona al lado, o sin esos datos, nada.
+    expect(middle([0, 0])).toEqual([[10, 10], [10, 10], [10, 10], [77, 10]]);
+  });
+
   it('pone cada trozo en su hueco, con la costura de lo que tiene debajo', () => {
     const filled = fillBlocks(data, blocks, [0, 1]);
     const row = (y: number): number[] => filled.metatileIds!.slice(y * 6, y * 6 + 6);

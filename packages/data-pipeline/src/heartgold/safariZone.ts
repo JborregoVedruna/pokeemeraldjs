@@ -165,18 +165,19 @@ export const groundOf = (world: HeartGoldWorld, land: number, tiles: readonly Ma
 export const blocksOf = (world: HeartGoldWorld, place: Place, painter: BlockPainter): MapBlocks => {
   const matrix = world.matrix(place.matrix);
   const count = constantsOf(world.source).get('NUM_SAFARI_ZONE_AREAS') ?? 0;
-  /** Un sitio de una zona sola, con otra cosa debajo. */
-  const alone = (land: number, below: number): Place => {
-    const name = `safari_${land}_${below}`;
-    world.invent(name, { width: 1, height: 2, headers: null, lands: [land, below] });
-    return { name, header: place.header, matrix: name, column: 0, row: 0, columns: 1, rows: 1 };
+  /** Un sitio de una zona sola, con otra cosa debajo y, si se dice, otra zona a los dos lados. */
+  const alone = (land: number, below: number, beside = NO_LAND): Place => {
+    const name = `safari_${land}_${below}_${beside}`;
+    world.invent(name, { width: 3, height: 2, headers: null, lands: [beside, land, beside, NO_LAND, below, NO_LAND] });
+    return { name, header: place.header, matrix: name, column: 1, row: 0, columns: 1, rows: 1 };
   };
-  const frame: Frame = { x: 0, z: 0, width: LAND_SIZE, height: LAND_SIZE };
+  const frame: Frame = { x: LAND_SIZE, z: 0, width: LAND_SIZE, height: LAND_SIZE };
   // Lo que hay debajo de los huecos de abajo, que no cambia.
   const fixed = Array.from({ length: COLUMNS }, (_, c) => matrix.lands[(place.row + ROWS) * matrix.width + place.column + c] ?? NO_LAND);
   const known: MapTile[] = [];
   const index = new Map<string, number>();
   const seams: Record<string, readonly number[]> = {};
+  const sides: { readonly left: Record<string, readonly number[]>; readonly right: Record<string, readonly number[]> } = { left: {}, right: {} };
   const blocks = Array.from({ length: count }, (_, area): MapBlock => {
     const land = FIRST_LAND + area;
     const tiles = painter.tiles(alone(land, land), frame);
@@ -186,6 +187,15 @@ export const blocksOf = (world: HeartGoldWorld, place: Place, painter: BlockPain
     for (const [name, below] of [...Array.from({ length: count }, (_, b) => [String(b), FIRST_LAND + b] as const), ...[...new Set(fixed)].map((id) => [`land${id}`, id] as const)]) {
       const seam = painter.paint(alone(land, below), tiles, LAND_SIZE - SEAM);
       if (seam.join() !== usual) seams[`${area}/${name}`] = seam;
+    }
+    // Con cada zona pegada a los lados, solo cambian la primera columna y la última.
+    for (let other = 0; other < count; other++) {
+      const joined = painter.paint(alone(land, land, FIRST_LAND + other), tiles, 0);
+      for (const [name, at] of [['left', 0], ['right', LAND_SIZE - 1]] as const) {
+        /** Los números de esa columna. */
+        const column = (ids: readonly number[]): number[] => Array.from({ length: LAND_SIZE }, (_, row) => ids[row * LAND_SIZE + at] ?? 0);
+        if (column(joined).join() !== column(metatileIds).join()) sides[name][`${area}/${other}`] = column(joined);
+      }
     }
     return {
       metatileIds,
@@ -197,9 +207,9 @@ export const blocksOf = (world: HeartGoldWorld, place: Place, painter: BlockPain
       ground: groundOf(world, land, tiles),
     };
   });
-  const used = new Set([...blocks.flatMap((b) => b.metatileIds), ...Object.values(seams).flat()]);
+  const used = new Set([...blocks.flatMap((b) => b.metatileIds), ...[seams, sides.left, sides.right].flatMap((one) => Object.values(one).flat())]);
   return {
-    size: LAND_SIZE, tiles: known, blocks, seams, covers: [...used].filter((id) => painter.covers(id)).sort((a, b) => a - b),
+    size: LAND_SIZE, tiles: known, blocks, seams, sides, covers: [...used].filter((id) => painter.covers(id)).sort((a, b) => a - b),
     spots: Array.from({ length: COLUMNS * ROWS }, (_, i) => ({ x: (i % COLUMNS) * LAND_SIZE, y: Math.floor(i / COLUMNS) * LAND_SIZE, below: i + COLUMNS < COLUMNS * ROWS ? i + COLUMNS : `land${fixed[i % COLUMNS]}` })),
   };
 };

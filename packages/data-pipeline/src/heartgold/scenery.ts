@@ -1,3 +1,4 @@
+import { cutWalls } from './cuts';
 import { HEALING, HEALING_PROPS, MACHINE_PROPS } from './props';
 import { LAND_SIZE, UNITS, groundUnder, onWall, type Land, type Plate } from './land';
 import { NO_LAND, type Place } from './matrix';
@@ -17,6 +18,17 @@ const EFFECTS = /^(wind|dmybox|time_anime|snap_camera)|kokage|light$/;
 
 /** Edificios que el juego cuenta como cuevas: por dentro son como los demás interiores. */
 export const BUILT_CAVES = /^(TeamRocketHeadquarters|OlivineLighthouse)/;
+
+/** Los modelos de las cascadas. */
+const WATERFALL = /^fall_/;
+/**
+ * Las cuevas con paredes largas que pasan por suelos a distinta altura: se cortan donde cambia el suelo (cuts.ts). Elegidas mirándolas una a una: en las demás no se
+ * nota o sale peor. Con cada una, hasta dónde se busca el suelo de lo que queda fuera de ellos.
+ */
+const CUT_CAVES: Readonly<Record<string, number>> = {
+  TohjoFalls: 96, WhirlIslandsB2F: Infinity, CeruleanCave1F: Infinity, CeruleanCaveB1F: Infinity, MountSilverCave1F: Infinity, MountSilverCave3F: Infinity, MountMortar1FBack: Infinity,
+  MountMortar1FEntrance: Infinity, DragonsDen: Infinity, VictoryRoad1F: Infinity, VictoryRoad2F: Infinity, CliffEdgeGate: Infinity, RockTunnel1F: Infinity, RockTunnelB1F: Infinity,
+};
 
 /** Dibuja los mapas de HeartGold como los vería un juego de GBA. */
 export class Scenery {
@@ -60,6 +72,7 @@ export class Scenery {
     const archive = area[6] === 0 ? 'a/1/4/8' : 'a/0/4/0';
     // En las cuevas de roca no: sus paredes son una sola pieza y saldrían con cortes.
     const inside = header?.fields['mapType'] === 'MAP_TYPE_INTERIOR' || BUILT_CAVES.test(place.name);
+    const reach = CUT_CAVES[place.name];
     const out: Placed[] = [];
     for (let row = place.row - 1; row <= place.row + place.rows; row++) for (let column = place.column - 1; column <= place.column + place.columns; column++) {
       if (row < 0 || column < 0 || row >= matrix.height || column >= matrix.width) continue;
@@ -72,7 +85,9 @@ export class Scenery {
       const plates = inside ? solidPlates(land) : land.plates;
       const ground = (x: number, y: number, z: number): number => groundUnder(plates, x - ox, y, z - oz) ?? y;
       const terrain = this.model(`land/${id}`, () => land.model);
-      if (terrain) out.push({ model: terrain.model, at: [ox, 0, oz], scale: [1, 1, 1], paint: this.painter(terrain.own, landSet), ground, ...(inside ? { pieces: this.piecesOf(id, terrain.model, land, plates) } : {}) });
+      const cuts = terrain && reach !== undefined ? cutWalls(terrain.model, plates, reach) : null;
+      const pieces = cuts ? cuts.grounds : terrain && inside ? this.piecesOf(id, terrain.model, land, plates) : null;
+      if (terrain) out.push({ model: cuts?.model ?? terrain.model, at: [ox, 0, oz], scale: [1, 1, 1], paint: this.painter(terrain.own, landSet), ground, ...(pieces ? { pieces } : {}) });
       // ¿Tapa la pared del piso de arriba lo de curar?
       const hidden = archive === 'a/1/4/8' && land.buildings.some((b) => HEALING_PROPS.has(b.id) && onWall(land.plates, ...b.at));
       for (const b of land.buildings) {
@@ -80,6 +95,11 @@ export class Scenery {
         if (archive === 'a/1/4/8' && MACHINE_PROPS.has(b.id)) continue;
         const building = this.model(`${archive}/${b.id}`, () => world.source.narc(archive)[b.id]);
         if (!building || EFFECTS.test(building.model.name)) continue;
+        // Una cascada, vista desde arriba: subida como lo demás, la taparía el agua de la que cae.
+        if (cuts && WATERFALL.test(building.model.name)) {
+          out.push({ model: building.model, at: [ox + b.at[0], b.at[1], oz + b.at[2]], scale: b.scale, paint: this.painter(building.own, buildingSet), ground: (_x, y) => y, front: -Infinity });
+          continue;
+        }
         // La pantalla de curar cuelga de la pared; lo demás está de pie en su sitio.
         const wall = hidden && b.id === HEALING.screen ? onWall(land.plates, ...b.at) : null;
         const at = [ox + b.at[0], b.at[1], oz + (wall?.z ?? b.at[2])] as const;
