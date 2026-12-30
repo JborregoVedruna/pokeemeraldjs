@@ -75,7 +75,7 @@ export const runEasyChat = async (ctx: MenuContext, request: EasyChatRequest): P
   let objects: { destroy(): void }[] = [];
   const draw = (): void => {
     destroyAll(objects);
-    const o: { destroy(): void }[] = [background(scene, 0x88b0e0, 0x98c0e8), lightText(scene, 8, 6, request.title || tr('easy_chat.title'))];
+    const o: { destroy(): void }[] = [background(scene, 0x88b0e0, 0x98c0e8), ...(request.title ? [lightText(scene, 8, 6, request.title)] : [])];
     if (questionLines.length > 0) {
       o.push(frame(scene, 4, 22, 232, questionLines.length * 14 + 6));
       questionLines.forEach((line, r) => o.push(text(scene, 12, 25 + r * 14, line, FONT, MENU_DEPTH + 2)));

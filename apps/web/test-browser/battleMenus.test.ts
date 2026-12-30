@@ -189,4 +189,79 @@ describe('los menús del combate', () => {
     expect(session().requirePlayer().data.pokeblocks).toHaveLength(1);
     expect(s.errors).toEqual([]);
   });
+
+  /** Lanza esa bola desde la mochila y espera a que se vuelva a elegir. */
+  const hurl = async (name: string): Promise<void> => {
+    await action('right');
+    await s.run(60);
+    await pocket(s, 'POKé BALLS');
+    await pick(s, name);
+    await pick(s, 'USE');
+    await s.run(30);
+  };
+
+  it('cada bola se abre con lo suyo; la de un entrenador no se deja', async () => {
+    const balls = { great_ball: 'Great Ball', ultra_ball: 'Ultra Ball', dive_ball: 'Dive Ball', timer_ball: 'Timer Ball', nest_ball: 'Nest Ball', repeat_ball: 'Repeat Ball', luxury_ball: 'Luxury Ball', premier_ball: 'Premier Ball', dusk_ball: 'Dusk Ball', quick_ball: 'Quick Ball', heal_ball: 'Heal Ball', net_ball: 'Net Ball' };
+    s = await team([{ level: 100, moves: slots('splash') }], { poke_balls: Object.keys(balls).map((itemId) => ({ itemId, quantity: 2 })) });
+    // Uno que casi nunca se deja (índice de captura 3) y que no hace nada.
+    await begin(...wild('SPECIES_MEWTWO', 2));
+    for (const [id, name] of Object.entries(balls)) {
+      if (!session().battle) break;
+      const left = (): number => session().requirePlayer().data.inventory.poke_balls.find((b) => b.itemId === id)?.quantity ?? 0;
+      await hurl(name);
+      for (let i = 0; i < 700 && session().battle && !menuShown(); i++) { await s.press('b'); await s.run(10); }
+      await s.run(20);
+      expect([id, left()]).toEqual([id, 1]);
+    }
+    if (session().battle) { await action('right', 'down'); for (let i = 0; i < 400 && session().battle; i++) { await s.press('b'); await s.run(10); } }
+    await s.backToMap();
+    await begin(['trainerbattle_no_intro', 'TRAINER_ALEXA', 'MeteorFalls_StevensCave_Text_StevenDefeat']);
+    await hurl('Ultra Ball');
+    const read = new Set<string>();
+    for (let i = 0; i < 60 && !/thief/i.test([...read].join(' ')); i++) { await s.run(12); s.texts().forEach((x) => read.add(x)); }
+    expect([...read].join(' ')).toMatch(/thief/i);
+    expect(s.errors).toEqual([]);
+  }, 300_000);
+
+  it('la última bola, con R: se cambia con las flechas, se deja con B y se lanza al soltar', async () => {
+    s = await team([{ level: 100, moves: slots('splash') }], { poke_balls: [{ itemId: 'great_ball', quantity: 1 }, { itemId: 'ultra_ball', quantity: 1 }] });
+    await begin(...wild('SPECIES_MEWTWO', 2));
+    const left = (): number => session().requirePlayer().data.inventory.poke_balls.reduce((n, b) => n + b.quantity, 0);
+    await s.run(60);
+    // Con las flechas se cambia de bola, y al soltar no se lanza.
+    s.pad.press('r');
+    await s.run(10);
+    await tap('down', 'up', 'down');
+    s.pad.release('r');
+    await s.run(30);
+    expect(left()).toBe(2);
+    s.pad.press('r');
+    await s.run(10);
+    await tap('b');
+    s.pad.release('r');
+    await s.run(30);
+    expect(left()).toBe(2);
+    s.pad.press('r');
+    await s.run(10);
+    s.pad.release('r');
+    await s.run(60);
+    for (let i = 0; i < 700 && session().battle && !menuShown(); i++) { await s.press('b'); await s.run(10); }
+    expect(left()).toBe(1);
+    expect(s.errors).toEqual([]);
+  });
+
+  it('Plegaria Vital: se elige a un debilitado, y vuelve con media vida', async () => {
+    s = await team([{ level: 100, moves: slots('revival_blessing') }, { level: 100, moves: slots('splash') }, { level: 100, currentHp: 0, moves: slots('splash') }]);
+    await begin(...wild('SPECIES_MAGIKARP', 5));
+    await action();
+    await tap('a');
+    // A uno en pie no se le puede dar.
+    await s.until('el equipo', () => s.phaser.scene.isActive('MenuScene'), 3000);
+    await s.run(90);
+    await tap('a', 'down', 'a', 'down', 'a');
+    await toMenu();
+    expect(mine(2).currentHp).toBeGreaterThan(0);
+    expect(mine(1).currentHp).toBeGreaterThan(0);
+    expect(s.errors).toEqual([]);
+  });
 });
