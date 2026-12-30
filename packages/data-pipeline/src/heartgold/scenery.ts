@@ -1,7 +1,8 @@
 import { HEALING, HEALING_PROPS, MACHINE_PROPS } from './props';
-import { LAND_SIZE, UNITS, groundUnder, onWall } from './land';
+import { LAND_SIZE, UNITS, groundUnder, onWall, type Land, type Plate } from './land';
 import { NO_LAND, type Place } from './matrix';
 import { readModel, type Material, type Model } from './model';
+import { pieceGrounds, solidPlates } from './pieces';
 import { emptyView, project, type Placed, type View } from './project';
 import { texturesOf, type Texture, type TextureSet } from './textures';
 import { readWaves, waving, type Wave } from './waves';
@@ -20,6 +21,7 @@ export class Scenery {
   private readonly sets = new Map<string, TextureSet | null>();
   private readonly painted = new Map<TextureSet, Map<string, Texture | null>>();
 
+  private readonly pieces = new Map<number, ReturnType<typeof pieceGrounds>>();
   private readonly waves: ReadonlyMap<string, Wave>;
 
   constructor(private readonly world: HeartGoldWorld) {
@@ -53,6 +55,7 @@ export class Scenery {
     const area = world.source.narc('a/0/4/2')[Number(header?.fields['areaDataBank'] ?? 0)] ?? Buffer.alloc(8);
     const [buildingSet, landSet] = [this.set('a/0/7/0', area.readUInt16LE(0)), this.set('a/0/4/4', area.readUInt16LE(2))];
     const archive = area[6] === 0 ? 'a/1/4/8' : 'a/0/4/0';
+    const inside = header?.fields['mapType'] === 'MAP_TYPE_INTERIOR';
     const out: Placed[] = [];
     for (let row = place.row - 1; row <= place.row + place.rows; row++) for (let column = place.column - 1; column <= place.column + place.columns; column++) {
       if (row < 0 || column < 0 || row >= matrix.height || column >= matrix.width) continue;
@@ -61,9 +64,11 @@ export class Scenery {
       const land = world.land(id);
       const half = (LAND_SIZE * UNITS) / 2;
       const [ox, oz] = [(column - place.column) * LAND_SIZE * UNITS + half, (row - place.row) * LAND_SIZE * UNITS + half];
-      const ground = (x: number, y: number, z: number): number => groundUnder(land.plates, x - ox, y, z - oz) ?? y;
+      // En un edificio, sin contar las escaleras mecánicas; fuera y en las cuevas todo sigue el suelo, que es lo que dibuja los riscos.
+      const plates = inside ? solidPlates(land) : land.plates;
+      const ground = (x: number, y: number, z: number): number => groundUnder(plates, x - ox, y, z - oz) ?? y;
       const terrain = this.model(`land/${id}`, () => land.model);
-      if (terrain) out.push({ model: terrain.model, at: [ox, 0, oz], scale: [1, 1, 1], paint: this.painter(terrain.own, landSet), ground });
+      if (terrain) out.push({ model: terrain.model, at: [ox, 0, oz], scale: [1, 1, 1], paint: this.painter(terrain.own, landSet), ground, ...(inside ? { pieces: this.piecesOf(id, terrain.model, land, plates) } : {}) });
       // ¿Tapa la pared del piso de arriba lo de curar?
       const hidden = archive === 'a/1/4/8' && land.buildings.some((b) => HEALING_PROPS.has(b.id) && onWall(land.plates, ...b.at));
       for (const b of land.buildings) {
@@ -79,6 +84,13 @@ export class Scenery {
       }
     }
     return out;
+  }
+
+  /** Las piezas de un trozo de terreno que se suben enteras. */
+  private piecesOf(id: number, model: Model, land: Land, plates: readonly Plate[]): ReturnType<typeof pieceGrounds> {
+    let known = this.pieces.get(id);
+    if (!known) this.pieces.set(id, (known = pieceGrounds(model, land, plates)));
+    return known;
   }
 
   /** Un modelo con sus texturas propias, si las lleva. */

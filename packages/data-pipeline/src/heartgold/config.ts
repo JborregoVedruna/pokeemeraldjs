@@ -45,8 +45,8 @@ const GYMS: Readonly<Record<string, string>> = {
 /** Hasta qué nivel conviene llegar con cada medalla (para la función opcional que lo limita): el del Pokémon más fuerte del líder siguiente. */
 const CAPS = [13, 17, 19, 25, 31, 35, 34, 41] as const;
 
-/** Lo que solo tiene Rojo Fuego. */
-const KANTO_ONLY = ['coach', 'sideServices', 'dossier', 'lessons', 'help', 'recap', 'trainerTower', 'ferry', 'departingShip', 'fanClub', 'ghosts', 'bagCases', 'speechColors'] as const;
+/** Lo que solo tiene Rojo Fuego. Las explicaciones del menú START no caben con las ocho opciones de Johto. */
+const KANTO_ONLY = ['coach', 'sideServices', 'dossier', 'lessons', 'help', 'recap', 'trainerTower', 'ferry', 'departingShip', 'fanClub', 'ghosts', 'bagCases', 'speechColors', 'startMenuNotes'] as const;
 
 /** Los Pokémon que corren por el mapa y qué rutas tocan con cuáles (field_roamer.c). */
 export const readRoamers = (source: HeartGoldSource): RoamersConfig => {

@@ -12,6 +12,8 @@ export interface Placed {
   readonly ground: (x: number, y: number, z: number) => number;
   /** Está delante de la pared que tiene detrás, aunque la pared sea más alta: desde esta altura para arriba se pinta por encima de ella. */
   readonly front?: number;
+  /** Las piezas que se suben enteras para no deformarse (pieces.ts): desde qué altura, en ese punto del modelo. */
+  readonly pieces?: ReadonlyMap<Model['triangles'][number], (x: number, z: number) => number>;
 }
 
 /** Lo que se suma a la altura de lo que está delante, solo para decidir qué tapa a qué: más que cualquier pared. */
@@ -52,16 +54,18 @@ export const project = (view: View, placed: readonly Placed[], rise: number): Vi
   const mixed = new Int32Array(width * height);
   let layer = 0;
   // Lo que deja ver lo de detrás se pinta después de lo opaco.
-  for (const translucent of [false, true]) for (const { model, at, scale, paint, ground, front } of placed) {
+  for (const translucent of [false, true]) for (const { model, at, scale, paint, ground, front, pieces } of placed) {
     const layers = new Map<Material, number>();
-    for (const { material, points } of model.triangles) {
+    for (const triangle of model.triangles) {
+      const { material, points } = triangle;
+      const piece = pieces?.get(triangle);
       let own = layers.get(material);
       if (own === undefined) layers.set(material, (own = ++layer));
       const texture = paint(material);
       if (material.alpha === 0) continue;
       const flat = points.map((p: Vertex) => {
         const [x, y, z] = [p.x * scale[0] + at[0], p.y * scale[1] + at[1], p.z * scale[2] + at[2]];
-        return { sx: x, sy: z - (y - ground(x, y, z)) * rise, y, z, s: p.s, t: p.t, tint: p.tint };
+        return { sx: x, sy: z - (y - (piece ? piece(p.x, p.z) : ground(x, y, z))) * rise, y, z, s: p.s, t: p.t, tint: p.tint };
       }) as unknown as readonly [Flat, Flat, Flat];
       const [a, b, c] = flat;
       const area = (b.sx - a.sx) * (c.sy - a.sy) - (c.sx - a.sx) * (b.sy - a.sy);

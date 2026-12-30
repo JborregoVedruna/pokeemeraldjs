@@ -1529,3 +1529,9 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
   daban cuatro unidades en vez de una (tomaban la cantidad por el número de un objeto); los objetos que pasan por dos variables (Piedra Lunar de los Clefairy, Lago de la
   Furia) salían con el número de la DS; y había nombres sin valor (MT Explosión de la Ruta 5, los palos del Farfetch'd, el resultado de Sudowoodo, los bolsillos).
   `johtoScripts.test.ts` vigila que no vuelva a quedar ninguno y `johtoPlaces.test.ts` juega el baile de los Clefairy.
+- **Interiores de Johto y Kanto sin torcer (HeartGold).** Al poner el suelo de cada casilla en su sitio, lo que tocaba dos alturas salía deformado: paredes junto a una
+  escalera (la casa del protagonista, la Torre Radio), columnas (gimnasio de Ciudad Malva), arcos (el de Trigal), escaleras mecánicas y vitrinas. Ahora esas piezas suben
+  enteras (`heartgold/pieces.ts`) y las cuestas que acaban en el aire no cuentan. Comparados los 518 mapas de antes y de después: cambian 131, todos de interior.
+- El menú START de HeartGold no lleva las explicaciones de Rojo Fuego: con ocho opciones no caben.
+- **Vistas en pantalla las funciones que solo tenían tests:** combate aéreo, la IA jugando por el jugador, elegir equipo y combatir, volar desde el mapa, Oak con la chica y los
+  créditos de Rojo Fuego hasta THE END (`test-browser/optionalScreens.test.ts`).
