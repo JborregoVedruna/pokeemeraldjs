@@ -93,6 +93,8 @@ export type BattleEvent =
    */
   /** El profesor habla durante el combate (PrintOakTextWithMainBgDarkened): el fondo se oscurece menos el recuadro de `light`. */
   | { readonly type: 'battle.coach'; readonly battleId: BattleId; readonly lines: readonly { readonly key: string; readonly light?: BattlerRef }[] }
+  /** El entrenador de ese puesto entra en escena, dice algo y se va (trainer_slide.c). */
+  | { readonly type: 'battle.trainer_slide'; readonly battleId: BattleId; readonly at: BattlerRef; readonly text: string }
   /** El fantasma enseña quién es (B_ANIM_SILPH_SCOPED). */
   | { readonly type: 'battle.ghost_unveiled'; readonly battleId: BattleId; readonly at: BattlerRef; readonly pokemon: PokemonData }
   | { readonly type: 'battle.general_anim'; readonly battleId: BattleId; readonly at: BattlerRef; readonly anim: BattleAnim; readonly from?: BattlerRef; readonly move?: string; readonly item?: string }

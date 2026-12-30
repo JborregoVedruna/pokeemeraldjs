@@ -30,6 +30,8 @@ import {
   type Species,
   type SpeciesId,
   type Trainer,
+  type TrainerSlideData,
+  withSlides,
   type TrainerId,
   type TypeChart,
   type TypeChartData,
@@ -129,13 +131,17 @@ export class FetchDataRepository implements IDataRepositoryPort {
     this.items ??= this.changed<ItemId, Item>('items.json', itemWith);
     return this.items;
   }
+  /** Lo que dicen los entrenadores en mitad del combate; un juego sin ese fichero no tiene ninguna. */
+  private slides(): Promise<TrainerSlideData> {
+    return this.json<TrainerSlideData>('trainer_slides-en.json').catch(() => ({}));
+  }
   /** Un entrenador. Falla si no existe. */
   async getTrainer(id: TrainerId): Promise<Trainer> {
-    return this.pick('trainer', await this.indexed<TrainerId, Trainer>('trainers.json'), id);
+    return withSlides(this.pick('trainer', await this.indexed<TrainerId, Trainer>('trainers.json'), id), await this.slides());
   }
   /** Compañeros de los combates con pareja (battle_partners.party). */
   async getBattlePartner(id: TrainerId): Promise<Trainer> {
-    return this.pick('trainer', await this.indexed<TrainerId, Trainer>('battle_partners.json'), id);
+    return withSlides(this.pick('trainer', await this.indexed<TrainerId, Trainer>('battle_partners.json'), id), await this.slides());
   }
   /** La tabla de tipos, con las reglas elegidas. */
   async getTypeChart(): Promise<TypeChart> {
@@ -201,8 +207,11 @@ export class FetchDataRepository implements IDataRepositoryPort {
     return this.json<TrainerHillData>('trainer_hill.json');
   }
   /** El Frente Batalla y las Carpas (frontier.json). */
-  getFrontier(): Promise<FrontierData> {
-    return this.json<FrontierData>('frontier.json');
+  async getFrontier(): Promise<FrontierData> {
+    const [frontier, slides] = await Promise.all([this.json<FrontierData>('frontier.json'), this.slides()]);
+    if (Object.keys(slides).length === 0) return frontier;
+    // Cada rival de las instalaciones, con sus frases.
+    return { ...frontier, rosters: Object.fromEntries(Object.entries(frontier.rosters).map(([name, r]) => [name, { ...r, trainers: r.trainers.map((t) => withSlides(t, slides)) }])) };
   }
   /** Las palabras del chat fácil. */
   getEasyChat(): Promise<EasyChatData> {

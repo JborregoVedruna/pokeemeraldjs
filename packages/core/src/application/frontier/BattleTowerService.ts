@@ -539,6 +539,7 @@ export class BattleTowerService {
       defeatText: null,
       encounterMusic: null,
       battleMusic: t.battleMusic,
+      ...(t.slides ? { slides: t.slides } : {}),
     };
   }
 }

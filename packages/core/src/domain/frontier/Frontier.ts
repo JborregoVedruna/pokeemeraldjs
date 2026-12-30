@@ -168,6 +168,8 @@ export interface FrontierTrainerData {
   readonly battleMusic: string;
   readonly speech: { readonly before: readonly number[]; readonly win: readonly number[]; readonly lose: readonly number[] };
   readonly monSet: readonly string[];
+  /** Lo que dice en mitad del combate. */
+  readonly slides?: import('../trainer/TrainerSlides').TrainerSlides;
 }
 
 export interface FrontierRosterData {

@@ -1,4 +1,5 @@
 import { startingStatusesOf } from '../lib/startingStatuses';
+import { trainerSlides } from '../lib/trainerSlides';
 import type { TowerFloorData, TowerFloorKind, TrainerTowerData } from '@pokejs/core';
 import { readApprentice } from '../lib/apprentice';
 import { existsSync, readFileSync } from 'node:fs';
@@ -248,6 +249,9 @@ export const trainersExtractor: Extractor = {
     writeJson(out, trainers);
     const partnersOut = join(ctx.dataDir, 'battle_partners.json');
     writeJson(partnersOut, partners);
+    // Lo que dicen en mitad del combate: en expansion no hay ninguna puesta, pero así salen las que se escriban.
+    const slidesOut = join(ctx.dataDir, 'trainer_slides-en.json');
+    writeJson(slidesOut, trainerSlides(ctx.source.read('src/trainer_slide.c')));
     // Las instalaciones de cada juego: la Torre Entrenador, o la Colina y el Frente.
     const facilities: readonly (readonly [string, () => unknown])[] = kanto
       ? [['trainer_tower.json', () => trainerTowerData(ctx, classes, picOf)]]

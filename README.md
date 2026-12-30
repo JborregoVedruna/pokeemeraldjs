@@ -972,7 +972,7 @@ dibujos. **Migrado** es que está y tiene pruebas; **a medias**, que falta lo qu
 | Instalaciones del Frente Batalla, Colina y Torre Entrenador | Migrado | |
 | La IA juega por el jugador (`B_FLAG_AI_VS_AI_BATTLE`) y dos entrenadores entre sí (`ai_vs_ai_battle`) | Migrado | Como en expansion, el jugador se queda con el equipo del primero |
 | Combates en pareja por partes o con los equipos enteros (`setmultitrainerbattle`, `multi_do`, `multi_fixed_*`, `multi_wild`) | Migrado | |
-| Frases del entrenador a mitad del combate (`trainer_slide.c`) | **Falta** | 26 momentos: primer golpe crítico, último Pokémon, pocos PS, Megaevolución… |
+| Frases del entrenador a mitad del combate (`trainer_slide.c`) | Migrado | Sus 25 momentos (primer golpe crítico, último Pokémon, pocos PS, Megaevolución…), por entrenador y dificultad, en `trainer_slides-en.json`. Expansion no trae ninguna escrita; las de HeartGold son las suyas |
 | Empezar con campo, clima, zonas, viento o trampas (`setstartingstatus` y «Starting Status» del entrenador) | Migrado | Lo del guion vale para un solo combate |
 | Potenciador de los Pokémon dominantes (`settotemboost`) | Migrado | |
 | IA propia de cada juego (`setdynamicaifunc`) | **Falta** | En expansion es código C; aquí sería una función de TypeScript del juego |

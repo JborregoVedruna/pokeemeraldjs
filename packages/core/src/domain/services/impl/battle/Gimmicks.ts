@@ -1,3 +1,4 @@
+import { slidesOnGimmick } from './SlideCues';
 import { feature } from '../../../config/Features';
 import { monStats } from '../../../pokemon/MonStats';
 import { GIMMICK_KINDS, type BattlerRef, type BattleState, type GimmickKind } from '../../../battle/BattleTypes';
@@ -224,6 +225,8 @@ export class Gimmicks {
     if (!canActivate(draft, ref, kind, this.catalog)) return;
     // ActivateZMove: solo queda preparado; se gasta al usarlo (CancelerZMoves).
     if (kind === 'z_move') return draft.setField(`gimmick:${ref.side}:${draft.battler(ref)!.pokemonUid}`, kind);
+    // Su entrenador, o el rival, puede decir algo antes.
+    slidesOnGimmick(draft, ref, kind);
     const mon = draft.pokemon(ref)!;
     const atk = {
       atk: this.exec.nameOf(draft, ref), atkSide: ref.side, atkTrainer: this.trainerName(draft, ref),
@@ -359,6 +362,7 @@ export class Gimmicks {
     const mon = draft.pokemon(ref)!;
     const zMove = zMoveFor(mon, base, this.catalog, this.exec.moveType(draft, ref, base));
     if (!zMove) return base;
+    slidesOnGimmick(draft, ref, 'z_move');
     draft.setField(`gimmickUsed:${ref.side}:${ownerOf(draft, ref)}:z_move`, 1);
     const atk = { ...this.exec.scr(draft, ref), atk: this.exec.nameOf(draft, ref), atkSide: ref.side };
     draft.message('STRINGID_ZPOWERSURROUNDS', atk);

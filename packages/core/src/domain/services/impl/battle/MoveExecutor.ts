@@ -1,3 +1,4 @@
+import { noteHit } from './SlideCues';
 import { noCrits, spared, surelyHits } from './Coach';
 import { CHAMPIONS, gen } from '../../../config/BattleRules';
 import { abilityMoveType, ownMoveType, weatherBallType } from './MoveTypes';
@@ -1057,7 +1058,7 @@ export class MoveExecutor {
       }
       // Sincrorruido: solo a los que comparten algún tipo.
       if (move.effect.kind === 'synchronoise' && !this.typesOf(target, draft, targetRef).some((t) => this.typesOf(user, draft, userRef).includes(t))) {
-        this.immune(draft, targetRef);
+        this.immune(draft, targetRef, userRef);
         continue;
       }
       if (!this.hits(draft, userRef, targetRef, move)) {
@@ -1699,19 +1700,21 @@ export class MoveExecutor {
     const foresight = draft.fieldNum('inverse') === 0 && (draft.num(targetRef, 'foresight') > 0 || this.items.info(target)?.effect === 'ring_target');
     let effectiveness = this.catalog.typeChart.effectiveness(move.type, foresight && (move.type === 'normal' || move.type === 'fighting') ? targetTypes.filter((t) => t !== 'ghost') : targetTypes);
     if (move.type === 'mystery') effectiveness = 1;
+    // Lo que pueden comentar los entrenadores: un movimiento del tipo de quien lo usa.
+    if (this.typesOf(user, draft, userRef).includes(move.type)) noteHit(draft, userRef, targetRef, 'stab_move');
 
     let amount = 0;
     let critical = false;
     const fixed = this.fixedDamage(draft, userRef, targetRef, move, effectiveness);
     if (fixed !== null) {
-      if (fixed < 0) return this.immune(draft, targetRef), null;
+      if (fixed < 0) return this.immune(draft, targetRef, userRef), null;
       amount = fixed;
       effectiveness = 1;
     } else {
       // Espectro Ladrón: se queda con las subidas del objetivo antes de golpear.
       if (move.secondaryEffects.some((e) => e.kind === 'steal_stats')) this.stealStats(draft, userRef, targetRef);
       const result = this.damage.calculate(this.damageContext(draft, userRef, targetRef, move, targetsCount, targetTypes, foresight), this.random);
-      if (result.immune) return this.immune(draft, targetRef), null;
+      if (result.immune) return this.immune(draft, targetRef, userRef), null;
       // La gema se gasta antes del golpe ("La gema potenció el ataque de X") y la baya que lo reduce, al recibirlo.
       if (result.gemUsed) {
         draft.anim(userRef, 'held_item');
@@ -1731,7 +1734,7 @@ export class MoveExecutor {
       effectiveness = move.type === 'mystery' ? 1 : result.effectiveness;
       // Liofilización, Plancha Voladora, Alquitranazo, Colisión, Asalto Espadón: factores que no lleva el cálculo.
       const extra = this.extraFactor(draft, userRef, targetRef, move, targetTypes, effectiveness);
-      if (extra.type === 0) return this.immune(draft, targetRef), null;
+      if (extra.type === 0) return this.immune(draft, targetRef, userRef), null;
       amount = Math.max(1, Math.floor(amount * extra.type * extra.other));
       effectiveness *= extra.type;
       if (draft.num(userRef, 'laserFocus') > 0) draft.setVol(userRef, 'laserFocus', undefined);
@@ -1782,6 +1785,8 @@ export class MoveExecutor {
     }
     const hpBefore = target.currentHp;
     const dealt = this.dealDamage(draft, targetRef, amount, effectiveness, critical);
+    if (critical) noteHit(draft, userRef, targetRef, 'critical_hit');
+    if (effectiveness > 1) noteHit(draft, userRef, targetRef, 'super_effective_hit');
     if (critical) draft.message('critical_hit');
     // gPartyCriticalHits: los críticos de cada uno del jugador en este combate (también en los combates con compañero).
     if (critical && userRef.side === 'player') draft.setField(`crits:${user.uid}`, draft.fieldNum(`crits:${user.uid}`) + 1);
@@ -4200,7 +4205,8 @@ export class MoveExecutor {
   }
 
   /** El mensaje de que no le afecta. */
-  private immune(draft: BattleDraft, targetRef: BattlerRef): void {
+  private immune(draft: BattleDraft, targetRef: BattlerRef, userRef?: BattlerRef): void {
+    if (userRef) noteHit(draft, userRef, targetRef, 'ineffective');
     draft.message('doesnt_affect', this.who(draft, targetRef));
   }
 

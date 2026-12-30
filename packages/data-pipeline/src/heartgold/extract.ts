@@ -234,6 +234,7 @@ class HeartGoldExtraction {
     const host = trainerHouseTrainer(source, trainerHouseName(this.messages.bank(TRAINER_HOUSE.bank)), people.trainers.find((t) => t.sprite === 'trainers/hg_ace_trainer_m.png'));
     this.save('trainers', [...people.trainers, ...(host ? [host] : [])]);
     this.save('battle_partners', people.partners);
+    this.save('trainer_slides-en', people.slides);
     this.pictures(people.pictures);
     this.log(`[trainers] ${people.trainers.length} entrenadores`);
 

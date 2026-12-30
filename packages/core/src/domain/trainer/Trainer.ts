@@ -61,7 +61,9 @@ export interface Trainer {
   /** El equipo se saca de `party`, que es más larga. */
   readonly pool?: import('./TrainerPool').TrainerPool;
   /** Lo que cambia en otros niveles de dificultad (`difficulty.variable`). */
-  readonly difficulties?: { readonly [K in 'easy' | 'normal' | 'hard']?: Partial<Pick<Trainer, 'party' | 'pool' | 'items' | 'aiFlags' | 'doubleBattle' | 'startingStatuses'>> };
+  readonly difficulties?: { readonly [K in 'easy' | 'normal' | 'hard']?: Partial<Pick<Trainer, 'party' | 'pool' | 'items' | 'aiFlags' | 'doubleBattle' | 'startingStatuses' | 'slides'>> };
+  /** Lo que dice en mitad del combate (trainer_slide.c). */
+  readonly slides?: import('./TrainerSlides').TrainerSlides;
   readonly items: readonly ItemId[];
   readonly aiFlags: readonly TrainerAiFlag[];
   readonly doubleBattle: boolean;

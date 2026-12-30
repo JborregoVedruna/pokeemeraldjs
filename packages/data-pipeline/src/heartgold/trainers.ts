@@ -1,5 +1,5 @@
 /** Los entrenadores de HeartGold: sus equipos, sus frases y sus dibujos. */
-import type { Trainer } from '@pokejs/core';
+import type { Trainer, TrainerSlideData, TrainerSlides } from '@pokejs/core';
 import { encodeRgba } from '../lib/png';
 import type { Picture } from './characters';
 import { itemId, moveId, speciesId } from './ids';
@@ -71,6 +71,8 @@ export interface Trainers {
   readonly trainers: readonly TrainerEntry[];
   readonly partners: readonly TrainerEntry[];
   readonly pictures: readonly Picture[];
+  /** Lo que dicen en mitad del combate (`trainer_slides-en.json`). */
+  readonly slides: TrainerSlideData;
   /** Sus guiones (`Script_Trainer_*`) y sus textos, ya con los renglones de GBA. */
   readonly labels: Readonly<Record<string, AnyLabel>>;
 }
@@ -118,6 +120,7 @@ export const extractTrainers = ({ source, machines, classNames, fit, phones, has
   const battle = new Map([...source.text('src/battle_intro_config.c').matchAll(/\{\s*(TRAINERCLASS_\w+),\s*(\d+)\s*\}/g)].map((m) => [m[1] ?? '', rows[Number(m[2])] ?? 'SEQ_GS_VS_TRAINER']));
 
   const labels: Record<string, AnyLabel> = {};
+  const slides: Record<string, TrainerSlides> = {};
   const usedClasses = new Set<string>();
   const entries = raw.flatMap((t, n): (TrainerEntry & { readonly partner: boolean })[] => {
     const id = byNumber.get(n);
@@ -157,6 +160,10 @@ export const extractTrainers = ({ source, machines, classNames, fit, phones, has
       challenge('_Second', second, `${defeatText(id)}_Second`, say('TRMSG_DBL_AFTER_2'), say('TRMSG_DBL_1POKE_2') ?? only, say('TRMSG_PHONE_REMATCH_DBL_INTRO_2'));
     }
     usedClasses.add(t.class);
+    // BattleSystem_CheckTrainerMessage: al salir su último Pokémon y cuando le queda la mitad de PS (y, si baja de golpe a menos de
+    // un cuarto, también: el motor no repite la misma frase).
+    const [last, half] = [say('TRMSG_LAST_POKE'), say('TRMSG_LAST_POKE_HALF')].map((text) => text?.replace(/\\p/g, '\n\n').replace(/\\[nl]/g, '\n'));
+    if (last || half) slides[id] = { ...(last ? { self_last_switchin: last } : {}), ...(half ? { self_last_half_hp: half, self_last_low_hp: half } : {}) };
     return [{
       id, trainerClass: (classNames[classes.get(t.class) ?? -1] ?? '').toUpperCase(), name: t.name.replace(/\{TRNAME\}/g, '').toUpperCase(), gender: genders.get(t.class) ?? 'male',
       party: t.party.map((p) => {
@@ -201,5 +208,5 @@ export const extractTrainers = ({ source, machines, classNames, fit, phones, has
   const partners = entries.filter((t) => t.partner).map(({ partner: _partner, ...t }) => ({
     ...t, id: partnerOf(t.id), backSprite: `trainers/back/${t.id.includes('LANCE') ? 'lance' : 'silver'}.png`,
   } as TrainerEntry));
-  return { trainers: clean, partners, pictures, labels };
+  return { trainers: clean, partners, pictures, labels, slides };
 };

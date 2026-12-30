@@ -1,3 +1,4 @@
+import { slidesAtStart, slidesAtTurnEnd, slidesOnFaint, slidesOnReplacement } from './SlideCues';
 import { PERMANENT } from '../../../battle/BattleOpening';
 import { applyOpening } from './OpeningEffects';
 import { coached, coachOnce, coachStart, DEMO_RULES } from './Coach';
@@ -616,6 +617,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
       if (waiting) return waiting;
       this.endOfTurn(draft);
       this.checkFaints(draft);
+      if (!draft.over) slidesAtTurnEnd(draft);
     }
     if (!draft.over && draft.rules?.palace) this.palaceFlavor(draft, draft.rules.palace);
     if (!draft.over && draft.rules?.arena) {
@@ -1875,6 +1877,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
       this.moves.abilities.onAnyFaint(draft);
       this.moves.gimmicks.undoDynamax(draft, ref.side, mon.uid);
       revertForm(draft, this.catalog, ref.side, mon.uid, 'faint');
+      slidesOnFaint(draft, ref);
       if (ref.side === 'opponent') this.awardExperience(draft, mon, rewards ?? undefined);
     }
     this.moves.abilities.clearPrimalWeather(draft);
@@ -1999,6 +2002,8 @@ export class TurnBasedBattleEngine implements BattleEngine {
 
   /** Deja el combate esperando las acciones del turno siguiente. */
   private awaitActions(draft: BattleDraft): void {
+    // Antes del primer turno, los entrenadores pueden decir algo (y ya no lo repiten).
+    if (draft.turn <= 1) slidesAtStart(draft);
     draft.phase = 'awaiting_actions';
     draft.acted.clear();
     for (const r of draft.activeRefs()) if (draft.num(r, 'quashed') > 0) draft.setVol(r, 'quashed', undefined);
@@ -2037,6 +2042,8 @@ export class TurnBasedBattleEngine implements BattleEngine {
     const mon = draft.pokemonByUid(ref.side, uid);
     if (mon) draft.emit({ type: 'battle.pokemon_sent_out', battleId: draft.id, at: ref, pokemon: mon });
     draft.recordParticipation();
+    // El hueco estaba vacío: sale en lugar de uno que ha caído.
+    if (!previous) slidesOnReplacement(draft, ref);
     // Arena: un enfrentamiento nuevo cuando los dos tienen ya a su Pokémon en el campo.
     if (draft.rules?.arena && draft.activeRefs('player').every((r) => (draft.pokemon(r)?.currentHp ?? 0) > 0) && draft.activeRefs('opponent').every((r) => (draft.pokemon(r)?.currentHp ?? 0) > 0)) this.arenaMatchup(draft);
     applyWeatherForms(draft, this.catalog);

@@ -1610,3 +1610,6 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
 - **Puertas que se abren (2026-12-30).** De expansion (`field_door.c`): suenan y se abren al entrar, se cierran detrás del jugador y, al salir, ya están abiertas y se cierran; por una boca de cueva se
   sale andando igual, sin puerta. El pipeline saca sus dibujos con los colores de cada mapa (`lib/doors.ts`, `assets/doors`), `Doors.ts` decide y `DoorLayer.ts` las pinta. También las órdenes `opendoor`,
   `closedoor`, `setdooropen`, `setdoorclosed`, `waitdooranim`, `warpdoor` y la puerta doble del pasillo por parejas (`field.twinDoor`). Pruebas en `doors` (core, pipeline, web y Chromium).
+- **Frases de los entrenadores en mitad del combate (2026-12-30).** De expansion (`trainer_slide.c`): el rival o el compañero entra, dice algo y se va, en 25 momentos y una vez cada uno. Los textos van por
+  entrenador en `data/trainer_slides-en.json` de cada juego (`id`, o `id@hard` en otra dificultad; también compañeros y rivales del Frente) y se unen al cargar (`withSlides`). Cuándo toca lo decide
+  `SlideCues.ts` y lo enseña `BattleScene.trainerSpeaks`. Expansion no trae ninguna escrita; HeartGold sí (al salir su último Pokémon y al quedarle la mitad de PS). Pruebas en `trainerSlides` (core, pipeline y Chromium).

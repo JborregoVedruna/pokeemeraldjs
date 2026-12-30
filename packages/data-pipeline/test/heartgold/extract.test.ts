@@ -116,6 +116,8 @@ describe('un HeartGold en miniatura, de principio a fin', () => {
     });
     expect(lance).toMatchObject({ doubleBattle: true, encounterMusic: 'seq_gs_eye_j_shounen', battleMusic: 'seq_gs_vs_trainer' });
     expect(data('battle_partners')).toMatchObject([{ id: 'PARTNER_PKMN_TRAINER_LANCE_LANCE', backSprite: 'trainers/back/lance.png' }]);
+    // Lo que dice al salir su último Pokémon y cuando le queda la mitad (o menos de un cuarto, si baja de golpe).
+    expect(Object.values(data<Record<string, unknown>>('trainer_slides-en'))).toEqual([{ self_last_switchin: 'My last!', self_last_half_hp: 'Hold on!', self_last_low_hp: 'Hold on!' }]);
     // De frente queda centrado y siete puntos más arriba; de espaldas, dos cuadros de 64.
     expect([pixel('assets/trainers/hg_youngster.png', 40, 3), pixel('assets/trainers/hg_youngster.png', 40, 2)[3]]).toEqual([[255, 16, 0, 255], 0]);
     expect(decodeOwnRgba(readFileSync(out('assets/battle/trainer_back_ethan.png')))).toMatchObject({ width: 128, height: 64 });

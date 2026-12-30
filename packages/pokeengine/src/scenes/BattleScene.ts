@@ -817,6 +817,29 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
     await Promise.all(this.trainerSprites.map((image) => this.tween({ targets: image, x: image.x - 96, duration: (48 * 1000) / 60 })));
   }
 
+  /**
+   * BattleScript_TrainerASlideMsgRet: el entrenador de ese puesto entra (96 píxeles, dos por fotograma), dice algo y se va por donde
+   * ha venido (en 35 fotogramas). El compañero entra por la izquierda, de espaldas.
+   */
+  private async trainerSpeaks(at: BattlerRef, text: string): Promise<void> {
+    const side = this.state?.sides[at.side];
+    const trainer = (at.slot === 1 ? side?.trainerB : null) ?? side?.trainer;
+    if (!trainer) return;
+    const foe = at.side === 'opponent';
+    const picture = foe ? trainer.sprite : trainer.backSprite ?? trainer.sprite;
+    const key = this.trainerKey(picture);
+    if (!this.textures.exists(key)) await this.loadImages([[key, picture]], foe || !trainer.backSprite ? undefined : 64);
+    const [x, y, from] = foe ? [TRAINER_SPOT.x + 32, TRAINER_SPOT.y, 96] : [80, 80, -96];
+    // Por delante de los Pokémon y detrás de los recuadros y del texto.
+    const image = this.add.image(x + from, y, this.textures.exists(key) ? key : '__MISSING', 0).setDepth(DEPTH.ui - 2);
+    // De frente en el lado del jugador (los del Frente no tienen dibujo de espaldas): mira hacia los rivales.
+    if (!foe && !trainer.backSprite) image.setFlipX(true);
+    await this.tween({ targets: image, x, duration: (48 * 1000) / 60 });
+    await this.say(text);
+    await this.tween({ targets: image, x: foe ? 280 : -40, duration: (35 * 1000) / 60 });
+    image.destroy();
+  }
+
   /** Pone al día el combate y pide lo que toque: acción, relevo… */
   updateBattle(state: BattleState, context: BattleViewContext): void {
     this.state = state;
@@ -924,6 +947,8 @@ export class BattleScene extends Phaser.Scene implements EventPlayable {
         return this.changeForm(event.at, event.pokemon, event.silent === true, event.anim, event.teraType);
       case 'battle.coach':
         return this.coach(event.lines);
+      case 'battle.trainer_slide':
+        return this.trainerSpeaks(event.at, event.text);
       case 'battle.ghost_unveiled':
         return this.unveilGhost(event.at, event.pokemon);
       case 'battle.general_anim':
