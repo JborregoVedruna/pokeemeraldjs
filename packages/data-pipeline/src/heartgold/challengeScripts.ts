@@ -139,5 +139,7 @@ export const withoutLink = (code: string, blocks: readonly RawBlock[]): readonly
 /** ¿Se monta el menú de este trozo a medias con otro? Entonces hay que hacerlo opción a opción. */
 export const splitMenu = (block: RawBlock): boolean => {
   const has = (pattern: RegExp): boolean => block.commands.some(({ op }) => pattern.test(op));
-  return has(/^MenuInit/) !== has(/^MenuExec$/);
+  const [opens, shows] = [has(/^MenuInit/), has(/^MenuExec$/)];
+  // También los trozos de en medio, que solo añaden opciones.
+  return opens !== shows || (!opens && has(/^MenuItemAdd$/));
 };

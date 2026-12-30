@@ -286,6 +286,8 @@ export type ScriptEffect =
   | { readonly kind: 'challenge'; readonly name: string; readonly resultVar: string | null; readonly args: readonly number[] }
   /** `athletics <función> <variable> <números…>`: las competiciones de Pokémon (AthleticsService). */
   | { readonly kind: 'athletics'; readonly name: string; readonly resultVar: string | null; readonly args: readonly number[] }
+  /** `mon <función> <variable> <argumentos…>`: consultas y cambios sobre los Pokémon del jugador (MonOrders). Las constantes van por su nombre. */
+  | { readonly kind: 'mon_order'; readonly name: string; readonly resultVar: string | null; readonly args: readonly (number | string)[] }
   /** showcontestpainting: el cuadro de un ganador (CONTEST_WINNER_*). */
   | { readonly kind: 'contest_painting'; readonly id: number }
   /** La dama de Lilycove (lady.c). */
@@ -820,6 +822,8 @@ export class ScriptEngine {
           continue;
         case 'challenge':
           return finish({ kind: 'challenge', name: String(a0), resultVar: typeof a1 === 'string' ? a1 : null, args: cmd.args.slice(2).map(value) });
+        case 'mon':
+          return finish({ kind: 'mon_order', name: String(a0), resultVar: typeof a1 === 'string' ? a1 : null, args: cmd.args.slice(2).map((arg) => (typeof arg === 'string' && !arg.startsWith('VAR_') ? arg : value(arg))) });
         case 'athletics':
           return finish({ kind: 'athletics', name: String(a0), resultVar: typeof a1 === 'string' ? a1 : null, args: cmd.args.slice(2).map(value) });
         case 'specialvar': {

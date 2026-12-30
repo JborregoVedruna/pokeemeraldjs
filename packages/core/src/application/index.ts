@@ -16,6 +16,7 @@ export * from './easychat/EasyChatFlow';
 export * from './tv/TvService';
 export * from './pokemon/EvolutionService';
 export * from './pokemon/MoveLearnFlow';
+export * from './pokemon/MonOrders';
 export * from './mail/MailService';
 export * from './contest/ContestService';
 export * from './frontier/FrontierService';

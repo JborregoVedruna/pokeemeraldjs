@@ -1511,3 +1511,7 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
 - **La máquina de curar.** La pared del piso de arriba tapaba la máquina y su pantalla en los Centros Pokémon; ya se ven. Las bolas se ponen en ella, en el sitio y al ritmo del original
   (`heartgold/ballMachines.ts` y `places`, `offsets` y `pace` de `ballMachines`), y también en el pedestal del Salón de la Fama. El jugador deja sus Poké Balls en el mostrador y las recoge
   (paso de movimiento `hand_over`).
+- **Lo que la gente hace con los Pokémon.** Estaban en los mapas pero no hacían nada: la guardería de la Ruta 34, el borrador, el recordador y los maestros de movimientos de
+  Endrino, los intercambios, el Spearow con carta y el Shuckle prestados, los fósiles del museo, las formas de Rotom y de Deoxys, las cintas, los masajes de amistad y las casas que
+  preguntan por el sexo, el tipo o el Poder Oculto. El motor tiene una orden de guion nueva, `mon <función> <variable> <argumentos>` (`core/application/pokemon/MonOrders.ts`), y el
+  extractor las traduce a ella (`heartgold/monScripts.ts`). Pruebas: `monOrders.test.ts`, `monScripts.test.ts` y `johtoMons.test.ts`.

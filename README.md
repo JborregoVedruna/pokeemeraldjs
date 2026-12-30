@@ -978,6 +978,10 @@ apagados en los otros dos juegos.
     Ruinas Sinjoh y la de Celebi no están: son de Pokémon que solo se repartían en eventos.
 14. Wi-Fi y Salón Unión (FASE MULTIJUGADOR).
 
+**Lo de la gente con los Pokémon:** los dos que se dejan en la guardería no se ven en el patio; las cartas de DS no están en el catálogo, así que la que lleva el
+Spearow prestado es una de GBA y sin palabras; y quien enseña Golpe Cabeza en el Encinar solo se lo enseña, de momento, a los que lo aprenden subiendo de nivel (los
+demás dependen de la lista de las MT, que es lo primero tras HeartGold).
+
 **Detalles que no casan del todo:** en la Zona Safari, entre dos zonas
 pegadas de lado se pierde una franja de 2 a 4 puntos de las copas de los árboles de la de al lado. Los premios Pokémon del casino que cambian según la versión
 (Ekans y Sandshrew) son los de HeartGold: los dos se encuentran salvajes. Gulpin y Mawile solo salen en las apariciones masivas, que no están hechas.

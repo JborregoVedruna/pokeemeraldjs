@@ -228,6 +228,8 @@ export interface PlayerStateData {
   /** Lo suyo de las competiciones de Pokémon (`athletics`) y la batidora de zumo. */
   readonly athletics?: import('../athletics/AthleticsRules').AthleticsState;
   readonly juice?: import('../athletics/Juice').JuiceBlender;
+  /** Las letras de Unown que ha tenido (0, la A; 26, el !; 27, el ?). */
+  readonly unownLetters?: readonly number[];
   /** Lo último que se ha hecho, para contarlo al continuar (`GameConfig.recap`), de lo más antiguo a lo más reciente. */
   readonly recap?: readonly import('../recap/Recap').RecapScene[];
   /** Lleva puesto el Zahorí (`dowsing.flag`). */

@@ -140,6 +140,7 @@ import type { IEventPublisherPort } from '../ports/driven/IEventPublisherPort';
 import type { IRandomPort } from '../ports/driven/IRandomPort';
 import type { IRendererPort } from '../ports/driven/IRendererPort';
 import type { FlyMapRequest, PresenterTarget, TradeView, WarpEffect } from '../ports/driven/IScriptPresenterPort';
+import { MonOrders } from '../pokemon/MonOrders';
 import { pokedexId } from '../pokemon/pokedexIds';
 import { DaycareService } from '../breeding/DaycareService';
 import { SecretBaseService } from '../secretbase/SecretBaseService';
@@ -148,6 +149,8 @@ import type { MoveLearnDialog, MoveLearnStyle } from '../pokemon/MoveLearnFlow';
 type HealPoint = { readonly mapId: string; readonly x: number; readonly y: number };
 
 const FRAME_MS = 1000 / 60;
+/** Las funciones de `mon` que abren una pantalla. */
+const MON_SCREENS: ReadonlySet<string> = new Set(['choose_move', 'relearn', 'teach']);
 /** Longitud máxima de un mote (POKEMON_NAME_LENGTH). */
 /** BattleOutcome -> B_OUTCOME_* de pokeemerald. */
 const BATTLE_OUTCOME: Readonly<Record<string, number>> = { win: 1, lose: 2, draw: 3, fled: 4, opponent_fled: 6, caught: 7, forfeited: 9 };
@@ -289,6 +292,16 @@ export class ScriptRunner {
       section: () => this.session.currentMap?.data.regionMapSection ?? null, speciesNumber: (id) => this.speciesNumbers.get(id) ?? 0,
       national: async () => this.session.requirePlayer().hasFlag((await this.gameConfig()).pokedex.nationalFlag),
     });
+    this.monOrders = new MonOrders(session, repository, factory, random, {
+      config: () => this.gameConfig(), constant: (name) => this.data?.constants?.[name],
+      constantName: (prefix, value) => this.engine?.constantName(prefix, value),
+      partyChanged: () => this.events.publish({ type: 'party.changed', party: this.session.requirePlayer().data.party }),
+      section: () => this.session.currentMap?.data.regionMapSection ?? null,
+      learnMove: async (mon, moveId) => (await this.evolution?.learnMove(mon.uid, moveId, 'box')) ?? false,
+      relearn: (slot) => this.teachRelearnerAt({ area: 'party', index: slot }, false, { kind: 'level', script: true }),
+      relearnable: async (slot) => (await this.relearnableAt({ area: 'party', index: slot }, 'level', true)).length,
+      chooseMove: (mon, newMove) => this.presenter.chooseMoveToForget({ mon, moveId: newMove ?? ('' as MoveId), unforgettable: [] }),
+    });
     this.tower = new BattleTowerService(session, repository, random);
     this.facilities = new FacilityService(session, random, this.tower);
     this.factoryRentals = new FactoryService(session, random, this.tower);
@@ -319,6 +332,8 @@ export class ScriptRunner {
 
   /** Las competiciones de Pokémon y el zumo. */
   readonly athletics: AthleticsService;
+  /** Las consultas y los cambios sobre los Pokémon del jugador (`mon`). */
+  readonly monOrders: MonOrders;
   /** Los retos de combates seguidos: sus reglas y sus pantallas. */
   readonly challenges: { readonly service: ChallengeService; readonly flow: ChallengeFlow };
 
@@ -3845,6 +3860,24 @@ export class ScriptRunner {
     }
   }
 
+  /** `mon`: una consulta o un cambio sobre los Pokémon del jugador, y lo que deja en la variable y en los textos. */
+  private async monOrder(effect: Extract<ScriptEffect, { kind: 'mon_order' }>, run: ScriptRun, pendingMoves: Promise<void>[], messageOpen: boolean, opts: { silent: boolean }): Promise<{ run: ScriptRun; pendingMoves: Promise<void>[]; messageOpen: boolean }> {
+    // Las que abren una pantalla esperan a que nadie se mueva y cierran el mensaje.
+    const screen = !opts.silent && MON_SCREENS.has(effect.name);
+    if (screen) {
+      await Promise.all(pendingMoves);
+      if (messageOpen) await this.presenter.closeMessage();
+    }
+    const after = { pendingMoves: screen ? [] : pendingMoves, messageOpen: messageOpen && !screen };
+    const out = await this.monOrders.run(effect.name, effect.args, opts.silent);
+    if (!out) {
+      this.events.publish({ type: 'script.unsupported', op: 'mon', detail: effect.name });
+      return { run, ...after };
+    }
+    const stored = this.storeVar(run, effect.resultVar, out.value);
+    return { run: out.strVars ? (await this.engineReady()).patch(stored, { strVars: out.strVars }) : stored, ...after };
+  }
+
   /** Una función de las competiciones de Pokémon: sus pantallas y lo que deja en la variable y en los textos. */
   private async athleticsCall(effect: Extract<ScriptEffect, { kind: 'athletics' }>, run: ScriptRun, pendingMoves: Promise<void>[], messageOpen: boolean, opts: { silent: boolean }): Promise<{ run: ScriptRun; pendingMoves: Promise<void>[]; messageOpen: boolean }> {
     // Quien se estuviera moviendo, acaba antes de que cambie la pantalla.
@@ -5016,6 +5049,7 @@ export class ScriptRunner {
         });
         return { run: patched, pendingMoves: [], messageOpen: /open_bag|open_case|show_question|get_answer|set_custom/.test(effect.action) ? false : messageOpen };
       }
+      case 'mon_order': return this.monOrder(effect, run, pendingMoves, messageOpen, opts);
       case 'athletics': return this.athleticsCall(effect, run, pendingMoves, messageOpen, opts);
       case 'challenge': return this.challengeCall(effect, run, pendingMoves, messageOpen, opts);
       case 'field_special': {

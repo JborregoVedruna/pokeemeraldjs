@@ -255,6 +255,8 @@ describe('guiones propios', () => {
     const [onix, other] = readTrades(source, ['Rocky', 'Otro', 'Kirk'], new Map([[95, 'onix'], [69, 'bellsprout']]), new Map([[7, 'oran_berry']]));
     expect(onix).toEqual({ nickname: 'ROCKY', species: 'onix', ivs: { hp: 1, attack: 2, defense: 3, speed: 4, spAttack: 5, spDefense: 6 }, abilityNum: 1, otId: 0xffff, otName: 'KIRK', personality: 3, heldItem: 'oran_berry', conditions: [10, 11, 12, 13, 14], sheen: 20, requestedSpecies: 'bellsprout' });
     expect(other).toMatchObject({ species: '', otName: '', heldItem: null });
+    // Las cartas de DS no están en el catálogo: va una de GBA.
+    expect(readTrades(source, [], new Map(), new Map([[7, 'grass_mail']]))[0]).toMatchObject({ heldItem: 'wood_mail' });
   });
 });
 

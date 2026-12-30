@@ -16,6 +16,7 @@ import { CONTEST_BANK, CONTEST_NAMES, type Contestant } from './bugContest';
 import { CLASS_NAME_BANK, HALL_EFFECT, HEAL_EFFECT, MACHINE_VARS, OUTFITS } from './ids';
 import { athleticsCommand } from './athleticsScripts';
 import { challengeCommand, splitMenu, withoutLink } from './challengeScripts';
+import { FOSSIL_NAMES, monCommand, withDaycareMenu } from './monScripts';
 import { APRICORN_SCRIPTS, APRICORN_VARS, KURT } from './apricorns';
 
 /** Una marca ya traducida. */
@@ -236,11 +237,13 @@ class BankTranslator {
   private passwordMenu = false;
   /** El menú de este trozo se monta entre varios: va opción a opción. */
   private pieces = false;
+  /** El banco de sus opciones y la variable donde deja lo elegido. */
+  private piece: { readonly bank: string; readonly result: string | undefined } = { bank: '', result: undefined };
 
   private readonly bank: RawBank;
 
   constructor(bank: RawBank, private readonly context: TranslateContext) {
-    const blocks = queued(numberedPeople(withoutLink(bank.code, bank.blocks)));
+    const blocks = queued(numberedPeople(withDaycareMenu(withoutLink(bank.code, bank.blocks))));
     this.bank = { ...bank, blocks: [...blocks, ...afterStatic(blocks)] };
     this.code = bank.code;
     this.names = new Set(this.bank.blocks.map((b) => b.name));
@@ -396,7 +399,10 @@ class BankTranslator {
 
   /** Menús: las opciones se apuntan y salen todas juntas al abrirlo. */
   private openMenu(args: readonly string[], bank: string): ScriptCommand[] {
-    if (this.pieces) return [cmd('menuclear')];
+    if (this.pieces) {
+      this.piece = { bank, result: args[4] };
+      return [cmd('menuclear')];
+    }
     this.menu = { result: variableName(args[4] ?? 'VAR_SPECIAL_RESULT'), bank, cancel: this.value(args[3]) !== 0, items: [] };
     return [];
   }
@@ -404,7 +410,7 @@ class BankTranslator {
   /** Abre el menú apuntado y deja en su variable el valor de lo elegido. */
   private runMenu(): ScriptCommand[] {
     const { menu } = this;
-    if (this.pieces) return [cmd('menushow', 1)];
+    if (this.pieces) return this.into(this.piece.result, cmd('menushow', 1));
     if (!menu) return [];
     this.menu = null;
     if (this.passwordMenu) return this.askPassword(menu.result);
@@ -545,7 +551,12 @@ class BankTranslator {
         const named = /^msg_(\d{4})(?:_\w+?)?_(\d{5})$/.exec(a ?? '');
         const value = v(op === 'MenuItemAdd' ? c : b);
         // Los mostradores del Frente empiezan el menú en un trozo y lo acaban en otro.
-        if (this.pieces) return [cmd('menuitem', named ? textLabel(named[1] ?? '', Number(named[2])) : textLabel(this.context.messages, Number(a)), value)];
+        if (this.pieces) {
+          const add = (label: string): ScriptCommand => cmd('menuitem', label, value);
+          // El nombre de un fósil va en una variable: el que toque de los siete.
+          if ((a ?? '').startsWith('VAR_')) return Array.from({ length: FOSSIL_NAMES.count }, (_, n) => cmd('call_if_eq', v(a), FOSSIL_NAMES.first + n, this.helper(add(textLabel(this.piece.bank, FOSSIL_NAMES.first + n)))));
+          return [add(named ? textLabel(named[1] ?? '', Number(named[2])) : textLabel(this.piece.bank, Number(a)))];
+        }
         // Las respuestas de la contraseña de Buena van en una variable: se montan todos los menús posibles.
         if (menu && (a ?? '').startsWith('VAR_')) {
           this.passwordMenu = true;
@@ -740,7 +751,6 @@ class BankTranslator {
       case 'HallOfFameAnim': return [cmd('dofieldeffect', HALL_EFFECT), cmd('waitfieldeffect', HALL_EFFECT)];
       case 'GetPartyCount': return this.into(a, cmd('getpartysize'));
       case 'PartyCountNotEgg': return this.into(a, cmd('specialvar', 'VAR_RESULT', 'CountPartyNonEggMons'));
-      case 'CountAliveMons': return this.into(a, cmd('specialvar', 'VAR_RESULT', 'CountPartyAliveNonEggMons'));
       case 'GetPartyLeadAlive': return [cmd('specialvar', variableName(a ?? ''), 'GetFirstAbleMon')];
       case 'GetFollowPokePartyIndex': return [cmd('setvar', variableName(a ?? ''), 0)];
       case 'GetPartyMonSpecies':
@@ -752,11 +762,7 @@ class BankTranslator {
       case 'SetStarterChoice': return [cmd('copyvar', STARTER, v(a))];
       case 'GetStarterChoice': return [cmd('copyvar', variableName(a ?? ''), STARTER)];
       case 'PartyHasPokerus': return this.into(a, cmd('specialvar', 'VAR_RESULT', 'IsPokerusInParty'));
-      case 'MonGetFriendship': return this.into(a, cmd('specialvar', 'VAR_RESULT', 'GetLeadMonFriendship'));
-      case 'PartySelectUI': return [cmd('special', 'ChoosePartyMon'), cmd('waitstate'), cmd('copyvar', PICK, 'VAR_0x8004')];
-      case 'GetPartySelection': return [cmd('copyvar', variableName(a ?? ''), PICK), cmd('call_if_eq', PICK, 6, this.helper(cmd('setvar', variableName(a ?? ''), 255)))];
       case 'GetPartySlotWithMove': return this.into(a, cmd('checkpartymove', v(b)));
-      case 'CheckMonSeen': return [cmd('setvar', variableName(b ?? ''), 0)];
 
       // Combates.
       case 'TrainerBattle': return [cmd('trainerbattle_no_intro', v(a), defeatText(a))];
@@ -808,19 +814,14 @@ class BankTranslator {
       case 'BufferPocketName': return [cmd('bufferstring', slot(a), 'BAG')];
 
       case 'BufferDeptStoreFloorNo': return [cmd('bufferstring', slot(a), textLabel(STANDARD_MENU_BANK, Number(b) === 0 ? FLOORS.basement : FLOORS.first + Number(b) - 1))];
-      case 'BufferTypeName': return [cmd('buffernumberstring', slot(a), v(b))];
 
       // Lo que en GBA se hace de otra manera o no puede cambiar.
       case 'GetItemQuantity': return [...this.into(b, cmd('checkitem', v(a), 1))];
-      case 'PlayerHasSpecies': return this.into(a, ...this.keeping(v(b), cmd('specialvar', 'VAR_RESULT', 'DoesPlayerPartyContainSpecies')));
-      case 'PartyHasSpecies': return this.into(b, ...this.keeping(v(a), cmd('specialvar', 'VAR_RESULT', 'DoesPlayerPartyContainSpecies')));
-      case 'MonHasMove': return [...this.into(PICK, cmd('checkpartymove', v(b))), cmd('setvar', variableName(a ?? ''), 1), cmd('call_if_eq', PICK, 6, this.helper(cmd('setvar', variableName(a ?? ''), 0)))];
       case 'LoadNPCTrade': return [cmd('setvar', TRADE, v(a))];
       case 'NPCTradeGetReqSpecies': return [cmd('copyvar', 'VAR_0x8005', TRADE), ...this.into(a, cmd('specialvar', 'VAR_RESULT', 'GetInGameTradeSpeciesInfo'))];
       case 'NPCTradeExec': return [cmd('copyvar', 'VAR_0x8004', v(a)), cmd('copyvar', 'VAR_0x8005', TRADE), cmd('special', 'CreateInGameTradePokemon'), cmd('special', 'DoInGameTradeScene'), cmd('waitstate')];
       case 'NPCTradeEnd': return [];
       case 'CountPCEmptySpace': return this.into(a, cmd('specialvar', 'VAR_RESULT', 'ScriptCheckFreePokemonStorageSpace'));
-      case 'MonGetNature': return [cmd('setvar', variableName(a ?? ''), 0)];
       case 'SetObjectFacingAndUpdateDraw': return [cmd('turnobject', this.person(a), FACINGS[b ?? ''] ?? 'DIR_SOUTH')];
       case 'ChangeObjectMovement': case 'SetObjectMovementType': return [cmd('setobjectmovementtype', this.person(a), movementType(Number(b) || 0))];
       case 'SpinObject': return [];
@@ -858,7 +859,6 @@ class BankTranslator {
       case 'CreateRoamer': return [cmd('setvar', ROAMER_VAR, Number(a)), cmd('special', 'InitRoamer')];
       // El motor hace seguidos el Salón de la Fama, los créditos y el guardado, así que va al final, cuando el guion ya lo ha dejado todo listo.
       case 'HOFCredits': return [cmd('special', 'EnterHallOfFame'), cmd('waitstate')];
-      case 'MonAddFriendship': case 'MonSubtractFriendship': return [];
       // Los ahorros: si hay por lo menos esa cantidad; si está lleno el bote (0) o la cartera; y meter (0) o sacar.
       case 'CheckBankBalance': return this.savedInto(a, v(b));
       case 'BankOrWalletIsFull': return Number(a) === 0 ? this.savedInto(b, SAVINGS_VARS.max) : this.into(b, cmd('checkmoney', SAVINGS_VARS.max));
@@ -908,8 +908,16 @@ class BankTranslator {
       case 'GetDexEvalResult': return this.rate(Number(a), b);
       case 'NatDexFlagAction': return Number(a) === 1 ? [cmd('special', 'EnableNationalPokedex')] : this.into(b, cmd('specialvar', 'VAR_RESULT', 'IsNationalPokedexEnabled'));
       case 'SetSpecialSpawnWarp': return [];
-      default: return this.athletics({ op, args }) ?? this.challenge({ op, args }) ?? this.unknown(op, args);
+      default: return this.ofMons({ op, args }) ?? this.athletics({ op, args }) ?? this.challenge({ op, args }) ?? this.unknown(op, args);
     }
+  }
+
+  /** Lo que se pregunta o se hace a los Pokémon del jugador. */
+  private ofMons(command: RawCommand): ScriptCommand[] | null {
+    return monCommand(command, {
+      value: (arg) => this.value(arg), variable: (arg) => variableName(arg ?? ''), text: (n) => textSlot(Number(n)), slot: (n) => Number(textSlot(Number(n)).replace('STR_VAR_', '')) - 1,
+      into: (to, ...commands) => this.into(to, ...commands), keeping: (value, ...commands) => this.keeping(value, ...commands), helper: (...commands) => this.helper(...commands),
+    });
   }
 
   /** Las órdenes del Pokéathlon. */
