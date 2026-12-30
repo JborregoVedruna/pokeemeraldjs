@@ -104,14 +104,14 @@ describe('el Domo: a quién saca el rival', () => {
       typeModifier: (attack: string) => (attack === 'water' ? 2 : 0.5),
     };
     for (const first of [1, 0]) {
-      const bits = selectedMons({ ...env, roll: rolls(first) } as DomeEnv, [['surf'], ['tackle'], ['surf']], ['geodude']);
+      const bits = selectedMons({ ...env, roll: rolls(first) } as unknown as DomeEnv, [['surf'], ['tackle'], ['surf']], ['geodude']);
       // Contra roca, los dos de agua.
       expect(bits).toBe(first === 1 ? 0b101 : bits);
       expect([...bits.toString(2)].filter((b) => b === '1')).toHaveLength(2);
     }
     // Todos iguales: del otro modo y, si también, dos al azar.
-    expect(selectedMons({ ...env, roll: rolls(1, 0, 2) } as DomeEnv, [['surf'], ['surf'], ['surf']], ['geodude'])).toBe(0b101);
-    expect(selectedMons({ ...env, roll: rolls(0, 1, 2) } as DomeEnv, [['surf'], ['surf'], ['surf']], ['geodude'])).toBe(0b110);
+    expect(selectedMons({ ...env, roll: rolls(1, 0, 2) } as unknown as DomeEnv, [['surf'], ['surf'], ['surf']], ['geodude'])).toBe(0b101);
+    expect(selectedMons({ ...env, roll: rolls(0, 1, 2) } as unknown as DomeEnv, [['surf'], ['surf'], ['surf']], ['geodude'])).toBe(0b110);
     expect([opponentOrder(0b101, rolls(9)), opponentOrder(0b101, rolls(0))]).toEqual([[0, 2], [2, 0]]);
   });
 });

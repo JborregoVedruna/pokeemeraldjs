@@ -1547,3 +1547,5 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
   `partyCorners`, `storageMenus` (Chromium), `proxies` (motor) y `ccCorners` (extractor).
   `missingData` habla con todo el mundo faltando cada vez un dato distinto: se sigue o se dice cuál falta. Y reglas sueltas en `moveCorners`, `worldRules`,
   `breedingCorners`, `tileSteps` (núcleo) y `bagCommands` y `escalators` (partida entera).
+  `turnCorners` son los rincones del turno; `quietServices` (la tele, el cuentacuentos, el apostador del Frente, las llamadas) y `loneOrders`,
+  las órdenes que solo usa algún guion suelto.
