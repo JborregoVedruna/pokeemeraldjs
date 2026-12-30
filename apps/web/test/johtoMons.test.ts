@@ -3,6 +3,8 @@ import type { PokemonData } from '@pokejs/core';
 import { JOHTO, badTexts, hasJohto, startGame, type Answers, type Spot } from './harness';
 
 const SAVE = 'johto/29-red';
+/** El primer dibujo de Pokémon en el mapa (OBJ_EVENT_MON): detrás va el número de la especie. */
+const MON_GRAPHICS = 1 << 14;
 
 /** Una partida en ese mapa, con ese equipo (sobre el primero de la partida), esas banderas y esas respuestas. */
 const start = async (mapId: string, party: readonly Partial<PokemonData>[], answers: Answers = {}, { flags = [] as string[], items = {} as Record<string, number> } = {}) => {
@@ -27,11 +29,26 @@ describe.skipIf(!hasJohto)('lo que la gente de Johto hace con los Pokémon', () 
   it('la guardería: se dejan dos, dice cómo se llevan, da el huevo y se recogen pagando', async () => {
     let chosen = 1;
     const game = await start('Route34Daycare', [{ speciesId: 'typhlosion' }, { speciesId: 'marill', gender: 'male', personality: 255, level: 10 }, { speciesId: 'marill', gender: 'female', personality: 0, level: 10 }, { speciesId: 'snorlax' }] as never, { choosePartyMon: async () => chosen, showMessage: async () => true, choose: async () => 0 } as never);
+    /** Los que se ven en el jardín al entrar en la casa con esa guardería. */
+    const garden = async (): Promise<unknown[]> => {
+      const { daycare } = game.player().data;
+      const inside = game.player();
+      await game.moveTo(SAVE, { mapId: 'Route34', position: { x: 16, y: 27 }, facing: 'up' } as unknown as Spot, daycare ? { daycare } : {});
+      await game.walk('up');
+      await game.send({ type: 'world.tick' });
+      expect(game.player().data.location.mapId).toBe('Route34Daycare');
+      const seen = [...game.app.session.objects.values()].filter((o) => o.event.localIdName?.startsWith('daycare_mon') && o.visible).map((o) => (o.event as { gfxValue?: number }).gfxValue);
+      // Se deja todo como estaba.
+      game.app.session.player = inside;
+      return seen;
+    };
+    expect(await garden()).toEqual([]);
     // La señora se queda con los dos: tras el primero ofrece dejar otro.
     await game.run('Script_0265_001');
     expect(game.party().map((mon) => mon.speciesId)).toEqual(['typhlosion', 'snorlax']);
     expect(game.player().data.daycare?.slots.map((slot) => slot.mon.gender)).toEqual(['male', 'female']);
     expect(game.say()).toContain('MARILL');
+    expect(await garden()).toEqual([MON_GRAPHICS + 183, MON_GRAPHICS + 183]);
     // El señor dice cómo se llevan.
     game.said.length = 0;
     await game.run('Script_0265_000');

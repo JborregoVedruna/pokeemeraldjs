@@ -2,7 +2,7 @@
  * Lo que los guiones preguntan o hacen a un Pokémon del jugador: cintas, tipos, amistad, formas, movimientos, préstamos y la guardería. Casi todo pasa a
  * la orden `mon` del motor (`MonOrders`); la guardería, a los `special` que ya tenía.
  */
-import type { ScriptArg, ScriptCommand } from '@pokejs/core';
+import type { MapEvent, ScriptArg, ScriptCommand } from '@pokejs/core';
 import { textLabel } from './refs';
 import type { RawBlock, RawCommand } from './scriptSource';
 
@@ -34,6 +34,20 @@ const NOBODY = { engine: 6, theirs: 255 } as const;
 const ROTOM = { fallback: 'MOVE_THUNDER_SHOCK', moves: ['MOVE_OVERHEAT', 'MOVE_HYDRO_PUMP', 'MOVE_BLIZZARD', 'MOVE_AIR_SLASH', 'MOVE_LEAF_STORM'] } as const;
 /** La puntuación de cada pareja de la guardería, de mejor a peor: el original contesta su sitio en la lista. */
 const COMPATIBILITY = [70, 50, 20, 0] as const;
+/** Los dos de la guardería, en el jardín de la casa: quién es allí la abuela, dónde salen, su dibujo, la bandera que los esconde y su cercado. */
+export const DAYCARE = { keeper: 'obj_R34R0101_gsoldwoman1', pen: { left: 8, top: 5, right: 12, bottom: 10 } } as const;
+const DAYCARE_MONS = [
+  { at: { x: 8, y: 5 }, look: 'd', hide: 'FLAG_HIDE_DAYCARE_MON_1' }, { at: { x: 10, y: 9 }, look: 'e', hide: 'FLAG_HIDE_DAYCARE_MON_2' },
+] as const;
+/** El número con el que empiezan (obj_daycare_poke_1). */
+const DAYCARE_ID = 250;
+
+/** Los de la guardería, como personajes del mapa: pasean por su jardín. */
+export const daycareEvents = (): MapEvent[] => DAYCARE_MONS.map(({ at, look, hide }, i) => ({
+  kind: 'npc', localId: DAYCARE_ID + i, localIdName: `daycare_mon_${i}`, at, graphicsId: `var_${look}`, scriptId: null, facing: 'down', hideFlag: hide,
+  movement: { kind: 'wander', axes: 'both' }, pen: DAYCARE.pen,
+}));
+
 /** El préstamo con carta que pregunta KenyaCheck. */
 const KENYA = 7;
 /** El número del que sale el Magikarp más grande que se ha enseñado. */
@@ -156,8 +170,14 @@ export const monCommand = ({ op, args }: RawCommand, help: MonHelp): ScriptComma
     case 'BufferDaycareWithdrawCost': return [...keeping(v(b), cmd('special', 'GetDaycareCostAndPrepareString')), cmd('copyvar', variable(a), 'VAR_0x8005')];
     case 'RetrieveDaycareMon': return into(a, ...keeping(v(b), ask('TakePokemonFromDaycare')));
     case 'DaycareLevelMenu': return into(a, ask('ShowDaycareLevelMenu'));
-    // Los dos de la guardería no se ven en el patio, y del huevo que se abre ya se encarga el motor.
-    case 'UpdateDaycareMonObjects': case 'EggHatchAnim': return [];
+    // Los que están en la guardería, en la casa: su dibujo, y se enseñan tantos como haya (ScrCmd_UpdateDaycareMonObjects).
+    case 'UpdateDaycareMonObjects': return [
+      cmd('getdaycaregfx', ...DAYCARE_MONS.map(({ look }) => `VAR_OBJ_GFX_ID_${look.toUpperCase()}`), PICKED.cost, PICKED.cost),
+      // El guion corre con el mapa ya puesto: se quitan los dos y se vuelven a poner los que haya.
+      ...DAYCARE_MONS.flatMap((_, i) => [cmd('removeobject', DAYCARE_ID + i), cmd('call_if_ge', 'VAR_RESULT', i + 1, helper(cmd('addobject', DAYCARE_ID + i)))]),
+    ];
+    // Del huevo que se abre ya se encarga el motor.
+    case 'EggHatchAnim': return [];
     // Los fósiles del museo de Plateada.
     case 'CountFossils': return [cmd('setvar', variable(a), 0), ...FOSSILS.flatMap(([item]) => [...into(PICKED.cost, cmd('checkitem', item, 1)), cmd('addvar', variable(a), PICKED.cost)])];
     case 'GetFossilMinimumAmount': return [cmd('setvar', variable(a), 0), ...[...FOSSILS].reverse().flatMap(([item]) => [...into(PICKED.cost, cmd('checkitem', item, 1)), when(PICKED.cost, 1, variable(a), item)])];

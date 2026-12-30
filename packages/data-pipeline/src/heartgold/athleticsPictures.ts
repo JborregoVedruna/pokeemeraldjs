@@ -36,6 +36,8 @@ const STRIPS: readonly Strip[] = [
   ['bigWall', 'a/1/7/8', 16, 17, 14, 72, [1]], ['wall', 'a/1/7/8', 16, 17, 14, 40, [3]], ['mud', 'a/1/7/8', 16, 17, 14, 72, [2]],
   ['hit', 'a/2/4/0', 15, 16, 13, 64, [11, 12, 13, 14]], ['snowball', 'a/2/1/7', 20, 21, 18, 40, [1]], ['splash', 'a/2/1/7', 20, 21, 18, 64, [6, 7, 8, 9]],
   ['ball', 'a/2/3/4', 17, 18, 15, 32, [2]], ['bigBall', 'a/2/3/4', 17, 18, 15, 48, [3, 4, 5, 6]],
+  // La portería, la de la esquina de arriba a la izquierda, y los dos postes de cada equipo.
+  ['net', 'a/2/3/4', 17, 18, 15, 64, [1]], ['post', 'a/2/3/4', 17, 18, 15, 32, [8, 9, 10, 11, 12, 13, 14, 15]],
   ['stunned', 'a/2/2/4', 12, 13, 10, 40, [2, 3, 4]], ['tired', 'a/1/7/8', 12, 13, 10, 48, [8, 9, 10]], ['rush', 'a/1/7/8', 16, 17, 14, 72, [16, 17]],
   // Lo común: la cuenta atrás, los aros de cada equipo, las sombras, las cifras y la flecha del elegido.
   ['count', 'a/1/5/3', 2, 3, 0, 72, [0, 1, 2]], ['finish', 'a/1/5/3', 2, 3, 0, 256, [3]], ['rings', 'a/1/5/3', 5, 6, 0, 40, [0, 1, 2, 3]], ['shadow', 'a/1/5/3', 8, 9, 0, 32, [0, 1]],

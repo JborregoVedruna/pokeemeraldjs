@@ -948,6 +948,11 @@ class BankTranslator {
       // El buzón del PC está en el menú de siempre.
       case 'CountMailboxMessages': return [cmd('setvar', variableName(a ?? ''), 1)];
       case 'OpenMailbox': return [cmd('special', 'BedroomPC'), cmd('waitstate')];
+      // De dónde se viene: solo lo preguntan los muelles del S.S. Aqua, por el número de su cubierta.
+      case 'GetPreviousMapId': return [cmd('setvar', variableName(a ?? ''), 0), ...PIERS.flatMap((number) => {
+        const pier = this.context.map(String(number));
+        return pier ? [cmd('camefrom', variableName(a ?? ''), pier.name, number)] : [];
+      })];
       // ¿Es el Pokémon de ese evento? (evento, hueco del equipo y dónde se contesta).
       case 'FollowerPokeIsEventTrigger': return [cmd('mon', 'is_gift', variableName(c ?? ''), v(b), ...(EVENT_MONS[a ?? ''] ?? []))];
       // La marca que dejaba en la partida un regalo de verdad: aquí lo es todo el que se tenga.
@@ -993,7 +998,7 @@ class BankTranslator {
 
   /** Las órdenes del Pokéathlon. */
   private athletics(command: RawCommand): ScriptCommand[] | null {
-    return athleticsCommand(command, this.code, { value: (arg) => this.value(arg), variable: (arg) => variableName(arg ?? ''), slot: (n) => Number(textSlot(Number(n)).replace('STR_VAR_', '')) - 1 });
+    return athleticsCommand(command, this.code, { value: (arg) => this.value(arg), variable: (arg) => variableName(arg ?? ''), slot: (n) => Number(textSlot(Number(n)).replace('STR_VAR_', '')) - 1, helper: (...commands) => this.helper(...commands) });
   }
 
   /** Las órdenes de los mostradores del Frente Batalla. */
@@ -1067,6 +1072,8 @@ class BankTranslator {
   }
 }
 
+/** Las cubiertas de los dos muelles (MAP_SS_AQUA_OLIVINE_PORT_EXTERIOR y MAP_SS_AQUA_VERMILION_PORT_EXTERIOR). */
+const PIERS = [330, 387] as const;
 /** De quién es cada Huevo de las Ruinas Sinjoh. */
 const SINJOH_LEGENDS = ['SPECIES_DIALGA', 'SPECIES_PALKIA', 'SPECIES_GIRATINA'] as const;
 

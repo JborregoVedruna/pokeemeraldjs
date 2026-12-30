@@ -70,4 +70,12 @@ describe('cartas', () => {
     expect(session.requirePlayer().data.party[0]!.mail?.words).toEqual(WORDS);
     expect(mail.mailbox()).toHaveLength(0);
   });
+
+  it('la que trae un Pokémon prestado viene ya escrita: sus renglones, en lugar de las palabras', async () => {
+    const { mail } = setup();
+    const written = { itemId: 'orange_mail', words: [], author: 'KIRK', authorId: 1, species: 'spearow' };
+    expect(await mail.view(written)).not.toHaveProperty('lines');
+    // Sin ese texto en los ficheros sale su clave, como en el resto del juego.
+    expect(await mail.view({ ...written, letter: 'uno\\ndos' })).toMatchObject({ lines: ['uno', 'dos'], author: 'KIRK', species: 'spearow' });
+  });
 });

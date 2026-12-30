@@ -64,6 +64,12 @@ describe('las órdenes de guion de los eventos', () => {
     expect(engine.next(engine.start('Repartidor'), { player, speciesName: String }).player.getVar('VAR_HAY')).toBe(0);
   });
 
+  it('camefrom apunta un número si se viene de ese mapa, y si no lo deja como estaba', () => {
+    const asked = new ScriptEngine({ ...data, labels: { ...data.labels, Muelle: { kind: 'script', commands: [{ op: 'camefrom', args: ['VAR_DE', 'Barco', 330] }, { op: 'end', args: [] }] } } }, EMPTY_GAME_CONFIG);
+    const from = (map: string | null): number => asked.next(asked.start('Muelle'), { player, speciesName: String, cameFrom: map }).player.getVar('VAR_DE');
+    expect([from('Barco'), from('Ciudad'), from(null)]).toEqual([330, 0, 0]);
+  });
+
   it('las órdenes sueltas sobre un Pokémon del equipo', () => {
     let step = engine.next(engine.start('Huevo'), { player: player.setVar('VAR_HUECO', 3), speciesName: String });
     const orders: unknown[] = [];

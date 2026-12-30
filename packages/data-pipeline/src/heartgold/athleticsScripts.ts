@@ -1,6 +1,7 @@
 /** Las órdenes de los guiones del Pokéathlon: todas pasan a `athletics <función> <variable> <números…>` (AthleticsService). */
 import type { MapEvent, ScriptArg, ScriptCommand } from '@pokejs/core';
 import type { ChallengeHelp } from './challengeScripts';
+import type { MonHelp } from './monScripts';
 import type { RawCommand } from './scriptSource';
 import type { HeartGoldSource } from './source';
 
@@ -23,10 +24,10 @@ const STATUE_ID = 60;
 
 /** Las estatuas, como personajes del mapa. */
 export const statueEvents = (): MapEvent[] =>
-  STATUES.map(({ at, look, hide }, i) => ({ kind: 'npc', localId: STATUE_ID + i, localIdName: `athletics_statue_${i}`, at, graphicsId: `var_${look}`, scriptId: null, facing: 'down', hideFlag: hide }));
+  STATUES.map(({ at, look, hide }, i) => ({ kind: 'npc', localId: STATUE_ID + i, localIdName: `athletics_statue_${i}`, at, graphicsId: `var_${look}`, scriptId: null, facing: 'down', hideFlag: hide, stone: true }));
 
 /** Una orden del Pokéathlon, o `null` si no es de las suyas. `code`: el código del mapa del guion. */
-export const athleticsCommand = ({ op, args }: RawCommand, code: string, help: Pick<ChallengeHelp, 'value' | 'variable' | 'slot'>): ScriptCommand[] | null => {
+export const athleticsCommand = ({ op, args }: RawCommand, code: string, help: Pick<ChallengeHelp, 'value' | 'variable' | 'slot'> & Pick<MonHelp, 'helper'>): ScriptCommand[] | null => {
   const [a, b, c, d] = args;
   const { value: v, variable, slot } = help;
   /** Una función que deja algo en esa variable (o en ninguna). */
@@ -52,7 +53,11 @@ export const athleticsCommand = ({ op, args }: RawCommand, code: string, help: P
     case 'PokeathlonDataCardMart': return [call('card_shop', undefined)];
     case 'CheckPokeathlonDailyMartHasStock': return [call('in_stock', a)];
     case 'CountPokeathlonDataCardsBought': return [call('cards', a)];
-    case 'CreatePokeathlonFriendshipRoomStatues': return [call('statues', undefined)];
+    // Con el mapa ya puesto: se quitan las tres, se pone el dibujo de cada una y vuelven las que haya.
+    case 'CreatePokeathlonFriendshipRoomStatues': return [
+      ...STATUES.map((_, i) => cmd('removeobject', STATUE_ID + i)), call('statues', undefined),
+      ...STATUES.map(({ hide }, i) => cmd('call_if_unset', hide, help.helper(cmd('addobject', STATUE_ID + i)))),
+    ];
     // Los puestos de zumo: el de hoy, lo que cuesta y los seguidores que tiene.
     case 'GetApricornJuiceOffer': return [call('offer', b, v(a)), call('offer_price', c, v(b)), call('offer_fans', d, v(b))];
     case 'LaunchApricornBoxForJuice': return [call('drink', b, v(a))];

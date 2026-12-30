@@ -138,7 +138,7 @@ describe('los guiones del Pokéathlon', () => {
   /** La orden, traducida a una línea; `code`, el mapa del guion. */
   const line = (text: string, code = 'D49R0101'): string | null => {
     const [op = '', ...args] = text.split(' ');
-    const out = athleticsCommand({ op, args }, code, { value: (a) => (/^\d+$/.test(a ?? '') ? Number(a) : a ?? 0), variable: (a) => `V${a ?? ''}`, slot: (a) => Number(a) });
+    const out = athleticsCommand({ op, args }, code, { value: (a) => (/^\d+$/.test(a ?? '') ? Number(a) : a ?? 0), variable: (a) => `V${a ?? ''}`, slot: (a) => Number(a), helper: (...commands) => `{${commands.map((c) => [c.op, ...c.args].join(' ')).join('; ')}}` });
     return out && out.map((c) => [c.op, ...c.args].join(' ')).join('; ');
   };
 
@@ -150,7 +150,7 @@ describe('los guiones del Pokéathlon', () => {
       'BufferPokeathlonCourseName 1 VAR_A': 'course_name 0 1 VAR_A', 'CountAliveMonsAndPC VAR_A': 'candidates VVAR_A', 'GetPokeathlonStat 3 VAR_A': 'stat VVAR_A 3', 'AdjustPokeathlonStat11 0 5': 'fans 0 0 5', 'GiveAthletePoints 7': 'give_points 0 7',
       'TakeAthletePoints 7': 'take_points 0 7', 'CheckAthletePoints VAR_A 9': 'has_points VVAR_A 9', 'ShowPointsBox 1 1 2': 'points_box 0 1', 'UpdatePointsBox 2': 'points_box 0 1', HidePointsBox: 'points_box 0 0', 'ShowPokeathlonRecords 1': 'records 0 1',
       'LaunchPokeathlonRecordsApp 2': 'board 0 2', PokeathlonDailyMart: 'daily_shop 0', PokeathlonDataCardMart: 'card_shop 0', 'CheckPokeathlonDailyMartHasStock VAR_A': 'in_stock VVAR_A', 'CountPokeathlonDataCardsBought VAR_A': 'cards VVAR_A',
-      CreatePokeathlonFriendshipRoomStatues: 'statues 0', 'LaunchApricornBoxForJuice 1 VAR_A': 'drink VVAR_A 1',
+      'LaunchApricornBoxForJuice 1 VAR_A': 'drink VVAR_A 1',
     };
     for (const [from, to] of Object.entries(others)) expect(line(from), from).toBe(`athletics ${to}`);
     expect(line('GetApricornJuiceOffer 0 VAR_A VAR_B VAR_C')).toBe('athletics offer VVAR_A 0; athletics offer_price VVAR_B VAR_A; athletics offer_fans VVAR_C VAR_A');
@@ -160,8 +160,13 @@ describe('los guiones del Pokéathlon', () => {
     expect([line('ShowPointsBox 1 1 1'), line('UpdatePointsBox 1'), line('HidePointsBox', 'D31R0201'), line('Otra')]).toEqual([null, null, null, null]);
   });
 
+  it('las estatuas se quitan, toman su dibujo y vuelven las que haya', () => {
+    const all = (what: (i: number) => string): string => [0, 1, 2].map(what).join('; ');
+    expect(line('CreatePokeathlonFriendshipRoomStatues')).toBe(`${all((i) => `removeobject ${60 + i}`)}; athletics statues 0; ${all((i) => `call_if_unset FLAG_HIDE_STATUE_${i + 1} {addobject ${60 + i}}`)}`);
+  });
+
   it('las tres estatuas, y la batidora en la caja de Bonguris', () => {
-    expect(statueEvents()).toMatchObject([{ localId: 60, at: { x: 4, y: 10 }, graphicsId: 'var_d', hideFlag: 'FLAG_HIDE_STATUE_1' }, { localId: 61 }, { localId: 62 }]);
+    expect(statueEvents()).toMatchObject([{ localId: 60, at: { x: 4, y: 10 }, graphicsId: 'var_d', hideFlag: 'FLAG_HIDE_STATUE_1', stone: true }, { localId: 61 }, { localId: 62 }]);
     const commands = (source: HeartGoldSource, name = 'Script_Apricorn_Box'): unknown => (apricornScripts(source)[name] as { commands?: unknown } | undefined)?.commands;
     const trees = {
       'src/apricorn_tree_sys.c': 'static const u8 sTreeApricorns[NUM_APRICORN_TREE] = {\n    APRICORN_RED,\n};\n', 'src/apricorn_box.c': 'static const u16 sApricornBallItems[] = {\n    ITEM_LEVEL_BALL,\n};\n',

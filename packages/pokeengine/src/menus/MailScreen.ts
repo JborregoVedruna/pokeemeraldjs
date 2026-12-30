@@ -49,8 +49,9 @@ export const runReadMail = async (ctx: MenuContext, view: MailView, hasText = tr
     // BufferMailText / PrintMailText: cada línea con sus palabras; las vacías no ocupan sitio.
     let word = 0;
     let y = 0;
-    for (const line of data.lines) {
-      const text = view.words.slice(word, word + line.words).filter(Boolean).join(' ');
+    for (const [i, line] of data.lines.entries()) {
+      // Un mensaje ya escrito trae sus renglones hechos.
+      const text = view.lines ? view.lines[i] : view.words.slice(word, word + line.words).filter(Boolean).join(' ');
       word += line.words;
       if (!text) continue;
       put(line.x + mail.wordsX, y + mail.wordsY, text);

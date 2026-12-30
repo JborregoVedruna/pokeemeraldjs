@@ -7,6 +7,8 @@ export interface MailMessage {
   readonly itemId: string;
   /** Las palabras (números del sistema de frases; EC_EMPTY_WORD = hueco vacío). */
   readonly words: readonly number[];
+  /** La clave de un mensaje ya escrito, en lugar de las palabras (la carta que trae un Pokémon prestado). */
+  readonly letter?: string;
   readonly author: string;
   readonly authorId: number;
   /** Especie del Pokémon al que se dio la carta. */

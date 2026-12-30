@@ -1,5 +1,6 @@
 /** La gente, los carteles, los objetos y los disparadores de cada mapa (zone_event/*.json), como los espera el motor. */
 import { statueEvents } from './athleticsScripts';
+import { DAYCARE, daycareEvents } from './monScripts';
 import { itemsByNumber } from './itemVars';
 import type { Direction, MapEvent, NpcMovement } from '@pokejs/core';
 import type { Frame } from './frame';
@@ -162,6 +163,8 @@ export const eventsOf = (file: EventFile, frame: Frame, refs: ScriptRefs, pickup
   out.push(...fruit);
   // En la sala de las estatuas del jugador, las de sus Pokémon campeones.
   if (file.objects?.some(({ spriteId }) => spriteId === 'SPRITE_STATUEHERO')) out.push(...statueEvents());
+  // En la casa de la guardería, los que se han dejado.
+  if (file.objects?.some(({ id }) => id === DAYCARE.keeper)) out.push(...daycareEvents());
   for (const b of file.bgs ?? []) {
     const ref = refs.resolve(b.scriptId);
     if (b.type === 2) {

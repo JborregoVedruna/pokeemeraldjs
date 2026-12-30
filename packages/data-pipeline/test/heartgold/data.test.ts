@@ -14,6 +14,7 @@ import { dexRatings } from '../../src/heartgold/ratings';
 import { bankNumber } from '../../src/heartgold/refs';
 import { parseBlocks, readBanks, readMapHeaders, splitArgs } from '../../src/heartgold/scriptSource';
 import { shopScripts } from '../../src/heartgold/shops';
+import { lightsOf } from '../../src/heartgold/maps';
 import { readTrades } from '../../src/heartgold/trades';
 import type { AnyLabel, MapScripts } from '../../src/heartgold/scripts';
 import { cleanUp, narcOf, sourceOf, u32 } from './nitro';
@@ -135,6 +136,19 @@ describe('lo que hay en los mapas', () => {
     expect(mama).toEqual({ kind: 'npc', localId: 1, localIdName: 'obj_a', at: { x: 2, y: 5 }, graphicsId: 'gsmama', scriptId: 'Script_T20_000', facing: 'up', movement: { kind: 'wander', axes: 'both' }, range: { x: 2, y: 0 }, hideFlag: 'FLAG_HIDE' });
     expect(stop).toMatchObject({ invisible: true, scriptId: null, facing: 'down' });
     expect(ball).toMatchObject({ kind: 'item_ball' });
+  });
+
+  it('en la casa de la guardería, los dos que se dejan, con su cercado; en la sala de la amistad, las estatuas', () => {
+    const daycare = read({ objects: [{ ...person, id: 'obj_R34R0101_gsoldwoman1' }] }).slice(1);
+    expect(daycare).toMatchObject([
+      { localId: 250, at: { x: 8, y: 5 }, graphicsId: 'var_d', hideFlag: 'FLAG_HIDE_DAYCARE_MON_1', pen: { left: 8, top: 5, right: 12, bottom: 10 } },
+      { localId: 251, at: { x: 10, y: 9 }, graphicsId: 'var_e', hideFlag: 'FLAG_HIDE_DAYCARE_MON_2' },
+    ]);
+    expect(read({ objects: [{ ...person, spriteId: 'SPRITE_STATUEHERO' }] }).map((e) => 'stone' in e)).toEqual([false, true, true, true]);
+  });
+
+  it('solo el gimnasio de Iris está a oscuras, y alumbran las médium con su vela', () => {
+    expect([lightsOf('T27GYM0101'), lightsOf('T20')]).toEqual([{ lights: { itako: 40 } }, {}]);
   });
 
   it('los entrenadores ven a su distancia, salvo los que solo hablan', () => {
@@ -292,7 +306,8 @@ describe('guiones propios', () => {
     expect(onix).toEqual({ nickname: 'ROCKY', species: 'onix', ivs: { hp: 1, attack: 2, defense: 3, speed: 4, spAttack: 5, spDefense: 6 }, abilityNum: 1, otId: 0xffff, otName: 'KIRK', personality: 3, heldItem: 'oran_berry', conditions: [10, 11, 12, 13, 14], sheen: 20, requestedSpecies: 'bellsprout' });
     expect(other).toMatchObject({ species: '', otName: '', heldItem: null });
     // Las cartas de DS no están en el catálogo: va una de GBA.
-    expect(readTrades(source, [], new Map(), new Map([[7, 'grass_mail']]))[0]).toMatchObject({ heldItem: 'wood_mail' });
+    expect(readTrades(source, [], new Map(), new Map([[7, 'grass_mail']]))[0]).toMatchObject({ heldItem: 'wood_mail', letter: 'mail.letter' });
+    expect(onix).not.toHaveProperty('letter');
   });
 });
 

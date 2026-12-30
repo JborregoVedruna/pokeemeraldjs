@@ -3,6 +3,7 @@ import { EMPTY_GAME_CONFIG, type GameConfig } from '../../domain/config/GameConf
 import { availableGroups, EC_EMPTY_WORD, wordText } from '../../domain/easychat/EasyChat';
 import { ItemId } from '../../domain/items/Item';
 import { isMailItem, type MailMessage } from '../../domain/items/Mail';
+import { text } from '../../shared/Texts';
 import type { GameSession } from '../session/GameSession';
 import type { IDataRepositoryPort } from '../ports/driven/IDataRepositoryPort';
 import type { IEventPublisherPort } from '../ports/driven/IEventPublisherPort';
@@ -51,6 +52,7 @@ export class MailService {
     return {
       itemId: mail.itemId,
       words: mail.words.map((w) => (easyChat ? wordText(easyChat, w) : '')),
+      ...(mail.letter ? { lines: text(mail.letter).split('\n') } : {}),
       author: mail.author,
       species: mail.species,
       playerGender: this.session.requirePlayer().data.gender,

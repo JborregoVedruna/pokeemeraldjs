@@ -578,6 +578,40 @@ describe('Aplicación', () => {
     }
   });
 
+  it('quien tiene un cercado pasea por él aunque el suelo sea macizo, sin salirse ni pisar a otro', async () => {
+    // Un cercado de dos casillas macizas, con otro personaje en la de al lado.
+    const pen = { left: 0, top: 0, right: 1, bottom: 0 };
+    const kid = ROUTE_101.data.events.find((e) => e.kind === 'npc' && e.scriptId === 'Route101_EventScript_Youngster');
+    if (kid?.kind !== 'npc') throw new Error('falta el NPC');
+    /** Por dónde pasa en sesenta ratos, con o sin alguien en la segunda casilla. */
+    const walk = async (taken: boolean): Promise<string[]> => {
+      route101 = new WorldMap({
+        ...ROUTE_101.data,
+        tiles: ROUTE_101.data.tiles.map((tile, i) => (i < 2 ? { ...tile, collision: 1 } : tile)),
+        events: [
+          { ...kid, localId: 90, at: { x: 0, y: 0 }, movement: { kind: 'wander', axes: 'both' }, pen },
+          ...(taken ? [{ ...kid, localId: 91, at: { x: 1, y: 0 } }] : []),
+        ],
+      });
+      const { app, clock } = setup();
+      await newGame(app);
+      const seen = new Set<string>();
+      for (let i = 0; i < 60; i++) {
+        clock.advance(2200);
+        await app.commands.dispatch({ type: 'world.tick' });
+        const npc = app.session.objects.get(90);
+        seen.add(`${npc?.x},${npc?.y}`);
+      }
+      return [...seen].sort();
+    };
+    try {
+      expect(await walk(false)).toEqual(['0,0', '1,0']);
+      expect(await walk(true)).toEqual(['0,0']);
+    } finally {
+      route101 = ROUTE_101;
+    }
+  });
+
   it('al cruzar a un mapa conectado no se puede aparecer dentro de un muro', async () => {
     const { app } = setup();
     await newGame(app);

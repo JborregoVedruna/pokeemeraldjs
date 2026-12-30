@@ -75,6 +75,10 @@ export interface MapObjectEvent {
    * Como en el original, ocultarlo y volver a mostrarlo (hideobjectat / showobjectat) no lo cambia.
    */
   readonly gfxValue?: number;
+  /** Su cercado: se mueve por él aunque sean casillas macizas para el jugador (los que se dejan en la guardería). */
+  readonly pen?: { readonly left: number; readonly top: number; readonly right: number; readonly bottom: number };
+  /** Una estatua: el dibujo de siempre, en piedra. */
+  readonly stone?: boolean;
   readonly facing: Direction;
   readonly scriptId: string | null;
   readonly trainerId?: string;
@@ -215,6 +219,8 @@ export interface WorldMapData {
   /** Mapa al que se baja buceando (conexión "dive") y al que se sube al emerger ("emerge"). */
   readonly diveMap?: MapId;
   readonly emergeMap?: MapId;
+  /** Mapa a oscuras en el que alumbran algunos personajes: el gráfico del que lleva luz y su radio, en puntos. */
+  readonly lights?: Readonly<Record<string, number>>;
   /** Mapa a oscuras hasta usar Destello (requires_flash). */
   readonly requiresFlash?: boolean;
   /** Se puede salir con Excavar o una Cuerda Huida (allow_escaping). */

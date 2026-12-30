@@ -42,6 +42,8 @@ export interface InGameTrade {
   readonly otName: string;
   readonly personality: number;
   readonly heldItem: string | null;
+  /** Si trae una carta, la clave de lo que dice. */
+  readonly letter?: string;
   readonly conditions: readonly number[];
   readonly sheen: number;
   readonly requestedSpecies: string;

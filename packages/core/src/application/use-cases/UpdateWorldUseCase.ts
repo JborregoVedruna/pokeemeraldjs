@@ -167,13 +167,20 @@ export class UpdateWorldUseCase {
     const pos = TilePosition.of(x, y);
     const player = this.session.player;
     if (!player || !map.contains(pos)) return false;
+    // En su cercado no mira el suelo, solo si hay alguien.
+    const { pen } = obj.event;
+    if (pen) return x >= pen.left && x <= pen.right && y >= pen.top && y <= pen.bottom && !this.isTaken(obj, x, y);
     const tile = map.tileAt(pos);
     const here = map.tileAt(TilePosition.of(obj.x, obj.y));
     if (tile.collision !== Collision.Passable || !elevationsCompatible(here.elevation, tile.elevation) || (isSurfable(tile.behavior) && !isSurfable(here.behavior))) return false;
     if (isDirectionBlocked(here.behavior, tile.behavior, x > obj.x ? 'right' : x < obj.x ? 'left' : y > obj.y ? 'down' : 'up')) return false;
     if (map.warpAt(pos)) return false;
-    if (player.position.x === x && player.position.y === y) return false;
-    for (const other of this.session.objects.values()) if (other !== obj && other.visible && other.x === x && other.y === y) return false;
-    return true;
+    return !(player.position.x === x && player.position.y === y) && !this.isTaken(obj, x, y);
+  }
+
+  /** ¿Hay otro personaje en esa casilla? */
+  private isTaken(obj: MapObjectState, x: number, y: number): boolean {
+    for (const other of this.session.objects.values()) if (other !== obj && other.visible && other.x === x && other.y === y) return true;
+    return false;
   }
 }

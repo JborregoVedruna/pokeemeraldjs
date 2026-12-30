@@ -126,6 +126,8 @@ import type { TilePositionData } from '../../../domain/world/TilePosition';
 export interface MailView {
   readonly itemId: string;
   readonly words: readonly string[];
+  /** Los renglones de un mensaje ya escrito, en lugar de las palabras. */
+  readonly lines?: readonly string[];
   readonly author: string;
   readonly species: string;
   /** El fondo de barras es azul o rojo según el sexo del jugador (sBgColors). */

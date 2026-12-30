@@ -1,4 +1,6 @@
 import type { DowsingState } from '@pokejs/core';
+import { LightLayer, type LightBearer } from '../overworld/LightLayer';
+import { stoneTexture } from '../overworld/stone';
 import { DowsingFx } from '../overworld/DowsingFx';
 import { type ScratchCard, type TilePuzzleGame, type TilePuzzleRules, featureOn, framed, type CameraSpot, type MapDescent, type MapStage, outfitWorn, type GameApplication, type MessageOptions, type SpeechInk, type LineSlotsGame, type PhotoAlbumController, type SealCaseController, type AreaBoardController, type AreaObjectsController, type MapMachine, type FlipCardsGame, type Film } from '@pokejs/core';
 import { playFilm } from '../overworld/FilmScreen';
@@ -171,6 +173,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
   private readonly tiles = new TileAnimator();
   /** Oscuridad (cuevas, gimnasio de Dewford): rectángulo negro con un círculo de luz sobre el jugador. */
   private weather: WeatherLayer | null = null;
+  /** La oscuridad de un mapa en el que alumbran los personajes. */
+  private candles: LightLayer | null = null;
   private darkness: { layer: Phaser.GameObjects.Graphics; hole: Phaser.GameObjects.Graphics; radius: number } | null = null;
   private footstep: 1 | 2 = 1;
   /** Tabla de Surf bajo el jugador (visible mientras nada). */
@@ -259,6 +263,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
   override update(_time: number, delta: number): void {
     if (!this.menuBlocking()) this.keyboard?.update();
     this.updateDarkness();
+    this.candles?.update(this.lightBearers());
     if (this.bike?.visible && this.player) this.bike.setPosition(this.player.x, this.player.y + 1).setDepth(this.player.depth - 1);
     if (this.surfBlob?.visible && this.player) {
       this.surfBlob.setPosition(this.player.x, this.player.y + 2).setDepth(this.player.depth - 1);
@@ -307,6 +312,9 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
       cover: tilemap.getLayerIndexByName('cover') !== null ? tilemap.createLayer('cover', tileset, 0, 0)?.setDepth(GROUND_DEPTH.cover) ?? null : null,
     };
     this.tilemap = tilemap;
+    // A oscuras, con las luces por su hoja de dibujo.
+    const { lights } = map.data;
+    if (lights) this.candles = new LightLayer(this, Object.fromEntries(Object.entries(lights).map(([id, radius]) => [charTexture(id), radius])), this.layers.above);
     // Casillas que los scripts ya habían cambiado (puertas abiertas al cargar el mapa…).
     this.paintMetatiles((map.data.tileOverrides ?? []).map((c) => ({ ...c, above: map.data.metatiles?.[String(c.metatile)]?.above ?? false })));
 
@@ -462,6 +470,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     this.neighbors = [];
     this.borderMap?.destroy();
     this.borderMap = null;
+    this.candles?.destroy();
+    this.candles = null;
     this.tilemap?.destroy();
     this.layers = { below: null, above: null, cover: null };
     this.tilemap = null;
@@ -482,13 +492,15 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     const { x, y } = toPixel(event.at);
     // Los objetos con gráfico variable (var_N) pueden ser inanimados: los muñecos y cojines de las bases secretas.
     const propId = this.resolveGfx(event.graphicsId, undefined, event.gfxValue);
+    /** Una estatua lleva su hoja en piedra. */
+    const paint = (key: string): string => (event.kind === 'npc' && event.stone ? stoneTexture(this, key) : key);
     const actor: Actor =
       event.berryTreeId !== undefined
         ? this.berryTreeSprite(x, y, event.berryTree ?? null)
         : this.props?.[propId] && this.textures.exists(propTexture(propId))
         ? this.add.sprite(x, y, propTexture(propId), 0).setData('prop', propId)
         : this.textures.exists(charTexture(this.resolveGfx(event.graphicsId, undefined, event.gfxValue)))
-        ? this.add.sprite(x, y, charTexture(this.resolveGfx(event.graphicsId, undefined, event.gfxValue)), characterFrame(event.facing))
+        ? this.add.sprite(x, y, paint(charTexture(this.resolveGfx(event.graphicsId, undefined, event.gfxValue))), characterFrame(event.facing))
         : event.kind === 'item_ball' || isPropGraphic(event.graphicsId)
         ? this.add.image(x, y, ITEM_TEXTURE)
         : this.add.sprite(x, y, npcTexture(event.localId), characterFrame(event.facing));
@@ -496,7 +508,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     const gfx = this.resolveGfx(event.graphicsId, undefined, event.gfxValue);
     if (actor instanceof Phaser.GameObjects.Sprite && !this.textures.exists(charTexture(gfx)) && (this.chars?.sprites[gfx] || this.monSheet(gfx))) {
       void this.loadCharacters([gfx]).then(() => {
-        if (actor.active && this.textures.exists(charTexture(gfx))) actor.setTexture(charTexture(gfx), characterFrame((actor.getData('facing') as Direction | undefined) ?? event.facing));
+        if (actor.active && this.textures.exists(charTexture(gfx))) actor.setTexture(paint(charTexture(gfx)), characterFrame((actor.getData('facing') as Direction | undefined) ?? event.facing));
       });
     }
     // Lo que se alarga hacia delante (una compuerta vista de lado) baja de los pies.
@@ -2753,6 +2765,11 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
         },
       });
     });
+  }
+
+  /** Los personajes que podrían llevar una luz. */
+  private lightBearers(): LightBearer[] {
+    return [...this.mapObjects.values()].filter((actor): actor is Phaser.GameObjects.Sprite => actor instanceof Phaser.GameObjects.Sprite);
   }
 
   /** La oscuridad sigue al jugador. */

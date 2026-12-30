@@ -18,7 +18,7 @@ const IVS = { hp: 15, attack: 20, defense: 15, speed: 20, spAttack: 20, spDefens
 /** Dos préstamos: uno con objeto y otro con carta. */
 const TRADES = [
   { nickname: 'SHUCKIE', species: 'shuckle', ivs: IVS, otId: 4336, otName: 'KIRK', personality: 5, heldItem: 'berry_juice' },
-  { nickname: 'KENYA', species: 'spearow', ivs: IVS, otId: 1001, otName: 'WEBSTER', personality: 7, heldItem: 'wood_mail' },
+  { nickname: 'KENYA', species: 'spearow', ivs: IVS, otId: 1001, otName: 'WEBSTER', personality: 7, heldItem: 'wood_mail', letter: 'mail.letter' },
 ] as unknown as InGameTrade[];
 const CONFIG: GameConfig = { ...TEST_BASE_CONFIG, inGameTrades: TRADES, mail: { ...TEST_BASE_CONFIG.mail, items: ['wood_mail'] } as NonNullable<GameConfig['mail']> };
 const NUMBERS: Readonly<Record<string, number>> = { MOVE_TACKLE: 33, MOVE_HEADBUTT: 29, SPECIES_ROTOM: 479 };
@@ -228,6 +228,8 @@ describe('préstamos y cartas', () => {
     await t.run('lend', 1, 20);
     expect([await t.value('has_mail', 0), await t.value('has_mail', 1), await t.value('has_letter', 1, 1), await t.value('has_letter', 1, 0), await t.value('has_letter', 0, 1), await t.value('any_letter', 1)]).toEqual([0, 1, 1, 0, 0, 1]);
     const { mail } = t.party()[1]!;
+    // Con lo que dice ya escrito.
+    expect(mail).toMatchObject({ itemId: 'wood_mail', letter: 'mail.letter', author: 'WEBSTER' });
     await t.run('take_mail', 1);
     await t.run('take_mail', 0);
     expect(t.party()[1]).toMatchObject({ heldItemId: null, mail: null });

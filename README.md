@@ -1089,10 +1089,9 @@ catarata salen inclinadas. Se anda igual; enderezarlas como en los interiores de
 **Decidido el 2026-12-30** (se hace después de EVENTOS y antes de lo que falta de expansion):
 
 - Hecho: en Esmeralda se navega por debajo de los puentes (Rutas 110, 119 y 120) y el cuentacuentos de Malvalona pregunta de verdad; el ÁREA de la Pokédex de Rojo Fuego usa los mapas de Kanto y las Islas Sete.
-- Pokéathlon: dibujar las porterías y poner de piedra las estatuas de la sala de la amistad.
-- El gimnasio de Iris, a oscuras, con luz alrededor de cada vela.
+- Hecho: las cuatro porterías del Pokéathlon y las estatuas de piedra; el gimnasio de Iris, a oscuras, con luz alrededor de cada vela.
 - Frente Batalla: la presentación propia de cada jefe y una pantalla de récords.
-- Los dos de la guardería, en el patio; la señal de los Unown saca antes las letras que faltan; el marinero del S.S. Aqua se gira; la carta del Spearow, con su texto.
+- Hecho: los dos de la guardería pasean por el jardín de la casa; la señal de los Unown saca antes las letras que faltan; el marinero del S.S. Aqua se gira; la carta del Spearow, con su texto.
 - Enderezar las paredes inclinadas junto a las cataratas y quitar la franja cortada entre zonas del Safari, mapa a mapa.
 - Las contraseñas de Primo: EVENTS las dice, y se le escriben a Primo como en el original.
 - Las hojas brillantes (con su corona y su diploma), la Caja Moda (con botones) y Chatot con el micrófono, adaptados a GBA.
@@ -1104,20 +1103,18 @@ los dos primeros, que repiten lo que ya hay, y dejar los otros tres.
 
 **¿Se hacen, y cómo, en estilo GBA?**
 
-7. El Pokéathlon está hecho, con las diez pruebas llevadas a los botones (en DS eran con el lápiz): cada una explica los suyos en su cartel. Dudas: el campo se ve entero
-   en una pantalla en vez de en dos; las estatuas de la sala de la amistad son los Pokémon con su color de siempre, no de piedra; y las porterías de la pelota no se dibujan.
+7. El Pokéathlon está hecho, con las diez pruebas llevadas a los botones (en DS eran con el lápiz): cada una explica los suyos en su cartel. El campo se ve entero
+   en una pantalla en vez de en dos.
    Competir contra otras consolas queda para la FASE MULTIJUGADOR.
-8. Pokégear: la agenda, las llamadas, las revanchas y la radio ya están, y también los fotógrafos y su álbum (en el PC del jugador). De la radio falta que
-   con la señal de los Unown salgan antes las letras que faltan. Las llamadas de la historia siguen en la ventana de llamadas de GBA.
+8. Pokégear: la agenda, las llamadas, las revanchas y la radio ya están, y también los fotógrafos y su álbum (en el PC del jugador). Las llamadas de la historia siguen en la ventana de llamadas de GBA.
 9. (Hecho: los sellos de las Poké Ball.) El Pokéwalker y los muebles de casa no se hacen (decidido el 2026-12-29).
 10. El Frente Batalla (Torre, Fábrica, Mansión, Castillo y salón recreativo) está hecho, sin la grabación de combates, los récords de los amigos (los propios los dice un mensaje, no una pantalla) ni las partículas y la
     presentación propia de los jefes. Los modos con otros jugadores, y la Zona Safari de un amigo, son de la FASE MULTIJUGADOR.
-11. Los mecanismos de los gimnasios están hechos (ver el histórico). Solo cambia que el gimnasio de Iris no está a oscuras: al vencer a una médium se le
-    apaga la vela, pero no hay luz alrededor de cada una. Las escenas de Arceus y de Celebi salen con EVENTS.
+11. Los mecanismos de los gimnasios están hechos (ver el histórico). Las escenas de Arceus y de Celebi salen con EVENTS.
 14. Wi-Fi y Salón Unión (FASE MULTIJUGADOR).
 
-**Lo de la gente con los Pokémon:** los dos que se dejan en la guardería no se ven en el patio; las cartas de DS no están en el catálogo, así que la que lleva el
-Spearow prestado es una de GBA y sin palabras.
+**Lo de la gente con los Pokémon:** las cartas de DS no están en el catálogo, así que la que lleva el
+Spearow prestado es una de GBA, con el texto de la suya.
 
 **Lo que no está de los guiones del original** (lo dice el extractor al acabar; casi todo son órdenes de salas de conexión):
 
@@ -1125,7 +1122,6 @@ Spearow prestado es una de GBA y sin palabras.
   otros diez rivales de la Casa del Entrenador y las contraseñas de Primo (huevos y fondos de caja: ningún personaje las da, se repartían fuera del juego).
 - *No se hacen*: el Parque Compi (traía Pokémon de cartuchos de GBA), lo que solo es con el lápiz (Caja Moda y adornos de las fotos), grabar a Chatot con el micrófono, el Geonet,
   las hojas brillantes (con su corona y su diploma), que solo se ven en el resumen de la DS.
-- *Detalle*: el marinero del S.S. Aqua no se gira según de dónde se venga.
 
 **Detalles que no casan del todo:** en la Zona Safari, entre dos zonas
 pegadas de lado se pierde una franja de 2 a 4 puntos de las copas de los árboles de la de al lado. Los premios Pokémon del casino que cambian según la versión

@@ -82,7 +82,7 @@ const ORDERS: readonly (readonly [string, string])[] = [
   ['BufferDaycareMonGrowth VAR_SPECIAL_RESULT, 1', 'copyvar VAR_0x8012 VAR_0x8004; copyvar VAR_0x8004 1; specialvar VAR_RESULT GetNumLevelsGainedFromDaycare; copyvar VAR_0x8004 VAR_0x8012'],
   ['BufferDaycareWithdrawCost VAR_SPECIAL_x8004, 1', 'copyvar VAR_0x8012 VAR_0x8004; copyvar VAR_0x8004 1; special GetDaycareCostAndPrepareString; copyvar VAR_0x8004 VAR_0x8012; copyvar VAR_0x8004 VAR_0x8005'],
   ['RetrieveDaycareMon VAR_SPECIAL_RESULT, 1', 'copyvar VAR_0x8012 VAR_0x8004; copyvar VAR_0x8004 1; specialvar VAR_RESULT TakePokemonFromDaycare; copyvar VAR_0x8004 VAR_0x8012'],
-  ['UpdateDaycareMonObjects', ''],
+  ['UpdateDaycareMonObjects', 'getdaycaregfx VAR_OBJ_GFX_ID_D VAR_OBJ_GFX_ID_E VAR_0x801A VAR_0x801A; removeobject 250; call_if_ge VAR_RESULT 1 {addobject 250; return}; removeobject 251; call_if_ge VAR_RESULT 2 {addobject 251; return}'],
   ['EggHatchAnim', ''],
   // La bici.
   ['SetBikeStateLock 1', 'setflag FLAG_SYS_CYCLING_ROAD'],

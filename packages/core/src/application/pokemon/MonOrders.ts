@@ -187,7 +187,7 @@ export class MonOrders {
     }, this.random).toJSON();
     const mon: PokemonData = {
       ...created, nickname: trade.nickname, personality: trade.personality, heldItemId: trade.heldItem, met: { level, mapSection: this.host.section() },
-      ...(trade.heldItem && isMailItem(letters, trade.heldItem) ? { mail: { itemId: trade.heldItem, words: EMPTY_LETTER, author: trade.otName, authorId: trade.otId, species: trade.species } } : {}),
+      ...(trade.heldItem && isMailItem(letters, trade.heldItem) ? { mail: { itemId: trade.heldItem, words: EMPTY_LETTER, ...(trade.letter ? { letter: trade.letter } : {}), author: trade.otName, authorId: trade.otId, species: trade.species } } : {}),
     };
     const updated = player.withParty([...player.data.party, mon].map((one) => PokemonInstance.create(one)));
     if (!updated.ok) return 0;

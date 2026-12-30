@@ -367,6 +367,8 @@ export interface ScriptEnvironment {
   readonly pokedex?: () => PokedexSummary;
   /** El guion del evento especial que espera al jugador (`waitingEvent`), o `null`. */
   readonly eventGift?: () => string | null;
+  /** El mapa del que se viene por la última puerta. */
+  readonly cameFrom?: string | null;
   /** Nombre de un objeto por su id (potion -> POTION). */
   readonly itemName?: (itemId: string) => string;
   /** Nombre de un movimiento por su id. */
@@ -844,6 +846,10 @@ export class ScriptEngine {
         // trywondercardscript: el guion del evento que espera, si lo hay; al volver (returnram), sigue el del repartidor.
         case 'trywondercardscript':
           jump(env.eventGift?.() ?? undefined, true);
+          continue;
+        // De dónde se viene (ScrCmd_GetPreviousMapId): <variable> <mapa> <valor si es ese>.
+        case 'camefrom':
+          if (env.cameFrom === String(a1)) setVar(a0, value(cmd.args[2]));
           continue;
         case 'mon':
           return finish({ kind: 'mon_order', name: String(a0), resultVar: typeof a1 === 'string' ? a1 : null, args: cmd.args.slice(2).map((arg) => (typeof arg === 'string' && !arg.startsWith('VAR_') ? arg : value(arg))) });

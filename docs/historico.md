@@ -1571,3 +1571,7 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
 - **Eventos de HeartGold y `givemon` completo (2026-12-30).** El repartidor de las tiendas entrega la Piedra Misteriosa, un Pichu variocolor, Celebi, Shaymin y los dos Arceus, y con ellos salen las
   escenas del original (Latios, Pichu Picoreja, Giovanni, la Gracídea y las Ruinas Sinjoh). `givemon` lee todos los datos de expansion: antes solo miraba la especie y el nivel, y el Castform del
   Instituto Meteorológico venía sin su Agua Mística. Pruebas en `giftMon`, `gifts` y `johtoEvents`.
+- **Detalles de HeartGold (2026-12-30).** Las cuatro porterías de la prueba de la pelota, cada una girada a su esquina; las estatuas de la sala de la amistad, de piedra (`stone`) y con su Pokémon:
+  tomaban el dibujo antes de que el guion lo pusiera y salía otro personaje. El gimnasio de Iris, a oscuras, con luz alrededor de cada vela (`lights` del mapa, `LightLayer`). Los dos de la guardería pasean
+  por el jardín (`pen`: un cercado por el que se mueven aunque el suelo sea macizo). El marinero del S.S. Aqua se gira hacia quien viene del barco (orden `camefrom`). La carta del Spearow se lee
+  (`letter`). Todo son añadidos del motor que los otros juegos no usan. Pruebas en `johtoLooks` (Chromium), `johtoMons` y `johtoPlaces`.

@@ -11,7 +11,7 @@ import { MENU_DEPTH, textureKey, type MenuContext } from './ui';
 export const athleticsPath = (name: string): string => `athletics/${name}.png`;
 /** Las tiras de dibujos y lo que mide cada uno. */
 export const ATHLETIC_STRIPS: Readonly<Record<string, number>> = {
-  hurdle: 64, item: 64, obstacle: 48, pennant: 32, carried: 32, zone: 72, points: 32, brick: 72, spot: 40, disc: 32, lamp: 24, bigWall: 72, wall: 40, mud: 72, hit: 64, snowball: 40, splash: 64, ball: 32, bigBall: 48,
+  hurdle: 64, item: 64, obstacle: 48, pennant: 32, carried: 32, zone: 72, points: 32, brick: 72, spot: 40, disc: 32, lamp: 24, bigWall: 72, wall: 40, mud: 72, hit: 64, snowball: 40, splash: 64, ball: 32, bigBall: 48, net: 64, post: 32,
   stunned: 40, tired: 48, rush: 72, count: 72, rings: 40, shadow: 32, digits: 16, chosen: 24, medals: 32, stars: 16, crown: 32,
 };
 /** Los fondos de cada prueba. */
@@ -19,7 +19,7 @@ const FIELDS: readonly (readonly string[])[] = [
   ['hurdle_0', 'hurdle_1', 'hurdle_2', 'hurdle_goal'], ['pennant_field'], ['circle_field'], ['block_field'], ['disc_sea', 'disc_field'], ['lamp_top', 'lamp_bottom', 'lamp_posts'], ['relay', 'relay_stands', 'relay_front'], ['ring_field'], ['snow_field'], ['goal_field'],
 ];
 /** Las pruebas que se pintan de forma distinta. */
-const [HURDLES, LAMPS, RELAY] = [0, 5, 6] as const;
+const [HURDLES, LAMPS, RELAY, GOALS] = [0, 5, 6, 9] as const;
 
 /** La prueba se piensa en una pantalla de 256 × 192: se ve el centro, y arriba y abajo lo que haga falta. */
 const SCREEN = { left: 8, spare: 32, width: 240, height: 160, bar: 14 } as const;
@@ -31,6 +31,11 @@ export const TEAM_COLORS = [0xe84048, 0x4090f0, 0x30b048, 0xf0c020] as const;
 const LANES = { start: 412, runner: 136, plain: 128, tile: 256, left: 8, width: 80 } as const;
 /** De la de relevos: la meta pintada y el trozo liso. */
 const OVAL = { line: 80, thick: 16, plain: 256 } as const;
+/** Las porterías, una por equipo: el centro, lo girado que va el dibujo y dónde se clavan sus dos postes. */
+const NETS = [
+  { x: 32, y: 48, angle: 0, posts: [[64, 24], [8, 80]] }, { x: 224, y: 48, angle: 90, posts: [[192, 24], [248, 80]] },
+  { x: 32, y: 160, angle: 270, posts: [[64, 184], [8, 128]] }, { x: 224, y: 160, angle: 180, posts: [[192, 184], [248, 128]] },
+] as const;
 /** El dibujo de cada puntuación, en las tiras que las llevan. */
 const POINTS = [1, 2, 3, 5] as const;
 /** Lo que se ve encima de un Pokémon según cómo esté. */
@@ -92,7 +97,7 @@ class Stamps {
     if (!this.scene.textures.exists(texture)) return null;
     const image = this.images[this.used] ?? this.scene.add.image(0, 0, texture).setScrollFactor(0);
     this.images[this.used++] = image;
-    return image.setTexture(texture, frame).setPosition(Math.round(x), Math.round(y)).setOrigin(...origin).setDepth(depth).setScale(1).setAlpha(1).setCrop().setVisible(true);
+    return image.setTexture(texture, frame).setPosition(Math.round(x), Math.round(y)).setOrigin(...origin).setDepth(depth).setScale(1).setAngle(0).setAlpha(1).setCrop().setVisible(true);
   }
 
   /** Acaba el fotograma: se esconde lo que ha sobrado. */
@@ -172,6 +177,7 @@ export class AthleticsField {
     const shift = this.follow(view);
     this.moveBacks(view, shift);
     this.dents.clear();
+    if (this.index === GOALS) this.nets(shift);
     for (const thing of view.things) this.thing(thing, shift);
     for (const actor of view.actors) this.actor(actor, shift);
     this.gauges(view);
@@ -201,6 +207,14 @@ export class AthleticsField {
       // El mar se mueve despacio; el suelo de las lámparas va debajo del cielo.
       const down = this.index === LAMPS && i > 0 ? 128 : 0;
       back.setPosition(-shift.x, down - shift.y);
+    });
+  }
+
+  /** Las porterías: los postes, en el suelo; la red, por delante de los Pokémon. */
+  private nets(shift: { readonly x: number; readonly y: number }): void {
+    NETS.forEach(({ x, y, angle, posts }, team) => {
+      posts.forEach(([postX, postY], i) => this.stamps.put(this.key('post'), team * 2 + i, postX - shift.x, postY - shift.y, BASES));
+      this.stamps.put(this.key('net'), 0, x - shift.x, y - shift.y, ABOVE - 1)?.setAngle(angle);
     });
   }
 

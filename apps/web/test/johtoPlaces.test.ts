@@ -122,4 +122,19 @@ describe.skipIf(!hasJohto)('lo de cada sitio de Johto', () => {
     await game.send({ type: 'player.interact' });
     expect(fights()).toHaveLength(1);
   });
+
+  it('el marinero del muelle se vuelve hacia quien viene del barco, y no hacia quien viene de la ciudad', async () => {
+    game = await inJohto('20-ss-aqua');
+    const seaman = () => game.app.session.objects.get(1)?.facing;
+    await enter(game, '20-ss-aqua', 'SSAquaOlivinePortExterior', /PortInterior/);
+    // Esta puerta es de las que se cruzan al seguir andando, ya encima.
+    await game.walk('up');
+    await game.send({ type: 'world.tick' });
+    expect([mapOf(game), seaman()]).toEqual(['SSAquaOlivinePortInterior', 'down']);
+    // Desde la ciudad se baja al muelle por el borde de abajo.
+    await game.moveTo('johto/20-ss-aqua', { mapId: 'Olivine', position: { x: 23, y: 52 }, facing: 'down' });
+    await game.walk('down');
+    await game.send({ type: 'world.tick' });
+    expect([mapOf(game), seaman()]).toEqual(['SSAquaOlivinePortInterior', 'up']);
+  });
 });

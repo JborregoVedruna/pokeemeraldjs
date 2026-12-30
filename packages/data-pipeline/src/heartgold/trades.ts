@@ -16,11 +16,12 @@ export const readTrades = (source: HeartGoldSource, texts: readonly string[], sp
     const at = (n: number): number => entry.readUInt32LE(n * 4);
     const held = at(15);
     const personality = at(14);
+    const letter = /_mail$/.test(item.get(held) ?? '');
     return {
       nickname: (texts[i] ?? '').toUpperCase(), species: species.get(at(0)) ?? '',
       ivs: { hp: at(1), attack: at(2), defense: at(3), speed: at(4), spAttack: at(5), spDefense: at(6) },
       abilityNum: personality & 1, otId: at(8) & 0xffff, otName: (texts[i + entries.length] ?? '').toUpperCase(), personality,
-      heldItem: held ? (item.get(held)?.replace(/^\w+_mail$/, LETTER) ?? null) : null, conditions: [9, 10, 11, 12, 13].map(at), sheen: at(17), requestedSpecies: species.get(at(19)) ?? '',
+      heldItem: held ? (item.get(held)?.replace(/^\w+_mail$/, LETTER) ?? null) : null, ...(letter ? { letter: 'mail.letter' } : {}), conditions: [9, 10, 11, 12, 13].map(at), sheen: at(17), requestedSpecies: species.get(at(19)) ?? '',
     } as unknown as InGameTrade;
   });
 };

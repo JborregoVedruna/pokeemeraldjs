@@ -347,6 +347,9 @@ describe('un guion entero', () => {
 
 describe('preguntar por alguien del mapa', () => {
   it('su casilla se pregunta al motor y se cuenta como en el original; quien sigue al jugador está donde él', () => {
+    // De dónde se viene: los dos muelles, por el número de su cubierta; sin ellos, un cero.
+    expect(single('GetPreviousMapId VAR_TEMP_x4000')).toBe('setvar VAR_TEMP_0 0');
+    expect(single('GetPreviousMapId VAR_TEMP_x4000', contextOf({ map: (n) => (n === '330' ? { name: 'Muelle', origin: { x: 0, z: 0 } } : null) }))).toBe('setvar VAR_TEMP_0 0; camefrom VAR_TEMP_0 Muelle 330');
     expect(single('GetPersonCoords obj_T20_silver, VAR_TEMP_x4000, VAR_TEMP_x4001')).toBe('getobjectxy obj_T20_silver VAR_TEMP_0 VAR_TEMP_1; addvar VAR_TEMP_0 100; addvar VAR_TEMP_1 200');
     expect(single('GetPersonCoords obj_partner_poke, VAR_TEMP_x4000, VAR_TEMP_x4001')).toContain('getplayerxy VAR_TEMP_0 VAR_TEMP_1');
   });

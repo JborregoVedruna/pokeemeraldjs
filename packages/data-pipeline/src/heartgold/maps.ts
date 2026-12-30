@@ -31,6 +31,10 @@ const MAP_TYPES: Readonly<Record<string, string>> = {
 const WEATHER: Readonly<Record<string, string>> = { 1: 'rain', 5: 'snow' };
 /** El `weather` de las cuevas a oscuras, que piden Destello. */
 const DARK = '11';
+/** El gimnasio de Iris, a oscuras (GymmickInit_Ecruteak): alumbran las médium que llevan una vela, y lo que alumbra cada una (gym04spot), en puntos. */
+const CANDLELIT = { code: 'T27GYM0101', lights: { itako: 40 } } as const;
+/** Las luces de un mapa a oscuras por el código de su cabecera, o nada si se ve entero. */
+export const lightsOf = (code: string): Pick<WorldMapData, 'lights'> => (code === CANDLELIT.code ? { lights: CANDLELIT.lights } : {});
 
 /** Los fondos de combate que no se deducen de la casilla: los de la Liga. */
 const BATTLE_SCENES: ReadonlySet<string> = new Set(['BATTLE_BG_WILL', 'BATTLE_BG_KOGA', 'BATTLE_BG_BRUNO', 'BATTLE_BG_KAREN', 'BATTLE_BG_LANCE']);
@@ -197,7 +201,7 @@ export const extractMap = (context: MapContext, place: Place): ExtractedMap => {
     regionName: context.sections.get(section) ?? null, showMapName: mapType !== 'indoor', regionMapSection: section, mapType,
     ...(BATTLE_SCENES.has(scene) ? { battleScene: scene.replace(/^BATTLE_BG_/, '').toLowerCase() } : {}),
     allowCycling: fields['bikeAllowed'] === 'TRUE', allowRunning: true, allowEscaping: fields['escapeRopeAllowed'] === 'TRUE',
-    weather: WEATHER[fields['weather'] ?? ''] ?? 'none', ...(fields['weather'] === DARK ? { requiresFlash: true } : {}),
+    weather: WEATHER[fields['weather'] ?? ''] ?? 'none', ...(fields['weather'] === DARK ? { requiresFlash: true } : {}), ...lightsOf(header.code),
     tiledAsset: `maps/${place.name}.tmj`,
   };
   return { data, machineSheets: [...(machines?.sheets ?? []), ...(safari ? extractObjects(world.source).sheets : [])], tiled: tiledOf(place.name, frame, ids, book, sheet), sheet, animations: book.animations() };
