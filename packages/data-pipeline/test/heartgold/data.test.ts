@@ -113,6 +113,10 @@ describe('nombres del catálogo', () => {
     expect(named('_0:\n\tSetVar VAR_A, 17\n\tGoToIfEq _1\n\tGoToIfEq _1\n\tEnd\n_1:\n\tHasItem VAR_A, 1, VAR_B\n')).toBe('ITEM_POTION');
     expect(named('_0:\n\tSetVar VAR_A, 1\n\tSetVar VAR_A, 2\n\tHasItem VAR_A, 1, VAR_B\n')).toBe('1');
     expect(named('_0:\n\tSetVar VAR_A, 1\n\tEnd\n')).toBe('1');
+    // Copiado a otra variable, sigue siendo un objeto; la cantidad, no.
+    expect(named('_0:\n\tSetVar VAR_A, 17\n\tGoTo _1\n_1:\n\tCopyVar VAR_B, VAR_A\n\tHasSpaceForItem VAR_B, VAR_C, VAR_D\n')).toBe('ITEM_POTION');
+    expect(named('_0:\n\tSetVar VAR_A, 1\n\tGoTo _1\n_1:\n\tCopyVar VAR_C, VAR_A\n\tHasSpaceForItem VAR_B, VAR_C, VAR_D\n')).toBe('1');
+    expect(named('_0:\n\tSetVar VAR_A, 17\n\tBufferItemName 0, VAR_A\n')).toBe('ITEM_POTION');
     expect(named('_0:\n\tSetVar VAR_A, 1\n')).toBe('1');
   });
 });

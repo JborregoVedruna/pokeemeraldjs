@@ -1525,3 +1525,7 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
   diploma. Algunas cosas de «una vez al día» no se renovaban nunca: sus banderas llevan ahora nombre de diarias. En el Frente, las tarjetas de rascar: tres por punto, se rascan tres
   casillas de nueve con el cursor. En el motor: `domain/world/Swarms.ts`, `domain/world/LetterWilds.ts`, `domain/gamecorner/ScratchCards.ts`, `overworld/ScratchCardsScreen.ts`, la
   orden `friendlybattle` y la acción `scratch_cards.play`. Pruebas: `johtoDaily.test.ts`, `swarms.test.ts` y `scratchCards.test.ts` (core, extractor y navegador).
+- **Repaso de los guiones de Johto.** Las máquinas de récords del Frente dicen la racha de ahora y la mejor. Fallos encontrados y arreglados en el extractor: más de cien guiones
+  daban cuatro unidades en vez de una (tomaban la cantidad por el número de un objeto); los objetos que pasan por dos variables (Piedra Lunar de los Clefairy, Lago de la
+  Furia) salían con el número de la DS; y había nombres sin valor (MT Explosión de la Ruta 5, los palos del Farfetch'd, el resultado de Sudowoodo, los bolsillos).
+  `johtoScripts.test.ts` vigila que no vuelva a quedar ninguno y `johtoPlaces.test.ts` juega el baile de los Clefairy.

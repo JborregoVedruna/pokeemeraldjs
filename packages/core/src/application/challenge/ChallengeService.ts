@@ -208,6 +208,11 @@ export class ChallengeService {
     judge: ([slot = 0, what = 0]) => this.judge(slot, what),
     repeated: () => this.repeated(),
     record: ([facility = 0, mode = 0, level = 0]) => this.kept(keptKey({ facility: CHALLENGES[facility] ?? 'tower', mode, level })).record,
+    // La racha que sigue viva en esa instalación, aunque ahora no se esté jugando.
+    kept_streak: ([facility = 0, mode = 0, level = 0]) => {
+      const { alive, streak } = this.kept(keptKey({ facility: CHALLENGES[facility] ?? 'tower', mode, level }));
+      return alive ? streak : 0;
+    },
     trophy: () => this.trophy(true),
     next_trophy: () => this.trophy(false),
     ribbon: () => (this.current().beaten ? 1 : 0),

@@ -43,6 +43,12 @@ describe.skipIf(!hasJohto)('la historia de HeartGold, de verdad', () => {
     const { game } = j;
     const heard = game.said.length;
     await play(j);
+    // Si se ha perdido un combate (se despierta en casa o en un Centro), se cura y se vuelve a intentar, como haría un jugador.
+    const lost = (): boolean => game.app.session.lastBattleOutcome === 'lose' && missing(j, leaves).length > 0;
+    for (let tries = 0; tries < 3 && lost(); tries++) {
+      j.strengthen();
+      await play(j);
+    }
     expect(missing(j, leaves)).toEqual([]);
     expect(badTexts(game.said.slice(heard))).toEqual([]);
     await breathe();

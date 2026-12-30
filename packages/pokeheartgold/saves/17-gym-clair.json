@@ -1,6 +1,6 @@
 {
  "version": 1,
- "savedAt": "2026-12-23T12:00:15.180Z",
+ "savedAt": "2026-12-23T12:00:16.280Z",
  "player": {
   "name": "Leo",
   "gender": "male",
@@ -1060,7 +1060,7 @@
     }
    ]
   },
-  "money": 45804,
+  "money": 42204,
   "flags": [
    "FLAG_UNK_1A0",
    "FLAG_HIDE_BLACKTHRON_DEN_GUARD_ASIDE",
@@ -1160,6 +1160,7 @@
    "FLAG_GOT_SAVE_BUTTON",
    "FLAG_GOT_OPTIONS_BUTTON",
    "FLAG_VISITED_NEW_BARK",
+   "FLAG_HIDE_CAMERON",
    "FLAG_GOT_STARTER",
    "FLAG_HIDE_NEW_BARK_MARILL",
    "FLAG_HIDE_NEW_BARK_FRIEND",
@@ -1287,7 +1288,6 @@
    "FLAG_UNK_96A",
    "FLAG_UNK_1DA",
    "FLAG_UNK_1DB",
-   "FLAG_HIDE_CAMERON",
    "FLAG_UNK_0F5",
    "FLAG_UNK_249",
    "FLAG_DEFEATED_TRAINER_LEADER_JASMINE_JASMINE",
@@ -1368,21 +1368,18 @@
   "vars": {
    "VAR_SCENE_PLAYERS_HOUSE_1F": 2,
    "VAR_OBJ_GFX_ID_0": 449,
-   "VAR_PLACE_T20R0101_DOCTOR_X": 6,
-   "VAR_PLACE_T20R0101_DOCTOR_Y": 5,
    "VAR_STARTER_MON": 0,
    "VAR_STARTER_SPECIES": 152,
    "VAR_SCENE_ELMS_LAB": 7,
    "VAR_SCENE_NEW_BARK_TOWN_OW": 3,
    "VAR_SCENE_NEW_BARK_WEST_EXIT": 1,
-   "VAR_PLACE_T21_GSRIVEL_X": 52,
-   "VAR_PLACE_T21_GSRIVEL_Y": 14,
    "VAR_SCENE_CHERRYGROVE_CITY_OW": 4,
    "VAR_SCENE_ROUTE_30_OW": 3,
    "VAR_SCENE_MR_POKEMONS_HOUSE": 2,
    "VAR_UNK_408B": 0,
    "VAR_SCENE_ROUTE_30_PHONE_CALL": 1,
    "VAR_OBJ_GFX_ID_1": 449,
+   "VAR_MACHINE_LIFT": 0,
    "VAR_SCENE_VIOLET_CITY_OW": 3,
    "VAR_UNK_4075": 2,
    "VAR_UNK_4080": 4,
@@ -1390,17 +1387,16 @@
    "VAR_FARFETCHD1_STICKS2": 2,
    "VAR_FARFETCHD2_STICKS4": 2,
    "VAR_UNK_40F4": 1,
-   "VAR_PLACE_D36R0101_TSURE_POKE_STATIC_FARFETCHD_X": 22,
-   "VAR_PLACE_D36R0101_TSURE_POKE_STATIC_FARFETCHD_Y": 57,
-   "VAR_PLACE_D36R0101_TSURE_POKE_STATIC_FARFETCHD_2_X": 38,
-   "VAR_PLACE_D36R0101_TSURE_POKE_STATIC_FARFETCHD_2_Y": 49,
+   "VAR_MACHINE_WEBS": 0,
+   "VAR_MACHINE_SPIDER_1": 0,
+   "VAR_MACHINE_SPIDER_2": 1,
+   "VAR_MACHINE_SPIDER_3": 2,
+   "VAR_MACHINE_SPIDER_4": 7,
    "VAR_FARFETCHD2_STICKS1": 2,
    "VAR_FARFETCHD2_STICKS2": 2,
    "VAR_FARFETCHD2_STICKS3": 2,
    "VAR_UNK_410A": 2,
    "VAR_UNK_40DA": 1,
-   "VAR_WEEK_START": 0,
-   "VAR_WEEKDAY": 0,
    "VAR_UNK_40A6": 1,
    "VAR_ROAMER_RELEASED": 1,
    "VAR_UNK_40A1": 1,
@@ -1412,6 +1408,8 @@
    "VAR_UNK_4078": 1,
    "VAR_UNK_4125": 0,
    "VAR_SCENE_LIGHTHOUSE_JASMINE": 3,
+   "VAR_MACHINE_WINCH": 1,
+   "VAR_MACHINE_FALLS": 1,
    "VAR_UNK_4116": 2,
    "VAR_UNK_40EB": 0,
    "VAR_UNK_4092": 1,
@@ -1439,12 +1437,13 @@
    "VAR_ROCKET_TRAP_KOFFING_5": 1,
    "VAR_ROCKET_TRAP_GEODUDE_5": 1,
    "VAR_UNK_40F8": 0,
-   "VAR_PLACE_D23R0101_ROCKETM_X": 24,
-   "VAR_PLACE_D23R0101_ROCKETM_Y": 5,
    "VAR_UNK_409F": 1,
    "VAR_UNK_40E7": 2,
    "VAR_UNK_40A0": 1,
    "VAR_UNK_407A": 1,
+   "VAR_MACHINE_PLATFORM_1": 0,
+   "VAR_MACHINE_PLATFORM_2": 0,
+   "VAR_MACHINE_PLATFORM_3": 0,
    "VAR_UNK_4120": 0
   },
   "pokedex": {
@@ -1462,6 +1461,7 @@
     "metapod",
     "gastly",
     "quilava",
+    "weedle",
     "clefairy",
     "miltank",
     "sudowoodo",
@@ -1484,8 +1484,8 @@
     "grimer",
     "murkrow",
     "seel",
-    "piloswine",
     "dewgong",
+    "piloswine",
     "weezing",
     "golbat",
     "sneasel",
@@ -1506,36 +1506,36 @@
    "badge7"
   ],
   "repelStepsLeft": 0,
-  "playTimeMs": 14300,
+  "playTimeMs": 15390,
   "clockStartDay": 20810,
   "lastDailyUpdate": 20810,
   "respawn": "HEAL_LOCATION_NEW_BARK",
   "stats": {
    "steps": 155,
-   "total_battles": 30,
-   "trainer_battles": 24,
+   "total_battles": 31,
+   "trainer_battles": 25,
    "wild_battles": 6
   },
   "roamers": [
    {
     "mon": {
-     "uid": "raikou-eb4386f3-8ae4c85b",
+     "uid": "raikou-041e68d7-c7b582bf",
      "speciesId": "raikou",
      "nickname": null,
      "level": 40,
      "experience": 80000,
-     "personality": 3947071219,
-     "nature": "rash",
+     "personality": 69101783,
+     "nature": "impish",
      "gender": "genderless",
      "shiny": false,
      "abilityId": "pressure",
      "ivs": {
-      "hp": 5,
-      "attack": 17,
-      "defense": 17,
-      "speed": 0,
-      "spAttack": 11,
-      "spDefense": 6
+      "hp": 22,
+      "attack": 10,
+      "defense": 2,
+      "speed": 20,
+      "spAttack": 5,
+      "spDefense": 30
      },
      "evs": {
       "hp": 0,
@@ -1546,14 +1546,14 @@
       "spDefense": 0
      },
      "stats": {
-      "hp": 124,
-      "attack": 79,
+      "hp": 130,
+      "attack": 77,
       "defense": 71,
-      "speed": 97,
-      "spAttack": 111,
-      "spDefense": 78
+      "speed": 105,
+      "spAttack": 89,
+      "spDefense": 97
      },
-     "currentHp": 124,
+     "currentHp": 130,
      "status": {
       "kind": "none"
      },
@@ -1588,23 +1588,23 @@
    },
    {
     "mon": {
-     "uid": "entei-417166bd-24219765",
+     "uid": "entei-7e7601c1-13360ee9",
      "speciesId": "entei",
      "nickname": null,
      "level": 40,
      "experience": 80000,
-     "personality": 1097950909,
-     "nature": "lax",
+     "personality": 2121662913,
+     "nature": "jolly",
      "gender": "genderless",
      "shiny": false,
      "abilityId": "pressure",
      "ivs": {
-      "hp": 9,
-      "attack": 26,
-      "defense": 30,
-      "speed": 9,
-      "spAttack": 15,
-      "spDefense": 12
+      "hp": 21,
+      "attack": 7,
+      "defense": 11,
+      "speed": 0,
+      "spAttack": 8,
+      "spDefense": 26
      },
      "evs": {
       "hp": 0,
@@ -1615,14 +1615,14 @@
       "spDefense": 0
      },
      "stats": {
-      "hp": 145,
-      "attack": 107,
-      "defense": 93,
-      "speed": 88,
-      "spAttack": 83,
-      "spDefense": 62
+      "hp": 150,
+      "attack": 99,
+      "defense": 77,
+      "speed": 93,
+      "spAttack": 72,
+      "spDefense": 75
      },
-     "currentHp": 145,
+     "currentHp": 150,
      "status": {
       "kind": "none"
      },

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { trainerFlag } from '@pokejs/core';
-import { badTexts, dataWith, hasJohto, JOHTO, startGame, type Answers, type Game } from './harness';
+import { badTexts, dataWith, hasJohto, JOHTO, startGame, startTime, type Answers, type Game } from './harness';
 
 /** HeartGold desde una de sus partidas; se elige siempre lo que diga `answers`. */
 const inJohto = async (save: string, answers: Answers = {}): Promise<Game> => startGame(`johto/${save}`, { showMessage: async () => true, ...answers }, 7, {}, JOHTO);
@@ -75,6 +75,37 @@ describe.skipIf(!hasJohto)('lo de cada sitio de Johto', () => {
         expect(mapOf(game)).toBe(to);
       }
     });
+  });
+
+  it.each([['el lunes por la noche', 21, 'MountMoonSquareClefairyEvent'], ['otro día', 24, 'MountMoonSquare']])('los Clefairy de la Plaza Monte Luna bailan %s', async (_, day, map) => {
+    const noon = startTime.at;
+    // Las ocho de la tarde del reloj del aparato.
+    startTime.at = new Date(2026, 11, Number(day), 20).getTime();
+    try {
+      game = await inJohto('29-red');
+      const cave = await dataWith({}, JOHTO).getMap('MountMoon' as never);
+      const door = cave.data.warps.find((w) => w.destinationMap === 'MountMoonSquareEntrance')!;
+      await game.moveTo('johto/29-red', { mapId: 'MountMoon', position: door.at, facing: 'up' });
+      const exit = (await dataWith({}, JOHTO).getMap('MountMoonSquareEntrance' as never)).data.warps[door.destinationWarpId]!;
+      await game.moveTo('johto/29-red', { mapId: 'MountMoonSquareEntrance', position: { x: exit.at.x, y: exit.at.y + 1 }, facing: 'down' });
+      // Se baja a la flecha de la salida y se empuja hacia fuera.
+      for (let i = 0; i < 3 && mapOf(game) === 'MountMoonSquareEntrance'; i++) await game.walk('down');
+      await game.send({ type: 'world.tick' });
+      expect(mapOf(game)).toBe(map);
+      if (map === 'MountMoonSquare') return;
+      // Al acercarse bailan, huyen y dejan una Piedra Lunar.
+      await game.moveTo('johto/29-red', { mapId: map, position: { x: 9, y: 17 }, facing: 'up' });
+      await game.walk('up');
+      await game.send({ type: 'world.tick' });
+      expect(player(game).getVar('VAR_UNK_40F6')).toBe(1);
+      await game.goTo(10, 12);
+      await game.walk('right');
+      await game.send({ type: 'player.interact' });
+      expect(player(game).inventory.quantityOf('moon_stone' as never)).toBeGreaterThan(0);
+      expect(badTexts(game.said)).toEqual([]);
+    } finally {
+      startTime.at = noon;
+    }
   });
 
   it('el Alto Mando se reta otra vez al volver a la Meseta Añil', async () => {

@@ -1,6 +1,6 @@
 {
  "version": 1,
- "savedAt": "2026-12-23T12:00:06.950Z",
+ "savedAt": "2026-12-23T12:00:07.930Z",
  "player": {
   "name": "Leo",
   "gender": "male",
@@ -1205,21 +1205,18 @@
   "vars": {
    "VAR_SCENE_PLAYERS_HOUSE_1F": 2,
    "VAR_OBJ_GFX_ID_0": 449,
-   "VAR_PLACE_T20R0101_DOCTOR_X": 6,
-   "VAR_PLACE_T20R0101_DOCTOR_Y": 5,
    "VAR_STARTER_MON": 0,
    "VAR_STARTER_SPECIES": 152,
    "VAR_SCENE_ELMS_LAB": 7,
    "VAR_SCENE_NEW_BARK_TOWN_OW": 3,
    "VAR_SCENE_NEW_BARK_WEST_EXIT": 1,
-   "VAR_PLACE_T21_GSRIVEL_X": 52,
-   "VAR_PLACE_T21_GSRIVEL_Y": 14,
    "VAR_SCENE_CHERRYGROVE_CITY_OW": 4,
    "VAR_SCENE_ROUTE_30_OW": 3,
    "VAR_SCENE_MR_POKEMONS_HOUSE": 2,
    "VAR_UNK_408B": 0,
    "VAR_SCENE_ROUTE_30_PHONE_CALL": 1,
    "VAR_OBJ_GFX_ID_1": 449,
+   "VAR_MACHINE_LIFT": 0,
    "VAR_SCENE_VIOLET_CITY_OW": 3,
    "VAR_UNK_4075": 2,
    "VAR_UNK_4080": 4,
@@ -1227,10 +1224,11 @@
    "VAR_FARFETCHD1_STICKS2": 2,
    "VAR_FARFETCHD2_STICKS4": 2,
    "VAR_UNK_40F4": 1,
-   "VAR_PLACE_D36R0101_TSURE_POKE_STATIC_FARFETCHD_X": 22,
-   "VAR_PLACE_D36R0101_TSURE_POKE_STATIC_FARFETCHD_Y": 57,
-   "VAR_PLACE_D36R0101_TSURE_POKE_STATIC_FARFETCHD_2_X": 38,
-   "VAR_PLACE_D36R0101_TSURE_POKE_STATIC_FARFETCHD_2_Y": 49,
+   "VAR_MACHINE_WEBS": 0,
+   "VAR_MACHINE_SPIDER_1": 0,
+   "VAR_MACHINE_SPIDER_2": 1,
+   "VAR_MACHINE_SPIDER_3": 2,
+   "VAR_MACHINE_SPIDER_4": 7,
    "VAR_FARFETCHD2_STICKS1": 2,
    "VAR_FARFETCHD2_STICKS2": 2,
    "VAR_FARFETCHD2_STICKS3": 2
@@ -1249,7 +1247,8 @@
     "kakuna",
     "metapod",
     "gastly",
-    "quilava"
+    "quilava",
+    "weedle"
    ],
    "caught": [
     "chikorita"
@@ -1260,7 +1259,7 @@
    "badge2"
   ],
   "repelStepsLeft": 0,
-  "playTimeMs": 6620,
+  "playTimeMs": 7600,
   "clockStartDay": 20810,
   "lastDailyUpdate": 20810,
   "respawn": "HEAL_LOCATION_NEW_BARK",

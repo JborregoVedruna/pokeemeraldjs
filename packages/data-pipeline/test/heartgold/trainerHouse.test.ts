@@ -73,7 +73,10 @@ describe('órdenes sueltas', () => {
     expect(single('CheckKyogreGroudonInParty VAR_SPECIAL_x8005')).toContain('count_species VAR_0x8005');
     expect(single('UnlockRandomTrendySaying VAR_SPECIAL_RESULT, 0')).toContain('special HipsterTryTeachWord');
     expect(single('CheckAllTrendySayingsUnlocked VAR_SPECIAL_RESULT')).toBe('setvar VAR_RESULT 0');
-    expect(single('RandomChance VAR_SPECIAL_RESULT, 30')).toContain('random 101');
+    // La probabilidad va delante; la variable, detrás.
+    expect(single('RandomChance 30, VAR_TEMP_x4000')).toMatch(/random 101.*call_if_le VAR_TEMP_0 30/);
+    expect(single('GetItemPocket ITEM_POTION, VAR_SPECIAL_RESULT')).toBe('checkitemtype ITEM_POTION');
+    expect([single('SetVar VAR_TEMP_x4000, POCKET_KEY_ITEMS'), single('SetVar VAR_TEMP_x4000, BATTLE_OUTCOME_MON_CAUGHT'), single('SetVar VAR_TEMP_x4000, TM_EXPLOSION')]).toEqual(['setvar VAR_TEMP_0 4', 'setvar VAR_TEMP_0 4', 'setvar VAR_TEMP_0 ITEM_TM_EXPLOSION']);
     expect(single('LanceFlyAway 8, 10')).toBe('playse SE_M_FLY; fadescreen 1; removeobject 9; removeobject 11; fadescreen 0');
     expect(single('OpenMailbox')).toBe('special BedroomPC; waitstate');
     expect(single('CountMailboxMessages VAR_SPECIAL_RESULT')).toBe('setvar VAR_RESULT 1');

@@ -61,7 +61,7 @@ import { TRADE_BANK, readTrades } from './trades';
 import { CLASS_NAME_BANK } from './ids';
 import { challengePictures, extractChallenges } from './challengeData';
 import { extractTrainers } from './trainers';
-import { UNKNOWN_TEXT, flagName, variableName } from './translate';
+import { RECORD_TEXTS, UNKNOWN_TEXT, flagName, variableName } from './translate';
 import { HeartGoldWorld } from './world';
 
 /** De dónde se lee y dónde se escribe. */
@@ -389,7 +389,7 @@ class HeartGoldExtraction {
       return header ? [{ name: place.name, header, origin: { x, z } }] : [];
     });
     const missing = new Map<string, number>();
-    const own: Record<string, AnyLabel> = { ...trainers, ...shopScripts(source, machines, hasItem, { mart: standard('std_pokemart'), special: standard('std_special_mart') }), ...healScripts(base.labels, standard('std_nurse_joy'), MOM), ...clockScripts(), ...fieldMoveScripts(), ...apricornScripts(source), [UNKNOWN_TEXT]: { kind: 'text', text: '…' } };
+    const own: Record<string, AnyLabel> = { ...trainers, ...shopScripts(source, machines, hasItem, { mart: standard('std_pokemart'), special: standard('std_special_mart') }), ...healScripts(base.labels, standard('std_nurse_joy'), MOM), ...clockScripts(), ...fieldMoveScripts(), ...apricornScripts(source), [UNKNOWN_TEXT]: { kind: 'text', text: '…' }, ...Object.fromEntries(RECORD_TEXTS.map((name) => [name, { kind: 'text' as const, text: TEXTS[`records.${name}`] ?? '' }])) };
     // De la base, lo que nombran la configuración y los mapas, y lo que llama el motor por su nombre.
     const events = extracted.flatMap((m) => m.events.flatMap((e) => ('scriptId' in e && e.scriptId ? [String(e.scriptId)] : [])));
     const named = [...JSON.stringify(config).matchAll(/"(\w+)"/g)].map((m) => m[1] ?? '');

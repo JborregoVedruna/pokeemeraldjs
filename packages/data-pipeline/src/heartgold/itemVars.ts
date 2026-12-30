@@ -20,8 +20,11 @@ export const nameItems = (blocks: readonly RawBlock[], items: ReadonlyMap<number
   const usedAsItem = (variable: string, start: number, from: number, seen: Set<number>): boolean => {
     for (let [block, at] = [start, from]; block < blocks.length; block++, at = 0) {
       for (const { op, args } of (blocks[block]?.commands ?? []).slice(at)) {
-        if (TAKES_ITEM.test(op) && args.includes(variable)) return true;
+        // El objeto va lo primero, menos al escribir su nombre; lo demás es cuántos y dónde se deja la respuesta.
+        if (TAKES_ITEM.test(op) && args[op.startsWith('Buffer') ? 1 : 0] === variable) return true;
         if (op === 'CallStd' && GIVES.test(args[0] ?? '')) return variable === 'VAR_SPECIAL_x8004';
+        // Si se copia a otra variable, se sigue también esa.
+        if (/^(Copy|SetOrCopy)Var$/.test(op) && args[1] === variable && usedAsItem(args[0] ?? '', block, (blocks[block]?.commands ?? []).findIndex((c) => c.args === args) + 1, new Set(seen))) return true;
         if (args[0] === variable && /^(Set|Copy|Add|Sub|SetOrCopy)Var$/.test(op)) return false;
         for (const target of args.flatMap((arg) => byName.get(arg) ?? [])) {
           if (seen.has(target)) continue;

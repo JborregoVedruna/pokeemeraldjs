@@ -5,7 +5,7 @@
 import type { DexRating } from './ratings';
 import { WATERFALL_SPOT, effectNumber, isStageMap, spotNumber, type StageMap } from './mapStage';
 import { LEGEND_FILM } from './films';
-import type { ScriptArg, ScriptCommand } from '@pokejs/core';
+import { CHALLENGES, type ScriptArg, type ScriptCommand } from '@pokejs/core';
 import { movementType } from './events';
 import { textSlot } from './messages';
 import { innerLabel, namedScript, textLabel, type ScriptRefs } from './refs';
@@ -293,7 +293,9 @@ class BankTranslator {
     if (text.startsWith('ITEM_')) return `ITEM_${this.context.item(text).toUpperCase()}`;
     if (text.startsWith('SPECIES_')) return `SPECIES_${this.context.species(text).toUpperCase()}`;
     if (text.startsWith('MOVE_')) return `MOVE_${this.context.move(text).toUpperCase()}`;
-    const known = this.context.constants.get(text);
+    // Las MT, por el movimiento que enseñan (TM_EXPLOSION).
+    if (/^(TM|HM)_/.test(text)) return `ITEM_${text}`;
+    const known = this.context.constants.get(text) ?? SHARED_VALUES[text];
     if (known !== undefined) return known;
     if (text === 'TRUE' || text === 'FALSE') return text === 'TRUE' ? 1 : 0;
     // Las direcciones se cuentan de otra forma en DS (arriba, abajo, izquierda, derecha desde 0).
@@ -908,6 +910,11 @@ class BankTranslator {
       case 'ShowTrainerHouseIntroMessage': return this.message(TRAINER_HOUSE.intro);
       case 'TrainerHouseBattle': return [cmd('friendlybattle', TRAINER_HOUSE.trainer, TRAINER_HOUSE.defeat, TRAINER_HOUSE.level)];
       // La lotería: el número de hoy.
+      // Los récords del Frente: una pantalla en el original; aquí, un mensaje con la racha de ahora y la mejor (de la Fábrica, uno por nivel).
+      case 'OpenFrontierRecords': return Object.entries(RECORD_ROOMS).map(([n, facility]) => cmd('call_if_eq', v(b), Number(n), this.helper(...(facility === CHALLENGES.indexOf('factory') ? [0, 1] : [0]).flatMap((level) => [
+        cmd('challenge', 'kept_streak', PICK, facility, v(a), level), cmd('buffernumberstring', textSlot(0), PICK), cmd('challenge', 'record', PICK, facility, v(a), level), cmd('buffernumberstring', textSlot(1), PICK),
+        ...this.message(facility === CHALLENGES.indexOf('factory') ? RECORD_TEXTS[level + 1] ?? '' : RECORD_TEXTS[0]), cmd('waitbuttonpress'),
+      ]))));
       // Las tarjetas de rascar dejan lo que ha tocado en unas variables, de donde lo coge el guion.
       case 'ScratchOffCard': return [cmd('special', 'PlayScratchCards'), cmd('waitstate')];
       case 'GetScratchOffPrize': return [cmd('copyvar', variableName(b ?? ''), SCRATCH_VARS.items[Number(a)] ?? ''), cmd('copyvar', variableName(c ?? ''), SCRATCH_VARS.counts[Number(a)] ?? '')];
@@ -934,7 +941,8 @@ class BankTranslator {
       case 'FollowerPokeIsEventTrigger': return [cmd('setvar', variableName(c ?? ''), 0)];
       case 'CheckEventKey': return [cmd('setvar', variableName(args.at(-1) ?? ''), 0)];
       case 'GetPartySlotWithFatefulEncounter': return [cmd('setvar', variableName(a ?? ''), 255)];
-      case 'RandomChance': return [...this.into(a, cmd('random', 101)), cmd('setvar', PICK, 0), cmd('call_if_le', variableName(a ?? ''), v(b), this.helper(cmd('setvar', PICK, 1))), cmd('copyvar', variableName(a ?? ''), PICK)];
+      case 'RandomChance': return [...this.into(b, cmd('random', 101)), cmd('setvar', PICK, 0), cmd('call_if_le', variableName(b ?? ''), v(a), this.helper(cmd('setvar', PICK, 1))), cmd('copyvar', variableName(b ?? ''), PICK)];
+      case 'GetItemPocket': return this.into(b, cmd('checkitemtype', v(a)));
       // Lo que ha comprado mamá: si espera algo, qué es y recogerlo.
       case 'MomGiftCheck': return [cmd('setvar', variableName(a ?? ''), 0), cmd('call_if_ne', SAVINGS_VARS.waiting[0], 0, this.helper(cmd('setvar', variableName(a ?? ''), 1)))];
       case 'PeekMomGift': return [cmd('specialvar', KEEP, op)];
@@ -1042,6 +1050,15 @@ class BankTranslator {
 /** Órdenes que en GBA no hacen falta: la pantalla de abajo, el Pokémon que sigue al jugador (que lo lleva el motor) y preparar o soltar cosas de DS. */
 const SILENT = /^(ScriptOverlayCmd|PlayFieldMoveCutIn|StartFieldMoveEffect|FlashAction|FlashEffect|LoadPhoneDat|UpdateMapPropAnimsFromFlag96B|MapEventKeyAction|ProcessSoundplate|LoadEventSoundEffects|(Ecruteak|Fuchsia|Viridian)GymInit|EcruteakGym\w*|SetFlag99A|SetMysteryGiftActive|(Set|Clear)FlagUnk975|WaitButtonOrDpad|TryGiveShinyLeafCrown|SetSpawn|TouchscreenMenu(Show|Hide)|(Toggle|Wait)?FollowingPokemonMovement|FollowMon\w*|SetFollowMonInhibitState|SwapPlayerAndFollowMonPositions|WaitFade|RestoreOverworld|LeaveOverworld|NopVar490|Noop|Dummy\w*|DebugWatch|HoldMsg|ScrDef\w*|(Set|Wait)Signpost\w*|DoorAnimation\w*|StopSE|AddSpecialGameStat2?|IncGameStat|CheckFieldHeapFreeSize|SetSavedBottomScreenApp|(Add|Remove)WaitingIcon|ReopenStartMenuOnEnd|OpenMsg|ElevatorCurFloorBox|(Create|Remove)CameraTarget|SetPhoneCallTrigger|UnsetPhoneCallTrigger|ClearPhoneRematchSeeking|RocketCostumeFlagAction|LegendCutsceneClearBellAnimBegin)$/;
 
+/** Los nombres con número que usan guiones que no los definen: los palos del Farfetch'd, cómo acabó el combate y los bolsillos (por el número que tienen en el motor). */
+const SHARED_VALUES: Readonly<Record<string, number>> = {
+  STICKS_ACTIVE: 1, BATTLE_OUTCOME_WIN: 1, BATTLE_OUTCOME_LOSE: 2, BATTLE_OUTCOME_DRAW: 3, BATTLE_OUTCOME_MON_CAUGHT: 4, BATTLE_OUTCOME_PLAYER_FLED: 5, BATTLE_OUTCOME_FOE_FLED: 6,
+  POCKET_ITEMS: 0, POCKET_MEDICINE: 0, POCKET_BATTLE_ITEMS: 0, POCKET_MAIL: 0, POCKET_BALLS: 1, POCKET_TMHMS: 2, POCKET_BERRIES: 3, POCKET_KEY_ITEMS: 4,
+};
+/** Cada instalación del Frente (CHALLENGES), por el número que les da el guion de sus récords. */
+const RECORD_ROOMS: Readonly<Record<number, number>> = { 1: 0, 2: 1, 5: 2, 4: 3, 6: 4 };
+/** Los textos de los récords: el de siempre y los de los dos niveles de la Fábrica. */
+export const RECORD_TEXTS = ['Text_Records', 'Text_Records_Level50', 'Text_Records_OpenLevel'] as const;
 /** La variable con el número de la lotería de hoy. */
 export const LOTTERY = 'VAR_LOTTERY_NUMBER';
 /** El tutorial de captura que ve cada protagonista (0, el chico): lo da quien no es. */

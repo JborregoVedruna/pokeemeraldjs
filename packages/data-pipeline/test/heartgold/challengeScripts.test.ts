@@ -17,7 +17,7 @@ describe('los mostradores del Frente Batalla', () => {
     ['BattleTowerGetAllyMonSpeciesAndMove 0, 1, VAR_TEMP_x4000, VAR_TEMP_x4001', 'challenge ally_mon VAR_TEMP_0 0 1 0; challenge ally_mon VAR_TEMP_1 0 1 1'],
     ['GetBattlePoints VAR_TEMP_x4000', 'challenge battle_points VAR_TEMP_0'], ['GiveBattlePoints 3', 'challenge give_points 0 3'], ['TakeBattlePoints VAR_TEMP_x4000', 'challenge take_points 0 VAR_TEMP_0'], ['CheckBattlePoints 16, VAR_TEMP_x4000', 'challenge has_points VAR_TEMP_0 16'],
     ['ShowPointsBox 0, 0', 'special ShowBattlePointsWindow'], ['UpdatePointsBox', 'special UpdateBattlePointsWindow'], ['HidePointsBox', 'special CloseBattlePointsWindow'],
-    ['GetItemPocket ITEM_POTION, VAR_TEMP_x4000', 'setvar VAR_TEMP_0 0'], ['DaycareSanitizeMon 0, VAR_TEMP_x4000', 'setvar VAR_TEMP_0 0'],
+    ['DaycareSanitizeMon 0, VAR_TEMP_x4000', 'setvar VAR_TEMP_0 0'],
     ['StatJudge 2, VAR_TEMP_x4000, VAR_TEMP_x4001, VAR_TEMP_x4002', 'challenge judge VAR_TEMP_0 2 0; challenge judge VAR_TEMP_1 2 1; challenge judge VAR_TEMP_2 2 2'],
     ['BattleHallCountUsedSpecies VAR_TEMP_x4000', 'challenge used_species VAR_TEMP_0'], ['BattleHallGetTotalStreak VAR_TEMP_x4000', 'challenge total_streak VAR_TEMP_0'],
     ['BattleFactoryResetStreak 1, 0', 'challenge break 0 1 1 0'], ['BattleCastleGetPartySelection VAR_TEMP_x4000, VAR_TEMP_x4001', 'challenge chosen VAR_TEMP_0 0; challenge chosen VAR_TEMP_1 1'],

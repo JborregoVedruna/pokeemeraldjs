@@ -70,7 +70,7 @@ export const challengeCommand = ({ op, args }: RawCommand, help: ChallengeHelp):
     case 'UpdatePointsBox': return [cmd('special', 'UpdateBattlePointsWindow')];
     case 'HidePointsBox': return [cmd('special', 'CloseBattlePointsWindow')];
     // El bolsillo de un objeto solo se pregunta para nombrarlo, y la Griseosfera no se puede llevar puesta fuera de su sitio.
-    case 'GetItemPocket': case 'DaycareSanitizeMon': return [cmd('setvar', variable(b), 0)];
+    case 'DaycareSanitizeMon': return [cmd('setvar', variable(b), 0)];
     // Los juicios y los récords.
     case 'StatJudge': return [b, c, d].map((to, i) => call('judge', to, v(a), i));
     case 'BattleHallCountUsedSpecies': return [call('used_species', a)];

@@ -148,6 +148,10 @@ describe('cómo va el reto', () => {
     expect(await t.call('reset')).toEqual({ reset: true });
     await t.call('complete');
     expect(await t.value('record', CASTLE, 0, 0)).toBe(21);
+    // La racha que sigue viva se puede consultar; la perdida o la que no se ha jugado, no.
+    t.service.keep({ alive: true, streak: 7 }, 'castle:0');
+    t.service.keep({ alive: false, streak: 7 }, 'hall:0');
+    expect([await t.value('kept_streak', CASTLE, 0, 0), await t.value('kept_streak', 2, 0, 0), await t.value('kept_streak', 99, 0, 0)]).toEqual([7, 0, 0]);
   });
 
   it('los Puntos de Batalla', async () => {

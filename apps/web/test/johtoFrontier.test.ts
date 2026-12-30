@@ -198,6 +198,17 @@ describe.runIf(hasJohto)('el Frente Batalla de Johto', () => {
     t.clean();
   }, 120_000);
 
+  it('las máquinas de récords dicen la racha de ahora y la mejor; en la Fábrica, por nivel', async () => {
+    const t = await lobby('BattleFrontierBattleCastle', { menus: ['DOUBLE', 'SINGLE', 'CANCEL'], streaks: { 'castle:1': 14 } });
+    await t.play('Script_0264_004');
+    expect(t.said()).toMatch(/Win streak: 14\s+Best record: 14[^]*Win streak: 0\s+Best record: 0/);
+    t.clean();
+    const factory = await lobby('BattleFrontierBattleFactory', { menus: ['SINGLE', 'CANCEL'], streaks: { 'factory:0:1': 7 } });
+    await factory.play('Script_0264_002');
+    expect(factory.said()).toMatch(/Level 50 win streak: 0[^]*Open Level win streak: 7\s+Best record: 7/);
+    factory.clean();
+  }, 60_000);
+
   it('sin equipo que valga no se entra', async () => {
     const t = await lobby('BattleTower', { menus: ['CHALLENGE', 'DOUBLE'] });
     await t.play('Script_D31R0201_000');

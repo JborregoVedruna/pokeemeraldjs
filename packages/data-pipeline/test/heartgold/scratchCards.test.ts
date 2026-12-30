@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readScratchCards, SCRATCH_VARS, scratchCardsPictures, scratchCardsTexts } from '../../src/heartgold/scratchCards';
-import { single } from './translate.kit';
+import { RECORD_TEXTS } from '../../src/heartgold/translate';
+import { single, translate } from './translate.kit';
 import type { HeartGoldSource } from '../../src/heartgold/source';
 
 /** Un decompilado con esos ficheros. */
@@ -30,5 +31,16 @@ describe('las tarjetas de rascar del Frente', () => {
 
   it('sin sus ficheros no hay dibujos', () => {
     expect(scratchCardsPictures(sourceOf({}))).toEqual([]);
+  });
+});
+
+describe('los récords del Frente', () => {
+  it('un mensaje con la racha y la mejor; de la Fábrica, uno por nivel', () => {
+    const { labels } = translate('scr_seq_0264_000:\n\tOpenFrontierRecords VAR_SPECIAL_x8001, VAR_SPECIAL_x8000, VAR_SPECIAL_x8003\n');
+    // Cada instalación tiene su guion de ayuda: Torre, Fábrica, Castillo, Sala y Arcade.
+    const helpers = Object.entries(labels).filter(([name]) => name.includes('_Extra')).map(([, label]) => JSON.stringify(label));
+    expect(helpers).toHaveLength(5);
+    expect(helpers.map((one) => RECORD_TEXTS.filter((text) => one.includes(`"${text}"`)))).toEqual([[RECORD_TEXTS[0]], [RECORD_TEXTS[1], RECORD_TEXTS[2]], ...Array(3).fill([RECORD_TEXTS[0]])]);
+    expect(helpers.every((one) => one.includes('kept_streak') && one.includes('"record"'))).toBe(true);
   });
 });

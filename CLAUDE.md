@@ -81,7 +81,7 @@ No intentes generar todo el código a la vez. Trabajaremos de forma iterativa. A
   - **En `core` y `pokeengine`, solo añadidos nuevos, apagados en Esmeralda y Rojo Fuego** (decidido el 2026-12-29): nada de lo que hay se borra ni se cambia, y los otros dos juegos no pueden notarlo.
   - Lo que no se sepa decidir se apunta ahí mismo y se sigue con otra cosa.
   - Sus pruebas del extractor (`data-pipeline/test/heartgold/`) usan un juego en miniatura inventado: no necesitan el decompilado.
-  - **Queda:** lo de esa lista de dudas y las órdenes de guion sin traducir (las dice el extractor al acabar), casi todas de esos mismos sistemas.
+  - **Queda:** las dudas del `README.md` («Dudas por resolver»), donde está también qué órdenes de guion no se traducen y en qué fase va cada una.
 
 **ORDEN TRAS HEARTGOLD (decidido el 2026-12-29):** 1.º las MT de 4.ª generación de HeartGold (`all_learnables.json` de expansion ya dice quién aprende cada una; hoy el extractor recorta a las MT de Esmeralda), 2.º los billetes de las islas de evento, 3.º los idiomas y 4.º el multijugador.
 
