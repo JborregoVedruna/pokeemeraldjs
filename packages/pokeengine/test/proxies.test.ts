@@ -39,7 +39,7 @@ describe('los intermediarios del arranque', () => {
       battleAsk: false, battleChooseFainted: 0, battleAskName: '', battleChooseForBox: -1, chooseMoveToForget: 4, choosePokeblock: -1, choosePartyMon: -1, chooseHalfParty: null,
       bringPick: [0, 1], factorySelect: [0, 1, 2], chooseHallCell: 0, athletics: null, spinArcadeBoard: 0, factorySwap: null, isWorldFrozen: false, saveGame: false, showMessage: true,
       choose: 0, chooseFromList: -1, chooseQuantity: 0, pickDecorationSpot: null, chooseBagItem: null, chooseFlyDestination: -1, chooseAmount: 0, playEvolution: true, showPhoto: 0,
-      openSealCase: null, openAreaObjects: null, openPhotoAlbum: null, playTilePuzzle: false, playFishing: 'no_nibble', composeEasyChat: null, chooseStarter: 0, openRecap: null, showRegionMap: -1,
+      openSealCase: null, openAreaObjects: null, openDressUp: null, openPhotoAlbum: null, playTilePuzzle: false, playFishing: 'no_nibble', composeEasyChat: null, chooseStarter: 0, openRecap: null, showRegionMap: -1,
     });
   });
 

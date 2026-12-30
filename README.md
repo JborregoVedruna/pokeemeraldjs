@@ -1097,7 +1097,7 @@ catarata salen inclinadas. Se anda igual; enderezarlas como en los interiores de
 - Hecho: los dos de la guardería pasean por el jardín de la casa; la señal de los Unown saca antes las letras que faltan; el marinero del S.S. Aqua se gira; la carta del Spearow, con su texto.
 - Hecho: las contraseñas de Primo: EVENTS las dice, y se le escriben a Primo como en el original.
 - Enderezar las paredes inclinadas junto a las cataratas y quitar la franja cortada entre zonas del Safari, mapa a mapa.
-- Chatot con el micrófono. Hechas: la Caja Moda, con botones (sin lo que solo hace con otros jugadores: los diez marcos con fotos de otros se quedan vacíos hasta la FASE MULTIJUGADOR); las hojas
+- Hechas: la voz de Chatot (el navegador pide permiso para usar el micrófono; sin él, no aprende nada); la Caja Moda, con botones (sin lo que solo hace con otros jugadores: los diez marcos con fotos de otros se quedan vacíos hasta la FASE MULTIJUGADOR); las hojas
   brillantes, con su corona y su diploma, y las escenas del Pokémon que sigue al jugador.
 - Todo lo que falta de expansion (tabla «Comparación»).
 - No se hacen: el Parque Compi y el Geonet.

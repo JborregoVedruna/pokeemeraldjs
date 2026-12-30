@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import type { AudioBank, CryOptions, CryWave, IAudioPort, SongData, SoundEffect } from '@pokejs/core';
+import { VOICE, decodeVoice, type AudioBank, type CryMode, type CryOptions, type CryWave, type IAudioPort, type SongData, type SoundEffect, type VoiceCry } from '@pokejs/core';
+import { recordSecond } from '../audio/recordSecond';
 import { M4aSynth, type AudioAssets, type SongPlayer } from '../audio/M4aSynth';
 
 /** Efectos del motor -> efectos (se_*) o fanfarrias (mus_*) del juego. */
@@ -22,6 +23,9 @@ const SFX: Readonly<Record<SoundEffect, string | null>> = {
   flee: 'se_flee',
   save: 'se_save',
 };
+
+/** Las maneras de gritar en las que suena la voz grabada. */
+const VOICE_MODES: ReadonlySet<CryMode> = new Set(['normal', 'doubles', 'encounter', 'faint']);
 
 /** Lee los ficheros que genera el data-pipeline en `<base>/audio/`. */
 export const fetchAudioAssets = (baseUrl: string): AudioAssets => {
@@ -64,7 +68,8 @@ export class PhaserAudio implements IAudioPort {
   private fanfares = 0;
   private readonly musicFade: GainNode | null;
 
-  constructor(game: Phaser.Game, assetsBaseUrl: string) {
+  /** `voice`: la voz grabada de la partida, si hay. */
+  constructor(game: Phaser.Game, assetsBaseUrl: string, private readonly voice: () => VoiceCry | undefined = () => undefined) {
     const manager = game.sound;
     const context = manager instanceof Phaser.Sound.WebAudioSoundManager ? manager.context : null;
     if (context) {
@@ -267,9 +272,36 @@ export class PhaserAudio implements IAudioPort {
       gain.value = 85 / 256;
     }
     try {
-      await this.synth.playCry(speciesId, this.synth.pcmInput(this.sfxBus), options);
+      // Con la voz del jugador grita solo quien la ha aprendido, y no en los gritos cambiados (Chatot_CryPatternUsesRecording).
+      const voice = this.voice();
+      const recorded = voice?.species === speciesId && !options?.original && VOICE_MODES.has(options?.mode ?? 'normal');
+      await (recorded ? this.synth.playVoice(decodeVoice(voice.data), VOICE.rate, this.synth.pcmInput(this.sfxBus), options) : this.synth.playCry(speciesId, this.synth.pcmInput(this.sfxBus), options));
     } finally {
       if (gain && --this.ducking === 0) gain.value = this.restingLevel;
+    }
+  }
+
+  private microphone: MediaStream | null = null;
+
+  /** Pide el micrófono; el navegador pregunta al jugador la primera vez. */
+  async openMicrophone(): Promise<boolean> {
+    // Sin él (o sin permiso) no se graba nada. Fuera de https, el navegador ni lo ofrece.
+    this.microphone = this.synth ? await (globalThis.navigator?.mediaDevices?.getUserMedia({ audio: true }) ?? Promise.resolve(null)).catch(() => null) : null;
+    return this.microphone !== null;
+  }
+
+  /** Graba un segundo con el micrófono y lo suelta. */
+  async recordVoice(): Promise<Float32Array | null> {
+    if (!this.microphone) await this.openMicrophone();
+    const stream = this.microphone;
+    this.microphone = null;
+    if (!stream || !this.synth) return null;
+    try {
+      return await recordSecond(stream, this.synth.context);
+    } catch {
+      return null;
+    } finally {
+      for (const track of stream.getTracks()) track.stop();
     }
   }
 

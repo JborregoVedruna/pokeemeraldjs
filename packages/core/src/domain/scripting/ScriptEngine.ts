@@ -298,6 +298,8 @@ export type ScriptEffect =
   | { readonly kind: 'mon_order'; readonly name: string; readonly resultVar: string | null; readonly args: readonly (number | string)[] }
   /** `wardrobe <orden> <variable> <argumentos…>`: los accesorios y los fondos para vestir a los Pokémon (WardrobeService). */
   | { readonly kind: 'wardrobe'; readonly name: string; readonly resultVar: string | null; readonly args: readonly number[] }
+  /** `voicecry <has|open|record> <variable>`: la voz con la que grita un Pokémon (si la hay, pedir el micrófono y grabarla). */
+  | { readonly kind: 'voice_cry'; readonly name: string; readonly resultVar: string | null }
   /** showcontestpainting: el cuadro de un ganador (CONTEST_WINNER_*). */
   | { readonly kind: 'contest_painting'; readonly id: number }
   /** La dama de Lilycove (lady.c). */
@@ -869,6 +871,9 @@ export class ScriptEngine {
         // Los accesorios para vestir a los Pokémon: qué se hace, la variable para el resultado (0, ninguna) y lo demás.
         case 'wardrobe':
           return finish({ kind: 'wardrobe', name: String(a0), resultVar: typeof a1 === 'string' ? a1 : null, args: cmd.args.slice(2).map(value) });
+        // La voz grabada: qué se hace y la variable para el resultado (0, ninguna).
+        case 'voicecry':
+          return finish({ kind: 'voice_cry', name: String(a0), resultVar: typeof a1 === 'string' ? a1 : null });
         case 'athletics':
           return finish({ kind: 'athletics', name: String(a0), resultVar: typeof a1 === 'string' ? a1 : null, args: cmd.args.slice(2).map(value) });
         case 'specialvar': {

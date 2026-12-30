@@ -31,6 +31,7 @@ const FIELD_BADGES: Readonly<Record<string, string | null>> = {
 const OWN_MOVES: GameConfig['fieldMoves'] = {
   FIELD_MOVE_WHIRLPOOL: { move: 'whirlpool', unlockFlag: badgeFlag('BADGE_GLACIER') },
   FIELD_MOVE_HEADBUTT: { move: 'headbutt', unlockFlag: null },
+  FIELD_MOVE_CHATTER: { move: 'chatter', unlockFlag: null },
 };
 
 /** Con el traje del Team Rocket no se puede volar, navegar, trepar ni escaparse (`FieldMove_Check*`). */
@@ -137,7 +138,7 @@ export const gameConfig = (base: GameConfig, { source, spawns, place, sections, 
     // Para obedecer cuentan las ocho de Johto.
     flags: { ...base.flags, badges: Array.from({ length: 8 }, (_, i) => badgeFlag(String(i))) },
     fieldMoves: { ...Object.fromEntries(Object.entries(fieldMoves).map(([id, move]) => [id, id in FIELD_BADGES ? { ...move, unlockFlag: FIELD_BADGES[id] ? badgeFlag(FIELD_BADGES[id]) : null } : { ...move, ...(id === 'FIELD_MOVE_DIVE' ? { unlockFlag: null } : {}) }])), ...OWN_MOVES } as GameConfig['fieldMoves'],
-    shakeTrees,
+    shakeTrees, voiceCry: { species: 'chatot', script: FIELD_SCRIPTS.voice },
     // En la ficha salen también las ocho de Kanto.
     trainerCard: { starFlags: ['FLAG_SYS_GAME_CLEAR'], nationalStar: true, badges: Array.from({ length: 16 }, (_, i) => badgeFlag(String(i))) } as GameConfig['trainerCard'],
     ...(scratchCards ? { scratchCards } : {}), tilePuzzle: readTilePuzzles(source), plaques: PLAQUES, swarms, letterWilds,

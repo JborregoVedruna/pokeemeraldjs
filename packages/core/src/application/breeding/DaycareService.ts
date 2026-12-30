@@ -195,7 +195,7 @@ export class DaycareService {
           if (!updated.ok) return none;
           without = updated.value;
         }
-        this.session.player = this.setDaycare(without, depositInDaycare(daycare, mon, catalog));
+        this.session.player = this.setDaycare(this.forgetVoice(without), depositInDaycare(daycare, mon, catalog));
         return none;
       }
       // gStringVar1 = mote, gStringVar2 = coste; VAR_0x8005 = coste.
@@ -329,5 +329,11 @@ export class DaycareService {
       }
     }
     return { ...none, strVars: { 0: name } };
+  }
+
+  /** Si en el equipo ya no queda quien gritaba con la voz grabada, se olvida (DaycareMon_CopyFromPartySlot). */
+  private forgetVoice(player: PlayerState): PlayerState {
+    const { voiceCry, ...rest } = player.data;
+    return voiceCry && !rest.party.some((mon) => String(mon.speciesId) === voiceCry.species) ? player.keep(rest) : player;
   }
 }

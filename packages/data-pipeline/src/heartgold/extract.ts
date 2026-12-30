@@ -20,7 +20,7 @@ import { badgePictures } from './badges';
 import { readEncounters, readLetterWilds, readSwarms } from './encounters';
 import { TRAINER_HOUSE, trainerHouseName, trainerHouseTexts, trainerHouseTrainer } from './trainerHouse';
 import { apricornScripts } from './apricorns';
-import { fieldMoveScripts } from './fieldMoves';
+import { VOICE_TEXT, fieldMoveScripts } from './fieldMoves';
 import { readShakeTrees } from './headbutt';
 import { Pickups, graphicsOf, type EventFile } from './events';
 import { frameOf, isOutside, reachable, type Frame } from './frame';
@@ -418,7 +418,7 @@ class HeartGoldExtraction {
     const roots = [...new Set([...ENGINE_SCRIPTS, ...events, ...named])].filter((n) => n in base.labels);
     const file = buildScripts({ source, refs, messages, machines, pickups, maps, base, roots, own, glyphs, ...(this.phone ? { contacts: this.phone.entries.map((e) => e.id), phone: phoneBank(this.phone) } : {}), missing: (op) => missing.set(op, (missing.get(op) ?? 0) + 1) }, sprites);
     const visits = visitScripts(heals, file.mapScripts, extracted);
-    this.save('scripts', { ...file, labels: { ...file.labels, ...visits.labels }, mapScripts: visits.mapScripts });
+    this.save('scripts', { ...file, labels: { ...file.labels, ...visits.labels, ...(VOICE_TEXT in file.labels ? { [VOICE_TEXT]: { kind: 'text', text: texts['voice.speak'] } } : {}) }, mapScripts: visits.mapScripts });
     this.log(`[scripts] ${Object.keys(file.labels).length} marcas; ${missing.size} órdenes sin traducir: ${[...missing].sort((a, b) => b[1] - a[1]).slice(0, 20).map(([op, n]) => `${op} (${n})`).join(', ')}`);
   }
 

@@ -1,3 +1,4 @@
+import { encodeVoice } from '../../domain/audio/VoiceCry';
 import type { PlayerStep } from '../use-cases/UpdateWorldUseCase';
 import { giftBall, giftShiny, giftTemplate, type GiftDetails } from '../../domain/scripting/GiftMon';
 import { SideServices } from './SideServices';
@@ -5148,6 +5149,7 @@ export class ScriptRunner {
         const stored = this.storeVar(run, effect.resultVar, out?.value);
         return { run: out?.strVars ? (await this.engineReady()).patch(stored, { strVars: out.strVars }) : stored, pendingMoves, messageOpen };
       }
+      case 'voice_cry': return { ...same, run: this.storeVar(run, effect.resultVar, Number(await this.voiceCry(effect.name, opts.silent))) };
       case 'athletics': return this.athleticsCall(effect, run, pendingMoves, messageOpen, opts);
       case 'challenge': return this.challengeCall(effect, run, pendingMoves, messageOpen, opts);
       case 'field_special': {
@@ -6710,10 +6712,27 @@ export class ScriptRunner {
         await this.presenter.closeMessage();
         return ok(undefined);
       }
+      // Enseñarle a decir algo (PartyMonContextMenuAction_Chatter).
+      case 'FIELD_MOVE_CHATTER': return runScript(config.voiceCry?.script);
       default:
         // Surf, Cascada y Buceo se usan desde el agua (pulsando A delante).
         return canUseFieldMove(player, config, fieldMove) ? err(domainError('field_move.from_water', 'Se usa pulsando A delante del agua.')) : cantUse;
     }
+  }
+
+  /** La voz que aprende un Pokémon (scrcmd_sound.c): si ya sabe una (`has`), pedir el micrófono (`open`) y grabarla (`record`). Dice si ha ido bien. */
+  private async voiceCry(action: string, silent: boolean): Promise<boolean> {
+    const player = this.session.requirePlayer();
+    if (action === 'has') return player.data.voiceCry !== undefined;
+    if (silent) return false;
+    if (action === 'open') return (await this.audio.openMicrophone?.()) ?? false;
+    // Un segundo; si no se oye nada, no aprende nada y se queda con la que tenía.
+    const samples = await this.audio.recordVoice?.();
+    const data = samples ? encodeVoice(samples) : null;
+    const { voiceCry } = await this.gameConfig();
+    if (!data || !voiceCry) return false;
+    this.session.player = this.session.requirePlayer().with({ voiceCry: { species: voiceCry.species, data } });
+    return true;
   }
 
   /** Si un fadescreen dejó la pantalla en negro, la devuelve antes de mostrar algo que haya que ver. */

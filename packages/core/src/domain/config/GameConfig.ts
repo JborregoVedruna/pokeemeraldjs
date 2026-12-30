@@ -1123,6 +1123,8 @@ export interface GameConfig {
   /** Los trajes que el jugador puede llevar puestos. */
   readonly outfits?: readonly import('../player/Outfit').Outfit[];
   /** Los árboles de los que caen Pokémon al sacudirlos. */
+  /** Quién puede gritar con la voz del jugador y el guion en el que la aprende. */
+  readonly voiceCry?: { readonly species: string; readonly script: string };
   readonly shakeTrees?: import('../world/ShakeTrees').ShakeTreesConfig;
   /** El teléfono con su agenda, a la que se llama y desde la que llaman. */
   readonly phone?: import('../phone/Phone').PhoneConfig;

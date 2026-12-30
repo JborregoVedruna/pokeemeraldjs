@@ -55,7 +55,7 @@ export const createPhaserGame = (options: CreatePhaserGameOptions): Promise<Phas
     const handle: PhaserGameHandle = {
       game,
       renderer: new PhaserRenderer(game),
-      audio: new PhaserAudio(game, options.assetsBaseUrl),
+      audio: new PhaserAudio(game, options.assetsBaseUrl, () => options.app?.session.player?.data.voiceCry),
       destroy: () => game.destroy(true),
     };
     game.events.once(Phaser.Core.Events.READY, () => {

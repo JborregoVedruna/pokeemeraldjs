@@ -8,6 +8,7 @@ import { LEGEND_FILM } from './films';
 import type { ScriptArg, ScriptCommand } from '@pokejs/core';
 import { movementType } from './events';
 import { textSlot } from './messages';
+import { VOICE_BANK } from './fieldMoves';
 import { innerLabel, namedScript, textLabel, type ScriptRefs } from './refs';
 import { isMovement, stepsOf } from './movements';
 import type { RawBank, RawBlock, RawCommand } from './scriptSource';
@@ -951,6 +952,13 @@ class BankTranslator {
       case 'FashionEntryIsSaved': return [cmd('wardrobe', 'has_photo', variableName(b ?? ''), v(a))];
       case 'OpenAccessoryPortrait': return [cmd('wardrobe', 'show_photo', variableName(b ?? ''), v(a))];
       case 'PromptEasyChatOneWord': return a === '0' ? [cmd('wardrobe', 'title', variableName(b ?? ''), 0)] : this.unknown(op, args);
+      // La voz de Chatot. El micrófono se pide mientras sale el aviso de que se está preparando.
+      case 'ChatotHasCry': return [cmd('voicecry', 'has', variableName(a ?? ''))];
+      case 'AddWaitingIcon': return this.code === VOICE_BANK ? [cmd('voicecry', 'open', 0)] : [];
+      case 'ChatotStartRecording': return [cmd('voicecry', 'record', variableName(a ?? ''))];
+      case 'ChatotStopRecording': case 'ChatotSaveRecording': case 'AnimateMonPic': return [];
+      // Solo él aprende el movimiento.
+      case 'ShowPartyMonPic': return [cmd('showmonpic', 'SPECIES_CHATOT', 10, 3)];
       // Eso ya lo deja hecho el título: la palabra en la foto y en el primer hueco de texto.
       case 'FashionEntrySetMailWord': case 'BufferEasyChatWord': return [];
       case 'GetShinyLeafCount': return [cmd('mon', 'token_count', variableName(b ?? ''), v(a))];

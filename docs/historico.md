@@ -1590,3 +1590,7 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
 - **La Caja Moda (2026-12-30).** En el estudio del subterráneo de Ciudad Trigal se viste a un Pokémon del equipo con hasta diez accesorios y uno de los fondos, y la foto queda en el marco del jugador
   con una palabra del chat fácil de título. En la DS se arrastra con el lápiz; aquí se elige en una lista y se coloca con la cruceta: SELECT lo pasa por detrás del Pokémon o vuelve a mover lo ya
   puesto, y L y R cambian entre accesorios y fondos (`DressUpScreen.ts`, `Wardrobe.photos`, orden de guion `wardrobe`). Pruebas en `wardrobe` (core y pipeline) y `johtoFashion` (e2e y Chromium).
+- **La voz de Chatot (2026-12-30).** Cháchara, en el menú del equipo, graba un segundo con el micrófono, y Chatot grita con eso en el mapa y en los combates (en la Pokédex, no). Se guarda en la
+  partida como en la DS: 2.000 muestras de 16 niveles (`VoiceCry.ts`, `voiceCry`; orden de guion `voicecry`), subidas al máximo porque el micrófono del navegador da poco volumen; si no se oye nada, no
+  aprende nada. Se olvida al dejar al último Chatot en la guardería. Lo que confunde el ataque sigue siendo lo de expansion (100 %), no lo de la DS, que dependía de la voz. Pruebas en `voiceCry` (core y
+  Chromium), `recordSecond` (Chromium, con un pitido de verdad), `johtoChatot` y `fieldMoves`.

@@ -27,6 +27,8 @@ export interface CryOptions {
   readonly volume?: number;
   readonly pan?: number;
   readonly mode?: CryMode;
+  /** Siempre el grito de la especie, aunque haya una voz grabada (Chatot_SetForceDefaultCry: la Pokédex). */
+  readonly original?: boolean;
 }
 
 export interface CryWave {
@@ -73,6 +75,10 @@ export interface IAudioPort {
    * mientras suena, salvo con volumen propio (PlayCry_NormalNoDucking) o en el modo `doubles`.
    */
   playCry(speciesId: string, options?: CryOptions): Promise<void>;
+  /** Pide el micrófono (el navegador pregunta al jugador). Devuelve si se puede usar. */
+  openMicrophone?(): Promise<boolean>;
+  /** Graba un segundo con el micrófono y lo suelta. Las muestras van de -1 a 1; `null`, si no se ha podido. */
+  recordVoice?(): Promise<Float32Array | null>;
   /** Corta los gritos que suenan (StopCry); su promesa se resuelve. */
   stopCry?(): void;
   /** Las muestras del grito (de -1 a 1), para dibujar su onda. */

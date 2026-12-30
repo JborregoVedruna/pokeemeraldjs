@@ -84,7 +84,7 @@ export const cryPage = async ({ dex, entry, species, fade }: PageHost): Promise<
     const mine = ++playing;
     startedAt = now;
     state = 1;
-    void (audio?.playCry(id, { volume: 125 }) ?? Promise.resolve()).then(() => {
+    void (audio?.playCry(id, { volume: 125, original: true }) ?? Promise.resolve()).then(() => {
       if (mine === playing) playing = 0;
     });
   };

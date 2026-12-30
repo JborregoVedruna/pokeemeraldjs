@@ -521,6 +521,33 @@ export class M4aSynth {
     pan.output.disconnect();
   }
 
+  /** Una voz grabada en vez del grito (Chatot_PlayCry): cada vez, con un tono distinto, hasta un cuarto más rápida. */
+  async playVoice(samples: Float32Array, rate: number, destination: AudioNode, options: CryOptions = {}): Promise<void> {
+    const ctx = this.context;
+    // Web Audio no admite tan pocas muestras por segundo: se repite cada una.
+    const repeat = Math.ceil(8000 / rate);
+    const buffer = ctx.createBuffer(1, samples.length * repeat, rate * repeat);
+    buffer.getChannelData(0).forEach((_, i, all) => { all[i] = samples[Math.floor(i / repeat)] ?? 0; });
+    const gain = ctx.createGain();
+    gain.gain.value = (options.volume ?? CRY_DEFAULTS.volume) / 127;
+    const pan = this.panner(options.pan ?? 0);
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.playbackRate.value = 1 + Math.random() / 4;
+    source.connect(gain).connect(pan.input);
+    pan.output.connect(destination);
+    source.start();
+    this.cries.add(source);
+    await new Promise<void>((resolve) => {
+      source.onended = () => resolve();
+      // Sin audio activo no avanza (y puede pararse a medias): como mucho, lo que dura y un poco más.
+      setTimeout(resolve, buffer.duration * 1000 + (ctx.state === 'running' ? 300 : 0));
+    });
+    this.cries.delete(source);
+    gain.disconnect();
+    pan.output.disconnect();
+  }
+
   /**
    * Paneo del m4a (TrkVolPitSet): derecha = (128 + y) / 256 e izquierda = (127 - y) / 256, con y de -128 a 127. Un
    * StereoPanner reparte por potencia, así que se busca su ángulo y se compensa el volumen (en el centro, igual).

@@ -134,7 +134,7 @@ const infoPage = async (host: PageHost, listing: PokedexListing, bar: Phaser.Gam
   // PlayCry_NormalNoDucking: la música no baja (ya va a la mitad), y hasta que acaba no atiende a los botones.
   if (fresh) {
     ctx.audio?.stopCry?.();
-    await ctx.audio?.playCry(String(species.id), { volume: 125 });
+    await ctx.audio?.playCry(String(species.id), { volume: 125, original: true });
   }
   const next = await runFrames<NextPage | 'scroll' | 'exit'>(ctx, (b) => {
     if (b.new('b')) return se('se_pc_off'), 'exit';
@@ -216,7 +216,7 @@ export const runCaughtPage = async (ctx: MenuContext, data: DexData, skin: DexSk
   printMonInfo(layer, view, species, number, national ? 4 : 3, true);
   const mon = layer.keep(scene.add.image(48, 56, frontKey(species), 0).setDepth(DEPTH.over).setScrollFactor(0));
   await fade.in();
-  void ctx.audio?.playCry(String(species.id));
+  void ctx.audio?.playCry(String(species.id), { original: true });
   await runFrames(ctx, (b, frame) => {
     if (!skin) back.setTexture(`pokedex:info_${(frame + 1) & 16 ? 'new' : 'caught'}_${name}`);
     return b.new('a', 'b') ? true : undefined;

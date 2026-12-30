@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { parseBlocks } from '../../src/heartgold/scriptSource';
+import { translateBank } from '../../src/heartgold/translate';
+import { contextOf, lineOf } from './translate.kit';
 import { FIELD_SCRIPTS, fieldMoveScripts } from '../../src/heartgold/fieldMoves';
 
 describe('los guiones de Torbellino y Golpe Cabeza', () => {
@@ -16,5 +19,16 @@ describe('los guiones de Torbellino y Golpe Cabeza', () => {
     expect(line(FIELD_SCRIPTS.headbutt)).toContain('dofieldeffect FLDEFF_SHAKE_TREE; waitstate; special TryHeadbuttEncounter; goto');
     expect(line(`${FIELD_SCRIPTS.headbutt}_Cannot`)).toBe('msgbox Text_0211_034 MSGBOX_DEFAULT; goto EventScript_UseHeadbutt_End');
     expect(line(`${FIELD_SCRIPTS.headbutt}_End`)).toBe('releaseall; end');
+  });
+
+  it('el de Chatot lleva al del original con el puesto de quien lo usa', () => {
+    expect(line(FIELD_SCRIPTS.voice)).toBe('copyvar VAR_0x8000 VAR_0x8004; goto Script_0165_000');
+    const bank = (code: string): string => {
+      const { labels: found } = translateBank({ code, blocks: parseBlocks('scr_seq_X_000:\n\tShowPartyMonPic VAR_SPECIAL_x8000\n\tChatotHasCry VAR_SPECIAL_RESULT\n\tAddWaitingIcon\n\tChatotStartRecording VAR_SPECIAL_RESULT\n\tChatotStopRecording\n\tChatotSaveRecording\n\tAnimateMonPic\n\tEnd\n') } as never, contextOf());
+      return lineOf(found, Object.keys(found)[0]!);
+    };
+    expect(bank('0165')).toBe('showmonpic SPECIES_CHATOT 10 3; voicecry has VAR_RESULT; voicecry open 0; voicecry record VAR_RESULT; end');
+    // En los demás, el icono de espera no pide el micrófono.
+    expect(bank('0003')).not.toContain('open');
   });
 });

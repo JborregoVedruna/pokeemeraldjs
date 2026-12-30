@@ -15,6 +15,8 @@ export const audioProxy = (audio: () => IAudioPort | null): IAudioPort => ({
   stopSound: (s) => audio()?.stopSound?.(s),
   playFanfare: (t) => audio()?.playFanfare(t) ?? Promise.resolve(),
   playCry: (s, o) => audio()?.playCry(s, o) ?? Promise.resolve(),
+  openMicrophone: () => audio()?.openMicrophone?.() ?? Promise.resolve(false),
+  recordVoice: () => audio()?.recordVoice?.() ?? Promise.resolve(null),
   stopCry: () => audio()?.stopCry?.(),
   cryWave: (s) => audio()?.cryWave?.(s) ?? Promise.resolve(null),
   setMusicLevel: (l) => audio()?.setMusicLevel?.(l),

@@ -112,6 +112,8 @@ export interface PlayerStateData {
   readonly followerMood?: { readonly uid: string; readonly value: number };
   /** Los accesorios y los fondos para vestir a los Pokémon. */
   readonly wardrobe?: import('../fashion/Wardrobe').WardrobeState;
+  /** La voz que ha aprendido un Pokémon: grita con ella (SAVE_CHATOT). */
+  readonly voiceCry?: import('../audio/VoiceCry').VoiceCry;
   /** Los fondos de caja de regalo que tiene (WallpaperRules.bonus). */
   readonly bonusWallpapers?: readonly number[];
   /** Frase de Walda y el fondo que ha dado (walda_phrase.c). */
@@ -366,6 +368,11 @@ export class PlayerState {
   /** Otro jugador igual con esos datos cambiados. */
   with(patch: Partial<PlayerStateData>): PlayerState {
     return PlayerState.fromJSON({ ...this.data, ...patch });
+  }
+
+  /** Otro jugador con esos datos y ninguno más: para quitar los que son opcionales. */
+  keep(data: PlayerStateData): PlayerState {
+    return PlayerState.fromJSON(data);
   }
 
   /** Los datos, para guardarlos. */
