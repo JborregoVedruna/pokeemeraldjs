@@ -24,13 +24,15 @@ export interface BattleTransitionView {
   /** Fotos de los rivales y del compañero (la de los combates con retrato). */
   readonly opponents: readonly Pick<Trainer, 'sprite' | 'mugshot'>[];
   readonly partner?: string;
+  /** La presentación propia del rival: sus dibujos y el nombre que sale. */
+  readonly showcase?: { readonly picture: string; readonly name: string };
 }
 
 export interface TransitionInput {
   readonly place: TransitionPlace;
   readonly playerLevel: number;
   readonly enemyLevel: number;
-  readonly trainer?: Pick<Trainer, 'trainerClass' | 'mugshot'> | null;
+  readonly trainer?: Pick<Trainer, 'trainerClass' | 'mugshot' | 'showcase'> | null;
   readonly legendary?: string | null;
   readonly group?: string | null;
 }
@@ -41,6 +43,8 @@ export const transitionPlace = (input: { readonly dark: boolean; readonly water:
 
 /** GetWildBattleTransition, GetTrainerBattleTransition y GetSpecialBattleTransition. */
 export const chooseTransition = (config: BattleTransitionConfig, input: TransitionInput, random: (n: number) => number): string => {
+  // Quien tiene su propia presentación entra siempre con ella.
+  if (input.trainer?.showcase) return 'showcase';
   const which = input.enemyLevel < input.playerLevel ? 0 : 1;
   const group = input.group ? config.groups[input.group] : undefined;
   if (group) return 'pair' in group ? group.pair[which] : group.random[random(group.random.length)] ?? 'blur';

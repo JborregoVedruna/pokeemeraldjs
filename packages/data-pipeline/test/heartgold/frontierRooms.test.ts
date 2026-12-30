@@ -21,6 +21,18 @@ const roomed = (pieces: readonly Piece[], number = 1): string => {
 /** Una sola orden, sin el final. */
 const one = (piece: Piece, number?: number): string => roomed([piece, ['End']], number).replace(/(; )?end$/, '');
 
+describe('las partículas de una sala', () => {
+  it('cada hueco suelta las de su fichero', () => {
+    expect(roomed([['CreateParticleSystem', 0, 5, 1], ['CreateParticleEmitter', 0, 2], ['WaitParticles'], ['DestroyParticleSystem', 0], ['End']])).toBe('particles play 5 2 0; particles wait; particles clear 5; end');
+    // Las del arcade, en espejo si lo pide.
+    expect(roomed([['CreateParticleSystem', 0, 3, 1], ['ArcadeAction', 39, 4, 1, local(1)], ['End']], 2)).toMatch(/particles play 3 4 1; end/);
+    // Sin abrir ningún fichero, el primero.
+    expect(one(['CreateParticleEmitter', 3, 1])).toBe('particles play 0 1 0');
+    expect(one(['DestroyParticleSystem', 3])).toBe('particles clear 0');
+    expect(one(['ArcadeAction', 39, 4, 0, local(1)], 2)).toBe('particles play 0 4 0');
+  });
+});
+
 describe('leer el guion de una sala', () => {
   it('sigue los saltos, saca los movimientos y la gente, y junta los trozos por sus marcas', () => {
     const script = read(['CreateObjects', 'g'], ['Call', 'sub'], 'bucle:', ['Wait', 3, local(1)], ['CompareVarToValue', local(1), 4], ['GoToIf', 1, 'bucle'], ['ApplyMovement', 2, 'm'], ['End'], 'sub:', ['Return'], 'm:', { steps: [[4, 2]] }, 'g:', { people: [[0, PLAYER, 0, 16, 32, 1], [1, LINKED, 1, 0, 0, 0], [2, local(3), 2, 8, 8, 1]] });

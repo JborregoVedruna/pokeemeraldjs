@@ -1,8 +1,9 @@
 import Phaser from 'phaser';
 import type { BattleTransitionView, IAudioPort } from '@pokejs/core';
 import { REGISTRY_KEYS } from '../constants';
+import { GbaText } from '../gba/GbaText';
 import { everyFrame } from '../menus/screenFx';
-import { TH, TW, TransitionCanvas, layersOf, transitionOf, transitionIntro, type IndexedLayer, type MugshotPic } from './transitionEffects';
+import { TH, TW, TransitionCanvas, layersOf, transitionOf, transitionIntro, type IndexedLayer, type MugshotPic, type PlainPicture } from './transitionEffects';
 
 /** Hace una foto de la pantalla y pinta encima, fotograma a fotograma, la transición elegida (transitionEffects.ts). */
 
@@ -17,6 +18,9 @@ interface TransitionsData {
 const DATA_KEY = 'battle:transitions';
 const TEXTURE = 'battle:transition_screen';
 const DEPTH = 1_000_000;
+/** Dónde va el nombre en la presentación propia de un rival, y el «VS», que es el mismo para todos. */
+const NAME = { x: 108, y: 80 } as const;
+const VERSUS = 'showcase/versus.png';
 
 /** Carga las capas y las paletas que falten. */
 const load = async (scene: Phaser.Scene, images: readonly string[], json: boolean): Promise<void> => {
@@ -68,6 +72,14 @@ export const playBattleTransition = async (scene: Phaser.Scene, view: BattleTran
   if (!data) return null;
   const people = view.id === 'mugshot' ? [...view.opponents.map((o) => o.sprite), data.mugshots.playerPic[gender], ...(view.partner ? [view.partner] : [])] : [];
   await load(scene, people, false);
+  // La presentación propia del rival: su franja, su retrato y el «VS».
+  const own = view.showcase ? [`showcase/${view.showcase.picture}_band.png`, `showcase/${view.showcase.picture}.png`, VERSUS] : [];
+  await load(scene, own, false);
+  const [band, picture, versus] = own.map((path): PlainPicture | null => {
+    const t = textureImage(scene, path);
+    return t && { width: t.width, height: t.height, pixels: pixelsOf(t.image, t.width, t.height) };
+  });
+  const label = view.showcase ? new GbaText(scene, NAME.x, NAME.y, view.showcase.name, { colors: { fg: 0xffffff, shadow: 0x606060 } }).setDepth(DEPTH + 1).setScrollFactor(0).setAlpha(0) : null;
   const pic = (path: string, place?: { x: number; y: number; scale: number }): MugshotPic[] => {
     const t = textureImage(scene, path);
     return t ? [{ width: t.width, pixels: pixelsOf(t.image, t.width, t.height), x: place?.x ?? 0, y: place?.y ?? 0, scale: place?.scale ?? 512 }] : [];
@@ -89,6 +101,7 @@ export const playBattleTransition = async (scene: Phaser.Scene, view: BattleTran
     palette: (name) => data.palettes[name] ?? [Array.from({ length: 16 }, () => 0)],
     random: (n) => Math.floor(Math.random() * n),
     sound: (id) => audio?.playSound(id),
+    ...(band && picture && versus ? { showcase: { band, picture, versus, name: (shown) => label?.setAlpha(shown) } } : {}),
     ...(people.length > 0 ? {
       mugshots: {
         opponents: view.opponents.flatMap((o) => pic(o.sprite, o.mugshot)),
@@ -115,5 +128,6 @@ export const playBattleTransition = async (scene: Phaser.Scene, view: BattleTran
     paint();
     return done;
   }).done;
+  label?.destroy();
   return image;
 };

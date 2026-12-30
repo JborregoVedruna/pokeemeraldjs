@@ -46,7 +46,7 @@ const sheet = (frames: readonly Texture[], across: number): Texture => {
 };
 
 /** El mismo fondo con todas sus casillas en otra paleta. */
-const inPalette = (screen: Buffer, palette: number): Buffer => {
+export const inPalette = (screen: Buffer, palette: number): Buffer => {
   const copy = Buffer.from(screen);
   for (let at = 0x24; at + 1 < copy.length; at += 2) copy.writeUInt16LE((copy.readUInt16LE(at) & 0xfff) | (palette << 12), at);
   return copy;

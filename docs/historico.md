@@ -1575,3 +1575,7 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
   tomaban el dibujo antes de que el guion lo pusiera y salía otro personaje. El gimnasio de Iris, a oscuras, con luz alrededor de cada vela (`lights` del mapa, `LightLayer`). Los dos de la guardería pasean
   por el jardín (`pen`: un cercado por el que se mueven aunque el suelo sea macizo). El marinero del S.S. Aqua se gira hacia quien viene del barco (orden `camefrom`). La carta del Spearow se lee
   (`letter`). Todo son añadidos del motor que los otros juegos no usan. Pruebas en `johtoLooks` (Chromium), `johtoMons` y `johtoPlaces`.
+- **El Frente Batalla de HeartGold, con su presentación (2026-12-30).** Cada jefe entra con su franja, el «VS», su retrato y su nombre, como en el original (transición `showcase`; `Trainer.showcase` y
+  `ChallengeData.brainShowcases` dicen los dibujos). Las partículas de las salas se pintan al extraer y las sueltan los guiones con la orden `particles` (`ParticleFx`): el estallido con el que llega
+  Thorton, las luces de la máquina del arcade, los destellos del Castillo y los de la Mansión. Los récords salen en su pantalla, con la ventana del Frente de Esmeralda: la racha y la mejor marca, los
+  cambios de la Fábrica, los puntos del Castillo y, en la Mansión, los de cada Pokémon. Pruebas en `johtoFrontier` (Chromium), `challengeRecords`, `challengeService` y `challengeShows`.

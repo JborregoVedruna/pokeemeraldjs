@@ -4,6 +4,7 @@
  */
 import type { ChallengeFacility, ScriptArg, ScriptCommand } from '@pokejs/core';
 import { carried } from './challengeScripts';
+import { particleFiles } from './challengeShows';
 import { textSlot } from './messages';
 import { textLabel } from './refs';
 import { ROOMS, isCamera, isOwnLook, isPlayer, lookVariable, personFlag, personId, playerLooks, roomLabel, roomMap, roomSpot, type Room } from './rooms';
@@ -63,6 +64,9 @@ const ACTIONS: Readonly<Record<ChallengeFacility, Readonly<Record<number, Call>>
   arcade: { ...SHARED, 12: ['event_points'], 15: ['event_gift'], 16: ['event'], 38: ['event_name', 'first', 'second'], 45: ['points'], 48: ['brain'], 51: ['warned'] },
 };
 
+/** La acción del arcade que suelta partículas, en espejo o no. */
+const MIRRORED_PARTICLES = 39;
+
 /** Las órdenes que son una función de los retos sin más. */
 const PLAIN: Readonly<Record<string, string>> = {
   FactoryStartBattle: 'fight', TowerStartBattle: 'fight', HallStartBattle: 'fight', CastleStartBattle: 'fight', ArcadeStartBattle: 'fight',
@@ -74,7 +78,7 @@ const RESULTS: ReadonlySet<string> = new Set(['FactoryGetBattleResult', 'TowerEn
 /** Las que empiezan o siguen el reto, y dónde llevan si se sigue, las reglas y lo que se elige al entrar. */
 const OPENINGS: Readonly<Record<string, number>> = { FactoryAlloc: 1, HallAlloc: 2, CastleAlloc: 3, ArcadeAlloc: 4 };
 /** Las que solo existen en DS: no hacen nada, y no es que falten. */
-const SILENT = /^(Nop|Dummy\w+|WaitFade|MenuSetAlign\w+|LoadObjectGfx|RemoveObjectGfx|\w*SpriteResources|CreateSprites|DeleteSprite|\w*SpriteAnim|SetSprite\w+|\w*Particle\w*|SetWindowDelayed|WaitWindowDelayed|WaitShakeMap|\w+WaitingIcon|\w*BattleRecord\w*|(Factory|Tower|Hall|Castle|Arcade)(Init|Free|FreeData|EndBattle)|FactorySetRentalParty|FactoryTradeMon|FactorySetOpponentParty|\w+SetPartyBeforeBattle|Castle(Show|Hide|Print)Points|ArcadeSet(Event|ItemIconVisible)|BattleTransition|BrainIntro|IncGameStat|AddGameStat|AddGameScore|ClearObjectMovement|SetObjectLookAround|StopSE|StopBGM|GetPlayerSpriteId|FactoryFree|CastleWaitLink|ClearLinkSyncPackets|LinkSync)$/;
+const SILENT = /^(Nop|Dummy\w+|WaitFade|MenuSetAlign\w+|LoadObjectGfx|RemoveObjectGfx|\w*SpriteResources|CreateSprites|DeleteSprite|\w*SpriteAnim|SetSprite\w+|SetWindowDelayed|WaitWindowDelayed|WaitShakeMap|\w+WaitingIcon|\w*BattleRecord\w*|(Factory|Tower|Hall|Castle|Arcade)(Init|Free|FreeData|EndBattle)|FactorySetRentalParty|FactoryTradeMon|FactorySetOpponentParty|\w+SetPartyBeforeBattle|Castle(Show|Hide|Print)Points|ArcadeSet(Event|ItemIconVisible)|BattleTransition|BrainIntro|IncGameStat|AddGameStat|AddGameScore|ClearObjectMovement|SetObjectLookAround|StopSE|StopBGM|GetPlayerSpriteId|FactoryFree|CastleWaitLink|ClearLinkSyncPackets|LinkSync)$/;
 /** La sala de los récords entre amigos: aquí se acaba sin pasar por ella. */
 const RECORD_ROOM = 14;
 
@@ -99,12 +103,15 @@ export class RoomTranslator {
   private menu = 'VAR_RESULT';
   /** Los textos de sus menús: cada guion los coge siempre del mismo sitio. */
   private readonly menuBank: string;
+  /** El fichero de partículas de cada hueco. */
+  private readonly particles: ReadonlyMap<string, number>;
   private menuCancel = 0;
 
   constructor(private readonly number: number, private readonly script: RoomScript, private readonly context: RoomContext) {
     this.blocks = new Map(script.blocks.map((block) => [block.name, block]));
     this.rooms = ROOMS.filter((room) => room.script === number);
     this.looks = playerLooks(script);
+    this.particles = particleFiles(script.blocks.flatMap(({ commands }) => commands));
     this.menuBank = script.blocks.some((block) => block.commands.some(({ op }) => op.endsWith('StdGmm'))) ? STANDARD_MENUS : this.room.messages;
     this.faces = new Set([...script.people.values()].flat().filter((p) => p.sprite >= 0x8000 && !isPlayer(p, this.looks) && !isCamera(p)).map((p) => roomVariable(p.sprite)));
   }
@@ -244,6 +251,8 @@ export class RoomTranslator {
     // El jugador ya lleva puesto su dibujo.
     if (isOwnLook(op, args)) return [];
     const facility = /^(Factory|Tower|Hall|Castle|Arcade)Action$/.exec(op)?.[1]?.toLowerCase() as ChallengeFacility | undefined;
+    // La máquina del arcade suelta las suyas, y las del lado de la derecha van en espejo (BattleArcade_CreateParticleEmitter).
+    if (op === 'ArcadeAction' && Number(a) === MIRRORED_PARTICLES) return [cmd('particles', 'play', this.particles.get('0') ?? 0, v(b), v(c))];
     if (facility) return this.action(facility, args, args.at(-1));
     if (/PrintTrainerMessage$|PrintMsg$/.test(op)) return [this.challenge('rival_line', null, v(a))];
     switch (op) {
@@ -320,6 +329,11 @@ export class RoomTranslator {
       // Sin `waitstate`: tras un viaje, el motor acaba el guion en el primero que ve.
       case 'ShakeMap': return [cmd('setvar', 'VAR_0x8004', v(b)), cmd('setvar', 'VAR_0x8005', v(a)), cmd('setvar', 'VAR_0x8006', v(d)), cmd('setvar', 'VAR_0x8007', v(c)), cmd('special', 'ShakeCamera')];
       case 'PlaySE': return [cmd('playse', this.context.sound(Number(a)).replace(/^SEQ_SE_DP_SELECT$/, 'SE_SELECT'))];
+      // Las partículas: cada hueco tiene su fichero, y sus emisores ya vienen pintados.
+      case 'CreateParticleSystem': return [];
+      case 'CreateParticleEmitter': return [cmd('particles', 'play', this.particles.get(a ?? '') ?? 0, v(b), 0)];
+      case 'WaitParticles': return [cmd('particles', 'wait')];
+      case 'DestroyParticleSystem': return [cmd('particles', 'clear', this.particles.get(a ?? '') ?? 0)];
       case 'WaitSE': return [cmd('waitse')];
       case 'PlayFanfare': return [cmd('playfanfare', this.context.sound(Number(a)))];
       case 'WaitFanfare': return [cmd('waitfanfare')];

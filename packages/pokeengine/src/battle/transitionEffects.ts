@@ -24,6 +24,20 @@ export interface MugshotPic {
   readonly scale: number;
 }
 
+/** Un dibujo suelto, con sus píxeles en RGBA. */
+export interface PlainPicture { readonly width: number; readonly height: number; readonly pixels: Uint32Array }
+
+/** Lo que se ve en la presentación propia de un rival. */
+export interface ShowcaseInput {
+  /** La franja: sus dibujos, uno debajo de otro, que se turnan. */
+  readonly band: PlainPicture;
+  readonly picture: PlainPicture;
+  /** El «VS»: el corriente y, a su lado, el del golpe final. */
+  readonly versus: PlainPicture;
+  /** Enseña su nombre, de 0 (no se ve) a 1. */
+  readonly name: (shown: number) => void;
+}
+
 export interface TransitionInput {
   readonly source: Uint32Array;
   /** Las capas por su nombre (battle_transitions/*.png). */
@@ -32,6 +46,7 @@ export interface TransitionInput {
   readonly random: (n: number) => number;
   readonly sound: (id: string) => void;
   readonly mugshots?: { readonly opponents: readonly MugshotPic[]; readonly players: readonly MugshotPic[]; readonly palette: TransitionPalette };
+  readonly showcase?: ShowcaseInput;
 }
 export type TransitionFrames = Generator<void, void>;
 
@@ -151,6 +166,17 @@ export class TransitionCanvas {
         const px = layer.pixels[sy * layer.width + sx]!;
         const [X, Y] = [cx + x, cy + y];
         if (px && X >= 0 && Y >= 0 && X < TW && Y < TH) this.out[Y * TW + X] = colors[px]!;
+      }
+  }
+
+  /** Un trozo de un dibujo con su centro en (cx, cy), ampliado `scale` veces y con `dark`/16 de negro. */
+  picture({ width, pixels }: PlainPicture, [left, top, w, h]: readonly [number, number, number, number], cx: number, cy: number, scale = 1, dark = 0): void {
+    const [across, down] = [Math.round(w * scale), Math.round(h * scale)];
+    for (let y = 0; y < down; y++)
+      for (let x = 0; x < across; x++) {
+        const px = pixels[(top + Math.floor(y / scale)) * width + left + Math.floor(x / scale)]!;
+        const [X, Y] = [Math.round(cx - across / 2) + x, Math.round(cy - down / 2) + y];
+        if (px >>> 24 && X >= 0 && Y >= 0 && X < TW && Y < TH) this.out[Y * TW + X] = mix(px, BLACK, dark);
       }
   }
 
@@ -742,6 +768,72 @@ const circles = (make: () => readonly Circle[]): Effect => function* (c) {
     yield;
   }
 };
+/** La franja de la presentación: lo alto que es, cuántos dibujos se turnan y cuánto se abre por fotograma hacia cada lado. */
+const BAND = { height: 68, frames: 8, opens: 8 } as const;
+/** Dónde va el «VS», dónde se para el retrato y lo que avanza por fotograma. */
+const SHOWCASE = { versus: [66, 82], stop: 192, slides: 15 } as const;
+/** Los golpes del «VS»: cuántos, cada cuántos fotogramas sale uno y lo que tarda en encogerse del doble a su tamaño. */
+const BURST = { count: 4, every: 3, shrinks: 6 } as const;
+/** Fotogramas quietos: antes del «VS», antes de descubrir al rival y con todo a la vista. */
+const HOLDS = { versus: 10, reveal: 10, end: 26 } as const;
+/** Lo que se tarda en ir a blanco y en volver, y lo oscuro que está el retrato hasta que se descubre (y después, el mapa). */
+const [FLASH, SHADOW] = [3, 14] as const;
+
+/** La presentación propia de un rival (frontier_brain_intro.c): se abre una franja, cae el «VS», entra su retrato a oscuras y, de un fogonazo, se le ve con su nombre. */
+function* showcase(c: TransitionCanvas): TransitionFrames {
+  const own = c.input.showcase;
+  if (!own) return yield* blur(c);
+  const { band, picture, versus, name } = own;
+  const cell = versus.width / 2;
+  let [time, open, x, map, shade] = [0, 0, TW + picture.width / 2, 0, SHADOW as number];
+  /** Cuándo cayó cada golpe del «VS». */
+  const hits: number[] = [];
+  /** Un fotograma, con `white`/16 de blanco por encima. */
+  const paint = (white = 0): void => {
+    c.scene();
+    c.shade(BLACK, map);
+    // La franja, desde el centro hasta donde esté abierta; cambia de color en cada fotograma.
+    const from = (time % BAND.frames) * BAND.height;
+    for (let y = TH / 2 - open; y < TH / 2 + open; y++) for (let at = 0; at < TW; at++) c.out[y * TW + at] = band.pixels[(from + y - (TH - BAND.height) / 2) * band.width + at]!;
+    hits.forEach((born, i) => {
+      // Los tres primeros caen encogiéndose; el último, con su golpe, a su tamaño.
+      const last = i === BURST.count - 1;
+      const scale = last ? 1 : Math.max(1, 2 - (time - born) / BURST.shrinks);
+      c.picture(versus, [last ? 0 : cell, 0, cell, versus.height], ...SHOWCASE.versus, scale);
+    });
+    c.picture(picture, [0, 0, picture.width, picture.height], x, TH / 2, 1, shade);
+    c.shade(WHITE, white);
+    time++;
+  };
+  /** Unos fotogramas quietos. */
+  const hold = function* (frames: number): TransitionFrames { for (let n = 0; n < frames; n++) { paint(); yield; } };
+  /** De la pantalla al blanco, o del blanco a la pantalla. */
+  const flash = function* (frames: number, back: boolean): TransitionFrames {
+    for (let n = 1; n <= frames; n++) { paint(Math.round(((back ? frames - n : n) * 16) / frames)); yield; }
+  };
+
+  name(0);
+  yield* flash(FLASH, false);
+  yield* flash(FLASH, true);
+  for (; open < BAND.height / 2; open = Math.min(BAND.height / 2, open + BAND.opens)) yield* hold(1);
+  yield* hold(HOLDS.versus);
+  for (let n = 0; n < BURST.count * BURST.every + BURST.shrinks; n++) {
+    if (n % BURST.every === 0 && hits.length < BURST.count) hits.push(time);
+    yield* hold(1);
+  }
+  for (; x > SHOWCASE.stop; x = Math.max(SHOWCASE.stop, x - SHOWCASE.slides)) yield* hold(1);
+  yield* hold(HOLDS.reveal);
+  // El fogonazo: detrás, el mapa queda casi negro, y él se ve entero.
+  yield* flash(FLASH, false);
+  [map, shade] = [SHADOW, 0];
+  name(1);
+  yield* flash(FLASH, true);
+  yield* hold(HOLDS.end);
+  // Se va a blanco despacio, con el nombre, y de ahí a negro.
+  for (let k = 1; k <= 16; k++) { name(1 - k / 16); paint(k); yield; }
+  for (let k = 2; k <= 16; k += 2) { c.fill(WHITE); c.shade(BLACK, k); yield; }
+}
+
 /** Los círculos en espiral hacia el centro, con ese retraso entre uno y otro. */
 const symmetric = (gap: number) => (): Circle[] => [spiraling(120, 80, 284, 8, 131, 35, -3), spiraling(120, 80, 44, 8, 131, 35, -3, gap), spiraling(121, 80, 164, 8, 131, 35, -3, gap * 2)];
 /** Los círculos en espiral, cada uno a su sitio, con ese retraso. */
@@ -749,7 +841,7 @@ const asymmetric = (gap: number) => (): Circle[] => [spiraling(120, 45, 12, 4, 1
 
 /** sTasks_Main, por el nombre de cada B_TRANSITION_*. */
 export const TRANSITIONS: Readonly<Record<string, Effect>> = {
-  blur, swirl, shuffle, ripple, wave, slice, rayquaza, mugshot,
+  blur, swirl, shuffle, ripple, wave, slice, rayquaza, mugshot, showcase,
   big_pokeball: weave('big_pokeball', 'pokeball', 0),
   pokeballs_trail: pokeballsTrail,
   clockwise_wipe: clockwise,

@@ -395,6 +395,21 @@ export class PhaserRenderer implements IRendererPort {
     await openMenu(this.game, { kind: 'credits', view });
   }
 
+  /** Suelta unas partículas sobre el mapa. */
+  playParticles(group: string, emitter: string, mirrored: boolean): Promise<void> {
+    return this.overworld()?.particles.play(group, emitter, mirrored) ?? Promise.resolve();
+  }
+
+  /** Espera a que acaben las que hay sobre el mapa. */
+  waitParticles(): Promise<void> {
+    return this.overworld()?.particles.finished() ?? Promise.resolve();
+  }
+
+  /** Quita las de un grupo. */
+  clearParticles(group: string): Promise<void> {
+    return this.overworld()?.particles.clear(group) ?? Promise.resolve();
+  }
+
   /** Un tablero de récords en el mapa. */
   showRecordsBoard(board: Parameters<NonNullable<IRendererPort['showRecordsBoard']>>[0]): Promise<void> {
     return this.overworld()?.showRecordsBoard(board) ?? Promise.resolve();

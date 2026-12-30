@@ -1090,7 +1090,6 @@ catarata salen inclinadas. Se anda igual; enderezarlas como en los interiores de
 
 - Hecho: en Esmeralda se navega por debajo de los puentes (Rutas 110, 119 y 120) y el cuentacuentos de Malvalona pregunta de verdad; el ÁREA de la Pokédex de Rojo Fuego usa los mapas de Kanto y las Islas Sete.
 - Hecho: las cuatro porterías del Pokéathlon y las estatuas de piedra; el gimnasio de Iris, a oscuras, con luz alrededor de cada vela.
-- Frente Batalla: la presentación propia de cada jefe y una pantalla de récords.
 - Hecho: los dos de la guardería pasean por el jardín de la casa; la señal de los Unown saca antes las letras que faltan; el marinero del S.S. Aqua se gira; la carta del Spearow, con su texto.
 - Enderezar las paredes inclinadas junto a las cataratas y quitar la franja cortada entre zonas del Safari, mapa a mapa.
 - Las contraseñas de Primo: EVENTS las dice, y se le escriben a Primo como en el original.
@@ -1108,8 +1107,7 @@ los dos primeros, que repiten lo que ya hay, y dejar los otros tres.
    Competir contra otras consolas queda para la FASE MULTIJUGADOR.
 8. Pokégear: la agenda, las llamadas, las revanchas y la radio ya están, y también los fotógrafos y su álbum (en el PC del jugador). Las llamadas de la historia siguen en la ventana de llamadas de GBA.
 9. (Hecho: los sellos de las Poké Ball.) El Pokéwalker y los muebles de casa no se hacen (decidido el 2026-12-29).
-10. El Frente Batalla (Torre, Fábrica, Mansión, Castillo y salón recreativo) está hecho, sin la grabación de combates, los récords de los amigos (los propios los dice un mensaje, no una pantalla) ni las partículas y la
-    presentación propia de los jefes. Los modos con otros jugadores, y la Zona Safari de un amigo, son de la FASE MULTIJUGADOR.
+10. El Frente Batalla (Torre, Fábrica, Mansión, Castillo y salón recreativo) está hecho, sin la grabación de combates ni los récords de los amigos. Los modos con otros jugadores, y la Zona Safari de un amigo, son de la FASE MULTIJUGADOR.
 11. Los mecanismos de los gimnasios están hechos (ver el histórico). Las escenas de Arceus y de Celebi salen con EVENTS.
 14. Wi-Fi y Salón Unión (FASE MULTIJUGADOR).
 

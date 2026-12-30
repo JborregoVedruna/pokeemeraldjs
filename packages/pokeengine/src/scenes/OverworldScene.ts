@@ -1,5 +1,6 @@
 import type { DowsingState } from '@pokejs/core';
 import { LightLayer, type LightBearer } from '../overworld/LightLayer';
+import { ParticleFx } from '../overworld/ParticleFx';
 import { stoneTexture } from '../overworld/stone';
 import { DowsingFx } from '../overworld/DowsingFx';
 import { type ScratchCard, type TilePuzzleGame, type TilePuzzleRules, featureOn, framed, type CameraSpot, type MapDescent, type MapStage, outfitWorn, type GameApplication, type MessageOptions, type SpeechInk, type LineSlotsGame, type PhotoAlbumController, type SealCaseController, type AreaBoardController, type AreaObjectsController, type MapMachine, type FlipCardsGame, type Film } from '@pokejs/core';
@@ -175,6 +176,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
   private weather: WeatherLayer | null = null;
   /** La oscuridad de un mapa en el que alumbran los personajes. */
   private candles: LightLayer | null = null;
+  /** Las partículas que sueltan los guiones. */
+  particles = new ParticleFx(this);
   private darkness: { layer: Phaser.GameObjects.Graphics; hole: Phaser.GameObjects.Graphics; radius: number } | null = null;
   private footstep: 1 | 2 = 1;
   /** Tabla de Surf bajo el jugador (visible mientras nada). */
@@ -313,6 +316,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     };
     this.tilemap = tilemap;
     // A oscuras, con las luces por su hoja de dibujo.
+    // Mapa nuevo: las partículas del anterior se fueron con él.
+    this.particles = new ParticleFx(this);
     const { lights } = map.data;
     if (lights) this.candles = new LightLayer(this, Object.fromEntries(Object.entries(lights).map(([id, radius]) => [charTexture(id), radius])), this.layers.above);
     // Casillas que los scripts ya habían cambiado (puertas abiertas al cargar el mapa…).

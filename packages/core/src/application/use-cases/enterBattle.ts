@@ -34,6 +34,7 @@ export const enterBattle = async (renderer: IRendererPort, session: GameSession,
   await renderer.battleTransition({
     id, playerGender: player.data.gender,
     opponents: (options.opponents ?? []).map((t) => ({ sprite: t.sprite, ...(t.mugshot ? { mugshot: t.mugshot } : {}) })),
+    ...(options.trainer?.showcase ? { showcase: { picture: options.trainer.showcase, name: options.trainer.name } } : {}),
     ...(options.partner ? { partner: options.partner.sprite } : {}),
   });
 };

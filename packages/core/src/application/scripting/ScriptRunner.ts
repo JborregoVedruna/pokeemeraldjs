@@ -5346,6 +5346,13 @@ export class ScriptRunner {
         await this.pendingSparkle;
         this.pendingSparkle = null;
         return same;
+      case 'particles':
+        // Se ven mientras el guion sigue: solo se espera cuando él lo pide.
+        if (opts.silent) return same;
+        if (effect.action === 'play') await this.presenter.playParticles?.(effect.group, effect.emitter, effect.mirrored);
+        else if (effect.action === 'wait') await this.presenter.waitParticles?.();
+        else await this.presenter.clearParticles?.(effect.group);
+        return same;
       case 'records_board': {
         // Task_ShowPokemonJumpRecords / Task_ShowDodrioBerryPickingRecords: la ventana hasta pulsar A o B.
         const board = (await this.gameConfig()).specials.recordBoards?.[effect.board];

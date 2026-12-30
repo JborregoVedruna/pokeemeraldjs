@@ -5,7 +5,7 @@
 import type { DexRating } from './ratings';
 import { WATERFALL_SPOT, effectNumber, isStageMap, spotNumber, type StageMap } from './mapStage';
 import { LEGEND_FILM } from './films';
-import { CHALLENGES, type ScriptArg, type ScriptCommand } from '@pokejs/core';
+import type { ScriptArg, ScriptCommand } from '@pokejs/core';
 import { movementType } from './events';
 import { textSlot } from './messages';
 import { innerLabel, namedScript, textLabel, type ScriptRefs } from './refs';
@@ -921,11 +921,8 @@ class BankTranslator {
       case 'ShowTrainerHouseIntroMessage': return this.message(TRAINER_HOUSE.intro);
       case 'TrainerHouseBattle': return [cmd('friendlybattle', TRAINER_HOUSE.trainer, TRAINER_HOUSE.defeat, TRAINER_HOUSE.level)];
       // La lotería: el número de hoy.
-      // Los récords del Frente: una pantalla en el original; aquí, un mensaje con la racha de ahora y la mejor (de la Fábrica, uno por nivel).
-      case 'OpenFrontierRecords': return Object.entries(RECORD_ROOMS).map(([n, facility]) => cmd('call_if_eq', v(b), Number(n), this.helper(...(facility === CHALLENGES.indexOf('factory') ? [0, 1] : [0]).flatMap((level) => [
-        cmd('challenge', 'kept_streak', PICK, facility, v(a), level), cmd('buffernumberstring', textSlot(0), PICK), cmd('challenge', 'record', PICK, facility, v(a), level), cmd('buffernumberstring', textSlot(1), PICK),
-        ...this.message(facility === CHALLENGES.indexOf('factory') ? RECORD_TEXTS[level + 1] ?? '' : RECORD_TEXTS[0]), cmd('waitbuttonpress'),
-      ]))));
+      // Los récords del Frente: cada instalación, con su número de siempre.
+      case 'OpenFrontierRecords': return Object.entries(RECORD_ROOMS).map(([n, facility]) => cmd('call_if_eq', v(b), Number(n), this.helper(cmd('challenge', 'records', 0, facility, v(a)))));
       // Las tarjetas de rascar dejan lo que ha tocado en unas variables, de donde lo coge el guion.
       case 'ScratchOffCard': return [cmd('special', 'PlayScratchCards'), cmd('waitstate')];
       case 'GetScratchOffPrize': return [cmd('copyvar', variableName(b ?? ''), SCRATCH_VARS.items[Number(a)] ?? ''), cmd('copyvar', variableName(c ?? ''), SCRATCH_VARS.counts[Number(a)] ?? '')];
@@ -1087,8 +1084,6 @@ const SHARED_VALUES: Readonly<Record<string, number>> = {
 };
 /** Cada instalación del Frente (CHALLENGES), por el número que les da el guion de sus récords. */
 const RECORD_ROOMS: Readonly<Record<number, number>> = { 1: 0, 2: 1, 5: 2, 4: 3, 6: 4 };
-/** Los textos de los récords: el de siempre y los de los dos niveles de la Fábrica. */
-export const RECORD_TEXTS = ['Text_Records', 'Text_Records_Level50', 'Text_Records_OpenLevel'] as const;
 /** La variable con el número de la lotería de hoy. */
 export const LOTTERY = 'VAR_LOTTERY_NUMBER';
 /** El tutorial de captura que ve cada protagonista (0, el chico): lo da quien no es. */

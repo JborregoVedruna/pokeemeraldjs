@@ -83,6 +83,8 @@ export interface Trainer {
   readonly backSprite?: string;
   /** Entra con su retrato (B_TRANSITION_MUGSHOT): el color de su franja y cómo se coloca su foto. */
   readonly mugshot?: { readonly color: string; readonly x: number; readonly y: number; readonly scale: number };
+  /** Entra con su propia presentación (una franja, el «VS», su retrato y su nombre): cómo se llaman sus dibujos (`showcase/<nombre>.png` y `_band.png`). */
+  readonly showcase?: string;
 }
 
 /** Flag que marca a un entrenador como derrotado (en el original, trainer + TRAINER_FLAGS_START). */

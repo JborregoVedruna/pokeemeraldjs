@@ -56,6 +56,8 @@ export interface ChallengeData {
   /** La música de los combates, y la de los jefes. */
   readonly music: string;
   readonly brainMusic: string;
+  /** Los dibujos con los que se presenta el jefe de cada instalación (`Trainer.showcase`). */
+  readonly brainShowcases?: Readonly<Partial<Record<ChallengeFacility, string>>>;
   /** El dibujo de espaldas de cada aliado. */
   readonly allyBack: readonly string[];
   /** Los tipos y cómo se llaman, por su número en los guiones. */
@@ -162,6 +164,8 @@ export interface ChallengeKept {
   /** Castillo: los puntos, y el rango de sus tres mostradores. */
   readonly points?: number;
   readonly ranks?: readonly number[];
+  /** Los cambios o los puntos que se llevaban al hacer el récord. */
+  readonly atRecord?: number;
   /** Mansión: el rango de cada tipo, con quién se jugaba y el récord de cada Pokémon. */
   readonly cells?: readonly number[];
   readonly species?: string;

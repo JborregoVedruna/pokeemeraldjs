@@ -1,6 +1,9 @@
 import { ARCADE_EVENT } from '../../domain/challenge/Arcade';
 import { CASTLE_COUNTERS, HEAL_PRICES, LEVEL_STEP, rankPrice, SCOUT_PRICES, type CastleItem } from '../../domain/challenge/Castle';
-import type { ChallengeData, ChallengeRival } from '../../domain/challenge/Challenge';
+import { keptKey, type ChallengeData, type ChallengeFacility, type ChallengeKept, type ChallengeRival } from '../../domain/challenge/Challenge';
+import { recordLines, type RecordsView } from '../../domain/challenge/ChallengeRecords';
+import { RESULTS_WINDOW } from '../../domain/frontier/FrontierResults';
+import { SpeciesId } from '../../domain/pokemon/Species';
 import { maxPp } from '../../domain/pokemon/Move';
 import type { PokemonData } from '../../domain/pokemon/PokemonInstance';
 import { ItemId } from '../../domain/items/Item';
@@ -44,6 +47,7 @@ export class ChallengeFlow {
     if (out.choose && !silent) await this.choose(out.choose);
     if (out.save && !silent) await this.host.save();
     if (out.reset && !silent) await this.presenter.softReset?.();
+    if (out.records && !silent) await this.records(out.records.facility, out.records.mode);
     const value = out.screen && !silent ? await this.screen(out.screen) : out.name ? this.host.numberOf(out.name.kind, out.name.id) : out.value;
     this.host.partyChanged();
     return {
@@ -125,6 +129,32 @@ export class ChallengeFlow {
       if (deal.price > points) await this.say(t('challenge.not_enough'));
       else if (await deal.buy() !== false) this.service.spend(deal.price);
     }
+  }
+
+  /** Los récords de una instalación (OpenFrontierRecords). En la Mansión se elige de qué Pokémon, de los que tienen alguno. */
+  private async records(facility: ChallengeFacility, mode: number): Promise<void> {
+    const kept = (facility === 'factory' ? [0, 1] : [0]).map((level) => this.service.kept(keptKey({ facility, mode, level })));
+    if (facility !== 'hall') return this.board({ facility, mode, kept });
+    const [hall] = kept as [ChallengeKept];
+    const names = await Promise.all(Object.entries(hall.best ?? {}).map(async ([id, record]) => ({
+      name: (await this.repository.getSpecies(SpeciesId(id))).name, record, streak: hall.species === id ? hall.streak : 0,
+    })));
+    const list = names.sort((a, b) => a.name.localeCompare(b.name));
+    // Todavía no hay ninguno: los de la modalidad, a cero.
+    if (list.length === 0) return this.board({ facility, mode, kept });
+    for (;;) {
+      const at = await this.presenter.chooseFromList({ title: t('challenge.which'), rows: list.map(({ name, record }) => ({ label: name, value: String(record) })), cancellable: true });
+      const species = list[at];
+      if (!species) return;
+      await this.board({ facility, mode, kept, species });
+    }
+  }
+
+  /** Enseña una pantalla de récords hasta que se pulsa un botón. */
+  private async board(view: RecordsView): Promise<void> {
+    await this.presenter.showTextWindow(RESULTS_WINDOW, recordLines(view).map(({ key, vars, x, y, align }) => ({ text: t(key, vars), x, y, align: align ?? 'left' })));
+    await this.presenter.waitForButton?.();
+    await this.presenter.closeTextWindow();
   }
 
   /** Dice una frase y espera a que se lea. */

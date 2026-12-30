@@ -9,6 +9,11 @@ const config: BattleTransitionConfig = {
 const pick = (input: Partial<Parameters<typeof chooseTransition>[1]>): string => chooseTransition(config, { place: 'normal', playerLevel: 20, enemyLevel: 10, ...input }, () => 2);
 
 describe('transición de entrada al combate', () => {
+  it('quien tiene su propia presentación entra siempre con ella', () => {
+    const trainer = { trainerClass: 'X', showcase: 'tower' };
+    expect([pick({ trainer }), pick({ trainer, enemyLevel: 90, place: 'cave' })]).toEqual(['showcase', 'showcase']);
+  });
+
   it('depende del sitio y de quién tiene más nivel', () => {
     expect(pick({})).toBe('slice');
     expect(pick({ enemyLevel: 20 })).toBe('white_bars_fade');

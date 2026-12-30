@@ -42,6 +42,7 @@ import { isPhoneTrainer, phoneBank, safariCallFlag } from './phoneScripts';
 import { athleticsTexts, extractAthletics } from './athletics';
 import { hasAthletics } from './athleticsScripts';
 import { athleticsPictures } from './athleticsPictures';
+import { brainShowcases, roomParticles } from './challengeShows';
 import { boardPictures, boardTexts } from './challengeBoards';
 import { SAFARI_MAP, hasSafari, safariAreas, safariPictures, safariTexts } from './safariZone';
 import { itemId, readMachines, speciesId } from './ids';
@@ -62,7 +63,7 @@ import { TRADE_BANK, readTrades } from './trades';
 import { CLASS_NAME_BANK } from './ids';
 import { challengePictures, extractChallenges } from './challengeData';
 import { extractTrainers } from './trainers';
-import { RECORD_TEXTS, UNKNOWN_TEXT, flagName, variableName } from './translate';
+import { UNKNOWN_TEXT, flagName, variableName } from './translate';
 import { HeartGoldWorld } from './world';
 
 /** De dónde se lee y dónde se escribe. */
@@ -237,8 +238,13 @@ class HeartGoldExtraction {
       source, machines: this.machines, hasItem, classNames: this.messages.bank(CLASS_NAME_BANK), texts: (bank) => this.messages.bank(String(bank).padStart(4, '0')), fit,
       spriteNumber: (name) => characters.numbers.get(name) ?? 0,
     });
-    this.save('challenges', challenges);
-    this.pictures(challengePictures(source, challenges));
+    // Cómo se presenta cada jefe, y las partículas de las salas.
+    const brains = brainShowcases(source);
+    this.save('challenges', { ...challenges, brainShowcases: brains.names });
+    this.pictures([...challengePictures(source, challenges), ...brains.pictures]);
+    const particles = roomParticles(source);
+    this.pictures(particles.pictures);
+    if (particles.pictures.length > 0) this.write('assets/particles/sheets.json', JSON.stringify(particles.sheets));
     this.log(`[challenges] ${challenges.trainers.length} rivales`);
 
     const heals = this.region(maps);
@@ -390,7 +396,7 @@ class HeartGoldExtraction {
       return header ? [{ name: place.name, header, origin: { x, z } }] : [];
     });
     const missing = new Map<string, number>();
-    const own: Record<string, AnyLabel> = { ...trainers, ...shopScripts(source, machines, hasItem, { mart: standard('std_pokemart'), special: standard('std_special_mart') }), ...healScripts(base.labels, standard('std_nurse_joy'), MOM), ...clockScripts(), ...fieldMoveScripts(), ...apricornScripts(source), ...giftScripts(), [UNKNOWN_TEXT]: { kind: 'text', text: '…' }, ...Object.fromEntries(RECORD_TEXTS.map((name) => [name, { kind: 'text' as const, text: TEXTS[`records.${name}`] ?? '' }])) };
+    const own: Record<string, AnyLabel> = { ...trainers, ...shopScripts(source, machines, hasItem, { mart: standard('std_pokemart'), special: standard('std_special_mart') }), ...healScripts(base.labels, standard('std_nurse_joy'), MOM), ...clockScripts(), ...fieldMoveScripts(), ...apricornScripts(source), ...giftScripts(), [UNKNOWN_TEXT]: { kind: 'text', text: '…' } };
     // De la base, lo que nombran la configuración y los mapas, y lo que llama el motor por su nombre.
     const events = extracted.flatMap((m) => m.events.flatMap((e) => ('scriptId' in e && e.scriptId ? [String(e.scriptId)] : [])));
     const named = [...JSON.stringify(config).matchAll(/"(\w+)"/g)].map((m) => m[1] ?? '');

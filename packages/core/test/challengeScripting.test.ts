@@ -22,6 +22,12 @@ describe('las órdenes de los retos y de los menús que se montan', () => {
     expect(run(['challenge', 'leave', 0]).effect).toEqual({ kind: 'challenge', name: 'leave', resultVar: null, args: [] });
   });
 
+  it('`particles`: el emisor puede venir en una variable', () => {
+    expect(run(['setvar', 'VAR_TEMP_1', 9], ['particles', 'play', 3, 'VAR_TEMP_1', 1]).effect).toEqual({ kind: 'particles', action: 'play', group: '3', emitter: '9', mirrored: true });
+    expect(run(['particles', 'wait']).effect).toMatchObject({ kind: 'particles', action: 'wait', mirrored: false });
+    expect(run(['particles', 'clear', 3]).effect).toMatchObject({ action: 'clear', group: '3' });
+  });
+
   it('un menú opción a opción, también desde otro guion, con lo que vale cada una', () => {
     expect(run(['menuclear'], ['menuitem', 'T_Yes', 3], ['call', 'Sub'], ['menushow', 1]).effect).toEqual({ kind: 'multichoice', options: ['YES GOLD', 'NO'], cancellable: true, initial: 0, values: [3, 7] });
     expect(run(['menuitem', 'T_No', 1], ['menuclear'], ['menuitem', 'Nada', 3], ['menushow', 0]).effect).toMatchObject({ options: [''], cancellable: false });

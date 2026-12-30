@@ -518,6 +518,73 @@ describe('el salón recreativo', () => {
   });
 });
 
+describe('la presentación de los jefes', () => {
+  it('la lleva el jefe de una instalación con sus dibujos, y nadie más', async () => {
+    /** Con qué se presenta el rival del combate de esa racha. */
+    const shown = async (streak: number, brainShowcases?: ChallengeData['brainShowcases']): Promise<string | undefined> => {
+      const t = start(TEAM, {}, { ...CHALLENGE_DATA, ...(brainShowcases ? { brainShowcases } : {}) });
+      await t.call('open', TOWER, 0, 0, 0, 1, 2);
+      t.service.update({ streak });
+      await t.call('call_rivals');
+      return (await t.call('fight'))!.battle!.trainer.showcase;
+    };
+    expect(await Promise.all([shown(20, { tower: 'palmer' }), shown(20, { hall: 'argenta' }), shown(20), shown(3, { tower: 'palmer' })])).toEqual(['palmer', undefined, undefined, undefined]);
+  });
+});
+
+describe('la pantalla de récords', () => {
+  /** Los textos de cada pantalla que se enseña. */
+  const boards = () => {
+    const seen: string[][] = [];
+    const showTextWindow = async (_: unknown, lines: readonly { text: string }[]) => void seen.push(lines.map(({ text }) => text));
+    return { seen, screens: { showTextWindow, closeTextWindow: vi.fn(async () => undefined), waitForButton: vi.fn(async () => undefined) } };
+  };
+
+  it('la del Castillo dice los puntos que se llevaban al hacer el récord', async () => {
+    const { seen, screens } = boards();
+    const t = start(TEAM, screens);
+    await t.call('open', CASTLE, 0, 0, 0, 1, 2);
+    t.service.update({ streak: 7 });
+    await t.call('complete');
+    // Gastar puntos después no cambia los del récord.
+    t.service.keep({ points: 3 });
+    await t.show('records', CASTLE, 0);
+    expect(seen).toHaveLength(1);
+    expect(seen[0]).toEqual(expect.arrayContaining(['Castle Points', 'CURRENT', 'Win streak: 7', '3 CP', '10 CP']));
+    expect([screens.waitForButton, screens.closeTextWindow].map((f) => f.mock.calls.length)).toEqual([1, 1]);
+    // En silencio no se enseña nada.
+    await t.flow.run('records', [CASTLE, 0], true);
+    expect(seen).toHaveLength(1);
+  });
+
+  it('la de la Fábrica, con sus dos niveles y los cambios', async () => {
+    const { seen, screens } = boards();
+    const t = start(TEAM, screens);
+    await t.show('records', FACTORY, 1);
+    expect(seen[0]).toEqual(expect.arrayContaining(['Level 50', 'Open Level', 'Double Record', 'PREV']));
+    // Una instalación que no existe es la primera.
+    await t.show('records', 9, 0);
+    expect(seen[1]![0]).toBe('BATTLE TOWER');
+  });
+
+  it('en la Mansión se elige de qué Pokémon, hasta que se sale', async () => {
+    const { seen, screens } = boards();
+    const answers = [1, 0, -1];
+    const chooseFromList = vi.fn(async () => answers.shift() ?? -1);
+    const t = start(TEAM, { ...screens, chooseFromList });
+    // Sin ningún récord no hay nada que elegir.
+    await t.show('records', HALL, 0);
+    expect([seen.length, chooseFromList.mock.calls.length]).toEqual([1, 0]);
+    t.service.keep({ alive: true, streak: 4, record: 9, species: 'snorlax', best: { snorlax: 9, pikachu: 2 } }, 'hall:0');
+    await t.show('records', HALL, 0);
+    expect(chooseFromList).toHaveBeenCalledTimes(3);
+    expect(seen).toHaveLength(3);
+    // Por orden de nombre: el segundo es el de ahora, y el otro no tiene racha.
+    expect(seen[1]).toEqual(expect.arrayContaining(['CURRENT', 'Win streak: 4', 'Win streak: 9']));
+    expect(seen[2]).toEqual(expect.arrayContaining(['PREV', 'Win streak: 0', 'Win streak: 2']));
+  });
+});
+
 describe('lo que piden a la pantalla', () => {
   it('elegir equipo; en parejas de la Mansión, hasta que sean iguales', async () => {
     const answers = [[0, 1], [0, 4]];

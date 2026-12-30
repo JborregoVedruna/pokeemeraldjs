@@ -62,6 +62,8 @@ export interface ChallengeResult {
   readonly battle?: ChallengeBattle;
   /** Elegir equipo: cuántos y cuáles valen. */
   readonly choose?: { readonly count: number; readonly eligible: readonly number[]; readonly distinct: boolean };
+  /** Enseñar los récords de una instalación en una modalidad. */
+  readonly records?: { readonly facility: ChallengeFacility; readonly mode: number };
   readonly screen?: 'rentals' | 'swap' | 'hall' | 'heal' | 'scout' | 'arcade';
   /** Un Pokémon, un movimiento o un objeto: el guion lo quiere por su número. */
   readonly name?: { readonly kind: 'species' | 'move' | 'item'; readonly id: string };
@@ -208,6 +210,7 @@ export class ChallengeService {
     judge: ([slot = 0, what = 0]) => this.judge(slot, what),
     repeated: () => this.repeated(),
     record: ([facility = 0, mode = 0, level = 0]) => this.kept(keptKey({ facility: CHALLENGES[facility] ?? 'tower', mode, level })).record,
+    records: ([facility = 0, mode = 0]) => ({ records: { facility: CHALLENGES[facility] ?? 'tower', mode } }),
     // La racha que sigue viva en esa instalación, aunque ahora no se esté jugando.
     kept_streak: ([facility = 0, mode = 0, level = 0]) => {
       const { alive, streak } = this.kept(keptKey({ facility: CHALLENGES[facility] ?? 'tower', mode, level }));
@@ -430,8 +433,11 @@ export class ChallengeService {
     const kept = this.kept();
     const species = String(this.party()[0]?.speciesId ?? '');
     const best = kept.best?.[species] ?? 0;
+    const side = run.facility === 'factory' ? kept.swaps : run.facility === 'castle' ? kept.points : undefined;
     this.keep({
       alive, streak: run.streak, record: Math.max(kept.record, run.streak),
+      // Con el récord se guardan los cambios o los puntos que se llevaban.
+      ...(side !== undefined && run.streak > 0 && run.streak >= kept.record ? { atRecord: side } : {}),
       ...(run.facility === 'hall' ? { species, best: { ...(kept.best ?? {}), [species]: Math.max(best, run.streak) } } : {}),
     });
   }
@@ -513,6 +519,8 @@ export class ChallengeService {
       id: TrainerId(`CHALLENGE_${id}`), trainerClass: own.trainerClass, name: own.name, gender: own.gender, sprite: own.sprite,
       party: rivals.flatMap((r) => this.template(data, r) ?? []), items: [], aiFlags: MINDS[rivalMind(run, brain, rank)] ?? [], doubleBattle: false, baseReward: 0,
       introText: null, defeatText: own.lines[2] ?? null, encounterMusic: null, battleMusic: brain ? data.brainMusic : data.music,
+      // Los jefes, con su propia presentación.
+      ...(brain && data.brainShowcases?.[run.facility] ? { showcase: data.brainShowcases[run.facility] as string } : {}),
     };
   }
 

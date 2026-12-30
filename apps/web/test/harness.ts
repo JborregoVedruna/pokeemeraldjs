@@ -194,8 +194,10 @@ export const startGame = async (save: string | null, answers: Answers = {}, seed
   const hear = (value: unknown): void => {
     if (typeof value === 'string') said.push(value);
     else if (Array.isArray(value)) value.forEach(hear);
+    // Las líneas de una ventana de texto.
+    else if (value && typeof value === 'object' && 'text' in value) hear(value.text);
   };
-  const SPEAKING = new Set(['showMessage', 'battleMessage', 'battleAsk', 'choose', 'showWhiteoutMessage', 'showMatchCall']);
+  const SPEAKING = new Set(['showMessage', 'battleMessage', 'battleAsk', 'choose', 'showWhiteoutMessage', 'showMatchCall', 'showTextWindow']);
   // Las pantallas que aquí no se abren: así los casos de uso siguen por los menús sencillos.
   const missing = new Set<string>(['then', 'runMartBuy', 'runMartSell', 'runPokemonStorage']);
   const without = new Set<string>(answers.without ?? []);

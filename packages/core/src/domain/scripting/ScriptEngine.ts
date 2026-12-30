@@ -249,6 +249,8 @@ export type ScriptEffect =
   /** FldEff_PokecenterHeal: las bolas en la máquina, el monitor y la sintonía; y esperar a que acabe. */
   /** Ventana de récords de un minijuego (specials.recordBoards). */
   | { readonly kind: 'records_board'; readonly board: string }
+  /** Partículas sobre el mapa: soltar las de un emisor, esperar a que acaben o quitar las de su grupo. */
+  | { readonly kind: 'particles'; readonly action: 'play' | 'wait' | 'clear'; readonly group: string; readonly emitter: string; readonly mirrored: boolean }
   | { readonly kind: 'heal_machine'; readonly machine: string }
   /** braillemessage / braillemsgbox: el texto en braille en su ventana; con `wait`, espera A o B y la cierra. */
   | { readonly kind: 'braille'; readonly codes: readonly number[]; readonly wait: boolean }
@@ -847,6 +849,9 @@ export class ScriptEngine {
         case 'trywondercardscript':
           jump(env.eventGift?.() ?? undefined, true);
           continue;
+        // Partículas: <play|wait|clear> [grupo] [emisor] [en espejo]. El emisor puede venir en una variable.
+        case 'particles':
+          return finish({ kind: 'particles', action: a0 as 'play' | 'wait' | 'clear', group: String(a1 ?? ''), emitter: String(value(cmd.args[2])), mirrored: value(cmd.args[3]) === 1 });
         // De dónde se viene (ScrCmd_GetPreviousMapId): <variable> <mapa> <valor si es ese>.
         case 'camefrom':
           if (env.cameFrom === String(a1)) setVar(a0, value(cmd.args[2]));
