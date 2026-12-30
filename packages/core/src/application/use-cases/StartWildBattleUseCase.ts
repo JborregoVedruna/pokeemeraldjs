@@ -93,7 +93,7 @@ export class StartWildBattleUseCase {
   }
 
   /** `opponent`: el Pokémon ya hecho (el errante, con sus PS y su estado); `roamer`: BATTLE_TYPE_ROAMER. */
-  async execute(encounter: WildEncounter, options: { readonly canEscape?: boolean; readonly music?: string; readonly opponent?: PokemonData; readonly roamer?: boolean; /** De dónde sale: al azar, de un guion o errante (Sincronía y Gran Encanto). */ readonly origin?: WildOrigin; /** Objeto que le pone el guion (setwildbattle). */ readonly heldItem?: string | null; /** BATTLE_TYPE_LEGENDARY: sin objeto salvaje. */ readonly legendary?: boolean; /** Salvaje de un evento (seteventmon): MON_DATA_MODERN_FATEFUL_ENCOUNTER. */ readonly fateful?: boolean; /** Puede venir otro con él (`wild.doubleChance`…). */ readonly mayPair?: boolean; /** Salvaje de instalación (la Pirámide): sin experiencia (BATTLE_TYPE_FRONTIER). */ readonly facility?: boolean; /** El fantasma de un guion (StartMarowakBattle): con el objeto se descubre quién es. */ readonly ghost?: boolean } = {}): Promise<Result<BattleState>> {
+  async execute(encounter: WildEncounter, options: { readonly canEscape?: boolean; readonly music?: string; readonly opponent?: PokemonData; readonly roamer?: boolean; /** De dónde sale: al azar, de un guion o errante (Sincronía y Gran Encanto). */ readonly origin?: WildOrigin; /** Objeto que le pone el guion (setwildbattle). */ readonly heldItem?: string | null; /** El segundo salvaje de un guion (setwildbattle con species2): combate doble. */ readonly second?: { readonly encounter: WildEncounter; readonly heldItem: string | null }; /** BATTLE_TYPE_LEGENDARY: sin objeto salvaje. */ readonly legendary?: boolean; /** Salvaje de un evento (seteventmon): MON_DATA_MODERN_FATEFUL_ENCOUNTER. */ readonly fateful?: boolean; /** Puede venir otro con él (`wild.doubleChance`…). */ readonly mayPair?: boolean; /** Salvaje de instalación (la Pirámide): sin experiencia (BATTLE_TYPE_FRONTIER). */ readonly facility?: boolean; /** El fantasma de un guion (StartMarowakBattle): con el objeto se descubre quién es. */ readonly ghost?: boolean } = {}): Promise<Result<BattleState>> {
     const player = this.session.requirePlayer();
     if (!player.firstAblePokemon()) {
       return err(domainError('battle.no_able_pokemon', 'No tienes Pokémon en condiciones de luchar'));
@@ -114,12 +114,12 @@ export class StartWildBattleUseCase {
     const gender = synchronizedGender(player, origin, this.random);
     const shiny = shinyOdds(config, player, { inPyramid: options.facility === true, ...(encounter.method.startsWith('fishing') ? { fishingChain: this.session.fishingChain } : {}) });
     /** CreateWildMon y SetWildMonHeldItem (ni los legendarios ni los de la Pirámide y el Pike llevan objeto salvaje). */
-    const create = async (from: WildEncounter, ready?: PokemonData): Promise<{ readonly mon: PokemonData; readonly own: Species }> => {
+    const create = async (from: WildEncounter, ready?: PokemonData, item: string | null = options.heldItem ?? null): Promise<{ readonly mon: PokemonData; readonly own: Species }> => {
       const kind = await this.data.getSpecies(from.slot.speciesId);
       const wanted = { speciesId: kind.id, level: from.level, ...(nature ? { nature } : {}), ...(gender ? { gender } : {}) };
       const made = ready ?? this.factory.create({ species: kind, level: from.level, moves, shiny, ...(nature || gender ? { template: wanted } : {}) }, this.random).toJSON();
       const own = ready && ready.speciesId !== kind.id ? await this.data.getSpecies(ready.speciesId) : kind;
-      const held = made.heldItemId ?? options.heldItem ?? (options.legendary || options.facility ? null : wildHeldItem(own.wildItems, player, this.random));
+      const held = made.heldItemId ?? item ?? (options.legendary || options.facility ? null : wildHeldItem(own.wildItems, player, this.random));
       // La letra de los Unown sale entre las que se han soltado; con su canción en la radio, a menudo una que falta.
       const letters = config.letterWilds && String(kind.id) === 'unown' && !ready ? wildLetters(config.letterWilds, player, String(player.mapId)) : [];
       const heard = this.session.radioSong !== null && this.session.radioSong === config.letterWilds?.song;
@@ -137,7 +137,9 @@ export class StartWildBattleUseCase {
     // TryDoDoubleWildBattle: el que ha salido va a la derecha y el otro, a la izquierda.
     const partner = options.origin === 'static' || options.roamer || options.facility ? null : await this.partner?.() ?? null;
     const other = options.mayPair && this.secondWild && doubleWild(config, player, this.random, partner !== null) ? await this.secondWild(encounter) : null;
-    const wilds = other ? [(await create(other)).mon, wild] : [wild];
+    // BattleSetup_StartScriptedDoubleWildBattle: los dos del guion, en su orden.
+    const { second } = options;
+    const wilds = second ? [wild, (await create(second.encounter, undefined, second.heldItem)).mon] : other ? [(await create(other)).mon, wild] : [wild];
     const mine = partner ? player.data.party.filter((m) => !m.isEgg && m.currentHp > 0).slice(0, 3) : player.data.party;
     const theirs = partner ? await this.partnerParty(partner) : [];
     // Zona Safari (BATTLE_TYPE_SAFARI): con el modo safari activo, combate de Safari Balls.

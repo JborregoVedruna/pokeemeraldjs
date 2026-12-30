@@ -208,7 +208,7 @@ export type ScriptEffect =
   /** giverandomberry: una baya al azar entre dos (por orden de bayas), a la mochila (VAR_RESULT = cabe). */
   | { readonly kind: 'random_berry'; readonly from: string; readonly to: string }
   /** setwildbattle + dowildbattle: combate salvaje de guion (Voltorb de Nuevo Mauville…). */
-  | { readonly kind: 'scripted_wild'; /** StartMarowakBattle: el fantasma. */ readonly ghost?: true; readonly species: string; readonly level: number; readonly item: string | null; readonly legendary?: true; readonly music?: string; readonly fateful?: true }
+  | { readonly kind: 'scripted_wild'; /** StartMarowakBattle: el fantasma. */ readonly ghost?: true; readonly species: string; readonly level: number; readonly item: string | null; readonly legendary?: true; readonly music?: string; readonly fateful?: true; /** El segundo salvaje, si el combate es doble. */ readonly second?: { readonly species: string; readonly level: number; readonly item: string | null } }
   /** dowildbattle con el salvaje ya preparado por otro (el DexNav). */
   | { readonly kind: 'prepared_wild' }
   /** CreateInGameTradePokemon: cambia el Pokémon elegido por el del intercambio; DoInGameTradeScene: la escena. */
@@ -337,7 +337,7 @@ export interface ScriptRun {
   /** Hacia dónde miraba el jugador al empezar el script (gSpecialVar_Facing: no cambia al girarse). */
   readonly facing?: Direction;
   /** Pokémon salvaje preparado con setwildbattle. */
-  readonly scriptedWild?: { readonly species: string; readonly level: number; readonly item: string | null; readonly fateful?: true } | null;
+  readonly scriptedWild?: { readonly species: string; readonly level: number; readonly item: string | null; readonly fateful?: true; /** El segundo salvaje, si el combate es doble. */ readonly second?: { readonly species: string; readonly level: number; readonly item: string | null } } | null;
   /** Entrenador del último trainerbattle (TRAINER_BATTLE_PARAM.opponentA: ShouldTryRematchBattle, revanchas). */
   readonly trainer?: string;
   /** La voz que ha pedido el guion con `textcolor` (solo si el juego da color a cada una). */
@@ -610,7 +610,7 @@ export class ScriptEngine {
     const strVars = [...run.strVars];
     let player = env.player;
     const facing = run.facing ?? env.player.facing;
-    let scriptedWild: { species: string; level: number; item: string | null; fateful?: true } | null = run.scriptedWild ?? null;
+    let scriptedWild: { species: string; level: number; item: string | null; fateful?: true; second?: { species: string; level: number; item: string | null } } | null = run.scriptedWild ?? null;
     let lastTrainer = run.trainer;
     let { speech } = run;
     let menu = run.menu ?? [];
@@ -1195,9 +1195,13 @@ export class ScriptEngine {
           const berry = (arg: ScriptArg | undefined) => `${String(arg ?? '').replace(/^BERRY_ID_/, '').toLowerCase()}_berry`;
           return finish({ kind: 'random_berry', from: berry(a0), to: berry(a1) });
         }
-        case 'setwildbattle':
-          scriptedWild = { species: String(named('SPECIES_', a0)), level: value(a1), item: a2 && a2 !== 'ITEM_NONE' ? String(a2) : null };
+        case 'setwildbattle': {
+          // Con un segundo Pokémon (species2, level2, item2), el combate será doble (CreateScriptedDoubleWildMon).
+          const [, , , otherSpecies, otherLevel, otherItem] = cmd.args;
+          const other = otherSpecies && otherSpecies !== 'SPECIES_NONE' ? { species: String(named('SPECIES_', otherSpecies)), level: value(otherLevel), item: otherItem && otherItem !== 'ITEM_NONE' ? String(otherItem) : null } : null;
+          scriptedWild = { species: String(named('SPECIES_', a0)), level: value(a1), item: a2 && a2 !== 'ITEM_NONE' ? String(a2) : null, ...(other ? { second: other } : {}) };
           continue;
+        }
         // seteventmon (CreateEnemyEventMon): el salvaje de un evento, con su marca de encuentro fatídico.
         case 'seteventmon':
           scriptedWild = { species: String(named('SPECIES_', a0)), level: value(a1), item: a2 && a2 !== 'ITEM_NONE' ? String(a2) : null, fateful: true };

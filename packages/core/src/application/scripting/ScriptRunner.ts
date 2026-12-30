@@ -4617,9 +4617,13 @@ export class ScriptRunner {
         this.ghostBattle = effect.ghost === true;
         const legendary = effect.legendary ? (await this.gameConfig()).audio.legendaryBattle : undefined;
         const music = effect.music ?? (legendary ? legendary.bySpecies[species] ?? legendary.default : undefined);
+        /** El encuentro y el objeto de uno de los que ha preparado el guion. */
+        const found = (id: string, level: number): WildEncounter => ({ method: 'land', slot: { speciesId: SpeciesId(id), minLevel: level, maxLevel: level, weight: 100 }, level });
+        const held = (item: string | null): string | null => (item ? String(item).replace(/^ITEM_/, '').toLowerCase() : null);
+        const { second } = effect;
         const started = await this.startBattle(
-          { method: 'land', slot: { speciesId: SpeciesId(species), minLevel: effect.level, maxLevel: effect.level, weight: 100 }, level: effect.level },
-          { canEscape: true, origin: 'static', heldItem: effect.item ? String(effect.item).replace(/^ITEM_/, '').toLowerCase() : null, ...(effect.ghost ? { ghost: true } : {}), ...(effect.legendary ? { legendary: true } : {}), ...(effect.fateful ? { fateful: true } : {}), ...(music ? { music } : {}) },
+          found(species, effect.level),
+          { canEscape: true, origin: 'static', heldItem: held(effect.item), ...(second ? { second: { encounter: found(speciesIdOf(second.species), second.level), heldItem: held(second.item) } } : {}), ...(effect.ghost ? { ghost: true } : {}), ...(effect.legendary ? { legendary: true } : {}), ...(effect.fateful ? { fateful: true } : {}), ...(music ? { music } : {}) },
         );
         if (!started) {
           this.session.suspendedScript = null;

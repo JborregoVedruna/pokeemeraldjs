@@ -55,6 +55,13 @@ describe('andando', () => {
 });
 
 describe('órdenes sueltas', () => {
+  it('setwildbattle con dos: un combate doble con los dos en su orden, cada uno con su nivel y su objeto', async () => {
+    const met: string[] = [];
+    const game = await startGame('23-battle-frontier', { showBattle: async (state) => { met.push(state.format, ...state.sides.opponent.party.map((m) => `${String(m.speciesId)} ${m.level} ${String(m.heldItemId)}`)); } });
+    await orders(game, ['setwildbattle', 'SPECIES_MAGIKARP', 5, 'ITEM_ORAN_BERRY', 'SPECIES_ZIGZAGOON', 7, 'ITEM_POTION'], ['dowildbattle']);
+    expect(met).toEqual(['double', 'magikarp 5 oran_berry', 'zigzagoon 7 potion']);
+  });
+
   it('sin combate no se cambian los movimientos de sitio; en él, con las reglas de antes, sí', async () => {
     const game = await startGame('26b-catch', {}, 7, { 'rules.moveRearrangementInBattle': 3 });
     const swap = async (b: number): Promise<boolean> => (await game.app.commands.dispatch({ type: 'battle.swap_moves', slot: 0, a: 0, b })).ok;

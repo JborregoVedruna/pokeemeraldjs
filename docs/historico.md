@@ -1541,4 +1541,5 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
   `rareCommands.test.ts` y `rareScripts.test.ts` (web). Con las protecciones: Amago, Golpe Umbrío y los demás que las atraviesan no las quitaban ni lo decían, y sí los paraban Vasta Guardia y
   Anticipo; Escudo Tatami no hacía nada; Truco Defensa podía fallar al repetirse; el último en moverse podía protegerse; Llama Protectora paraba también los de estado; y las que cubren a todo el
   lado decían el texto de protegerse uno. Con Lanzamiento: la Flecha Venenosa no envenenaba, las hierbas no hacían efecto y Polvo Escudo y la Capa Furtiva no lo paraban. Las semillas
-  de campo y Mimetismo solo reaccionaban si el campo lo ponía una habilidad, no un movimiento (`battleGear.test.ts`; la IA, en `aiCorners.test.ts`).
+  de campo y Mimetismo solo reaccionaban si el campo lo ponía una habilidad, no un movimiento (`battleGear.test.ts`; la IA, en `aiCorners.test.ts`). `setwildbattle` ignoraba al segundo salvaje
+  (species2, level2, item2): ahora el combate es doble. Los menús raros del combate, en `battleMenus.test.ts`.
