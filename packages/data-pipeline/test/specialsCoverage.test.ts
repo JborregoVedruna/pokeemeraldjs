@@ -20,7 +20,7 @@ const EMERALD_PENDING: Readonly<Record<string, readonly string[]>> = {
     'SetBattleTowerLinkPlayerGfx', 'TrySetBattleTowerLinkType',
     'CloseLink', 'DoCableClubWarp', 'LoadPlayerBag', 'RunUnionRoom', 'Script_ResetUnionRoomTrade', 'SetCableClubWarp',
     'TryBattleLinkup', 'TryBecomeLinkLeader', 'TryJoinLinkGroup', 'TryRecordMixLinkup', 'TryTradeLinkup',
-    'ValidateMixingGameLanguage', 'ValidateSavedWonderCard',
+    'ValidateMixingGameLanguage',
     // Las salas de conexión: sentarse a combatir o a intercambiar y mezclar registros; las recepcionistas que miran al
     // jugador (callnative de link_scripts).
     'ColosseumPlayerSpotTriggered', 'PlayerEnteredTradeSeat', 'RecordMixingPlayerSpotTriggered', 'Script_ClearHeldMovement', 'Script_FacePlayer',
@@ -45,7 +45,7 @@ const FIRERED_PENDING: typeof EMERALD_PENDING = {
     // El Club de Cable, el Salón Unión, la mezcla de registros y el Regalo Misterioso.
     'CloseLink', 'ColosseumPlayerSpotTriggered', 'DoCableClubWarp', 'LoadPlayerBag', 'PlayerEnteredTradeSeat', 'RunUnionRoom', 'Script_ClearHeldMovement', 'Script_FacePlayer',
     'Script_ResetUnionRoomTrade', 'SetCableClubWarp', 'ShowWirelessCommunicationScreen', 'TryBattleLinkup', 'TryBecomeLinkLeader', 'TryJoinLinkGroup', 'TryRecordMixLinkup',
-    'TryTradeLinkup', 'ValidateMixingGameLanguage', 'ValidateSavedWonderCard',
+    'TryTradeLinkup', 'ValidateMixingGameLanguage',
     // El entrenador del e-Reader (Isla Séptima).
     'BufferEReaderTrainerName', 'CopyEReaderTrainerGreeting', 'DoSpecialTrainerBattle', 'SetEReaderTrainerGfxId', 'ValidateEReaderTrainer',
     // Los minijuegos inalámbricos de la Isla Segunda.

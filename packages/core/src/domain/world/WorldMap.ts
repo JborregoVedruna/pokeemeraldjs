@@ -186,6 +186,8 @@ export interface WorldMapData {
   readonly warps: readonly Warp[];
   readonly connections: readonly MapConnection[];
   readonly encounters: readonly EncounterTable[];
+  /** Otras tablas para el mismo mapa según una variable: con 0 (o fuera de la lista) valen `encounters`; con 1, la primera… */
+  readonly encounterSets?: { readonly variable: string; readonly tables: readonly (readonly EncounterTable[])[] };
   readonly events: readonly MapEvent[];
   readonly music: string | null;
   readonly weather: string | null;
@@ -300,6 +302,13 @@ export class WorldMap {
   /** El mapa vecino por ese lado, si lo hay. */
   connection(direction: Direction): MapConnection | undefined {
     return this.data.connections.find((c) => c.direction === direction);
+  }
+
+  /** El mapa con las tablas de encuentros que le tocan según su variable (GetCurrentMapWildMonHeaderId: la Cueva Cambiante). */
+  withEncounterSet(getVar: (variable: string) => number): WorldMap {
+    const sets = this.data.encounterSets;
+    const encounters = sets?.tables[getVar(sets.variable) - 1];
+    return encounters ? new WorldMap({ ...this.data, encounters }) : this;
   }
 
   /** La tabla de ese método a esa hora (`encounters.byTime`; sin hora, la de siempre). */

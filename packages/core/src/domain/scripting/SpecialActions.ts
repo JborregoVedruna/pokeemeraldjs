@@ -15,7 +15,7 @@ export const SPECIAL_ACTIONS = [
   'money.subtract_0x8005', 'party.double_battle_state', 'party.heal', 'party.choose_mon', 'party.has_starter', 'party.has_pokerus',
   // ---- consultas del jugador
   'player.facing', 'pokedex.info', 'pokedex.rated_regional', 'pokedex.rated_national', 'pokedex.regional_complete', 'pokedex.rating', 'pokedex.enable_national',
-  'trainer_card.stars', 'battle.outcome',
+  'trainer_card.stars', 'battle.outcome', 'special_event.waiting',
   // ---- bicis y Camino Bici
   'bike.current', 'bike.swap_registered', 'cycling_road.begin', 'cycling_road.finish', 'cycling_road.record', 'cycling_road.update',
   // ---- pantallas y menús del motor

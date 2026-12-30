@@ -6739,6 +6739,76 @@
       ]
     }
   ],
+  "specialEvents": [
+    {
+      "id": "eon_ticket",
+      "script": "CableClub_EventScript_DistributeEonTicket",
+      "name": "event.eon_ticket",
+      "hint": "event.hint.deliveryman",
+      "doneFlags": [
+        "FLAG_ENABLE_SHIP_SOUTHERN_ISLAND"
+      ],
+      "doneItems": [
+        "eon_ticket"
+      ]
+    },
+    {
+      "id": "mystic_ticket",
+      "script": "MysteryGiftScript_MysticTicket",
+      "name": "event.mystic_ticket",
+      "hint": "event.hint.deliveryman",
+      "doneFlags": [
+        "FLAG_RECEIVED_MYSTIC_TICKET",
+        "FLAG_CAUGHT_LUGIA",
+        "FLAG_CAUGHT_HO_OH"
+      ],
+      "doneItems": [
+        "mystic_ticket"
+      ]
+    },
+    {
+      "id": "aurora_ticket",
+      "script": "MysteryGiftScript_AuroraTicket",
+      "name": "event.aurora_ticket",
+      "hint": "event.hint.deliveryman",
+      "doneFlags": [
+        "FLAG_RECEIVED_AURORA_TICKET",
+        "FLAG_BATTLED_DEOXYS"
+      ],
+      "doneItems": [
+        "aurora_ticket"
+      ]
+    },
+    {
+      "id": "old_sea_map",
+      "script": "MysteryGiftScript_OldSeaMap",
+      "name": "event.old_sea_map",
+      "hint": "event.hint.deliveryman",
+      "doneFlags": [
+        "FLAG_RECEIVED_OLD_SEA_MAP",
+        "FLAG_CAUGHT_MEW"
+      ],
+      "doneItems": [
+        "old_sea_map"
+      ]
+    },
+    {
+      "id": "surf_pichu",
+      "script": "MysteryGiftScript_SurfPichu",
+      "name": "event.surf_pichu",
+      "hint": "event.hint.deliveryman",
+      "doneFlags": [
+        "FLAG_MYSTERY_GIFT_DONE"
+      ]
+    },
+    {
+      "id": "altering_cave",
+      "script": "MysteryGiftScript_AlteringCave",
+      "name": "event.altering_cave",
+      "hint": "event.hint.deliveryman"
+    }
+  ],
+  "askAfterText": true,
   "storageName": {
     "default": "SOMEONE'S PC",
     "alternatives": [
@@ -22199,6 +22269,7 @@
       "enterSound": "se_warp_in",
       "exitSound": "se_warp_out"
     },
+    "surfUnderBridges": true,
     "fieldMoveTargets": {
       "FIELD_MOVE_CUT": [
         "cuttable_tree"
@@ -23303,6 +23374,7 @@
     },
     "actions": {
       "CalculatePlayerPartyCount": "party.count",
+      "ValidateSavedWonderCard": "special_event.waiting",
       "CountPartyNonEggMons": "party.count_non_egg",
       "CountPartyAliveNonEggMons": "party.count_alive",
       "CountPartyAliveNonEggMons_IgnoreVar0x8004Slot": "party.count_alive_except_0x8004",

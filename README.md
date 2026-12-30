@@ -17,7 +17,8 @@ Lista de extras que deben conservarse siempre:
 - **Exportar e importar save en el menú de opciones:** Habrá dos opciones para importar o exportar partidas guardadas: una para **exportar save** (que descargará el JSON completo) y otra para **importar save** (que importará el JSON completo).
 - **Intro de créditos propia:** PRET x RHH x JUAKYLC, POKEEMERALD EXPANSION JS y un Metagross variocolor, antes de la película de Esmeralda.
 - **Botón FF en el mando táctil:** en móvil, un botón FF arriba en el centro activa/desactiva el avance rápido (igual que Bloq Mayús).
-- **Varias ranuras de guardado** (tres); el original tiene una.
+- **Una partida por juego**, como en el original.
+- **EVENTOS en el menú principal**: la lista de los eventos del juego, todos apagados de fábrica; el que se enciende pasa en la partida (ver «Eventos especiales»).
 - **La hora es siempre la del dispositivo:** no se puede poner a mano.
 - **Sin MODO BOTONES** (ver «Excepciones»).
 - Sus tests están en `apps/web/test/ownExtras.test.ts` y `packages/pokeengine/test/optionsExtras.test.ts` y deben pasar siempre.
@@ -377,7 +378,7 @@ Lo que un juego le pasa al motor (`pokeengine/src/game/GameDefinition.ts`); todo
 |---|---|---|
 | `title.intro` / `title.screen` / `title.mainMenuBackground` | bucle de arranque: intro → título → menú principal (CONTINUAR, NUEVA PARTIDA, OPCIONES); si el título acaba sin pulsar, vuelve a la intro | copyright, película (`IntroMovie.ts`) y título con Rayquaza (`EmeraldTitle.ts`) |
 | `professor` (`ProfessorIntroData`) | `runProfessorIntro`: el profesor, el Pokémon de muestra, la pregunta de personaje (cualquier número de opciones), el nombre y la confirmación | Birch, Lotad, BRENDAN y MAY con sus dibujos y nombres, y los textos (`EmeraldNewGame.ts`) |
-| `saves` | el nombre con el que se guardan sus partidas, para que dos juegos de la misma web no compartan ranuras | no lo usa: las de siempre (Rojo Fuego sí: `firered`) |
+| `saves` | el nombre con el que se guardan sus partidas, para que dos juegos de la misma web no compartan partida | no lo usa: la de siempre (Rojo Fuego sí: `firered`) |
 | `newGame` | la presentación entera, si no es como la de `professor` | no lo usa (Rojo Fuego sí: la de Oak) |
 | `start` (`NewGameStart`) | dónde empieza la partida, con cuánto dinero y qué flags | dentro del camión, con 3000 |
 | `starterScreen` (`StarterScreenData`) | pantalla de elegir inicial (`ChooseStarter`) | la mochila de Birch |
@@ -398,6 +399,33 @@ nuevo se hace con una acción genérica en `core` y su nombre en esa tabla.
 
 En `core`, lo de un lugar concreto no lleva su nombre: el personaje que cambia de papel (`RotatingNpc`), la frase de moda (`TrendyPhrase`), la
 señora de los favores (`Lady`)… Las partidas guardadas con los nombres antiguos se convierten al cargar (`migrateLegacyFields`).
+
+### Eventos especiales
+
+Lo que en los originales solo se repartía fuera del juego. Si el juego trae alguno, en el menú principal sale **EVENTS** (entre NEW GAME y OPTION) con su lista, todos en OFF. El
+que se pone en ON pasa en la partida en la que se entre, hasta que ya haya pasado; lo elegido se recuerda en el navegador, por juego. El motor pone el menú
+(`menus/EventsScreen.ts`) y las reglas (`core/src/domain/specialEvents`); el juego, solo la lista, en `specialEvents` de `game_config.json`:
+
+| Campo | Qué es |
+|---|---|
+| `id` | con qué nombre se recuerda que está encendido |
+| `name`, `hint` | claves de texto: cómo se llama en la lista y qué se dice al encenderlo (dónde ir a buscarlo) |
+| `script` | el guion que lo entrega: lo corre la orden `trywondercardscript` del personaje que reparte. Si hay varios encendidos, de uno en uno |
+| `flags` | flags que se ponen al entrar en cada mapa mientras no haya pasado, si no lo entrega nadie sino que pasa en su sitio |
+| `doneFlags`, `doneItems` | con alguna de estas flags o de estos objetos, ya ha pasado. Sin ninguna, se repite |
+
+El personaje que reparte sabe si tiene algo con la acción `special_event.waiting`. En Esmeralda y Rojo Fuego es el repartidor de la planta de arriba de los Centros Pokémon:
+
+| Evento | Esmeralda | Rojo Fuego |
+|---|---|---|
+| Ticket Eón (Isla del Sur: Latias o Latios) | sí | |
+| Ticket Misti (Roca Ombligo: Ho-Oh y Lugia) | sí | sí |
+| Ticket Aurora (Isla Origen: Deoxys) | sí | sí |
+| Mapa Viejo (Isla Suprema: Mew) | sí | |
+| Huevo de Pichu que sabe Surf | sí | sí |
+| Cueva Cambiante: cada vez que se le habla, cambian sus salvajes | sí | sí |
+
+No se ofrecen el entrenador de la tarjeta e-Reader, las tarjetas de sellos ni las de combates: son de la FASE MULTIJUGADOR.
 
 ### Valores visuales por defecto
 
@@ -425,6 +453,7 @@ el `public/` del juego.
 | Ayuda con L/R | fondo azul y barras negras (`COLORS` de `help/HelpScene.ts`) | en el código del motor; los textos y sitios, `help.json` |
 | Barra que explica cada opción de START | franjas azules y letra blanca (`STRIPES` de `overworld/MenuNote.ts`) | sale solo con `GameConfig.startMenuNotes` |
 | Resumen de la aventura al continuar | mapa en gris, bandas `0x415a6a` y letra blanca de 14 de alto (`COLORS` y `LETTERS` de `overworld/RecapScene.ts`) | sale solo con `GameConfig.recap` |
+| Lista de EVENTS | la ventana y los colores de OPCIONES, con ON y OFF (`menus/EventsScreen.ts`) | todavía no se puede |
 | Bola con la que sale un Pokémon | `poke_ball` | la bola con la que se capturó |
 
 **Métodos con opciones visuales** (lo que hacen si no se les pasa):
@@ -497,8 +526,8 @@ Fuego: de ahí sale lo que falta en expansion). `POKEHEARTGOLD_PATH`, a la de `p
     última línea, RESET vuelve a las de fábrica y CONFIRM sale.
   - **BATTLE RULES**: las reglas de combate de una generación, todas o una a una (`menus/battleRulesOption.ts`; ver «Funciones
     opcionales»).
-  - **EXPORTAR PARTIDA**: se elige la ranura y se descarga un `.json` (`pokejs-ranura-N-nombre.json`).
-  - **IMPORTAR PARTIDA**: se elige la ranura (pide confirmación si tiene partida) y se escoge un `.json`; se
+  - **EXPORTAR PARTIDA**: se descarga un `.json` (`pokejs-nombre.json`).
+  - **IMPORTAR PARTIDA**: se escoge un `.json` (pide confirmación si ya hay partida); se
     comprueba que sea una partida válida (comando `game.import_save`).
   - Tests de estos extras: `packages/pokeengine/test/optionsExtras.test.ts`.
 
@@ -970,7 +999,7 @@ dibujos. **Migrado** es que está y tiene pruebas; **a medias**, que falta lo qu
 | Movimiento, bicis, surf, buceo, escaleras mecánicas, hielo, puertas y rompecabezas | Migrado | |
 | Acompañantes, Pokémon que siguen al jugador y salvajes a la vista | Migrado | Funciones opcionales |
 | Bayas, Pokécubos, concursos, bases secretas, televisión, PokéNav, casino, Safari, minería | Migrado | |
-| Islas de evento | A medias | Están las islas; **falta** cómo se consiguen sus billetes: será en EVENTOS, en el menú principal (en curso) |
+| Islas de evento y Cueva Cambiante | Migrado | Se encienden en EVENTS, en el menú principal |
 | Apariciones masivas | A medias | Está la de siempre, la de la televisión; **faltan** las que pone un guion (`setstaticoutbreak`, `setdynamicoutbreak`) |
 | Zona Safari | A medias | Una por juego; **falta** poder tener varias (`getactivesafari`) |
 | Árboles de Bonguris (`apricorn_tree.c`) | A medias | Solo en HeartGold, con sus guiones; falta la función del motor |
@@ -992,7 +1021,7 @@ dibujos. **Migrado** es que está y tiene pruebas; **a medias**, que falta lo qu
 
 ## Rojo Fuego
 
-Se elige en la portada de la web, junto a Esmeralda, o se abre directamente con `?game=firered` (`?game=emerald` para Esmeralda). Tiene sus propias ranuras de guardado: no toca las partidas de
+Se elige en la portada de la web, junto a Esmeralda, o se abre directamente con `?game=firered` (`?game=emerald` para Esmeralda). Tiene su propia partida: no toca la de
 Esmeralda. Es solo Rojo Fuego; los Pokémon que solo salen en Verde Hoja están en el mismo sitio, al 50 % con el de Rojo Fuego,
 y Pinsir se añade a los premios del Casino de Azulona con lo que cuesta allí.
 
@@ -1011,7 +1040,7 @@ En desarrollo:
 
 ## HeartGold
 
-Se elige en la portada de la web o se abre con `?game=heartgold`; tiene sus propias ranuras de guardado. Es el juego de Nintendo DS **hecho como
+Se elige en la portada de la web o se abre con `?game=heartgold`; tiene su propia partida. Es el juego de Nintendo DS **hecho como
 uno de GBA**, no una copia: una sola pantalla de 240×160, casillas de 16×16, los menús, los combates y el sonido del motor. Ante la duda
 entre cómo lo hace la DS y cómo lo haría la GBA, siempre GBA.
 
@@ -1049,17 +1078,21 @@ apagados en los otros dos juegos.
 **Solo de aspecto:** en algunas cuevas de roca (sobre todo las Cataratas Tohjo y el fondo de las Islas Remolino) las paredes que bajan junto a una
 catarata salen inclinadas. Se anda igual; enderezarlas como en los interiores deja cortes en otras cuevas, así que queda como está.
 
-**Necesitaría algo nuevo en el motor:**
+**Decidido el 2026-12-30** (se hace después de EVENTOS y antes de lo que falta de expansion):
 
-3. **La pregunta suelta de Esmeralda**: un `yesnobox` que va aparte de su texto se daba por contestado que sí. En HeartGold ya pregunta (`askAfterText` en `game_config.json`). En
-   Esmeralda solo lo usa el hombre del Centro Pokémon de Malvalona que cuenta historias, y sus dos respuestas llevan a lo mismo: no se ha encendido para no cambiar ese juego sin que lo decida el usuario.
-2. **Navegar por debajo de los puentes en los otros juegos**: el motor ya sabe (`field.surfUnderBridges`) y HeartGold lo usa. En Esmeralda el original también deja (el puente de la Ruta 110), pero no se ha encendido para no cambiar ese juego sin que lo decida el usuario.
+- Hecho: en Esmeralda se navega por debajo de los puentes (Rutas 110, 119 y 120) y el cuentacuentos de Malvalona pregunta de verdad; el ÁREA de la Pokédex de Rojo Fuego usa los mapas de Kanto y las Islas Sete.
+- Pokéathlon: dibujar las porterías y poner de piedra las estatuas de la sala de la amistad.
+- El gimnasio de Iris, a oscuras, con luz alrededor de cada vela.
+- Frente Batalla: la presentación propia de cada jefe y una pantalla de récords.
+- Los dos de la guardería, en el patio; la señal de los Unown saca antes las letras que faltan; el marinero del S.S. Aqua se gira; la carta del Spearow, con su texto.
+- Enderezar las paredes inclinadas junto a las cataratas y quitar la franja cortada entre zonas del Safari, mapa a mapa.
+- Las contraseñas de Primo: EVENTS las dice, y se le escriben a Primo como en el original.
+- Las hojas brillantes (con su corona y su diploma), la Caja Moda (con botones) y Chatot con el micrófono, adaptados a GBA.
+- Todo lo que falta de expansion (tabla «Comparación»).
+- No se hacen: el Parque Compi y el Geonet.
 
-4. **El ÁREA de la Pokédex de Rojo Fuego** pinta el mapa y la rejilla de Hoenn debajo de las zonas de Kanto. HeartGold tenía el mismo fallo y ya está arreglado con los mapas de su
-   región. En Rojo Fuego bastaría con poner `regionMaps: true` en su `pokedex_screen.json`; no se ha tocado para no cambiar ese juego sin que lo decida el usuario.
-
-5. **Código del motor que no usa nadie**: `MoveExecutor.isTrapped`, `MoveExecutor.requestSwitchOutPublic`, `Abilities.sideHas` y `hpBar` (`menus/ui.ts`). Salieron al medir la
-   cobertura. No se han quitado porque se acordó no borrar nada del motor sin preguntarlo. ¿Se quitan?
+**Por decidir:** código del motor que no usa nadie: `MoveExecutor.isTrapped`, `MoveExecutor.requestSwitchOutPublic`, `Abilities.sideHas`, `hpBar` (`menus/ui.ts`) y `pickOption` (`menus/CursorList.ts`). Propuesto: quitar
+los dos primeros, que repiten lo que ya hay, y dejar los otros tres.
 
 **¿Se hacen, y cómo, en estilo GBA?**
 

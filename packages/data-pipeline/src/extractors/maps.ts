@@ -424,7 +424,8 @@ export const mapsExtractor: Extractor = {
       }
 
       const tables = encounterTables(encounters, raw.id, source.version);
-      for (const t of tables) {
+      const sets = encounterSets(encounters, raw.id, source.version);
+      for (const t of [...tables, ...(sets.encounterSets?.tables.flat() ?? [])]) {
         for (const s of t.slots) {
           const constant = `SPECIES_${s.speciesId.toUpperCase()}`;
           state.requiredSpecies.add(constant);
@@ -440,6 +441,7 @@ export const mapsExtractor: Extractor = {
         warps,
         connections,
         encounters: tables,
+        ...sets,
         events,
         music: raw.music ? raw.music.toLowerCase() : null,
         ...(Object.keys(metatiles).length > 0 ? { metatiles } : {}),
@@ -748,6 +750,26 @@ const METHOD_OF: Record<string, EncounterMethod> = {
   hidden_mons: 'hidden',
 };
 const ROD_METHOD: Record<string, EncounterMethod> = { old_rod: 'fishing_old', good_rod: 'fishing_good', super_rod: 'fishing_super' };
+
+/** La variable que elige las tablas de los mapas que tienen varias (GetCurrentMapWildMonHeaderId: solo la Cueva Cambiante). */
+export const ENCOUNTER_SET_VARIABLE = 'VAR_ALTERING_CAVE_WILD_SET';
+
+/** Las otras tablas de un mapa que tiene varias a la misma hora (gAlteringCave2…), o nada si solo tiene una. */
+const encounterSets = (data: RawEncounters, mapConstant: string, version: SourceVersion): Pick<WorldMapData, 'encounterSets'> => {
+  // Todas las del mapa sin hora, en su orden; en Kanto, las de Rojo Fuego (las de Verde Hoja van con la suya).
+  const labels = data.wild_encounter_groups
+    .flatMap((group) => group.encounters)
+    .filter((e) => e.map === mapConstant && !(version === 'firered' && isOfVersion(e, 'LeafGreen')))
+    .map((e) => String(e['base_label'] ?? ''))
+    .filter((label) => !/_(Morning|Day|Evening|Night)$/.test(label));
+  if (labels.length < 2) return {};
+  // Cada una se lee como si fuera la única del mapa; la primera ya está en `encounters`.
+  const tables = labels.slice(1).map((label) => encounterTables({
+    ...data,
+    wild_encounter_groups: data.wild_encounter_groups.map((group) => ({ ...group, encounters: group.encounters.filter((e) => e.map !== mapConstant || [label, label.replace(/FireRed$/, 'LeafGreen')].includes(String(e['base_label']))) })),
+  }, mapConstant, version));
+  return { encounterSets: { variable: ENCOUNTER_SET_VARIABLE, tables } };
+};
 
 /** Los encuentros salvajes de un mapa. */
 const encounterTables = (data: RawEncounters, mapConstant: string, version: SourceVersion): EncounterTable[] => {

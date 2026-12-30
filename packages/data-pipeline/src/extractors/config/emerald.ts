@@ -13,6 +13,7 @@ import { readPike } from '../../lib/pike';
 import { readPyramid } from '../../lib/pyramid';
 import { readRankingHall } from '../../lib/rankingHall';
 import { EMERALD_SPECIAL_ACTIONS } from '../emeraldSpecials';
+import { specialEvents } from '../specialEvents';
 import { eventIslandsField, eventTickets } from '../eventIslands';
 import { indexMapIds } from '../scripts';
 import { rareFishing } from '../visibleWild';
@@ -493,6 +494,9 @@ export const emeraldConfig = (tools: ConfigTools): GameConfig => {
     // DoWhiteOut sin lugar de curación guardado: la habitación del jugador.
     playerHome: { male: 'HEAL_LOCATION_LITTLEROOT_TOWN_BRENDANS_HOUSE_2F', female: 'HEAL_LOCATION_LITTLEROOT_TOWN_MAYS_HOUSE_2F' },
     eventTickets: eventTickets(source),
+    specialEvents: specialEvents(source),
+    // El cuentacuentos de Malvalona pregunta con un `yesnobox` que va detrás de su texto.
+    askAfterText: true,
     storageName: { default: "SOMEONE'S PC", alternatives: [{ flag: 'FLAG_SYS_PC_LANETTE', name: "LANETTE'S PC" }] },
     // CountPlayerTrainerStars: Salón de la Fama (aquí, juego terminado); los cuadros del museo y los
     // símbolos del Frente Batalla se añaden con los concursos (FASE 20) y el Frente Batalla (FASE 23).
@@ -848,6 +852,8 @@ export const emeraldConfig = (tools: ConfigTools): GameConfig => {
     },
     field: {
       ...commonField(tools),
+      // Por debajo de los puentes de las Rutas 110, 119 y 120 se navega: su altura vale también para quien va por el agua.
+      surfUnderBridges: true,
       // CheckObjectGraphicsInFrontOfPlayer de SetUpFieldMove_Cut/RockSmash/Strength.
       fieldMoveTargets: { FIELD_MOVE_CUT: ['cuttable_tree'], FIELD_MOVE_ROCK_SMASH: ['breakable_rock'], FIELD_MOVE_STRENGTH: ['pushable_boulder'] },
       pushableGraphics: ['pushable_boulder'],

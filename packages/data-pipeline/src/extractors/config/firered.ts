@@ -7,6 +7,7 @@ import { itemAliases } from '../../lib/names';
 import { lessonsConfig } from '../../lib/lessons';
 import type { OriginalSource } from '../../lib/OriginalSource';
 import { EMERALD_SPECIAL_ACTIONS } from '../emeraldSpecials';
+import { specialEvents } from '../specialEvents';
 import { eventIslandsField, eventTickets } from '../eventIslands';
 import { FIRERED_IGNORED, FIRERED_SPECIAL_ACTIONS, kantoConfig } from '../kanto';
 import { lineSlotsRules } from '../../lib/lineSlots';
@@ -109,6 +110,7 @@ export const fireRedConfig = (tools: ConfigTools): GameConfig => {
     roamers: kantoRoamers(original, starters, folder),
     rockSmash: { ...rockSmashConfig(source), cliffMaps: [] },
     eventTickets: eventTickets(source),
+    specialEvents: specialEvents(source, original),
     // GetBattleBGM, BattleSetup_StartLegendaryBattle y las victorias (battle_script_commands.c), con sus músicas de Kanto.
     audio: {
       wildBattle: 'mus_rg_vs_wild',

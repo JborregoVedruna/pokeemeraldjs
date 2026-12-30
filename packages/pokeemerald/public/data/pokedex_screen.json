@@ -11684,6 +11684,102 @@
       ]
     },
     {
+      "map": "MAP_ALTERING_CAVE",
+      "section": "MAPSEC_ALTERING_CAVE",
+      "kind": "spots",
+      "set": {
+        "variable": "VAR_ALTERING_CAVE_WILD_SET",
+        "value": 1
+      },
+      "species": [
+        "mareep"
+      ]
+    },
+    {
+      "map": "MAP_ALTERING_CAVE",
+      "section": "MAPSEC_ALTERING_CAVE",
+      "kind": "spots",
+      "set": {
+        "variable": "VAR_ALTERING_CAVE_WILD_SET",
+        "value": 2
+      },
+      "species": [
+        "pineco"
+      ]
+    },
+    {
+      "map": "MAP_ALTERING_CAVE",
+      "section": "MAPSEC_ALTERING_CAVE",
+      "kind": "spots",
+      "set": {
+        "variable": "VAR_ALTERING_CAVE_WILD_SET",
+        "value": 3
+      },
+      "species": [
+        "houndour"
+      ]
+    },
+    {
+      "map": "MAP_ALTERING_CAVE",
+      "section": "MAPSEC_ALTERING_CAVE",
+      "kind": "spots",
+      "set": {
+        "variable": "VAR_ALTERING_CAVE_WILD_SET",
+        "value": 4
+      },
+      "species": [
+        "teddiursa"
+      ]
+    },
+    {
+      "map": "MAP_ALTERING_CAVE",
+      "section": "MAPSEC_ALTERING_CAVE",
+      "kind": "spots",
+      "set": {
+        "variable": "VAR_ALTERING_CAVE_WILD_SET",
+        "value": 5
+      },
+      "species": [
+        "aipom"
+      ]
+    },
+    {
+      "map": "MAP_ALTERING_CAVE",
+      "section": "MAPSEC_ALTERING_CAVE",
+      "kind": "spots",
+      "set": {
+        "variable": "VAR_ALTERING_CAVE_WILD_SET",
+        "value": 6
+      },
+      "species": [
+        "shuckle"
+      ]
+    },
+    {
+      "map": "MAP_ALTERING_CAVE",
+      "section": "MAPSEC_ALTERING_CAVE",
+      "kind": "spots",
+      "set": {
+        "variable": "VAR_ALTERING_CAVE_WILD_SET",
+        "value": 7
+      },
+      "species": [
+        "stantler"
+      ]
+    },
+    {
+      "map": "MAP_ALTERING_CAVE",
+      "section": "MAPSEC_ALTERING_CAVE",
+      "kind": "spots",
+      "set": {
+        "variable": "VAR_ALTERING_CAVE_WILD_SET",
+        "value": 8
+      },
+      "species": [
+        "smeargle"
+      ]
+    },
+    {
       "map": "MAP_METEOR_FALLS_STEVENS_CAVE",
       "section": "MAPSEC_METEOR_FALLS",
       "kind": "spots",

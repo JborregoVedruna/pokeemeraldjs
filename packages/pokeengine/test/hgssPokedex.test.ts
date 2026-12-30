@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { dexMoves, evolutionLines, otherForms, preEvolutions, registerTexts, type Item, type Move, type Species } from '@pokejs/core';
-import { areasOf } from '../src/menus/pokedex/dexLogic';
+import { areasOf, wildNow } from '../src/menus/pokedex/dexLogic';
 import { catchText, eggGroupsText, evolutionText, genderText, hatchText, statBars } from '../src/menus/pokedex/hgssLogic';
 import { dexSkin, pic } from '../src/menus/pokedex/dexLogic';
 import { layeredFile } from '../files/layers.mjs';
@@ -87,6 +87,16 @@ describe('Pokédex al estilo HGSS', () => {
     expect([genderText(31), genderText(255), catchText(3), catchText(255)]).toEqual(['♀ 1/7 ♂', '---', 'LEGENDARY', 'EASY']);
     expect(hatchText(20, ['monster']).text).toBe('{EMOJI_DIZZYEGG}');
     expect(eggGroupsText(['monster', 'dragon'])).toBe('MONSTER/DRAGON');
+  });
+
+  it('de un mapa con varias tablas vale la de su variable; con otro número, la primera', () => {
+    const wild = [
+      { map: 'A', section: 'SEC_A', kind: 'spots', species: ['zubat'] },
+      { map: 'A', section: 'SEC_A', kind: 'spots', set: { variable: 'VAR_A', value: 1 }, species: ['mareep'] },
+      { map: 'B', section: 'SEC_B', kind: 'spots', species: ['ralts'] },
+    ] as const;
+    const shown = (n: number): string[] => wildNow(wild, () => n).flatMap((w) => w.species);
+    expect([shown(0), shown(1), shown(9)]).toEqual([['zubat', 'ralts'], ['mareep', 'ralts'], ['zubat', 'ralts']]);
   });
 
   it('las zonas cambian con la hora solo si el juego la mira', () => {

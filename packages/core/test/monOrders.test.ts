@@ -42,6 +42,16 @@ const start = (party: readonly PokemonData[], { host = {}, config = CONFIG }: { 
 };
 const mon = (id: string, extra: Partial<PokemonData> = {}, moves = ['tackle', 'growl']): PokemonData => makePokemon(id, 20, moves, extra);
 
+describe('lo que viene de un evento', () => {
+  it('se apunta de dónde es y que es de un evento; en un hueco vacío, nada', async () => {
+    const t = start([mon('pikachu', { met: { level: 5, mapSection: 'AQUÍ' } }), mon('pikachu')]);
+    expect(await t.value('fateful', 0)).toBe(0);
+    for (const slot of [0, 1, 5]) { await t.run('set_met', slot, 'METLOC_X'); await t.run('set_fateful', slot); }
+    expect(t.party().map((one) => [one.met, one.fatefulEncounter])).toEqual([[{ level: 5, mapSection: 'METLOC_X' }, true], [{ level: 0, mapSection: 'METLOC_X' }, true]]);
+    expect([await t.value('fateful', 0), await t.value('fateful', 5)]).toEqual([1, 0]);
+  });
+});
+
 describe('lo que se pregunta de un Pokémon', () => {
   it('sexo, tipos, naturaleza, amistad, esfuerzo y poder oculto', async () => {
     const t = start([mon('bulbasaur', { gender: 'male', friendship: 90, nature: 'lonely', evs: { hp: 1, attack: 2, defense: 3, speed: 4, spAttack: 5, spDefense: 6 } }), mon('pikachu', { gender: 'female' }), mon('ditto', { gender: 'genderless' as PokemonData['gender'] }), mon('squirtle', { isEgg: true })]);

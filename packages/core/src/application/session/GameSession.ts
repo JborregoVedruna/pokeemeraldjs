@@ -59,6 +59,8 @@ export class GameSession {
   mode: SessionMode = 'title';
   /** Se está enseñando el resumen de la aventura: aún no suena la música del mapa (gDisableMapMusicChangeOnMapLoad) ni sale su cartel. */
   recapping = false;
+  /** Los eventos especiales encendidos en el menú principal: valen para la partida en la que se entre. */
+  activeEvents: ReadonlySet<string> = new Set();
   private current: PlayerState | null = null;
   private cases: readonly BagCase[] = [];
   currentMap: WorldMap | null = null;

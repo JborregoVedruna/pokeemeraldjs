@@ -132,7 +132,7 @@ export interface FieldConfig {
   };
   /** Con ella puesta, ni cartel del sitio ni vista previa. */
   readonly hidePopupFlag?: string;
-  /** Se navega por debajo de los puentes (`bridge_ocean` de elevación 15), y desde ellos no se sale al agua. */
+  /** Se navega por debajo de los puentes (los de encima del agua, de elevación 0, 1 o 15), y desde ellos no se sale al agua. */
   readonly surfUnderBridges?: boolean;
   /** Solo hay una bici, siempre a la misma velocidad (MovePlayerOnStandardBike). */
   readonly singleBike?: boolean;
@@ -390,6 +390,8 @@ export interface GameConfig {
   readonly followers?: import('../world/Follower').FollowersConfig;
   /** El menú de información del combate (L al elegir acción). */
   readonly battleInfo?: import('../battle/BattleInfo').BattleInfoConfig;
+  /** Los eventos especiales que se encienden en EVENTOS, en el menú principal. Sin ellos, el menú no lo enseña. */
+  readonly specialEvents?: readonly import('../specialEvents/SpecialEvents').SpecialEvent[];
   /** Los billetes que abren destinos del barco (acción `event_ticket.give`). */
   readonly eventTickets?: readonly import('../items/EventTicket').EventTicketConfig[];
   /** Los objetos que se usan con algo que hay delante. */

@@ -291,8 +291,16 @@ export const isPullDown = (b: TileBehavior): boolean => b === 'cycling_road_pull
 /** Las salidas que se activan empujando hacia un lado concreto, aunque haya sitio para seguir (IsArrowWarpMetatileBehavior). */
 export const ARROW_EXIT_DIRECTIONS: Partial<Record<TileBehavior, Direction>> = { shallow_water_exit_south: 'down', shallow_water_exit_north: 'up' };
 
-/** ¿Se puede pasar por debajo del puente en esa casilla? (Solo cuenta con `field.surfUnderBridges`.) */
-export const isUnderBridge = (tile: { readonly behavior: TileBehavior; readonly elevation: number }): boolean => tile.behavior === 'bridge_ocean' && tile.elevation === 15;
+/** ¿Es un puente sobre el agua (MetatileBehavior_IsBridgeOverWater)? */
+export const isWaterBridge = (behavior: TileBehavior): boolean =>
+  behavior === 'bridge_ocean' || behavior === 'bridge_pond_low' || behavior === 'bridge_pond_med' || behavior === 'bridge_pond_high';
+
+/**
+ * ¿Se puede pasar por debajo del puente en esa casilla? (Solo cuenta con `field.surfUnderBridges`.) Quien navega va a la altura 1:
+ * entra en las suyas y en las que valen para cualquiera, 0 y 15 (IsElevationMismatchAt).
+ */
+export const isUnderBridge = (tile: { readonly behavior: TileBehavior; readonly elevation: number }): boolean =>
+  isWaterBridge(tile.behavior) && (tile.elevation === 15 || tile.elevation === 0 || tile.elevation === 1);
 
 /** Agua por la que se navega con Surf (TILE_FLAG_SURFABLE). */
 export const isSurfable = (behavior: TileBehavior): boolean =>
@@ -343,7 +351,7 @@ export const isUnableToEmerge = (behavior: TileBehavior): boolean => behavior ==
  * Surf, o las algas buceando) o la tierra (hierba, arena profunda, cueva, ceniza).
  */
 export const wildEncounterMethod = (behavior: TileBehavior, mode: 'surf' | 'underwater' | 'land'): 'water' | 'land' | null => {
-  if (mode === 'surf') return behavior === 'deep_water' || behavior === 'pond_water' || behavior === 'dive_water' ? 'water' : null;
+  if (mode === 'surf') return behavior === 'deep_water' || behavior === 'pond_water' || behavior === 'dive_water' || isWaterBridge(behavior) ? 'water' : null;
   if (mode === 'underwater') return behavior === 'seaweed' || behavior === 'seaweed_no_surfacing' ? 'water' : null;
   return isTallGrass(behavior) || behavior === 'ash_grass' || behavior === 'long_grass' || behavior === 'cave' || behavior === 'indoor_encounter' || behavior === 'deep_sand' ? 'land' : null;
 };

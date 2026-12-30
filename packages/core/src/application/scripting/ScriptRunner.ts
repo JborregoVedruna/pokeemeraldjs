@@ -74,6 +74,7 @@ import { formatScriptText } from '../../domain/scripting/ScriptText';
 import { markCaught, pokedexRatingIndex, pokedexSummary } from '../../domain/pokedex/Pokedex';
 import { ItemId, type Pocket } from '../../domain/items/Item';
 import { giveEventTicket } from '../../domain/items/EventTicket';
+import { startEvents, waitingEvent } from '../../domain/specialEvents/SpecialEvents';
 import type { DecorationData } from '../../domain/decoration/Decoration';
 import { MoveId, maxPp } from '../../domain/pokemon/Move';
 import { natureFromPersonality } from '../../domain/pokemon/Nature';
@@ -633,11 +634,13 @@ export class ScriptRunner {
   /** Antes de dibujar un mapa: objetos según flags y script ON_TRANSITION. Devuelve el mapa efectivo. */
   async prepareMap(loaded: WorldMap): Promise<WorldMap> {
     this.mapLoads++;
-    const player = this.session.requirePlayer();
     const config = await this.gameConfig();
+    // Los eventos especiales encendidos en el menú principal ponen sus flags antes de mirar el mapa.
+    const player = startEvents(config, this.session.requirePlayer(), this.session.activeEvents);
+    this.session.player = player;
     // GenerateTrainerHillFloorLayout: un piso de la Colina toma el layout y los entrenadores del modo del reto.
     const hillMap = config.trainerHill && this.trainerHill ? await this.trainerHill.applyFloor(config.trainerHill, loaded) : loaded;
-    const map = await this.safariAreas.build(await this.pyramidFloor(config, hillMap));
+    const map = (await this.safariAreas.build(await this.pyramidFloor(config, hillMap))).withEncounterSet((variable) => player.getVar(variable));
     await this.pyramidBag(config, map);
     this.session.currentMap = map;
     this.session.helpPlace = null;
@@ -4276,7 +4279,7 @@ export class ScriptRunner {
     let messageOpen = false;
     try {
       for (let guard = 0; guard < 2_000; guard++) {
-        const step = engine.next(run, { player: this.session.requirePlayer(), speciesName: (s) => this.speciesName(s), speciesNumber: (id) => this.speciesNumbers.get(id) ?? 0, speciesHeight: (id) => this.speciesHeights.get(id) ?? 0, battleOutcome: BATTLE_OUTCOME[this.session.lastBattleOutcome ?? ''] ?? 0, ...(this.decorations ? { decorations: this.decorations } : {}), itemName: (i) => this.itemNames.get(i) ?? i.toUpperCase().replace(/_/g, ' '), itemNamePlural: (i, q) => (q === 1 ? this.itemNames.get(i) ?? i.toUpperCase() : this.itemPlurals.get(i) ?? `${this.itemNames.get(i) ?? i.toUpperCase()}s`), itemPocket: (i) => this.itemPockets.get(i) ?? 0, tmMoveName: (i) => this.tmMoveNames.get(i) ?? null, moveName: (i) => this.moveNames.get(i) ?? i.toUpperCase(), localIdOf: (n) => this.localIdOf(n), transferredSpecies: this.session.transferredSpecies, pokedex, wildSpecies: (t) => { const at = this.resolve(t); return typeof at === 'number' ? this.speciesNumbers.get(this.visibleWild.at(at)?.species ?? '') ?? 0 : 0; }, follower: { index: this.followers.leaderIndex(config), visible: this.followers.visible }, positionOf: (t) => { const at = this.resolve(t); return at === null || (at !== 'player' && !this.session.objects.has(at)) ? null : this.positionOf(at); }, facingOf: (t) => { const at = this.resolve(t); return at === null || (at !== 'player' && !this.session.objects.has(at)) ? null : this.facingOf(at); } });
+        const step = engine.next(run, { player: this.session.requirePlayer(), eventGift: () => waitingEvent(config, this.session.requirePlayer(), this.session.activeEvents), speciesName: (s) => this.speciesName(s), speciesNumber: (id) => this.speciesNumbers.get(id) ?? 0, speciesHeight: (id) => this.speciesHeights.get(id) ?? 0, battleOutcome: BATTLE_OUTCOME[this.session.lastBattleOutcome ?? ''] ?? 0, ...(this.decorations ? { decorations: this.decorations } : {}), itemName: (i) => this.itemNames.get(i) ?? i.toUpperCase().replace(/_/g, ' '), itemNamePlural: (i, q) => (q === 1 ? this.itemNames.get(i) ?? i.toUpperCase() : this.itemPlurals.get(i) ?? `${this.itemNames.get(i) ?? i.toUpperCase()}s`), itemPocket: (i) => this.itemPockets.get(i) ?? 0, tmMoveName: (i) => this.tmMoveNames.get(i) ?? null, moveName: (i) => this.moveNames.get(i) ?? i.toUpperCase(), localIdOf: (n) => this.localIdOf(n), transferredSpecies: this.session.transferredSpecies, pokedex, wildSpecies: (t) => { const at = this.resolve(t); return typeof at === 'number' ? this.speciesNumbers.get(this.visibleWild.at(at)?.species ?? '') ?? 0 : 0; }, follower: { index: this.followers.leaderIndex(config), visible: this.followers.visible }, positionOf: (t) => { const at = this.resolve(t); return at === null || (at !== 'player' && !this.session.objects.has(at)) ? null : this.positionOf(at); }, facingOf: (t) => { const at = this.resolve(t); return at === null || (at !== 'player' && !this.session.objects.has(at)) ? null : this.facingOf(at); } });
         run = step.run;
         this.session.player = step.player;
         this.session.scriptTemps = run.temps;

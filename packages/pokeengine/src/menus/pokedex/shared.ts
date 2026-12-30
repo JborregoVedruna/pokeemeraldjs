@@ -38,6 +38,8 @@ export interface WildArea {
   readonly section: string;
   readonly kind: 'routes' | 'spots';
   readonly time?: string;
+  /** Solo con ese valor en la variable (y entonces en vez de la de siempre): la Cueva Cambiante. */
+  readonly set?: { readonly variable: string; readonly value: number };
   readonly species: readonly string[];
 }
 

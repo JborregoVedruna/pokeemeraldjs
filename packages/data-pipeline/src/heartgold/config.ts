@@ -181,6 +181,7 @@ export const gameConfig = (base: GameConfig, { source, spawns, place, sections, 
     elevator: base.elevator ? { ...base.elevator, floorOfMap: elevatorFloors(source), menuPositionOfMap: {} } : undefined,
     roamers: readRoamers(source),
     eventTickets: [],
+    specialEvents: [],
     films: readFilms(source),
     mapStage: readMapStage(source),
     outfits: Object.entries(OUTFITS).map(([id, { flag, state, male, female, handing }]) => ({

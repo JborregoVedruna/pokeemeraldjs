@@ -1,13 +1,11 @@
 import { GAME_RULES, errorText, text as tr, texts as trs } from '@pokejs/core';
 import { ruleRows } from './battleRulesOption';
-import { pickFromList } from './CursorList';
-import { slotLabel, slotName } from './SaveScreen';
 import { downloadJson, pickJsonFile } from './saveFiles';
 import { MENU_DEPTH, destroyAll, type MenuContext } from './ui';
 import { measureText } from '../gba/GbaFonts';
 import { GbaText, TEXT_COLORS, type TextColors } from '../gba/GbaText';
 import { GbaWindow } from '../gba/GbaWindow';
-import { FAST_FORWARD_SPEEDS, SAVE_SLOTS, getOptions, setOptions, type GameOptions } from './settings';
+import { FAST_FORWARD_SPEEDS, SAVE_SLOT, getOptions, setOptions, type GameOptions } from './settings';
 import { KEYBOARD_BUTTONS, MAX_ROWS_PER_PAGE, NAV_BUTTONS, choicePositions, navLayout, paginate, turnPage, type NavButton } from './optionsLayout';
 import { DEFAULT_KEYS, KEY_ACTIONS, captureNextKey, getKeyBindings, keyLabel, setKeyBindings, type KeyAction } from '../input/KeyMap';
 
@@ -20,8 +18,8 @@ interface OptionColors {
 }
 const NAV_LABEL: Readonly<Record<NavButton, string>> = { previous: 'options.previous', next: 'options.next', reset: 'options.reset_keys', continue: 'options.continue', confirm: 'options.confirm' };
 const DATA_KEY = 'options:data';
-/** Una fila: su nombre, sus valores (con el elegido en rojo) o una acción. */
-type Row =
+/** Una fila de un menú con el aspecto de OPCIONES: su nombre, sus valores (con el elegido en rojo) o una acción. */
+export type OptionRow =
   | { readonly kind: 'choice'; readonly label: string; readonly values: readonly string[]; get(): number; set(v: number): void }
   | { readonly kind: 'frame'; readonly label: string }
   | { readonly kind: 'action'; readonly label: string; readonly run: () => Promise<void> }
@@ -29,7 +27,10 @@ type Row =
   | { readonly kind: 'key'; readonly label: string; readonly action: KeyAction }
   /** Uno de muchos valores: solo se ve el elegido, a la derecha, y se cambia con izquierda y derecha. */
   | { readonly kind: 'cycle'; readonly label: string; text(): string; step(by: 1 | -1): void }
+  /** ON u OFF, a la derecha: se cambia con A o con izquierda y derecha. `changed`, lo que pasa después. */
+  | { readonly kind: 'switch'; readonly label: string; get(): boolean; set(on: boolean): void; changed?(on: boolean): Promise<void> }
   | { readonly kind: 'nav'; readonly label: '' };
+type Row = OptionRow;
 
 /** Texto de un valor del original sin su {COLOR GREEN}{SHADOW LIGHT_GREEN} (el color lo pone la pantalla). */
 const value = (key: string): string => tr(key);
@@ -61,7 +62,7 @@ export const runOptions = async (ctx: MenuContext): Promise<void> => {
 };
 
 /** Páginas de opciones con el aspecto del original; R avanza de página y L retrocede. */
-const runOptionPages = async (ctx: MenuContext, options: GameOptions, title: string, pages: readonly (readonly Row[])[], all: readonly NavButton[] = NAV_BUTTONS, D = MENU_DEPTH + 20, reset: () => void = () => setKeyBindings(DEFAULT_KEYS)): Promise<void> => {
+export const runOptionPages = async (ctx: MenuContext, options: GameOptions, title: string, pages: readonly (readonly Row[])[], all: readonly NavButton[] = NAV_BUTTONS, D = MENU_DEPTH + 20, reset: () => void = () => setKeyBindings(DEFAULT_KEYS)): Promise<void> => {
   const { scene } = ctx;
   await ctx.load(() => {
     if (!scene.cache.json.exists(DATA_KEY)) scene.load.json(DATA_KEY, ctx.asset('../data/option_menu.json'));
@@ -120,6 +121,7 @@ const runOptionPages = async (ctx: MenuContext, options: GameOptions, title: str
         const labels = buttons.map((b) => tr(NAV_LABEL[b]));
         navLayout(labels.map((l) => measureText('normal', l))).forEach((pos, k) => put(pos.x, y, labels[k] ?? '', i === index && k === button ? data.selected : data.value, pos.right));
       } else if (r.kind === 'cycle') put(198, y, r.text(), i === index ? data.selected : data.value, true);
+      else if (r.kind === 'switch') put(198, y, tr(r.get() ? 'options.on' : 'options.off'), r.get() ? data.selected : data.value, true);
       else if (r.kind === 'key') {
         if (waiting === r.action) put(198, y, tr('options.press_a_key'), data.selected, true);
         else put(198, y, getKeyBindings()[r.action].map(keyLabel).join(' / '), data.value, true);
@@ -156,6 +158,15 @@ const runOptionPages = async (ctx: MenuContext, options: GameOptions, title: str
         waiting = null;
         ctx.sound('select');
         render();
+        continue;
+      }
+      if ((b === 'a' || b === 'left' || b === 'right') && row?.kind === 'switch') {
+        // Solo tiene dos valores: cualquiera de los tres botones lo cambia.
+        const on = !row.get();
+        row.set(on);
+        ctx.sound('select');
+        render();
+        await row.changed?.(on);
         continue;
       }
       if ((b === 'r' || b === 'l' || pressed) && pages.length > 1) {
@@ -230,42 +241,28 @@ const runRules = (ctx: MenuContext, options: GameOptions): Promise<void> => {
   return runOptionPages(ctx, options, tr('options.battle_rules'), paginate<Row>(rows, { kind: 'nav', label: '' }), KEYBOARD_BUTTONS, MENU_DEPTH + 30, () => (options.battleRules = GAME_RULES));
 };
 
-/** EXPORTAR PARTIDA: elige una ranura con partida y la descarga como JSON. */
+/** EXPORTAR PARTIDA: descarga la partida guardada como JSON. */
 const exportSave = async (ctx: MenuContext): Promise<void> => {
-  const saves = await ctx.app.queries.listSaves();
-  const bySlot = new Map(saves.map((s) => [s.slot, s]));
-  if (saves.length === 0) {
+  const data = await ctx.app.queries.exportSave(SAVE_SLOT);
+  if (!data) {
     await ctx.say(tr('options.no_saves'));
     return;
   }
-  const picked = await pickFromList(ctx, SAVE_SLOTS.map((s) => slotLabel(s, bySlot.get(s))), {
-    x: 20, y: 40, width: 200, depth: MENU_DEPTH + 30, disabled: SAVE_SLOTS.map((s) => !bySlot.has(s)),
-    initial: Math.max(0, SAVE_SLOTS.findIndex((s) => bySlot.has(s))),
-  });
-  const slot = typeof picked === 'number' ? SAVE_SLOTS[picked] : undefined;
-  if (!slot) return;
-  const data = await ctx.app.queries.exportSave(slot);
-  if (!data) return;
-  const save = bySlot.get(slot);
-  downloadJson(`pokejs-${slot}-${(save?.playerName ?? 'save').toLowerCase()}.json`, data);
+  downloadJson(`pokejs-${data.player.name.toLowerCase()}.json`, data);
   ctx.sound('save');
-  await ctx.say(tr('options.exported', { slot: slotName(slot) }));
+  await ctx.say(tr('options.exported'));
 };
 
-/** IMPORTAR PARTIDA: elige la ranura y un fichero JSON exportado antes. */
+/** IMPORTAR PARTIDA: un fichero JSON exportado antes, que pasa a ser la partida guardada (si ya hay una, se pregunta). */
 const importSave = async (ctx: MenuContext): Promise<void> => {
-  const saves = await ctx.app.queries.listSaves();
-  const bySlot = new Map(saves.map((s) => [s.slot, s]));
-  const picked = await pickFromList(ctx, SAVE_SLOTS.map((s) => slotLabel(s, bySlot.get(s))), { x: 20, y: 40, width: 200, depth: MENU_DEPTH + 30 });
-  const slot = typeof picked === 'number' ? SAVE_SLOTS[picked] : undefined;
-  if (!slot) return;
-  if (bySlot.has(slot) && !(await ctx.say(tr('options.replace_save', { slot: slotName(slot) }), true))) return;
+  const exists = (await ctx.app.queries.exportSave(SAVE_SLOT)) !== null;
+  if (exists && !(await ctx.say(tr('options.replace_save'), true))) return;
   const data = await pickJsonFile();
   if (data === undefined) return;
-  const result = await ctx.app.commands.dispatch({ type: 'game.import_save', slot, data });
+  const result = await ctx.app.commands.dispatch({ type: 'game.import_save', slot: SAVE_SLOT, data });
   if (result.ok) {
     ctx.sound('save');
-    await ctx.say(tr('options.imported', { slot: slotName(slot) }));
+    await ctx.say(tr('options.imported'));
   } else {
     ctx.sound('error');
     await ctx.say(errorText(result.error));

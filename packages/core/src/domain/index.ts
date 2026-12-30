@@ -45,6 +45,7 @@ export * from './world/ShakeTrees';
 export * from './world/LapPuzzle';
 export * from './world/SpinTracker';
 export * from './items/EventTicket';
+export * from './specialEvents/SpecialEvents';
 export * from './battle/BattleInfo';
 export * from './world/HideAndSeek';
 export * from './world/StepLimitPuzzle';

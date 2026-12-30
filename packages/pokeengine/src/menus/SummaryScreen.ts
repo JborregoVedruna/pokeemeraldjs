@@ -14,6 +14,8 @@ interface SummaryData {
 }
 
 const DATA_KEY = 'summary:data';
+/** METLOC_FATEFUL_ENCOUNTER: se consiguió en un evento. */
+const FATEFUL = 'METLOC_FATEFUL_ENCOUNTER';
 /** data/contest.json (los efectos de concurso: atractivo e interferencia). */
 const CONTEST_DATA_KEY = 'contest:data';
 const PAGE_IMAGES = ['page_info', 'page_info_egg', 'page_skills', 'page_battle_moves', 'page_contest_moves'] as const;
@@ -300,7 +302,7 @@ export const runSummary = async (ctx: MenuContext, initialParty: readonly Pokemo
     if (mon.isEgg) {
       // PrintEggState / PrintEggMemo.
       const state = mon.friendship <= 5 ? 'gText_EggAboutToHatch' : mon.friendship <= 10 ? 'gText_EggWillHatchSoon' : mon.friendship <= 40 ? 'gText_EggWillTakeSomeTime' : 'gText_EggWillTakeALongTime';
-      const memo = mon.originalTrainer && mon.originalTrainer.id !== player?.trainerId ? 'gText_PeculiarEggTrade' : 'gText_OddEggFoundByCouple';
+      const memo = mon.met?.mapSection === FATEFUL ? 'gText_PeculiarEggNicePlace' : mon.originalTrainer && mon.originalTrainer.id !== player?.trainerId ? 'gText_PeculiarEggTrade' : 'gText_OddEggFoundByCouple';
       put(11 * 8, 9 * 8 + 1, tr(state), 0);
       put(11 * 8, 14 * 8 + 1, tr(memo), 0);
       if (await image('asset:ui/types/mystery.png', 'ui/types/mystery.png')) objects.push(scene.add.image(120, 48, 'asset:ui/types/mystery.png').setOrigin(0).setDepth(MENU_DEPTH + 3).setScrollFactor(0));
@@ -330,7 +332,7 @@ export const runSummary = async (ctx: MenuContext, initialParty: readonly Pokemo
     // Nota del entrenador (BufferMonTrainerMemo): la naturaleza y dónde se conoció, en rojo lo variable.
     const section = mon.met?.mapSection ? regionMap?.sections[regionMap.aliases[mon.met.mapSection] ?? mon.met.mapSection]?.name ?? null : null;
     const traded = !!ot && ot.id !== player?.trainerId;
-    const key = sheet ? 'gText_XNature' : traded ? 'gText_XNatureObtainedInTrade' : mon.met ? (section ? 'gText_XNatureMetAtYZ' : 'gText_XNatureMetSomewhereAt') : 'gText_XNatureProbablyMetAt';
+    const key = sheet ? 'gText_XNature' : traded ? (mon.met?.mapSection === FATEFUL ? 'gText_XNatureFatefulEncounter' : 'gText_XNatureObtainedInTrade') : mon.met ? (section ? 'gText_XNatureMetAtYZ' : 'gText_XNatureMetSomewhereAt') : 'gText_XNatureProbablyMetAt';
     rich(11 * 8, 14 * 8 + 1, rawText(key) ?? '', { 2: sheet?.nature === false ? unknown : tr(`nature.${mon.nature}`), 3: String(mon.met?.level ?? mon.level), 4: section ?? '', 5: '' }, color(0), color(2));
   };
 

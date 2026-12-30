@@ -2,14 +2,13 @@ import { text as tr, type SaveSlotSummary } from '@pokejs/core';
 import type { TitleSequence } from '../game/GameDefinition';
 import { GbaText } from '../gba/GbaText';
 import { GbaWindow } from '../gba/GbaWindow';
-import { pickFromList, pickOption } from './CursorList';
+import { runEvents } from './EventsScreen';
 import { runOptions } from './OptionsScreen';
-import { slotLabel, slotName } from './SaveScreen';
 import { BLACK, ScreenFade, WHITE, disposables, rgb } from './screenFx';
-import { SAVE_SLOTS, getLastSlot } from './settings';
+import { SAVE_SLOT } from './settings';
 import { MENU_DEPTH, destroyAll, type MenuContext } from './ui';
 
-export type TitleChoice = { readonly kind: 'continue'; readonly slot: string } | { readonly kind: 'new' };
+export type TitleChoice = { readonly kind: 'continue' } | { readonly kind: 'new' };
 
 export interface NewGameProfile {
   readonly gender: 'male' | 'female';
@@ -26,7 +25,7 @@ const DEFAULT_MAIN_MENU_BACKGROUND = [33, 132, 255] as const;
 
 /**
  * Arranque del juego: lo que el juego ponga antes del título (`sequence.intro`), su pantalla de título
- * (`sequence.screen`) y el menú principal (CONTINUAR, NUEVA PARTIDA, OPCIONES), como en el original. Si la
+ * (`sequence.screen`) y el menú principal (CONTINUAR, NUEVA PARTIDA, EVENTOS si el juego tiene, OPCIONES), como en el original. Si la
  * pantalla de título acaba sin pulsar nada, vuelve a empezar desde `intro`.
  */
 export const runTitle = async (ctx: MenuContext, sequence: TitleSequence = {}): Promise<TitleChoice> => {
@@ -55,9 +54,8 @@ const runTitleAndMenu = async (ctx: MenuContext, sequence: TitleSequence, fade: 
     if (sequence.screen && (await sequence.screen(ctx, fade)) === 'timeout') return null;
     for (;;) {
       const saves = await ctx.app.queries.listSaves();
-      const last = getLastSlot();
-      const latest = [...saves].sort((a, b) => (a.slot === last ? -1 : b.slot === last ? 1 : b.savedAt.localeCompare(a.savedAt)))[0] ?? null;
-      const entry = await runMainMenu(ctx, sequence.mainMenuBackground ?? DEFAULT_MAIN_MENU_BACKGROUND, fade, latest);
+      const saved = saves.find((save) => save.slot === SAVE_SLOT) ?? null;
+      const entry = await runMainMenu(ctx, sequence.mainMenuBackground ?? DEFAULT_MAIN_MENU_BACKGROUND, fade, saved);
       // Sin pantalla de título, B en el menú principal no tiene adónde volver.
       if (entry === 'back') {
         if (sequence.screen) break;
@@ -70,37 +68,47 @@ const runTitleAndMenu = async (ctx: MenuContext, sequence: TitleSequence, fade: 
         fade.set(BLACK, 1);
         continue;
       }
-      if (!latest) continue;
-      fade.set(BLACK, 0);
-      const slot = await pickSlot(ctx, saves, latest);
-      fade.set(BLACK, 1);
-      if (slot) return { kind: 'continue', slot };
+      if (entry === 'events') {
+        fade.set(BLACK, 0);
+        await runEvents(ctx, (await ctx.app.queries.gameConfig()).specialEvents ?? []);
+        fade.set(BLACK, 1);
+        continue;
+      }
+      return { kind: 'continue' };
     }
   }
 };
 
 // ------------------------------------------------------------------ menú principal
 
-type MainMenuEntry = 'continue' | 'new' | 'options';
+type MainMenuEntry = 'continue' | 'new' | 'events' | 'options';
 
 /**
  * Menú principal (main_menu.c): fondo de color, una ventana por opción (CONTINUAR con
- * jugador, tiempo, POKéDEX y medallas), y lo no seleccionado oscurecido (BLDY 7).
+ * jugador, tiempo, POKéDEX y medallas), y lo no seleccionado oscurecido (BLDY 7). EVENTOS (extra propio) sale donde el
+ * original pone el Regalo Misterioso, y solo si el juego trae eventos.
  * B vuelve a la pantalla de título.
  */
-const runMainMenu = async (ctx: MenuContext, background: readonly [number, number, number], fade: ScreenFade, latest: SaveSlotSummary | null): Promise<MainMenuEntry | 'back'> => {
+const runMainMenu = async (ctx: MenuContext, background: readonly [number, number, number], fade: ScreenFade, saved: SaveSlotSummary | null): Promise<MainMenuEntry | 'back'> => {
   const { scene } = ctx;
   const { add, all: objects } = disposables();
   add(scene.add.rectangle(0, 0, 240, 160, rgb(background)).setOrigin(0).setScrollFactor(0).setDepth(MENU_DEPTH - 1));
-  const pokedexFlag = (await ctx.app.queries.gameConfig()).flags.pokedex;
-  const entries: MainMenuEntry[] = latest ? ['continue', 'new', 'options'] : ['new', 'options'];
-  // sWindowTemplates_MainMenu: x=2, ancho 26; CONTINUAR alto 6 (tops 1, 9, 13), sin partida tops 1 y 5.
-  const rows = latest ? [{ top: 1, h: 6 }, { top: 9, h: 2 }, { top: 13, h: 2 }] : [{ top: 1, h: 2 }, { top: 5, h: 2 }];
-  const label = { continue: 'main_menu.gText_MainMenuContinue', new: 'main_menu.gText_MainMenuNewGame', options: 'main_menu.gText_MainMenuOption' } as const;
+  const config = await ctx.app.queries.gameConfig();
+  const pokedexFlag = config.flags.pokedex;
+  const entries: MainMenuEntry[] = [...(saved ? ['continue' as const] : []), 'new', ...(config.specialEvents?.length ? ['events' as const] : []), 'options'];
+  // sWindowTemplates_MainMenu: x=2, ancho 26; CONTINUAR alto 6 y las demás 2, con el marco entre una y otra (tops 1, 9, 13 y 17;
+  // sin partida 1, 5 y 9).
+  let top = 1;
+  const rows = entries.map((entry) => {
+    const row = { top, h: entry === 'continue' ? 6 : 2 };
+    top += row.h + 2;
+    return row;
+  });
+  const label = { continue: 'main_menu.gText_MainMenuContinue', new: 'main_menu.gText_MainMenuNewGame', events: 'events.title', options: 'main_menu.gText_MainMenuOption' } as const;
   // Colores dinámicos (main_menu.c): títulos RGB(12,12,12) con sombra RGB(26,26,25); los datos usan el color 1,
   // azul RGB(4,16,31) para él o magenta RGB(31,3,21) para ella.
   const header = { fg: 0x636363, shadow: 0xd6d6ce };
-  const info = { fg: latest?.gender === 'female' ? 0xff18ad : 0x2184ff, shadow: 0xd6d6ce };
+  const info = { fg: saved?.gender === 'female' ? 0xff18ad : 0x2184ff, shadow: 0xd6d6ce };
   const put = (x: number, y: number, value: string, colors: { fg: number; shadow: number }, rightAlignTo?: number): void => {
     const t = add(new GbaText(scene, x, y, value, { colors }).setDepth(MENU_DEPTH + 2).setScrollFactor(0));
     if (rightAlignTo !== undefined) t.setX(rightAlignTo - t.width);
@@ -113,18 +121,18 @@ const runMainMenu = async (ctx: MenuContext, background: readonly [number, numbe
     const x = 16;
     const y = r.top * 8;
     put(x, y + 1, tr(label[entry]), header);
-    if (entry === 'continue' && latest) {
+    if (entry === 'continue' && saved) {
       put(x, y + 17, tr('main_menu.gText_ContinueMenuPlayer'), info);
-      put(x, y + 17, latest.playerName, info, x + 100);
+      put(x, y + 17, saved.playerName, info, x + 100);
       put(x + 0x6c, y + 17, tr('main_menu.gText_ContinueMenuTime'), info);
-      const minutes = Math.floor(latest.playTimeMs / 60000);
+      const minutes = Math.floor(saved.playTimeMs / 60000);
       put(x, y + 17, `${Math.min(999, Math.floor(minutes / 60))}:${String(minutes % 60).padStart(2, '0')}`, info, x + 0xd0);
-      if (pokedexFlag && latest.flags?.includes(pokedexFlag)) {
+      if (pokedexFlag && saved.flags?.includes(pokedexFlag)) {
         put(x, y + 33, tr('main_menu.gText_ContinueMenuPokedex'), info);
-        put(x, y + 33, String(latest.caught ?? 0), info, x + 100);
+        put(x, y + 33, String(saved.caught ?? 0), info, x + 100);
       }
       put(x + 0x6c, y + 33, tr('main_menu.gText_ContinueMenuBadges'), info);
-      put(x, y + 33, String(latest.badges), info, x + 0xd0);
+      put(x, y + 33, String(saved.badges), info, x + 0xd0);
     }
   });
   // Oscurecido de BG0 (ventanas y marcos) fuera de WIN0, que rodea la ventana elegida (BLDCNT_EFFECT_DARKEN, BLDY 7);
@@ -163,30 +171,5 @@ const runMainMenu = async (ctx: MenuContext, background: readonly [number, numbe
     }
   } finally {
     destroyAll(objects);
-  }
-};
-
-/** CONTINUAR con varias ranuras: elegir cuál, y cargar o borrar. */
-const pickSlot = async (ctx: MenuContext, saves: readonly SaveSlotSummary[], latest: SaveSlotSummary): Promise<string | null> => {
-  if (saves.length === 1) return latest.slot;
-  const bySlot = new Map(saves.map((s) => [s.slot, s]));
-  const bg = ctx.scene.add.rectangle(0, 0, 240, 160, BLACK).setOrigin(0).setScrollFactor(0).setDepth(MENU_DEPTH - 1);
-  try {
-    for (;;) {
-      const slotIndex = await pickFromList(ctx, SAVE_SLOTS.map((s) => slotLabel(s, bySlot.get(s))), {
-        x: 20, y: 40, width: 200, initial: Math.max(0, SAVE_SLOTS.findIndex((s) => s === latest.slot)), depth: MENU_DEPTH + 20,
-        disabled: SAVE_SLOTS.map((s) => !bySlot.has(s)),
-      });
-      const slot = typeof slotIndex === 'number' ? SAVE_SLOTS[slotIndex] : undefined;
-      if (!slot) return null;
-      const action = await pickOption(ctx, [tr('title.load'), tr('title.delete'), tr('gText_Cancel')], 150, 96);
-      if (action === 0) return slot;
-      if (action === 1 && (await ctx.say(tr('title.delete_confirm', { slot: slotName(slot) }), true))) {
-        await ctx.app.commands.dispatch({ type: 'game.delete_save', slot });
-        return null;
-      }
-    }
-  } finally {
-    bg.destroy();
   }
 };

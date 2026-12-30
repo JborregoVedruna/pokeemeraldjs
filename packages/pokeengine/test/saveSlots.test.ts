@@ -1,8 +1,9 @@
-import type { SaveData } from '@pokejs/core';
+import type { GameApplication, SaveData } from '@pokejs/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { IndexedDbSaveStorage, openSaveStorage } from '../src/boot/IndexedDbSaveStorage';
 import { LocalStorageSaveStorage } from '../src/boot/LocalStorageSaveStorage';
-import { getLastSlot, setLastSlot, useSlotsOf } from '../src/menus/settings';
+import { adoptOldSave } from '../src/boot/singleSave';
+import { getActiveEvents, setEventActive, useSettingsOf } from '../src/menus/settings';
 
 // settings.ts solo le dice el marco elegido; con él vendría Phaser, que aquí no hay.
 vi.mock('../src/gba/GbaWindow', () => ({ setFrameType: () => undefined }));
@@ -21,7 +22,7 @@ const saveOf = (name: string): SaveData => ({
 }) as unknown as SaveData;
 
 afterEach(() => {
-  useSlotsOf();
+  useSettingsOf();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
@@ -60,13 +61,57 @@ describe('las ranuras de cada juego', () => {
     expect(warned).toHaveBeenCalledOnce();
   });
 
-  it('la última ranura usada se recuerda por juego', () => {
+  it('los eventos encendidos se recuerdan por juego, y de fábrica no hay ninguno', () => {
     vi.stubGlobal('localStorage', memory());
-    setLastSlot('ranura-1');
-    useSlotsOf('otro');
-    expect(getLastSlot()).toBeNull();
-    setLastSlot('ranura-3');
-    useSlotsOf();
-    expect(getLastSlot()).toBe('ranura-1');
+    expect(getActiveEvents()).toEqual([]);
+    setEventActive('isla', true);
+    setEventActive('huevo', true);
+    // Encender dos veces el mismo no lo repite.
+    setEventActive('isla', true);
+    expect(getActiveEvents()).toEqual(['huevo', 'isla']);
+    useSettingsOf('otro');
+    expect(getActiveEvents()).toEqual([]);
+    useSettingsOf();
+    setEventActive('huevo', false);
+    expect(getActiveEvents()).toEqual(['isla']);
+  });
+
+  it('sin almacenamiento, o con algo que no es una lista, no hay eventos encendidos', () => {
+    const broken = memory();
+    vi.stubGlobal('localStorage', broken);
+    broken.setItem('pokejs.events', '{"isla":true}');
+    expect(getActiveEvents()).toEqual([]);
+    broken.setItem('pokejs.events', '[1,"isla"]');
+    expect(getActiveEvents()).toEqual(['isla']);
+    broken.setItem('pokejs.events', 'esto no es json');
+    expect(getActiveEvents()).toEqual([]);
+    vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => { throw new Error('lleno'); } });
+    expect(() => setEventActive('isla', true)).not.toThrow();
+  });
+});
+
+describe('una sola partida por juego', () => {
+  /** Un almacén con esas partidas y lo que se ha importado en él. */
+  const app = (saves: Readonly<Record<string, string>>) => {
+    const dispatch = vi.fn(async () => ({ ok: true }));
+    return {
+      dispatch,
+      game: {
+        queries: { listSaves: async () => Object.entries(saves).map(([slot, savedAt]) => ({ slot, savedAt })), exportSave: async (slot: string) => ({ from: slot }) },
+        commands: { dispatch },
+      } as unknown as Pick<GameApplication, 'queries' | 'commands'>,
+    };
+  };
+
+  it('la más reciente de las ranuras de antes pasa a ser la partida, y la de prueba no cuenta', async () => {
+    const { game, dispatch } = app({ 'ranura-2': '2026-01-01', 'ranura-3': '2026-02-01', pruebas: '2026-03-01' });
+    await adoptOldSave(game, ['pruebas']);
+    expect(dispatch.mock.calls).toEqual([[{ type: 'game.import_save', slot: 'ranura-1', data: { from: 'ranura-3' } }]]);
+  });
+
+  it.each([['ya hay partida', { 'ranura-1': '2025-01-01', 'ranura-2': '2026-01-01' }], ['no hay ninguna', {}]])('si %s, no se toca nada', async (_, saves) => {
+    const { game, dispatch } = app(saves);
+    await adoptOldSave(game, ['pruebas']);
+    expect(dispatch).not.toHaveBeenCalled();
   });
 });

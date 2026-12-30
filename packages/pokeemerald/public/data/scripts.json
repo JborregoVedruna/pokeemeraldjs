@@ -7847,6 +7847,1016 @@
       "kind": "text",
       "text": "Huh?"
     },
+    "MysteryGiftScript_AlteringCave": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "addvar",
+          "args": [
+            "VAR_ALTERING_CAVE_WILD_SET",
+            1
+          ]
+        },
+        {
+          "op": "goto_if_ne",
+          "args": [
+            "VAR_ALTERING_CAVE_WILD_SET",
+            10,
+            "MysteryGiftScript_AlteringCave_"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_ALTERING_CAVE_WILD_SET",
+            0
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "MysteryGiftScript_AlteringCave_"
+          ]
+        }
+      ]
+    },
+    "MysteryGiftScript_AlteringCave_": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lock",
+          "args": []
+        },
+        {
+          "op": "faceplayer",
+          "args": []
+        },
+        {
+          "op": "message",
+          "args": [
+            "sText_MysteryGiftAlteringCave"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "sText_MysteryGiftAlteringCave": {
+      "kind": "text",
+      "text": "Thank you for using the MYSTERY\\nGIFT System.\\pThere appears to be a rumor about\\nrare POKéMON sightings.\\pThe sightings reportedly came from\\nthe ALTERING CAVE on ROUTE 103.\\pPerhaps it would be worthwhile for\\nyou to investigate this rumor."
+    },
+    "MysteryGiftScript_SurfPichu": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "goto_if_unset",
+          "args": [
+            "FLAG_MYSTERY_GIFT_DONE",
+            "SurfPichu_GiveIfPossible"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "SurfPichu_GiveIfPossible": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "specialvar",
+          "args": [
+            "VAR_GIFT_PICHU_SLOT",
+            "CalculatePlayerPartyCount"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_GIFT_PICHU_SLOT",
+            6,
+            "SurfPichu_FullParty"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_MYSTERY_GIFT_DONE"
+          ]
+        },
+        {
+          "op": "call",
+          "args": [
+            "SurfPichu_GiveEgg"
+          ]
+        },
+        {
+          "op": "lock",
+          "args": []
+        },
+        {
+          "op": "faceplayer",
+          "args": []
+        },
+        {
+          "op": "message",
+          "args": [
+            "sText_MysteryGiftEgg"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "playfanfare",
+          "args": [
+            "MUS_OBTAIN_ITEM"
+          ]
+        },
+        {
+          "op": "waitfanfare",
+          "args": []
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "sText_MysteryGiftEgg": {
+      "kind": "text",
+      "text": "Thank you for using the MYSTERY\\nGIFT System.\\pFrom the POKéMON CENTER we\\nhave a gift--a POKéMON EGG!\\pPlease raise it with love and\\nkindness."
+    },
+    "SurfPichu_GiveEgg": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "giveegg",
+          "args": [
+            "SPECIES_PICHU"
+          ]
+        },
+        {
+          "op": "setmodernfatefulencounter",
+          "args": [
+            "VAR_GIFT_PICHU_SLOT"
+          ]
+        },
+        {
+          "op": "setmonmetlocation",
+          "args": [
+            "VAR_GIFT_PICHU_SLOT",
+            "METLOC_FATEFUL_ENCOUNTER"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_GIFT_PICHU_SLOT",
+            1,
+            "SurfPichu_Slot1"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_GIFT_PICHU_SLOT",
+            2,
+            "SurfPichu_Slot2"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_GIFT_PICHU_SLOT",
+            3,
+            "SurfPichu_Slot3"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_GIFT_PICHU_SLOT",
+            4,
+            "SurfPichu_Slot4"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_GIFT_PICHU_SLOT",
+            5,
+            "SurfPichu_Slot5"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "SurfPichu_Slot5": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setmonmove",
+          "args": [
+            5,
+            2,
+            "MOVE_SURF"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "SurfPichu_Slot4": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setmonmove",
+          "args": [
+            4,
+            2,
+            "MOVE_SURF"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "SurfPichu_Slot3": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setmonmove",
+          "args": [
+            3,
+            2,
+            "MOVE_SURF"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "SurfPichu_Slot2": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setmonmove",
+          "args": [
+            2,
+            2,
+            "MOVE_SURF"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "SurfPichu_Slot1": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setmonmove",
+          "args": [
+            1,
+            2,
+            "MOVE_SURF"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "SurfPichu_FullParty": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lock",
+          "args": []
+        },
+        {
+          "op": "faceplayer",
+          "args": []
+        },
+        {
+          "op": "message",
+          "args": [
+            "sText_FullParty"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "sText_FullParty": {
+      "kind": "text",
+      "text": "Oh, your party appears to be full.\\pPlease come see me after storing\\na POKéMON on a PC."
+    },
+    "MysteryGiftScript_OldSeaMap": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lock",
+          "args": []
+        },
+        {
+          "op": "faceplayer",
+          "args": []
+        },
+        {
+          "op": "goto_if_set",
+          "args": [
+            "FLAG_RECEIVED_OLD_SEA_MAP",
+            "OldSeaMap_Obtained"
+          ]
+        },
+        {
+          "op": "goto_if_set",
+          "args": [
+            "FLAG_CAUGHT_MEW",
+            "OldSeaMap_Obtained"
+          ]
+        },
+        {
+          "op": "checkitem",
+          "args": [
+            "ITEM_OLD_SEA_MAP"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            1,
+            "OldSeaMap_Obtained"
+          ]
+        },
+        {
+          "op": "message",
+          "args": [
+            "sText_MysteryGiftOldSeaMapForYou"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "checkitemspace",
+          "args": [
+            "ITEM_OLD_SEA_MAP"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            0,
+            "OldSeaMap_NoBagSpace"
+          ]
+        },
+        {
+          "op": "giveitem",
+          "args": [
+            "ITEM_OLD_SEA_MAP"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_ENABLE_SHIP_FARAWAY_ISLAND"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_RECEIVED_OLD_SEA_MAP"
+          ]
+        },
+        {
+          "op": "message",
+          "args": [
+            "sText_MysteryGiftOldSeaMapUseAtPort"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "sText_MysteryGiftOldSeaMapUseAtPort": {
+      "kind": "text",
+      "text": "It appears to be for use at the\\nLILYCOVE CITY port.\\pWhy not give it a try and see what\\nit is about?"
+    },
+    "OldSeaMap_NoBagSpace": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "message",
+          "args": [
+            "sText_MysteryGiftOldSeaMapBagFull"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "sText_MysteryGiftOldSeaMapBagFull": {
+      "kind": "text",
+      "text": "Oh, I'm sorry, {PLAYER}.\\nYour BAG's KEY ITEMS POCKET is full.\\pPlease store something on your PC,\\nthen come back for this."
+    },
+    "sText_MysteryGiftOldSeaMapForYou": {
+      "kind": "text",
+      "text": "Thank you for using the MYSTERY\\nGIFT System.\\pLet me confirm--you are {PLAYER}?\\pWe received this OLD SEA MAP\\naddressed to you."
+    },
+    "OldSeaMap_Obtained": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "message",
+          "args": [
+            "sText_MysteryGiftOldSeaMapThankYou"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "sText_MysteryGiftOldSeaMapThankYou": {
+      "kind": "text",
+      "text": "Thank you for using the MYSTERY\\nGIFT System."
+    },
+    "MysteryGiftScript_AuroraTicket": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lock",
+          "args": []
+        },
+        {
+          "op": "faceplayer",
+          "args": []
+        },
+        {
+          "op": "goto_if_set",
+          "args": [
+            "FLAG_RECEIVED_AURORA_TICKET",
+            "AuroraTicket_Obtained"
+          ]
+        },
+        {
+          "op": "goto_if_set",
+          "args": [
+            "FLAG_BATTLED_DEOXYS",
+            "AuroraTicket_Obtained"
+          ]
+        },
+        {
+          "op": "checkitem",
+          "args": [
+            "ITEM_AURORA_TICKET"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            1,
+            "AuroraTicket_Obtained"
+          ]
+        },
+        {
+          "op": "message",
+          "args": [
+            "sText_AuroraTicketForYou"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "checkitemspace",
+          "args": [
+            "ITEM_AURORA_TICKET"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            0,
+            "AuroraTicket_NoBagSpace"
+          ]
+        },
+        {
+          "op": "giveitem",
+          "args": [
+            "ITEM_AURORA_TICKET"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_ENABLE_SHIP_BIRTH_ISLAND"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_RECEIVED_AURORA_TICKET"
+          ]
+        },
+        {
+          "op": "message",
+          "args": [
+            "sText_AuroraTicketUseAtPort"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "sText_AuroraTicketUseAtPort": {
+      "kind": "text",
+      "text": "It appears to be for use at the\\nLILYCOVE CITY port.\\pWhy not give it a try and see what\\nit is about?"
+    },
+    "AuroraTicket_NoBagSpace": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "message",
+          "args": [
+            "sText_AuroraTicketBagFull"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "sText_AuroraTicketBagFull": {
+      "kind": "text",
+      "text": "Oh, I'm sorry, {PLAYER}.\\nYour BAG's KEY ITEMS POCKET is full.\\pPlease store something on your PC,\\nthen come back for this."
+    },
+    "sText_AuroraTicketForYou": {
+      "kind": "text",
+      "text": "Thank you for using the MYSTERY\\nGIFT System.\\pYou must be {PLAYER}.\\nThere is a ticket here for you."
+    },
+    "AuroraTicket_Obtained": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "message",
+          "args": [
+            "sText_AuroraTicketThankYou"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "sText_AuroraTicketThankYou": {
+      "kind": "text",
+      "text": "Thank you for using the MYSTERY\\nGIFT System."
+    },
+    "MysteryGiftScript_MysticTicket": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lock",
+          "args": []
+        },
+        {
+          "op": "faceplayer",
+          "args": []
+        },
+        {
+          "op": "goto_if_set",
+          "args": [
+            "FLAG_RECEIVED_MYSTIC_TICKET",
+            "MysticTicket_Obtained"
+          ]
+        },
+        {
+          "op": "goto_if_set",
+          "args": [
+            "FLAG_CAUGHT_LUGIA",
+            "MysticTicket_Obtained"
+          ]
+        },
+        {
+          "op": "goto_if_set",
+          "args": [
+            "FLAG_CAUGHT_HO_OH",
+            "MysticTicket_Obtained"
+          ]
+        },
+        {
+          "op": "checkitem",
+          "args": [
+            "ITEM_MYSTIC_TICKET"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            1,
+            "MysticTicket_Obtained"
+          ]
+        },
+        {
+          "op": "message",
+          "args": [
+            "sText_MysticTicketForYou"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "checkitemspace",
+          "args": [
+            "ITEM_MYSTIC_TICKET"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            0,
+            "MysticTicket_NoBagSpace"
+          ]
+        },
+        {
+          "op": "giveitem",
+          "args": [
+            "ITEM_MYSTIC_TICKET"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_ENABLE_SHIP_NAVEL_ROCK"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_RECEIVED_MYSTIC_TICKET"
+          ]
+        },
+        {
+          "op": "message",
+          "args": [
+            "sText_MysticTicketUseAtPort"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "sText_MysticTicketUseAtPort": {
+      "kind": "text",
+      "text": "It appears to be for use at the\\nLILYCOVE CITY port.\\pWhy not give it a try and see what\\nit is about?"
+    },
+    "MysticTicket_NoBagSpace": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "message",
+          "args": [
+            "sText_MysticTicketBagFull"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "sText_MysticTicketBagFull": {
+      "kind": "text",
+      "text": "Oh, I'm sorry, {PLAYER}.\\nYour BAG's KEY ITEMS POCKET is full.\\pPlease store something on your PC,\\nthen come back for this."
+    },
+    "sText_MysticTicketForYou": {
+      "kind": "text",
+      "text": "Thank you for using the MYSTERY\\nGIFT System.\\pYou must be {PLAYER}.\\nThere is a ticket here for you."
+    },
+    "MysticTicket_Obtained": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "message",
+          "args": [
+            "sText_MysticTicketThankYou"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "sText_MysticTicketThankYou": {
+      "kind": "text",
+      "text": "Thank you for using the MYSTERY\\nGIFT System."
+    },
+    "CableClub_EventScript_DistributeEonTicket": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "checkitem",
+          "args": [
+            "ITEM_EON_TICKET"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            1,
+            "CableClub_EventScript_TryWonderCardScript"
+          ]
+        },
+        {
+          "op": "goto_if_set",
+          "args": [
+            "FLAG_ENABLE_SHIP_SOUTHERN_ISLAND",
+            "CableClub_EventScript_TryWonderCardScript"
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "MysteryGift_Text_TheresATicketForYou",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "giveitem",
+          "args": [
+            "ITEM_EON_TICKET"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_ENABLE_SHIP_SOUTHERN_ISLAND"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_DISTRIBUTE_EON_TICKET",
+            0
+          ]
+        },
+        {
+          "op": "msgbox",
+          "args": [
+            "MysteryGift_Text_TryUsingItAtLilycovePort",
+            "MSGBOX_DEFAULT"
+          ]
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "MysteryGift_Text_TryUsingItAtLilycovePort": {
+      "kind": "text",
+      "text": "It appears to be for use at\\nthe LILYCOVE CITY port.\\pWhy not give it a try and see what\\nit is about?"
+    },
+    "MysteryGift_Text_TheresATicketForYou": {
+      "kind": "text",
+      "text": "Thank you for using the MYSTERY\\nEVENT System.\\pYou must be {PLAYER}.\\nThere is a ticket here for you."
+    },
+    "CableClub_EventScript_TryWonderCardScript": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "trywondercardscript",
+          "args": []
+        },
+        {
+          "op": "goto",
+          "args": [
+            "CableClub_EventScript_MysteryGiftThankYou"
+          ]
+        }
+      ]
+    },
+    "CableClub_EventScript_MysteryGiftThankYou": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "msgbox",
+          "args": [
+            "gText_ThankYouForAccessingMysteryGift",
+            "MSGBOX_NPC"
+          ]
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "gText_ThankYouForAccessingMysteryGift": {
+      "kind": "text",
+      "text": "Thank you for accessing the\\nMYSTERY GIFT System."
+    },
     "BerryTree_EventScript_ItemUsePlantBerry": {
       "kind": "script",
       "commands": [
@@ -228712,116 +229722,6 @@
         }
       ]
     },
-    "CableClub_EventScript_TryWonderCardScript": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "trywondercardscript",
-          "args": []
-        },
-        {
-          "op": "goto",
-          "args": [
-            "CableClub_EventScript_MysteryGiftThankYou"
-          ]
-        }
-      ]
-    },
-    "CableClub_EventScript_MysteryGiftThankYou": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "msgbox",
-          "args": [
-            "gText_ThankYouForAccessingMysteryGift",
-            "MSGBOX_NPC"
-          ]
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "gText_ThankYouForAccessingMysteryGift": {
-      "kind": "text",
-      "text": "Thank you for accessing the\\nMYSTERY GIFT System."
-    },
-    "CableClub_EventScript_DistributeEonTicket": {
-      "kind": "script",
-      "commands": [
-        {
-          "op": "checkitem",
-          "args": [
-            "ITEM_EON_TICKET"
-          ]
-        },
-        {
-          "op": "goto_if_eq",
-          "args": [
-            "VAR_RESULT",
-            1,
-            "CableClub_EventScript_TryWonderCardScript"
-          ]
-        },
-        {
-          "op": "goto_if_set",
-          "args": [
-            "FLAG_ENABLE_SHIP_SOUTHERN_ISLAND",
-            "CableClub_EventScript_TryWonderCardScript"
-          ]
-        },
-        {
-          "op": "msgbox",
-          "args": [
-            "MysteryGift_Text_TheresATicketForYou",
-            "MSGBOX_DEFAULT"
-          ]
-        },
-        {
-          "op": "giveitem",
-          "args": [
-            "ITEM_EON_TICKET"
-          ]
-        },
-        {
-          "op": "setflag",
-          "args": [
-            "FLAG_ENABLE_SHIP_SOUTHERN_ISLAND"
-          ]
-        },
-        {
-          "op": "setvar",
-          "args": [
-            "VAR_DISTRIBUTE_EON_TICKET",
-            0
-          ]
-        },
-        {
-          "op": "msgbox",
-          "args": [
-            "MysteryGift_Text_TryUsingItAtLilycovePort",
-            "MSGBOX_DEFAULT"
-          ]
-        },
-        {
-          "op": "release",
-          "args": []
-        },
-        {
-          "op": "end",
-          "args": []
-        }
-      ]
-    },
-    "MysteryGift_Text_TryUsingItAtLilycovePort": {
-      "kind": "text",
-      "text": "It appears to be for use at\\nthe LILYCOVE CITY port.\\pWhy not give it a try and see what\\nit is about?"
-    },
-    "MysteryGift_Text_TheresATicketForYou": {
-      "kind": "text",
-      "text": "Thank you for using the MYSTERY\\nEVENT System.\\pYou must be {PLAYER}.\\nThere is a ticket here for you."
-    },
     "Common_EventScript_DirectCornerAttendant": {
       "kind": "script",
       "commands": [
@@ -332207,6 +333107,12 @@
     "MUS_RG_OBTAIN_KEY_ITEM": 530,
     "SPECIAL_BATTLE_SECRET_BASE": 1,
     "SPECIAL_BATTLE_EREADER": 2,
+    "SPECIES_PICHU": 172,
+    "MOVE_SURF": 57,
+    "ITEM_OLD_SEA_MAP": 731,
+    "ITEM_AURORA_TICKET": 730,
+    "ITEM_MYSTIC_TICKET": 729,
+    "ITEM_EON_TICKET": 728,
     "SPECIES_SUDOWOODO": 185,
     "MOVE_SECRET_POWER": 290,
     "ITEM_LURE": 117,
@@ -332342,10 +333248,6 @@
     "ITEM_POKEBLOCK_CASE": 722,
     "DECOR_GLASS_ORNAMENT": 44,
     "ITEM_TM_REST": 625,
-    "ITEM_MYSTIC_TICKET": 729,
-    "ITEM_OLD_SEA_MAP": 731,
-    "ITEM_AURORA_TICKET": 730,
-    "ITEM_EON_TICKET": 728,
     "DECOR_SURF_MAT": 59,
     "DECOR_THUNDER_MAT": 60,
     "DECOR_FIRE_BLAST_MAT": 61,
@@ -332608,7 +333510,6 @@
     "SPECIES_PSYDUCK": 54,
     "SPECIES_FARFETCHD": 83,
     "ITEM_BICYCLE": 706,
-    "SPECIES_PICHU": 172,
     "ITEM_ETHER": 49,
     "ITEM_TM09": 590,
     "ITEM_MOON_STONE": 217,

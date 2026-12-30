@@ -171,11 +171,12 @@ describe('la ficha', () => {
 });
 
 describe('el menú principal', () => {
-  it('con dos partidas se elige ranura: se borra una y se carga la otra; B vuelve a la portada', async () => {
+  it('B vuelve a la portada; EVENTS enseña los eventos apagados, A los enciende y CONTINUE entra en la partida con ellos', async () => {
     const press = async (what: string, button: PadButton, test: () => boolean): Promise<void> => { for (let i = 0; i < 1500 && !test(); i++) { await s.press(button); await s.run(12); } expect([what, test()]).toEqual([what, true]); };
     const has = (t: string): boolean => s.texts().some((x) => x.includes(t));
+    localStorage.removeItem('pokejs.events');
     s = await at('04-rustboro');
-    for (const slot of ['ranura-2', 'ranura-3']) await s.finish('guardar', s.app.commands.dispatch({ type: 'game.save', slot }));
+    await s.finish('guardar', s.app.commands.dispatch({ type: 'game.save', slot: 'ranura-1' }));
     s.destroy();
     s = await startStage({});
     await press('el menú', 'start', () => has('CONTINUE'));
@@ -184,19 +185,28 @@ describe('el menú principal', () => {
     await s.run(200);
     await press('otra vez el menú', 'start', () => has('CONTINUE'));
     await s.run(60);
+    // Los cuatro botones caben en la pantalla.
+    expect(s.texts()).toEqual(expect.arrayContaining(['NEW GAME', 'EVENTS', 'OPTION']));
+    expect(Math.max(...s.labels().map((l) => l.y))).toBeLessThan(160 - 16);
+    await tap('down', 'down', 'a');
+    await s.run(60);
+    const count = (t: string): number => s.texts().filter((x) => x === t).length;
+    expect([has('EON TICKET'), count('ON'), count('OFF')]).toEqual([true, 0, 6]);
+    // A enciende el primero y dice dónde está; B cierra el aviso y otra B la lista.
     await tap('a');
     await s.run(60);
-    // Borrar la que esté marcada.
-    await tap('a', 'down', 'a');
+    expect(has('deliveryman')).toBe(true);
+    for (let i = 0; i < 6 && has('deliveryman'); i++) await tap('a');
+    expect([count('ON'), count('OFF')]).toEqual([1, 5]);
+    await tap('b');
+    await press('de vuelta', 'up', () => has('CONTINUE'));
     await s.run(60);
-    const slots = async (): Promise<string[]> => (await s.app.queries.listSaves()).map((x) => x.slot);
-    for (let i = 0; i < 12 && (await slots()).includes('ranura-3'); i++) await tap('a');
-    expect(await slots()).toContain('ranura-2');
-    expect(await slots()).not.toContain('ranura-3');
-    await s.run(120);
-    for (let i = 0; i < 60 && s.app.session.mode !== 'overworld'; i++) { await tap('a'); await s.run(30); }
+    await tap('up', 'up', 'a');
     await s.until('se juega', () => s.phaser.scene.isActive('OverworldScene') && !s.phaser.scene.isActive('MenuScene'), 3000);
     expect(data().name).toBeTruthy();
+    expect([...s.app.session.activeEvents]).toEqual(['eon_ticket']);
+    localStorage.removeItem('pokejs.events');
+    expect(s.errors).toEqual([]);
   });
 });
 

@@ -8,6 +8,7 @@ import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor'
 import { writeJson } from '../lib/io';
 import { machineNumbers } from '../lib/machines';
 import { baseForm, itemAliases } from '../lib/names';
+import { KANTO_GIFT_SCRIPTS } from './specialEvents';
 import { helpContexts, KANTO_ADDITIONS, kantoOriginalScripts, withAdditions } from '../lib/originalScripts';
 import { leafGreenDefines, menuActions, SHARED_PRIZE, withSharedPrize } from '../lib/sharedPrizes';
 import { INITIAL_SCOPE, SOURCE_PATHS } from '../config';
@@ -42,7 +43,11 @@ const SCRIPT_VARIANTS: readonly { readonly feature: FeatureId; readonly define: 
 ];
 
 /** Las órdenes que en el original llevan el nombre de un sitio, con el de lo que hacen. */
-const GENERIC_OPS: Readonly<Record<string, string>> = { warpmossdeepgym: 'warp_in_place', trainerbattle_lavaridge: 'trainerbattle_buried' };
+const GENERIC_OPS: Readonly<Record<string, string>> = {
+  // Los guiones del Regalo Misterioso: sus saltos son relativos porque se cargan en la RAM; aquí son los de siempre.
+  returnram: 'return', setmonmodernfatefulencounter: 'setmodernfatefulencounter',
+  warpmossdeepgym: 'warp_in_place', trainerbattle_lavaridge: 'trainerbattle_buried',
+};
 /** Lo que pasa a cada paso en algunos sitios (setstepcallback), con el nombre de lo que es. */
 const STEP_CALLBACKS: Readonly<Record<string, string>> = { STEP_CB_SOOTOPOLIS_ICE: 'thin_ice', STEP_CB_PACIFIDLOG_BRIDGE: 'log_bridge', STEP_CB_FORTREE_BRIDGE: 'swaying_bridge' };
 
@@ -62,6 +67,8 @@ export const scriptsExtractor: Extractor = {
       new Map(source.defines),
     );
     const kanto = source.version === 'firered';
+    // Cuántas tablas tiene la Cueva Cambiante: la constante la escribe al compilar la herramienta que lee wild_encounters.json.
+    defines.set('NUM_ALTERING_CAVE_TABLES', String([...source.read('src/data/wild_encounters.json').matchAll(/"map":\s*"MAP_ALTERING_CAVE"/g)].length));
     if (ctx.original) for (const [name, value] of helpContexts(ctx.original)) defines.set(name, value);
     movementOps = new Set([...source.read('asm/macros/movement.inc').matchAll(/^\s*create_movement_action\s+(\w+)/gm)].map((m) => m[1] ?? ''));
     // Los textos .braille se convierten como AsmFile::ReadBraille (tools/preproc).
@@ -144,7 +151,7 @@ export const scriptsExtractor: Extractor = {
     for (const { define, choice } of scriptVariants) defines.set(define, choice ? '0' : 'FALSE');
     const raw = new Map<string, RawLabel>();
     // Lo que se toma del decompilado original va por delante.
-    for (const { text, only } of ctx.original ? kantoOriginalScripts(ctx.original) : []) {
+    for (const { text, only } of ctx.original ? [...kantoOriginalScripts(ctx.original), { text: ctx.original.read(KANTO_GIFT_SCRIPTS), only: undefined }] : []) {
       for (const label of parseInc(text, defines)) if (!only || only.includes(label.name)) raw.set(label.name, label);
     }
     for (const file of files) {
@@ -218,6 +225,7 @@ export const scriptsExtractor: Extractor = {
         visibleWild?: { script: string };
         dexNav?: { scripts: Record<string, string> };
         itemTargets?: { script: string }[];
+        specialEvents?: { script?: string }[];
         followers?: { script: string; messages: Record<string, { script: string; list: { script?: string }[] }>; conditional: { script?: string }[] };
         frontier?: { partnerTexts?: Record<string, string[]>; pyramid?: { hintTexts?: string[][][] }; lounges?: { natureGirl?: Record<string, string> }; apprentice?: { texts?: Record<string, string[] | string[][]> } };
       } & { field?: { lapPuzzles?: { script: string }[] } };
@@ -237,6 +245,7 @@ export const scriptsExtractor: Extractor = {
       if (config.visibleWild) roots.add(config.visibleWild.script);
       for (const label of Object.values(config.dexNav?.scripts ?? {})) roots.add(label);
       for (const t of config.itemTargets ?? []) roots.add(t.script);
+      for (const event of config.specialEvents ?? []) if (event.script) roots.add(event.script);
       if (config.breeding?.hatchScript) roots.add(config.breeding.hatchScript);
       for (const label of Object.values(config.safari?.scripts ?? {})) roots.add(label);
       // Los que lanza el motor desde C: la llegada del S.S. Tidal, la apertura de Regice y la vuelta al menú del PC.
@@ -546,7 +555,7 @@ const resolveArg = (token: string, defines: Defines, labels: Map<string, RawLabe
   if (token.startsWith('SPECIES_')) return baseForm(token);
   // #define VAR_TEMP_CHALLENGE_STATUS VAR_TEMP_0: el nombre de la variable de verdad (el motor guarda por nombre).
   if (/^VAR_/.test(token)) return varAlias(token, defines);
-  if (/^(VAR_|FLAG_|LOCALID_|SPECIES_|ITEM_|MAP_|MUS_|SE_|MSGBOX_|MOVE_|DECOR_|OBJ_EVENT_GFX_|FANFARE_|STR_VAR_|TRAINER_(?!HILL_|TOWER_(?:FUNC|TEXT))|SPECIAL_|MOVEMENT_TYPE_|FADE_|STEP_CB_|FLDEFF_)/.test(token)) return token;
+  if (/^(VAR_|FLAG_|LOCALID_|SPECIES_|ITEM_|MAP_|MUS_|SE_|MSGBOX_|MOVE_|DECOR_|OBJ_EVENT_GFX_|FANFARE_|STR_VAR_|METLOC_|TRAINER_(?!HILL_|TOWER_(?:FUNC|TEXT))|SPECIAL_|MOVEMENT_TYPE_|FADE_|STEP_CB_|FLDEFF_)/.test(token)) return token;
   // Alias de variable (.set ITEMID, VAR_0x8000): el nombre de la variable.
   const alias = defines.get(token);
   if (alias && /^(?:VAR|FLAG)_\w+$/.test(alias)) return alias;
@@ -561,7 +570,7 @@ const resolveArg = (token: string, defines: Defines, labels: Map<string, RawLabe
 };
 
 /** Comandos tras los que el script no sigue en la línea siguiente. */
-const TERMINATORS = new Set(['end', 'return', 'goto', 'releaseall_end', 'goto_std']);
+const TERMINATORS = new Set(['end', 'return', 'goto', 'releaseall_end', 'goto_std', 'returnram']);
 
 /** Macros de asm/macros/event.inc que el pipeline expande (intercambios y tutores de movimientos). */
 // putitemaway: setorcopyvar VAR_0x8000/VAR_0x8001 + callstd STD_PUT_ITEM_AWAY.
@@ -764,8 +773,9 @@ const toLabel = (label: RawLabel, defines: Defines, labels: Map<string, RawLabel
     if (following.kind === 'movement') return { kind: 'movement', steps: [...ops.map((m) => m[1] ?? ''), ...following.steps] };
   }
   const commands: ScriptCommand[] = ops
-    .filter((m) => !(m[1] ?? '').startsWith('.'))
-    .map((m) => ({ op: m[1] ?? '', args: splitArgs(m[2] ?? '').map((a) => STEP_CALLBACKS[a] ?? resolveArg(a, defines, labels)) }));
+    // setvaddress: desde dónde cuentan los saltos relativos (vgoto, vcall, vmessage…), que aquí van por su etiqueta.
+    .filter((m) => !(m[1] ?? '').startsWith('.') && m[1] !== 'setvaddress')
+    .map((m) => ({ op: (m[1] ?? '').replace(/^v(?=goto|call|message|buffer)/, ''), args: splitArgs(m[2] ?? '').map((a) => STEP_CALLBACKS[a] ?? resolveArg(a, defines, labels)) }));
   // Sin end/return/goto al final, el ensamblador sigue en la etiqueta siguiente: se hace explícito.
   const last = commands[commands.length - 1]?.op;
   const isData = commands.some((c) => c.op === 'hword' || c.op.startsWith('map_script'));

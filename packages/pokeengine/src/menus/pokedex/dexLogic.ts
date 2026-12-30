@@ -23,6 +23,12 @@ export const pic = (skin: DexSkin | null, name: string): string => (skin ? `hgss
 
 // ---------------------------------------------------------------- ÁREA
 
+/** Los sitios que valen ahora: de un mapa con varias tablas, la que dice su variable (`getVar`) o, si no es ninguna, la primera. */
+export const wildNow = (wild: readonly WildArea[], getVar: (variable: string) => number): readonly WildArea[] => {
+  const chosen = new Set(wild.filter((w) => w.set && getVar(w.set.variable) === w.set.value).map((w) => w.map));
+  return wild.filter((w) => (w.set ? getVar(w.set.variable) === w.set.value : !chosen.has(w.map)));
+};
+
 /** FindMapsWithMon: dónde sale una especie a una hora (null: el juego no las distingue). */
 export const areasOf = (wild: readonly WildArea[], speciesId: string, time: EncounterTime | null): { readonly routes: readonly string[]; readonly spots: readonly string[] } => {
   const byMap = new Map<string, WildArea[]>();

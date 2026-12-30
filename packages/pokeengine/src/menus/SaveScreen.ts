@@ -1,23 +1,15 @@
-import { badgeCount, errorText, text as tr } from '@pokejs/core';
+import { badgeCount, errorText, text as tr, textPages } from '@pokejs/core';
 import { GbaText, TEXT_COLORS, type TextColors } from '../gba/GbaText';
 import { measureText } from '../gba/GbaFonts';
 import { GbaWindow } from '../gba/GbaWindow';
-import { PlayerState, pokedexSummary, type SaveSlotSummary } from '@pokejs/core';
-import { pickFromList } from './CursorList';
-import { SAVE_SLOTS, getLastSlot, setLastSlot } from './settings';
+import { PlayerState, pokedexSummary } from '@pokejs/core';
+import { SAVE_SLOT } from './settings';
 import { MENU_DEPTH, destroyAll, formatPlayTime, placeName, type MenuContext } from './ui';
-
-/** Línea de una ranura de guardado. */
-export const slotLabel = (slot: string, save: SaveSlotSummary | undefined): string =>
-  `${slotName(slot)}  ${save ? `${save.playerName} ${formatPlayTime(save.playTimeMs)}` : tr('save.empty_slot')}`;
-
-/** Nombre de una ranura ("SLOT 1"). */
-export const slotName = (slot: string): string => tr('save.slot', { number: slot.replace(/\D+/g, '') });
 
 /**
  * GUARDAR (start_menu.c): ventana con el jugador, las medallas, la Pokédex y el tiempo,
- * "¿Quieres guardar la partida?", la ranura (la última usada primero) y, si ya hay otra
- * partida, la confirmación. Devuelve true si se ha guardado (el menú se cierra).
+ * "¿Quieres guardar la partida?" y, si ya hay una guardada, si se reemplaza (con aviso si es de otra
+ * aventura). Devuelve true si se ha guardado (el menú se cierra).
  */
 export const runSave = async (ctx: MenuContext, write?: (slot: string) => Promise<boolean>): Promise<boolean> => {
   const { scene } = ctx;
@@ -53,24 +45,20 @@ export const runSave = async (ctx: MenuContext, write?: (slot: string) => Promis
   });
   try {
     if (!(await ctx.say(tr('gText_ConfirmSave'), true))) return false;
-    const saves = new Map((await ctx.app.queries.listSaves()).map((s) => [s.slot, s]));
-    const last = getLastSlot();
-    const initial = Math.max(0, SAVE_SLOTS.findIndex((s) => s === last));
-    const picked = await pickFromList(ctx, SAVE_SLOTS.map((s) => slotLabel(s, saves.get(s))), { x: 20, y: 70, width: 200, initial, depth: MENU_DEPTH + 30 });
-    const slot = typeof picked === 'number' ? SAVE_SLOTS[picked] : undefined;
-    if (!slot) return false;
-    if (saves.has(slot) && slot !== last && !(await ctx.say(tr('gText_AlreadySavedFile_Chat'), true))) return false;
+    // SaveFileExistsCallback: hay una partida guardada, de esta aventura (la que se cargó o se guardó antes) o de otra.
+    const exists = (await ctx.app.queries.listSaves()).some((save) => save.slot === SAVE_SLOT);
+    const same = ctx.app.session.saveSlot === SAVE_SLOT;
+    if (exists && !(await ctx.say(textPages(same ? 'gText_AlreadySavedFile' : 'gText_DifferentSaveFile').join('\n\n'), true))) return false;
     // Desde un script (special SaveGame) se guarda con `write`: el bus está ocupado con el comando que lo lanzó.
     if (write) {
-      if (!(await write(slot))) return false;
+      if (!(await write(SAVE_SLOT))) return false;
     } else {
-      const result = await ctx.app.commands.dispatch({ type: 'game.save', slot });
+      const result = await ctx.app.commands.dispatch({ type: 'game.save', slot: SAVE_SLOT });
       if (!result.ok) {
         await ctx.say(errorText(result.error));
         return false;
       }
     }
-    setLastSlot(slot);
     ctx.sound('save');
     await ctx.say(tr('gText_PlayerSavedGame', { PLAYER: data.name }));
     return true;

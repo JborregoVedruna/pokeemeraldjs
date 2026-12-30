@@ -364,6 +364,8 @@ export interface ScriptEnvironment {
   readonly transferredSpecies?: string | null;
   /** Cuentas de la Pokédex (ScriptGetPokedexInfo, HasAllHoennMons). */
   readonly pokedex?: () => PokedexSummary;
+  /** El guion del evento especial que espera al jugador (`waitingEvent`), o `null`. */
+  readonly eventGift?: () => string | null;
   /** Nombre de un objeto por su id (potion -> POTION). */
   readonly itemName?: (itemId: string) => string;
   /** Nombre de un movimiento por su id. */
@@ -419,7 +421,7 @@ export const isDaycareAction = (action: SpecialAction | undefined): action is Sp
 
 /** Acciones que solo se resuelven como consulta dentro del propio specialvar. */
 const SPECIALVAR_QUERIES: ReadonlySet<SpecialAction> = new Set<SpecialAction>([
-  'pokedex.info', 'pokedex.rated_regional', 'pokedex.rated_national', 'trainer_card.stars', 'pokedex.regional_complete', 'pokedex.national_complete', 'travel.selected', 'player.facing', 'party.has_starter',
+  'special_event.waiting',   'pokedex.info', 'pokedex.rated_regional', 'pokedex.rated_national', 'trainer_card.stars', 'pokedex.regional_complete', 'pokedex.national_complete', 'travel.selected', 'player.facing', 'party.has_starter',
   'party.has_pokerus', 'berry.has_any', 'berry.can_water', 'berry.has_mulch', 'berry.has_weed', 'berry.has_pests', 'trade.requested_species', 'trade.chosen_species',
   'party.count', 'party.count_non_egg', 'party.count_alive', 'party.count_alive_except_0x8004', 'money.enough_for_0x8005',
 ]);
@@ -829,6 +831,19 @@ export class ScriptEngine {
           lastTrainer = String(a0);
           return finish({ kind: 'trainer_battle', trainer: lastTrainer, intro: null, defeat: text(String(a1)), after: { kind: 'continue' }, facePlayer: false, facility: true, frontier: true, levelCap: value(cmd.args[2]) });
         }
+        // Las órdenes sueltas sobre un Pokémon del equipo (ScrCmd_setmonmove, setmonmetlocation y set/checkmodernfatefulencounter).
+        case 'setmonmove':
+          return finish({ kind: 'mon_order', name: 'set_move', resultVar: null, args: [value(a0), value(a1), named('MOVE_', cmd.args[2]) ?? 0] });
+        case 'setmonmetlocation':
+          return finish({ kind: 'mon_order', name: 'set_met', resultVar: null, args: [value(a0), String(a1)] });
+        case 'setmodernfatefulencounter':
+          return finish({ kind: 'mon_order', name: 'set_fateful', resultVar: null, args: [value(a0)] });
+        case 'checkmodernfatefulencounter':
+          return finish({ kind: 'mon_order', name: 'fateful', resultVar: 'VAR_RESULT', args: [value(a0)] });
+        // trywondercardscript: el guion del evento que espera, si lo hay; al volver (returnram), sigue el del repartidor.
+        case 'trywondercardscript':
+          jump(env.eventGift?.() ?? undefined, true);
+          continue;
         case 'mon':
           return finish({ kind: 'mon_order', name: String(a0), resultVar: typeof a1 === 'string' ? a1 : null, args: cmd.args.slice(2).map((arg) => (typeof arg === 'string' && !arg.startsWith('VAR_') ? arg : value(arg))) });
         case 'athletics':
@@ -874,6 +889,11 @@ export class ScriptEngine {
             setVar('VAR_0x8005', count?.seen ?? 0);
             setVar('VAR_0x8006', count?.caught ?? 0);
             setVar(a0, this.config.pokedex.nationalFlag && player.hasFlag(this.config.pokedex.nationalFlag) ? 1 : 0);
+            continue;
+          }
+          // ValidateSavedWonderCard: ¿hay algún evento para el jugador?
+          if (action1 === 'special_event.waiting') {
+            setVar(a0, env.eventGift?.() ? 1 : 0);
             continue;
           }
           if (action1 === 'trainer_card.stars') {

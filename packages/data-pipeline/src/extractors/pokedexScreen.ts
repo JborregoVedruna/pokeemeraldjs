@@ -6,6 +6,8 @@ import { composeTilemap, loadPalette, PaletteRam, spriteRgba, type RgbaImage } f
 import { decodeIndexed, encodeRgba, type Rgb } from '../lib/png';
 import { rgbInt } from '../lib/tiles';
 import { INTERFACE, blank, drawMap, interfaceSprite, readTiles, repaint } from './pokedexGraphics';
+import { isOfVersion, type RawZone } from '../lib/sharedEncounters';
+import { ENCOUNTER_SET_VARIABLE } from './maps';
 import { hgssPokedex, searchBox } from './pokedexHgss';
 
 const DIR = 'graphics/pokedex';
@@ -165,23 +167,26 @@ export const pokedexScreenExtractor: Extractor = {
         mapInfo.set(raw.id, { section: raw.region_map_section, kind });
       }
     // `wild`: lo que sale en cada mapa a cada hora (sin hora: la tabla de siempre) y los que salen fuera de las tablas.
-    const wild: { map: string; section: string; kind: 'routes' | 'spots'; time?: string; species: string[] }[] = [];
-    const add = (map: string, species: readonly string[], time?: string): void => {
+    const wild: { map: string; section: string; kind: 'routes' | 'spots'; time?: string; set?: { variable: string; value: number }; species: string[] }[] = [];
+    const add = (map: string, species: readonly string[], time?: string, set = 0): void => {
       const info = mapInfo.get(map);
       const shown = [...new Set(species)].filter((id) => !hidden.includes(id));
       if (!info || shown.length === 0 || (info.kind === 'spots' && (moving.includes(info.section) || info.section === 'MAPSEC_NONE'))) return;
-      wild.push({ map, ...info, ...(time ? { time } : {}), species: shown });
+      wild.push({ map, ...info, ...(time ? { time } : {}), ...(set > 0 ? { set: { variable: ENCOUNTER_SET_VARIABLE, value: set } } : {}), species: shown });
     };
     type Encounters = { wild_encounter_groups: { for_maps: boolean; encounters: Record<string, unknown>[] }[] };
     const tables = JSON.parse(readFileSync(join(root, 'src/data/wild_encounters.json'), 'utf8')) as Encounters;
-    const visited = new Set<string>();
+    // Cuántas tablas van de cada mapa y hora: la Cueva Cambiante tiene varias, y una variable dice cuál vale.
+    const counts = new Map<string, number>();
     for (const e of tables.wild_encounter_groups.find((g) => g.for_maps)?.encounters ?? []) {
-      const time = /_(Morning|Day|Evening|Night)$/.exec(String(e['base_label'] ?? ''))?.[1]?.toLowerCase();
-      // La Cueva Cambiante tiene varias tablas: sin Regalo Misterioso, la primera.
+      const label = String(e['base_label'] ?? '');
+      const time = /_(Morning|Day|Evening|Night)$/.exec(label)?.[1]?.toLowerCase();
       const key = `${String(e['map'])}:${time ?? ''}`;
-      if (visited.has(key)) continue;
-      visited.add(key);
-      add(String(e['map']), Object.values(e).flatMap((value) => ((value as { mons?: { species: string }[] } | null)?.mons ?? []).map((mon) => mon.species.replace('SPECIES_', '').toLowerCase())), time);
+      const set = counts.get(key) ?? 0;
+      // Las de Verde Hoja repiten el mapa, pero no son otra tabla suya.
+      if (set > 0 && isOfVersion(e as RawZone, 'LeafGreen')) continue;
+      counts.set(key, set + 1);
+      add(String(e['map']), Object.values(e).flatMap((value) => ((value as { mons?: { species: string }[] } | null)?.mons ?? []).map((mon) => mon.species.replace('SPECIES_', '').toLowerCase())), time, set);
     }
     for (const m of block('sFeebasData').matchAll(/\{SPECIES_(\w+),\s*MAP_GROUP\((\w+)\)/g)) add(m[2] ?? '', [(m[1] ?? '').toLowerCase()], 'always');
 
@@ -205,7 +210,7 @@ export const pokedexScreenExtractor: Extractor = {
       return { fill: rgbInt(pal[7] ?? [0, 0, 0]), shadow: rgbInt(pal[5] ?? [0, 0, 0]) };
     };
     const areaLabels = { regional: label('bg_hoenn'), national: label('bg_national'), results: label('search_results_bg') };
-    writeJson(out, { areaLabels, listText: text(hoenn, 3), searchText: text(searchPal, 2), footprint: rgbInt(box[2] ?? [0, 0, 0]), waves, orders, colors, species, wild, landmarks, layout, glow, ...(hgss ? { hgss } : {}) });
+    writeJson(out, { areaLabels, listText: text(hoenn, 3), searchText: text(searchPal, 2), footprint: rgbInt(box[2] ?? [0, 0, 0]), waves, orders, colors, species, wild, landmarks, layout, glow, ...(ctx.source.version === 'firered' ? { regionMaps: true } : {}), ...(hgss ? { hgss } : {}) });
     outputs.push(out);
     return { name: 'pokedexScreen', outputs, count: outputs.length, warnings };
   },

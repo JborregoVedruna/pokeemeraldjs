@@ -3,7 +3,7 @@ import type { GameConfig } from '../config/GameConfig';
 import { outfitWorn } from '../player/Outfit';
 import type { PlayerState } from '../player/PlayerState';
 import type { PokemonData } from '../pokemon/PokemonInstance';
-import { isDiveable, isSurfable, isUnableToEmerge, wildEncounterMethod } from './TileBehavior';
+import { isDiveable, isSurfable, isWaterBridge, isUnableToEmerge, wildEncounterMethod } from './TileBehavior';
 import type { WorldMap } from './WorldMap';
 
 /** ¿Existe ese movimiento de campo en este juego? (Los hay que dependen de una función opcional.) */
@@ -33,7 +33,7 @@ export const waterScriptFor = (player: PlayerState, map: WorldMap, config: GameC
   const front = player.position.step(player.facing);
   const frontTile = map.contains(front) ? map.tileAt(front) : null;
   // Desde lo alto de un puente no se llega al agua (GetInteractedWaterScript pide la altura del suelo).
-  const onBridge = config.field.surfUnderBridges === true && mode !== 'surf' && map.contains(player.position) && map.tileAt(player.position).behavior === 'bridge_ocean';
+  const onBridge = config.field.surfUnderBridges === true && mode !== 'surf' && map.contains(player.position) && isWaterBridge(map.tileAt(player.position).behavior);
   if (frontTile && !onBridge && mode !== 'surf' && mode !== 'underwater' && isSurfable(frontTile.behavior) && frontTile.behavior !== 'waterfall' && frontTile.behavior !== 'whirlpool') {
     return scripts.surf && canUseFieldMove(player, config, 'FIELD_MOVE_SURF') ? scripts.surf : null;
   }

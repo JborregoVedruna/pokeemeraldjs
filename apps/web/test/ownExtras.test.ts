@@ -31,8 +31,13 @@ describe('extras propios del usuario', () => {
     expect(`${options}${settings}`).not.toMatch(/buttonMode|button_mode/i);
   });
 
-  it('hay tres ranuras de guardado', () => {
-    expect(settings).toContain("export const SAVE_SLOTS = ['ranura-1', 'ranura-2', 'ranura-3'] as const;");
+  it('cada juego tiene una sola partida', () => {
+    expect(settings).toContain("export const SAVE_SLOT = 'ranura-1';");
+  });
+
+  it('EVENTOS está en el menú principal, y los eventos empiezan apagados', () => {
+    expect(read('packages/pokeengine/src/menus/TitleScreen.ts')).toContain('await runEvents(ctx,');
+    expect(settings).toContain("getItem(eventsKey) ?? '[]'");
   });
 
   it('el mando táctil tiene el botón FF y alterna el avance rápido', () => {
@@ -62,6 +67,6 @@ describe('extras propios del usuario', () => {
   it('siguen apuntados como prohibidos de borrar', () => {
     const rules = read('CLAUDE.md');
     const section = rules.slice(rules.indexOf('### 8. EXTRAS PROPIOS DEL JUEGO (PROHIBIDO BORRAR O SOBRESCRIBIR)'), rules.indexOf('### 9.'));
-    for (const extra of ['Paginación', 'Fast forward', 'BATTLE RULES', 'Keyboard', 'Exportar e importar save', 'AUDIO', 'Intro de créditos propia', 'Botón FF', 'Varias ranuras de guardado', 'La hora es siempre la del dispositivo', 'Sin MODO BOTONES']) expect(section).toContain(extra);
+    for (const extra of ['Paginación', 'Fast forward', 'BATTLE RULES', 'Keyboard', 'Exportar e importar save', 'AUDIO', 'Intro de créditos propia', 'Botón FF', 'Una partida por juego', 'EVENTOS en el menú principal', 'La hora es siempre la del dispositivo', 'Sin MODO BOTONES']) expect(section).toContain(extra);
   });
 });

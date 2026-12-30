@@ -302,6 +302,10 @@ export class MonOrders {
         });
         return {};
       }
+      // De dónde viene: un sitio (`METLOC_…`) y si es de un evento.
+      case 'set_met': this.replace(slot, (one) => ({ ...one, met: { level: one.met?.level ?? 0, mapSection: String(a) } })); return {};
+      case 'set_fateful': this.replace(slot, (one) => ({ ...one, fatefulEncounter: true })); return {};
+      case 'fateful': return of((one) => (one.fatefulEncounter ? 1 : 0));
       case 'forget_move':
         if (mon && mon.moves.length > 1) this.replace(slot, (one) => ({ ...one, moves: one.moves.filter((_, i) => i !== Number(a)) }));
         return {};

@@ -594,6 +594,10 @@ export const createGameApplication = (driven: DrivenPorts, services: DomainServi
     return handleUseItem({ type: 'item.use', itemId: id as never, targetUid: null });
   });
   bus.register('game.save', async (c) => saveGame.execute(c.slot));
+  bus.register('events.activate', async (c) => {
+    session.activeEvents = new Set(c.ids);
+    return ok(undefined);
+  });
   bus.register('game.load', async (c) => done(await loadGame.execute(c.slot)));
   // Volar desde el mapa del POKéNAV (OW_FLAG_POKE_RIDER).
   bus.register('map.fly', async (c) => {

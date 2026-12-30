@@ -11,7 +11,7 @@ afterEach(() => { vi.restoreAllMocks(); s.destroy(); });
 
 const screen = (): Required<IRendererPort> => (s.app.scripts as unknown as { presenter: Required<IRendererPort> }).presenter;
 const things = (): number => s.phaser.scene.getScene('OverworldScene').children.list.length;
-const save = async (): Promise<void> => void (await s.finish('guardar', s.app.commands.dispatch({ type: 'game.save', slot: 'ranura-2' })));
+const save = async (): Promise<void> => void (await s.finish('guardar', s.app.commands.dispatch({ type: 'game.save', slot: 'ranura-1' })));
 
 describe('OPCIONES: los extras propios, en pantalla', () => {
   /** Abre OPCIONES y pulsa A en una fila, buscándola por sus páginas. */
@@ -57,7 +57,7 @@ describe('OPCIONES: los extras propios, en pantalla', () => {
     await enter('EXPORT SAVE');
     await s.press('a');
     await s.until('se descarga', () => files.length > 0 && files[0]!.name, 600);
-    expect(files[0]!.name).toMatch(/^pokejs-ranura-2-.*\.json$/);
+    expect(files[0]!.name).toMatch(/^pokejs-\w+\.json$/);
     const json = await files[0]!.blob.text();
     expect(JSON.parse(json).player.party.length).toBe(s.app.session.requirePlayer().data.party.length);
     await s.backToMap();

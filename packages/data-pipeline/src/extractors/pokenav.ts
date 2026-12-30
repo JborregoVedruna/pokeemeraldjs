@@ -67,7 +67,7 @@ const speciesName = (constant: string): string => constant.replace(/^SPECIES_/, 
 const seviiAreas = (source: ExtractContext['source']): NonNullable<RegionMapData['areas']> => {
   const text = source.read('src/regions.c');
   return ['123', '45', '67'].map((n) => ({
-    image: `ui/region_map_sevii_${n}.png`, title: 'gText_Kanto',
+    image: `ui/region_map_sevii_${n}.png`, title: 'gText_SeviiIslands',
     sections: [...(new RegExp(`\\[KANTO_SUBREGION_SEVII${n}\\]\\s*=\\s*\\{([^}]*)\\}`).exec(text)?.[1] ?? '').matchAll(/MAPSEC_\w+/g)].map((m) => m[0]).filter((id) => id !== 'MAPSEC_NONE'),
   }));
 };

@@ -54,6 +54,7 @@ import {
   type BattleCatalog,
   appearanceSpeciesId,
   isSurfable,
+  isWaterBridge,
   isTallGrass,
   type TileBehavior,
   type InPlacePace,
@@ -2934,7 +2935,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
       const tile = tx >= 0 && ty >= 0 && tx < map.data.width && ty < map.data.height ? map.data.tiles[ty * map.data.width + tx] : undefined;
       const e = tile?.elevation;
       // Quien aparece ya encima de un puente (al cargar la partida) va por arriba, salvo que esté navegando; no se apunta, que aún puede no saberse.
-      if (this.deckBridges && e === 15 && tile?.behavior === 'bridge_ocean' && actor.getData('elevation') === undefined && !(actor === this.player && this.surfing)) elevation = 4;
+      if (this.deckBridges && e === 15 && tile && isWaterBridge(tile.behavior) && actor.getData('elevation') === undefined && !(actor === this.player && this.surfing)) elevation = 4;
       if (e !== undefined && e !== 0 && e !== 15) {
         elevation = e;
         actor.setData('elevation', e);

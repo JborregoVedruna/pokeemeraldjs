@@ -7,7 +7,8 @@ import { createPhaserGame } from '../createPhaserGame';
 import type { GameDefinition, NewGameStart } from '../game/GameDefinition';
 import { VirtualPad } from '../input/VirtualPad';
 import type { NewGameProfile } from '../menus/TitleScreen';
-import { setLastSlot, useSlotsOf } from '../menus/settings';
+import { getActiveEvents, SAVE_SLOT, useSettingsOf } from '../menus/settings';
+import { adoptOldSave } from './singleSave';
 import { openMenu } from '../scenes/MenuScene';
 import { holdOverworldBlack, runOverworldCutscene } from '../scenes/OverworldScene';
 import { audioProxy } from './audioProxy';
@@ -79,7 +80,7 @@ export const runGame = async (options: RunGameOptions): Promise<RunningGame> => 
   const data = new FetchDataRepository(`${baseUrl}data/`, options.features ?? {});
   const random = createBrowserRandom();
   const game = typeof options.game === 'function' ? await options.game(`${baseUrl}data/`) : options.game;
-  useSlotsOf(game.saves);
+  useSettingsOf(game.saves);
   const [{ services, catalog }, storage, strings] = await Promise.all([loadDomainServices(data, random), openSaveStorage(game.saves), data.getStrings().catch(() => ({}))]);
   // Los textos del juego (strings-en.json); los del motor ya vienen en core-en.json, ui-en.json y battle-en.json.
   registerTexts('en', strings);
@@ -107,10 +108,13 @@ const loadTrial = async (app: GameApplication, save: unknown): Promise<boolean> 
 
 /** El título y, según lo que se elija, la partida guardada o la nueva con su presentación. */
 const playFromTitle = async ({ app, phaser }: RunningGame, game: GameDefinition): Promise<void> => {
+  await adoptOldSave(app, [TRIAL_SLOT]);
   const choice = await openMenu(phaser, { kind: 'title' });
+  // Los eventos encendidos en el menú principal pasan en la partida en la que se entra.
+  await app.commands.dispatch({ type: 'events.activate', ids: getActiveEvents() });
   if (choice.kind === 'continue') {
-    const loaded = await app.commands.dispatch({ type: 'game.load', slot: choice.slot });
-    if (loaded.ok) return setLastSlot(choice.slot);
+    const loaded = await app.commands.dispatch({ type: 'game.load', slot: SAVE_SLOT });
+    if (loaded.ok) return;
     console.error('[pokejs] No se pudo cargar la partida:', loaded.error.message);
   }
   if (!game.start) throw new Error('El juego no dice dónde empieza la partida nueva (GameDefinition.start)');

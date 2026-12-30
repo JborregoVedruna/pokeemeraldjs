@@ -2605,6 +2605,731 @@
       "kind": "text",
       "text": "Huh?"
     },
+    "MysteryEventScript_AlteringCave": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "addvar",
+          "args": [
+            "VAR_ALTERING_CAVE_WILD_SET",
+            1
+          ]
+        },
+        {
+          "op": "goto_if_ne",
+          "args": [
+            "VAR_ALTERING_CAVE_WILD_SET",
+            10,
+            "MysteryEventScript_AlteringCave_"
+          ]
+        },
+        {
+          "op": "setvar",
+          "args": [
+            "VAR_ALTERING_CAVE_WILD_SET",
+            0
+          ]
+        },
+        {
+          "op": "goto",
+          "args": [
+            "MysteryEventScript_AlteringCave_"
+          ]
+        }
+      ]
+    },
+    "MysteryEventScript_AlteringCave_": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lock",
+          "args": []
+        },
+        {
+          "op": "faceplayer",
+          "args": []
+        },
+        {
+          "op": "message",
+          "args": [
+            "sText_MysteryGiftAlteringCave"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "sText_MysteryGiftAlteringCave": {
+      "kind": "text",
+      "text": "Thank you for using the MYSTERY\\nGIFT System.\\pRecently, there have been rumors\\nof rare POKéMON appearances.\\pThe rumors are about ALTERING\\nCAVE on OUTCAST ISLAND.\\pWhy not visit there and check if\\nthe rumors are indeed true?"
+    },
+    "MysteryEventScript_SurfPichu": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "goto_if_unset",
+          "args": [
+            "FLAG_MYSTERY_GIFT_DONE",
+            "SurfPichu_GiveIfPossible"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "SurfPichu_GiveIfPossible": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "specialvar",
+          "args": [
+            "VAR_EVENT_PICHU_SLOT",
+            "CalculatePlayerPartyCount"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_EVENT_PICHU_SLOT",
+            6,
+            "SurfPichu_FullParty"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_MYSTERY_GIFT_DONE"
+          ]
+        },
+        {
+          "op": "call",
+          "args": [
+            "SurfPichu_GiveEgg"
+          ]
+        },
+        {
+          "op": "lock",
+          "args": []
+        },
+        {
+          "op": "faceplayer",
+          "args": []
+        },
+        {
+          "op": "message",
+          "args": [
+            "sText_MysteryGiftEgg"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "playfanfare",
+          "args": [
+            "MUS_OBTAIN_ITEM"
+          ]
+        },
+        {
+          "op": "waitfanfare",
+          "args": []
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "sText_MysteryGiftEgg": {
+      "kind": "text",
+      "text": "Thank you for using the MYSTERY\\nGIFT System.\\pFrom the POKéMON CENTER we\\nhave a gift - a POKéMON EGG!\\pPlease raise it with love and\\nkindness."
+    },
+    "SurfPichu_GiveEgg": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "giveegg",
+          "args": [
+            "SPECIES_PICHU"
+          ]
+        },
+        {
+          "op": "setmodernfatefulencounter",
+          "args": [
+            "VAR_EVENT_PICHU_SLOT"
+          ]
+        },
+        {
+          "op": "setmonmetlocation",
+          "args": [
+            "VAR_EVENT_PICHU_SLOT",
+            "METLOC_FATEFUL_ENCOUNTER"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_EVENT_PICHU_SLOT",
+            1,
+            "SurfPichu_Slot1"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_EVENT_PICHU_SLOT",
+            2,
+            "SurfPichu_Slot2"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_EVENT_PICHU_SLOT",
+            3,
+            "SurfPichu_Slot3"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_EVENT_PICHU_SLOT",
+            4,
+            "SurfPichu_Slot4"
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_EVENT_PICHU_SLOT",
+            5,
+            "SurfPichu_Slot5"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "SurfPichu_Slot5": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setmonmove",
+          "args": [
+            5,
+            2,
+            "MOVE_SURF"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "SurfPichu_Slot4": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setmonmove",
+          "args": [
+            4,
+            2,
+            "MOVE_SURF"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "SurfPichu_Slot3": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setmonmove",
+          "args": [
+            3,
+            2,
+            "MOVE_SURF"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "SurfPichu_Slot2": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setmonmove",
+          "args": [
+            2,
+            2,
+            "MOVE_SURF"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "SurfPichu_Slot1": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "setmonmove",
+          "args": [
+            1,
+            2,
+            "MOVE_SURF"
+          ]
+        },
+        {
+          "op": "return",
+          "args": []
+        }
+      ]
+    },
+    "SurfPichu_FullParty": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lock",
+          "args": []
+        },
+        {
+          "op": "faceplayer",
+          "args": []
+        },
+        {
+          "op": "message",
+          "args": [
+            "sText_FullParty"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "sText_FullParty": {
+      "kind": "text",
+      "text": "Oh, your party appears to be full.\\pPlease come see me after storing\\na POKéMON on a PC."
+    },
+    "MysteryEventScript_AuroraTicket": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lock",
+          "args": []
+        },
+        {
+          "op": "faceplayer",
+          "args": []
+        },
+        {
+          "op": "goto_if_set",
+          "args": [
+            "FLAG_RECEIVED_AURORA_TICKET",
+            "AuroraTicket_Obtained"
+          ]
+        },
+        {
+          "op": "goto_if_set",
+          "args": [
+            "FLAG_FOUGHT_DEOXYS",
+            "AuroraTicket_Obtained"
+          ]
+        },
+        {
+          "op": "checkitem",
+          "args": [
+            "ITEM_AURORA_TICKET",
+            1
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            1,
+            "AuroraTicket_Obtained"
+          ]
+        },
+        {
+          "op": "message",
+          "args": [
+            "sText_AuroraTicket1"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "checkitemspace",
+          "args": [
+            "ITEM_AURORA_TICKET",
+            1
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            0,
+            "AuroraTicket_NoBagSpace"
+          ]
+        },
+        {
+          "op": "giveitem",
+          "args": [
+            "ITEM_AURORA_TICKET"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_ENABLE_SHIP_BIRTH_ISLAND"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_RECEIVED_AURORA_TICKET"
+          ]
+        },
+        {
+          "op": "message",
+          "args": [
+            "sText_AuroraTicket2"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "sText_AuroraTicket2": {
+      "kind": "text",
+      "text": "It appears to be for use at the\\nVERMILION CITY port.\\pWhy not give it a try and see what\\nit is about?"
+    },
+    "AuroraTicket_NoBagSpace": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "message",
+          "args": [
+            "sText_AuroraTicketNoPlace"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "sText_AuroraTicketNoPlace": {
+      "kind": "text",
+      "text": "Oh, I'm sorry, {PLAYER}. Your BAG's\\nKEY ITEMS POCKET is full.\\pPlease store something on your PC,\\nthen come back for this."
+    },
+    "sText_AuroraTicket1": {
+      "kind": "text",
+      "text": "Thank you for using the MYSTERY\\nGIFT System.\\pYou must be {PLAYER}.\\nThere is a ticket here for you."
+    },
+    "AuroraTicket_Obtained": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "message",
+          "args": [
+            "sText_AuroraTicketGot"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "sText_AuroraTicketGot": {
+      "kind": "text",
+      "text": "Thank you for using the MYSTERY\\nGIFT System."
+    },
+    "MysteryEventScript_MysticTicket": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "lock",
+          "args": []
+        },
+        {
+          "op": "faceplayer",
+          "args": []
+        },
+        {
+          "op": "goto_if_set",
+          "args": [
+            "FLAG_RECEIVED_MYSTIC_TICKET",
+            "MysticTicket_Obtained"
+          ]
+        },
+        {
+          "op": "goto_if_set",
+          "args": [
+            "FLAG_FOUGHT_LUGIA",
+            "MysticTicket_Obtained"
+          ]
+        },
+        {
+          "op": "goto_if_set",
+          "args": [
+            "FLAG_FOUGHT_HO_OH",
+            "MysticTicket_Obtained"
+          ]
+        },
+        {
+          "op": "checkitem",
+          "args": [
+            "ITEM_MYSTIC_TICKET",
+            1
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            1,
+            "MysticTicket_Obtained"
+          ]
+        },
+        {
+          "op": "message",
+          "args": [
+            "sText_MysticTicket2"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "checkitemspace",
+          "args": [
+            "ITEM_MYSTIC_TICKET",
+            1
+          ]
+        },
+        {
+          "op": "goto_if_eq",
+          "args": [
+            "VAR_RESULT",
+            0,
+            "MysticTicket_NoBagSpace"
+          ]
+        },
+        {
+          "op": "giveitem",
+          "args": [
+            "ITEM_MYSTIC_TICKET"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_ENABLE_SHIP_NAVEL_ROCK"
+          ]
+        },
+        {
+          "op": "setflag",
+          "args": [
+            "FLAG_RECEIVED_MYSTIC_TICKET"
+          ]
+        },
+        {
+          "op": "message",
+          "args": [
+            "sText_MysticTicket1"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "sText_MysticTicket1": {
+      "kind": "text",
+      "text": "It appears to be for use at the\\nVERMILION CITY port.\\pWhy not give it a try and see what\\nit is about?"
+    },
+    "MysticTicket_NoBagSpace": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "message",
+          "args": [
+            "sText_MysticTicketNoPlace"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "sText_MysticTicketNoPlace": {
+      "kind": "text",
+      "text": "Oh, I'm sorry, {PLAYER}. Your BAG's\\nKEY ITEMS POCKET is full.\\pPlease store something on your PC,\\nthen come back for this."
+    },
+    "sText_MysticTicket2": {
+      "kind": "text",
+      "text": "Thank you for using the MYSTERY\\nGIFT System.\\pYou must be {PLAYER}.\\nThere is a ticket here for you."
+    },
+    "MysticTicket_Obtained": {
+      "kind": "script",
+      "commands": [
+        {
+          "op": "message",
+          "args": [
+            "sText_MysticTicketGot"
+          ]
+        },
+        {
+          "op": "waitmessage",
+          "args": []
+        },
+        {
+          "op": "waitbuttonpress",
+          "args": []
+        },
+        {
+          "op": "release",
+          "args": []
+        },
+        {
+          "op": "end",
+          "args": []
+        }
+      ]
+    },
+    "sText_MysticTicketGot": {
+      "kind": "text",
+      "text": "Thank you for using the MYSTERY\\nGIFT System."
+    },
     "EventScript_TooDark": {
       "kind": "script",
       "commands": [
@@ -170810,6 +171535,10 @@
     "MOVE_FRENZY_PLANT": 338,
     "MOVE_BLAST_BURN": 307,
     "MOVE_HYDRO_CANNON": 308,
+    "SPECIES_PICHU": 172,
+    "MOVE_SURF": 57,
+    "ITEM_AURORA_TICKET": 730,
+    "ITEM_MYSTIC_TICKET": 729,
     "ITEM_LURE": 117,
     "ITEM_REPEL": 114,
     "MOVE_DEFOG": 432,
@@ -170839,8 +171568,6 @@
     "SPECIES_PIDGEY": 16,
     "ITEM_OLD_ROD": 709,
     "ITEM_TM_SHOCK_WAVE": 615,
-    "ITEM_AURORA_TICKET": 730,
-    "ITEM_MYSTIC_TICKET": 729,
     "SPECIES_MACHOP": 66,
     "ITEM_METEORITE": 743,
     "ITEM_MOON_STONE": 217,
@@ -171085,7 +171812,6 @@
     "ITEM_ACRO_BIKE": 708,
     "SPECIES_FARFETCHD": 83,
     "ITEM_OLD_SEA_MAP": 731,
-    "SPECIES_PICHU": 172,
     "ITEM_TM09": 590,
     "ITEM_TM46": 627,
     "ITEM_TM44": 625,

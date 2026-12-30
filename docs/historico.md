@@ -1563,3 +1563,8 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
 - **MT y tutores para cualquier juego (2026-12-30).** `species.json` trae todo lo que se le puede enseñar a cada especie según expansion (antes, solo lo de las MT de Esmeralda) y cada juego
   se queda con lo de sus máquinas y tutores al cargar (`taughtHere`). En HeartGold ya aprenden las 33 máquinas que no aprendía nadie, y enseñan los tres tutores del Frente (`moveTutors`,
   `mon tutor_*`), que además no decían sus frases. Esmeralda y Rojo Fuego enseñan exactamente lo mismo que antes. Pruebas en `machines.test.ts`.
+- **EVENTOS y una sola partida (2026-12-30).** El motor tiene un menú EVENTS con los eventos especiales que traiga cada juego (`GameConfig.specialEvents`): los billetes de las islas, el huevo de
+  Pichu con Surf y la Cueva Cambiante, que ya tiene sus nueve tablas (`encounterSets`). Los reparte el personaje de los Centros Pokémon, con los guiones del original (los de Rojo Fuego salen de
+  `pret/pokefirered`). Cada juego pasa a tener una partida, como el original; si la suya está vacía y había otra en las ranuras de antes, se copia la más reciente sin borrar ninguna. Además: en
+  Esmeralda se navega por debajo de los puentes, con sus salvajes; el cuentacuentos de Malvalona pregunta; y el ÁREA de la Pokédex de Rojo Fuego usa sus mapas. Pruebas en `specialEvents`, `saveSlots`, `waterBridges` y
+  `itemCorners` y `dexArea` (Chromium).

@@ -1,7 +1,7 @@
 import type Phaser from 'phaser';
 import { TIMES_OF_DAY, encounterTime, regionMapGrid, text as tr, type RegionMapView, type TimeOfDay } from '@pokejs/core';
 import { textureKey } from '../ui';
-import { AREA_WIDTH, areasOf, glowTiles } from './dexLogic';
+import { AREA_WIDTH, areasOf, glowTiles, wildNow } from './dexLogic';
 import type { NextPage, PageHost } from './infoPages';
 import { Layer, runFrames, sine } from '../frameScreen';
 import { DEPTH, look, pic, type DexView } from './shared';
@@ -12,7 +12,7 @@ export const AREA_IMAGES = ['area_map', 'area_marker'];
 const findAreas = async (dex: DexView, speciesId: string, time: TimeOfDay): Promise<{ routes: Set<string>; spots: string[] }> => {
   const { ctx, data, player } = dex;
   const { scene } = ctx;
-  const found = areasOf(data.wild, speciesId, encounterTime(dex.config, time));
+  const found = areasOf(wildNow(data.wild, (name) => player.vars[name] ?? 0), speciesId, encounterTime(dex.config, time));
   const routes = new Set(found.routes);
   const spots = found.spots.filter((s) => {
     const flag = data.landmarks[s];

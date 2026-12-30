@@ -1,3 +1,4 @@
+import eventTexts from './events-en.json';
 import { readdirSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import type { Extractor, ExtractContext, ExtractReport } from '../lib/Extractor';
@@ -336,7 +337,8 @@ export const stringsExtractor: Extractor = {
       // La cruceta entera se llama {DPAD_NONE} en expansion.
       for (const [name, text] of Object.entries(strings)) if (text.includes('{DPAD_ANY}')) strings[name] = text.replaceAll('{DPAD_ANY}', '{DPAD_NONE}');
     }
-    Object.assign(strings, battleInfoStrings(ctx.source));
+    // Los nombres de los eventos especiales, que se eligen en el menú principal.
+    Object.assign(strings, battleInfoStrings(ctx.source), eventTexts);
     const out = join(ctx.dataDir, 'strings-en.json');
     writeJson(out, Object.fromEntries(Object.entries(strings).sort(([a], [b]) => a.localeCompare(b))));
     return { name: 'strings', outputs: [out], count: Object.keys(strings).length, warnings: [] };

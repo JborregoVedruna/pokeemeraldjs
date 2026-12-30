@@ -87,29 +87,32 @@ export const onOptionsChange = (fn: (o: GameOptions) => void): (() => void) => {
   return () => listeners.delete(fn);
 };
 
-/** Ranuras de guardado y la última usada (la que se ofrece primero). */
-export const SAVE_SLOTS = ['ranura-1', 'ranura-2', 'ranura-3'] as const;
-let lastSlotKey = 'pokejs.lastSlot';
+/** Dónde se guarda la partida: cada juego tiene una sola, como en el original (decidido el 2026-12-30). */
+export const SAVE_SLOT = 'ranura-1';
 
-/** Dice de qué juego son las ranuras (`GameDefinition.saves`): cada uno recuerda la última suya. */
-export const useSlotsOf = (game = ''): void => {
-  lastSlotKey = game ? `pokejs.${game}.lastSlot` : 'pokejs.lastSlot';
+let eventsKey = 'pokejs.events';
+
+/** Dice de qué juego son los ajustes que no se comparten (`GameDefinition.saves`): cada uno recuerda sus eventos. */
+export const useSettingsOf = (game = ''): void => {
+  eventsKey = game ? `pokejs.${game}.events` : 'pokejs.events';
 };
 
-/** La última ranura en la que se jugó, o `null`. */
-export const getLastSlot = (): string | null => {
+/** Los eventos especiales encendidos de este juego (EVENTOS del menú principal). De fábrica, ninguno. */
+export const getActiveEvents = (): readonly string[] => {
   try {
-    return globalThis.localStorage?.getItem(lastSlotKey) ?? null;
+    const saved: unknown = JSON.parse(globalThis.localStorage?.getItem(eventsKey) ?? '[]');
+    return Array.isArray(saved) ? saved.filter((id): id is string => typeof id === 'string') : [];
   } catch {
-    return null;
+    return [];
   }
 };
 
-/** Recuerda la última ranura en la que se jugó. */
-export const setLastSlot = (slot: string): void => {
+/** Enciende o apaga un evento y lo recuerda para la próxima vez. */
+export const setEventActive = (id: string, on: boolean): void => {
+  const others = getActiveEvents().filter((active) => active !== id);
   try {
-    globalThis.localStorage?.setItem(lastSlotKey, slot);
+    globalThis.localStorage?.setItem(eventsKey, JSON.stringify(on ? [...others, id] : others));
   } catch {
-    /* sin almacenamiento persistente */
+    /* sin almacenamiento no se puede recordar: se queda como estaba */
   }
 };

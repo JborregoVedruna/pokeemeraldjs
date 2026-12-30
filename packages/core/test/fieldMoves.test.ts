@@ -4,6 +4,8 @@ import {
   Collision,
   DataNotFoundError,
   EMPTY_GAME_CONFIG,
+  isUnderBridge,
+  wildEncounterMethod,
   GridOverworldEngine,
   InMemoryEventPublisher,
   InMemorySaveStorage,
@@ -395,6 +397,14 @@ describe('los puentes con paso por debajo (field.surfUnderBridges)', () => {
   it('por la cabecera del puente no se pasa, ni por ninguna parte si el juego no lo tiene', () => {
     expect(step(swimmer(0, 3), 'down', under).outcome.kind).toBe('blocked');
     expect(step(swimmer(2, 3), 'down', { map: BRIDGE }).outcome.kind).toBe('blocked');
+  });
+
+  it('los de los estanques también tienen paso, y por debajo salen los salvajes del agua', () => {
+    for (const behavior of ['bridge_ocean', 'bridge_pond_low', 'bridge_pond_med', 'bridge_pond_high'] as const) {
+      expect([0, 1, 3, 4, 15].filter((elevation) => isUnderBridge({ behavior, elevation }))).toEqual([0, 1, 15]);
+      expect([wildEncounterMethod(behavior, 'surf'), wildEncounterMethod(behavior, 'land')]).toEqual(['water', null]);
+    }
+    expect(isUnderBridge({ behavior: 'normal', elevation: 15 })).toBe(false);
   });
 
   it('andando por encima no se cae al agua ni se sale a navegar', () => {

@@ -853,7 +853,7 @@ class BankTranslator {
       case 'GiveRunningShoes': return [cmd('setflag', 'FLAG_SYS_B_DASH')];
       case 'GivePokedex': return [cmd('setflag', 'FLAG_SYS_POKEDEX_GET')];
       case 'EncounterMusic': case 'TrainerMessage': return [];
-      // Aquí siempre se puede guardar: como si todavía no hubiera partida, que lo de machacar otra lo pregunta el menú de las ranuras.
+      // Aquí siempre se puede guardar: como si todavía no hubiera partida, que lo de machacar otra lo pregunta el menú de guardar.
       case 'GetSaveFileState': case 'CheckExtraSaveChunksExist': return [cmd('setvar', variableName(a ?? ''), 1)];
       // En el Frente ya se ha preguntado antes: se guarda donde se guardó, sin más.
       case 'SaveGameNormal': if (/^D3[12]R/.test(this.code)) return [cmd('challenge', 'save', 0), cmd('setvar', variableName(a ?? ''), 1)];

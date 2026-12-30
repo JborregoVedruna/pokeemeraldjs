@@ -58,6 +58,8 @@ export type GameCommand =
   | { readonly type: 'party.take_item'; readonly partyIndex: number }
   /** Movimiento de campo desde el menú del equipo (FIELD_MOVE_*); `targetIndex` para Ovoescudo/Batido. */
   | { readonly type: 'party.field_move'; readonly partyIndex: number; readonly fieldMove: string; readonly targetIndex?: number | null }
+  /** Qué eventos especiales están encendidos (EVENTOS del menú principal); se dice antes de entrar en la partida. */
+  | { readonly type: 'events.activate'; readonly ids: readonly string[] }
   | { readonly type: 'game.new'; readonly options: NewGameInput }
   | { readonly type: 'game.save'; readonly slot: string }
   | { readonly type: 'game.load'; readonly slot: string }

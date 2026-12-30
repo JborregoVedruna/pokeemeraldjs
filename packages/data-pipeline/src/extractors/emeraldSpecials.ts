@@ -7,6 +7,7 @@ import type { GameConfig } from '@pokejs/core';
  */
 export const EMERALD_SPECIAL_ACTIONS: GameConfig['specials']['actions'] = {
   CalculatePlayerPartyCount: 'party.count',
+  ValidateSavedWonderCard: 'special_event.waiting',
   CountPartyNonEggMons: 'party.count_non_egg',
   CountPartyAliveNonEggMons: 'party.count_alive',
   CountPartyAliveNonEggMons_IgnoreVar0x8004Slot: 'party.count_alive_except_0x8004',
