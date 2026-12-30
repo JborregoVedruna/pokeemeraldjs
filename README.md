@@ -896,6 +896,100 @@ Las que cambian datos (`updatedMoveData`, `updatedMoveTypes`, `updatedMoveFlags`
 
 </details>
 
+## Comparación con `pokeemerald-expansion`
+
+Qué hay de expansion (1.18, commit `7d5c5cbb`) en el motor y qué falta, a 2026-12-30. Se ha comparado por nombres: especies, movimientos, objetos, órdenes de guion, `special`, `include/config`, sonidos y
+dibujos. **Migrado** es que está y tiene pruebas; **a medias**, que falta lo que se dice; **falta**, que no está. Alguna de las que faltan puede estar hecha con otro nombre: se confirma al ponerse con ella.
+
+### Datos
+
+| Qué | Estado | Detalle |
+|---|---|---|
+| Especies, formas y estadísticas | Migrado | 1.571, de la 1.ª a la 9.ª generación, con Mega, Gigamax, regionales y fusiones |
+| Movimientos | Migrado | Los 933, con sus efectos y animaciones |
+| Habilidades | Migrado | Todas |
+| Aprendizaje por nivel y por huevo | Migrado | |
+| Lo que se enseña con MT y tutores | Migrado | La lista entera; cada juego se queda con sus máquinas y tutores |
+| Objetos | Migrado | 823; de las MT, las 58 que expansion define (TM51 a TM100 son huecos vacíos) |
+| Tabla de tipos y naturalezas | Migrado | |
+| Mapas de Hoenn y de Kanto | Migrado | 920 de 939; los 19 que faltan no tienen acceso y no se migran |
+| Canciones y efectos | A medias | De 529, 392 en el motor, 65 solo en el paquete de un juego y **72 en ninguno** (`se_bike_bell`, `se_ship`, `mus_route111`, `mus_abnormal_weather`…) |
+| Personajes del mapa | A medias | De 387, 148 en el motor, 114 solo en un juego y 125 en ninguno con ese nombre (muchos son muñecos u objetos que van por otro sitio; hay que revisarlos) |
+| Fotos de entrenador | A medias | De 180, 89 en el motor, 61 solo en un juego y **30 en ninguno** (`brendan_rs`, `may_rs`, `champion_steven_frlg`…) |
+
+### Combate
+
+| Qué | Estado | Detalle |
+|---|---|---|
+| Fórmulas, turnos, estados, climas, campos, trampas y objetos equipados | Migrado | |
+| Individuales, dobles, con compañero y contra dos entrenadores | Migrado | |
+| Megaevolución, Regresión Primigenia, Ultraexplosión, movimientos Z, Dinamax, Gigamax y Teracristalización | Migrado | |
+| Reglas de cada generación (`B_*`) | Migrado | Todas las que van por generación, elegibles en OPCIONES |
+| IA de los entrenadores | Migrado | Todas sus banderas |
+| Combate inverso, aéreo, cláusula del sueño, elegir equipo antes de luchar, topes de nivel | Migrado | Funciones opcionales |
+| Instalaciones del Frente Batalla, Colina y Torre Entrenador | Migrado | |
+| La IA juega por el jugador (`B_FLAG_AI_VS_AI_BATTLE`) | A medias | Está la bandera; **falta** `ai_vs_ai_battle`, que monta el combate con el equipo de otro entrenador |
+| Frases del entrenador a mitad del combate (`trainer_slide.c`) | **Falta** | 26 momentos: primer golpe crítico, último Pokémon, pocos PS, Megaevolución… |
+| Empezar con campo, clima, zonas, viento o trampas (`setstartingstatus` y «Starting Status» del entrenador) | **Falta** | |
+| Potenciador de los Pokémon dominantes (`settotemboost`) | **Falta** | |
+| IA propia de cada juego (`setdynamicaifunc`) | **Falta** | En expansion es código C; aquí sería una función de TypeScript del juego |
+| Grabar un combate y volver a verlo (`recorded_battle.c`) | **Falta** | El Pase Frontera dice siempre que no hay ninguno |
+
+### Pokémon
+
+| Qué | Estado | Detalle |
+|---|---|---|
+| Equipo, cajas, ficha, evolución, cría, amistad, Pokérus, cintas y formas | Migrado | |
+| Mentas, Cápsula y Parche Habilidad, caramelos de experiencia y de Dinamax | Migrado | |
+| Recordar movimientos, Pokédex normal y HGSS, DexNav | Migrado | |
+| Entrenamiento extremo (`canhypertrain`, `hypertrain` y su marca en la ficha) | **Falta** | Las Chapas están como objeto, pero no hay con quién usarlas |
+| Cambiar por guion el factor Gigamax, el teratipo, la naturaleza oculta o la habilidad | **Falta** | El combate ya los usa; falta poder cambiarlos |
+| Crear uno con todos sus datos (`createmon`) | A medias | Está `givemon`; falta crearlo para el rival o para cualquier hueco |
+| Cambiar por guion un movimiento, el estado, los PS o dónde se capturó (`setmonmove`, `setstatus1`, `setko`, `setmonmetlocation`) | **Falta** | HeartGold ya tiene sus propias órdenes para parte de esto (`mon …`) |
+| Marca de encuentro fatídico (`setmodernfatefulencounter`) | A medias | La llevan los salvajes de evento; falta ponerla por guion |
+| Mirar los EV e IV del elegido, si es de una especie, y ver o apuntar en la Pokédex por guion | **Falta** | |
+
+### Guiones
+
+| Qué | Estado | Detalle |
+|---|---|---|
+| Las órdenes y `special` que usan los guiones de Esmeralda y Rojo Fuego | Migrado | Salvo las de cable e inalámbrico |
+| Menús montados sobre la marcha (`dynmultichoice`) y menú del ascensor (`showelevmenu`) | **Falta** | Los ascensores de los juegos van con su menú propio |
+| Especie, objeto o elemento al azar (`getrandomspecies`, `getrandomitem`, `randomelement`, `randompercentage`) | **Falta** | Está `random` |
+| Dónde está y hacia dónde mira un personaje, y si hay alguien en una casilla | A medias | Falta mirar la posición de su ficha y `checkobjectat` |
+| `waitmovementall`, `setmetatileinrange`, `warpteleport`, `addpcitem`, `removeallitem`, `mappreview` | **Falta** | |
+| Condiciones para que un entrenador no te vea (`cant_see`) | **Falta** | |
+| Leer la hora (`gettime`, `gettimeofday`) y guardar sin preguntar (`forcesave`) | **Falta** | |
+| Nombre y clase de un entrenador en un texto (`buffertrainername`) | **Falta** | |
+| Códigos secretos escritos por el jugador (`EnterCode`) | **Falta** | |
+
+### Mundo y sistemas
+
+| Qué | Estado | Detalle |
+|---|---|---|
+| Movimiento, bicis, surf, buceo, escaleras mecánicas, hielo, puertas y rompecabezas | Migrado | |
+| Acompañantes, Pokémon que siguen al jugador y salvajes a la vista | Migrado | Funciones opcionales |
+| Bayas, Pokécubos, concursos, bases secretas, televisión, PokéNav, casino, Safari, minería | Migrado | |
+| Islas de evento | A medias | Están las islas; **falta** cómo se consiguen sus billetes: será en EVENTOS, en el menú principal (en curso) |
+| Apariciones masivas | A medias | Está la de siempre, la de la televisión; **faltan** las que pone un guion (`setstaticoutbreak`, `setdynamicoutbreak`) |
+| Zona Safari | A medias | Una por juego; **falta** poder tener varias (`getactivesafari`) |
+| Árboles de Bonguris (`apricorn_tree.c`) | A medias | Solo en HeartGold, con sus guiones; falta la función del motor |
+| Tiendas cuyo surtido depende de medallas, banderas o variables (`shop_criteria.c`) | **Falta** | |
+
+### Ajustes (`include/config`)
+
+| Qué | Estado | Detalle |
+|---|---|---|
+| Combate, funciones opcionales, dificultad, interfaz, encuentros, DexNav, Pokédex, acompañantes | Migrado | Explicados en «Funciones opcionales» |
+| Los que el motor lleva con un valor fijo, el que trae expansion | A medias | Funcionan, pero **no se pueden cambiar**: pesca (`I_FISHING_*`), correr en interiores, veneno al andar, herencia en la cría, IV de los legendarios, tope de EV, fósiles como objetos clave, comederos del Safari, unidades de medida y huecos de la Pokédex |
+| Movimientos de concurso actualizados (`C_UPDATED_*`) | **Falta** | |
+
+### En otra fase o fuera
+
+- **Fase multijugador:** Club de Cable, Salón Unión, intercambios y combates entre jugadores, mezcla de registros, Regalo Misterioso, Machaca Bayas, Pokémon Salto, Dodrio Bayas, y los programas de televisión y
+  bases secretas que llegan de otros.
+- **No se migra:** poner la hora a mano (`addtime`, `fwdtime`…, el reloj es el del dispositivo), MODO BOTONES, herramientas de depuración, ahorro de memoria del cartucho y los mapas sin acceso.
+
 ## Rojo Fuego
 
 Se elige en la portada de la web, junto a Esmeralda, o se abre directamente con `?game=firered` (`?game=emerald` para Esmeralda). Tiene sus propias ranuras de guardado: no toca las partidas de
