@@ -1556,3 +1556,5 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
   en vez de lo que hubiera subido el rival. Ahora una prueba usa todos los movimientos y falla si alguno se queda sin efecto.
   `runnerRest` y `stepCorners` (e2e): la Villa, el Domo, los reporteros, la bici, Golpe Roca, el PC lleno, la tragaperras de líneas, las baldosas,
   las puertas giratorias, las rocas que caen y los carteles. `smallCorners` y `ruleCorners` (core): reglas sueltas del dominio.
+  `battleOddities` (core): Dinamax con sustituto, trampas de acero, Pulpoceración y Poder Oculto antiguo. `missingFiles` (pipeline): si al
+  decompilado le falta un fichero, el extractor lo dice y sigue.
