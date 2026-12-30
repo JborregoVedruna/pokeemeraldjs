@@ -3196,6 +3196,20 @@
     22,
     21
   ],
+  "doors": {
+    "675": {
+      "image": "doors/pallet-pallettown.png",
+      "sound": "se_door",
+      "width": 1,
+      "height": 1
+    },
+    "684": {
+      "image": "doors/oaks_lab-pallettown.png",
+      "sound": "se_door",
+      "width": 1,
+      "height": 1
+    }
+  },
   "border": [
     28,
     29,

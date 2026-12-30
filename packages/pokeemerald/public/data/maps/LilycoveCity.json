@@ -19947,6 +19947,38 @@
     368,
     368
   ],
+  "doors": {
+    "97": {
+      "image": "doors/poke_center-general.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 2
+    },
+    "475": {
+      "image": "doors/contest-general.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 2
+    },
+    "582": {
+      "image": "doors/lilycove-lilycove.png",
+      "sound": "se_door",
+      "width": 1,
+      "height": 2
+    },
+    "654": {
+      "image": "doors/lilycove_wooden-general.png",
+      "sound": "se_door",
+      "width": 1,
+      "height": 2
+    },
+    "780": {
+      "image": "doors/lilycove_dept_store-general.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 2
+    }
+  },
   "border": [
     368,
     368,

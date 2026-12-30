@@ -3,7 +3,7 @@ import type { ScratchCard, TilePuzzleGame, TilePuzzleRules, MachineClip, Machine
 import type { DexNavSearchView, DiplomaView, DressUpController, FashionPhoto } from '@pokejs/core';
 import { playBattleTransition } from '../battle/BattleTransitions';
 import { EvolutionScene, openEvolution } from '../scenes/EvolutionScene';
-import type { BattleCatalog, WarpEffect, TradeView, EvolutionView, BattleTransitionView, DemoBattleStep, BardPerformance } from '@pokejs/core';
+import type { BattleCatalog, DoorLook, DoorView, WarpEffect, TradeView, EvolutionView, BattleTransitionView, DemoBattleStep, BardPerformance } from '@pokejs/core';
 import type { ArcadeBoard, AthleticsScreen, HallBoard, DomeTreeView, PokemonData } from '@pokejs/core';
 import type { TrainerHillRecordsView } from '../menus/TrainerHillRecordsScreen';
 import type { BallMachine, BerryBlenderController, CreditsView, HallOfFamePcView, HallOfFameView, ContestController, ContestPainting, DecorationController, DecorationSpotRequest, RotatingGateView, EasyChatRequest, ForgetMoveRequest, MoveRelearnerChoice, MoveRelearnerView, MailView, FlyMapRequest, MartBuyController, MartSellController, StorageController, NamingRequest, StarterOption, FishingPlan, FishingResult, GameCornerView, RouletteGame, SlotMachineGame } from '@pokejs/core';
@@ -664,6 +664,11 @@ export class PhaserRenderer implements IRendererPort {
   /** Cambia lo oscuro que está el mapa, poco a poco si se pide. */
   async setFlashLevel(level: number, animate: boolean): Promise<void> {
     await this.overworld()?.setFlashLevel(level, animate);
+  }
+
+  /** Abre o cierra una puerta del mapa. */
+  async drawDoor(door: DoorView, look: DoorLook): Promise<void> {
+    await this.overworld()?.drawDoor(door, look);
   }
 
   /** Cambia casillas del mapa. */

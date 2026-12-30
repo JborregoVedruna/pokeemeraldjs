@@ -1122,6 +1122,14 @@
     8,
     8
   ],
+  "doors": {
+    "662": {
+      "image": "doors/teleporter-seacottage.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 2
+    }
+  },
   "border": [
     8,
     8,

@@ -1046,6 +1046,14 @@
     754,
     754
   ],
+  "doors": {
+    "645": {
+      "image": "doors/lilycove_dept_store_elevator-shop.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 2
+    }
+  },
   "border": [
     1,
     1,

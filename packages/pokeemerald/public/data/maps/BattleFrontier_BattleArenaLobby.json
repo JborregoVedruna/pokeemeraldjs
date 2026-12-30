@@ -1402,6 +1402,14 @@
     514,
     663
   ],
+  "doors": {
+    "539": {
+      "image": "doors/battle_arena_lobby-battlearena.png",
+      "sound": "se_repel",
+      "width": 1,
+      "height": 2
+    }
+  },
   "border": [
     1,
     1,

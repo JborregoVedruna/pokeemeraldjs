@@ -524,6 +524,14 @@
     838,
     837
   ],
+  "doors": {
+    "522": {
+      "image": "doors/battle_dome_pre_battle_room-battledome.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 2
+    }
+  },
   "border": [
     1,
     1,

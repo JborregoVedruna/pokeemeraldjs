@@ -2491,6 +2491,14 @@
     927,
     963
   ],
+  "doors": {
+    "899": {
+      "image": "doors/trainer_hill_roof_elevator-trainerhill.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 2
+    }
+  },
   "border": [
     520,
     520,

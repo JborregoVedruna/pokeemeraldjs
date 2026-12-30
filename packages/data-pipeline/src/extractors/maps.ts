@@ -12,6 +12,7 @@ import { constToId, itemAliases } from '../lib/names';
 import { TileAnimations } from '../lib/tileAnimations';
 import { tileCycles } from '../lib/tileCycles';
 import { composeTilesets, METATILE_SIZE, TilesetCatalog, type ComposedTileset, EMERALD_SIZES, FRLG_SIZES, LAYER_COVERED, LAYER_NORMAL } from '../lib/tileset';
+import { DoorCatalog } from '../lib/doors';
 import { INITIAL_SCOPE, SOURCE_PATHS, type SourceVersion } from '../config';
 import { SHARED_TRAINER_SCRIPTS } from './trainers';
 import { exclusiveSpecies, isOfVersion, shareSlots, type RawZone } from '../lib/sharedEncounters';
@@ -112,6 +113,7 @@ export const mapsExtractor: Extractor = {
     }
 
     const sizes = source.version === 'firered' ? FRLG_SIZES : EMERALD_SIZES;
+    const doorCatalog = new DoorCatalog(source, catalog, metatileLabels, sizes);
     const animations = new TileAnimations(root);
     const composeFor = (layout: RawLayout, palette?: { index: number; colors: readonly Rgb[] }): ComposedTileset =>
       composeTilesets(root, catalog.resolve(layout.primary_tileset), catalog.resolve(layout.secondary_tileset), {
@@ -432,6 +434,16 @@ export const mapsExtractor: Extractor = {
         }
       }
 
+      // Las puertas que se abren al pasar, de las que hay en el mapa o puede poner un guion.
+      const doors = doorCatalog.of(layout.primary_tileset, layout.secondary_tileset, new Set([...metatileIds, ...scriptMetatiles, ...Object.values(layoutVariants).flatMap((v) => v.metatileIds)]));
+      for (const { art, png } of doors.values()) {
+        const file = join(ctx.assetsDir, art.image);
+        if (!outputs.includes(file)) {
+          writeBinary(file, png);
+          outputs.push(file);
+        }
+      }
+
       const data: WorldMapData = {
         id: name as WorldMapData['id'],
         name,
@@ -446,6 +458,7 @@ export const mapsExtractor: Extractor = {
         music: raw.music ? raw.music.toLowerCase() : null,
         ...(Object.keys(metatiles).length > 0 ? { metatiles } : {}),
         metatileIds,
+        ...(doors.size > 0 ? { doors: Object.fromEntries([...doors].map(([id, door]) => [String(id), door.art])) } : {}),
         ...(border ? { border } : {}),
         regionName: raw.region_map_section ? (regionNames.get(raw.region_map_section) ?? null) : null,
         showMapName: raw.show_map_name ?? false,

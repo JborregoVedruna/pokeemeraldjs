@@ -2622,6 +2622,32 @@
     199,
     199
   ],
+  "doors": {
+    "65": {
+      "image": "doors/poke_mart-general.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 2
+    },
+    "97": {
+      "image": "doors/poke_center-general.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 2
+    },
+    "929": {
+      "image": "doors/verdanturf-mauville-general.png",
+      "sound": "se_door",
+      "width": 1,
+      "height": 2
+    },
+    "980": {
+      "image": "doors/battle_tent-general.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 2
+    }
+  },
   "border": [
     198,
     199,

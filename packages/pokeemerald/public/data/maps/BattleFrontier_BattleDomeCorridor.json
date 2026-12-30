@@ -2108,6 +2108,14 @@
     833,
     832
   ],
+  "doors": {
+    "606": {
+      "image": "doors/battle_dome_corridor-battledome.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 2
+    }
+  },
   "border": [
     1,
     1,

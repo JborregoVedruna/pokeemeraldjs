@@ -11851,6 +11851,26 @@
     20,
     21
   ],
+  "doors": {
+    "98": {
+      "image": "doors/sliding_single-general_frlg.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 1
+    },
+    "347": {
+      "image": "doors/sliding_double-general_frlg.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 1
+    },
+    "718": {
+      "image": "doors/pewter-pewtercity.png",
+      "sound": "se_door",
+      "width": 1,
+      "height": 1
+    }
+  },
   "border": [
     28,
     29,

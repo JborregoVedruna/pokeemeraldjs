@@ -4244,6 +4244,14 @@
     609,
     575
   ],
+  "doors": {
+    "663": {
+      "image": "doors/abandoned_ship_room-insideship.png",
+      "sound": "se_door",
+      "width": 1,
+      "height": 2
+    }
+  },
   "border": [
     513,
     513,

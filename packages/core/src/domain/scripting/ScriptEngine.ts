@@ -139,6 +139,9 @@ export type ScriptEffect =
   | { readonly kind: 'wild_double' }
   /** Órdenes sobre el mundo (WorldOrders.ts). */
   | { readonly kind: 'world_order'; readonly name: string; readonly args: readonly (number | string)[] }
+  /** Puertas que se abren o se cierran, y esperar a que acaben. */
+  | { readonly kind: 'door'; readonly doors: readonly { readonly x: number; readonly y: number }[]; readonly look: import('../../application/ports/driven/IScriptPresenterPort').DoorLook }
+  | { readonly kind: 'wait_door' }
   /** `cant_see`: con esto, el entrenador cuyo guion se está mirando no ve al jugador. */
   | { readonly kind: 'cannot_see' }
   /** Un combate en pareja contra los salvajes que ha preparado `createmon`. */
@@ -266,7 +269,7 @@ export type ScriptEffect =
   /** setobjectmovementtype MOVEMENT_TYPE_FACE_*: orientación de reposo (a la que vuelve con face_original). */
   | { readonly kind: 'object_home_facing'; readonly target: ObjectRef; readonly direction: Direction; readonly movement?: NpcMovement }
   /** teleport: warpmossdeepgym (DoMossdeepGymWarp), con los objetos del mapa donde estaban y sus sonidos. */
-  | { readonly kind: 'warp'; readonly mapConstant: string; readonly warpId: number | null; readonly x: number | null; readonly y: number | null; readonly teleport?: true; readonly white?: true; /** Con el efecto de una casilla especial. */ readonly effect?: 'spin' }
+  | { readonly kind: 'warp'; readonly mapConstant: string; readonly warpId: number | null; readonly x: number | null; readonly y: number | null; readonly teleport?: true; readonly white?: true; /** Con el efecto de una casilla especial. */ readonly effect?: 'spin'; /** Entrando por la puerta de delante. */ readonly door?: true }
   /** dofieldeffectsparkle / waitfieldeffect FLDEFF_SPARKLE. */
   | { readonly kind: 'sparkle'; readonly x: number; readonly y: number }
   | { readonly kind: 'wait_sparkle' }
@@ -1297,9 +1300,10 @@ export class ScriptEngine {
         case 'hideobjectat':
           return finish({ kind: 'object_visible', target: target(a0), visible: false, permanent: false });
         // ---- mundo y partida
+        // warpdoor: el jugador está delante de una puerta y entra por ella.
+        case 'warpdoor':
         case 'warp':
         case 'warpsilent':
-        case 'warpdoor':
         // warpspinenter: el warp al Salón Unión girando (por cable, FASE MULTIJUGADOR).
         case 'warpspinenter':
           return finish({
@@ -1308,6 +1312,7 @@ export class ScriptEngine {
             warpId: cmd.args.length === 2 ? value(a1) : null,
             x: cmd.args.length >= 3 ? value(a1) : null,
             y: cmd.args.length >= 3 ? value(a2) : null,
+            ...(cmd.op === 'warpdoor' ? { door: true as const } : {}),
           });
         // warpwhitefade: como warp, con el fundido a blanco.
         case 'warpwhitefade':
@@ -2463,10 +2468,21 @@ export class ScriptEngine {
         case 'waitmessage':
         case 'waitse':
         case 'savebgm':
+          continue;
+        // Las puertas del mapa (ScrCmd_opendoor…): las dos primeras se mueven y suenan; las otras dos, de golpe.
         case 'opendoor':
         case 'closedoor':
+        case 'setdooropen':
+        case 'setdoorclosed': {
+          const look = ({ opendoor: 'open', closedoor: 'close', setdooropen: 'opened', setdoorclosed: 'closed' } as const)[cmd.op];
+          const doors = [{ x: value(a0), y: value(a1) }];
+          // ShouldUseMultiCorridorDoor: con su flag, la del compañero se mueve a la vez.
+          const twin = this.config.field.twinDoor;
+          if (twin && player.hasFlag(twin.flag) && String(player.mapId) === twin.map) doors.push({ x: value('VAR_0x8004'), y: value('VAR_0x8005') });
+          return finish({ kind: 'door', doors, look });
+        }
         case 'waitdooranim':
-          continue;
+          return finish({ kind: 'wait_door' });
         // ---- audio
         case 'playbgm':
           return finish({ kind: 'audio', action: 'music', id: String(a0).toLowerCase() });

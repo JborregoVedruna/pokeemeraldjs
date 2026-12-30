@@ -4,7 +4,7 @@ import { dirname, join, relative, sep } from 'node:path';
 /** Lo que es de cada juego; todo lo demás es común y va en el motor. */
 const GAME_OWNED: readonly RegExp[] = [
   // Sus mapas, su historia y su gente.
-  /^data\/maps\//, /^assets\/(maps|tilesets)\//,
+  /^data\/maps\//, /^assets\/(maps|tilesets|doors)\//,
   /^data\/(scripts|game_config|trainers|battle_partners|trainer_hill|trainer_tower|new_game|heal_locations|region_map|match_call|frontier|contest|pokedex_screen|regional_dex|challenges)\.json$/,
   // Su portada, su película y sus créditos.
   /^data\/(intro|firered|credits)\.json$/, /^assets\/(intro|screens|credits|films|rayquaza_scene)\//,

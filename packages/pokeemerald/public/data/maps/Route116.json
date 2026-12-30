@@ -12893,6 +12893,14 @@
     117,
     162
   ],
+  "doors": {
+    "33": {
+      "image": "doors/general-general.png",
+      "sound": "se_door",
+      "width": 1,
+      "height": 2
+    }
+  },
   "border": [
     468,
     469,

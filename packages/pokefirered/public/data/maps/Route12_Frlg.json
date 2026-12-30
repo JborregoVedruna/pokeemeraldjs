@@ -17859,6 +17859,14 @@
     299,
     472
   ],
+  "doors": {
+    "61": {
+      "image": "doors/general_frlg-general_frlg.png",
+      "sound": "se_door",
+      "width": 1,
+      "height": 1
+    }
+  },
   "border": [
     473,
     473,

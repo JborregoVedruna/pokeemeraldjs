@@ -15146,6 +15146,38 @@
     468,
     469
   ],
+  "doors": {
+    "65": {
+      "image": "doors/poke_mart-general.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 2
+    },
+    "97": {
+      "image": "doors/poke_center-general.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 2
+    },
+    "461": {
+      "image": "doors/gym-general.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 2
+    },
+    "543": {
+      "image": "doors/rustboro_gray-rustboro.png",
+      "sound": "se_door",
+      "width": 1,
+      "height": 2
+    },
+    "559": {
+      "image": "doors/rustboro_tan-rustboro.png",
+      "sound": "se_door",
+      "width": 1,
+      "height": 2
+    }
+  },
   "border": [
     468,
     469,

@@ -149,6 +149,7 @@ import type { IRendererPort } from '../ports/driven/IRendererPort';
 import type { FlyMapRequest, PresenterTarget, TradeView, WarpEffect } from '../ports/driven/IScriptPresenterPort';
 import { MonOrders } from '../pokemon/MonOrders';
 import { WorldOrders } from './WorldOrders';
+import { Doors } from '../world/Doors';
 import { pokedexId } from '../pokemon/pokedexIds';
 import { DaycareService } from '../breeding/DaycareService';
 import { SecretBaseService } from '../secretbase/SecretBaseService';
@@ -323,6 +324,7 @@ export class ScriptRunner {
       chooseMove: (mon, newMove) => this.presenter.chooseMoveToForget({ mon, moveId: newMove ?? ('' as MoveId), unforgettable: [] }),
       chooseRow: (rows) => this.presenter.chooseFromList({ rows, cancellable: true }),
     });
+    this.doors = new Doors(session, presenter, audio);
     this.worldOrders = new WorldOrders(session, repository, random, {
       config: () => this.gameConfig(), now: () => new Date(this.clock?.now() ?? Date.now()), constant: (name) => this.engine?.constant(name),
       trainer: (id) => this.trainerById(id), mapId: (constant) => this.resolveMapId(constant),
@@ -383,6 +385,7 @@ export class ScriptRunner {
   /** Las consultas y los cambios sobre los Pokémon del jugador (`mon`). */
   readonly monOrders: MonOrders;
   readonly worldOrders: WorldOrders;
+  private readonly doors: Doors;
   /** Los retos de combates seguidos: sus reglas y sus pantallas. */
   readonly challenges: { readonly service: ChallengeService; readonly flow: ChallengeFlow };
 
@@ -4636,7 +4639,7 @@ export class ScriptRunner {
       case 'warp': {
         await Promise.all(pendingMoves);
         if (messageOpen) await this.presenter.closeMessage();
-        await this.warp(effect.mapConstant, effect.warpId, effect.x, effect.y, effect.teleport === true, effect.white === true, effect.effect ?? null);
+        await this.warp(effect.mapConstant, effect.warpId, effect.x, effect.y, effect.teleport === true, effect.white === true, effect.effect ?? null, effect.door === true);
         this.warpedRun = run;
         return { run, pendingMoves: [], messageOpen: false };
       }
@@ -5209,6 +5212,11 @@ export class ScriptRunner {
       case 'wild_double': this.wildDouble = true; return same;
       // Solo cuenta al mirar si el entrenador ve al jugador.
       case 'cannot_see': return same;
+      case 'door':
+        // Se mueven mientras el guion sigue; waitdooranim las espera.
+        if (!opts.silent) effect.doors.forEach(({ x, y }, i) => void this.doors.move(x, y, effect.look, i === 0 && (effect.look === 'open' || effect.look === 'close')));
+        return same;
+      case 'wait_door': await this.doors.wait(); return same;
       case 'world_order': {
         const engine = await this.engineReady();
         const out = await this.worldOrders.run(effect.name, effect.args, opts.silent);
@@ -7382,7 +7390,7 @@ export class ScriptRunner {
   }
 
   /** Warp desde un script: misma secuencia que al cruzar una puerta. */
-  private async warp(mapConstant: string, warpId: number | null, x: number | null, y: number | null, teleport = false, white = false, effect: WarpEffect | null = null): Promise<void> {
+  private async warp(mapConstant: string, warpId: number | null, x: number | null, y: number | null, teleport = false, white = false, effect: WarpEffect | null = null, door = false): Promise<void> {
     const id = await this.resolveMapId(mapConstant);
     if (!id) {
       this.events.publish({ type: 'game.error', code: 'map.unavailable', message: `El mapa ${mapConstant} todavía no está disponible` });
@@ -7400,6 +7408,11 @@ export class ScriptRunner {
       const door = map.contains(at) && map.tileAt(at).behavior === 'door' && map.contains(front) && map.tileAt(front).collision === Collision.Passable;
       player = door ? player.moveTo(map.id, front, 'down') : player.moveTo(map.id, at, player.facing);
     } else player = this.overworld.arriveAtWarp(player.moveTo(map.id, player.position, player.facing), map, warpId ?? 0);
+    // DoDoorWarp: antes de irse, el jugador entra por la puerta que tiene delante.
+    if (door) {
+      const { x: left, y: top } = this.session.requirePlayer().position.step('up');
+      await this.doors.enter(this.session.requireMap(), left, top, () => this.presenter.moveObject('player', [{ kind: 'walk', direction: 'up', speed: 'normal' }]));
+    }
     this.session.player = player;
     const sounds = teleport ? this.config?.field.teleportWarp : undefined;
     if (teleport) this.session.keepObjectsFor = map.id;
@@ -7409,11 +7422,14 @@ export class ScriptRunner {
     await this.presenter.fadeOut(250, white);
     const effective = await this.prepareMap(map);
     if (sounds) this.audio.playSound(sounds.exitSound);
-    await this.presenter.showMap(effective, this.session.requirePlayer());
+    // Por una puerta que se abre, sale de dentro cuando ya se ve el mapa.
+    const out = effect ? null : this.doors.arrival(map, this.session.requirePlayer());
+    await this.presenter.showMap(effective, out?.inside ?? this.session.requirePlayer());
     // El jugador se vuelve a crear al llegar (InitPlayerAvatar): visible aunque un script lo ocultara antes del warp
     // (set_invisible al entrar en el ascensor de la Torre).
     this.session.playerInvisible = false;
     await this.presenter.moveObject('player', [{ kind: 'visibility', visible: !effect || !this.presenter.playWarpEffect }]);
+    await out?.hide();
     // ON_WARP_INTO_MAP_TABLE del mapa nuevo antes de verlo (p. ej. girar al jugador hacia el profesor).
     // El mapa ya está dibujado (aún en negro), así que los giros y movimientos se le pasan a la escena.
     const scripts = (await this.load()).mapScripts[map.id];
@@ -7422,6 +7438,7 @@ export class ScriptRunner {
     // warpwhitefade: el mapa nuevo aparece desde blanco (FieldCB_WarpExitFadeFromWhite).
     if (!(await this.scenes.preview(map, fromSection))) await this.presenter.fadeIn(250, white);
     if (effect) await this.presenter.playWarpEffect?.(effect, 'in');
+    await out?.comeOut();
     this.events.publish({ type: 'map.changed', from, to: map.id, position: player.position.toJSON(), facing: this.session.requirePlayer().facing, via: 'warp' });
   }
 

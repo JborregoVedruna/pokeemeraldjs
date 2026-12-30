@@ -9828,6 +9828,14 @@
     476,
     477
   ],
+  "doors": {
+    "813": {
+      "image": "doors/safari_zone-lilycove.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 2
+    }
+  },
   "border": [
     468,
     469,

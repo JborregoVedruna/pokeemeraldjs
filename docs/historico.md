@@ -1607,3 +1607,6 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
 - **Órdenes de guion sobre el mundo (2026-12-30).** De expansion: la hora, el azar (`RandomPools.ts`, con las reglas de cada juego), posiciones, casillas por rectángulos, menús al vuelo, el PC de objetos,
   apariciones masivas, `cant_see`, `warpteleport`, `forcesave`, combates en pareja por partes y `ai_vs_ai_battle`. Las que solo traducen argumentos van en `MoreOrders.ts` y las que hacen algo, en
   `WorldOrders.ts`. `hideplayer` no hacía nada: ahora esconde al jugador al subir a un barco. Pruebas en `worldOrders` (web) y `randomPools` (core y pipeline).
+- **Puertas que se abren (2026-12-30).** De expansion (`field_door.c`): suenan y se abren al entrar, se cierran detrás del jugador y, al salir, ya están abiertas y se cierran; por una boca de cueva se
+  sale andando igual, sin puerta. El pipeline saca sus dibujos con los colores de cada mapa (`lib/doors.ts`, `assets/doors`), `Doors.ts` decide y `DoorLayer.ts` las pinta. También las órdenes `opendoor`,
+  `closedoor`, `setdooropen`, `setdoorclosed`, `waitdooranim`, `warpdoor` y la puerta doble del pasillo por parejas (`field.twinDoor`). Pruebas en `doors` (core, pipeline, web y Chromium).

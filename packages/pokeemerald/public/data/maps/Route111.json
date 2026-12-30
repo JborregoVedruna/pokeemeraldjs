@@ -35437,6 +35437,20 @@
     1,
     22
   ],
+  "doors": {
+    "33": {
+      "image": "doors/general-general.png",
+      "sound": "se_door",
+      "width": 1,
+      "height": 2
+    },
+    "649": {
+      "image": "doors/cycling_road-mauville.png",
+      "sound": "se_door",
+      "width": 1,
+      "height": 2
+    }
+  },
   "border": [
     113,
     113,

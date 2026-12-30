@@ -5122,6 +5122,20 @@
     113,
     113
   ],
+  "doors": {
+    "97": {
+      "image": "doors/poke_center-general.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 2
+    },
+    "538": {
+      "image": "doors/pacifidlog-pacifidlog.png",
+      "sound": "se_door",
+      "width": 1,
+      "height": 2
+    }
+  },
   "border": [
     368,
     368,

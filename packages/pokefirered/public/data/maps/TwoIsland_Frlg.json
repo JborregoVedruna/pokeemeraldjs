@@ -5960,6 +5960,26 @@
     113,
     113
   ],
+  "doors": {
+    "98": {
+      "image": "doors/sliding_single-general_frlg.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 1
+    },
+    "663": {
+      "image": "doors/sevii_123-general_frlg.png",
+      "sound": "se_door",
+      "width": 1,
+      "height": 1
+    },
+    "667": {
+      "image": "doors/joyful_game_corner-general_frlg.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 1
+    }
+  },
   "border": [
     113,
     113,

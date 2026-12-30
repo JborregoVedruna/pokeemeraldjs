@@ -1011,7 +1011,7 @@ dibujos. **Migrado** es que está y tiene pruebas; **a medias**, que falta lo qu
 | Qué | Estado | Detalle |
 |---|---|---|
 | Movimiento, bicis, surf, buceo, escaleras mecánicas, hielo y rompecabezas | Migrado | |
-| Las puertas que se abren y se cierran al pasar (`field_door.c`, `opendoor`, `setdooropen`) | **Falta** | Se pasa por ellas, pero sin su dibujo ni su sonido |
+| Las puertas que se abren y se cierran al pasar (`field_door.c`, `opendoor`, `setdooropen`) | Sí | Al entrar, al salir y por guion. En HeartGold se pasa sin animación: sus mapas salen de 3D y no traen estos dibujos |
 | Acompañantes, Pokémon que siguen al jugador y salvajes a la vista | Migrado | Funciones opcionales |
 | Bayas, Pokécubos, concursos, bases secretas, televisión, PokéNav, casino, Safari, minería | Migrado | |
 | Islas de evento y Cueva Cambiante | Migrado | Se encienden en EVENTS, en el menú principal |
@@ -1105,8 +1105,7 @@ y salen derechas (`CUT_CAVES` en `heartgold/scenery.ts`). En las demás no se no
 - Todo lo que falta de expansion (tabla «Comparación»).
 - No se hacen: el Parque Compi y el Geonet.
 
-**Por decidir:** código del motor que no usa nadie: `MoveExecutor.isTrapped`, `MoveExecutor.requestSwitchOutPublic`, `Abilities.sideHas`, `hpBar` (`menus/ui.ts`) y `pickOption` (`menus/CursorList.ts`). Propuesto: quitar
-los dos primeros, que repiten lo que ya hay, y dejar los otros tres.
+**Decidido (2026-12-30):** del código del motor que no usaba nadie se han quitado `MoveExecutor.isTrapped` y `requestSwitchOutPublic` (repetían `isTrappedIn` y `requestSwitchOut`); `Abilities.sideHas`, `hpBar` (`menus/ui.ts`) y `pickOption` (`menus/CursorList.ts`) se quedan, con sus pruebas, para otros juegos.
 
 **¿Se hacen, y cómo, en estilo GBA?**
 

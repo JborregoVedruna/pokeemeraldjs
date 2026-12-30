@@ -22272,6 +22272,32 @@
     113,
     113
   ],
+  "doors": {
+    "98": {
+      "image": "doors/sliding_single-general_frlg.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 1
+    },
+    "347": {
+      "image": "doors/sliding_double-general_frlg.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 1
+    },
+    "644": {
+      "image": "doors/saffron-saffroncity.png",
+      "sound": "se_door",
+      "width": 1,
+      "height": 1
+    },
+    "700": {
+      "image": "doors/silph_co-general_frlg.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 1
+    }
+  },
   "border": [
     28,
     29,

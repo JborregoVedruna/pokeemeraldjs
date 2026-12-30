@@ -1,3 +1,4 @@
+import { Doors } from '../world/Doors';
 import { checkRotatingGates, rotateOrientation } from '../../domain/world/RotatingGates';
 import { radioEffect } from '../../domain/radio/Radio';
 import { fluteOf, leadPokemon, type EncounterContext } from '../../domain/world/LeadPokemon';
@@ -70,7 +71,11 @@ export class MovePlayerUseCase {
     private readonly renderer: IRendererPort,
     private readonly lifecycle: MapLifecycle = NO_MAP_SCRIPTS,
     private readonly audio: IAudioPort | null = null,
-  ) {}
+  ) {
+    this.doors = new Doors(session, renderer, audio);
+  }
+
+  private readonly doors: Doors;
 
   private config: GameConfig | null = null;
 
@@ -229,10 +234,14 @@ export class MovePlayerUseCase {
       }
       this.events.publishAll(result.events);
       const crossing = result.events.find((e) => e.type === 'player.moved');
-      await Promise.all([
+      /** El paso, en pantalla. */
+      const walk = (): Promise<unknown> => Promise.all([
         this.renderer.playSequence(result.events),
         crossing?.type === 'player.moved' && outcome.kind === 'connection' ? this.lifecycle.duringStep?.(crossing.from, crossing.to, pace) : undefined,
       ]);
+      // Una puerta se abre antes de pasar y se cierra detrás (Task_DoDoorWarp).
+      if (outcome.kind === 'warp' && crossing?.type === 'player.moved') await this.doors.enter(map, crossing.to.x, crossing.to.y, walk);
+      else await walk();
       this.session.crossing = outcome.kind === 'connection' ? outcome.direction : null;
 
       const arrived = dynamic && dynamic.x !== null && dynamic.y !== null
@@ -266,10 +275,14 @@ export class MovePlayerUseCase {
       const door = arrived.position.step('up');
       if (outcome.kind === 'warp' && next.contains(door) && next.tileAt(door).behavior === 'door' && next.warpAt(door)) this.lifecycle.cameThroughDoor?.(door.toJSON());
       if (teleport?.exitSound) this.audio?.playSound(teleport.exitSound);
-      await this.renderer.showMap(effective, this.session.requirePlayer());
+      // Si llega por una puerta que se abre, sale de dentro cuando ya se ve el mapa (Task_ExitDoor).
+      const out = outcome.kind === 'warp' && !effect ? this.doors.arrival(next, this.session.requirePlayer()) : null;
+      await this.renderer.showMap(effective, out?.inside ?? this.session.requirePlayer());
+      await out?.hide();
       if (effect && this.renderer.playWarpEffect) await this.renderer.moveObject('player', [{ kind: 'visibility', visible: false }]);
       const previewed = outcome.kind === 'warp' && ((await this.lifecycle.previewMap?.(next, map.data.regionMapSection ?? null)) ?? false);
       if (outcome.kind === 'warp' && !previewed && !(effect && DURING_FADE.has(effect))) await this.renderer.fadeIn(250);
+      await out?.comeOut();
       if (effect && DURING_FADE.has(effect)) {
         const rides = effect === 'escalator_up' || effect === 'escalator_down';
         const stop = rides ? await this.lifecycle.rideEscalator?.(effect === 'escalator_up') : undefined;

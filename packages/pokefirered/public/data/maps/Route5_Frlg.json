@@ -11693,6 +11693,20 @@
     20,
     21
   ],
+  "doors": {
+    "61": {
+      "image": "doors/general_frlg-general_frlg.png",
+      "sound": "se_door",
+      "width": 1,
+      "height": 1
+    },
+    "664": {
+      "image": "doors/cerulean-ceruleancity.png",
+      "sound": "se_door",
+      "width": 1,
+      "height": 1
+    }
+  },
   "border": [
     28,
     29,

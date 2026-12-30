@@ -19544,6 +19544,20 @@
     368,
     368
   ],
+  "doors": {
+    "97": {
+      "image": "doors/poke_center-general.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 2
+    },
+    "541": {
+      "image": "doors/pokemon_league-evergrande.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 2
+    }
+  },
   "border": [
     368,
     368,

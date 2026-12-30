@@ -176,7 +176,20 @@ export interface MetatileChange {
   readonly elevation?: number;
 }
 
+/** Una puerta que se abre y se cierra (field_door.c): su dibujo, con tres fotogramas seguidos de cerrada a abierta. */
+export interface DoorArt {
+  readonly image: string;
+  readonly sound: string;
+  /** Lo que ocupa, en casillas: hacia arriba y hacia un lado de la que se pisa. */
+  readonly width: 1 | 2;
+  readonly height: 1 | 2;
+  /** De dos hojas, y la que se pisa es la de la derecha. */
+  readonly right?: true;
+}
+
 export interface WorldMapData {
+  /** Las puertas que se abren, por el metatile de la casilla que se pisa. */
+  readonly doors?: Readonly<Record<string, DoorArt>>;
   /** Metatile de cada casilla (bits 0-9 de map.bin), para los specials que lo leen. */
   readonly metatileIds?: readonly number[];
   /** Los 2×2 metatiles del borde (border.bin) que se ven fuera del mapa, por filas. */

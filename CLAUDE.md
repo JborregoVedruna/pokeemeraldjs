@@ -83,7 +83,7 @@ No intentes generar todo el código a la vez. Trabajaremos de forma iterativa. A
   - Sus pruebas del extractor (`data-pipeline/test/heartgold/`) usan un juego en miniatura inventado: no necesitan el decompilado.
   - **Queda por decidir:** las dudas del `README.md` («Dudas por resolver»), donde está también qué órdenes de guion no se traducen y en qué fase va cada una.
 
-**ORDEN TRAS HEARTGOLD (decidido el 2026-12-29):** 1.º las MT de 4.ª generación de HeartGold: hecho (2026-12-30); 2.º los eventos (menú EVENTOS), 3.º lo que falta de expansion (tabla «Comparación» del `README.md`; decidido el 2026-12-30: todo). Entre el 2.º y el 3.º, las dudas ya resueltas de HeartGold («Dudas por resolver» del `README.md`), 4.º los idiomas y 5.º el multijugador.
+**ORDEN TRAS HEARTGOLD (decidido el 2026-12-29):** 1.º las MT de 4.ª generación de HeartGold: hecho (2026-12-30); 2.º los eventos (menú EVENTOS), 3.º lo que falta de expansion (tabla «Comparación» del `README.md`; decidido el 2026-12-30: todo). Entre el 2.º y el 3.º, las dudas ya resueltas de HeartGold («Dudas por resolver» del `README.md`), 4.º la prueba de las tragaperras que falló una vez y Chatot con un micrófono, 5.º ponerse al día con expansion (`git pull` en su carpeta, mirar todos los cambios nuevos y hacer aquí los que toquen, sea en la parte que sea), 6.º los idiomas (**al llegar aquí se para** hasta que el usuario diga de dónde salen), 7.º la cobertura al 100 % y 8.º el multijugador (orden confirmado el 2026-12-30).
 
 **ORDEN DE LO QUE QUEDA (decidido el 2026-12-23):**
 - **Dividir el proyecto en motor y juego: hecho (2026-12-24)**; las reglas, en las secciones 5 y 10.

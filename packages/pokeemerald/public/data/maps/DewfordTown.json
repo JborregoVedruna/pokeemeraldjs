@@ -2709,6 +2709,26 @@
     579,
     569
   ],
+  "doors": {
+    "97": {
+      "image": "doors/poke_center-general.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 2
+    },
+    "461": {
+      "image": "doors/gym-general.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 2
+    },
+    "549": {
+      "image": "doors/dewford-general.png",
+      "sound": "se_door",
+      "width": 1,
+      "height": 2
+    }
+  },
   "border": [
     579,
     579,

@@ -942,6 +942,14 @@
     552,
     1
   ],
+  "doors": {
+    "619": {
+      "image": "doors/battle_tent_interior-battletent.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 2
+    }
+  },
   "border": [
     1,
     1,

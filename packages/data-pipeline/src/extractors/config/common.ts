@@ -10,8 +10,15 @@ import { extractFeatures } from '../features';
 import { followersConfig, speciesIdOf } from '../followers';
 import { mapPreviews } from '../kanto';
 import { indexMapIds } from '../scripts';
+import { twinDoor } from '../../lib/doors';
 import { visibleWildConfig } from '../visibleWild';
 import type { ConfigTools } from './tools';
+
+/** La puerta doble del pasillo por parejas, si el juego tiene ese mapa. */
+const twinDoorConfig = (source: ConfigTools['source']): Pick<GameConfig['field'], 'twinDoor'> => {
+  const twin = twinDoor(source, indexMapIds(source.root));
+  return twin ? { twinDoor: twin } : {};
+};
 
 /** Lo que vale igual para los dos juegos, leído del código que comparten. */
 export const commonConfig = ({ source, warnings, metatile, dex, starters, newGamePcItems, fieldMoves, unforgettableMoves, timesOfDay, breeding, mining }: ConfigTools) => ({
@@ -226,6 +233,7 @@ export const commonField = ({ source, metatile, flyDestinations }: ConfigTools) 
   healBoxes: source.number('OW_PC_HEAL') >= source.number('GEN_8'),
   // DoMossdeepGymWarp / FieldCB_MossdeepGymWarpExit.
   teleportWarp: { enterSound: 'se_warp_in', exitSound: 'se_warp_out' },
+  ...twinDoorConfig(source),
 }) satisfies Partial<GameConfig['field']>;
 
 /** Las flags del sistema que se llaman igual en los dos juegos. */

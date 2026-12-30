@@ -31736,6 +31736,38 @@
     368,
     368
   ],
+  "doors": {
+    "97": {
+      "image": "doors/poke_center-general.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 2
+    },
+    "657": {
+      "image": "doors/battle_arena-general.png",
+      "sound": "se_door",
+      "width": 1,
+      "height": 2
+    },
+    "809": {
+      "image": "doors/battle_tower-general.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 2
+    },
+    "918": {
+      "image": "doors/battle_frontier_sliding-general.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 2
+    },
+    "1020": {
+      "image": "doors/battle_frontier-general.png",
+      "sound": "se_door",
+      "width": 1,
+      "height": 2
+    }
+  },
   "border": [
     368,
     368,

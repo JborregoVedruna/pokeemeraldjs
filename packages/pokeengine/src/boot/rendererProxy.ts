@@ -165,6 +165,7 @@ export const rendererProxy = (renderer: () => IRendererPort | null, onReset: () 
   faceObject: (t, d) => renderer()?.faceObject(t, d) ?? Promise.resolve(),
   openRecap: () => renderer()?.openRecap?.() ?? null,
   delay: (ms) => renderer()?.delay(ms) ?? Promise.resolve(),
+  drawDoor: (d, l) => renderer()?.drawDoor?.(d, l) ?? Promise.resolve(),
   setMetatiles: (c) => renderer()?.setMetatiles(c) ?? Promise.resolve(),
   setFlashLevel: (l, a) => renderer()?.setFlashLevel(l, a) ?? Promise.resolve(),
   setWeather: (w) => renderer()?.setWeather(w) ?? Promise.resolve(),

@@ -12135,6 +12135,32 @@
     20,
     21
   ],
+  "doors": {
+    "98": {
+      "image": "doors/sliding_single-general_frlg.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 1
+    },
+    "347": {
+      "image": "doors/sliding_double-general_frlg.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 1
+    },
+    "703": {
+      "image": "doors/fuchsia-fuchsiacity.png",
+      "sound": "se_door",
+      "width": 1,
+      "height": 1
+    },
+    "722": {
+      "image": "doors/safari_zone_frlg-fuchsiacity.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 1
+    }
+  },
   "border": [
     28,
     29,

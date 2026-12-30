@@ -18077,6 +18077,14 @@
     198,
     198
   ],
+  "doors": {
+    "33": {
+      "image": "doors/general-general.png",
+      "sound": "se_door",
+      "width": 1,
+      "height": 2
+    }
+  },
   "border": [
     198,
     199,

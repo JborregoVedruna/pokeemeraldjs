@@ -1165,6 +1165,14 @@
     8,
     8
   ],
+  "doors": {
+    "734": {
+      "image": "doors/cable_club_frlg-pokemoncenterfrlg.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 2
+    }
+  },
   "border": [
     8,
     8,

@@ -1926,6 +1926,10 @@
       "enterSound": "se_warp_in",
       "exitSound": "se_warp_out"
     },
+    "twinDoor": {
+      "map": "BattleFrontier_BattleTowerMultiCorridor",
+      "flag": "FLAG_ENABLE_MULTI_CORRIDOR_DOOR"
+    },
     "trashCans": {
       "count": 15,
       "columns": 5

@@ -25244,6 +25244,20 @@
     368,
     368
   ],
+  "doors": {
+    "649": {
+      "image": "doors/cycling_road-mauville.png",
+      "sound": "se_door",
+      "width": 1,
+      "height": 2
+    },
+    "684": {
+      "image": "doors/mauville-mauville.png",
+      "sound": "se_door",
+      "width": 1,
+      "height": 2
+    }
+  },
   "border": [
     368,
     368,

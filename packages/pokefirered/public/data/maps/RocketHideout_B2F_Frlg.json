@@ -4399,6 +4399,14 @@
     8,
     8
   ],
+  "doors": {
+    "683": {
+      "image": "doors/hideout_elevator-silphco-buildingfrlg.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 2
+    }
+  },
   "border": [
     8,
     8,

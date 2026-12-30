@@ -408,6 +408,10 @@ export interface MoveRelearnerView {
  * el renderer: cada promesa se resuelve cuando termina la animación o el
  * jugador responde.
  */
+/** Cómo se deja una puerta: abriéndose, cerrándose, abierta de golpe o cerrada de golpe. */
+export type DoorLook = 'open' | 'close' | 'opened' | 'closed';
+/** Una puerta del mapa que se abre, y la casilla que se pisa. */
+export type DoorView = import('../../../domain/world/WorldMap').DoorArt & { readonly x: number; readonly y: number };
 /** Caer por un agujero, hundirse en la arena o salir despedido de ella (Lavaridge), Excavar o la Cuerda Huida, Teletransporte y Vuelo. */
 /** `hole`: cae por un agujero del suelo; `spin`: llega girando; las escaleras se llaman como su casilla. */
 export type WarpEffect = 'hole' | 'spin' | 'escalator_up' | 'escalator_down' | 'stairs_up_right' | 'stairs_up_left' | 'stairs_down_right' | 'stairs_down_left' | 'fall' | 'ash' | 'geyser' | 'escape_rope' | 'teleport' | 'fly';
@@ -600,6 +604,8 @@ export interface IScriptPresenterPort {
   showMoney(amount: number | null): Promise<void>;
   /** Cuadro de las fichas del Casino (null = quitarlo). */
   showCoins(amount: number | null): Promise<void>;
+  /** Una puerta del mapa se abre o se cierra (field_door.c), o se queda abierta o cerrada; se espera a que acabe. */
+  drawDoor?(door: DoorView, look: DoorLook): Promise<void>;
   /** Lo que se ve al buscar con el DexNav (null = quitarlo). */
   showDexNavSearch?(view: DexNavSearchView | null): Promise<void>;
   /** Cuadro del polvo de bayas (null = quitarlo). */

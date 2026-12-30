@@ -2603,6 +2603,26 @@
     476,
     477
   ],
+  "doors": {
+    "65": {
+      "image": "doors/poke_mart-general.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 2
+    },
+    "97": {
+      "image": "doors/poke_center-general.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 2
+    },
+    "647": {
+      "image": "doors/oldale-petalburg.png",
+      "sound": "se_door",
+      "width": 1,
+      "height": 2
+    }
+  },
   "border": [
     468,
     469,

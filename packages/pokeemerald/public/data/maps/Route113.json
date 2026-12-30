@@ -12754,6 +12754,14 @@
     121,
     121
   ],
+  "doors": {
+    "759": {
+      "image": "doors/fallarbor_dark_roof-fallarbor.png",
+      "sound": "se_door",
+      "width": 1,
+      "height": 2
+    }
+  },
   "border": [
     621,
     622,

@@ -22178,6 +22178,38 @@
     729,
     729
   ],
+  "doors": {
+    "65": {
+      "image": "doors/poke_mart-general.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 2
+    },
+    "97": {
+      "image": "doors/poke_center-general.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 2
+    },
+    "461": {
+      "image": "doors/gym-general.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 2
+    },
+    "540": {
+      "image": "doors/sootopolis_peaked_roof-sootopolis.png",
+      "sound": "se_door",
+      "width": 1,
+      "height": 2
+    },
+    "542": {
+      "image": "doors/sootopolis-sootopolis.png",
+      "sound": "se_door",
+      "width": 1,
+      "height": 2
+    }
+  },
   "border": [
     729,
     729,

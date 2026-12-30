@@ -1327,6 +1327,14 @@
     709,
     803
   ],
+  "doors": {
+    "653": {
+      "image": "doors/dept_store_elevator-departmentstore.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 2
+    }
+  },
   "border": [
     8,
     8,

@@ -2710,6 +2710,20 @@
     476,
     477
   ],
+  "doors": {
+    "584": {
+      "image": "doors/littleroot-petalburg.png",
+      "sound": "se_door",
+      "width": 1,
+      "height": 2
+    },
+    "585": {
+      "image": "doors/birchs_lab-petalburg.png",
+      "sound": "se_door",
+      "width": 1,
+      "height": 2
+    }
+  },
   "border": [
     468,
     469,

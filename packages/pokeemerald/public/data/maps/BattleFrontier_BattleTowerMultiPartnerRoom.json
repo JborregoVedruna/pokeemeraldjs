@@ -2103,6 +2103,14 @@
     615,
     615
   ],
+  "doors": {
+    "526": {
+      "image": "doors/battle_tower_elevator-battlefrontier.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 2
+    }
+  },
   "border": [
     1,
     1,

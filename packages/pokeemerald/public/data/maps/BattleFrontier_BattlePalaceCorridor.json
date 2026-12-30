@@ -1658,6 +1658,14 @@
     572,
     572
   ],
+  "doors": {
+    "537": {
+      "image": "doors/battle_palace_lobby-battlepalace.png",
+      "sound": "se_door",
+      "width": 1,
+      "height": 2
+    }
+  },
   "border": [
     35,
     35,

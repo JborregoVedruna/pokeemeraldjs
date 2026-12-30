@@ -11970,6 +11970,26 @@
     613,
     613
   ],
+  "doors": {
+    "98": {
+      "image": "doors/sliding_single-general_frlg.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 1
+    },
+    "666": {
+      "image": "doors/sevii_45-general_frlg.png",
+      "sound": "se_door",
+      "width": 1,
+      "height": 1
+    },
+    "697": {
+      "image": "doors/four_island_day_care-general_frlg.png",
+      "sound": "se_door",
+      "width": 1,
+      "height": 1
+    }
+  },
   "border": [
     630,
     630,

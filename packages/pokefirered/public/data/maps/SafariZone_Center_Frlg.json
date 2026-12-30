@@ -11429,6 +11429,14 @@
     757,
     758
   ],
+  "doors": {
+    "703": {
+      "image": "doors/fuchsia-fuchsiacity.png",
+      "sound": "se_door",
+      "width": 1,
+      "height": 1
+    }
+  },
   "border": [
     757,
     758,

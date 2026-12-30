@@ -38799,6 +38799,14 @@
     113,
     113
   ],
+  "doors": {
+    "33": {
+      "image": "doors/general-general.png",
+      "sound": "se_door",
+      "width": 1,
+      "height": 2
+    }
+  },
   "border": [
     368,
     368,

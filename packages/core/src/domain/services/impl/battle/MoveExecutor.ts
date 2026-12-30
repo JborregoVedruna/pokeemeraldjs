@@ -246,11 +246,6 @@ export class MoveExecutor {
     this.transform(draft, userRef, targetRef);
   }
 
-  /** Retirada / Huida / Botón Escape: se retira al acabar el movimiento. */
-  requestSwitchOutPublic(draft: BattleDraft, ref: BattlerRef): boolean {
-    return this.requestSwitchOut(draft, ref, false, false);
-  }
-
   /** El Pokémon con sus estadísticas de combate (Truco Fuerza, Isoguardia, Isofuerza, Cambiavelocidad). */
   statsOf(draft: BattleDraft, ref: BattlerRef): PokemonData | null {
     const mon = draft.pokemon(ref);
@@ -2351,18 +2346,6 @@ export class MoveExecutor {
   /** Lo libera de Constricción y parecidos. */
   clearWrap(draft: BattleDraft, ref: BattlerRef): void {
     for (const key of ['wrapTurns', 'wrapBy', 'wrapMove']) draft.setVol(ref, key, undefined);
-  }
-
-  /** ¿Puede huir o cambiar? (Atadura, Mal de Ojo, Bloqueo, Arraigo; el Fantasma siempre puede, Gen 6+). */
-  isTrapped(draft: BattleDraft, ref: BattlerRef): boolean {
-    const mon = draft.pokemon(ref);
-    if (!mon) return false;
-    if (draft.vol(ref, 'semi') === 'STATE_SKY_DROP_TARGET') return true;
-    if ((this.typesOf(mon, draft, ref).includes('ghost') && gen(this.catalog, 'ghostsEscape') >= 6) || this.items.info(mon)?.effect === 'shed_shell') return false;
-    const by = draft.vol(ref, 'trappedBy');
-    const trapper = typeof by === 'string' ? draft.refOf(by) : null;
-    if (draft.fieldNum('fairyLock') > 0 || draft.num(ref, 'noRetreat') > 0) return true;
-    return draft.num(ref, 'wrapTurns') > 0 || (trapper !== null && (draft.pokemon(trapper)?.currentHp ?? 0) > 0) || draft.num(ref, 'ingrain') > 0;
   }
 
   // --------------------------------------------------------------- estado

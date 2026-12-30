@@ -2007,6 +2007,14 @@
     513,
     513
   ],
+  "doors": {
+    "537": {
+      "image": "doors/battle_palace_lobby-battlepalace.png",
+      "sound": "se_door",
+      "width": 1,
+      "height": 2
+    }
+  },
   "border": [
     1,
     1,

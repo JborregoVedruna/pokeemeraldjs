@@ -23,7 +23,8 @@ import type { BallMachine, ShatterEffect, DecorationController, DecorationSpotRe
 import { playRoulette, playSlotMachine, type GameCornerHost } from '../overworld/GameCorner';
 import { arriveWith, fieldMovePose, leaveWith, showMonBand, type PlayerFxHost } from '../overworld/PlayerFx';
 import { lookSpecies } from '../menus/ui';
-import { isOutdoorMapType, type PokemonData, type WarpEffect } from '@pokejs/core';
+import { isOutdoorMapType, type DoorLook, type DoorView, type PokemonData, type WarpEffect } from '@pokejs/core';
+import { DoorLayer } from '../overworld/DoorLayer';
 import { MENU_BLOCKING_KEY, chooseMoveToForget, openMenu, readMail, runMoveRelearner } from './MenuScene';
 import {
   text as tr,
@@ -178,6 +179,8 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
   private weather: WeatherLayer | null = null;
   /** La oscuridad de un mapa en el que alumbran los personajes. */
   private candles: LightLayer | null = null;
+  /** Las puertas que se abren, sobre el suelo y bajo los personajes. */
+  private readonly doors = new DoorLayer({ scene: this, load: (queue) => this.loadOnce(queue), wait: (ms) => this.wait(ms), above: () => this.layers.above }, DEPTH.ground + 0.5);
   /** Las partículas que sueltan los guiones. */
   particles = new ParticleFx(this);
   private darkness: { layer: Phaser.GameObjects.Graphics; hole: Phaser.GameObjects.Graphics; radius: number } | null = null;
@@ -479,6 +482,7 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     this.borderMap = null;
     this.candles?.destroy();
     this.candles = null;
+    this.doors.clear();
     this.tilemap?.destroy();
     this.layers = { below: null, above: null, cover: null };
     this.tilemap = null;
@@ -2786,6 +2790,11 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
     if (!d || !player) return;
     // La máscara se dibuja en coordenadas del mundo: la cámara se le aplica igual que al resto.
     d.hole.clear().fillStyle(0xffffff, 1).fillCircle(player.x, player.y - CHARACTER_FRAME.height / 2, d.radius);
+  }
+
+  /** Abre o cierra una puerta del mapa. */
+  async drawDoor(door: DoorView, look: DoorLook): Promise<void> {
+    await this.doors.draw(door, look);
   }
 
   /** Cambia casillas del mapa. */

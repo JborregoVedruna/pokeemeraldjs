@@ -205,6 +205,8 @@ export interface FieldConfig {
   /** Puentes de Fortree (FortreeBridgePerStepCallback): metatile levantado -> bajado y el sonido al pisarlos. */
   readonly swayingBridge?: { readonly pairs: readonly (readonly [raised: number, lowered: number])[]; readonly sound: string };
   /** Teletransporte que conserva los objetos (DoMossdeepGymWarp): sonido al irse y al llegar. */
+  /** El mapa donde, con esa flag puesta, los guiones mueven dos puertas a la vez: la otra, en VAR_0x8004 y VAR_0x8005. */
+  readonly twinDoor?: { readonly map: string; readonly flag: string };
   readonly teleportWarp?: { readonly enterSound: string; readonly exitSound: string };
   /** Repelentes que se ofrecen al acabarse uno (sprays.c: los NUM_SPRAY_STRENGTH seguidos desde ITEM_REPEL). */
   readonly sprays?: readonly string[];

@@ -2136,6 +2136,14 @@
     8,
     8
   ],
+  "doors": {
+    "707": {
+      "image": "doors/trainer_tower_lobby_elevator-trainertower-buildingfrlg.png",
+      "sound": "se_sliding_door",
+      "width": 1,
+      "height": 2
+    }
+  },
   "border": [
     8,
     8,
