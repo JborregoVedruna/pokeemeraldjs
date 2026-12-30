@@ -142,6 +142,8 @@ export type ScriptEffect =
   | { readonly kind: 'dive_warp'; readonly mapConstant: string; readonly x: number; readonly y: number }
   /** setmaplayoutindex: el mapa pasa a usar otro de sus layouts (WorldMapData.layouts). */
   | { readonly kind: 'map_layout'; readonly layout: string }
+  /** `movewarp <entrada> <x> <y>`: cambia de sitio una entrada del mapa mientras se está en él. */
+  | { readonly kind: 'move_warp'; readonly index: number; readonly x: number; readonly y: number }
   | { readonly kind: 'rotating_tiles'; readonly action: 'init'; readonly trickHouse: boolean }
   | { readonly kind: 'rotating_tiles'; readonly action: 'move'; readonly puzzle: number }
   | { readonly kind: 'rotating_tiles'; readonly action: 'turn' | 'free' }
@@ -413,7 +415,7 @@ export const isDaycareAction = (action: SpecialAction | undefined): action is Sp
 
 /** Acciones que solo se resuelven como consulta dentro del propio specialvar. */
 const SPECIALVAR_QUERIES: ReadonlySet<SpecialAction> = new Set<SpecialAction>([
-  'pokedex.info', 'trainer_card.stars', 'pokedex.regional_complete', 'pokedex.national_complete', 'travel.selected', 'player.facing', 'party.has_starter',
+  'pokedex.info', 'pokedex.rated_regional', 'pokedex.rated_national', 'trainer_card.stars', 'pokedex.regional_complete', 'pokedex.national_complete', 'travel.selected', 'player.facing', 'party.has_starter',
   'party.has_pokerus', 'berry.has_any', 'berry.can_water', 'berry.has_mulch', 'berry.has_weed', 'berry.has_pests', 'trade.requested_species', 'trade.chosen_species',
   'party.count', 'party.count_non_egg', 'party.count_alive', 'party.count_alive_except_0x8004', 'money.enough_for_0x8005',
 ]);
@@ -866,6 +868,12 @@ export class ScriptEngine {
           if (action1 === 'trainer_card.stars') {
             const dex = env.pokedex?.();
             setVar(a0, dex ? trainerStars(player, this.config, dex) : 0);
+            continue;
+          }
+          // Los capturados que valora el profesor: los singulares no cuentan.
+          if (action1 === 'pokedex.rated_regional' || action1 === 'pokedex.rated_national') {
+            const dex = env.pokedex?.();
+            setVar(a0, (action1 === 'pokedex.rated_national' ? dex?.nationalRatingCaught : dex?.ratingCaught) ?? 0);
             continue;
           }
           if (action1 === 'pokedex.regional_complete') {
@@ -2098,6 +2106,8 @@ export class ScriptEngine {
         // Cambia el layout del mapa al cargarlo (en ON_TRANSITION / ON_LOAD, antes de dibujarlo).
         case 'setmaplayoutindex':
           return finish({ kind: 'map_layout', layout: String(a0) });
+        case 'movewarp':
+          return finish({ kind: 'move_warp', index: value(a0), x: value(a1), y: value(cmd.args[2]) });
         case 'initrotatingtilepuzzle':
           return finish({ kind: 'rotating_tiles', action: 'init', trickHouse: value(a0) !== 0 });
         case 'moverotatingtileobjects':

@@ -1500,3 +1500,11 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
   `athletics`; se pintan en `pokeengine/menus/AthleticsField.ts` y `AthleticsScreens.ts`, y los datos van en `athletics.json`, que solo tiene HeartGold. Pruebas:
   `johtoAthletics.test.ts` y `test-browser/athletics.test.ts`.
 - **Los precios de los mostradores del Frente Batalla** no se veían en la lista; ahora salen a la derecha.
+- **Lo de Plata, en la misma partida.** Los Pokémon salvajes que solo salían en SoulSilver comparten hueco al 50 % con los de HeartGold (`heartgold/encounters.ts`). Los legendarios
+  de las dos versiones están todos (`heartgold/bothVersions.ts`, que cambia los guiones antes de traducirlos): Don Pokémon da los dos orbes, la puerta de la Torre Oculta lleva
+  primero a Kyogre, después a Groudon y al final a Rayquaza, y Máximo suelta a Latias y a Latios. La orden `movewarp` del motor cambia de sitio una entrada del mapa.
+- **Personajes que son modelos en 3D.** En unos veinticinco mapas (la Torre Radio, el cuartel del Team Rocket, el Alto Mando, las Ruinas Alfa…) salía un bebé donde iba una puerta, una
+  caja, un libro o un agujero, y las barreras de los controles no se veían. Ahora se pinta su modelo (`heartgold/modelPeople.ts`).
+- **Los encuentros cambian con la hora** (`encounters.byTime`): no estaba encendido y los Pokémon nocturnos no salían nunca.
+- **La Pokédex.** El ÁREA enseñaba el mapa de Hoenn; ahora, los de Johto y Kanto, que se cambian con SELECT (`regionMaps` de `pokedex_screen.json`). La valoración del Prof. Oak ya no
+  cuenta a los singulares.

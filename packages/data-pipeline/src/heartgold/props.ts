@@ -15,6 +15,8 @@ export interface PropPose {
   readonly frame?: number;
   readonly turn?: number;
   readonly scale?: number;
+  /** Que las sombras y demás se queden translúcidas donde no tienen nada detrás; si no, salen macizas. */
+  readonly soft?: boolean;
 }
 
 /** Un dibujo recortado: sus puntos y dónde cae su esquina respecto al sitio del adorno. */
@@ -31,6 +33,8 @@ const CANVAS = 512;
 /** Cuántas animaciones puede tener cada uno en su lista, y dónde empiezan (`MapPropAnimListFile`). */
 const LIST = { count: 4, at: 8 } as const;
 const NONE = 0xffffffff;
+/** Desde qué opacidad se da un material por macizo (como en project.ts). */
+const SOLID = 0.97;
 
 /** Las animaciones de un adorno de dentro de los edificios. */
 export const propAnimations = (source: HeartGoldSource, id: number): Buffer[] => animationsIn(source, 'a/1/0/8', id);
@@ -88,7 +92,7 @@ const cropped = (rgba: Uint8Array, size: number): PropDrawing | null => {
 };
 
 /** Pinta un adorno como lo dibujaría un juego de GBA (`rise`: cuánto sube en pantalla cada unidad de altura). */
-export const drawProp = (file: Buffer, set: TextureSet, rise: number, { animations: files = [], frame = 0, turn = 0, scale = 1 }: PropPose = {}): PropDrawing | null => {
+export const drawProp = (file: Buffer, set: TextureSet, rise: number, { animations: files = [], frame = 0, turn = 0, scale = 1, soft = false }: PropPose = {}): PropDrawing | null => {
   const animations = readAnimations(files);
   const model = posed(file, animations, frame, turn, scale);
   // Lo transparente de cada material en ese fotograma: se cambia en el material, que es lo que mira quien pinta.
@@ -99,8 +103,17 @@ export const drawProp = (file: Buffer, set: TextureSet, rise: number, { animatio
     if (!fades.has(t.material)) fades.set(t.material, { ...t.material, alpha: fade(frame) });
     return { ...t, material: fades.get(t.material) ?? t.material };
   });
-  const view = project(emptyView(CANVAS, CANVAS), [{ model: { ...model, triangles }, at: [CANVAS / 2, 0, CANVAS / 2], scale: [1, 1, 1], paint: dressed(set, animations, frame), ground: () => 0 }], rise);
-  return cropped(view.rgba, CANVAS);
+  const paint = (shown: typeof triangles): Uint8Array => project(
+    emptyView(CANVAS, CANVAS), [{ model: { ...model, triangles: shown }, at: [CANVAS / 2, 0, CANVAS / 2], scale: [1, 1, 1], paint: dressed(set, animations, frame), ground: () => 0 }], rise,
+  ).rgba;
+  const whole = paint(triangles);
+  const veils = soft ? triangles.filter((t) => t.material.alpha < SOLID) : [];
+  if (veils.length === 0) return cropped(whole, CANVAS);
+  // Donde solo hay algo translúcido, se queda translúcido: se compara con el mismo dibujo sin ello.
+  const solid = paint(triangles.filter((t) => t.material.alpha >= SOLID));
+  const alpha = Math.round(Math.max(...veils.map((t) => t.material.alpha)) * 255);
+  for (let i = 3; i < whole.length; i += 4) if (whole[i] && !solid[i]) whole[i] = alpha;
+  return cropped(whole, CANVAS);
 };
 
 /** Junta varios dibujos en una lámina, uno al lado de otro y todos con la misma esquina. */

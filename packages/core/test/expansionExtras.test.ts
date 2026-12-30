@@ -145,3 +145,18 @@ describe('club de fans al terminar el juego (UpdateTrainerFanClubGameClear)', ()
     expect(again.getVar('VAR_LILYCOVE_FAN_CLUB_STATE')).toBe(2);
   });
 });
+
+describe('los capturados que valora el profesor', () => {
+  it('el guion los pide de la regional o de la nacional, y sin Pokédex son cero', () => {
+    const DATA = { labels: { Main: { kind: 'script', commands: [{ op: 'specialvar', args: ['VAR_A', 'TestRegional'] }, { op: 'specialvar', args: ['VAR_B', 'TestNational'] }, { op: 'end', args: [] }] } }, constants: {} } as unknown as ScriptData;
+    const actions = { ...TEST_BASE_CONFIG.specials.actions, TestRegional: 'pokedex.rated_regional', TestNational: 'pokedex.rated_national' };
+    const engine = new ScriptEngine(DATA, { ...TEST_BASE_CONFIG, specials: { ...TEST_BASE_CONFIG.specials, actions } } as GameConfig);
+    /** Lo que dejan los dos en sus variables. */
+    const asked = (pokedex?: () => unknown): number[] => {
+      const step = engine.next(engine.start('Main', null), { player: player(), speciesName: (s: string) => s, ...(pokedex ? { pokedex } : {}) } as never);
+      return [step.player.getVar('VAR_A'), step.player.getVar('VAR_B')];
+    };
+    expect(asked(() => ({ ratingCaught: 12, nationalRatingCaught: 34 }))).toEqual([12, 34]);
+    expect(asked()).toEqual([0, 0]);
+  });
+});

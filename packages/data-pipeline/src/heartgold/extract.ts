@@ -13,7 +13,7 @@ import { mergeBank, samplesOf, songNames, type SoundBank } from './audio';
 import { extractCharacters, type Picture } from './characters';
 import { healScripts, visitScripts, clockScripts } from './common';
 import { gameConfig } from './config';
-import { dexAreas, dexLayout } from './dex';
+import { dexAreas } from './dex';
 import { badgePictures } from './badges';
 import { readEncounters } from './encounters';
 import { apricornScripts } from './apricorns';
@@ -271,7 +271,7 @@ class HeartGoldExtraction {
     this.pictures(regionPictures(source, decodeIndexed));
     const national = new Map([...source.constants('include/constants/species.h')].filter(([n, i]) => n.startsWith('SPECIES_') && i > 0 && i <= 493).map(([n, i]) => [i, speciesId(n)]));
     this.save('regional_dex', regionalDex(source.narc('poketool/johtozukan.narc')[0] ?? Buffer.alloc(0), national));
-    this.save('pokedex_screen', { ...this.base<Record<string, unknown>>('pokedex_screen'), wild: dexAreas(maps), landmarks: {}, layout: dexLayout(region) });
+    this.save('pokedex_screen', { ...this.base<Record<string, unknown>>('pokedex_screen'), wild: dexAreas(maps), landmarks: {}, layout: [], regionMaps: true });
     return heals;
   }
 

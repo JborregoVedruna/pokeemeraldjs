@@ -303,6 +303,7 @@ describe('un guion entero', () => {
   it('la valoración de la Pokédex elige el texto según los capturados, y luego lo dice', () => {
     const { labels } = translate('_0:\n\tGetDexEvalResult 0, VAR_SPECIAL_x8004, VAR_SPECIAL_x8000\n\tNonNPCMsgVar VAR_SPECIAL_x8004\n');
     const line = lineOf(labels, 'Script_T20_At0');
+    expect(line).toContain('specialvar VAR_RESULT CountRatedRegional; copyvar VAR_0x8015 VAR_RESULT;');
     expect(line).toContain('setvar VAR_0x8004 7; call_if_eq VAR_0x8011 1 {setvar VAR_0x8004 8; return}; call_if_le VAR_0x8015 20 {setvar VAR_0x8004 6; return}; call_if_le VAR_0x8015 10 {setvar VAR_0x8004 5; return}');
     expect(line).toContain('call_if_eq VAR_0x8004 5 {message Text_0542_005; waitmessage; return}');
     expect(line).toContain('call_if_eq VAR_0x8004 8 {message Text_0542_008; waitmessage; return}');

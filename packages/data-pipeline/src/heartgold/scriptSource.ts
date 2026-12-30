@@ -1,4 +1,5 @@
 /** Lee los guiones de HeartGold (scr_seq/*.s): órdenes, movimientos y la tabla de lo que hace cada mapa al entrar. */
+import { withBothVersions } from './bothVersions';
 import type { HeartGoldSource } from './source';
 
 const DIR = 'files/fielddata/script/scr_seq';
@@ -76,7 +77,7 @@ export const readBanks = (source: HeartGoldSource): ReadonlyMap<string, RawBank>
     const m = /^scr_seq_(\d{4})(?:_(\w+))?\.s$/.exec(file);
     if (!m || m[2]?.endsWith('hdr')) return [];
     const number = m[1] ?? '';
-    return [[number, { code: m[2] ?? number, number, blocks: parseBlocks(source.text(`${DIR}/${file}`)) }] as const];
+    return [[number, { code: m[2] ?? number, number, blocks: parseBlocks(withBothVersions(m[2] ?? number, source.text(`${DIR}/${file}`))) }] as const];
   }),
 );
 

@@ -3,7 +3,7 @@ import type { EncounterTable, WorldMapData } from '@pokejs/core';
 import { mergeBank, samplesOf, songNames, type SoundBank } from '../../src/heartgold/audio';
 import { elevationOf } from '../../src/heartgold/behaviors';
 import { healScripts, visitScripts, visitedFlag, clockScripts } from '../../src/heartgold/common';
-import { dexAreas, dexLayout } from '../../src/heartgold/dex';
+import { dexAreas } from '../../src/heartgold/dex';
 import { readEncounters } from '../../src/heartgold/encounters';
 import { Pickups, eventsOf, graphicsOf, movementOf, movementType, type EventFile } from '../../src/heartgold/events';
 import { itemId, moveId, readMachines, speciesId } from '../../src/heartgold/ids';
@@ -177,24 +177,24 @@ describe('Pokémon salvajes', () => {
   const none = { rate: 0, mons: [] };
   const mon = (species: unknown, level: unknown = 3) => ({ species, level });
 
-  it('los de HeartGold, por horas solo si cambian', () => {
+  it('los de HeartGold, por horas solo si cambian, y a medias en su hueco los que solo salen en SoulSilver', () => {
     const entry = (map: string, land: unknown) => ({ map, land, surf: { rate: 10, mons: [mon({ HEARTGOLD: 'SPECIES_WOOPER', SOULSILVER: 'SPECIES_X' }, { HEARTGOLD: { min: 5, max: 9 }, SOULSILVER: 1 }), mon('SPECIES_NONE')] }, rock_smash: none, fishing: { old_rod: none, good_rod: none, super_rod: { rate: 50, mons: [mon('SPECIES_A')] } } });
     const file = JSON.stringify({ encounters: [entry('R29', { rate: 25, mons: [mon({ morn: 'SPECIES_PIDGEY', day: 'SPECIES_PIDGEY', nite: 'SPECIES_HOOTHOOT' })] }), entry('R30', { rate: 25, mons: [mon('SPECIES_RATTATA')] })] });
     const tables = readEncounters(sourceOf({ 'files/fielddata/encountdata/gs_enc_data.json': file }));
     expect(tables.get('R29')!.map((t) => [t.method, (t as { time?: string }).time, t.slots[0]!.speciesId])).toEqual([['land', 'morning', 'pidgey'], ['land', 'day', 'pidgey'], ['land', 'evening', 'pidgey'], ['land', 'night', 'hoothoot'], ['water', undefined, 'wooper'], ['fishing_super', undefined, 'a']]);
     expect(tables.get('R30')![0]).toEqual({ method: 'land', rate: 25, slots: [{ speciesId: 'rattata', minLevel: 3, maxLevel: 3, weight: 20 }] });
-    expect(tables.get('R30')![1]!.slots).toEqual([{ speciesId: 'wooper', minLevel: 5, maxLevel: 9, weight: 60 }]);
+    expect(tables.get('R30')![1]!.slots).toEqual([{ speciesId: 'wooper', minLevel: 5, maxLevel: 9, weight: 60 }, { speciesId: 'x', minLevel: 1, maxLevel: 1, weight: 60 }]);
   });
 
-  it('la Pokédex sabe dónde sale cada uno y qué zona es cada casilla', () => {
+  it('la Pokédex sabe dónde sale cada uno, y a qué hora', () => {
     const encounters = [{ slots: [{ speciesId: 'pidgey' }, { speciesId: 'pidgey' }] }] as unknown as EncounterTable[];
     const map = (id: string, mapType: string, section: string, list = encounters) => ({ id, mapType, regionMapSection: section, encounters: list }) as unknown as WorldMapData;
     expect(dexAreas([map('Route29', 'route', 'A'), map('Cueva', 'underground', 'B'), map('Casa', 'indoor', 'C', []), map('X', 'route', '')])).toEqual([
       { map: 'MAP_Route29', section: 'A', kind: 'routes', species: ['pidgey'] }, { map: 'MAP_Cueva', section: 'B', kind: 'spots', species: ['pidgey'] },
     ]);
-    const section = (id: string, x: number, y: number, width: number, height: number) => ({ [id]: { id, name: id, x, y, width, height } });
-    const layout = dexLayout({ sections: { ...section('GRANDE', 1, 0, 3, 2), ...section('CHICA', 2, 0, 1, 1), ...section('KANTO', 1, 0, 1, 1) }, areas: [{ sections: ['KANTO'] }] } as never);
-    expect([layout.length, layout[0]!.length, layout[0]!.slice(0, 4)]).toEqual([17, 28, ['GRANDE', 'CHICA', 'GRANDE', 'MAPSEC_NONE']]);
+    // De noche sale otro; lo que no tiene hora sale siempre.
+    const timed = [{ time: 'day', slots: [{ speciesId: 'pidgey' }] }, { time: 'night', slots: [{ speciesId: 'hoothoot' }] }, { slots: [{ speciesId: 'wooper' }] }] as unknown as EncounterTable[];
+    expect(dexAreas([map('Route30', 'route', 'D', timed)]).map((a) => [a.time, ...a.species])).toEqual([['day', 'pidgey'], ['night', 'hoothoot'], ['always', 'wooper']]);
   });
 
   it('las frases del profesor sobre la Pokédex', () => {

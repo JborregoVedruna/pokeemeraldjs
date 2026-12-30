@@ -960,6 +960,9 @@ apagados en los otros dos juegos.
    Esmeralda solo lo usa el hombre del Centro Pokémon de Malvalona que cuenta historias, y sus dos respuestas llevan a lo mismo: no se ha encendido para no cambiar ese juego sin que lo decida el usuario.
 2. **Navegar por debajo de los puentes en los otros juegos**: el motor ya sabe (`field.surfUnderBridges`) y HeartGold lo usa. En Esmeralda el original también deja (el puente de la Ruta 110), pero no se ha encendido para no cambiar ese juego sin que lo decida el usuario.
 
+4. **El ÁREA de la Pokédex de Rojo Fuego** pinta el mapa y la rejilla de Hoenn debajo de las zonas de Kanto. HeartGold tenía el mismo fallo y ya está arreglado con los mapas de su
+   región. En Rojo Fuego bastaría con poner `regionMaps: true` en su `pokedex_screen.json`; no se ha tocado para no cambiar ese juego sin que lo decida el usuario.
+
 **¿Se hacen, y cómo, en estilo GBA?**
 
 7. El Pokéathlon está hecho, con las diez pruebas llevadas a los botones (en DS eran con el lápiz): cada una explica los suyos en su cartel. Dudas: el campo se ve entero
@@ -975,9 +978,9 @@ apagados en los otros dos juegos.
     Ruinas Sinjoh y la de Celebi no están: son de Pokémon que solo se repartían en eventos.
 14. Wi-Fi y Salón Unión (FASE MULTIJUGADOR).
 
-**Detalles que no casan del todo:** las barreras de los controles de paso no tienen dibujo; el recuento de Oak no excluye a los singulares; el área de la
-Pokédex solo enseña Johto; la posición de las bolas y del monitor al curar es la de Rojo Fuego. En la Zona Safari, entre dos zonas pegadas de lado se
-pierde una franja de 2 a 4 puntos de las copas de los árboles de la de al lado.
+**Detalles que no casan del todo:** la posición de las bolas y del monitor al curar es la de Rojo Fuego. En la Zona Safari, entre dos zonas
+pegadas de lado se pierde una franja de 2 a 4 puntos de las copas de los árboles de la de al lado. Los premios Pokémon del casino que cambian según la versión
+(Ekans y Sandshrew) son los de HeartGold: los dos se encuentran salvajes. Gulpin y Mawile solo salen en las apariciones masivas, que no están hechas.
 
 ## Histórico
 

@@ -19,6 +19,8 @@ export interface DexData {
   readonly wild: readonly WildArea[];
   readonly landmarks: Readonly<Record<string, string>>;
   readonly layout: readonly (readonly string[])[];
+  /** El ÁREA enseña los mapas de la región del juego, uno por parte, y no `area_map`. */
+  readonly regionMaps?: boolean;
   readonly glow: Readonly<Record<string, number>>;
   /** Los colores de los textos al estilo HGSS, por tema y aspecto. */
   readonly hgss?: Readonly<Record<string, Readonly<Record<string, { readonly text: TextColors; readonly white: TextColors; readonly label: AreaLabel }>>>>;
@@ -63,6 +65,8 @@ export interface DexView {
   screen: DexScreen;
   /** La hora de la que se ven las zonas (gAreaTimeOfDay), si los encuentros cambian con ella. */
   areaTime: TimeOfDay;
+  /** Qué mapa de la región se está viendo en el ÁREA, si hay varios; sin elegir, donde salga. */
+  areaMap?: number;
   /** Se están viendo los resultados de una búsqueda. */
   results: boolean;
 }

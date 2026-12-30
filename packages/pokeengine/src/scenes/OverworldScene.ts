@@ -89,7 +89,7 @@ const BIKE_TEXTURES = { mach_bike: 'pokejs.bike_mach', acro_bike: 'pokejs.bike_a
 /** Hojas de personas y Pokémon de los mapas (assets/characters, extractor characters). */
 const charTexture = (id: string): string => `char:${id}`;
 interface CharacterIndex {
-  readonly sprites: Readonly<Record<string, { readonly sheet: string; readonly frameWidth: number; readonly frameHeight: number; readonly shadow?: 's' | 'm' | 'l'; readonly tracks?: Tracks }>>;
+  readonly sprites: Readonly<Record<string, { readonly sheet: string; readonly frameWidth: number; readonly frameHeight: number; readonly shadow?: 's' | 'm' | 'l'; readonly tracks?: Tracks; readonly sink?: number }>>;
   readonly shadows?: Readonly<Record<'s' | 'm' | 'l', string>>;
   /** OBJ_EVENT_GFX_* por valor (lo que guardan las VAR_OBJ_GFX_ID_n). */
   readonly gfx: readonly string[];
@@ -496,7 +496,9 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
         if (actor.active && this.textures.exists(charTexture(gfx))) actor.setTexture(charTexture(gfx), characterFrame((actor.getData('facing') as Direction | undefined) ?? event.facing));
       });
     }
-    actor.setOrigin(0.5, 1).setDepth(this.depthFor(actor, y, x));
+    // Lo que se alarga hacia delante (una compuerta vista de lado) baja de los pies.
+    const look = this.chars?.sprites[gfx];
+    actor.setOrigin(0.5, look?.sink ? 1 - look.sink / look.frameHeight : 1).setDepth(this.depthFor(actor, y, x));
     actor.setData('facing', event.facing).setData('originalFacing', event.facing);
     // shadowSize de su gráfico (las bolas de objeto: la del gráfico de la bola).
     const shadow = this.props?.[propId]?.shadow ?? this.chars?.sprites[gfx]?.shadow ?? (event.follower || event.wild ? this.monSheet(gfx)?.shadow : undefined) ?? (event.kind === 'item_ball' ? this.chars?.sprites['item_ball']?.shadow ?? 's' : undefined);

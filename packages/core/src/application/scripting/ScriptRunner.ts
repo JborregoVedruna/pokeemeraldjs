@@ -4832,6 +4832,9 @@ export class ScriptRunner {
         this.session.player = set ? player.setFlag(effect.flag) : player.clearFlag(effect.flag);
         return same;
       }
+      case 'move_warp':
+        this.session.currentMap = this.session.requireMap().withWarpAt(effect.index, effect);
+        return same;
       case 'map_layout': {
         // SetMapLayoutIndex: el layout se cambia en el mapa actual (se dibuja después, al terminar de cargarlo).
         const map = this.session.requireMap();

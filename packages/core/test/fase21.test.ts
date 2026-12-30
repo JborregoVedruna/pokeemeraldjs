@@ -5,6 +5,7 @@ import { DEFAULT_SIZE_RECORD, MapId, SpeciesId, PlayerState, SIZE_COMPARE, Scrip
 // Datos de prueba propios (no son textos del juego).
 const DATA: ScriptData = {
   labels: {
+    Test_Moved: { kind: 'script', commands: [{ op: 'movewarp', args: [4, 23, 33] }, { op: 'end', args: [] }] },
     Test_Layout: { kind: 'script', commands: [{ op: 'setmaplayoutindex', args: ['LAYOUT_TEST_CLEAN'] }, { op: 'end', args: [] }] },
     Test_Dive: {
       kind: 'script',
@@ -108,6 +109,10 @@ const runAll = (label: string, p: PlayerState = player()) => {
 describe('FASE 21: comandos de script nuevos', () => {
   it('setmaplayoutindex cambia el layout del mapa', () => {
     expect(runAll('Test_Layout').effects).toEqual([{ kind: 'map_layout', layout: 'LAYOUT_TEST_CLEAN' }]);
+  });
+
+  it('movewarp aparta una entrada del mapa', () => {
+    expect(runAll('Test_Moved').effects).toEqual([{ kind: 'move_warp', index: 4, x: 23, y: 33 }]);
   });
 
   it('setdivewarp fija el destino de Buceo y setescapewarp lee x, y con tres argumentos', () => {

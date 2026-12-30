@@ -3,6 +3,7 @@ import { OUTFITS } from './ids';
 import type { CharacterSpriteIndex } from '../extractors/characters';
 import { encodeRgba } from '../lib/png';
 import { speciesId } from './ids';
+import { readModelPeople } from './modelPeople';
 import type { HeartGoldSource } from './source';
 import { texturesOf, type Texture } from './textures';
 
@@ -92,7 +93,15 @@ export const extractCharacters = (source: HeartGoldSource, base: CharacterSprite
 
   const names = [...source.constants('include/constants/sprites.h')].filter(([name]) => name.startsWith('SPRITE_'));
   const own = new Set(names.map(([name]) => name.replace('SPRITE_', '').toLowerCase()));
+  // Los que son un modelo en 3D: el mismo dibujo en todas las posturas.
+  const models = readModelPeople(source);
+  for (const [id, { frame, sink }] of models) {
+    const path = `characters/${id}.png`;
+    pictures.push({ path, png: sheetOf(Array.from({ length: 12 }, () => frame), 3, 0) });
+    sprites[id] = { sheet: path, frameWidth: frame.width, frameHeight: frame.height, ...(sink > 0 ? { sink } : {}) };
+  }
   for (const id of new Set([...own, ...used])) {
+    if (models.has(id)) continue;
     if (base.sprites[id] && !all.has(id)) continue;
     const mon = /^mon_(.+)$/.exec(id)?.[1];
     if (mon) {

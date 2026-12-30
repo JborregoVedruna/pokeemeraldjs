@@ -285,6 +285,12 @@ export class WorldMap {
     return this.warpIndex.get(key(pos.x, pos.y));
   }
 
+  /** El mismo mapa con una entrada en otra casilla; si no la hay, tal cual. */
+  withWarpAt(index: number, { x, y }: { readonly x: number; readonly y: number }): WorldMap {
+    if (!this.data.warps[index]) return this;
+    return new WorldMap({ ...this.data, warps: this.data.warps.map((warp, i) => (i === index ? { ...warp, at: { ...warp.at, x, y } } : warp)) });
+  }
+
   /** La entrada con ese número. */
   warpById(index: number): Warp | undefined {
     return this.data.warps[index];

@@ -200,6 +200,15 @@ describe('OverworldEngine', () => {
     expect(engine.interact(makePlayer({ x: 2, y: 2 }, 'down'), map)).toBeNull();
   });
 
+  it('una entrada que se cambia de sitio deja paso a la que compartía su casilla', () => {
+    const to = (name: string) => ({ at: TilePosition.of(2, 2), destinationMap: MapId(name), destinationWarpId: 0 });
+    const map = syntheticMap({ warps: [to('Uno'), to('Dos')] as never });
+    expect(map.warpAt(TilePosition.of(2, 2))?.destinationMap).toBe('Dos');
+    const moved = map.withWarpAt(1, { x: 4, y: 0 });
+    expect([moved.warpAt(TilePosition.of(2, 2))?.destinationMap, moved.warpAt(TilePosition.of(4, 0))?.destinationMap, moved.warpById(1)?.at.x]).toEqual(['Uno', 'Dos', 4]);
+    expect(map.withWarpAt(7, { x: 0, y: 0 })).toBe(map);
+  });
+
   describe('visión de los entrenadores', () => {
     const withTrainer = (special: Record<string, MapTile> = {}, at = { x: 2, y: 0 }) =>
       syntheticMap(

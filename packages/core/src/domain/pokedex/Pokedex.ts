@@ -16,6 +16,8 @@ export interface PokedexSummary {
   readonly nationalComplete: boolean;
   /** Capturados de la regional que cuentan para la valoración del profesor. */
   readonly ratingCaught: number;
+  /** Lo mismo en la nacional: capturados sin contar los singulares. */
+  readonly nationalRatingCaught: number;
 }
 
 /**
@@ -40,6 +42,7 @@ export const pokedexSummary = (player: PlayerState, species: Iterable<Species>, 
     national: { seen: seen.size, caught: caught.size },
     regionalComplete: ratingMax > 0 && ratingCaught >= ratingMax,
     ratingCaught,
+    nationalRatingCaught: [...caught].filter((id) => !byId.get(id)?.mythical).length,
   };
 };
 

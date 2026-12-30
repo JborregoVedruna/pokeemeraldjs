@@ -1,5 +1,6 @@
-/** Los Pokémon salvajes de cada mapa (gs_enc_data.json), con los de HeartGold donde las dos versiones cambian. */
+/** Los Pokémon salvajes de cada mapa (gs_enc_data.json), con los de HeartGold y, a medias en su hueco, los que solo salen en SoulSilver. */
 import type { EncounterTable, SpeciesId, TimeOfDay } from '@pokejs/core';
+import { shareSlots, type RawSlot } from '../lib/sharedEncounters';
 import { speciesId } from './ids';
 import type { HeartGoldSource } from './source';
 
@@ -37,37 +38,63 @@ const WEIGHTS = {
 /** La hora de HeartGold que vale en cada una del motor: por la tarde salen los de día. */
 const HOURS: Readonly<Record<TimeOfDay, keyof Hours>> = { morning: 'morn', day: 'day', evening: 'day', night: 'nite' };
 
+/** Las dos versiones: la nuestra y la que presta sus exclusivos. */
+type Version = 'HEARTGOLD' | 'SOULSILVER';
+/** Un valor, tal como es en una versión. */
+const inVersion = <T>(value: Versioned<T>, version: Version): T => (typeof value === 'object' && value !== null && 'HEARTGOLD' in value ? value[version] : (value as T));
 /** El valor de HeartGold. */
-const ours = <T>(value: Versioned<T>): T => (typeof value === 'object' && value !== null && 'HEARTGOLD' in value ? value.HEARTGOLD : (value as T));
+const ours = <T>(value: Versioned<T>): T => inVersion(value, 'HEARTGOLD');
 
-/** Los huecos de un grupo a una hora, con lo que pesa cada uno. */
-const slotsOf = (group: Group, weights: readonly number[], hour: keyof Hours): EncounterTable['slots'] =>
-  group.mons.map((mon, i) => {
-    const level = ours(mon.level);
-    const species = typeof mon.species === 'object' && 'morn' in mon.species ? ours(mon.species[hour]) : ours(mon.species as Versioned<string>);
-    return { speciesId: speciesId(species) as SpeciesId, minLevel: typeof level === 'number' ? level : level.min, maxLevel: typeof level === 'number' ? level : level.max, weight: weights[i] ?? 0 };
-  }).filter((s) => s.speciesId !== 'none' && s.weight > 0);
+/** Un hueco a una hora, en una versión. */
+const rawSlot = (mon: Mon, hour: keyof Hours, version: Version): RawSlot => {
+  const level = inVersion(mon.level, version);
+  const species = inVersion(typeof mon.species === 'object' && 'morn' in mon.species ? mon.species[hour] : (mon.species as Versioned<string>), version);
+  return { species, min_level: typeof level === 'number' ? level : level.min, max_level: typeof level === 'number' ? level : level.max };
+};
+
+/** Las especies salvajes que solo salen en SoulSilver: ninguna zona de HeartGold las tiene a ninguna hora. */
+const exclusives = (entries: readonly Entry[]): ReadonlySet<string> => {
+  const mons = entries.flatMap(({ land, surf, rock_smash, fishing }) => [land, surf, rock_smash, ...Object.values(fishing)].flatMap((group) => group.mons));
+  /** Todas las de una versión. */
+  const all = (version: Version): Set<string> => new Set(mons.flatMap((mon) => (Object.keys(HOURS) as TimeOfDay[]).map((time) => rawSlot(mon, HOURS[time], version).species)));
+  const mine = all('HEARTGOLD');
+  return new Set([...all('SOULSILVER')].filter((species) => !mine.has(species)));
+};
+
+/** Los huecos de un grupo a una hora, con lo que pesa cada uno y el número que tenía en el original. */
+const shared = (group: Group, weights: readonly number[], hour: keyof Hours, exclusive: ReadonlySet<string>): readonly (EncounterTable['slots'][number] & { readonly from: number })[] => {
+  /** Cada hueco lleva su número, para poder seguirlo cuando se reparte en dos. */
+  const raws = (version: Version): (RawSlot & { readonly from: number })[] => group.mons.map((mon, from) => ({ ...rawSlot(mon, hour, version), from }));
+  return (shareSlots(raws('HEARTGOLD'), raws('SOULSILVER'), exclusive, group.mons.map((_, i) => i), weights) as (ReturnType<typeof shareSlots>[number] & { readonly from: number })[])
+    .map(({ species, min_level, max_level, weight, from }) => ({ speciesId: speciesId(species) as SpeciesId, minLevel: min_level, maxLevel: max_level, weight, from }))
+    .filter((slot) => slot.speciesId !== 'none' && slot.weight > 0);
+};
+/** Los mismos huecos, como los quiere el motor. */
+const slotsOf = (...args: Parameters<typeof shared>): EncounterTable['slots'] => shared(...args).map(({ from: _, ...slot }) => slot);
 
 /** Los huecos de la hierba que cambian con la música de Hoenn o de Sinnoh (`EncSlotArray_Update_HoennSinnohSounds`): el 2 y el 3 con la primera especie, y el 4 y el 5 con la segunda. */
-const broadcastsOf = (entry: Entry): Pick<EncounterTable, 'broadcasts'> => {
+const broadcastsOf = (entry: Entry, hour: keyof Hours, exclusive: ReadonlySet<string>): Pick<EncounterTable, 'broadcasts'> => {
+  const places = shared(entry.land, WEIGHTS.land, hour, exclusive);
   const heard = (['hoenn', 'sinnoh'] as const).flatMap((name) => {
     const [first, second] = (entry[name] ?? []).map((s) => speciesId(ours(s)) as SpeciesId);
-    return first && second && first !== 'none' && second !== 'none' ? [[name, { 2: first, 3: first, 4: second, 5: second }] as const] : [];
+    if (!first || !second || first === 'none' || second === 'none') return [];
+    // Un hueco repartido entre las dos versiones se cambia entero.
+    return [[name, Object.fromEntries(places.flatMap(({ from }, i) => (from === 2 || from === 3 ? [[i, first]] : from === 4 || from === 5 ? [[i, second]] : [])))] as const];
   });
   return heard.length > 0 ? { broadcasts: Object.fromEntries(heard) } : {};
 };
 
 /** Las tablas de un mapa. En la hierba, una por hora solo si cambian con ella. */
-const tablesOf = (entry: Entry): EncounterTable[] => {
+const tablesOf = (entry: Entry, exclusive: ReadonlySet<string>): EncounterTable[] => {
   const out: EncounterTable[] = [];
   const add = (method: EncounterTable['method'], group: Group, weights: readonly number[], extra: Pick<EncounterTable, 'broadcasts'> = {}): void => {
-    const slots = slotsOf(group, weights, 'day');
+    const slots = slotsOf(group, weights, 'day', exclusive);
     if (group.rate > 0 && slots.length > 0) out.push({ method, rate: group.rate, slots, ...extra });
   };
-  const byHour = (Object.keys(HOURS) as TimeOfDay[]).map((time) => ({ time, slots: slotsOf(entry.land, WEIGHTS.land, HOURS[time]) }));
+  const byHour = (Object.keys(HOURS) as TimeOfDay[]).map((time) => ({ time, slots: slotsOf(entry.land, WEIGHTS.land, HOURS[time], exclusive) }));
   if (new Set(byHour.map((h) => JSON.stringify(h.slots))).size > 1 && entry.land.rate > 0) {
-    out.push(...byHour.map(({ time, slots }) => ({ method: 'land' as const, time, rate: entry.land.rate, slots, ...broadcastsOf(entry) })));
-  } else add('land', entry.land, WEIGHTS.land, broadcastsOf(entry));
+    out.push(...byHour.map(({ time, slots }) => ({ method: 'land' as const, time, rate: entry.land.rate, slots, ...broadcastsOf(entry, HOURS[time], exclusive) })));
+  } else add('land', entry.land, WEIGHTS.land, broadcastsOf(entry, 'day', exclusive));
   add('water', entry.surf, WEIGHTS.water);
   add('rock_smash', entry.rock_smash, WEIGHTS.rock_smash);
   add('fishing_old', entry.fishing.old_rod, WEIGHTS.fishing);
@@ -77,5 +104,8 @@ const tablesOf = (entry: Entry): EncounterTable[] => {
 };
 
 /** Las tablas de cada banco de encuentros, por su código (`R29`). */
-export const readEncounters = (source: HeartGoldSource): ReadonlyMap<string, readonly EncounterTable[]> =>
-  new Map(source.json<{ encounters: Entry[] }>('files/fielddata/encountdata/gs_enc_data.json').encounters.map((e) => [e.map, tablesOf(e)]));
+export const readEncounters = (source: HeartGoldSource): ReadonlyMap<string, readonly EncounterTable[]> => {
+  const { encounters } = source.json<{ encounters: Entry[] }>('files/fielddata/encountdata/gs_enc_data.json');
+  const exclusive = exclusives(encounters);
+  return new Map(encounters.map((e) => [e.map, tablesOf(e, exclusive)]));
+};

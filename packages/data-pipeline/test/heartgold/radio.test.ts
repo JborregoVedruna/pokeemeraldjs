@@ -109,7 +109,7 @@ describe('los salvajes que salen con la música de Hoenn y Sinnoh', () => {
   const none = { rate: 0, mons: [] };
   const entry = (land: object, extra: object) => ({ map: 'R30', land, surf: none, rock_smash: none, fishing: { old_rod: none, good_rod: none, super_rod: none }, ...extra });
   const tables = (land: object, extra: object) => readEncounters(sourceOf({ 'files/fielddata/encountdata/gs_enc_data.json': JSON.stringify({ encounters: [entry(land, extra)] }) })).get('R30')!;
-  const plain = { rate: 25, mons: [{ level: 3, species: 'SPECIES_RATTATA' }] };
+  const plain = { rate: 25, mons: Array.from({ length: 12 }, () => ({ level: 3, species: 'SPECIES_RATTATA' })) };
 
   it('van en los huecos del 2 al 5', () => {
     const [land] = tables(plain, { hoenn: ['SPECIES_WHISMUR', 'SPECIES_LINOONE'], sinnoh: ['SPECIES_NONE', 'SPECIES_NONE'] });
@@ -117,8 +117,15 @@ describe('los salvajes que salen con la música de Hoenn y Sinnoh', () => {
     expect(tables(plain, {})[0]!.broadcasts).toBeUndefined();
   });
 
+  it('un hueco repartido entre las dos versiones cambia entero', () => {
+    const shared = { rate: 25, mons: Array.from({ length: 5 }, (_, i) => ({ level: 3, species: i === 2 ? { HEARTGOLD: 'SPECIES_MANKEY', SOULSILVER: 'SPECIES_MEOWTH' } : 'SPECIES_RATTATA' })) };
+    const [land] = tables(shared, { hoenn: ['SPECIES_WHISMUR', 'SPECIES_LINOONE'] });
+    expect(land!.slots.map((s) => [s.speciesId, s.weight])).toEqual([['rattata', 40], ['rattata', 40], ['mankey', 10], ['meowth', 10], ['rattata', 20], ['rattata', 20]]);
+    expect(land!.broadcasts).toEqual({ hoenn: { 2: 'whismur', 3: 'whismur', 4: 'whismur', 5: 'linoone' } });
+  });
+
   it('también en las tablas por hora', () => {
-    const byHour = { rate: 25, mons: [{ level: 3, species: { morn: 'SPECIES_PIDGEY', day: 'SPECIES_PIDGEY', nite: 'SPECIES_HOOTHOOT' } }] };
+    const byHour = { rate: 25, mons: Array.from({ length: 12 }, () => ({ level: 3, species: { morn: 'SPECIES_PIDGEY', day: 'SPECIES_PIDGEY', nite: 'SPECIES_HOOTHOOT' } })) };
     expect(tables(byHour, { sinnoh: ['SPECIES_BUIZEL', 'SPECIES_BIDOOF'] }).every((t) => t.broadcasts?.['sinnoh']?.[2] === 'buizel')).toBe(true);
   });
 });

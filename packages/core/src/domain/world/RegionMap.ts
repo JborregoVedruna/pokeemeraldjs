@@ -74,6 +74,24 @@ export const regionMapFor = (data: RegionMapData, section: string | null): Regio
   return { ...data, ...(area ? { image: area.image, title: area.title } : {}), sections: Object.fromEntries(Object.entries(data.sections).filter(([id]) => mine(id))) };
 };
 
+/** Todos los mapas de la región, cada uno con solo sus zonas: el principal y los de `areas`. */
+export const regionMaps = (data: RegionMapData): RegionMapData[] => [
+  regionMapFor(data, null), ...(data.areas ?? []).map((area) => regionMapFor(data, area.sections[0] ?? null)),
+];
+
+/**
+ * Qué zona hay en cada casilla de la pantalla de un mapa (`columns`×`rows`, contando desde la casilla `from`); vacío donde no hay ninguna.
+ * Si dos se pisan, manda la más pequeña.
+ */
+export const regionMapGrid = (data: RegionMapData, from: { readonly x: number; readonly y: number }, columns: number, rows: number): string[][] => {
+  const zones = Object.values(data.sections).sort((a, b) => a.width * a.height - b.width * b.height);
+  return Array.from({ length: rows }, (_, row) => Array.from({ length: columns }, (_u, column) => {
+    // De la casilla de la pantalla a la de la rejilla del mapa.
+    const [x, y] = [from.x + column - data.origin.x, from.y + row - data.origin.y];
+    return zones.find((s) => x >= s.x && x < s.x + s.width && y >= s.y && y < s.y + s.height)?.id ?? '';
+  }));
+};
+
 /** Tipos de mapa "al aire libre" (los demás se sitúan por su entrada). */
 export const isOutdoorMapType = (mapType: string | undefined): boolean =>
   mapType === undefined || ['town', 'city', 'route', 'ocean_route', 'underwater'].includes(mapType);

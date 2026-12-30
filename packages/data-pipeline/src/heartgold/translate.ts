@@ -463,7 +463,7 @@ class BankTranslator {
     const { male, female } = rating.complete;
     this.rated = [...rating.upTo.map(([, message]) => message), male, female];
     return [
-      ...this.dexCount(dex, 1, RATED), ...this.into(PICK, cmd('checkplayergender')), cmd('setvar', variable, male), cmd('call_if_eq', PICK, 1, this.helper(cmd('setvar', variable, female))),
+      ...this.into(RATED, cmd('specialvar', 'VAR_RESULT', dex === 0 ? 'CountRatedRegional' : 'CountRatedNational')), ...this.into(PICK, cmd('checkplayergender')), cmd('setvar', variable, male), cmd('call_if_eq', PICK, 1, this.helper(cmd('setvar', variable, female))),
       ...[...rating.upTo].reverse().map(([count, message]) => cmd('call_if_le', RATED, count, this.helper(cmd('setvar', variable, message)))),
     ];
   }
@@ -572,6 +572,8 @@ class BankTranslator {
         this.labels[label] = { kind: 'movement', steps: [op === 'MakeObjectVisible' ? 'set_visible' : 'set_invisible'] };
         return this.person(a) === 254 ? [] : [cmd('applymovement', this.person(a), label), cmd('waitmovement', 0)];
       }
+      // Las entradas que comparten sitio: el guion deja en la puerta la que toca y aparta las demás.
+      case 'MoveWarp': return this.position('movewarp', Number(a), b, c);
       case 'MovePersonFacing':
         return [...this.position('setobjectxyperm', this.person(a), b, d), ...this.position('setobjectxy', this.person(a), b, d), ...(FACINGS[e ?? ''] ? [cmd('turnobject', this.person(a), FACINGS[e ?? ''] ?? '')] : [])];
       case 'MovePerson': return [...this.position('setobjectxyperm', this.person(a), b, c), ...this.position('setobjectxy', this.person(a), b, c)];

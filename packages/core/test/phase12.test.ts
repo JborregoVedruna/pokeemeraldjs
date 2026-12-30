@@ -90,7 +90,8 @@ describe('Pokédex', () => {
     const dex = pokedexSummary(player, CATALOG_SPECIES, 2);
     expect(dex.regional).toEqual({ seen: 3, caught: 2 });
     expect(dex.national).toEqual({ seen: 4, caught: 2 });
-    expect(dex.ratingCaught).toBe(1);
+    // Ni en la nacional cuentan los singulares.
+    expect([dex.ratingCaught, dex.nationalRatingCaught]).toEqual([1, 1]);
     expect(dex.regionalComplete).toBe(false);
     expect(pokedexSummary(markCaught(player, 'wurmple'), CATALOG_SPECIES, 2).regionalComplete).toBe(true);
     // Una forma alternativa (p. ej. Zigzagoon de Galar) cuenta como su especie base.

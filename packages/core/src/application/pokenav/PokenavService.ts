@@ -2,7 +2,7 @@ import { matchCallEntries, matchCallMessage, type MatchCallEntry } from '../../d
 import { battledRematchTeams, requestRematch, shouldRequestBattle, wantsRematch } from '../../domain/trainer/Rematch';
 import { pokedexSummary } from '../../domain/pokedex/Pokedex';
 import { formatScriptText } from '../../domain/scripting/ScriptText';
-import { regionMapFor, regionMapPosition } from '../../domain/world/RegionMap';
+import { regionMapFor, regionMapPosition, regionMaps } from '../../domain/world/RegionMap';
 import { EMPTY_GAME_CONFIG, rivalNameOf, type GameConfig } from '../../domain/config/GameConfig';
 import type { ConditionStat } from '../../domain/pokeblock/Pokeblock';
 import { conditionRanking, ribbonRanking, type RankedMon } from '../../domain/pokenav/MonRanking';
@@ -79,6 +79,14 @@ export class PokenavService {
       position: where ? regionMapPosition(data, where) : null,
       gender: this.session.requirePlayer().data.gender,
     };
+  }
+
+  /** Todos los mapas de la región, y dónde está el jugador en cada uno (`null` si no está en ese). */
+  async regionMaps(): Promise<RegionMapView[]> {
+    const where = this.session.outdoorLocation();
+    return regionMaps(await this.repository.getRegionMap()).map((data) => ({
+      data, position: where ? regionMapPosition(data, where) : null, gender: this.session.requirePlayer().data.gender,
+    }));
   }
 
   /** Lo que necesita el PokéNav para abrirse; `null` si aún no se tiene. */

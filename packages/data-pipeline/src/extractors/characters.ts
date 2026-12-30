@@ -68,7 +68,7 @@ const standardSheet = (frames: readonly RgbaFrame[], base: number): { width: num
 };
 
 export interface CharacterSpriteIndex {
-  readonly sprites: Readonly<Record<string, { readonly sheet: string; readonly frameWidth: number; readonly frameHeight: number; readonly shadow?: 's' | 'm' | 'l'; readonly tracks?: Tracks }>>;
+  readonly sprites: Readonly<Record<string, { readonly sheet: string; readonly frameWidth: number; readonly frameHeight: number; readonly shadow?: 's' | 'm' | 'l'; readonly tracks?: Tracks; /** Cuántos puntos baja el dibujo de los pies (lo que se alarga hacia delante). */ readonly sink?: number }>>;
   /** Las sombras (field_effects/pics/shadow_*.png) como máscara negra: se dibujan semitransparentes. */
   readonly shadows?: Readonly<Record<'s' | 'm' | 'l', string>>;
   /** OBJ_EVENT_GFX_* por valor (para VAR_OBJ_GFX_ID_n): id en minúsculas sin prefijo. */
