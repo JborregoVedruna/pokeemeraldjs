@@ -127,3 +127,23 @@ describe('la guardería', () => {
     expect([boxes?.[0]?.filter(Boolean).length ?? 0, daycare?.slots.map((s) => s.mon.uid)]).toEqual([0, ['de-la-caja']]);
   });
 });
+
+it('la pantalla de las cajas no se abre para sacar con el equipo lleno ni para dejar al último', async () => {
+  /** Elige esa opción del menú y sale: cuántas veces se ha abierto la pantalla, y qué se ha dicho. */
+  const choose = async (option: number, size: number): Promise<{ opened: number; said: string[] }> => {
+    let opened = 0;
+    const answers = [option, -1];
+    const game = await startGame(SAVE, { choose: async () => answers.shift() ?? -1, runPokemonStorage: async () => { opened++; } });
+    const player = game.app.session.requirePlayer();
+    const [first] = player.data.party;
+    game.app.session.player = player.with({ party: Array.from({ length: size }, (_, i) => ({ ...first!, uid: `mio-${i}` as never })) });
+    await orders(game, ['special', 'ShowPokemonStorageSystemPC']);
+    return { opened, said: game.said };
+  };
+  // Las opciones: mover, dejar, sacar y mover objetos.
+  const full = await choose(2, 6);
+  const alone = await choose(1, 1);
+  expect([full.opened, alone.opened]).toEqual([0, 0]);
+  expect([full.said.join(' '), alone.said.join(' ')]).toEqual([expect.stringMatching(/party.*full/i), expect.stringMatching(/last|just one|only/i)]);
+  expect([(await choose(2, 5)).opened, (await choose(1, 2)).opened, (await choose(0, 6)).opened, (await choose(3, 1)).opened]).toEqual([1, 1, 1, 1]);
+});

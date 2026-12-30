@@ -1554,3 +1554,5 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
   `searchAndCasino` (Chromium), el buscador de la Pokédex y el casino.
   `battleExtras` sacó dos fallos: **Danza Lunar no hacía nada** (desde expansion 1.18 tiene efecto propio) y **la Hierba Copia subía siempre 1**
   en vez de lo que hubiera subido el rival. Ahora una prueba usa todos los movimientos y falla si alguno se queda sin efecto.
+  `runnerRest` y `stepCorners` (e2e): la Villa, el Domo, los reporteros, la bici, Golpe Roca, el PC lleno, la tragaperras de líneas, las baldosas,
+  las puertas giratorias, las rocas que caen y los carteles. `smallCorners` y `ruleCorners` (core): reglas sueltas del dominio.
