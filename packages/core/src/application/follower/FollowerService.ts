@@ -17,6 +17,7 @@ import type { IDataRepositoryPort } from '../ports/driven/IDataRepositoryPort';
 import type { IRandomPort } from '../ports/driven/IRandomPort';
 import type { IRendererPort } from '../ports/driven/IRendererPort';
 import type { GameSession } from '../session/GameSession';
+import { FollowerTalk } from './FollowerTalk';
 
 const DELTA: Readonly<Record<Direction, readonly [number, number]>> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
@@ -50,8 +51,13 @@ export class FollowerService {
     private readonly presenter: IRendererPort,
     private readonly random: IRandomPort,
     private readonly gameConfig: () => Promise<GameConfig>,
-    private readonly env: { hour(): number; mapMusic(): string | null; playSound(id: string): void },
-  ) {}
+    private readonly env: Omit<ConstructorParameters<typeof FollowerTalk>[4], 'behaviorAt'> & { mapMusic(): string | null },
+  ) {
+    this.scenes = new FollowerTalk(session, repository, presenter, random, { ...env, behaviorAt: (x, y) => this.behaviorAt(x, y) });
+  }
+
+  /** Lo que hace al hablarle, en los juegos con sus propias escenas, y su ánimo. */
+  private readonly scenes: FollowerTalk;
 
   // ------------------------------------------------------------------ quién es
 
@@ -293,6 +299,10 @@ export class FollowerService {
     if (!next) return;
     Object.assign(state, { x: next.to.x, y: next.to.y, facing: next.facing });
     await this.presenter.moveObject(id, [next.step]);
+    // A cada paso se le va pasando el ánimo que tenga.
+    const config = await this.gameConfig();
+    const mon = this.session.requirePlayer().data.party[this.leaderIndex(config)];
+    if (mon && this.shown?.kind === 'pokemon' && config.followers?.scenes) this.scenes.step(mon);
     void this.tryCopyWild();
   }
 
@@ -369,6 +379,11 @@ export class FollowerService {
     const map = this.session.currentMap;
     const state = ids ? this.state(ids.id) : undefined;
     if (!ids || !mon || !map || !state) return null;
+    // El juego que trae sus propias escenas lo hace todo ahí.
+    if (ids.followers.scenes) {
+      await this.scenes.talk({ id: ids.id, index: this.leaderIndex(config, player), at: { x: state.x, y: state.y }, facing: state.facing });
+      return null;
+    }
     const chart = await this.repository.getTypeChart();
     const types = this.species?.get(mon.speciesId)?.types ?? [];
     const reply = followerReply(ids.followers, {
@@ -381,6 +396,13 @@ export class FollowerService {
     }, (n) => this.random.nextInt(n));
     this.emoting = this.presenter.moveObject(ids.id, [{ kind: 'emote', emote: reply.emotion }]);
     return reply;
+  }
+
+  /** Le cambia el ánimo al que va detrás (ScrCmd_FollowMonAddMood), si hay uno. */
+  async addMood(by: number): Promise<void> {
+    const config = await this.gameConfig();
+    const mon = this.session.requirePlayer().data.party[this.leaderIndex(config)];
+    if (mon && config.followers?.scenes) this.scenes.addMood(mon, by);
   }
 
   /** waitfieldeffect FLDEFF_EMOTE: espera a que se vaya el bocadillo. */

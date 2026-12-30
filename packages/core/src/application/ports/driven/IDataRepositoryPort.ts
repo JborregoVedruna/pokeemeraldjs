@@ -33,6 +33,10 @@ export interface IDataRepositoryPort {
   getAbility(id: AbilityId): Promise<Ability>;
   /** Los retos de combates seguidos (challenges.json), si el juego los tiene. */
   getChallenges?(): Promise<import('../../../domain/challenge/Challenge').ChallengeData>;
+  /** Las escenas del Pokémon que sigue al jugador (follower_talk.json), si el juego trae las suyas (`FollowersConfig.scenes`). */
+  getFollowerTalk?(): Promise<import('../../../domain/world/FollowerTalk').FollowerTalkData>;
+  /** Los accesorios y los fondos para vestir a los Pokémon (wardrobe.json), si el juego los tiene. */
+  getWardrobe?(): Promise<import('../../../domain/fashion/Wardrobe').WardrobeData>;
   /** Las competiciones de Pokémon (athletics.json), si el juego las tiene. */
   getAthletics?(): Promise<import('../../../domain/athletics/AthleticsRules').AthleticsData>;
   /** Todas las habilidades (para los textos de combate con {B_*_ABILITY}). */

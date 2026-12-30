@@ -44,6 +44,8 @@ export interface FollowersConfig {
   /** Con qué número de objeto lo citan los scripts: el Pokémon y el personaje. */
   readonly localId: number;
   readonly npcLocalId: number;
+  /** Trae sus propias escenas al hablarle (FollowerTalkData), en vez de los mensajes de aquí. */
+  readonly scenes?: true;
   /** El script al hablarle. */
   readonly script: string;
   /** Flag que lo esconde mientras se está en un mapa (los gimnasios con piezas que giran). */

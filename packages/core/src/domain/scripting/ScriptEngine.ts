@@ -286,6 +286,7 @@ export type ScriptEffect =
   | { readonly kind: 'follower'; readonly op: 'talk' | 'wait_emote' | 'hide' | 'npc_destroy' | 'npc_face' }
   | { readonly kind: 'follower'; readonly op: 'npc_set'; readonly target: ObjectRef; readonly flags: number; readonly script: string | null; readonly partner: string | null }
   | { readonly kind: 'follower'; readonly op: 'npc_create'; readonly graphicsId: string; readonly flags: number; readonly script: string | null; readonly partner: string | null }
+  | { readonly kind: 'follower'; readonly op: 'mood'; readonly by: number }
   | { readonly kind: 'follower'; readonly op: 'npc_partner'; readonly partner: string | null }
   | { readonly kind: 'follower'; readonly op: 'npc_hide'; readonly speed: 'slow' | 'normal' | 'fast' | 'faster' }
   | { readonly kind: 'field_special'; readonly action: SpecialAction; readonly resultVar?: string; /** El argumento del comando (dofacilitytrainerbattle). */ readonly arg?: number }
@@ -295,6 +296,8 @@ export type ScriptEffect =
   | { readonly kind: 'athletics'; readonly name: string; readonly resultVar: string | null; readonly args: readonly number[] }
   /** `mon <función> <variable> <argumentos…>`: consultas y cambios sobre los Pokémon del jugador (MonOrders). Las constantes van por su nombre. */
   | { readonly kind: 'mon_order'; readonly name: string; readonly resultVar: string | null; readonly args: readonly (number | string)[] }
+  /** `wardrobe <orden> <variable> <argumentos…>`: los accesorios y los fondos para vestir a los Pokémon (WardrobeService). */
+  | { readonly kind: 'wardrobe'; readonly name: string; readonly resultVar: string | null; readonly args: readonly number[] }
   /** showcontestpainting: el cuadro de un ganador (CONTEST_WINNER_*). */
   | { readonly kind: 'contest_painting'; readonly id: number }
   /** La dama de Lilycove (lady.c). */
@@ -863,6 +866,9 @@ export class ScriptEngine {
           continue;
         case 'mon':
           return finish({ kind: 'mon_order', name: String(a0), resultVar: typeof a1 === 'string' ? a1 : null, args: cmd.args.slice(2).map((arg) => (typeof arg === 'string' && !arg.startsWith('VAR_') ? arg : value(arg))) });
+        // Los accesorios para vestir a los Pokémon: qué se hace, la variable para el resultado (0, ninguna) y lo demás.
+        case 'wardrobe':
+          return finish({ kind: 'wardrobe', name: String(a0), resultVar: typeof a1 === 'string' ? a1 : null, args: cmd.args.slice(2).map(value) });
         case 'athletics':
           return finish({ kind: 'athletics', name: String(a0), resultVar: typeof a1 === 'string' ? a1 : null, args: cmd.args.slice(2).map(value) });
         case 'specialvar': {
@@ -1041,6 +1047,9 @@ export class ScriptEngine {
           return finish({ kind: 'follower', op: 'npc_face' });
         case 'changefollowerbattler':
           return finish({ kind: 'follower', op: 'npc_partner', partner: this.partnerName(a0) });
+        // El que sigue al jugador se pone más (o menos) contento.
+        case 'followermood':
+          return finish({ kind: 'follower', op: 'mood', by: value(a0) });
         case 'updatefollowingmon':
           return finish({ kind: 'field_special', action: 'follower.update' });
         case 'setfieldeffectargument':

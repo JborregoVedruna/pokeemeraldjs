@@ -3114,6 +3114,12 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
         await this.loadCharacters([step.graphicsId]);
         if (actor instanceof Phaser.GameObjects.Sprite) await playTransform(this, actor, charTexture(step.graphicsId));
         return;
+      case 'shift': {
+        // Se mueve lo que cambia respecto a lo que ya estaba fuera de su casilla.
+        const [x, y] = (actor.getData('shift') as readonly [number, number] | undefined) ?? [0, 0];
+        actor.setPosition(actor.x + step.x - x, actor.y + step.y - y).setData('shift', [step.x, step.y]);
+        return this.wait(step.frames * FRAME_MS);
+      }
       case 'emote':
         if (isFollowerEmote(step.emote)) return actor instanceof Phaser.GameObjects.Sprite ? showFollowerEmote(this, (q) => this.loadOnce(q), actor, step.emote) : undefined;
         return this.emote(actor, step.emote);

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { DemoStopped, textPages } from '@pokejs/core';
-import type { ArcadeBoard, AthleticsScreen, BringPickView, HallBoard, DemoScript, DomeTreeView, MiningController, PokemonData, TradeView } from '@pokejs/core';
+import type { ArcadeBoard, AthleticsScreen, BringPickView, HallBoard, DemoScript, DiplomaView, DomeTreeView, MiningController, PokemonData, TradeView } from '@pokejs/core';
 import { runTrade } from '../menus/TradeScreen';
 import { runStarterChoose } from '../menus/StarterScreen';
 import type { BattleCatalog, BerryBlenderController, CreditsView, HallOfFamePcView, HallOfFameView, ContestController, ContestPainting, DecorationController, EasyChatRequest, ForgetMoveRequest, MoveRelearnerChoice, MoveRelearnerView, GameApplication, MailView, IAudioPort, MartBuyController, MartSellController, StarterOption, StorageController } from '@pokejs/core';
@@ -117,10 +117,10 @@ export type MenuRequest =
   | { readonly kind: 'hallOfFamePC'; readonly view: HallOfFamePcView }
   /** La escena de un intercambio (trade.c). */
   | { readonly kind: 'trade'; readonly view: TradeView }
-  /** El diploma de la Pokédex. */
   /** SELECT con un objeto que se usa en una pantalla (tUsingRegisteredKeyItem). */
   | { readonly kind: 'registeredItem'; readonly itemId: string }
-  | { readonly kind: 'diploma'; readonly view: { readonly playerName: string; readonly national: boolean } }
+  /** El diploma de la Pokédex, o el de la amistad. */
+  | { readonly kind: 'diploma'; readonly view: DiplomaView }
   /** El tablón de tiempos de la Colina Entrenador. */
   | { readonly kind: 'trainerHillRecords'; readonly view: TrainerHillRecordsView };
 

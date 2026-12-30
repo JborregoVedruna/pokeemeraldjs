@@ -25,6 +25,11 @@ describe.skipIf(!hasKanto)('pantallas de Rojo Fuego', () => {
     return new Set(out).size;
   };
 
+  it('el diploma dice la región de cada juego', () => {
+    const { diploma } = JSON.parse(file('data/hall_of_fame.json').toString()) as { diploma: { regionalText: string } };
+    expect(texts[diploma.regionalText]).toBe('KANTO');
+  });
+
   it('el copyright y la película llegan solos a la portada, y con un botón se cortan', () => {
     const log: string[] = [];
     machine.open(0, quiet(log), 7);

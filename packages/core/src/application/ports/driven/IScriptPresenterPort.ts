@@ -451,6 +451,14 @@ export interface MessageOptions {
   readonly alone?: true;
 }
 
+/** Lo que pone un diploma. */
+export interface DiplomaView {
+  readonly playerName: string;
+  readonly national: boolean;
+  /** El Pokémon con el que se comparte: su nombre y su especie. */
+  readonly bond?: { readonly name: string; readonly speciesId: string };
+}
+
 /** Lo que se pulsa durante el resumen de la aventura: pasar a la escena siguiente (A) o dejarlo (B). */
 export type RecapPress = 'next' | 'stop';
 
@@ -696,10 +704,10 @@ export interface IScriptPresenterPort {
    * viaje); con A, se sale tras el paso en curso.
    */
   porthole?(view: { readonly ship: string; readonly facing: 'left' | 'right'; readonly screen: readonly [number, number] }, step: () => Promise<boolean>): Promise<void>;
-  /** El diploma de la Pokédex (CB2_ShowDiploma): el nacional o el de Hoenn, hasta pulsar A o B. */
   /** Un objeto registrado que se usa en una pantalla (el estuche de Pokécubos, los que cambian de forma, la Poké Flauta…). */
   useItemOnScreen?(itemId: string): Promise<void>;
-  showDiploma?(view: { readonly playerName: string; readonly national: boolean }): Promise<void>;
+  /** El diploma de la Pokédex (CB2_ShowDiploma): el nacional o el regional, hasta pulsar A o B. Con `bond`, el que se da por la amistad con un Pokémon. */
+  showDiploma?(view: DiplomaView): Promise<void>;
   /**
    * special SaveGame (start_menu.c): el diálogo de guardar la partida; true si se guardó (SAVE_SUCCESS). `write` guarda
    * en la ranura elegida (el script corre dentro de un comando: no se puede usar el bus).

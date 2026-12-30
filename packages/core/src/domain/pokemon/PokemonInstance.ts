@@ -55,6 +55,9 @@ export interface PokemonData {
   readonly pokerus?: { readonly strain: number; readonly daysLeft: number };
   /** Cintas (effort, las de concursos…). */
   readonly ribbons?: readonly string[];
+  /** Las hojas brillantes que tiene (MON_DATA_SHINY_LEAF_*), del 1 al 5, y si le han hecho una corona con las cinco. */
+  readonly tokens?: readonly number[];
+  readonly crown?: true;
   /** Marcas puestas en el PC o en el POKéNAV (MON_DATA_MARKINGS): un bit por círculo, cuadrado, triángulo y corazón. */
   readonly markings?: number;
   /** MON_DATA_EVOLUTION_TRACKER: la cuenta que pide su evolución (retroceso sufrido, usos de un movimiento, jefes vencidos). */

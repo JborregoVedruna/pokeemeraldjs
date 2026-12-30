@@ -50,6 +50,8 @@ import { itemId, readMachines, speciesId } from './ids';
 import { extractItems, type ItemEntry } from './items';
 import { eventFile, extractMap, startsOf } from './maps';
 import { placeHas, type Place } from './matrix';
+import { TALK_FILE, followerPictures, followerScripts, followerTalkTexts, readFollowerTalk } from './followerTalk';
+import { hasWardrobe, readWardrobe, wardrobeTexts } from './wardrobe';
 import { Messages, fitText } from './messages';
 import { bounds, cut } from './pictures';
 import { starterTable, titlePictures } from './presentation';
@@ -375,8 +377,13 @@ class HeartGoldExtraction {
     // Los textos de Voltorb Flip; los que en DS hablaban de tocar la pantalla están en los propios.
     const flip = flipCardsTexts(this.messages.bank(FLIP_BANK), (raw) => fitText(raw, this.glyphs));
     const own = Object.entries(TEXTS).filter(([k]) => k.startsWith('strings.')).map(([k, v]) => [k.slice(8), v] as const);
-    this.save('strings-en', { ...this.base<Record<string, string>>('strings-en'), ...flip, ...(plain.scratchCards ? scratchCardsTexts(this.messages.bank(SCRATCH_BANK), (raw) => fitText(raw, this.glyphs)) : {}), ...tilePuzzleTexts(this.messages.bank(PUZZLE_BANK), (raw) => fitText(raw, this.glyphs)), ...photoTexts(this.messages.bank(PHOTO_BANK), (raw) => fitText(raw, this.glyphs)), ...(reserve && hasSafari(source) ? safariTexts((n) => this.messages.bank(n), (raw) => fitText(raw, this.glyphs)) : {}), ...(seals ? sealTexts((n) => this.messages.bank(n), (raw) => fitText(raw, this.glyphs)) : {}), ...(hasAthletics(source) ? athleticsTexts((n) => this.messages.bank(n), (raw) => fitText(raw, this.glyphs)) : {}), ...boardTexts(this.messages.bank('0441'), (raw) => fitText(raw, this.glyphs)), ...Object.fromEntries(own), ...phone?.texts, ...radio?.texts });
+    this.save('strings-en', { ...this.base<Record<string, string>>('strings-en'), ...flip, ...(plain.scratchCards ? scratchCardsTexts(this.messages.bank(SCRATCH_BANK), (raw) => fitText(raw, this.glyphs)) : {}), ...tilePuzzleTexts(this.messages.bank(PUZZLE_BANK), (raw) => fitText(raw, this.glyphs)), ...photoTexts(this.messages.bank(PHOTO_BANK), (raw) => fitText(raw, this.glyphs)), ...(reserve && hasSafari(source) ? safariTexts((n) => this.messages.bank(n), (raw) => fitText(raw, this.glyphs)) : {}), ...(seals ? sealTexts((n) => this.messages.bank(n), (raw) => fitText(raw, this.glyphs)) : {}), ...(hasAthletics(source) ? athleticsTexts((n) => this.messages.bank(n), (raw) => fitText(raw, this.glyphs)) : {}), ...(source.exists(`files/${TALK_FILE}`) ? followerTalkTexts((n) => this.messages.bank(n), (raw) => fitText(raw, this.glyphs)) : {}), ...(hasWardrobe(source) ? wardrobeTexts((n) => this.messages.bank(n), (raw) => fitText(raw, this.glyphs)) : {}), ...boardTexts(this.messages.bank('0441'), (raw) => fitText(raw, this.glyphs)), ...Object.fromEntries(own), ...phone?.texts, ...radio?.texts });
 
+    // Lo que hace el que sigue al jugador al hablarle, y la Caja Moda.
+    const talk = readFollowerTalk(source, [...this.sections.keys()], national);
+    if (talk) this.save('follower_talk', talk);
+    if (hasWardrobe(source)) this.save('wardrobe', readWardrobe(source, (n) => this.messages.bank(n)));
+    this.pictures(followerPictures(source));
     this.save('new_game', { flags: [...source.text('files/fielddata/script/scr_seq/scr_seq_0149.s').matchAll(/\bSetFlag (\w+)/g)].map((m) => flagName(m[1] ?? '')) });
     this.save('battle_setting', { ...this.base<Record<string, unknown>>('battle_setting'), playerBacks: { male: 'ethan', female: 'lyra' } });
     const interfaceData = json<Record<string, unknown> & { trainerBacks: Record<string, unknown> }>(join(this.dirs.engine, 'data/battle_interface.json'));
@@ -400,7 +407,7 @@ class HeartGoldExtraction {
       return header ? [{ name: place.name, header, origin: { x, z } }] : [];
     });
     const missing = new Map<string, number>();
-    const own: Record<string, AnyLabel> = { ...trainers, ...shopScripts(source, machines, hasItem, { mart: standard('std_pokemart'), special: standard('std_special_mart') }), ...healScripts(base.labels, standard('std_nurse_joy'), MOM), ...clockScripts(), ...fieldMoveScripts(), ...apricornScripts(source), ...giftScripts(), [UNKNOWN_TEXT]: { kind: 'text', text: '…' } };
+    const own: Record<string, AnyLabel> = { ...trainers, ...shopScripts(source, machines, hasItem, { mart: standard('std_pokemart'), special: standard('std_special_mart') }), ...healScripts(base.labels, standard('std_nurse_joy'), MOM), ...clockScripts(), ...fieldMoveScripts(), ...apricornScripts(source), ...giftScripts(), ...followerScripts(base.labels), [UNKNOWN_TEXT]: { kind: 'text', text: '…' } };
     // De la base, lo que nombran la configuración y los mapas, y lo que llama el motor por su nombre.
     const events = extracted.flatMap((m) => m.events.flatMap((e) => ('scriptId' in e && e.scriptId ? [String(e.scriptId)] : [])));
     const named = [...JSON.stringify(config).matchAll(/"(\w+)"/g)].map((m) => m[1] ?? '');

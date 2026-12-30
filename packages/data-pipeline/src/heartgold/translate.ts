@@ -934,9 +934,21 @@ class BankTranslator {
       case 'LotoIDSet': return [cmd('random', 0x10000), cmd('copyvar', LOTTERY, 'VAR_RESULT')];
       // Quien enseña a capturar es del otro sexo.
       case 'CatchingTutorial': return [...this.into(PICK, cmd('checkplayergender')), ...TUTORIALS.map((name, i) => cmd('call_if_eq', PICK, i, this.helper(cmd('special', name), cmd('waitstate'))))];
-      // El diploma sale según lo que se haya completado; el de las hojas brillantes no está.
-      case 'ShowCertificate': return a === '2' ? [] : [cmd('special', 'Special_ShowDiploma'), cmd('waitstate')];
-      case 'GetShinyLeafCount': return [cmd('setvar', variableName(b ?? ''), 0)];
+      // El de la Pokédex sale según lo que se haya completado; el otro es el de la corona de hojas del que va detrás.
+      case 'ShowCertificate': return a === '2' ? [cmd('mon', 'show_bond', 0, 'VAR_0x8006')] : [cmd('special', 'Special_ShowDiploma'), cmd('waitstate')];
+      // La Caja Moda: dar accesorios y fondos, si caben, uno al azar y sus nombres.
+      case 'GiveAccessory': return [cmd('wardrobe', 'give', 0, v(a), v(b))];
+      case 'GiveContestBackground': return [cmd('wardrobe', 'give_backdrop', 0, v(a))];
+      case 'CanGiveAccessory': return [cmd('wardrobe', 'room', variableName(c ?? ''), v(a), v(b))];
+      case 'CheckGiftAccessoriesFull': return [cmd('wardrobe', 'gifts_full', variableName(a ?? ''))];
+      case 'CheckHasAllBackdrops': return [cmd('wardrobe', 'backdrops_full', variableName(a ?? ''))];
+      case 'GetRandomGiftAccessory': return [cmd('wardrobe', 'random_gift', variableName(a ?? ''))];
+      case 'GetRandomMissingBackdrop': return [cmd('wardrobe', 'random_backdrop', variableName(a ?? ''))];
+      case 'BufferFashionName': return [cmd('wardrobe', 'name', 0, v(b), Number(a))];
+      case 'BufferBackgroundName': return [cmd('wardrobe', 'backdrop_name', 0, v(b), Number(a))];
+      case 'GetShinyLeafCount': return [cmd('mon', 'token_count', variableName(b ?? ''), v(a))];
+      case 'TryGiveShinyLeafCrown': return [cmd('mon', 'give_crown', 0, v(a))];
+      case 'FollowMonAddMood': return [cmd('followermood', v(a))];
       // Frases de moda: enseña una que falte, o 65535 si ya se saben todas.
       case 'CheckAllTrendySayingsUnlocked': return [cmd('setvar', variableName(a ?? ''), 0)];
       case 'UnlockRandomTrendySaying': return this.into(a, cmd('special', 'HipsterTryTeachWord'), cmd('call_if_eq', 'VAR_RESULT', 0, this.helper(cmd('setvar', 'VAR_RESULT', 0xffff))));
@@ -1079,7 +1091,7 @@ const PIERS = [330, 387] as const;
 const SINJOH_LEGENDS = ['SPECIES_DIALGA', 'SPECIES_PALKIA', 'SPECIES_GIRATINA'] as const;
 
 /** Órdenes que en GBA no hacen falta: la pantalla de abajo, el Pokémon que sigue al jugador (que lo lleva el motor) y preparar o soltar cosas de DS. */
-const SILENT = /^(ScriptOverlayCmd|PlayFieldMoveCutIn|StartFieldMoveEffect|FlashAction|FlashEffect|LoadPhoneDat|UpdateMapPropAnimsFromFlag96B|MapEventKeyAction|ProcessSoundplate|LoadEventSoundEffects|(Ecruteak|Fuchsia|Viridian)GymInit|EcruteakGym\w*|SetFlag99A|SetMysteryGiftActive|(Set|Clear)FlagUnk975|WaitButtonOrDpad|TryGiveShinyLeafCrown|SetSpawn|TouchscreenMenu(Show|Hide)|(Toggle|Wait)?FollowingPokemonMovement|FollowMon\w*|SetFollowMonInhibitState|SwapPlayerAndFollowMonPositions|WaitFade|RestoreOverworld|LeaveOverworld|NopVar490|Noop|Dummy\w*|DebugWatch|HoldMsg|ScrDef\w*|(Set|Wait)Signpost\w*|DoorAnimation\w*|StopSE|AddSpecialGameStat2?|IncGameStat|CheckFieldHeapFreeSize|SetSavedBottomScreenApp|(Add|Remove)WaitingIcon|ReopenStartMenuOnEnd|OpenMsg|ElevatorCurFloorBox|(Create|Remove)CameraTarget|SetPhoneCallTrigger|UnsetPhoneCallTrigger|ClearPhoneRematchSeeking|RocketCostumeFlagAction|LegendCutsceneClearBellAnimBegin|MystriStageGymmickInit|SinjohSetChosenLegend|SinjohFreezeAllModels)$/;
+const SILENT = /^(ScriptOverlayCmd|PlayFieldMoveCutIn|StartFieldMoveEffect|FlashAction|FlashEffect|LoadPhoneDat|UpdateMapPropAnimsFromFlag96B|MapEventKeyAction|ProcessSoundplate|LoadEventSoundEffects|(Ecruteak|Fuchsia|Viridian)GymInit|EcruteakGym\w*|SetFlag99A|SetMysteryGiftActive|(Set|Clear)FlagUnk975|WaitButtonOrDpad|SetSpawn|TouchscreenMenu(Show|Hide)|(Toggle|Wait)?FollowingPokemonMovement|FollowMon\w*|SetFollowMonInhibitState|SwapPlayerAndFollowMonPositions|WaitFade|RestoreOverworld|LeaveOverworld|NopVar490|Noop|Dummy\w*|DebugWatch|HoldMsg|ScrDef\w*|(Set|Wait)Signpost\w*|DoorAnimation\w*|StopSE|AddSpecialGameStat2?|IncGameStat|CheckFieldHeapFreeSize|SetSavedBottomScreenApp|(Add|Remove)WaitingIcon|ReopenStartMenuOnEnd|OpenMsg|ElevatorCurFloorBox|(Create|Remove)CameraTarget|SetPhoneCallTrigger|UnsetPhoneCallTrigger|ClearPhoneRematchSeeking|RocketCostumeFlagAction|LegendCutsceneClearBellAnimBegin|MystriStageGymmickInit|SinjohSetChosenLegend|SinjohFreezeAllModels)$/;
 
 /** Los nombres con número que usan guiones que no los definen: los palos del Farfetch'd, cómo acabó el combate y los bolsillos (por el número que tienen en el motor). */
 const SHARED_VALUES: Readonly<Record<string, number>> = {

@@ -7,6 +7,7 @@ import { MoveId, maxPp, type Move } from '../../domain/pokemon/Move';
 import { NATURES, natureFromPersonality } from '../../domain/pokemon/Nature';
 import { PokemonInstance, canBattle, type PokemonData } from '../../domain/pokemon/PokemonInstance';
 import { monSize, sizeHash, sizeInTenths } from '../../domain/pokemon/SizeRecord';
+import { TOKENS, tokenCount } from '../../domain/world/FollowerTalk';
 import { SpeciesId, type Species } from '../../domain/pokemon/Species';
 import { hiddenPowerType } from '../../domain/services/impl/battle/MoveEffects';
 import type { PokemonFactory } from '../../domain/services/PokemonFactory';
@@ -43,6 +44,8 @@ export interface MonOrdersHost {
   chooseMove(mon: PokemonData, newMove: MoveId | null): Promise<number>;
   /** Una lista con su precio al lado: la fila elegida, o -1. */
   chooseRow?(rows: readonly { readonly label: string; readonly value: string }[]): Promise<number>;
+  /** Enseña el diploma de la amistad con un Pokémon. */
+  showBond?(bond: { readonly name: string; readonly speciesId: string }): Promise<void>;
   /** La zona del mapa en la que se está. */
   section(): string | null;
 }
@@ -375,6 +378,16 @@ export class MonOrders {
       case 'gift_slot': {
         const slot = this.party.findIndex((mon) => !mon.isEgg && mon.fatefulEncounter && String(mon.speciesId) === this.id('SPECIES_', a));
         return { value: slot < 0 ? 255 : slot };
+      }
+      // Las hojas brillantes (GetShinyLeafCount), la corona que se hace con las cinco (TryGiveShinyLeafCrown) y el diploma de esa amistad.
+      case 'token_count': return { value: this.party[Number(a)] ? tokenCount(this.party[Number(a)] as PokemonData) : 0 };
+      case 'give_crown':
+        if (this.party[Number(a)]?.tokens?.length === TOKENS) this.replace(Number(a), (one) => ({ ...one, crown: true }));
+        return {};
+      case 'show_bond': {
+        const mon = this.party[Number(a)];
+        if (mon && !silent) await this.host.showBond?.({ name: mon.nickname ?? (await this.species(String(mon.speciesId)))?.name ?? '', speciesId: String(mon.speciesId) });
+        return {};
       }
       case 'letters': return { value: this.letters().length };
       case 'alphabet': return { value: this.letters().filter((letter) => letter < ALPHABET).length === ALPHABET ? 1 : 0 };

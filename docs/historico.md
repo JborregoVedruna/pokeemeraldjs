@@ -1582,3 +1582,8 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
 - **Las contraseñas de Primo (2026-12-30).** EVENTS dice las cuatro palabras de cada premio para la partida guardada, y Primo las pide de dos en dos, como en el original: ocho fondos de caja y tres
   huevos. La cuenta es la de `primo_password.c`, pero con las palabras del chat fácil de GBA, así que las contraseñas de un cartucho no valen aquí. Los fondos de regalo son un añadido del motor
   (`wallpapers.bonus` y `bonusWallpapers` de la partida). Pruebas en `passwords` (core y pipeline) y `johtoPasswords` (e2e y Chromium).
+- **Las escenas del Pokémon que sigue al jugador en HeartGold, y las hojas brillantes (2026-12-30).** Al hablarle hace lo mismo que en el original: 2.598 reglas miran cómo está (PS, estado, naturaleza,
+  amistad, ánimo, lo que lleva) y dónde (mapa, casilla, hora, tiempo, gente cerca, objetos escondidos) y eligen una de sus 1.023 escenas, con sus gestos, bocadillos, gritos, textos y preguntas
+  (`FollowerTalk`, `follower_talk.json`; función del motor `followers.scenes`, apagada en los otros juegos). Su ánimo se guarda y se le pasa andando. Algunas dan accesorios de la Caja Moda
+  (`Wardrobe`, `wardrobe.json`) y otras, una hoja brillante: se ven en su ficha, y con las cinco el amigo de Pueblo Primavera hace la corona y da el diploma, en la pantalla del de la Pokédex.
+  **Arreglado de paso:** el diploma regional de Rojo Fuego y el de HeartGold decían HOENN. Pruebas en `followerTalk` y `wardrobe` (core y pipeline) y `johtoFollower` (e2e y Chromium).

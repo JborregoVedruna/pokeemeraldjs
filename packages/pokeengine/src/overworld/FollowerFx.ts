@@ -1,9 +1,10 @@
 import Phaser from 'phaser';
-import { FOLLOWER_EMOTIONS, type FollowerEmotion } from '@pokejs/core';
+import { FOLLOWER_EMOTIONS, FOLLOWER_EXTRA_EMOTES, type FollowerEmotion, type FollowerExtraEmote } from '@pokejs/core';
 import { DEPTH } from '../constants';
 
 const FRAME_MS = 1000 / 60;
 const EMOTES = 'field_effects:emotes';
+const EXTRA_EMOTES = 'field_effects:emotes_extra';
 /** sSpriteAnim_Emotes*: los dos dibujos de cada ánimo y cuánto se ve cada uno. */
 const EMOTE_FRAMES = [[0, 30], [1, 25], [0, 30]] as const;
 
@@ -14,17 +15,20 @@ type Actor = Phaser.GameObjects.Sprite;
 const wait = (scene: Phaser.Scene, frames: number): Promise<void> => new Promise((resolve) => scene.time.delayedCall(frames * FRAME_MS, () => resolve()));
 
 /** ¿Es uno de los ánimos del Pokémon que sigue al jugador? */
-export const isFollowerEmote = (emote: string): emote is FollowerEmotion => (FOLLOWER_EMOTIONS as readonly string[]).includes(emote);
+export const isFollowerEmote = (emote: string): emote is FollowerEmotion | FollowerExtraEmote => ([...FOLLOWER_EMOTIONS, ...FOLLOWER_EXTRA_EMOTES] as readonly string[]).includes(emote);
 
 /** FLDEFF_EMOTE: el bocadillo de su ánimo, que salta sobre su cabeza (SpriteCB_TrainerIcons) y se mueve. */
-export const showFollowerEmote = async (scene: Phaser.Scene, load: Load, actor: Actor, emote: FollowerEmotion): Promise<void> => {
+export const showFollowerEmote = async (scene: Phaser.Scene, load: Load, actor: Actor, emote: FollowerEmotion | FollowerExtraEmote): Promise<void> => {
+  // Los de siempre van en una hoja y los que trae cada juego, en otra, con más sitio alrededor.
+  const extra = (FOLLOWER_EXTRA_EMOTES as readonly string[]).indexOf(emote);
+  const [key, file, size] = extra < 0 ? [EMOTES, 'emotes', 16] as const : [EXTRA_EMOTES, 'emotes_extra', 32] as const;
   await load(() => {
-    if (!scene.textures.exists(EMOTES)) scene.load.spritesheet(EMOTES, 'field_effects/emotes.png', { frameWidth: 16, frameHeight: 16 });
+    if (!scene.textures.exists(key)) scene.load.spritesheet(key, `field_effects/${file}.png`, { frameWidth: size, frameHeight: size });
   }).catch(() => undefined);
-  if (!scene.textures.exists(EMOTES)) return;
-  const base = FOLLOWER_EMOTIONS.indexOf(emote) * 2;
+  if (!scene.textures.exists(key)) return;
+  const base = (extra < 0 ? (FOLLOWER_EMOTIONS as readonly string[]).indexOf(emote) : extra) * 2;
   const above = (): number => actor.y - actor.displayHeight / 2 - 16;
-  const bubble = scene.add.sprite(actor.x, above(), EMOTES, base).setDepth(DEPTH.overhead + 1);
+  const bubble = scene.add.sprite(actor.x, above(), key, base).setDepth(DEPTH.overhead + 1);
   let offset = 0;
   let velocity = -5;
   const timer = scene.time.addEvent({

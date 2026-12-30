@@ -1097,7 +1097,8 @@ catarata salen inclinadas. Se anda igual; enderezarlas como en los interiores de
 - Hecho: los dos de la guardería pasean por el jardín de la casa; la señal de los Unown saca antes las letras que faltan; el marinero del S.S. Aqua se gira; la carta del Spearow, con su texto.
 - Hecho: las contraseñas de Primo: EVENTS las dice, y se le escriben a Primo como en el original.
 - Enderezar las paredes inclinadas junto a las cataratas y quitar la franja cortada entre zonas del Safari, mapa a mapa.
-- Las hojas brillantes (con su corona y su diploma), la Caja Moda (con botones) y Chatot con el micrófono, adaptados a GBA.
+- La Caja Moda (con botones; los accesorios ya se consiguen y se guardan, falta vestir y ver las fotos) y Chatot con el micrófono, adaptados a GBA. Hechas: las hojas brillantes, con su corona y su
+  diploma, y las escenas del Pokémon que sigue al jugador.
 - Todo lo que falta de expansion (tabla «Comparación»).
 - No se hacen: el Parque Compi y el Geonet.
 
@@ -1122,8 +1123,7 @@ Spearow prestado es una de GBA, con el texto de la suya.
 
 - *FASE MULTIJUGADOR*: Salón Unión, Wi-Fi, GTS, terminal global, avatares, mezcla de registros, combates por cable, Regalo Misterioso, clasificaciones con otros jugadores, los
   otros diez rivales de la Casa del Entrenador.
-- *No se hacen*: el Parque Compi (traía Pokémon de cartuchos de GBA), lo que solo es con el lápiz (Caja Moda y adornos de las fotos), grabar a Chatot con el micrófono, el Geonet,
-  las hojas brillantes (con su corona y su diploma), que solo se ven en el resumen de la DS.
+- *No se hacen*: el Parque Compi (traía Pokémon de cartuchos de GBA), lo que solo es con el lápiz (los adornos de las fotos), el Geonet.
 
 **Detalles que no casan del todo:** en la Zona Safari, entre dos zonas
 pegadas de lado se pierde una franja de 2 a 4 puntos de las copas de los árboles de la de al lado. Los premios Pokémon del casino que cambian según la versión

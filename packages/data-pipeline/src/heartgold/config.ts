@@ -175,7 +175,7 @@ export const gameConfig = (base: GameConfig, { source, spawns, place, sections, 
     // El Pokémon que va el primero acompaña al jugador, como en HeartGold.
     features: { ...(base.features ?? {}), 'mapPreview.enabled': false, 'followers.enabled': true, 'fieldMoves.rockClimb': true, 'encounters.byTime': true, 'shiny.alwaysFlag': SHINY_FLAG } as GameConfig['features'],
     mapPreviews: [],
-    followers: { ...followers, gymMusic: ['seq_gs_gym'], gymTypes: GYMS, mapSections: sections, conditional: (followers?.conditional ?? []).filter((c) => !JSON.stringify(c).includes('"map_section"')) } as GameConfig['followers'],
+    followers: { ...followers, scenes: true, gymMusic: ['seq_gs_gym'], gymTypes: GYMS, mapSections: sections, conditional: (followers?.conditional ?? []).filter((c) => !JSON.stringify(c).includes('"map_section"')) } as GameConfig['followers'],
     caps: {
       level: [...CAPS.map((value, i) => ({ flag: badgeFlag(String(i)), value })), { flag: 'FLAG_IS_CHAMPION', value: 50 }], evs: base.caps?.evs ?? [],
     } as GameConfig['caps'],

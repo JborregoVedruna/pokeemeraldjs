@@ -1,6 +1,6 @@
 import type { ScratchCardsView } from '../overworld/ScratchCardsScreen';
 import type { ScratchCard, TilePuzzleGame, TilePuzzleRules, MachineClip, MachineRide, CameraSpot, MapDescent, MapStage, MessageOptions, BringPickView, MiningController, SpeechInk, LineSlotsGame, PhotoAlbumController, SealCaseController, AreaBoardController, AreaObjectsController, MapMachine, FlipCardsGame, Film } from '@pokejs/core';
-import type { DexNavSearchView } from '@pokejs/core';
+import type { DexNavSearchView, DiplomaView } from '@pokejs/core';
 import { playBattleTransition } from '../battle/BattleTransitions';
 import { EvolutionScene, openEvolution } from '../scenes/EvolutionScene';
 import type { BattleCatalog, WarpEffect, TradeView, EvolutionView, BattleTransitionView, DemoBattleStep, BardPerformance } from '@pokejs/core';
@@ -376,7 +376,7 @@ export class PhaserRenderer implements IRendererPort {
   }
 
   /** El diploma de la Pokédex completa. */
-  async showDiploma(view: { readonly playerName: string; readonly national: boolean }): Promise<void> {
+  async showDiploma(view: DiplomaView): Promise<void> {
     await openMenu(this.game, { kind: 'diploma', view });
   }
 

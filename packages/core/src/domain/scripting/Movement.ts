@@ -39,13 +39,19 @@ export type MovementStep =
   | { readonly kind: 'face_original' }
   | { readonly kind: 'delay'; readonly frames: number }
   | { readonly kind: 'emote'; readonly emote: Emote }
+  /** Se ve unos puntos fuera de su casilla (contados desde ella) y se queda así ese rato. */
+  | { readonly kind: 'shift'; readonly x: number; readonly y: number; readonly frames: number }
   | { readonly kind: 'visibility'; readonly visible: boolean }
   /** Animación de un objeto al usar un movimiento de campo (árbol cortado, roca rota). */
   | { readonly kind: 'field_anim'; readonly anim: 'cut_tree' | 'rock_smash' }
   | { readonly kind: 'ignored'; readonly raw: string };
 
 /** Los bocadillos sobre la cabeza: los de las escenas y los ánimos del Pokémon que sigue al jugador. */
-export type Emote = 'exclamation' | 'question' | 'heart' | 'double_exclamation' | 'x' | FollowerEmotion;
+export type Emote = 'exclamation' | 'question' | 'heart' | 'double_exclamation' | 'x' | FollowerEmotion | FollowerExtraEmote;
+
+/** Otros ánimos, que solo trae el juego que los usa (`field_effects/emotes_extra.png`): con una gota de sudor, llorando y durmiendo. */
+export const FOLLOWER_EXTRA_EMOTES = ['sweat', 'crying', 'asleep'] as const;
+export type FollowerExtraEmote = (typeof FOLLOWER_EXTRA_EMOTES)[number];
 
 /**
  * La animación afín de Groudon y Kyogre mientras andan (sAffineAnimTable_KyogreGroudon): al despertar bajan ladeándose

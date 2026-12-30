@@ -263,6 +263,11 @@ export const runSummary = async (ctx: MenuContext, initialParty: readonly Pokemo
     }
     // CreateMonMarkingsSprite: en (60, 26).
     objects.push(scene.add.image(60, 26, markingsTexture('summary'), mon.markings ?? 0).setDepth(MENU_DEPTH + 1.5).setScrollFactor(0));
+    // Las hojas brillantes, al pie del retrato, o la corona si ya la tiene (PokemonSummary_UpdateShinyLeafSprites).
+    if (!egg && mon.tokens?.length && (await image('summary:tokens', 'summary/tokens.png', { w: 32, h: 32 }))) {
+      const leaves = mon.crown ? [[40, 1] as const] : mon.tokens.map((n) => [20 + (n - 1) * 10, 0] as const);
+      for (const [x, frame] of leaves) objects.push(scene.add.image(x, 90, 'summary:tokens', frame).setDepth(MENU_DEPTH + 2.5).setScrollFactor(0));
+    }
     if (shown === null && scene.textures.exists('bring_pick:unknown_icon')) objects.push(scene.add.image(40, 64, 'bring_pick:unknown_icon', 0).setDepth(MENU_DEPTH + 2).setScrollFactor(0));
     put(8, 12 * 8 + 1, shown === null ? unknown : monName(catalog, mon), 1);
     // Mirando un movimiento, la ventana EFFECT tapa la especie, el nivel y la Poké Ball (PSS_LABEL_WINDOW_PORTRAIT_SPECIES).

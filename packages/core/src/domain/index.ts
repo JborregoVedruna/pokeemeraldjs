@@ -74,6 +74,8 @@ export * from './photos/Photos';
 export * from './seals/Seals';
 export * from './scripting/Particles';
 export * from './passwords/Passwords';
+export * from './world/FollowerTalk';
+export * from './fashion/Wardrobe';
 export * from './safari/SafariAreas';
 export * from './world/MapBlocks';
 export * from './player/Outfit';

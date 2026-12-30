@@ -32,6 +32,7 @@ import { DexNavService } from '../dexnav/DexNavService';
 import { VisibleWildService } from '../world/VisibleWildService';
 import { rareFishingSpot } from '../../domain/world/RareFishing';
 import { outbreakEncounter } from '../../domain/tv/TvNews';
+import { WardrobeService } from '../fashion/WardrobeService';
 import { FollowerService, type FollowedStep } from '../follower/FollowerService';
 import { pyramidBagFull } from '../../domain/frontier/Pyramid';
 import type { DemoBattleConfig } from '../../domain/battle/DemoBattle';
@@ -154,7 +155,7 @@ type HealPoint = { readonly mapId: string; readonly x: number; readonly y: numbe
 
 const FRAME_MS = 1000 / 60;
 /** Las funciones de `mon` que abren una pantalla. */
-const MON_SCREENS: ReadonlySet<string> = new Set(['tutor_choose', 'choose_move', 'relearn', 'teach']);
+const MON_SCREENS: ReadonlySet<string> = new Set(['tutor_choose', 'choose_move', 'relearn', 'teach', 'show_bond']);
 /** Longitud máxima de un mote (POKEMON_NAME_LENGTH). */
 /** BattleOutcome -> B_OUTCOME_* de pokeemerald. */
 const BATTLE_OUTCOME: Readonly<Record<string, number>> = { win: 1, lose: 2, draw: 3, fled: 4, opponent_fled: 6, caught: 7, forfeited: 9 };
@@ -214,7 +215,11 @@ export class ScriptRunner {
     private readonly startTrainerBattle: StartTrainerBattle = async () => false,
     private readonly clock: IClockPort | null = null,
   ) {
-    this.followers = new FollowerService(session, repository, presenter, random, () => this.gameConfig(), { hour: () => this.hour(), mapMusic: () => this.mapMusic(), playSound: (id) => this.audio.playSound(id) });
+    this.wardrobe = new WardrobeService(session, repository, presenter, audio, random);
+    this.followers = new FollowerService(session, repository, presenter, random, () => this.gameConfig(), { hour: () => this.hour(), mapMusic: () => this.mapMusic(), playSound: (id) => this.audio.playSound(id),
+      day: () => new Date(this.clock?.now() ?? Date.now()).getDate(), playCry: (species) => this.audio.playCry(species), fanfare: (id) => void this.audio.playFanfare(id),
+      giveAccessory: (id) => this.wardrobe.receive(id),
+    });
     this.visibleWild = new VisibleWildService(session, repository, overworld, presenter, audio, random, () => this.gameConfig(), {
       now: () => this.clock?.now() ?? Date.now(),
       context: () => this.encounterContext(),
@@ -301,6 +306,7 @@ export class ScriptRunner {
       constantName: (prefix, value) => this.engine?.constantName(prefix, value),
       partyChanged: () => this.events.publish({ type: 'party.changed', party: this.session.requirePlayer().data.party }),
       section: () => this.session.currentMap?.data.regionMapSection ?? null,
+      showBond: async (bond) => this.presenter.showDiploma?.({ playerName: this.session.requirePlayer().data.name, national: false, bond }),
       learnMove: async (mon, moveId) => (await this.evolution?.learnMove(mon.uid, moveId, 'box')) ?? false,
       relearn: (slot) => this.teachRelearnerAt({ area: 'party', index: slot }, false, { kind: 'level', script: true }),
       relearnable: async (slot) => (await this.relearnableAt({ area: 'party', index: slot }, 'level', true)).length,
@@ -337,6 +343,9 @@ export class ScriptRunner {
 
   /** Las competiciones de Pokémon y el zumo. */
   readonly athletics: AthleticsService;
+  /** Los accesorios y los fondos para vestir a los Pokémon. */
+  readonly wardrobe: WardrobeService;
+
   /** Las consultas y los cambios sobre los Pokémon del jugador (`mon`). */
   readonly monOrders: MonOrders;
   /** Los retos de combates seguidos: sus reglas y sus pantallas. */
@@ -4374,6 +4383,9 @@ export class ScriptRunner {
       case 'npc_face':
         await this.followers.faceEachOther();
         return same;
+      case 'mood':
+        await this.followers.addMood(effect.by);
+        return same;
       case 'npc_partner':
         this.followers.setPartner(effect.partner);
         return same;
@@ -5122,6 +5134,12 @@ export class ScriptRunner {
         return { run: patched, pendingMoves: [], messageOpen: /open_bag|open_case|show_question|get_answer|set_custom/.test(effect.action) ? false : messageOpen };
       }
       case 'mon_order': return this.monOrder(effect, run, pendingMoves, messageOpen, opts);
+      case 'wardrobe': {
+        const out = await this.wardrobe.run(effect.name, effect.args);
+        if (!out) this.events.publish({ type: 'script.unsupported', op: 'wardrobe', detail: effect.name });
+        const stored = this.storeVar(run, effect.resultVar, out?.value);
+        return { run: out?.strVars ? (await this.engineReady()).patch(stored, { strVars: out.strVars }) : stored, pendingMoves, messageOpen };
+      }
       case 'athletics': return this.athleticsCall(effect, run, pendingMoves, messageOpen, opts);
       case 'challenge': return this.challengeCall(effect, run, pendingMoves, messageOpen, opts);
       case 'field_special': {

@@ -243,9 +243,10 @@ export class EvolutionService {
     if (player.data.party.length >= 6 || (ball && player.inventory.quantityOf(ItemId(ball)) < 1)) return;
     const species = await this.data.getSpecies(speciesId);
     const stats = monStats(species, parent);
-    // CreateShedinja: copia del Pokémon sin mote ni objeto, con su Poké Ball.
+    // CreateShedinja: copia del Pokémon sin mote ni objeto ni hojas brillantes, con su Poké Ball.
+    const { tokens: _tokens, crown: _crown, ...kept } = parent;
     const copy: PokemonData = {
-      ...parent,
+      ...kept,
       uid: `${parent.uid}-split` as PokemonUid,
       speciesId,
       nickname: null,

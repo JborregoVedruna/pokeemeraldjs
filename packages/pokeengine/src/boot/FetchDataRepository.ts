@@ -21,7 +21,7 @@ import {
   type EasyChatData,
   type TrainerHillData,
   type TrainerTowerData,
-  type AthleticsData, type FrontierData, type ChallengeData,
+  type AthleticsData, type FollowerTalkData, type FrontierData, type ChallengeData, type WardrobeData,
   type DecorationData,
   type BerryData,
   type FeatureConfig,
@@ -178,6 +178,14 @@ export class FetchDataRepository implements IDataRepositoryPort {
   /** Los retos de combates seguidos (challenges.json). */
   getChallenges(): Promise<ChallengeData> {
     return this.json<ChallengeData>('challenges.json');
+  }
+  /** Las escenas del Pokémon que sigue al jugador (follower_talk.json). */
+  getFollowerTalk(): Promise<FollowerTalkData> {
+    return this.json<FollowerTalkData>('follower_talk.json');
+  }
+  /** Los accesorios y los fondos para vestir a los Pokémon (wardrobe.json). */
+  getWardrobe(): Promise<WardrobeData> {
+    return this.json<WardrobeData>('wardrobe.json');
   }
   /** Las competiciones de Pokémon (athletics.json). */
   getAthletics(): Promise<AthleticsData> {

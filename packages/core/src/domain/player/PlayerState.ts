@@ -108,6 +108,10 @@ export interface PlayerStateData {
   readonly boxNames?: readonly string[];
   /** Fondo de cada caja (id de WallpaperRules; sin valor = el de por defecto). */
   readonly boxWallpapers?: readonly number[];
+  /** El ánimo del Pokémon que lo sigue (MON_DATA_MOOD), de −127 a 127. Con otro Pokémon detrás, vuelve a cero. */
+  readonly followerMood?: { readonly uid: string; readonly value: number };
+  /** Los accesorios y los fondos para vestir a los Pokémon. */
+  readonly wardrobe?: import('../fashion/Wardrobe').WardrobeState;
   /** Los fondos de caja de regalo que tiene (WallpaperRules.bonus). */
   readonly bonusWallpapers?: readonly number[];
   /** Frase de Walda y el fondo que ha dado (walda_phrase.c). */

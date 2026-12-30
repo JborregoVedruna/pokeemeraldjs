@@ -13,8 +13,8 @@ export interface CellFiles {
   readonly cells: Buffer;
 }
 
-/** El dibujo número `index`, en un cuadro de `size` puntos con su origen en el centro. Las piezas pueden ser de 16 o de 256 colores. */
-export const drawCell = ({ tiles, palette, cells }: CellFiles, index: number, size: number): Texture => {
+/** El dibujo número `index`, en un cuadro de `size` puntos con su origen en el centro. Con `bank`, todas las piezas usan esa paleta en vez de la suya. Las piezas pueden ser de 16 o de 256 colores. */
+export const drawCell = ({ tiles, palette, cells }: CellFiles, index: number, size: number, bank: number | null = null): Texture => {
   const colors = readPalette(palette);
   const data = tiles.subarray(0x30);
   const rgba = new Uint8Array(size * size * 4);
@@ -43,7 +43,7 @@ export const drawCell = ({ tiles, palette, cells }: CellFiles, index: number, si
       const px = size / 2 + left + (!rotated && b & 0x1000 ? width - 1 - x : x);
       const py = size / 2 + top + (!rotated && b & 0x2000 ? height - 1 - y : y);
       if (px < 0 || py < 0 || px >= size || py >= size) continue;
-      rgba.set([...(colors[wide ? color : (c >> 12) * 16 + color] ?? [0, 0, 0]), 255], (py * size + px) * 4);
+      rgba.set([...(colors[wide ? color : (bank ?? c >> 12) * 16 + color] ?? [0, 0, 0]), 255], (py * size + px) * 4);
     }
   }
   return { width: size, height: size, rgba };
