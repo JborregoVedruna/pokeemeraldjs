@@ -1,5 +1,5 @@
-import { MACHINE_PROPS } from './props';
-import { LAND_SIZE, UNITS, groundUnder } from './land';
+import { HEALING, HEALING_PROPS, MACHINE_PROPS } from './props';
+import { LAND_SIZE, UNITS, groundUnder, onWall } from './land';
 import { NO_LAND, type Place } from './matrix';
 import { readModel, type Material, type Model } from './model';
 import { emptyView, project, type Placed, type View } from './project';
@@ -9,6 +9,8 @@ import type { HeartGoldWorld } from './world';
 
 /** Cuánto sube en pantalla cada unidad de altura. */
 const RISE = 0.75;
+/** Lo que levanta menos que esto de una máquina se queda detrás del mostrador que tiene delante. */
+const SKIRT = 4;
 /** Adornos que no son del mapa sino efectos que se mueven por encima (viento, luces, sombras de los árboles). */
 const EFFECTS = /^(wind|dmybox|time_anime|snap_camera)|kokage|light$/;
 
@@ -62,14 +64,18 @@ export class Scenery {
       const ground = (x: number, y: number, z: number): number => groundUnder(land.plates, x - ox, y, z - oz) ?? y;
       const terrain = this.model(`land/${id}`, () => land.model);
       if (terrain) out.push({ model: terrain.model, at: [ox, 0, oz], scale: [1, 1, 1], paint: this.painter(terrain.own, landSet), ground });
+      // ¿Tapa la pared del piso de arriba lo de curar?
+      const hidden = archive === 'a/1/4/8' && land.buildings.some((b) => HEALING_PROPS.has(b.id) && onWall(land.plates, ...b.at));
       for (const b of land.buildings) {
         // Los que se mueven van aparte (machines.ts).
         if (archive === 'a/1/4/8' && MACHINE_PROPS.has(b.id)) continue;
         const building = this.model(`${archive}/${b.id}`, () => world.source.narc(archive)[b.id]);
         if (!building || EFFECTS.test(building.model.name)) continue;
-        const at = [ox + b.at[0], b.at[1], oz + b.at[2]] as const;
-        const base = ground(...at);
-        out.push({ model: building.model, at, scale: b.scale, paint: this.painter(building.own, buildingSet), ground: () => base });
+        // La pantalla de curar cuelga de la pared; lo demás está de pie en su sitio.
+        const wall = hidden && b.id === HEALING.screen ? onWall(land.plates, ...b.at) : null;
+        const at = [ox + b.at[0], b.at[1], oz + (wall?.z ?? b.at[2])] as const;
+        const base = wall?.ground ?? ground(...at);
+        out.push({ model: building.model, at, scale: b.scale, paint: this.painter(building.own, buildingSet), ground: () => base, ...(hidden && HEALING_PROPS.has(b.id) ? { front: wall ? -Infinity : base + SKIRT } : {}) });
       }
     }
     return out;

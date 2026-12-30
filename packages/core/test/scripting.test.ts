@@ -244,6 +244,7 @@ describe('ScriptEngine', () => {
     expect(formatScriptText('A\\lB', { playerName: '', rivalName: '', strVars: [] })).toEqual(['A\nB']);
     expect(parseMovementStep('walk_in_place_faster_left')).toEqual({ kind: 'walk_in_place', direction: 'left', speed: 'faster' });
     expect(parseMovementStep('jump_2_down')).toEqual({ kind: 'jump', direction: 'down', distance: 2 });
+    expect([parseMovementStep('player_hand_over'), parseMovementStep('player_take_back')]).toEqual([{ kind: 'hand_over', give: true }, { kind: 'hand_over', give: false }]);
     expect(parseMovementStep('disable_jump_landing_ground_effect')).toEqual({ kind: 'landing_effect', on: false });
   });
 

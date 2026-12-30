@@ -50,10 +50,16 @@ export const itemId = (constant: string, machines: ReadonlyMap<string, string>):
 /** Los nombres de las clases de entrenador. */
 export const CLASS_NAME_BANK = '0730';
 
+/** Los dibujos de quien juega al dejar sus Poké Balls en un mostrador y al recogerlas. */
+export const PLAYER_HANDING = { male: 'banzaihero', female: 'banzaiheroine' } as const;
+
+/** Los efectos de guion de las dos máquinas donde se ponen las Poké Balls: la de los Centros Pokémon y la del Salón de la Fama. */
+export const [HEAL_EFFECT, HALL_EFFECT] = ['FLDEFF_POKECENTER_HEAL', 'FLDEFF_HALL_OF_FAME_RECORD_FRLG'] as const;
+
 /** Los trajes que se pone, por cómo los llaman los guiones (`PLAYER_TRANSITION_*`): el de los malos y el del Pokéathlon. */
 export const OUTFITS = {
-  ROCKET: { flag: 'FLAG_SYS_ROCKET_COSTUME', state: 3, male: 'rhero', female: 'rheroine' },
-  POKEATHLON: { flag: 'FLAG_ATHLETE_OUTFIT', state: 6, male: 'pkthhero', female: 'pkthheroine' },
+  ROCKET: { flag: 'FLAG_SYS_ROCKET_COSTUME', state: 3, male: 'rhero', female: 'rheroine', handing: { male: 'rbanzaihero', female: 'rbanzaiine' } },
+  POKEATHLON: { flag: 'FLAG_ATHLETE_OUTFIT', state: 6, male: 'pkthhero', female: 'pkthheroine', handing: PLAYER_HANDING },
 } as const;
 
 /** Las variables que dicen dónde está cada mecanismo de los gimnasios: se vuelven a poner como al principio cada vez que se entra. */

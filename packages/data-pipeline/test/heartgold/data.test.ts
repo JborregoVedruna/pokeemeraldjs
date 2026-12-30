@@ -87,6 +87,7 @@ describe('guiones por leer', () => {
 
   it('las velocidades y direcciones de los pasos', () => {
     expect(stepsOf([{ op: 'FaceEast', args: [] }, { op: 'WalkFasterSouth', args: ['0'] }, { op: 'LockDir', args: [] }], () => undefined)).toEqual(['face_right', 'walk_faster_down', 'lock_facing_direction']);
+    expect(stepsOf([{ op: 'PlayerGive', args: [] }, { op: 'PlayerReceive', args: [] }], () => undefined)).toEqual(['player_hand_over', 'player_take_back']);
   });
 });
 

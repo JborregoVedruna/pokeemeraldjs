@@ -10,7 +10,12 @@ export interface Placed {
   readonly paint: (material: Material) => Texture | null;
   /** La altura del suelo en ese punto del mapa: solo se sube lo que sobresale de él. */
   readonly ground: (x: number, y: number, z: number) => number;
+  /** Está delante de la pared que tiene detrás, aunque la pared sea más alta: desde esta altura para arriba se pinta por encima de ella. */
+  readonly front?: number;
 }
+
+/** Lo que se suma a la altura de lo que está delante, solo para decidir qué tapa a qué: más que cualquier pared. */
+const FRONT = 1000;
 
 /** Lo que se ve desde arriba, punto por punto. */
 export interface View {
@@ -47,7 +52,7 @@ export const project = (view: View, placed: readonly Placed[], rise: number): Vi
   const mixed = new Int32Array(width * height);
   let layer = 0;
   // Lo que deja ver lo de detrás se pinta después de lo opaco.
-  for (const translucent of [false, true]) for (const { model, at, scale, paint, ground } of placed) {
+  for (const translucent of [false, true]) for (const { model, at, scale, paint, ground, front } of placed) {
     const layers = new Map<Material, number>();
     for (const { material, points } of model.triangles) {
       let own = layers.get(material);
@@ -71,8 +76,9 @@ export const project = (view: View, placed: readonly Placed[], rise: number): Vi
         const wa = 1 - wb - wc;
         if (wa < -1e-4 || wb < -1e-4 || wc < -1e-4) continue;
         const mix = (f: (v: Flat) => number): number => f(a) * wa + f(b) * wb + f(c) * wc;
-        const y = mix((v) => v.y);
+        const high = mix((v) => v.y);
         const i = py * width + px;
+        const y = front !== undefined && high >= front ? high + FRONT : high;
         if (y < (level[i] ?? 0) - 1e-3) continue;
         let color: readonly number[] = [255, 255, 255, 255];
         let frames: readonly (readonly number[])[] | null = null;

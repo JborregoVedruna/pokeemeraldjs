@@ -46,6 +46,7 @@ const ORDERS: readonly (readonly [theirs: string, ours: string])[] = [
   ['Call _0216', 'call Script_T20_At0216'],
   ['GoToIfUnset FLAG_WAS_TOLD_ABOUT_POKERUS, _034D', 'goto_if_unset FLAG_WAS_TOLD_ABOUT_POKERUS Script_T20_At034D'],
   ['PartyCountNotEgg VAR_SPECIAL_x8006', 'copyvar VAR_0x8010 VAR_RESULT; specialvar VAR_RESULT CountPartyNonEggMons; copyvar VAR_0x8006 VAR_RESULT; copyvar VAR_RESULT VAR_0x8010'],
+  ['HallOfFameAnim VAR_SPECIAL_RESULT', 'dofieldeffect FLDEFF_HALL_OF_FAME_RECORD_FRLG; waitfieldeffect FLDEFF_HALL_OF_FAME_RECORD_FRLG'],
   ['PokeCenAnim VAR_SPECIAL_x8006', 'dofieldeffect FLDEFF_POKECENTER_HEAL; waitfieldeffect FLDEFF_POKECENTER_HEAL'],
   ['GetPartyLeadAlive VAR_SPECIAL_x8008', 'specialvar VAR_0x8008 GetFirstAbleMon'],
   ['HealParty', 'special HealPlayerParty'],

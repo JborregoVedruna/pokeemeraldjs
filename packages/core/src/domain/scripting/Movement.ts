@@ -34,6 +34,8 @@ export type MovementStep =
   | { readonly kind: 'animate'; readonly on: boolean }
   /** Un fotograma del sprite durante un tiempo y vuelta al quieto mirando abajo (nurse_joy_bow: sAnim_NurseBow). */
   | { readonly kind: 'pose'; readonly frame: number; readonly frames: number }
+  /** El jugador deja sus Poké Balls sobre el mostrador (`give`) o las recoge, con sus dibujos para eso si los hay. */
+  | { readonly kind: 'hand_over'; readonly give: boolean }
   | { readonly kind: 'face_original' }
   | { readonly kind: 'delay'; readonly frames: number }
   | { readonly kind: 'emote'; readonly emote: Emote }
@@ -82,6 +84,7 @@ export const parseMovementStep = (raw: string): MovementStep => {
   if (raw === 'face_away_player') return { kind: 'face_away_player' };
   // sAnim_NurseBow: fotograma 0 (8), 9 (32) y 0 (8), mirando abajo.
   if (raw === 'nurse_joy_bow') return { kind: 'pose', frame: 9, frames: 32 };
+  if (raw === 'player_hand_over' || raw === 'player_take_back') return { kind: 'hand_over', give: raw === 'player_hand_over' };
   if (raw === 'disable_anim' || raw === 'restore_anim') return { kind: 'animate', on: raw === 'restore_anim' };
   // ride_water_current_* (InitMovementNormal a MOVE_SPEED_FAST_2, con la animación de andar).
   m = new RegExp(`^ride_water_current_${DIR}$`).exec(raw);

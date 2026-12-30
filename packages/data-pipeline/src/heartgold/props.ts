@@ -9,6 +9,11 @@ import type { Texture, TextureSet } from './textures';
 /** Los adornos que mueven los guiones: el mapa se dibuja sin ellos (ver machines.ts). */
 export const MACHINE_PROPS: ReadonlySet<number> = new Set([115, 116, 117, 122, 173, 175, 199, 200]);
 
+/** Lo de curar de los Centros Pokémon: la bandeja donde se ponen las bolas y la pantalla de la pared. */
+export const HEALING = { tray: 0x24, screen: 0x25 } as const;
+/** Lo mismo, para mirar si un adorno es de esos: si detrás tienen la pared del piso de arriba, se pintan por encima de ella. */
+export const HEALING_PROPS: ReadonlySet<number> = new Set(Object.values(HEALING));
+
 /** Cómo se pinta uno: sus animaciones y el fotograma, cuántos cuartos de vuelta lleva y a qué tamaño. */
 export interface PropPose {
   readonly animations?: readonly Buffer[];

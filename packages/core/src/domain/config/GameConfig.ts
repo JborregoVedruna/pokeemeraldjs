@@ -1431,6 +1431,8 @@ export interface BallMachineMonitor {
   readonly hold?: number;
   /** Brilla con las bolas (usa su paleta): cada fila de su hoja es un dibujo, con las 9 fases del brillo una al lado de otra. */
   readonly glows?: boolean;
+  /** En qué punto de cada mapa está, si no es siempre el mismo respecto a la máquina: su centro se mide desde ahí. */
+  readonly places?: Readonly<Record<string, readonly [number, number]>>;
 }
 
 /** Máquina de bolas que brillan (CreateGlowingPokeballsEffect de field_effect.c). */
@@ -1441,6 +1443,12 @@ export interface BallMachine {
   readonly fanfare: boolean;
   readonly countEggs: boolean;
   readonly ballSound: string;
+  /** Lo que se aparta cada bola de la primera, en puntos. Sin ello, dos columnas de tres, como en GBA. */
+  readonly offsets?: readonly (readonly [number, number])[];
+  /** Cada cuántos fotogramas se pone una bola (25 si no se dice). */
+  readonly pace?: number;
+  /** En qué punto de cada mapa está la máquina: las bolas y los monitores se miden desde ahí y no desde la esquina de la pantalla. En un mapa que no esté aquí no se ve nada. */
+  readonly places?: Readonly<Record<string, readonly [number, number]>>;
 }
 
 /** Un puzle de movimiento de campo (ShouldDoBraille*Effect + DoBraille*Effect). */

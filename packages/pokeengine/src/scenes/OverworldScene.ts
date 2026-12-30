@@ -1744,12 +1744,24 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
       hooks.fanfare();
       return;
     }
-    const OFFSETS = [[0, 0], [6, 0], [0, 4], [6, 4], [0, 8], [6, 8]] as const;
-    const depth = DEPTH.overhead - 1;
+    // Las que se miden desde la máquina de este mapa se quedan en él; las demás, fijas en la pantalla.
+    const place = machine.places ? machine.places[String(this.shownMap?.id ?? '')] : ([0, 0] as const);
+    if (!place) {
+      hooks.fanfare();
+      return;
+    }
+    const [scroll, pace] = [machine.places ? 1 : 0, machine.pace ?? 25];
+    const OFFSETS = machine.offsets ?? [[0, 0], [6, 0], [0, 4], [6, 4], [0, 8], [6, 8]];
+    // La máquina del mapa puede estar pintada con lo que tapa al jugador: entonces van por encima.
+    const depth = DEPTH.overhead + (machine.places ? 1 : -1);
     const balls: Phaser.GameObjects.Image[] = [];
     const monitors = machine.monitors
       .filter((m) => this.textures.exists(monitorKey(m.image)))
-      .map((m) => ({ ...m, sprite: this.add.image(m.x, m.y, monitorKey(m.image), 0).setScrollFactor(0).setDepth(depth).setVisible(false) }));
+      .map((m) => {
+        // Cada uno, desde su propio sitio en este mapa o, si no lo tiene, desde el de la máquina.
+        const [x, y] = m.places?.[String(this.shownMap?.id ?? '')] ?? place;
+        return { ...m, sprite: this.add.image(x + m.x, y + m.y, monitorKey(m.image), 0).setScrollFactor(scroll).setDepth(depth).setVisible(false) };
+      });
     // Lo que dura cada uno desde que se encienden.
     const lasts = (m: BallMachine['monitors'][number]): number => (m.mode === 'sequence' ? (m.frames?.length ?? 0) * (m.hold ?? 8) : 128);
     const monitorsLast = Math.max(0, ...monitors.map(lasts));
@@ -1780,9 +1792,9 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
         switch (state) {
           case 0: // PlaceBalls
             if (timer === 0 || --timer === 0) {
-              timer = 25;
+              timer = pace;
               const [dx, dy] = OFFSETS[counter] ?? [0, 0];
-              balls.push(this.add.image(machine.firstBall[0] + dx, machine.firstBall[1] + dy, ballKey, 0).setScrollFactor(0).setDepth(depth));
+              balls.push(this.add.image(place[0] + machine.firstBall[0] + dx, place[1] + machine.firstBall[1] + dy, ballKey, 0).setScrollFactor(scroll).setDepth(depth));
               counter++;
               left--;
               hooks.ball();
@@ -3041,6 +3053,22 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
         await this.wait(step.frames * FRAME_MS);
         this.faceActor(actor, 'down');
         await this.wait(8 * FRAME_MS);
+        return;
+      }
+      case 'hand_over': {
+        // La hoja trae seis dibujos para dejarlas y otros seis para recogerlas, de cuatro fotogramas cada uno.
+        const sheet = this.playerSheets()['handing'];
+        if (actor !== this.player || !this.player || !sheet || !this.textures.exists(charTexture(sheet))) return;
+        const [player, first] = [this.player, step.give ? 0 : 6];
+        player.setTexture(charTexture(sheet), first);
+        for (let i = 0; i < 6; i++) {
+          player.setFrame(first + i);
+          await this.wait(4 * FRAME_MS);
+        }
+        // Tras dejarlas se queda con las manos en el mostrador; tras recogerlas vuelve a su dibujo de siempre.
+        if (step.give) return;
+        this.playerLook(false);
+        this.faceActor(player, (player.getData('facing') as Direction | undefined) ?? 'up');
         return;
       }
       case 'animate':

@@ -11,6 +11,7 @@ import { distribute, filesIn } from '../lib/distribute';
 import { decodeIndexed, decodeOwnRgba, encodeRgba } from '../lib/png';
 import { mergeBank, samplesOf, songNames, type SoundBank } from './audio';
 import { extractCharacters, type Picture } from './characters';
+import { ballMachines } from './ballMachines';
 import { healScripts, visitScripts, clockScripts } from './common';
 import { gameConfig } from './config';
 import { dexAreas } from './dex';
@@ -340,6 +341,10 @@ class HeartGoldExtraction {
       Object.assign(plain, { safari: { ...plain.safari, balls: 30, steps: 0, baitAndRocks: true, scripts: { timesUp: script(2), outOfBalls: script(3), outOfBallsMidBattle: script(5), retire: script(6) }, areas } });
       this.pictures(safariPictures(source));
     }
+    // Las máquinas donde se ponen las Poké Balls. Si no se encuentran, se queda lo de la base.
+    const balls = ballMachines(world, (p) => this.frame(p));
+    for (const { path, width, height, rgba } of balls.sheets) this.write(`assets/${path}`, encodeRgba(width, height, rgba));
+    Object.assign(plain, { field: { ...plain.field, ballMachines: { ...plain.field.ballMachines, ...balls.machines } } });
     // Las dos pantallas propias del Frente Batalla.
     this.pictures(boardPictures(source));
     // Los dibujos de las pruebas.

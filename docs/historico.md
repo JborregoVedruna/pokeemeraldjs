@@ -1508,3 +1508,6 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
 - **Los encuentros cambian con la hora** (`encounters.byTime`): no estaba encendido y los Pokémon nocturnos no salían nunca.
 - **La Pokédex.** El ÁREA enseñaba el mapa de Hoenn; ahora, los de Johto y Kanto, que se cambian con SELECT (`regionMaps` de `pokedex_screen.json`). La valoración del Prof. Oak ya no
   cuenta a los singulares.
+- **La máquina de curar.** La pared del piso de arriba tapaba la máquina y su pantalla en los Centros Pokémon; ya se ven. Las bolas se ponen en ella, en el sitio y al ritmo del original
+  (`heartgold/ballMachines.ts` y `places`, `offsets` y `pace` de `ballMachines`), y también en el pedestal del Salón de la Fama. El jugador deja sus Poké Balls en el mostrador y las recoge
+  (paso de movimiento `hand_over`).

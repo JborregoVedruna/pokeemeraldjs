@@ -68,6 +68,17 @@ export const readLand = (data: Buffer): Land => {
 };
 
 /**
+ * Dónde se ve algo colgado de la pared del piso de arriba. Esa pared se pinta colgando del borde del piso, así que lo suyo se lleva a su plano y se mide desde
+ * la altura del piso. `null`: detrás, a menos de dos casillas, no hay ningún piso más alto.
+ */
+export const onWall = (plates: readonly Plate[], x: number, y: number, z: number): { readonly z: number; readonly ground: number } | null => {
+  const own = groundUnder(plates, x, y, z) ?? y;
+  // Los trozos de suelo de justo detrás que están más altos que el suyo; el de borde más cercano.
+  const behind = plates.filter((p) => x >= p.x0 && x <= p.x1 && p.z1 <= z && z - p.z1 < 2 * UNITS && p.heightAt(x, p.z1) > own + 1).sort((a, b) => b.z1 - a.z1)[0];
+  return behind ? { z: behind.z1, ground: behind.heightAt(x, behind.z1) } : null;
+};
+
+/**
  * La altura del suelo sobre el que está algo a la altura `y`: la placa más alta que no lo tapa y, si todas lo tapan, la más baja. Fuera de las
  * placas vale la más cercana, para lo que asoma por el borde del trozo. Sin placas, `null`.
  */

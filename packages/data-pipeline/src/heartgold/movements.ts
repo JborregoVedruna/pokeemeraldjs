@@ -13,7 +13,7 @@ const STEPS: Readonly<Record<string, string>> = {
 
 const PLAIN: Readonly<Record<string, string>> = {
   LockDir: 'lock_facing_direction', UnlockDir: 'unlock_facing_direction', SetInvisible: 'set_invisible', SetVisible: 'set_visible', PauseAnimation: 'disable_anim', ResumeAnimation: 'restore_anim',
-  EmoteExclamationMark: 'emote_exclamation_mark', EmoteExclamation2: 'emote_exclamation_mark', EmoteQuestionMark: 'emote_question_mark', NurseJoyBow: 'nurse_joy_bow', WarpOut: 'set_invisible', WarpIn: 'set_visible',
+  EmoteExclamationMark: 'emote_exclamation_mark', EmoteExclamation2: 'emote_exclamation_mark', EmoteQuestionMark: 'emote_question_mark', NurseJoyBow: 'nurse_joy_bow', PlayerGive: 'player_hand_over', PlayerReceive: 'player_take_back', WarpOut: 'set_invisible', WarpIn: 'set_visible',
 };
 
 /** ¿Es una lista de pasos y no un guion? */

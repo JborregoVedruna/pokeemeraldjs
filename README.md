@@ -978,7 +978,7 @@ apagados en los otros dos juegos.
     Ruinas Sinjoh y la de Celebi no están: son de Pokémon que solo se repartían en eventos.
 14. Wi-Fi y Salón Unión (FASE MULTIJUGADOR).
 
-**Detalles que no casan del todo:** la posición de las bolas y del monitor al curar es la de Rojo Fuego. En la Zona Safari, entre dos zonas
+**Detalles que no casan del todo:** en la Zona Safari, entre dos zonas
 pegadas de lado se pierde una franja de 2 a 4 puntos de las copas de los árboles de la de al lado. Los premios Pokémon del casino que cambian según la versión
 (Ekans y Sandshrew) son los de HeartGold: los dos se encuentran salvajes. Gulpin y Mawile solo salen en las apariciones masivas, que no están hechas.
 

@@ -30,7 +30,7 @@ const OWN_MOVES: GameConfig['fieldMoves'] = {
 /** Con el traje del Team Rocket no se puede volar, navegar, trepar ni escaparse (`FieldMove_Check*`). */
 const OUTFIT_BLOCKS = ['FIELD_MOVE_FLY', 'FIELD_MOVE_SURF', 'FIELD_MOVE_ROCK_CLIMB', 'FIELD_MOVE_TELEPORT', 'FIELD_MOVE_DIG'];
 /** Los dibujos de un traje, por postura. */
-const outfitSheets = (id: string): Readonly<Record<string, string>> => ({ normal: id, running: `${id}_running`, field_move: `${id}_field_move` });
+const outfitSheets = (id: string, handing: string): Readonly<Record<string, string>> => ({ normal: id, running: `${id}_running`, field_move: `${id}_field_move`, handing });
 
 /** El tipo de cada gimnasio, por su ciudad (lo que comenta el Pokémon que acompaña). */
 const GYMS: Readonly<Record<string, string>> = {
@@ -148,8 +148,8 @@ export const gameConfig = (base: GameConfig, { source, spawns, place, sections, 
     eventTickets: [],
     films: readFilms(source),
     mapStage: readMapStage(source),
-    outfits: Object.entries(OUTFITS).map(([id, { flag, state, male, female }]) => ({
-      flag, state, sprites: { male: outfitSheets(male), female: outfitSheets(female) }, ...(id === 'ROCKET' ? { blocks: OUTFIT_BLOCKS } : {}),
+    outfits: Object.entries(OUTFITS).map(([id, { flag, state, male, female, handing }]) => ({
+      flag, state, sprites: { male: outfitSheets(male, handing.male), female: outfitSheets(female, handing.female) }, ...(id === 'ROCKET' ? { blocks: OUTFIT_BLOCKS } : {}),
     })),
     playerGraphics: { standing: { male: 'hero', female: 'heroine' }, decorating: { male: 'hero', female: 'heroine' } },
     battleScenes: { scenes: { ...base.battleScenes?.scenes, will: 'lorelei', koga: 'agatha', bruno: 'bruno', karen: 'agatha', lance: 'lance' }, legendaries: [], maps: {} } as GameConfig['battleScenes'],

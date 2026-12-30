@@ -1,5 +1,5 @@
 /** Los personajes del mapa: las texturas de DS (mmodel) puestas en la hoja de tres columnas que usa el motor. */
-import { OUTFITS } from './ids';
+import { OUTFITS, PLAYER_HANDING } from './ids';
 import type { CharacterSpriteIndex } from '../extractors/characters';
 import { encodeRgba } from '../lib/png';
 import { speciesId } from './ids';
@@ -123,7 +123,7 @@ export const extractCharacters = (source: HeartGoldSource, base: CharacterSprite
     save(`${look.normal}_field_move`, [4, 5, 4, 7, 4].flatMap((i) => normal?.[i] ?? []), 5);
     return [gender, {
       normal: look.normal, mach_bike: look.bike, acro_bike: look.bike, surfing: look.surf, underwater: look.surf, running: `${look.normal}_running`,
-      fishing: look.fish, field_move: `${look.normal}_field_move`,
+      fishing: look.fish, field_move: `${look.normal}_field_move`, handing: PLAYER_HANDING[gender as keyof typeof PLAYER_HANDING],
     }];
   })) as unknown as CharacterSpriteIndex['player'];
   for (const bike of [PLAYER.male.bike, PLAYER.female.bike]) if (sprites[bike]) sprites[bike] = { ...sprites[bike], tracks: 'bike' };
@@ -134,6 +134,9 @@ export const extractCharacters = (source: HeartGoldSource, base: CharacterSprite
     standard(`${id}_running`, frames, frames.length > 16 ? 16 : 0);
     save(`${id}_field_move`, [4, 5, 4, 7, 4].flatMap((i) => frames[i] ?? []), 5);
   }
+
+  // Dejar y recoger las Poké Balls: los doce dibujos seguidos, tal como vienen.
+  for (const id of new Set([PLAYER_HANDING, ...Object.values(OUTFITS).map((outfit) => outfit.handing)].flatMap(({ male, female }) => [male, female]))) save(id, all.get(id) ?? [], 6);
 
   // Los suyos se numeran detrás de los de la base, que siguen valiendo para los guiones comunes.
   const numbers = new Map(names.map(([name], i) => [name, base.gfx.length + i] as const));

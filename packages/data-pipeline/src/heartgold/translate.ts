@@ -13,7 +13,7 @@ import { isMovement, stepsOf } from './movements';
 import type { RawBank, RawBlock, RawCommand } from './scriptSource';
 import { SAVINGS_VARS } from './savings';
 import { CONTEST_BANK, CONTEST_NAMES, type Contestant } from './bugContest';
-import { CLASS_NAME_BANK, MACHINE_VARS, OUTFITS } from './ids';
+import { CLASS_NAME_BANK, HALL_EFFECT, HEAL_EFFECT, MACHINE_VARS, OUTFITS } from './ids';
 import { athleticsCommand } from './athleticsScripts';
 import { challengeCommand, splitMenu, withoutLink } from './challengeScripts';
 import { APRICORN_SCRIPTS, APRICORN_VARS, KURT } from './apricorns';
@@ -736,7 +736,8 @@ class BankTranslator {
       case 'GiveMon': return this.into(args[5], cmd('givemon', v(a), v(b), ...(c && c !== '0' && c !== 'ITEM_NONE' ? [v(c)] : [])));
       case 'GiveEgg': case 'GiveTogepiEgg': return [cmd('giveegg', op === 'GiveEgg' ? v(a) : 'SPECIES_TOGEPI')];
       case 'HealParty': return [cmd('special', 'HealPlayerParty')];
-      case 'PokeCenAnim': return [cmd('dofieldeffect', 'FLDEFF_POKECENTER_HEAL'), cmd('waitfieldeffect', 'FLDEFF_POKECENTER_HEAL')];
+      case 'PokeCenAnim': return [cmd('dofieldeffect', HEAL_EFFECT), cmd('waitfieldeffect', HEAL_EFFECT)];
+      case 'HallOfFameAnim': return [cmd('dofieldeffect', HALL_EFFECT), cmd('waitfieldeffect', HALL_EFFECT)];
       case 'GetPartyCount': return this.into(a, cmd('getpartysize'));
       case 'PartyCountNotEgg': return this.into(a, cmd('specialvar', 'VAR_RESULT', 'CountPartyNonEggMons'));
       case 'CountAliveMons': return this.into(a, cmd('specialvar', 'VAR_RESULT', 'CountPartyAliveNonEggMons'));
