@@ -1,3 +1,4 @@
+import { startingStatusesOf } from '../lib/startingStatuses';
 import type { TowerFloorData, TowerFloorKind, TrainerTowerData } from '@pokejs/core';
 import { readApprentice } from '../lib/apprentice';
 import { existsSync, readFileSync } from 'node:fs';
@@ -194,7 +195,7 @@ export const trainersExtractor: Extractor = {
       };
       const isDouble = (b: PartyBlock): boolean => (b.fields.get('double battle') ?? 'no').toLowerCase() === 'yes' || /^doubles?$/i.test(b.fields.get('battle type') ?? '');
       const party = partyOf(block);
-      const others = Object.fromEntries((block.others ?? []).map((b) => [(b.fields.get('difficulty') ?? 'normal').toLowerCase(), { party: partyOf(b), items: itemsOf(b), aiFlags: aiOf(b), doubleBattle: isDouble(b), ...poolOf(b) }]));
+      const others = Object.fromEntries((block.others ?? []).map((b) => [(b.fields.get('difficulty') ?? 'normal').toLowerCase(), { party: partyOf(b), items: itemsOf(b), aiFlags: aiOf(b), doubleBattle: isDouble(b), ...startingStatusesOf(b.fields.get('starting status')), ...poolOf(b) }]));
 
       let sprite = '';
       const png = picOf.get(pic);
@@ -226,6 +227,7 @@ export const trainersExtractor: Extractor = {
         items: itemsOf(block),
         aiFlags: aiOf(block),
         doubleBattle: isDouble(block),
+        ...startingStatusesOf(field('Starting Status')),
         ...poolOf(block),
         ...(Object.keys(others).length > 0 ? { difficulties: others } : {}),
         baseReward: classes.get(trainerClass)?.money ?? 5,

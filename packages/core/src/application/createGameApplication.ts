@@ -227,6 +227,9 @@ export const createGameApplication = (driven: DrivenPorts, services: DomainServi
     await recap.backFromBattle();
     await scripts.afterBattle(outcome);
   }, evolution, ports.random);
+  // Un combate que las trampas de salida ya han decidido se cierra como cualquier otro.
+  startTrainerBattle.settle = (state) => battleTurn.settle(state);
+  startWildBattle.settle = (state) => battleTurn.settle(state);
   battleTurn.roamers = roamers;
   battleTurn.afterWildBattle = () => scripts.afterWildBattle();
   const useItem = new UseItemUseCase(session, ports.data, ports.events, evolution, worldClock);

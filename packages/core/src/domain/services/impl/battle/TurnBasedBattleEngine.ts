@@ -1,3 +1,5 @@
+import { PERMANENT } from '../../../battle/BattleOpening';
+import { applyOpening } from './OpeningEffects';
 import { coached, coachOnce, coachStart, DEMO_RULES } from './Coach';
 import { CHAMPIONS, gen } from '../../../config/BattleRules';
 import { feature } from '../../../config/Features';
@@ -122,7 +124,7 @@ const WEATHER_CONTINUES: Partial<Record<Weather, { readonly text: string; readon
 };
 
 /** Turnos de un campo que no se acaba (el que trae el clima del mapa). */
-const PERMANENT_TERRAIN = 9999;
+const PERMANENT_TERRAIN = PERMANENT;
 
 /** ¿Lucha la IA por el jugador? (IsAiVsAiBattle) */
 const aiPlays = (state: BattleState): boolean => Number(state.field?.['aiPlays'] ?? 0) > 0;
@@ -271,11 +273,25 @@ export class TurnBasedBattleEngine implements BattleEngine {
       draft.emit({ type: 'battle.terrain_changed', battleId: state.id, terrain: setup.initialTerrain });
       this.moves.abilities.onFieldChange(draft);
     }
+    // Lo que pide un guion o el propio entrenador: campos, zonas, viento, trampas, tiempo y niveles de los dominantes.
+    if (setup.opening) applyOpening(draft, this.moves, this.catalog, setup.opening);
+    // Las trampas que ya había hieren también a los que empiezan.
+    if (setup.opening?.statuses) for (const ref of draft.activeRefs()) this.moves.entryHazards(draft, ref);
     for (const ref of draft.activeRefs()) this.moves.forms.onSwitchIn(draft, ref);
     // Al salir: habilidades (por orden de Velocidad), Globo Helio y las bayas de quien ya viene con pocos PS o un estado.
     this.switchInEffects(draft, draft.activeRefs());
     // Arena Batalla: el árbitro abre el primer enfrentamiento (BattleScript_ArenaTurnBeginning).
     if (setup.arena) this.arenaMatchup(draft);
+    // FIRST_TURN_FAINTED_BATTLERS: puede caer alguno con las trampas, antes de elegir nada.
+    if (setup.opening?.statuses && draft.activeRefs().some((ref) => draft.pokemon(ref)?.currentHp === 0)) {
+      this.checkFaints(draft);
+      if (!draft.over) {
+        // Todavía es el primer turno: `advance` lo cuenta.
+        draft.turn--;
+        this.advance(draft);
+      }
+      return { state: draft.toState(), events: draft.events };
+    }
     this.awaitActions(draft);
     return { state: draft.toState(), events: draft.events };
   }
@@ -1742,7 +1758,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
       const team = { atk: '', atkSide: side, def: '', defSide: side };
       const wear = (key: 'reflectTurns' | 'lightScreenTurns' | 'auroraVeilTurns' | 'mistTurns' | 'safeguardTurns' | 'tailwindTurns', text: string, buff1 = ''): void => {
         const n = c[key] ?? 0;
-        if (n <= 0) return;
+        if (n <= 0 || n === PERMANENT) return;
         next[key] = n - 1;
         if (n - 1 === 0) draft.message(text, { ...team, buff1 });
       };
@@ -1761,7 +1777,7 @@ export class TurnBasedBattleEngine implements BattleEngine {
       // Lo que dejan los Votos combinados.
       for (const [key, gone] of [['rainbow', 'STRINGID_THERAINBOWDISAPPEARED'], ['seaOfFire', 'STRINGID_THESEAOFFIREDISAPPEARED'], ['swamp', 'STRINGID_THESWAMPDISAPPEARED']] as const) {
         const left = draft.fieldNum(`${key}:${side}`);
-        if (left <= 0) continue;
+        if (left <= 0 || left === PERMANENT) continue;
         draft.setField(`${key}:${side}`, left - 1 || undefined);
         if (left === 1) draft.message(gone, team);
       }

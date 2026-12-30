@@ -172,6 +172,16 @@ export class ExecuteBattleTurnUseCase {
     return ok(next);
   }
 
+  /** Un combate que ya está decidido al empezar (las trampas que traía han debilitado al último): lo que se dice al acabar y la vuelta al mapa. */
+  async settle(state: BattleState): Promise<void> {
+    await this.loadItemSets();
+    const events = [...this.endingEvents(state), ...this.payDayEvents(state)];
+    this.events.publishAll(events);
+    await this.playEndMusic(state);
+    await this.renderer.playSequence(events);
+    await this.finish(state);
+  }
+
   /** La música de victoria (la del entrenador, si tiene la suya) o de captura; se calla el aviso de pocos PS. */
   private async playEndMusic(state: BattleState): Promise<void> {
     const audio = (await this.data.getGameConfig().catch(() => EMPTY_GAME_CONFIG)).audio;

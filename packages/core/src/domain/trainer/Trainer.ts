@@ -61,10 +61,12 @@ export interface Trainer {
   /** El equipo se saca de `party`, que es más larga. */
   readonly pool?: import('./TrainerPool').TrainerPool;
   /** Lo que cambia en otros niveles de dificultad (`difficulty.variable`). */
-  readonly difficulties?: { readonly [K in 'easy' | 'normal' | 'hard']?: Partial<Pick<Trainer, 'party' | 'pool' | 'items' | 'aiFlags' | 'doubleBattle'>> };
+  readonly difficulties?: { readonly [K in 'easy' | 'normal' | 'hard']?: Partial<Pick<Trainer, 'party' | 'pool' | 'items' | 'aiFlags' | 'doubleBattle' | 'startingStatuses'>> };
   readonly items: readonly ItemId[];
   readonly aiFlags: readonly TrainerAiFlag[];
   readonly doubleBattle: boolean;
+  /** «Starting Status»: lo que ya hay en el campo al empezar (`BattleOpening.statuses`). */
+  readonly startingStatuses?: readonly string[];
   readonly baseReward: number;
   /** La Poké Ball de su clase (gTrainerClasses); sin poner, la normal. */
   readonly ball?: string;

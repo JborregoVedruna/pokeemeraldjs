@@ -1597,3 +1597,7 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
 - **Las cuevas de HeartGold, derechas (2026-12-30).** Una pared que pasa por suelos a distinta altura se corta por sus bordes y cada trozo se levanta desde el suyo (`heartgold/cuts.ts`), así que ya
   no sale inclinada junto a las cataratas. Se hace en catorce cuevas elegidas mirándolas una a una (`CUT_CAVES`); las casillas no cambian, solo el dibujo. Y en la Zona Safari, lo que asoma de una zona
   por los lados (las copas de los árboles) se ve en la de al lado: `MapBlocks.sides`, como `seams` para lo de debajo. Pruebas en `cuts`, `safariZone` y `safariAreas`.
+- **Combates que empiezan con algo puesto, y Pokémon dominantes (2026-12-30).** De expansion: `setstartingstatus`, `settotemboost` y sus atajos `totemboost_*`, y «Starting Status» en `trainers.party`.
+  Se pide con `BattleSetup.opening` (`BattleOpening.ts`) y lo pone `OpeningEffects.ts` antes de que actúen las habilidades de salida: campos, zonas, Viento Afín, lo de los Votos, trampas (que hieren ya a
+  los primeros) y clima, por unos turnos o para siempre. Un combate que así ya queda decidido se cierra como cualquier otro (`ExecuteBattleTurnUseCase.settle`). Las órdenes que ningún juego del original
+  usa van en `MoreOrders.ts`. Pruebas en `battleOpening` (core y web), `battleInfo` y `startingStatuses`.

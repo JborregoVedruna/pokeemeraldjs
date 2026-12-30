@@ -1,4 +1,5 @@
 import type { PokemonType } from '../pokemon/PokemonType';
+import { PERMANENT } from './BattleOpening';
 import type { BattlerRef, BattleState, SideId } from './BattleTypes';
 
 /** El menú de información del combate (config/battle_info.h). */
@@ -64,7 +65,9 @@ export const battleInfoEffects = (state: BattleState, ref: BattlerRef, config: B
     if (on) effects.push({ id });
   };
   const timer = (id: string, remaining: number, total: number): void => {
-    if (remaining > 0) effects.push({ id, remaining, total });
+    // Lo que el combate trae puesto para siempre sale sin cuenta.
+    if (remaining >= PERMANENT) flag(id, true);
+    else if (remaining > 0) effects.push({ id, remaining, total });
   };
   /** Lo que un objeto puede alargar: el clima, el campo y las pantallas. */
   const extendable = (id: string, remaining: number, what: string, setter: SideId): void => {

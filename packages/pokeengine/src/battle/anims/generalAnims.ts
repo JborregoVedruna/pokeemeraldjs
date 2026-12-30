@@ -14,6 +14,8 @@ export const GENERAL_ANIMS: Readonly<Record<BattleAnim, readonly (readonly [Anim
   safari_watching: [['general', 'safari_reaction']], safari_angry: [['general', 'safari_reaction']], safari_eating: [['general', 'safari_reaction']],
   smoke_ball: [['general', 'smokeball_escape']],
   rain: [['general', 'rain_continues']], sun: [['general', 'sun_continues']], sandstorm: [['general', 'sandstorm_continues']], hail: [['general', 'hail_continues']], snow: [['general', 'snow_continues']], strong_winds: [['general', 'strong_winds']],
+  trick_room: [['general', 'trick_room']], magic_room: [['general', 'magic_room']], wonder_room: [['general', 'wonder_room']], tailwind: [['general', 'tailwind']],
+  rainbow: [['general', 'rainbow']], sea_of_fire: [['general', 'sea_of_fire']], swamp: [['general', 'swamp']], totem_flare: [['general', 'totem_flare']],
 };
 
 /** gBattleCommunication[MULTISTRING_CHOOSER] de la reacción en la Zona Safari (B_MSG_MON_*). */

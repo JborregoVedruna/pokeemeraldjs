@@ -2,6 +2,7 @@ import type { GameConfig } from '../../domain/config/GameConfig';
 import type { MoveId } from '../../domain/pokemon/Move';
 import type { PokemonUid } from '../../domain/pokemon/PokemonInstance';
 import type { BattleSummary } from '../../domain/tv/Interviewers';
+import type { BattleOpening } from '../../domain/battle/BattleOpening';
 import type { BattleState } from '../../domain/battle/BattleTypes';
 import { battleBackdrop, battleEnvironment, type BattleEnvironmentInput, type BattlePlace } from '../../domain/battle/BattleEnvironment';
 import type { GameMenu } from '../../domain/events/DomainEvent';
@@ -116,6 +117,8 @@ export class GameSession {
   battleSummary: BattleSummary | null = null;
   /** Índices del equipo elegidos para un combate con pareja (ChooseHalfPartyForBattle), en orden; null = sin elegir. */
   halfParty: readonly number[] | null = null;
+  /** Lo que ya tendrá puesto el próximo combate (setstartingstatus y settotemboost). */
+  nextOpening: BattleOpening | undefined = undefined;
   /** Pasos desde que se llegó al mapa o acabó el último combate: con menos de 4 no hay encuentros (sWildEncounterImmunitySteps). */
   wildImmunitySteps = 0;
   /** Mapa del que se vino por el último warp (gLastUsedWarp). */

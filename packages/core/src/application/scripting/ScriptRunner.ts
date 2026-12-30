@@ -1,3 +1,4 @@
+import { joinOpenings } from '../../domain/battle/BattleOpening';
 import { encodeVoice } from '../../domain/audio/VoiceCry';
 import type { PlayerStep } from '../use-cases/UpdateWorldUseCase';
 import { giftBall, giftShiny, giftTemplate, type GiftDetails } from '../../domain/scripting/GiftMon';
@@ -5136,6 +5137,10 @@ export class ScriptRunner {
         });
         return { run: patched, pendingMoves: [], messageOpen: /open_bag|open_case|show_question|get_answer|set_custom/.test(effect.action) ? false : messageOpen };
       }
+      case 'battle_opening':
+        // Se junta con lo que ya se hubiera pedido para el mismo combate.
+        this.session.nextOpening = joinOpenings(this.session.nextOpening, effect.opening);
+        return same;
       case 'mon_order': return this.monOrder(effect, run, pendingMoves, messageOpen, opts);
       case 'wardrobe': {
         // Las que abren una pantalla esperan a que nadie se mueva y cierran el mensaje.

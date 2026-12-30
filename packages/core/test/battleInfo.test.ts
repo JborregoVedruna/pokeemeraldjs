@@ -34,6 +34,11 @@ describe('los efectos del menú de información', () => {
     expect(battleInfoEffects(battle, ME, CONFIG, [])).toEqual([]);
   });
 
+  it('lo que el combate trae puesto para siempre sale sin cuenta', () => {
+    const battle = state({ foe: { tailwindTurns: 9999 }, field: { trickRoom: 9999, 'swamp:opponent': 9999 } });
+    expect(battleInfoEffects(battle, FOE, CONFIG, [])).toEqual([{ id: 'trick_room' }, { id: 'tailwind' }, { id: 'swamp' }]);
+  });
+
   it('los estados del combatiente y el tercer tipo', () => {
     const me = { confusion: 3, perish: 2, encore: 1, types: 'fire,flying,ghost', lockMove: 'uproar', lockTurns: 2, semi: 'STATE_UNDERGROUND' };
     expect(battleInfoEffects(state({ me }), ME, CONFIG, ['fire', 'flying'])).toEqual([

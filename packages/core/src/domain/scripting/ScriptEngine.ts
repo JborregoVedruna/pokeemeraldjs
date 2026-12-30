@@ -1,4 +1,6 @@
 import type { BringPickRequest } from '../battle/BringPick';
+import type { BattleOpening } from '../battle/BattleOpening';
+import { moreOrder } from './MoreOrders';
 import { readGift, type GiftDetails } from './GiftMon';
 import { fieldMoveExists } from '../world/FieldInteraction';
 import { feature, featureNumber } from '../config/Features';
@@ -127,6 +129,8 @@ export type ScriptEffect =
       /** Arena Batalla (y la Carpa de Fallarbor): tres turnos y juicio. */
       readonly arena?: boolean;
     }
+  /** setstartingstatus y settotemboost: lo que tendrá puesto el próximo combate. */
+  | { readonly kind: 'battle_opening'; readonly opening: BattleOpening }
   /** signmsg / normalmsg: los mensajes, con el marco de los carteles o con el normal. */
   | { readonly kind: 'sign_frame'; readonly on: boolean }
   /** bringxpicky: elegir equipo y combatir. */
@@ -2382,8 +2386,12 @@ export class ScriptEngine {
           // ScrCmd_checkitemtype: VAR_RESULT = el bolsillo del objeto.
           temps['VAR_RESULT'] = env.itemPocket?.(String(itemArg(a0)).replace(/^ITEM_/, '').toLowerCase()) ?? 0;
           continue;
-        default:
+        default: {
+          // Las que solo traducen sus argumentos (MoreOrders.ts).
+          const more = moreOrder(cmd.op, cmd.args, { value, named });
+          if (more) return finish(more);
           return finish({ kind: 'unsupported', op: cmd.op, detail: cmd.args.join(', ') });
+        }
       }
     }
     throw new Error(`Script en bucle infinito: ${run.stack[0]?.label ?? '?'}`);

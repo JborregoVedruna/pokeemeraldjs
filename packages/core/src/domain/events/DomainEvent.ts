@@ -21,7 +21,9 @@ export type BattleAnim =
   | 'z_move' | 'sleep' | 'freeze' | 'paralysis' | 'poison' | 'burn' | 'frostbite' | 'confusion' | 'infatuation' | 'nightmare' | 'curse' | 'leech_seed' | 'trapped' | 'ingrain' | 'aqua_ring' | 'wish'
   | 'simple_heal' | 'held_item' | 'held_berry' | 'item_steal' | 'item_knockoff' | 'snatch' | 'focus_punch' | 'shell_trap' | 'beak_blast' | 'salt_cure' | 'syrup_bomb' | 'protected' | 'hung_on' | 'affection' | 'smoke_ball'
   | 'mon_scared' | 'ghost_get_out' | 'safari_watching' | 'safari_angry' | 'safari_eating'
-  | 'rain' | 'sun' | 'sandstorm' | 'hail' | 'snow' | 'strong_winds';
+  | 'rain' | 'sun' | 'sandstorm' | 'hail' | 'snow' | 'strong_winds'
+  // Lo que ya está puesto al empezar el combate.
+  | 'trick_room' | 'magic_room' | 'wonder_room' | 'tailwind' | 'rainbow' | 'sea_of_fire' | 'swamp' | 'totem_flare';
 /** Animación de un cambio de forma en combate. */
 export type FormChangeAnim = 'mega' | 'primal' | 'ultra_burst' | 'dynamax' | 'tera';
 

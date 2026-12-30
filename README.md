@@ -971,8 +971,8 @@ dibujos. **Migrado** es que está y tiene pruebas; **a medias**, que falta lo qu
 | Instalaciones del Frente Batalla, Colina y Torre Entrenador | Migrado | |
 | La IA juega por el jugador (`B_FLAG_AI_VS_AI_BATTLE`) | A medias | Está la bandera; **falta** `ai_vs_ai_battle`, que monta el combate con el equipo de otro entrenador |
 | Frases del entrenador a mitad del combate (`trainer_slide.c`) | **Falta** | 26 momentos: primer golpe crítico, último Pokémon, pocos PS, Megaevolución… |
-| Empezar con campo, clima, zonas, viento o trampas (`setstartingstatus` y «Starting Status» del entrenador) | **Falta** | |
-| Potenciador de los Pokémon dominantes (`settotemboost`) | **Falta** | |
+| Empezar con campo, clima, zonas, viento o trampas (`setstartingstatus` y «Starting Status» del entrenador) | Migrado | Lo del guion vale para un solo combate |
+| Potenciador de los Pokémon dominantes (`settotemboost`) | Migrado | |
 | IA propia de cada juego (`setdynamicaifunc`) | **Falta** | En expansion es código C; aquí sería una función de TypeScript del juego |
 | Grabar un combate y volver a verlo (`recorded_battle.c`) | **Falta** | El Pase Frontera dice siempre que no hay ninguno |
 

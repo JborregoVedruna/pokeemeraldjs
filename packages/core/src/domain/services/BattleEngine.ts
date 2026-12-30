@@ -6,6 +6,7 @@ import type { PokemonUid } from '../pokemon/PokemonInstance';
 import type { MoveId } from '../pokemon/Move';
 import type { Result } from '../../shared/Result';
 import type { BattleAction, BattleFormat, BattleKind, BattleState, GimmickKind } from '../battle/BattleTypes';
+import type { BattleOpening } from '../battle/BattleOpening';
 import type { WeatherState } from '../battle/Weather';
 import type { DomainEvent } from '../events/DomainEvent';
 import type { PokemonData } from '../pokemon/PokemonInstance';
@@ -48,6 +49,8 @@ export interface BattleSetup {
   readonly trickRoom?: number;
   /** Campo que trae el clima del mapa (tormenta: eléctrico; niebla: de niebla). */
   readonly initialTerrain?: 'electric' | 'misty' | 'grassy' | 'psychic' | null;
+  /** Lo que ya está puesto al empezar, por un guion o por el entrenador. */
+  readonly opening?: BattleOpening;
   /** Combate de la Zona Safari: las Safari Balls que quedan, la Safari Ball y el nombre del jugador (para los textos). */
   readonly safari?: { readonly balls: number; readonly ball: string; readonly playerName: string; readonly catchMultiplier?: number; /** Con cebo y rocas en vez de Pokécubos y acercarse. */ readonly baitAndRocks?: boolean };
   /** BATTLE_TYPE_GHOST: un fantasma que no se sabe quién es (nadie puede atacar) o que se descubre al empezar. */

@@ -69,6 +69,9 @@ export class StartWildBattleUseCase {
   }
 
 
+  /** Qué se hace si el combate ya está decidido al empezar (lo pone createGameApplication). */
+  settle: ((state: BattleState) => Promise<void>) | null = null;
+
   /** Otro salvaje del mismo sitio, para los combates contra dos (lo pone createGameApplication). */
   secondWild: ((encounter: WildEncounter) => Promise<WildEncounter | null>) | null = null;
   /** El acompañante, si lucha también contra los salvajes (lo pone createGameApplication). */
@@ -151,6 +154,9 @@ export class StartWildBattleUseCase {
     // En un concurso de capturas solo se lanzan sus bolas.
     const contest = activeContest(player.data, config.catchContest);
     const place = this.session.battlePlace(config, null, String(encounter.slot.speciesId), encounter.method.startsWith('fishing'));
+    // Lo que pidió el guion para este combate (setstartingstatus, settotemboost).
+    const opening = this.session.nextOpening;
+    this.session.nextOpening = undefined;
     const transition = this.engine.start({
       kind: 'wild',
       format: partner || wilds.length > 1 ? 'double' : 'single',
@@ -170,6 +176,7 @@ export class StartWildBattleUseCase {
         ...(featureOn(config, 'wild.smartFlag', player) ? { smart: true } : {}),
       },
       ...(options.facility ? { facility: true } : {}),
+      ...(opening ? { opening } : {}),
       playerTrainerId: player.data.trainerId,
       playerName: player.data.name,
       gimmicks: playerGimmicks(player, config),
@@ -208,6 +215,7 @@ export class StartWildBattleUseCase {
     this.events.publishAll(transition.events);
     await this.renderer.playSequence(transition.events);
     await this.renderer.updateBattle(state, context);
+    if (state.phase === 'finished') await this.settle?.(state);
     return ok(state);
   }
 }

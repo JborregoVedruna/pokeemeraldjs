@@ -10,6 +10,7 @@ import { EMPTY_GAME_CONFIG, type GameConfig } from '../../domain/config/GameConf
 import { updateGymLeaderRematch } from '../../domain/trainer/Rematch';
 import { markSeen, opponentsSentOut } from '../../domain/pokedex/Pokedex';
 import { ok, err, domainError, type Result } from '../../shared/Result';
+import { joinOpenings } from '../../domain/battle/BattleOpening';
 import type { BattleState } from '../../domain/battle/BattleTypes';
 import type { BattleEngine, BattleSetup } from '../../domain/services/BattleEngine';
 import type { PokemonFactory } from '../../domain/services/PokemonFactory';
@@ -103,6 +104,7 @@ export class StartTrainerBattleUseCase {
       ...(second && double ? { opponentTrainerB: second, opponentOwners: [...partyA.map(() => 0), ...partyB.map(() => 1)] } : {}),
       ...this.sky(config),
       initialTerrain: battleTerrainFor(this.session.weather, config),
+      ...this.opening(trainer, second),
       canEscape: false,
       playerTrainerId: player.data.trainerId,
       playerName: player.data.name,
@@ -130,6 +132,7 @@ export class StartTrainerBattleUseCase {
     this.events.publishAll(transition.events);
     await this.renderer.playSequence(transition.events);
     await this.renderer.updateBattle(state, context);
+    if (state.phase === 'finished') await this.settle?.(state);
     return ok(state);
   }
 
@@ -147,6 +150,17 @@ export class StartTrainerBattleUseCase {
     // Espacio Raro no es un tiempo, pero viene igual.
     if (own === 'trick_room') return { initialWeather: { weather: 'none', turnsLeft: null }, trickRoom: TRICK_ROOM_TURNS };
     return { initialWeather: { weather: own ? own as Weather : battleWeatherFor(this.session.weather, config), turnsLeft: null } };
+  }
+
+  /** Qué se hace si el combate ya está decidido al empezar (lo pone createGameApplication). */
+  settle: ((state: BattleState) => Promise<void>) | null = null;
+
+  /** InitializeStartingStatus: lo que pidió el guion y lo que trae cada entrenador. Lo del guion vale para un solo combate. */
+  private opening(...trainers: readonly (Trainer | null)[]): Pick<BattleSetup, 'opening'> {
+    const asked = this.session.nextOpening;
+    this.session.nextOpening = undefined;
+    const opening = joinOpenings(asked, ...trainers.map((t) => (t?.startingStatuses ? { statuses: t.startingStatuses } : null)));
+    return opening ? { opening } : {};
   }
 
   /** CreateNPCTrainerParty: el equipo de cada entrenador, a partir de sus plantillas. */
@@ -224,6 +238,7 @@ export class StartTrainerBattleUseCase {
       ...(second ? { opponentTrainerB: second, opponentOwners: [...partyA.map(() => 0), ...partyB.map(() => 1)] } : {}),
       ...this.sky(config),
       initialTerrain: battleTerrainFor(this.session.weather, config),
+      ...this.opening(trainer, second),
       canEscape: false,
       playerTrainerId: player.data.trainerId,
       playerName: player.data.name,
@@ -247,6 +262,7 @@ export class StartTrainerBattleUseCase {
     this.events.publishAll(transition.events);
     await this.renderer.playSequence(transition.events);
     await this.renderer.updateBattle(state, context);
+    if (state.phase === 'finished') await this.settle?.(state);
     return ok(state);
   }
 
