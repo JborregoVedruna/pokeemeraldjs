@@ -112,6 +112,10 @@ export type ScriptEffect =
       /** multi_2_vs_2: el segundo rival y su texto de derrota. */
       readonly trainerB?: string;
       readonly defeatB?: readonly string[] | null;
+      /** Con el equipo entero de cada uno, y no con tres. */
+      readonly whole?: true;
+      /** ai_vs_ai_battle: antes, el jugador se queda con el equipo de este entrenador. */
+      readonly borrow?: string;
       /** multi_2_vs_*: el compañero del jugador (PARTNER_*). */
       readonly partner?: string;
       /** trainerbattle_rematch: se lucha contra su siguiente equipo de revancha (GetRematchTrainerId). */
@@ -133,6 +137,12 @@ export type ScriptEffect =
   | { readonly kind: 'create_mon'; readonly foe: boolean; readonly slot: number; readonly species: string; readonly level: number; readonly details: GiftDetails }
   /** setwilddoubleflag: el próximo combate salvaje es contra dos. */
   | { readonly kind: 'wild_double' }
+  /** Órdenes sobre el mundo (WorldOrders.ts). */
+  | { readonly kind: 'world_order'; readonly name: string; readonly args: readonly (number | string)[] }
+  /** `cant_see`: con esto, el entrenador cuyo guion se está mirando no ve al jugador. */
+  | { readonly kind: 'cannot_see' }
+  /** Un combate en pareja contra los salvajes que ha preparado `createmon`. */
+  | { readonly kind: 'multi_wild'; readonly partner: string; readonly whole: boolean }
   /** pickpartymon: VAR_0x8004, el hueco del primero del equipo que vale para eso (`chooseboxmon`), o PARTY_SLOT_CANCEL. */
   | { readonly kind: 'pick_party_mon'; readonly mode: number }
   /** EnterCode: el jugador escribe un código, que queda en STR_VAR_2. */
@@ -166,7 +176,7 @@ export type ScriptEffect =
   | { readonly kind: 'rotating_tiles'; readonly action: 'turn' | 'free' }
   /** Menú de opciones (multichoice): la elección queda en VAR_RESULT (127 = cancelado con B). */
   /** `initial: 'keep'`: donde diga `scrollMenuStart` (el ascensor empieza en su piso). */
-  | { readonly kind: 'multichoice'; readonly options: readonly string[]; readonly cancellable: boolean; readonly initial: number | 'keep'; /** Lo que devuelve cada opción (sin poner, su posición). */ readonly values?: readonly number[]; /** ShowScrollableMultichoice: la lista SCROLL_MULTI_* (su ventana y lo que la acompaña). */ readonly scrollMenu?: number }
+  | { readonly kind: 'multichoice'; readonly options: readonly string[]; readonly cancellable: boolean; readonly initial: number | 'keep'; /** Su esquina y las filas que se ven a la vez (los menús que monta el guion). */ readonly anchor?: { readonly left: number; readonly top: number }; readonly visible?: number; /** Lo que devuelve cada opción (sin poner, su posición). */ readonly values?: readonly number[]; /** ShowScrollableMultichoice: la lista SCROLL_MULTI_* (su ventana y lo que la acompaña). */ readonly scrollMenu?: number }
   /** Clima: setweather lo pone en cola, doweather lo aplica, resetweather vuelve al del mapa. */
   | { readonly kind: 'weather'; readonly action: 'set' | 'apply' | 'reset'; readonly weather: string | null }
   /** setflashlevel / animateflash: oscuridad del mapa (0 = luz normal … 8 = a oscuras). */
@@ -256,7 +266,7 @@ export type ScriptEffect =
   /** setobjectmovementtype MOVEMENT_TYPE_FACE_*: orientación de reposo (a la que vuelve con face_original). */
   | { readonly kind: 'object_home_facing'; readonly target: ObjectRef; readonly direction: Direction; readonly movement?: NpcMovement }
   /** teleport: warpmossdeepgym (DoMossdeepGymWarp), con los objetos del mapa donde estaban y sus sonidos. */
-  | { readonly kind: 'warp'; readonly mapConstant: string; readonly warpId: number | null; readonly x: number | null; readonly y: number | null; readonly teleport?: true; readonly white?: true }
+  | { readonly kind: 'warp'; readonly mapConstant: string; readonly warpId: number | null; readonly x: number | null; readonly y: number | null; readonly teleport?: true; readonly white?: true; /** Con el efecto de una casilla especial. */ readonly effect?: 'spin' }
   /** dofieldeffectsparkle / waitfieldeffect FLDEFF_SPARKLE. */
   | { readonly kind: 'sparkle'; readonly x: number; readonly y: number }
   | { readonly kind: 'wait_sparkle' }
@@ -370,9 +380,13 @@ export interface ScriptRun {
   readonly loadedText?: string;
   /** El menú que se está montando con `menuitem`: sus opciones, ya escritas, y lo que vale cada una. */
   readonly menu?: readonly { readonly text: string; readonly value: number }[];
+  /** Lo que ha dejado dicho `setmultitrainerbattle`: los dos entrenadores con su texto y el compañero. */
+  readonly multi?: readonly (ScriptArg | undefined)[];
 }
 
 export interface ScriptEnvironment {
+  /** Solo se está mirando si el entrenador ve al jugador: cuentan los `cant_see`. */
+  readonly sight?: true;
   /** El Pokémon que sigue al jugador: su hueco en el equipo y si se le ve; y dónde está cada objeto. */
   readonly follower?: { readonly index: number; readonly visible: boolean };
   /** El número de especie del salvaje a la vista con ese local id (0: no es uno). */
@@ -527,6 +541,8 @@ export const PARTY_SLOT_CANCEL = 6;
 export type ChosenMon = { readonly area: 'party'; readonly index: number } | { readonly area: 'box'; readonly box: number; readonly index: number };
 
 const MAX_INSTRUCTIONS = 10_000;
+/** DYN_MULTICHOICE_DEFAULT_MAX_BEFORE_SCROLL. */
+const DYNAMIC_ROWS = 6;
 
 /**
  * Intérprete de scripts de eventos de pokeemerald. Es puro: no anima, no dibuja,
@@ -562,14 +578,23 @@ export class ScriptEngine {
 
   /** Valor de una constante de los scripts (ITEM_*, FLAG_HIDDEN_ITEM_*…). */
   constant(name: string): number | undefined {
-    return this.data.constants?.[name];
+    return this.data.constants?.[name] ?? this.extra.get(name);
+  }
+
+  /** Los números de las especies, los objetos y los movimientos que no nombra ningún guion: los puede dejar uno en una variable. */
+  private readonly extra = new Map<string, number>();
+  /** Apunta el número de una constante; si los guiones ya le dan otro, vale el suyo. */
+  know(name: string, value: number): void {
+    if (this.data.constants?.[name] !== undefined) return;
+    this.extra.set(name, value);
+    this.reverseConstants = null;
   }
 
   /** Nombre de la constante con ese prefijo y ese valor (ITEM_, 732 -> ITEM_LETTER). */
   constantName(prefix: string, value: number): string | undefined {
     if (!this.reverseConstants) {
       this.reverseConstants = new Map();
-      for (const [name, v] of Object.entries(this.data.constants ?? {})) {
+      for (const [name, v] of [...Object.entries(this.data.constants ?? {}), ...this.extra]) {
         const p = name.slice(0, name.indexOf('_') + 1);
         if (!this.reverseConstants.has(p)) this.reverseConstants.set(p, new Map());
         const byValue = this.reverseConstants.get(p)!;
@@ -646,6 +671,7 @@ export class ScriptEngine {
     let lastTrainer = run.trainer;
     let { speech } = run;
     let menu = run.menu ?? [];
+    let multi: readonly (ScriptArg | undefined)[] = run.multi ?? [];
     /** {SPEAKER …} al principio de un texto: quién lo dice. */
     let speaks: string | null | undefined;
     const finish = (effect: ScriptEffect | null, done = false): ScriptStep => ({
@@ -657,6 +683,7 @@ export class ScriptEngine {
         ...(lastTrainer ? { trainer: lastTrainer } : {}),
         ...(speech ? { speech } : {}),
         ...(menu.length > 0 ? { menu } : {}),
+        ...(multi.length > 0 ? { multi } : {}),
       },
       player,
       effect: effect?.kind === 'message' && speaks !== undefined ? { ...effect, speaker: speaks } : effect,
@@ -670,7 +697,7 @@ export class ScriptEngine {
       if (arg === 'VAR_LAST_TALKED') return run.triggeredBy ?? 0;
       if (arg.startsWith('VAR_')) return isTempVar(arg) ? (temps[arg] ?? 0) : player.getVar(arg);
       if (arg in SYMBOLS) return SYMBOLS[arg] as number;
-      const constant = this.data.constants?.[arg];
+      const constant = this.constant(arg);
       if (constant !== undefined) return constant;
       if (arg.startsWith('LOCALID_')) return env.localIdOf?.(arg) ?? Number.NaN;
       // Constante desconocida: NaN para que nunca coincida en una comparación.
@@ -1172,6 +1199,57 @@ export class ScriptEngine {
             continue;
           }
           return finish({ kind: 'multichoice', options: shown.map((item) => item.text), cancellable: value(a0) !== 0, initial: 0, values: shown.map((item) => item.value) });
+        }
+        // dynmultipush <texto>, <número>: apunta una opción para dynmultistack.
+        case 'dynmultipush':
+          menu = [...menu, { text: text(a0)[0] ?? '', value: value(a1) }];
+          continue;
+        // dynmultichoice/dynmultistack <x>, <y>, <¿no vale B?>, <filas a la vez>, [ordenadas,] <la primera marcada>, <quién avisa> [, opciones…].
+        case 'dynmultichoice':
+        case 'dynmultistack': {
+          const stacked = cmd.op === 'dynmultistack';
+          const [ignoreB, rows, start] = [value(a2) !== 0, value(cmd.args[3]), value(cmd.args[stacked ? 5 : 4])];
+          let shown = stacked ? menu : cmd.args.slice(6).map((arg, i) => ({ text: text(arg)[0] ?? '', value: i }));
+          if (stacked) {
+            // DynamicMultichoiceSortList: por su número.
+            if (value(cmd.args[4]) !== 0) shown = [...shown].sort((a, b) => a.value - b.value);
+            menu = [];
+          }
+          // Sin nada que enseñar, sigue como si nada.
+          if (shown.length === 0) continue;
+          const perPage = rows === 0xff || rows === 0 ? DYNAMIC_ROWS : rows;
+          return finish({
+            kind: 'multichoice', options: shown.map((item) => item.text), cancellable: !ignoreB, initial: Math.max(0, shown.findIndex((item) => item.value === start)),
+            values: shown.map((item) => item.value), anchor: { left: value(a0), top: value(a1) }, ...(shown.length > perPage ? { visible: perPage } : {}),
+          });
+        }
+        // Las del ascensor antiguo: en expansion no hacen nada.
+        case 'addelevmenuitem':
+        case 'showelevmenu':
+          continue;
+        // cant_see y cant_see_if_*: solo cuentan cuando se mira si el entrenador ve al jugador (Script_EndTrainerCanSeeIf).
+        case 'cant_see':
+        case 'cant_see_if':
+        case 'cant_see_if_set':
+        case 'cant_see_if_unset':
+        case 'cant_see_if_trainerflag_set':
+        case 'cant_see_if_trainerflag_unset':
+        case 'cant_see_if_lt':
+        case 'cant_see_if_eq':
+        case 'cant_see_if_gt':
+        case 'cant_see_if_le':
+        case 'cant_see_if_ge':
+        case 'cant_see_if_ne': {
+          if (!env.sight) continue;
+          const how = cmd.op.replace(/^cant_see_?/, '').replace(/^if_?/, '');
+          const last = temps[COMPARISON_RESULT] ?? 1;
+          const blind = cmd.op === 'cant_see' ? true
+            : how === '' ? ([last === 0, last === 1, last === 2, last !== 2, last !== 0, last !== 1][value(a0)] ?? false)
+              : how.endsWith('unset') ? !(how.startsWith('trainer') ? player.hasFlag(trainerFlag(String(a0))) : flag(a0))
+                : how.endsWith('set') ? (how.startsWith('trainer') ? player.hasFlag(trainerFlag(String(a0))) : flag(a0))
+                  : compare(how, value(a0), value(a1));
+          if (blind) return finish({ kind: 'cannot_see' }, true);
+          continue;
         }
         // ---- tiendas
         case 'pokemart':
@@ -1983,6 +2061,36 @@ export class ScriptEngine {
             ...(two ? { trainerB: String(a2), defeatB: textOf(cmd.args[3]) } : {}),
           });
         }
+        // Lo mismo por partes: con quién y contra quién, y luego el combate. Los `fixed`, con los equipos enteros.
+        case 'setmultitrainerbattle':
+          multi = cmd.args;
+          continue;
+        case 'multi_fixed_2_vs_2':
+        case 'multi_fixed_2_vs_1':
+        case 'multi_wild':
+        case 'multi_fixed_wild':
+        case 'multi_do':
+        case 'multi_do_fixed': {
+          const none = (arg: ScriptArg | undefined): boolean => arg === undefined || /^(0|NULL|TRAINER_NONE|)$/.test(String(arg));
+          const whole = cmd.op.includes('fixed');
+          // Todas acaban en: entrenador, texto, segundo, texto y compañero.
+          const all: readonly (ScriptArg | undefined)[] = cmd.op.startsWith('multi_do') ? multi
+            : cmd.op.endsWith('2_vs_2') ? cmd.args : cmd.op.endsWith('2_vs_1') ? [a0, a1, undefined, undefined, a2] : [undefined, undefined, undefined, undefined, a0];
+          multi = [];
+          const [one, oneSays, two, twoSays, ally] = all;
+          const partner = this.partnerName(ally) ?? String(ally);
+          if (none(one)) return finish({ kind: 'multi_wild', partner, whole });
+          return finish({
+            kind: 'trainer_battle', trainer: String(one), intro: null, defeat: none(oneSays) ? null : text(oneSays), after: { kind: 'result' }, facePlayer: false, double: true, partner,
+            ...(whole ? { whole: true as const } : {}), ...(none(two) ? {} : { trainerB: String(two), defeatB: none(twoSays) ? null : text(twoSays) }),
+          });
+        }
+        // ai_vs_ai_battle: el jugador se queda con el equipo del primero y los lleva la IA a los dos.
+        case 'ai_vs_ai_battle': {
+          const own = feature(this.config, 'battle.aiPlaysFlag');
+          if (own && own !== '*') player = player.setFlag(own);
+          return finish({ kind: 'trainer_battle', trainer: String(a1), intro: null, defeat: null, after: { kind: 'continue' }, facePlayer: false, borrow: String(a0) });
+        }
         // bringxpicky tipo, llevar, elegir, entrenador, texto [, segundo, texto, compañero].
         case 'bringxpicky': {
           const [, , pick, trainer, defeat, trainerB, defeatB, partner] = cmd.args;
@@ -2158,6 +2266,14 @@ export class ScriptEngine {
           if (cmd.op === 'adddecoration' && space) player = player.with({ decorations: [...owned, id] });
           continue;
         }
+        case 'removedecoration': {
+          // DecorationRemove: solo uno, si lo hay.
+          const owned = [...(player.data.decorations ?? [])];
+          const at = owned.indexOf(this.decorationId(named('DECOR_', a0)));
+          temps['VAR_RESULT'] = at >= 0 ? 1 : 0;
+          if (at >= 0) player = player.with({ decorations: owned.filter((_, i) => i !== at) });
+          continue;
+        }
         case 'bufferdecorationname': {
           const n = Number(String(a0).replace('STR_VAR_', '')) - 1;
           const id = this.decorationId(named('DECOR_', a1));
@@ -2286,6 +2402,7 @@ export class ScriptEngine {
           continue;
         }
         case 'getobjectfacing':
+        case 'getobjectfacingdirection':
           setVar(a1, DIR_VALUE[env.facingOf?.(target(a0)) ?? player.facing]);
           continue;
         case 'setorcopyvar':
@@ -2386,7 +2503,6 @@ export class ScriptEngine {
           return finish({ kind: 'mon_pic', pic: { species: String(named('SPECIES_', a0)).replace(/^SPECIES_/, '').toLowerCase(), left: value(a1), top: value(a2) } });
         case 'hidemonpic':
           return finish({ kind: 'mon_pic', pic: null });
-        case 'hideplayer':
         // ScrCmd_erasebox: "Nopped in Emerald"; textcolor solo cambia el color en Rojo Fuego/Verde Hoja.
         case 'erasebox':
         case 'textcolor':

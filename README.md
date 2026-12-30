@@ -970,7 +970,8 @@ dibujos. **Migrado** es que está y tiene pruebas; **a medias**, que falta lo qu
 | IA de los entrenadores | Migrado | Todas sus banderas |
 | Combate inverso, aéreo, cláusula del sueño, elegir equipo antes de luchar, topes de nivel | Migrado | Funciones opcionales |
 | Instalaciones del Frente Batalla, Colina y Torre Entrenador | Migrado | |
-| La IA juega por el jugador (`B_FLAG_AI_VS_AI_BATTLE`) | A medias | Está la bandera; **falta** `ai_vs_ai_battle`, que monta el combate con el equipo de otro entrenador |
+| La IA juega por el jugador (`B_FLAG_AI_VS_AI_BATTLE`) y dos entrenadores entre sí (`ai_vs_ai_battle`) | Migrado | Como en expansion, el jugador se queda con el equipo del primero |
+| Combates en pareja por partes o con los equipos enteros (`setmultitrainerbattle`, `multi_do`, `multi_fixed_*`, `multi_wild`) | Migrado | |
 | Frases del entrenador a mitad del combate (`trainer_slide.c`) | **Falta** | 26 momentos: primer golpe crítico, último Pokémon, pocos PS, Megaevolución… |
 | Empezar con campo, clima, zonas, viento o trampas (`setstartingstatus` y «Starting Status» del entrenador) | Migrado | Lo del guion vale para un solo combate |
 | Potenciador de los Pokémon dominantes (`settotemboost`) | Migrado | |
@@ -996,24 +997,25 @@ dibujos. **Migrado** es que está y tiene pruebas; **a medias**, que falta lo qu
 | Qué | Estado | Detalle |
 |---|---|---|
 | Las órdenes y `special` que usan los guiones de Esmeralda y Rojo Fuego | Migrado | Salvo las de cable e inalámbrico |
-| Menús montados sobre la marcha (`dynmultichoice`) y menú del ascensor (`showelevmenu`) | **Falta** | Los ascensores de los juegos van con su menú propio |
-| Especie, objeto o elemento al azar (`getrandomspecies`, `getrandomitem`, `randomelement`, `randompercentage`) | **Falta** | Está `random` |
-| Dónde está y hacia dónde mira un personaje, y si hay alguien en una casilla | A medias | Falta mirar la posición de su ficha y `checkobjectat` |
-| `waitmovementall`, `setmetatileinrange`, `warpteleport`, `addpcitem`, `removeallitem`, `mappreview` | **Falta** | |
-| Condiciones para que un entrenador no te vea (`cant_see`) | **Falta** | |
-| Leer la hora (`gettime`, `gettimeofday`) y guardar sin preguntar (`forcesave`) | **Falta** | |
-| Nombre y clase de un entrenador en un texto (`buffertrainername`) | **Falta** | |
+| Menús montados sobre la marcha (`dynmultichoice`, `dynmultipush`, `dynmultistack`) | Migrado | Las del ascensor (`addelevmenuitem`, `showelevmenu`) no hacen nada, igual que en expansion: los ascensores van con su menú propio. Sin hacer: los avisos al mover el cursor (`DYN_MULTICHOICE_CB_*`), que enseñan un objeto o un Pokémon |
+| Especie, objeto o elemento al azar (`getrandomspecies`, `getrandomitem`, `randomelement`, `randompercentage`) | Migrado | Las reglas de cada juego salen de `random_mon_generator.h` (`GameConfig.randomSpecies` y `randomItems`); en expansion vienen vacías: vale cualquiera |
+| Dónde está, de dónde sale y hacia dónde mira un personaje, y si hay alguien en una casilla | Migrado | |
+| `waitmovementall`, `setmetatileinrange`, `warpteleport`, `addpcitem`, `removeallitem`, `removedecoration`, `mappreview`, `showplayer`, `stoporasdowsing` | Migrado | |
+| Condiciones para que un entrenador no te vea (`cant_see` y `cant_see_if_*`) | Migrado | Tienen que ir antes del `trainerbattle` |
+| Leer la hora (`gettime`, `gettimeofday`) y guardar sin preguntar (`forcesave`) | Migrado | La hora es la del dispositivo |
+| Nombre y clase de un entrenador en un texto (`buffertrainername`, `buffertrainerclassname`) | Migrado | |
 | Códigos secretos escritos por el jugador (`EnterCode`) | Migrado | Cada juego dice los suyos en `GameConfig.secretCodes`; de fábrica, el de muestra de expansion |
 
 ### Mundo y sistemas
 
 | Qué | Estado | Detalle |
 |---|---|---|
-| Movimiento, bicis, surf, buceo, escaleras mecánicas, hielo, puertas y rompecabezas | Migrado | |
+| Movimiento, bicis, surf, buceo, escaleras mecánicas, hielo y rompecabezas | Migrado | |
+| Las puertas que se abren y se cierran al pasar (`field_door.c`, `opendoor`, `setdooropen`) | **Falta** | Se pasa por ellas, pero sin su dibujo ni su sonido |
 | Acompañantes, Pokémon que siguen al jugador y salvajes a la vista | Migrado | Funciones opcionales |
 | Bayas, Pokécubos, concursos, bases secretas, televisión, PokéNav, casino, Safari, minería | Migrado | |
 | Islas de evento y Cueva Cambiante | Migrado | Se encienden en EVENTS, en el menú principal |
-| Apariciones masivas | A medias | Está la de siempre, la de la televisión; **faltan** las que pone un guion (`setstaticoutbreak`, `setdynamicoutbreak`) |
+| Apariciones masivas | Migrado | La de la televisión y las que pone, retoca o consulta un guion (`setstaticoutbreak`, `setdynamicoutbreak`, `editoutbreak`…). El mapa va por su nombre: `getmassoutbreakdata` no da su número |
 | Zona Safari | A medias | Una por juego; **falta** poder tener varias (`getactivesafari`) |
 | Árboles de Bonguris (`apricorn_tree.c`) | A medias | Solo en HeartGold, con sus guiones; falta la función del motor |
 | Tiendas cuyo surtido depende de medallas, banderas o variables (`shop_criteria.c`) | **Falta** | |

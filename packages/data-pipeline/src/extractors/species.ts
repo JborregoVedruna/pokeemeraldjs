@@ -19,6 +19,8 @@ import { breedingSpecialMoves } from '../lib/breeding';
 
 const SPECIES_DIR = SOURCE_PATHS.speciesInfoDir;
 const SPRITE_START = Date.now();
+/** Las formas que no salen al azar (IsRandomSpeciesFormAllowed). */
+const NEVER_RANDOM = ['isMegaEvolution', 'isGigantamax', 'isTotem', 'isUltraBurst', 'cannotBeTraded', 'isTeraForm', 'isPrimalReversion'] as const;
 const FRAME = 64;
 
 interface RawSpecies {
@@ -268,6 +270,11 @@ export const speciesExtractor: Extractor = {
         description: stringLiterals(get('description', '""')),
         ...(isTrue(fields, 'isMythical') ? { mythical: true } : {}),
         ...(isTrue(fields, 'isUltraBeast') ? { ultraBeast: true } : {}),
+        // Lo que se puede vetar al sacar una especie al azar (random_mon_generation.c).
+        ...(isTrue(fields, 'isRestrictedLegendary') ? { restrictedLegendary: true as const } : {}),
+        ...(isTrue(fields, 'isSubLegendary') ? { subLegendary: true as const } : {}),
+        ...(isTrue(fields, 'isParadox') ? { paradox: true as const } : {}),
+        ...(NEVER_RANDOM.some((name) => isTrue(fields, name)) ? { neverRandom: true as const } : {}),
         // isFrontierBanned: no puede entrar en el Frente Batalla (AppendIfValid de frontier_util.c).
         ...(fields.has('isSkyBattleBanned') ? { skyBattleBanned: true } : {}),
         ...(isTrue(fields, 'isFrontierBanned') ? { frontierBanned: true } : {}),

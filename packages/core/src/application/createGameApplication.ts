@@ -189,6 +189,7 @@ export const createGameApplication = (driven: DrivenPorts, services: DomainServi
   };
   void ports.data.getGameConfig().then((config) => (session.bagCases = config.bagCases ?? []), () => undefined);
   scripts.bringPick = new BringPickUseCase(session, ports.data, services.battle, ports.renderer, ports.audio, startTrainerBattle);
+  scripts.trainerParty = (trainer) => startTrainerBattle.partyFor(trainer);
   startTrainerBattle.followerPartner = () => scripts.followers.battlePartner();
   startWildBattle.partner = async () => {
     const config = await scripts.gameConfig();

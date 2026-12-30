@@ -442,6 +442,9 @@ export interface GameConfig {
   readonly passwords?: PasswordRules;
   /** Fondos de las cajas del PC y la frase de Walda. */
   readonly wallpapers: WallpaperRules;
+  /** Cómo salen las especies y los objetos al azar de los guiones (getrandomspecies, getrandomitem), por su número. */
+  readonly randomSpecies?: readonly import('../pokemon/RandomPools').RandomSpeciesOption[];
+  readonly randomItems?: readonly import('../pokemon/RandomPools').RandomItemOption[];
   /** Los códigos que puede escribir el jugador (EnterCode): cuántas letras caben y qué número da cada uno (GetCodeFeedback). */
   readonly secretCodes?: { readonly length: number; readonly codes: Readonly<Record<string, number>> };
   readonly storageName: { readonly default: string; readonly alternatives: readonly { readonly flag: string; readonly name: string }[] };

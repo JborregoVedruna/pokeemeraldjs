@@ -296,7 +296,9 @@ export const scriptsExtractor: Extractor = {
     const mapIds = indexMapIds(source.root);
     // Los objetos, con el nombre que tienen en el catálogo: Kanto usa los antiguos y las MT por su número (ITEM_TM39).
     const itemNames = new Map([...itemAliases(source.read('include/constants/items.h')), ...machineNumbers(source.root)]);
-    const currentName = (arg: ScriptArg): ScriptArg => (typeof arg !== 'string' ? arg : arg.startsWith('MAP_') ? (mapIds.get(arg) ?? arg) : (itemNames.get(arg) ?? arg));
+    const currentName = (arg: ScriptArg): ScriptArg => (typeof arg !== 'string' ? arg : arg.startsWith('MAP_') ? (mapIds.get(arg) ?? arg)
+      // Un argumento con nombre (`map = MAP_X`).
+      : / = MAP_\w+$/.test(arg) ? arg.replace(/MAP_\w+$/, (map) => mapIds.get(map) ?? map) : (itemNames.get(arg) ?? arg));
 
     // 3) Cierre: seguir cualquier argumento que sea el nombre de otra etiqueta.
     const labels: Record<string, ScriptLabel> = {};

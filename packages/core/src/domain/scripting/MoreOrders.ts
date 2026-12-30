@@ -2,6 +2,7 @@
 import { battlerAtPosition, openingStatus, positionNumber } from '../battle/BattleOpening';
 import type { BattleStat } from '../pokemon/Stats';
 import { readGift } from './GiftMon';
+import { macroArgs } from './MacroArgs';
 import type { ScriptArg } from './ScriptData';
 import type { ScriptEffect } from './ScriptEngine';
 
@@ -29,6 +30,82 @@ const mon = (name: string, args: readonly (number | string)[], answers = false):
 
 /** Qué enseña cada consulta de tres IV o EV, en el orden de los textos. */
 const SHOWN: Readonly<Record<string, readonly string[]>> = { offensive: ['attack', 'spAttack', 'speed'], defensive: ['hp', 'defense', 'spDefense'] };
+
+/** Un cambio o una pregunta sobre el mundo (WorldOrders.ts); lo que conteste, en las variables que diga. */
+const world = (name: string, ...args: readonly (number | string)[]): ScriptEffect => ({ kind: 'world_order', name, args });
+
+/** Lo que se puede decir de una aparición masiva, en el orden de setdynamicoutbreak. */
+const OUTBREAK_ARGS = ['species', 'level', 'move1', 'move2', 'move3', 'move4', 'probability', 'daysLeft', 'map', 'noReplacement'] as const;
+
+/** Las órdenes sobre el mundo: la hora, el azar, las posiciones, la bolsa entera, las apariciones masivas… */
+const worldOrder = (op: string, args: readonly ScriptArg[], { value, named }: OrderContext): ScriptEffect | null => {
+  const [first, ...rest] = args;
+  /** Un argumento con su nombre, o el número de la variable. */
+  const raw = (arg: ScriptArg | undefined): number | string => (typeof arg === 'string' && !arg.startsWith('VAR_') ? arg : value(arg));
+  /** El nombre de una variable de destino; sin poner, VAR_RESULT. */
+  const dest = (arg: ScriptArg | undefined): string => String(arg ?? 'VAR_RESULT').replace(/^dest\s*=\s*/, '');
+  switch (op) {
+    case 'gettime': return world('time');
+    case 'gettimeofday': return world('time_of_day');
+    // randomelement a, b, …: uno de ellos. randompercentage n: sí, n de cada cien veces.
+    case 'randomelement': return world('random_element', ...args.map(value));
+    case 'randompercentage': return world('random_percentage', value(first));
+    case 'getrandomspecies': {
+      const { option, arg1, arg2 } = macroArgs(args, ['dest', 'option', 'arg1', 'arg2']);
+      return world('random_species', dest(first), raw(option), arg1 === undefined ? -1 : value(arg1), arg2 === undefined ? -1 : value(arg2));
+    }
+    case 'getrandomitem': return world('random_item', dest(first), raw(rest[0]));
+    case 'addpcitem': return world('pc_item', named('ITEM_', first) ?? 0, rest[0] === undefined ? 1 : value(macroArgs(args, ['itemId', 'quantity']).quantity));
+    case 'removeallitem': return world('remove_all', named('ITEM_', first) ?? 0);
+    case 'buffertrainername': return world('trainer_name', Number(String(first).replace('STR_VAR_', '')) - 1, named('TRAINER_', rest[0]) ?? 0);
+    case 'buffertrainerclassname': return world('trainer_class', Number(String(first).replace('STR_VAR_', '')) - 1, named('TRAINER_', rest[0]) ?? 0);
+    // getobjecttemplatexy, de dónde sale; getobjectcurrentxy, dónde está ahora. El tipo se puede cambiar a mano.
+    case 'getobjecttemplatexy':
+    case 'getobjectcurrentxy': {
+      const [x, y] = rest.slice(-2);
+      const template = rest.length > 2 ? /TEMPLATE/.test(String(rest[0])) || value(rest[0]) === 0 : op === 'getobjecttemplatexy';
+      return world(template ? 'template_xy' : 'current_xy', raw(first), dest(x), dest(y));
+    }
+    case 'checkobjectat': return world('object_at', value(first), value(rest[0]), dest(rest[1]));
+    case 'stoporasdowsing': return world('stop_dowsing');
+    case 'mappreview': return world('map_preview', value(first));
+    case 'forcesave': return world('save');
+    case 'waitmovementall': return { kind: 'wait_movement' };
+    case 'showplayer': return { kind: 'object_visible', target: 'player', visible: true, permanent: false };
+    case 'hideplayer': return { kind: 'object_visible', target: 'player', visible: false, permanent: false };
+    // warpteleport MAP, [warp,] x, y: girando, como las baldosas de teletransporte.
+    case 'warpteleport': return {
+      kind: 'warp', mapConstant: String(first), warpId: rest.length === 1 ? value(rest[0]) : null,
+      x: rest.length >= 2 ? value(rest[rest.length - 2]) : null, y: rest.length >= 2 ? value(rest[rest.length - 1]) : null, effect: 'spin',
+    };
+    // setmetatileinrange <x1>, <y1>, <x2>, <y2>, <metatile> [, colisión] [, elevación]; 0xFF, la elevación que tuviera.
+    case 'setmetatileinrange': {
+      const { collision, elevation } = macroArgs(args, ['xmin', 'ymin', 'xmax', 'ymax', 'metatileId', 'collision', 'elevation']);
+      const [left, top, right, bottom, metatile] = args.slice(0, 5).map(value) as [number, number, number, number, number];
+      const height = elevation === undefined ? 0xff : value(elevation);
+      const change = { metatile, impassable: collision !== undefined && value(collision) !== 0, ...(height !== 0xff ? { elevation: height } : {}) };
+      const span = (from: number, to: number): number[] => Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => from + i);
+      return { kind: 'set_metatiles', tiles: span(top, bottom).flatMap((y) => span(left, right).map((x) => ({ x, y, ...change }))), sound: null };
+    }
+    // Apariciones masivas (mass_outbreak.c).
+    case 'checkhasactiveoutbreak': return world('outbreak_active');
+    case 'getmassoutbreakdata': return world('outbreak_data', dest(first), raw(rest[0]));
+    case 'setstaticoutbreak': return world('outbreak_static', raw(first), rest[0] === undefined ? 1 : value(macroArgs(args, ['outbreakIndex', 'noReplacement']).noReplacement));
+    case 'clearactiveoutbreak': return world('outbreak_edit', 'daysLeft=0');
+    case 'setdynamicoutbreak':
+    case 'editoutbreak':
+    case 'startoutbreak': {
+      // startoutbreak lleva delante el número de una ya hecha, que luego se retoca; sin él, se monta entera.
+      const own = op === 'startoutbreak' ? macroArgs(args, ['outbreakIndex', 'noReplacement', ...OUTBREAK_ARGS.slice(0, -1)]) : macroArgs(args, OUTBREAK_ARGS);
+      const fields = Object.entries(own).map(([name, arg]) => {
+        const prefix = name === 'species' ? 'SPECIES_' : name.startsWith('move') ? 'MOVE_' : null;
+        return `${name}=${prefix ? named(prefix, arg) : raw(arg)}`;
+      });
+      return world(op === 'editoutbreak' ? 'outbreak_edit' : 'outbreak_start', ...fields);
+    }
+    default: return null;
+  }
+};
 
 /** Los `special` que solo pasan sus variables a otra orden: el hueco va en VAR_0x8004 y el valor, en VAR_RESULT. */
 export const moreSpecial = (action: string, value: OrderContext['value']): ScriptEffect | null => {
@@ -86,6 +163,6 @@ export const moreOrder = (op: string, args: readonly ScriptArg[], { value, named
     case 'settotemboost':
       return boost(first, value, Object.fromEntries(STATS.flatMap((name, i) => (value(rest[i]) !== 0 ? [[name, value(rest[i])]] : []))));
     default:
-      return null;
+      return worldOrder(op, args, { value, named });
   }
 };

@@ -149,6 +149,16 @@ export class FieldScenes {
     }
   }
 
+  /** mappreview: la foto del sitio donde se está, esos fotogramas; si no tiene, nada. */
+  async showPreview(frames: number): Promise<void> {
+    const section = this.session.requireMap().data.regionMapSection;
+    const preview = (await this.host.config()).mapPreviews?.find((p) => p.section === section);
+    if (!section || !preview || !this.presenter.showMapPreview) return;
+    // Se va a negro, sale la foto y, al quitarse, vuelve el mapa.
+    await this.presenter.fadeOut(250);
+    await this.presenter.showMapPreview({ image: preview.image, name: preview.named ? await this.host.sectionName(section) : null, style: 'basic', frames });
+  }
+
   /**
    * La vista previa de un sitio al entrar en él (map_preview_screen.c): la primera vez dura más. Devuelve true si la ha enseñado (y
    * entonces el mapa ya está a la vista).

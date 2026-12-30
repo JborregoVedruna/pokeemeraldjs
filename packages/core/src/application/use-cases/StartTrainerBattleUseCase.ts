@@ -144,6 +144,11 @@ export class StartTrainerBattleUseCase {
     return { trainer, second, partner, ...(await this.parties(trainer, second, partner)) };
   }
 
+  /** El equipo con el que lucharía un entrenador (CreateTrainerPartyForPlayer). */
+  async partyFor(first: Trainer): Promise<readonly PokemonData[]> {
+    return (await this.teams(first, null, null)).partyA;
+  }
+
   /** El tiempo con el que empieza: el del combate, si trae el suyo, o el que haga en el mapa (lluvia, sol, tormenta de arena…). */
   private sky(config: GameConfig): Pick<BattleSetup, 'initialWeather' | 'trickRoom'> {
     const own = this.session.pendingTrainerBattle?.weather;
@@ -225,8 +230,10 @@ export class StartTrainerBattleUseCase {
     const own = player.data.party;
     const chosen = picked ?? this.session.halfParty?.map((i) => own[i]).filter((p): p is PokemonData => !!p)
       ?? own.filter((p) => !p.isEgg && p.currentHp > 0).slice(0, 3);
-    const mine = picked ? chosen : chosen.slice(0, 3);
-    const theirs = picked ? partnerParty : partnerParty.slice(0, 3);
+    // multi_fixed_*: cada uno con todo su equipo.
+    const whole = this.session.pendingTrainerBattle?.whole === true;
+    const mine = whole ? own.filter((p) => !p.isEgg) : picked ? chosen : chosen.slice(0, 3);
+    const theirs = whole || picked ? partnerParty : partnerParty.slice(0, 3);
     const transition = this.engine.start({
       kind: 'trainer',
       format: 'double',

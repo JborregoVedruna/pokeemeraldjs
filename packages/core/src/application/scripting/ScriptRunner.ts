@@ -148,6 +148,7 @@ import type { IRandomPort } from '../ports/driven/IRandomPort';
 import type { IRendererPort } from '../ports/driven/IRendererPort';
 import type { FlyMapRequest, PresenterTarget, TradeView, WarpEffect } from '../ports/driven/IScriptPresenterPort';
 import { MonOrders } from '../pokemon/MonOrders';
+import { WorldOrders } from './WorldOrders';
 import { pokedexId } from '../pokemon/pokedexIds';
 import { DaycareService } from '../breeding/DaycareService';
 import { SecretBaseService } from '../secretbase/SecretBaseService';
@@ -161,6 +162,9 @@ const WARDROBE_SCREENS: ReadonlySet<string> = new Set(['dress', 'show_photo', 't
 /** Las funciones de `mon` que abren una pantalla. */
 /** Las letras que caben en un código, si el juego no dice otra cosa (CODE_NAME_LENGTH). */
 const CODE_LENGTH = 11;
+/** Desde qué número van las formas y los objetos que ningún guion nombra: lejos de los del original, para no pisarlos. */
+const FORM_NUMBERS = 5000;
+const ITEM_NUMBERS = 5000;
 const MON_SCREENS: ReadonlySet<string> = new Set(['tutor_choose', 'choose_move', 'relearn', 'teach', 'show_bond']);
 /** Longitud máxima de un mote (POKEMON_NAME_LENGTH). */
 /** BattleOutcome -> B_OUTCOME_* de pokeemerald. */
@@ -170,7 +174,7 @@ const BATTLE_OUTCOME: Readonly<Record<string, number>> = { win: 1, lose: 2, draw
 const NICKNAME_LENGTH = 12;
 
 export interface StartScriptedBattle {
-  (encounter: WildEncounter, options: { readonly canEscape: boolean; readonly music?: string; readonly origin?: WildOrigin; readonly heldItem?: string | null; readonly legendary?: boolean; readonly fateful?: boolean; readonly mayPair?: boolean; readonly opponent?: PokemonData; readonly roamer?: boolean; readonly facility?: boolean; readonly ghost?: boolean }): Promise<boolean>;
+  (encounter: WildEncounter, options: { readonly canEscape: boolean; /** Quién lucha al lado del jugador, y si van los equipos enteros. */ readonly partner?: { readonly trainer: Trainer; readonly whole: boolean }; readonly music?: string; readonly origin?: WildOrigin; readonly heldItem?: string | null; readonly legendary?: boolean; readonly fateful?: boolean; readonly mayPair?: boolean; readonly opponent?: PokemonData; readonly roamer?: boolean; readonly facility?: boolean; readonly ghost?: boolean }): Promise<boolean>;
 }
 
 /** Abre un combate contra un entrenador (con su texto de derrota ya puesto). Devuelve si empezó. */
@@ -319,6 +323,30 @@ export class ScriptRunner {
       chooseMove: (mon, newMove) => this.presenter.chooseMoveToForget({ mon, moveId: newMove ?? ('' as MoveId), unforgettable: [] }),
       chooseRow: (rows) => this.presenter.chooseFromList({ rows, cancellable: true }),
     });
+    this.worldOrders = new WorldOrders(session, repository, random, {
+      config: () => this.gameConfig(), now: () => new Date(this.clock?.now() ?? Date.now()), constant: (name) => this.engine?.constant(name),
+      trainer: (id) => this.trainerById(id), mapId: (constant) => this.resolveMapId(constant),
+      whereIs: (target) => {
+        const at = this.resolve(target);
+        return at === null || (at !== 'player' && !session.objects.has(at)) ? null : this.positionOf(at);
+      },
+      whereStarts: (target) => {
+        const at = this.resolve(target);
+        const state = typeof at === 'number' ? session.objects.get(at) : undefined;
+        return state ? state.spawn ?? state.event.at : null;
+      },
+      occupied: (x, y) => {
+        const { position } = session.requirePlayer();
+        return (position.x === x && position.y === y) || [...session.objects.values()].some((one) => one.visible && one.x === x && one.y === y);
+      },
+      stopDowsing: () => this.endDowsing(),
+      preview: (frames) => this.scenes.showPreview(frames),
+      save: () => this.saveRest(),
+      bagChanged: (id) => {
+        const { inventory } = session.requirePlayer();
+        this.events.publish({ type: 'inventory.changed', itemId: ItemId(id), quantity: inventory.quantityOf(ItemId(id)), inventory: inventory.toJSON() });
+      },
+    });
     this.tower = new BattleTowerService(session, repository, random);
     this.facilities = new FacilityService(session, random, this.tower);
     this.factoryRentals = new FactoryService(session, random, this.tower);
@@ -354,6 +382,7 @@ export class ScriptRunner {
 
   /** Las consultas y los cambios sobre los Pokémon del jugador (`mon`). */
   readonly monOrders: MonOrders;
+  readonly worldOrders: WorldOrders;
   /** Los retos de combates seguidos: sus reglas y sus pantallas. */
   readonly challenges: { readonly service: ChallengeService; readonly flow: ChallengeFlow };
 
@@ -3320,7 +3349,8 @@ export class ScriptRunner {
     const player = this.session.requirePlayer();
     const rules = await this.gameConfig();
     if (featureOn(rules, 'overworld.noTrainerSightFlag', player)) return false;
-    const sightings = this.overworld.findSpottingTrainers(player, this.session.effectiveMap(), (id) => player.hasFlag(trainerFlag(id)));
+    const sightings = [...this.overworld.findSpottingTrainers(player, this.session.effectiveMap(), (id) => player.hasFlag(trainerFlag(id)))];
+    for (const one of [...sightings]) if (await this.cannotSee(one.trainer)) sightings.splice(sightings.indexOf(one), 1);
     const usable = feature(rules, 'overworld.doublesWithOneMon') ? 2 : player.data.party.filter((m) => !m.isEgg && m.currentHp > 0).length;
     // Los de combate doble no se acercan si el jugador no tiene dos que puedan luchar: le toca al siguiente.
     let index = 0;
@@ -3347,6 +3377,16 @@ export class ScriptRunner {
     await this.approach(sighting, data);
     if (sighting.trainer.scriptId) await this.run(sighting.trainer.scriptId, sighting.trainer.localId);
     return true;
+  }
+
+  /** ¿Dice el guion del entrenador, antes de nada, que ahora no puede ver al jugador (cant_see)? Se mira sin hacer nada de lo que pone. */
+  private async cannotSee({ scriptId, localId }: TrainerSighting['trainer']): Promise<boolean> {
+    const engine = await this.engineReady();
+    if (!scriptId || !engine.has(scriptId)) return false;
+    const step = engine.next(engine.start(scriptId, localId, this.session.scriptTemps), {
+      player: this.session.requirePlayer(), sight: true, speciesName: (s: string) => this.speciesName(s), itemName: (i: string) => this.itemNames.get(i) ?? i, localIdOf: (n: string) => this.localIdOf(n),
+    } as never);
+    return step.effect?.kind === 'cannot_see';
   }
 
   /** De quién es lo que se dice (gSpeakerName): su nombre sale encima del cuadro hasta que se cierra. */
@@ -4596,7 +4636,7 @@ export class ScriptRunner {
       case 'warp': {
         await Promise.all(pendingMoves);
         if (messageOpen) await this.presenter.closeMessage();
-        await this.warp(effect.mapConstant, effect.warpId, effect.x, effect.y, effect.teleport === true, effect.white === true);
+        await this.warp(effect.mapConstant, effect.warpId, effect.x, effect.y, effect.teleport === true, effect.white === true, effect.effect ?? null);
         this.warpedRun = run;
         return { run, pendingMoves: [], messageOpen: false };
       }
@@ -4791,6 +4831,12 @@ export class ScriptRunner {
           this.events.publish({ type: 'script.unsupported', op: 'trainerbattle', detail: `${effect.trainer} no está en trainers.json` });
           return same;
         }
+        // CreateTrainerPartyForPlayer: desde ahora, el jugador lleva el equipo de ese entrenador.
+        const lender = effect.borrow ? await this.trainerById(effect.borrow) : null;
+        if (lender) {
+          this.session.player = this.session.requirePlayer().with({ party: [...(await this.trainerParty?.(lender) ?? [])] });
+          this.events.publish({ type: 'party.changed', party: this.session.requirePlayer().data.party });
+        }
         if (run.triggeredBy !== null) this.stopTrainer(run.triggeredBy);
         if (effect.facePlayer && run.triggeredBy !== null) await this.faceTowardsPlayer(run.triggeredBy);
         if (effect.intro) {
@@ -4820,6 +4866,7 @@ export class ScriptRunner {
           ...(effect.palace && config.frontier?.palaceNatures ? { palace: config.frontier.palaceNatures } : {}),
           ...(effect.arena ? { arena: true } : {}),
           ...(effect.weather ? { weather: effect.weather } : {}),
+          ...(effect.whole ? { whole: true } : {}),
         };
         this.session.suspendedScript = run;
         if (effect.levelCap) await this.capParty(effect.levelCap);
@@ -4883,7 +4930,7 @@ export class ScriptRunner {
         await this.ensureVisible();
         const initial = effect.initial === 'keep' ? this.session.scrollMenuStart : effect.initial;
         this.session.scrollMenuStart = 0;
-        const index = await this.presenter.choose('', effect.options, { cancellable: effect.cancellable, initial, ...(effect.scrollMenu !== undefined ? await this.scrollMenuSettings(effect.scrollMenu, effect.options) : {}) });
+        const index = await this.presenter.choose('', effect.options, { cancellable: effect.cancellable, initial, ...(effect.anchor ? { anchor: effect.anchor } : {}), ...(effect.visible ? { visible: effect.visible } : {}), ...(effect.scrollMenu !== undefined ? await this.scrollMenuSettings(effect.scrollMenu, effect.options) : {}) });
         // MULTI_B_PRESSED = 127, como en el original; si las opciones tienen valor propio, ese (GetLilycoveSSTidalSelection).
         return { ...same, run: (await this.engineReady()).setResult(run, index < 0 ? 127 : (effect.values?.[index] ?? index)) };
       }
@@ -5160,6 +5207,34 @@ export class ScriptRunner {
         return { ...same, run: (await this.engineReady()).setResult(run, effect.slot < 6 ? 0 : 2) };
       }
       case 'wild_double': this.wildDouble = true; return same;
+      // Solo cuenta al mirar si el entrenador ve al jugador.
+      case 'cannot_see': return same;
+      case 'world_order': {
+        const engine = await this.engineReady();
+        const out = await this.worldOrders.run(effect.name, effect.args, opts.silent);
+        if (!out) this.events.publish({ type: 'script.unsupported', op: 'world', detail: effect.name });
+        // Cada respuesta, en su variable: las temporales, en el guion; las demás, en la partida.
+        const stored = Object.entries(out?.vars ?? {}).reduce((next, [name, value]) => this.storeVar(next, name, value), run);
+        return { ...same, run: out?.strVars ? engine.patch(stored, { strVars: out.strVars }) : stored };
+      }
+      case 'multi_wild': {
+        // Los salvajes que ha dejado hechos `createmon`, contra el jugador y su compañero.
+        this.wildDouble = true;
+        const { first, second } = this.takeFoes();
+        const partner = await this.battlePartner(effect.partner);
+        if (opts.silent || !first || !partner) return same;
+        await Promise.all(pendingMoves);
+        if (messageOpen) await this.presenter.closeMessage();
+        await this.ensureVisible();
+        const found = (mon: PokemonData): WildEncounter => ({ method: 'land', slot: { speciesId: mon.speciesId, minLevel: mon.level, maxLevel: mon.level, weight: 100 }, level: mon.level });
+        this.session.suspendedScript = run;
+        const started = await this.startBattle(found(first), {
+          canEscape: true, origin: 'static', opponent: first, partner: { trainer: partner, whole: effect.whole },
+          ...(second ? { second: { encounter: found(second), heldItem: null, opponent: second } } : {}),
+        });
+        if (!started) this.session.suspendedScript = null;
+        return { run, pendingMoves: [], messageOpen: false, suspend: started };
+      }
       case 'pick_party_mon': {
         const mode = PICK_MODES[effect.mode] ?? 'normal';
         const engine = await this.engineReady();
@@ -6443,6 +6518,9 @@ export class ScriptRunner {
     }
   }
 
+  /** El equipo con el que lucharía un entrenador (lo pone createGameApplication). */
+  trainerParty: ((trainer: Trainer) => Promise<readonly PokemonData[]>) | null = null;
+
   /** Los rivales que ha preparado `createmon`, por su hueco, y si el próximo combate salvaje es contra dos (sIsScriptedWildDouble). */
   private createdFoes: PokemonData[] = [];
   private wildDouble = false;
@@ -6895,14 +6973,19 @@ export class ScriptRunner {
     if (!this.engine) {
       this.engine = new ScriptEngine(await this.load(), await this.gameConfig());
       // Nombres de especies y objetos para los textos (bufferspeciesname, bufferitemname).
+      let form = FORM_NUMBERS;
       for (const s of await this.allSpecies()) {
+        // El número de una especie es el de la Pokédex; sus formas van detrás de todas.
+        this.engine.know(`SPECIES_${String(s.id).toUpperCase()}`, s.baseSpecies ? form++ : s.nationalDex);
         this.speciesNames.set(s.id as string, s.name);
         this.speciesNumbers.set(s.id as string, s.nationalDex);
         this.speciesHeights.set(s.id as string, s.heightDm);
       }
       const items = await this.repository.getAllItems().catch(() => new Map());
       this.decorations = await this.repository.getDecorations().catch(() => null);
+      let number = ITEM_NUMBERS;
       for (const [id, item] of items) {
+        this.engine.know(`ITEM_${String(id).toUpperCase()}`, number++);
         this.itemNames.set(id as string, (item as { name: string }).name);
         const it = item as Item;
         if (it.pluralName) this.itemPlurals.set(id as string, it.pluralName);

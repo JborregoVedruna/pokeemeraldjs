@@ -318,6 +318,14 @@ export const withdrawItem = (player: PlayerState, item: Item, quantity: number):
   return ok(withPcItem(player.withInventory(added.value), item.id, have - quantity));
 };
 
+/** Deja en el PC objetos que no salen de la bolsa (AddPCItem). Falla si no caben. */
+export const addPcItem = (player: PlayerState, id: ItemId, quantity: number): Result<PlayerState> => {
+  const have = pcQuantity(player, id);
+  // Ni más de lo que cabe en un hueco, ni un hueco más de los que hay.
+  if (have + quantity > MAX_STACK || (have === 0 && pcItems(player).length >= PC_ITEM_SLOTS)) return err(domainError('storage.pc_full', 'No queda sitio en el PC'));
+  return ok(withPcItem(player, id, have + quantity));
+};
+
 /** Tira objetos del PC. Falla si no hay tantos. */
 export const tossPcItem = (player: PlayerState, item: Item, quantity: number): Result<PlayerState> => {
   const have = pcQuantity(player, item.id);

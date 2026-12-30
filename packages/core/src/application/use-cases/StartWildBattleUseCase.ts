@@ -77,11 +77,11 @@ export class StartWildBattleUseCase {
   /** El acompañante, si lucha también contra los salvajes (lo pone createGameApplication). */
   partner: (() => Promise<Trainer | null>) | null = null;
 
-  /** El equipo de un compañero (FillPartnerParty): tres como mucho. */
-  private async partnerParty(partner: Trainer): Promise<PokemonData[]> {
+  /** El equipo de un compañero (FillPartnerParty): `most` como mucho. */
+  private async partnerParty(partner: Trainer, most: number): Promise<PokemonData[]> {
     const moves = await this.data.getAllMoves();
     const out: PokemonData[] = [];
-    for (const template of partner.party.slice(0, 3)) {
+    for (const template of partner.party.slice(0, most)) {
       const species = await this.data.getSpecies(template.speciesId);
       out.push(this.factory.create({ species, level: template.level, moves, template, originalTrainer: { name: partner.name, id: 0 } }, this.random).toJSON());
     }
@@ -96,7 +96,7 @@ export class StartWildBattleUseCase {
   }
 
   /** `opponent`: el Pokémon ya hecho (el errante, con sus PS y su estado); `roamer`: BATTLE_TYPE_ROAMER. */
-  async execute(encounter: WildEncounter, options: { readonly canEscape?: boolean; readonly music?: string; readonly opponent?: PokemonData; readonly roamer?: boolean; /** De dónde sale: al azar, de un guion o errante (Sincronía y Gran Encanto). */ readonly origin?: WildOrigin; /** Objeto que le pone el guion (setwildbattle). */ readonly heldItem?: string | null; /** El segundo salvaje de un guion (setwildbattle con species2): combate doble. */ readonly second?: { readonly encounter: WildEncounter; readonly heldItem: string | null; /** Ya hecho (createmon). */ readonly opponent?: PokemonData }; /** BATTLE_TYPE_LEGENDARY: sin objeto salvaje. */ readonly legendary?: boolean; /** Salvaje de un evento (seteventmon): MON_DATA_MODERN_FATEFUL_ENCOUNTER. */ readonly fateful?: boolean; /** Puede venir otro con él (`wild.doubleChance`…). */ readonly mayPair?: boolean; /** Salvaje de instalación (la Pirámide): sin experiencia (BATTLE_TYPE_FRONTIER). */ readonly facility?: boolean; /** El fantasma de un guion (StartMarowakBattle): con el objeto se descubre quién es. */ readonly ghost?: boolean } = {}): Promise<Result<BattleState>> {
+  async execute(encounter: WildEncounter, options: { readonly canEscape?: boolean; readonly music?: string; /** Quién lucha al lado del jugador, y si van los equipos enteros (multi_wild). */ readonly partner?: { readonly trainer: Trainer; readonly whole: boolean }; readonly opponent?: PokemonData; readonly roamer?: boolean; /** De dónde sale: al azar, de un guion o errante (Sincronía y Gran Encanto). */ readonly origin?: WildOrigin; /** Objeto que le pone el guion (setwildbattle). */ readonly heldItem?: string | null; /** El segundo salvaje de un guion (setwildbattle con species2): combate doble. */ readonly second?: { readonly encounter: WildEncounter; readonly heldItem: string | null; /** Ya hecho (createmon). */ readonly opponent?: PokemonData }; /** BATTLE_TYPE_LEGENDARY: sin objeto salvaje. */ readonly legendary?: boolean; /** Salvaje de un evento (seteventmon): MON_DATA_MODERN_FATEFUL_ENCOUNTER. */ readonly fateful?: boolean; /** Puede venir otro con él (`wild.doubleChance`…). */ readonly mayPair?: boolean; /** Salvaje de instalación (la Pirámide): sin experiencia (BATTLE_TYPE_FRONTIER). */ readonly facility?: boolean; /** El fantasma de un guion (StartMarowakBattle): con el objeto se descubre quién es. */ readonly ghost?: boolean } = {}): Promise<Result<BattleState>> {
     const player = this.session.requirePlayer();
     if (!player.firstAblePokemon()) {
       return err(domainError('battle.no_able_pokemon', 'No tienes Pokémon en condiciones de luchar'));
@@ -138,13 +138,13 @@ export class StartWildBattleUseCase {
     const own = made.own;
     const wild = ghost && ghosts ? { ...made.mon, nickname: text(ghosts.name) } : made.mon;
     // TryDoDoubleWildBattle: el que ha salido va a la derecha y el otro, a la izquierda.
-    const partner = options.origin === 'static' || options.roamer || options.facility ? null : await this.partner?.() ?? null;
+    const partner = options.partner ? options.partner.trainer : options.origin === 'static' || options.roamer || options.facility ? null : await this.partner?.() ?? null;
     const other = options.mayPair && this.secondWild && doubleWild(config, player, this.random, partner !== null) ? await this.secondWild(encounter) : null;
     // BattleSetup_StartScriptedDoubleWildBattle: los dos del guion, en su orden.
     const { second } = options;
     const wilds = second ? [wild, (await create(second.encounter, second.opponent, second.heldItem)).mon] : other ? [(await create(other)).mon, wild] : [wild];
-    const mine = partner ? player.data.party.filter((m) => !m.isEgg && m.currentHp > 0).slice(0, 3) : player.data.party;
-    const theirs = partner ? await this.partnerParty(partner) : [];
+    const mine = partner ? player.data.party.filter((m) => !m.isEgg && m.currentHp > 0).slice(0, options.partner?.whole ? 6 : 3) : player.data.party;
+    const theirs = partner ? await this.partnerParty(partner, options.partner?.whole ? 6 : 3) : [];
     // Zona Safari (BATTLE_TYPE_SAFARI): con el modo safari activo, combate de Safari Balls.
     const safari = config.safari && player.hasFlag(config.safari.flag) && player.data.safari
       ? { balls: player.data.safari.balls, ball: config.safari.ball, catchMultiplier: config.safari.catchMultiplier ?? 100, ...(config.safari.baitAndRocks ? { baitAndRocks: true } : {}), playerName: player.data.name }

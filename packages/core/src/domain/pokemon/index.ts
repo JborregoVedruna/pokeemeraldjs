@@ -17,3 +17,4 @@ export * from './HyperTraining';
 export * from './FormChanges';
 export * from './Fusion';
 export * from './AbilityItems';
+export * from './RandomPools';

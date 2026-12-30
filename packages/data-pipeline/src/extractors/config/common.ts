@@ -1,6 +1,7 @@
 import type { BallMachine, BallMachineMonitor, FrontMetatile, GameConfig, GenderedText } from '@pokejs/core';
 import type { ExtractContext } from '../../lib/Extractor';
 import { gameCornerRules } from '../../lib/gameCorner';
+import { randomPools } from '../../lib/randomPools';
 import { tutorMoves } from '../../lib/tutors';
 import { battleInfoConfig } from '../battleInfo';
 import { bringPickConfig } from '../bringPick';
@@ -53,6 +54,7 @@ export const commonConfig = ({ source, warnings, metatile, dex, starters, newGam
   martBonusItem: 'premier_ball',
   wallpapers: wallpaperRules(source),
   secretCodes: secretCodes(source),
+  ...randomPools(source),
   // Intercambios con personajes (src/data/trade.h).
   inGameTrades: inGameTrades(source),
   // MAX_COINS (include/constants/coins.h).

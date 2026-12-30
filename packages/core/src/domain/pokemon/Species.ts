@@ -117,6 +117,12 @@ export interface Species {
   readonly baseFriendship: number;
   /** Ultraente (isUltraBeast): solo la Ente Ball los captura bien. */
   readonly ultraBeast?: boolean;
+  /** Legendario mayor, legendario menor y paradoja (isRestrictedLegendary, isSubLegendary, isParadox). */
+  readonly restrictedLegendary?: true;
+  readonly subLegendary?: true;
+  readonly paradox?: true;
+  /** Una forma que nunca sale al azar: Mega, Gigamax, primigenia, dominante, de Teracristal o que no se puede intercambiar. */
+  readonly neverRandom?: true;
   /** Objetos que puede llevar en estado salvaje (itemCommon, itemRare). */
   readonly wildItems?: { readonly common?: string; readonly rare?: string };
   readonly growthRate: GrowthRate;

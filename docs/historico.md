@@ -1604,3 +1604,6 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
 - **Pokémon por guion (2026-12-30).** De expansion: entrenamiento extremo (`hyperTrained`, `trainedIvs`: cuenta como 31 sin cambiar los IV), Gigamax, teratipo, naturaleza de menta, habilidad, estado y PS,
   Pokédex, `checkspecies`, IV y EV en textos, `createmon` (para el jugador o para el rival, también dos), `setwilddoubleflag`, `pickpartymon` y códigos escritos (`secretCodes`). `chooseboxmon` ya aparta también a
   los que no pueden olvidar, recordar o evolucionar. En `MonOrders.ts` y `MoreOrders.ts`; pruebas en `hyperTraining`, `monOrders` y `customMons`.
+- **Órdenes de guion sobre el mundo (2026-12-30).** De expansion: la hora, el azar (`RandomPools.ts`, con las reglas de cada juego), posiciones, casillas por rectángulos, menús al vuelo, el PC de objetos,
+  apariciones masivas, `cant_see`, `warpteleport`, `forcesave`, combates en pareja por partes y `ai_vs_ai_battle`. Las que solo traducen argumentos van en `MoreOrders.ts` y las que hacen algo, en
+  `WorldOrders.ts`. `hideplayer` no hacía nada: ahora esconde al jugador al subir a un barco. Pruebas en `worldOrders` (web) y `randomPools` (core y pipeline).
