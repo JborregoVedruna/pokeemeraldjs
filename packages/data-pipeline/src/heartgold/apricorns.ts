@@ -1,5 +1,6 @@
 /** Los Bonguris: los árboles que los dan (`src/apricorn_tree_sys.c`), su caja y las Balls que hace Kurt (`src/apricorn_box.c`). */
 import type { ScriptCommand } from '@pokejs/core';
+import { hasAthletics } from './athleticsScripts';
 import { itemId } from './ids';
 import type { AnyLabel } from './scripts';
 import type { HeartGoldSource } from './source';
@@ -11,6 +12,8 @@ const COLORS = [
 /** Los objetos de la caja. */
 export const APRICORNS: readonly string[] = COLORS.map(([, , item]) => item);
 
+/** La bandera de que ya se tiene la batidora: la regala el puesto de zumo del Pokéathlon. */
+const BLENDER_FLAG = 'FLAG_UNK_997';
 /** Los nombres que salen en los guiones: el árbol con el que se habla, lo que da y si le queda; y las órdenes del motor. */
 export const APRICORN_VARS = { tree: 'VAR_APRICORN_TREE', item: 'VAR_APRICORN', left: 'VAR_APRICORN_LEFT' } as const;
 export const APRICORN_SCRIPTS = { pick: 'Script_Apricorn_Pick', box: 'Script_Apricorn_Box', order: 'Script_Apricorn_Order', look: 'LookAtApricorns', choose: 'ChooseApricorns', total: 'CountApricorns' } as const;
@@ -60,8 +63,9 @@ export const apricornScripts = (source: HeartGoldSource): Record<string, AnyLabe
   if (trees.length === 0) return {};
   const { tree, left } = APRICORN_VARS;
   const out: Record<string, AnyLabel> = {
-    // La caja, desde la mochila: lo que hay de cada uno.
-    [APRICORN_SCRIPTS.box]: script(cmd('lockall'), cmd('special', APRICORN_SCRIPTS.look), cmd('releaseall'), cmd('end')),
+    // La caja, desde la mochila: lo que hay de cada uno, y la batidora del zumo cuando ya se tiene.
+    [APRICORN_SCRIPTS.box]: script(cmd('lockall'), ...(hasAthletics(source) ? [cmd('goto_if_set', BLENDER_FLAG, `${APRICORN_SCRIPTS.box}_Blender`)] : []), cmd('special', APRICORN_SCRIPTS.look), cmd('releaseall'), cmd('end')),
+    ...(hasAthletics(source) ? { [`${APRICORN_SCRIPTS.box}_Blender`]: script(cmd('athletics', 'juice', 0), cmd('releaseall'), cmd('end')) } : {}),
     // Al sacudir el árbol cae el fruto: cada uno quita el suyo.
     [APRICORN_SCRIPTS.pick]: script(cmd('playse', 'SEQ_SE_GS_KI_YURERU'), cmd('delay', 32), cmd('playse', 'SEQ_SE_GS_FW255E'), ...trees.map((_, i) => cmd('call_if_eq', tree, i, `${treeScript(i)}_Fall`)), cmd('delay', 16), cmd('return')),
     // Lo que se le da a Kurt (VAR_0x8004 y VAR_0x8005) sale de la mochila y queda apuntada la Ball que toca.

@@ -14,6 +14,7 @@ import type { RawBank, RawBlock, RawCommand } from './scriptSource';
 import { SAVINGS_VARS } from './savings';
 import { CONTEST_BANK, CONTEST_NAMES, type Contestant } from './bugContest';
 import { CLASS_NAME_BANK, MACHINE_VARS, OUTFITS } from './ids';
+import { athleticsCommand } from './athleticsScripts';
 import { challengeCommand, splitMenu, withoutLink } from './challengeScripts';
 import { APRICORN_SCRIPTS, APRICORN_VARS, KURT } from './apricorns';
 
@@ -904,8 +905,13 @@ class BankTranslator {
       case 'GetDexEvalResult': return this.rate(Number(a), b);
       case 'NatDexFlagAction': return Number(a) === 1 ? [cmd('special', 'EnableNationalPokedex')] : this.into(b, cmd('specialvar', 'VAR_RESULT', 'IsNationalPokedexEnabled'));
       case 'SetSpecialSpawnWarp': return [];
-      default: return this.challenge({ op, args }) ?? this.unknown(op, args);
+      default: return this.athletics({ op, args }) ?? this.challenge({ op, args }) ?? this.unknown(op, args);
     }
+  }
+
+  /** Las órdenes del Pokéathlon. */
+  private athletics(command: RawCommand): ScriptCommand[] | null {
+    return athleticsCommand(command, this.code, { value: (arg) => this.value(arg), variable: (arg) => variableName(arg ?? ''), slot: (n) => Number(textSlot(Number(n)).replace('STR_VAR_', '')) - 1 });
   }
 
   /** Las órdenes de los mostradores del Frente Batalla. */

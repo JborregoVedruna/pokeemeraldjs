@@ -47,6 +47,8 @@ export interface PokemonData {
   readonly caughtBall: string | null;
   /** La cápsula con sellos que lleva su bola (MON_DATA_BALL_CAPSULE); solo mientras va en el equipo. */
   readonly capsule?: import('../seals/Seals').BallCapsule;
+  /** Lo que le cambia en las competiciones el último zumo que bebió (`JUICE_STATS`); solo mientras va en el equipo. */
+  readonly drink?: readonly number[];
   /** Dónde y a qué nivel se consiguió (nota del entrenador de la ficha): zona MAPSEC_*. */
   readonly met?: { readonly level: number; readonly mapSection: string | null };
   /** Pokérus (pokerus.c): cepa y días que le quedan; con días a 0 ya está curado (sigue duplicando los EV). */

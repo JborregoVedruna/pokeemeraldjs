@@ -225,6 +225,9 @@ export interface PlayerStateData {
   readonly sealCase?: import('../seals/Seals').SealCase;
   /** Cómo ha montado su Zona Safari (`GameConfig.safari.areas`). */
   readonly safariAreas?: import('../safari/SafariAreas').SafariAreasState;
+  /** Lo suyo de las competiciones de Pokémon (`athletics`) y la batidora de zumo. */
+  readonly athletics?: import('../athletics/AthleticsRules').AthleticsState;
+  readonly juice?: import('../athletics/Juice').JuiceBlender;
   /** Lo último que se ha hecho, para contarlo al continuar (`GameConfig.recap`), de lo más antiguo a lo más reciente. */
   readonly recap?: readonly import('../recap/Recap').RecapScene[];
   /** Lleva puesto el Zahorí (`dowsing.flag`). */

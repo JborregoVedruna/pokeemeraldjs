@@ -3,7 +3,7 @@ import type { DexNavSearchView } from '@pokejs/core';
 import { playBattleTransition } from '../battle/BattleTransitions';
 import { EvolutionScene, openEvolution } from '../scenes/EvolutionScene';
 import type { BattleCatalog, WarpEffect, TradeView, EvolutionView, BattleTransitionView, DemoBattleStep, BardPerformance } from '@pokejs/core';
-import type { ArcadeBoard, HallBoard, DomeTreeView, PokemonData } from '@pokejs/core';
+import type { ArcadeBoard, AthleticsScreen, HallBoard, DomeTreeView, PokemonData } from '@pokejs/core';
 import type { TrainerHillRecordsView } from '../menus/TrainerHillRecordsScreen';
 import type { BallMachine, BerryBlenderController, CreditsView, HallOfFamePcView, HallOfFameView, ContestController, ContestPainting, DecorationController, DecorationSpotRequest, RotatingGateView, EasyChatRequest, ForgetMoveRequest, MoveRelearnerChoice, MoveRelearnerView, MailView, FlyMapRequest, MartBuyController, MartSellController, StorageController, NamingRequest, StarterOption, FishingPlan, FishingResult, GameCornerView, RouletteGame, SlotMachineGame } from '@pokejs/core';
 import Phaser from 'phaser';
@@ -296,6 +296,11 @@ export class PhaserRenderer implements IRendererPort {
   /** BattleHallApp: la casilla de la tabla de tipos de la Mansión. */
   chooseHallCell(board: HallBoard): Promise<number> {
     return openMenu(this.game, { kind: 'hallBoard', board });
+  }
+
+  /** Una pantalla de las competiciones de Pokémon. */
+  athletics(screen: AthleticsScreen): Promise<readonly number[] | null> {
+    return openMenu(this.game, { kind: 'athletics', screen });
   }
 
   /** BattleArcadeGameBoard: la casilla en la que se para la ruleta. */

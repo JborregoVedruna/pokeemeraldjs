@@ -643,6 +643,8 @@ export interface IScriptPresenterPort {
   factorySelect?(mons: readonly PokemonData[]): Promise<number[]>;
   /** La pantalla de cambio de la Fábrica (DoBattleFactorySwapScreen): cuál se da y cuál se toma, o null si no cambia. */
   factorySwap?(party: readonly PokemonData[], opponent: readonly PokemonData[]): Promise<{ readonly player: number; readonly enemy: number } | null>;
+  /** Una pantalla de las competiciones de Pokémon. Lo que se ha elegido en ella, o `null`. */
+  athletics?(screen: import('./AthleticsScreens').AthleticsScreen): Promise<readonly number[] | null>;
   /** El menú del equipo para elegir un Pokémon (PARTY_ACTION_CHOOSE_MON): su índice o -1. */
   choosePartyMon?(): Promise<number>;
   /** La Mochila de la Pirámide para tirar objetos (PYRAMIDBAG_LOC_CHOOSE_TOSS). */

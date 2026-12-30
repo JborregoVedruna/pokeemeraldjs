@@ -48,6 +48,7 @@ export const rendererProxy = (renderer: () => IRendererPort | null, onReset: () 
   setLightRadius: (r) => renderer()?.setLightRadius?.(r) ?? Promise.resolve(),
   showMapName: (n, f) => renderer()?.showMapName?.(n, f) ?? Promise.resolve(),
   chooseHallCell: (b) => renderer()?.chooseHallCell?.(b) ?? Promise.resolve(0),
+  athletics: (s) => renderer()?.athletics?.(s) ?? Promise.resolve(null),
   spinArcadeBoard: (b) => renderer()?.spinArcadeBoard?.(b) ?? Promise.resolve(0),
   factorySwap: (p, o) => renderer()?.factorySwap?.(p, o) ?? Promise.resolve(null),
   readMail: (v) => renderer()?.readMail(v) ?? Promise.resolve(),

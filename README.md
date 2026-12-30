@@ -962,10 +962,12 @@ apagados en los otros dos juegos.
 
 **¿Se hacen, y cómo, en estilo GBA?**
 
-7. Pokéathlon (y su tienda y récords), minijuegos táctiles.
+7. El Pokéathlon está hecho, con las diez pruebas llevadas a los botones (en DS eran con el lápiz): cada una explica los suyos en su cartel. Dudas: el campo se ve entero
+   en una pantalla en vez de en dos; las estatuas de la sala de la amistad son los Pokémon con su color de siempre, no de piedra; y las porterías de la pelota no se dibujan.
+   Competir contra otras consolas queda para la FASE MULTIJUGADOR.
 8. Pokégear: la agenda, las llamadas, las revanchas y la radio ya están, y también los fotógrafos y su álbum (en el PC del jugador). De la radio falta lo que depende de cosas que aún no hay: las noticias de
    apariciones masivas (en HeartGold no están hechas) y que con la señal de los Unown salgan antes las letras que faltan. Las llamadas de la historia siguen en la ventana de llamadas de GBA.
-9. (Hecho: los sellos de las Poké Ball.) El Pokéwalker y los muebles de casa no se hacen (decidido el 2026-12-29). De los Bonguris solo falta el zumo, que es del Pokéathlon.
+9. (Hecho: los sellos de las Poké Ball.) El Pokéwalker y los muebles de casa no se hacen (decidido el 2026-12-29).
 10. El Frente Batalla (Torre, Fábrica, Mansión, Castillo y salón recreativo) está hecho, sin la grabación de combates, los récords de los amigos ni las partículas y la
     presentación propia de los jefes. Los modos con otros jugadores, y la Zona Safari de un amigo, son de la FASE MULTIJUGADOR.
 11. Los mecanismos de los gimnasios están hechos (ver el histórico). Solo cambia que el gimnasio de Iris no está a oscuras: al vencer a una médium se le

@@ -1494,3 +1494,9 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
   `pokeengine/menus/ChallengeBoards.ts`. Pruebas: `johtoFrontier.test.ts` y `test-browser/frontier.test.ts`.
 - **Las preguntas de sí o no de los guiones.** En HeartGold la pregunta va aparte del texto y el motor la daba por contestada que sí sin enseñarla: las pruebas de
   partida no lo veían porque contestan ellas. Ahora sale el menú (`GameConfig.askAfterText`; apagado en los otros juegos).
+- **El Pokéathlon.** Las cinco copas y la Suprema, con sus diez pruebas jugadas con los botones, los equipos rivales, los premios y la ceremonia; las medallas, los récords,
+  los trofeos y las salas que se abren con ellos; las estatuas de los campeones; las dos tiendas de puntos; y el zumo de Bonguris, comprado en su puesto o hecho andando con la
+  batidora de la Caja Bonguris. Las reglas de cada prueba están en `core/domain/athletics` (cada `step` es un fotograma) y las lleva `AthleticsService` con la orden de guion
+  `athletics`; se pintan en `pokeengine/menus/AthleticsField.ts` y `AthleticsScreens.ts`, y los datos van en `athletics.json`, que solo tiene HeartGold. Pruebas:
+  `johtoAthletics.test.ts` y `test-browser/athletics.test.ts`.
+- **Los precios de los mostradores del Frente Batalla** no se veían en la lista; ahora salen a la derecha.

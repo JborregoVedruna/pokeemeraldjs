@@ -20,7 +20,7 @@ import {
   type EasyChatData,
   type TrainerHillData,
   type TrainerTowerData,
-  type FrontierData, type ChallengeData,
+  type AthleticsData, type FrontierData, type ChallengeData,
   type DecorationData,
   type BerryData,
   type FeatureConfig,
@@ -160,6 +160,10 @@ export class FetchDataRepository implements IDataRepositoryPort {
   /** Los retos de combates seguidos (challenges.json). */
   getChallenges(): Promise<ChallengeData> {
     return this.json<ChallengeData>('challenges.json');
+  }
+  /** Las competiciones de Pokémon (athletics.json). */
+  getAthletics(): Promise<AthleticsData> {
+    return this.json<AthleticsData>('athletics.json');
   }
   /** La Colina Entrenador (trainer_hill.json). */
   getTrainerTower(): Promise<TrainerTowerData> {

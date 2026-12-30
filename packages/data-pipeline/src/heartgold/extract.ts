@@ -34,6 +34,9 @@ import { readSavings } from './savings';
 import { readPhone, type PhoneData } from './phone';
 import { phoneConfig } from './phoneConfig';
 import { isPhoneTrainer, phoneBank, safariCallFlag } from './phoneScripts';
+import { athleticsTexts, extractAthletics } from './athletics';
+import { hasAthletics } from './athleticsScripts';
+import { athleticsPictures } from './athleticsPictures';
 import { boardPictures, boardTexts } from './challengeBoards';
 import { SAFARI_MAP, hasSafari, safariAreas, safariPictures, safariTexts } from './safariZone';
 import { itemId, readMachines, speciesId } from './ids';
@@ -205,6 +208,12 @@ class HeartGoldExtraction {
     const used = new Set([...maps, ...rooms.maps].flatMap((m) => m.events.flatMap((e) => ('graphicsId' in e && typeof e.graphicsId === 'string' ? [e.graphicsId] : []))));
     // También quienes solo salen en las fotos.
     for (const { subject } of readPhotos(source, () => null, () => undefined)?.spots ?? []) if (subject) used.add(subject);
+    // Y los que solo salen en las competiciones.
+    const athletics = hasAthletics(source) ? extractAthletics({ source, machines: this.machines, hasItem, texts: (n) => this.messages.bank(n), fit: (raw) => fitText(raw, this.glyphs) }) : null;
+    if (athletics) {
+      this.save('athletics', athletics);
+      for (const { picture } of [...athletics.rivals.courses, ...athletics.rivals.supreme].flat()) used.add(picture);
+    }
     const characters = extractCharacters(source, json<CharacterSpriteIndex>(join(dirs.base, 'assets/characters/index.json')), used, (m) => this.warn(m));
     this.pictures(characters.pictures);
     this.write('assets/characters/index.json', JSON.stringify(characters.index));
@@ -333,12 +342,14 @@ class HeartGoldExtraction {
     }
     // Las dos pantallas propias del Frente Batalla.
     this.pictures(boardPictures(source));
+    // Los dibujos de las pruebas.
+    if (hasAthletics(source)) this.pictures(athleticsPictures(source));
     const config = phone ? { ...plain, ...(savings ? { savings } : {}), ...(radio ? { radio: radio.config } : {}), phone: phone.config, ...(plain.startMenuNotes ? { startMenuNotes: { ...plain.startMenuNotes, phone: 'phone.note' } } : {}) } : plain;
     this.save('game_config', config);
     // Los textos de Voltorb Flip; los que en DS hablaban de tocar la pantalla están en los propios.
     const flip = flipCardsTexts(this.messages.bank(FLIP_BANK), (raw) => fitText(raw, this.glyphs));
     const own = Object.entries(TEXTS).filter(([k]) => k.startsWith('strings.')).map(([k, v]) => [k.slice(8), v] as const);
-    this.save('strings-en', { ...this.base<Record<string, string>>('strings-en'), ...flip, ...photoTexts(this.messages.bank(PHOTO_BANK), (raw) => fitText(raw, this.glyphs)), ...(reserve && hasSafari(source) ? safariTexts((n) => this.messages.bank(n), (raw) => fitText(raw, this.glyphs)) : {}), ...(seals ? sealTexts((n) => this.messages.bank(n), (raw) => fitText(raw, this.glyphs)) : {}), ...boardTexts(this.messages.bank('0441'), (raw) => fitText(raw, this.glyphs)), ...Object.fromEntries(own), ...phone?.texts, ...radio?.texts });
+    this.save('strings-en', { ...this.base<Record<string, string>>('strings-en'), ...flip, ...photoTexts(this.messages.bank(PHOTO_BANK), (raw) => fitText(raw, this.glyphs)), ...(reserve && hasSafari(source) ? safariTexts((n) => this.messages.bank(n), (raw) => fitText(raw, this.glyphs)) : {}), ...(seals ? sealTexts((n) => this.messages.bank(n), (raw) => fitText(raw, this.glyphs)) : {}), ...(hasAthletics(source) ? athleticsTexts((n) => this.messages.bank(n), (raw) => fitText(raw, this.glyphs)) : {}), ...boardTexts(this.messages.bank('0441'), (raw) => fitText(raw, this.glyphs)), ...Object.fromEntries(own), ...phone?.texts, ...radio?.texts });
 
     this.save('new_game', { flags: [...source.text('files/fielddata/script/scr_seq/scr_seq_0149.s').matchAll(/\bSetFlag (\w+)/g)].map((m) => flagName(m[1] ?? '')) });
     this.save('battle_setting', { ...this.base<Record<string, unknown>>('battle_setting'), playerBacks: { male: 'ethan', female: 'lyra' } });

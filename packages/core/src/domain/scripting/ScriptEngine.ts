@@ -282,6 +282,8 @@ export type ScriptEffect =
   | { readonly kind: 'field_special'; readonly action: SpecialAction; readonly resultVar?: string; /** El argumento del comando (dofacilitytrainerbattle). */ readonly arg?: number }
   /** `challenge <función> <variable> <números…>`: los retos de combates seguidos (ChallengeService). */
   | { readonly kind: 'challenge'; readonly name: string; readonly resultVar: string | null; readonly args: readonly number[] }
+  /** `athletics <función> <variable> <números…>`: las competiciones de Pokémon (AthleticsService). */
+  | { readonly kind: 'athletics'; readonly name: string; readonly resultVar: string | null; readonly args: readonly number[] }
   /** showcontestpainting: el cuadro de un ganador (CONTEST_WINNER_*). */
   | { readonly kind: 'contest_painting'; readonly id: number }
   /** La dama de Lilycove (lady.c). */
@@ -816,6 +818,8 @@ export class ScriptEngine {
           continue;
         case 'challenge':
           return finish({ kind: 'challenge', name: String(a0), resultVar: typeof a1 === 'string' ? a1 : null, args: cmd.args.slice(2).map(value) });
+        case 'athletics':
+          return finish({ kind: 'athletics', name: String(a0), resultVar: typeof a1 === 'string' ? a1 : null, args: cmd.args.slice(2).map(value) });
         case 'specialvar': {
           // Comprobaciones descritas por el juego (game_config.json).
           const conditional = typeof a1 === 'string' ? this.config.specials.conditionals[a1] : undefined;

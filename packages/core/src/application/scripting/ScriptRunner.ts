@@ -10,6 +10,7 @@ import { SealService } from '../seals/SealService';
 import { NO_OBJECT, SafariAreaService } from '../safari/SafariAreaService';
 import { FieldScenes } from './FieldScenes';
 import { MiningGame } from '../../domain/minigames/Mining';
+import { AthleticsService } from '../athletics/AthleticsService';
 import { ChallengeFlow } from '../challenge/ChallengeFlow';
 import { ChallengeService } from '../challenge/ChallengeService';
 import { fullyHealed } from '../../domain/mechanics/Healing';
@@ -282,6 +283,12 @@ export class ScriptRunner {
         uncover: () => this.ensureVisible(),
       }),
     };
+    this.athletics = new AthleticsService(session, repository, presenter, audio, random, {
+      now: () => this.clock?.now() ?? Date.now(), uncover: () => this.ensureVisible(), restoreMusic: () => this.playMapMusic(),
+      partyChanged: () => this.events.publish({ type: 'party.changed', party: this.session.requirePlayer().data.party }),
+      section: () => this.session.currentMap?.data.regionMapSection ?? null, speciesNumber: (id) => this.speciesNumbers.get(id) ?? 0,
+      national: async () => this.session.requirePlayer().hasFlag((await this.gameConfig()).pokedex.nationalFlag),
+    });
     this.tower = new BattleTowerService(session, repository, random);
     this.facilities = new FacilityService(session, random, this.tower);
     this.factoryRentals = new FactoryService(session, random, this.tower);
@@ -310,6 +317,8 @@ export class ScriptRunner {
   /** Los sellos de las Poké Balls. */
   readonly seals: SealService;
 
+  /** Las competiciones de Pokémon y el zumo. */
+  readonly athletics: AthleticsService;
   /** Los retos de combates seguidos: sus reglas y sus pantallas. */
   readonly challenges: { readonly service: ChallengeService; readonly flow: ChallengeFlow };
 
@@ -2223,6 +2232,8 @@ export class ScriptRunner {
     // La contraseña de la radio.
     if (config.radio) player = radioDaysPassed(player, config.radio, this.random);
     this.session.player = this.tv.daily(player, days);
+    // El zumo se suaviza, y las tiendas de puntos vuelven a tener de todo.
+    this.athletics.daysPassed(days);
     // Las zonas del Safari maduran con los días.
     await this.safariAreas.pass(days);
   }
@@ -2239,6 +2250,8 @@ export class ScriptRunner {
     const safari = (await this.gameConfig()).safari;
     const walker = this.session.requirePlayer();
     await this.safariAreas.afterStep();
+    // La batidora se mueve al andar.
+    await this.athletics.afterStep();
     if (safari && !safari.areas && walker.hasFlag(safari.flag) && walker.data.safari) {
       // SafariZoneTakeStep: primero los comederos (DecrementFeederStepCounters) y luego los pasos.
       const steps = walker.data.safari.steps - 1;
@@ -3832,6 +3845,22 @@ export class ScriptRunner {
     }
   }
 
+  /** Una función de las competiciones de Pokémon: sus pantallas y lo que deja en la variable y en los textos. */
+  private async athleticsCall(effect: Extract<ScriptEffect, { kind: 'athletics' }>, run: ScriptRun, pendingMoves: Promise<void>[], messageOpen: boolean, opts: { silent: boolean }): Promise<{ run: ScriptRun; pendingMoves: Promise<void>[]; messageOpen: boolean }> {
+    // Quien se estuviera moviendo, acaba antes de que cambie la pantalla.
+    await Promise.all(pendingMoves);
+    const out = await this.athletics.run(effect.name, effect.args, opts.silent);
+    if (!out) {
+      this.events.publish({ type: 'script.unsupported', op: 'athletics', detail: effect.name });
+      return { run, pendingMoves: [], messageOpen };
+    }
+    // Lo que deja: el número en su variable, y los nombres en los textos.
+    let next = run;
+    if (out.strVars) next = (await this.engineReady()).patch(next, { strVars: out.strVars });
+    if (effect.resultVar && out.value !== undefined) next = await this.storeVar(next, effect.resultVar, out.value);
+    return { run: next, pendingMoves: [], messageOpen };
+  }
+
   /** Una función de los retos: sus pantallas, su combate o lo que deja en la variable. */
   private async challengeCall(effect: Extract<ScriptEffect, { kind: 'challenge' }>, run: ScriptRun, pendingMoves: Promise<void>[], messageOpen: boolean, opts: { silent: boolean }): Promise<{ run: ScriptRun; pendingMoves: Promise<void>[]; messageOpen: boolean; suspend?: boolean }> {
     const same = { run, pendingMoves, messageOpen };
@@ -4984,6 +5013,7 @@ export class ScriptRunner {
         });
         return { run: patched, pendingMoves: [], messageOpen: /open_bag|open_case|show_question|get_answer|set_custom/.test(effect.action) ? false : messageOpen };
       }
+      case 'athletics': return this.athleticsCall(effect, run, pendingMoves, messageOpen, opts);
       case 'challenge': return this.challengeCall(effect, run, pendingMoves, messageOpen, opts);
       case 'field_special': {
         const towerConfig = (await this.gameConfig()).trainerTower;

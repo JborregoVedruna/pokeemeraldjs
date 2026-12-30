@@ -117,7 +117,7 @@ export class ChallengeFlow {
     for (;;) {
       const points = this.service.kept().points ?? 0;
       const list = await deals();
-      const rows = list.map(({ label, price }) => ({ label, detail: t('challenge.price', { points: String(price) }) }));
+      const rows = list.map(({ label, price }) => ({ label, value: t('challenge.price', { points: String(price) }) }));
       const at = await this.presenter.chooseFromList({ title: t('challenge.points', { points: String(points) }), rows, cancellable: true });
       const deal = list[at];
       if (!deal) return points;

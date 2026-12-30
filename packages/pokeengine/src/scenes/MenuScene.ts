@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { DemoStopped, textPages } from '@pokejs/core';
-import type { ArcadeBoard, BringPickView, HallBoard, DemoScript, DomeTreeView, MiningController, PokemonData, TradeView } from '@pokejs/core';
+import type { ArcadeBoard, AthleticsScreen, BringPickView, HallBoard, DemoScript, DomeTreeView, MiningController, PokemonData, TradeView } from '@pokejs/core';
 import { runTrade } from '../menus/TradeScreen';
 import { runStarterChoose } from '../menus/StarterScreen';
 import type { BattleCatalog, BerryBlenderController, CreditsView, HallOfFamePcView, HallOfFameView, ContestController, ContestPainting, DecorationController, EasyChatRequest, ForgetMoveRequest, MoveRelearnerChoice, MoveRelearnerView, GameApplication, MailView, IAudioPort, MartBuyController, MartSellController, StarterOption, StorageController } from '@pokejs/core';
@@ -21,6 +21,7 @@ import { resetCasePlaces } from '../menus/CaseScreen';
 import { useRegisteredItem } from '../menus/itemFlows';
 import { runMining } from '../menus/MiningScreen';
 import { runBringPick } from '../menus/BringPickScreen';
+import { runAthletics } from '../menus/AthleticsScreens';
 import { runArcadeBoard, runHallBoard } from '../menus/ChallengeBoards';
 import { runFactorySelect, runFactorySwap } from '../menus/FactoryScreen';
 import { runDomeTree } from '../menus/DomeScreen';
@@ -87,6 +88,7 @@ export type MenuRequest =
   /** La tabla de tipos de la Mansión y la ruleta del salón recreativo (ver menus/ChallengeBoards.ts). */
   | { readonly kind: 'hallBoard'; readonly board: HallBoard }
   | { readonly kind: 'arcadeBoard'; readonly board: ArcadeBoard }
+  | { readonly kind: 'athletics'; readonly screen: AthleticsScreen }
   /** special SaveGame: el mismo diálogo de GUARDAR del menú START. */
   | { readonly kind: 'saveGame'; readonly write: (slot: string) => Promise<boolean> }
   /** Leer una carta (mail.c). */
@@ -122,7 +124,7 @@ export type MenuRequest =
   /** El tablón de tiempos de la Colina Entrenador. */
   | { readonly kind: 'trainerHillRecords'; readonly view: TrainerHillRecordsView };
 
-export type MenuResult<R extends MenuRequest> = R extends { kind: 'easychat' }
+export type MenuResult<R extends MenuRequest> = R extends { kind: 'easychat' | 'athletics' }
   ? readonly number[] | null
   : R extends { kind: 'title' }
     ? TitleChoice
@@ -404,6 +406,8 @@ export class MenuScene extends Phaser.Scene {
         return runHallBoard(ctx, request.board);
       case 'arcadeBoard':
         return runArcadeBoard(ctx, request.board);
+      case 'athletics':
+        return runAthletics(ctx, request.screen);
       case 'factorySwap':
         return runFactorySwap(ctx, request.party, request.enemies);
       case 'saveGame':
