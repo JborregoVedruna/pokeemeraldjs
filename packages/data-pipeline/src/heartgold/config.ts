@@ -5,6 +5,7 @@ import { visitedFlag } from './common';
 import { readFilms } from './films';
 import { readMapStage } from './mapStage';
 import { readFlipCards } from './flipCards';
+import { CHAMBERS, PLAQUES, readTilePuzzles } from './tilePuzzle';
 import { OUTFITS } from './ids';
 import { mapName } from './names';
 import { healId, type Spawn } from './region';
@@ -109,6 +110,7 @@ export const gameConfig = (base: GameConfig, { source, spawns, place, sections, 
     shakeTrees,
     // En la ficha salen también las ocho de Kanto.
     trainerCard: { starFlags: ['FLAG_SYS_GAME_CLEAR'], nationalStar: true, badges: Array.from({ length: 16 }, (_, i) => badgeFlag(String(i))) } as GameConfig['trainerCard'],
+    tilePuzzle: readTilePuzzles(source), plaques: PLAQUES,
     playerPics: { male: 'trainers/ethan.png', female: 'trainers/lyra.png' },
     inGameTrades: trades,
     // La tragaperras de Rojo Fuego es de su Casino; aquí se juega a levantar cartas, y en el monedero caben más fichas.
@@ -118,6 +120,7 @@ export const gameConfig = (base: GameConfig, { source, spawns, place, sections, 
     // De 4 a 10, la mañana; hasta las 20, el día; después, la noche.
     timesOfDay: { morning: [4, 10], day: [10, 19], evening: [19, 20], night: [20, 4] } as GameConfig['timesOfDay'],
     field: {
+      spotReactions: CHAMBERS,
       ...field, surfUnderBridges: true,
       // Lo que se pregunta ante un remolino o un árbol, y cómo suenan (SEQ_SE_DP_FW463 y SEQ_SE_GS_ZUTUKI).
       scripts: { ...field.scripts, whirlpool: FIELD_SCRIPTS.whirlpool, shakeTree: FIELD_SCRIPTS.headbutt, collection: APRICORN_SCRIPTS.box }, whirlpoolSound: 'seq_se_dp_fw463', shakeTreeSound: 'seq_se_gs_zutuki',
@@ -129,7 +132,7 @@ export const gameConfig = (base: GameConfig, { source, spawns, place, sections, 
     regionalDexSize: dexSize,
     pokedex: { ...base.pokedex, regionalName: 'JOHTO', regionalSize: dexSize },
     specials: {
-      ...specials, actions: { ...specials.actions, [FIELD_SCRIPTS.fall]: 'wild.shake_tree', [CLOCK.weekday]: 'clock.weekday', [CLOCK.hour]: 'clock.hour', CountRatedRegional: 'pokedex.rated_regional', CountRatedNational: 'pokedex.rated_national', TakePhoto: 'photos.take', PhotoAlbumIsFull: 'photos.full', CountSeals: 'seals.count', GiveSeals: 'seals.give', GiveRandomSeals: 'seals.give_random', BufferSealName: 'seals.name', LeaveSafariAreas: 'safari_areas.leave', CheckAreaObject: 'safari_areas.check', PlaceAreaObject: 'safari_areas.place', BufferAreaObjectName: 'safari_areas.name', GetAreaObjectInFront: 'safari_areas.front', RemoveAreaObject: 'safari_areas.remove', CustomizeSafariAreas: 'safari_areas.customize', CheckSafariTest: 'safari_areas.passed', WaitForSafariCall: 'safari_areas.wait', TakeSafariNews: 'safari_areas.news', RideMachine: 'machine.ride', MoveMachine: 'machine.move', PreparePhoneCall: 'phone.prepare', GetPhoneBoxSpace: 'phone.box_space', RadioMusicIsPlaying: 'radio.playing', SavingsBox: 'savings.box', BankTransaction: 'savings.move', PeekMomGift: 'savings.gift', PopMomGift: 'savings.collect', [APRICORN_SCRIPTS.look]: 'items.look', [APRICORN_SCRIPTS.choose]: 'items.choose', [APRICORN_SCRIPTS.total]: 'items.total', StartBugContest: 'catch_contest.start', EndBugContest: 'catch_contest.end', JudgeBugContest: 'catch_contest.judge', GetBugContestEntry: 'catch_contest.entry', IsBugContestantRegistered: 'catch_contest.entered', GetBugContestTimeLeft: 'catch_contest.time_left', BufferBugContestMon: 'catch_contest.mon_name', NameBugContestMon: 'catch_contest.rename', GetFirstAbleMon: 'party.first_able', GetPlayerLook: 'player.look_state', RefreshPlayerLook: 'player.refresh_look', PlayFilm: 'film.play', ShowMapEffect: 'map_effect.show', HideMapEffect: 'map_effect.hide', PanCameraTo: 'camera.pan_to', PlaceCameraObject: 'camera.place', DescendObject: 'object.descend' },
+      ...specials, actions: { ...specials.actions, [FIELD_SCRIPTS.fall]: 'wild.shake_tree', OpenTilePuzzle: 'tile_puzzle.open', ShowPlaque: 'plaque.show', [CLOCK.weekday]: 'clock.weekday', [CLOCK.hour]: 'clock.hour', CountRatedRegional: 'pokedex.rated_regional', CountRatedNational: 'pokedex.rated_national', TakePhoto: 'photos.take', PhotoAlbumIsFull: 'photos.full', CountSeals: 'seals.count', GiveSeals: 'seals.give', GiveRandomSeals: 'seals.give_random', BufferSealName: 'seals.name', LeaveSafariAreas: 'safari_areas.leave', CheckAreaObject: 'safari_areas.check', PlaceAreaObject: 'safari_areas.place', BufferAreaObjectName: 'safari_areas.name', GetAreaObjectInFront: 'safari_areas.front', RemoveAreaObject: 'safari_areas.remove', CustomizeSafariAreas: 'safari_areas.customize', CheckSafariTest: 'safari_areas.passed', WaitForSafariCall: 'safari_areas.wait', TakeSafariNews: 'safari_areas.news', RideMachine: 'machine.ride', MoveMachine: 'machine.move', PreparePhoneCall: 'phone.prepare', GetPhoneBoxSpace: 'phone.box_space', RadioMusicIsPlaying: 'radio.playing', SavingsBox: 'savings.box', BankTransaction: 'savings.move', PeekMomGift: 'savings.gift', PopMomGift: 'savings.collect', [APRICORN_SCRIPTS.look]: 'items.look', [APRICORN_SCRIPTS.choose]: 'items.choose', [APRICORN_SCRIPTS.total]: 'items.total', StartBugContest: 'catch_contest.start', EndBugContest: 'catch_contest.end', JudgeBugContest: 'catch_contest.judge', GetBugContestEntry: 'catch_contest.entry', IsBugContestantRegistered: 'catch_contest.entered', GetBugContestTimeLeft: 'catch_contest.time_left', BufferBugContestMon: 'catch_contest.mon_name', NameBugContestMon: 'catch_contest.rename', GetFirstAbleMon: 'party.first_able', GetPlayerLook: 'player.look_state', RefreshPlayerLook: 'player.refresh_look', PlayFilm: 'film.play', ShowMapEffect: 'map_effect.show', HideMapEffect: 'map_effect.hide', PanCameraTo: 'camera.pan_to', PlaceCameraObject: 'camera.place', DescendObject: 'object.descend' },
       collection: APRICORNS,
       // Encender el PC cambia una casilla del suelo, que aquí va dibujado en el mapa.
       ignored: [...specials.ignored ?? [], 'DoPCTurnOnEffect', 'DoPCTurnOffEffect'], frontMetatile: {}, mapLocalIds: {}, demoBattles: {}, tileCycles: {}, flagSpecials: {}, travelMenu: undefined,

@@ -145,6 +145,8 @@ export const rendererProxy = (renderer: () => IRendererPort | null, onReset: () 
   refreshMachines: (m) => renderer()?.refreshMachines?.(m) ?? Promise.resolve(),
   openPhotoAlbum: (a, i) => renderer()?.openPhotoAlbum?.(a, i) ?? Promise.resolve(null),
   playFlipCards: (g, v) => renderer()?.playFlipCards?.(g, v) ?? Promise.resolve(),
+  playTilePuzzle: (g, v) => renderer()?.playTilePuzzle?.(g, v) ?? Promise.resolve(false),
+  showPlaque: (p) => renderer()?.showPlaque?.(p) ?? Promise.resolve(),
   playLineSlots: (g, v) => renderer()?.playLineSlots?.(g, v) ?? Promise.resolve(),
   playRoulette: (g, v) => renderer()?.playRoulette(g, v) ?? Promise.resolve(),
   playFishing: (p, t) => renderer()?.playFishing(p, t) ?? Promise.resolve(p.bite ? 'hooked' : 'no_nibble'),

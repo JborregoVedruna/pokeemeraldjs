@@ -1,6 +1,7 @@
 import type { CameraSpot, MapDescent, MapStage } from '../../../domain/scene3d/MapStage';
 import type { Film } from '../../../domain/scene3d/Film';
 import type { FlipCardsGame } from '../../../domain/gamecorner/FlipCards';
+import type { TilePuzzleGame, TilePuzzleRules } from '../../../domain/puzzle/TilePuzzle';
 import type { LineSlotsGame } from '../../../domain/gamecorner/LineSlots';
 import type { SpeechInk } from '../../../domain/config/SpeechColors';
 import type { MiningController } from '../../../domain/minigames/Mining';
@@ -882,6 +883,10 @@ export interface IScriptPresenterPort {
   refreshMachines?(machines: readonly MapMachine[]): Promise<void>;
   /** El juego de levantar cartas (voltorb_flip.c), mano tras mano hasta que el jugador se levanta. */
   playFlipCards?(game: FlipCardsGame, view: GameCornerView): Promise<void>;
+  /** El puzle de piezas número `index`, hasta que se resuelve o se deja. Devuelve si se ha resuelto. */
+  playTilePuzzle?(game: TilePuzzleGame, view: { readonly index: number; readonly sounds: TilePuzzleRules['sounds'] }): Promise<boolean>;
+  /** Enseña un cartel dibujado (ruta en `assets/`) en medio de la pantalla hasta que se pulsa A o B. */
+  showPlaque?(picture: string): Promise<void>;
   /** Ruleta (roulette.c): apuesta y bolas hasta que el jugador deja de jugar o no le llega. */
   playRoulette(game: RouletteGame, view: GameCornerView): Promise<void>;
   /** Clima en pantalla (lluvia, tormenta de arena, niebla…; 'none' lo quita). */

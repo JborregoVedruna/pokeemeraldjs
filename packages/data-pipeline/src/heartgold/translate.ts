@@ -610,6 +610,10 @@ class BankTranslator {
 
       // Pantalla y sonido.
       case 'FadeScreen': return [cmd('fadescreen', `FADE_${Number(c) === 0 ? 'TO' : 'FROM'}_${/WHITE/.test(d ?? '') ? 'WHITE' : 'BLACK'}`)];
+      // Los puzles de las ruinas y las palabras de sus salas ocultas. Quien acompaña no se mete en estas escenas: se sigue por lo de ir solo.
+      case 'AlphPuzzle': return [...this.keeping(Number(a), cmd('special', 'OpenTilePuzzle'), cmd('waitstate'))];
+      case 'OpenAlphHiddenRoom': return [...this.keeping(Number(a), cmd('special', 'ShowPlaque'), cmd('waitstate'))];
+      case 'FollowMonIsActive': return [cmd('setvar', variableName(a ?? ''), 0)];
       case 'ScreenShake': case 'ElevatorAnim': return [cmd('setvar', 'VAR_0x8004', 0), cmd('setvar', 'VAR_0x8005', 2), cmd('setvar', 'VAR_0x8006', 8), cmd('setvar', 'VAR_0x8007', 4), cmd('special', 'ShakeCamera'), cmd('waitstate')];
       // Los ascensores: por qué piso se ha entrado y el viaje, que aquí solo se nota en que tiembla.
       case 'GetDynamicWarpFloorNo': return [cmd('special', 'GetElevatorFloor'), cmd('copyvar', variableName(a ?? ''), 'VAR_ELEVATOR_FLOOR')];

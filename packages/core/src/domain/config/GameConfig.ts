@@ -243,6 +243,8 @@ export interface FieldConfig {
    * metatiles, suena el golpe y se pone la flag.
    */
   readonly fieldMovePuzzles?: readonly FieldMovePuzzle[];
+  /** Sitios donde usar un objeto o un movimiento de campo lanza un guion (en vez de lo de siempre). */
+  readonly spotReactions?: readonly SpotReaction[];
   /** Puzles de dar la vuelta (ShouldDoBrailleRegicePuzzle): se miran en cada paso y con su special. */
   readonly lapPuzzles?: readonly import('../world/LapPuzzle').LapPuzzleConfig[];
   /** Rocas que cambian de sitio al tocarlas y piden llegar por el camino más corto (DoDeoxysRockInteraction). */
@@ -362,6 +364,10 @@ export interface GameConfig {
   readonly features?: import('./Features').FeatureConfig;
   /** El minijuego de minería (StartMining). */
   readonly mining?: import('../minigames/Mining').MiningConfig;
+  /** Los puzles de piezas (`tile_puzzle.open`). */
+  readonly tilePuzzle?: import('../puzzle/TilePuzzle').TilePuzzleRules;
+  /** Los carteles dibujados que enseña `plaque.show`, por su número: la ruta de cada uno. */
+  readonly plaques?: readonly string[];
   /** Elegir equipo antes de combatir: la música de su pantalla y sus sonidos (MUS_BXPY_BACKGROUND, SE_BXPY_*). */
   readonly bringPick?: { readonly music: string; readonly sounds: { readonly move: string; readonly error: string; readonly page: string; readonly remove: string } };
   /** El DexNav (`dexnav.*`). */
@@ -1449,6 +1455,16 @@ export interface BallMachine {
   readonly pace?: number;
   /** En qué punto de cada mapa está la máquina: las bolas y los monitores se miden desde ahí y no desde la esquina de la pantalla. En un mapa que no esté aquí no se ve nada. */
   readonly places?: Readonly<Record<string, readonly [number, number]>>;
+}
+
+/** Un sitio donde un objeto (`item`) o un movimiento de campo (`move`, FIELD_MOVE_*) lanza un guion, mirando hacia ahí. El objeto no se gasta. */
+export interface SpotReaction {
+  readonly item?: string;
+  readonly move?: string;
+  readonly mapId: string;
+  readonly at: readonly [number, number];
+  readonly facing: Direction;
+  readonly script: string;
 }
 
 /** Un puzle de movimiento de campo (ShouldDoBraille*Effect + DoBraille*Effect). */

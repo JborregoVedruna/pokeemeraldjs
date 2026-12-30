@@ -10,6 +10,7 @@ import { SealService } from '../seals/SealService';
 import { NO_OBJECT, SafariAreaService } from '../safari/SafariAreaService';
 import { FieldScenes } from './FieldScenes';
 import { MiningGame } from '../../domain/minigames/Mining';
+import { TilePuzzleGame } from '../../domain/puzzle/TilePuzzle';
 import { AthleticsService } from '../athletics/AthleticsService';
 import { ChallengeFlow } from '../challenge/ChallengeFlow';
 import { ChallengeService } from '../challenge/ChallengeService';
@@ -41,7 +42,7 @@ import { BerryBlenderService } from '../blender/BerryBlenderService';
 import { placeOnFeeder, stepFeeders } from '../../domain/pokeblock/Pokeblock';
 import { EMPTY_INTERVIEWERS, afterInterview, beforeInterview, interviewNumber, lastBattleTrivia } from '../../domain/tv/Interviewers';
 import { EC_EMPTY_WORD, wordText } from '../../domain/easychat/EasyChat';
-import { EMPTY_GAME_CONFIG, clearedOnMapChange, genderedValue, rivalNameOf, type GameConfig, type LogMetatiles, type MetatileRemap } from '../../domain/config/GameConfig';
+import { EMPTY_GAME_CONFIG, clearedOnMapChange, genderedValue, rivalNameOf, type GameConfig, type LogMetatiles, type MetatileRemap, type SpotReaction } from '../../domain/config/GameConfig';
 import { text, textPages } from '../../shared/Texts';
 import type { SpecialAction } from '../../domain/scripting/SpecialActions';
 import { LadyService } from '../lady/LadyService';
@@ -853,6 +854,20 @@ export class ScriptRunner {
         if (!changed) return run;
         const temps = resultVar && 'VAR_RESULT' in changed ? { ...changed, [resultVar]: changed['VAR_RESULT']! } : changed;
         return (await this.engineReady()).patch(run, { temps });
+      }
+      case 'tile_puzzle.open': {
+        // AlphPuzzle_LaunchApp: el puzle siempre empieza de nuevo; si se resuelve, se pone su bandera.
+        const index = run.temps['VAR_0x8004'] ?? 0;
+        const board = config.tilePuzzle?.boards[index];
+        if (!board || !config.tilePuzzle || !this.presenter.playTilePuzzle || silent) return run;
+        const solved = await this.presenter.playTilePuzzle(new TilePuzzleGame(board), { index, sounds: config.tilePuzzle.sounds });
+        if (solved) this.session.player = this.session.requirePlayer().setFlag(board.flag);
+        return run;
+      }
+      case 'plaque.show': {
+        const picture = config.plaques?.[run.temps['VAR_0x8004'] ?? 0];
+        if (picture && !silent) await this.presenter.showPlaque?.(picture);
+        return run;
       }
       case 'mining.play': {
         if (!config.mining || !this.presenter.playMining || silent) return run;
@@ -2798,6 +2813,9 @@ export class ScriptRunner {
 
   /** Lo que se puede hacer con un objeto y lo que hay delante del jugador (ItemUseOutOfBattle_WailmerPail y _Berry). */
   async itemTarget(item: Pick<Item, 'id' | 'pocket'>): Promise<{ readonly target: import('../../domain/config/GameConfig').ItemTarget; readonly localId: number } | null> {
+    // Los sitios donde ese objeto lanza un guion, sin nada delante.
+    const spot = await this.reactionHere((r) => r.item === String(item.id));
+    if (spot) return { target: { item: String(item.id), facing: '', script: spot.script }, localId: 0 };
     const targets = (await this.gameConfig()).itemTargets?.filter((t) => (t.item ? t.item === String(item.id) : t.pocket === item.pocket)) ?? [];
     if (targets.length === 0 || this.session.mode !== 'overworld') return null;
     const player = this.session.requirePlayer();
@@ -2810,6 +2828,14 @@ export class ScriptRunner {
       if (target) return { target, localId };
     }
     return null;
+  }
+
+  /** Lo que pasa en esta casilla, mirando hacia donde se mira, con un objeto o un movimiento (`field.spotReactions`). */
+  private async reactionHere(matches: (reaction: SpotReaction) => boolean): Promise<SpotReaction | undefined> {
+    const reactions = (await this.gameConfig()).field.spotReactions;
+    if (!reactions || this.session.mode !== 'overworld') return undefined;
+    const { mapId, position, facing } = this.session.requirePlayer();
+    return reactions.find((r) => matches(r) && r.mapId === String(mapId) && r.at[0] === position.x && r.at[1] === position.y && r.facing === facing);
   }
 
   /** Usa un objeto con lo que hay delante: lo gasta si toca y lanza su script. */
@@ -6470,6 +6496,12 @@ export class ScriptRunner {
       return ok(undefined);
     };
 
+    // Los sitios donde el movimiento lanza un guion (CheckUseFlashInAlphChamber): sale el Pokémon y lo demás lo hace el guion.
+    const reaction = await this.reactionHere((r) => r.move === fieldMove);
+    if (reaction) {
+      await this.showFieldMon(mon);
+      return runScript(reaction.script);
+    }
     // Los puzles de braille (ShouldDoBrailleDigEffect, …Regirock…, …Registeel…): en su casilla, el movimiento abre
     // la entrada (FLDEFF_USE_TOMB_PUZZLE_EFFECT / EventScript_DigSealedChamber: sale el Pokémon y DoBraille*Effect).
     const puzzle = (config.field.fieldMovePuzzles ?? []).find(

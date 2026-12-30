@@ -31,6 +31,8 @@ export const SPECIAL_ACTIONS = [
   // ---- bayas, polvo de bayas
   'berry.data', 'berry.name', 'berry.count', 'berry.choose', 'berry.plant', 'berry.pick', 'berry.remove', 'berry.water',
   'sky_battle.try', 'mining.play',
+  // ---- el puzle de piezas VAR_0x8004 (al resolverlo pone su bandera), y el cartel dibujado VAR_0x8004 hasta pulsar un botón
+  'tile_puzzle.open', 'plaque.show',
   // ---- servicios de otros juegos: Torre Entrenador, fantasma, tutores, guardería de uno, encargos…
   'trainer_tower.call', 'battle.ghost', 'party.choose_for_tutor', 'party.choose_for_daycare', 'trainer_tower.outside_lobby',
   'daycare.single_has', 'daycare.single_store', 'daycare.single_levels', 'daycare.single_cost', 'daycare.single_take',

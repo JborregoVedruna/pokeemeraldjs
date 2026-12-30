@@ -30,6 +30,7 @@ import { mapStageFiles } from './mapStage';
 import { SEALS, sealFiles, sealTexts } from './seals';
 import { PHOTO_BANK, photoPictures, photoTexts, readPhotos } from './photos';
 import { FLIP_BANK, flipCardsPictures, flipCardsTexts } from './flipCards';
+import { PLAQUE_BANK, plaquePictures, PUZZLE_BANK, tilePuzzlePictures, tilePuzzleTexts } from './tilePuzzle';
 import { JUDGING, readBugContest } from './bugContest';
 import { readSavings } from './savings';
 import { readPhone, type PhoneData } from './phone';
@@ -354,7 +355,7 @@ class HeartGoldExtraction {
     // Los textos de Voltorb Flip; los que en DS hablaban de tocar la pantalla están en los propios.
     const flip = flipCardsTexts(this.messages.bank(FLIP_BANK), (raw) => fitText(raw, this.glyphs));
     const own = Object.entries(TEXTS).filter(([k]) => k.startsWith('strings.')).map(([k, v]) => [k.slice(8), v] as const);
-    this.save('strings-en', { ...this.base<Record<string, string>>('strings-en'), ...flip, ...photoTexts(this.messages.bank(PHOTO_BANK), (raw) => fitText(raw, this.glyphs)), ...(reserve && hasSafari(source) ? safariTexts((n) => this.messages.bank(n), (raw) => fitText(raw, this.glyphs)) : {}), ...(seals ? sealTexts((n) => this.messages.bank(n), (raw) => fitText(raw, this.glyphs)) : {}), ...(hasAthletics(source) ? athleticsTexts((n) => this.messages.bank(n), (raw) => fitText(raw, this.glyphs)) : {}), ...boardTexts(this.messages.bank('0441'), (raw) => fitText(raw, this.glyphs)), ...Object.fromEntries(own), ...phone?.texts, ...radio?.texts });
+    this.save('strings-en', { ...this.base<Record<string, string>>('strings-en'), ...flip, ...tilePuzzleTexts(this.messages.bank(PUZZLE_BANK), (raw) => fitText(raw, this.glyphs)), ...photoTexts(this.messages.bank(PHOTO_BANK), (raw) => fitText(raw, this.glyphs)), ...(reserve && hasSafari(source) ? safariTexts((n) => this.messages.bank(n), (raw) => fitText(raw, this.glyphs)) : {}), ...(seals ? sealTexts((n) => this.messages.bank(n), (raw) => fitText(raw, this.glyphs)) : {}), ...(hasAthletics(source) ? athleticsTexts((n) => this.messages.bank(n), (raw) => fitText(raw, this.glyphs)) : {}), ...boardTexts(this.messages.bank('0441'), (raw) => fitText(raw, this.glyphs)), ...Object.fromEntries(own), ...phone?.texts, ...radio?.texts });
 
     this.save('new_game', { flags: [...source.text('files/fielddata/script/scr_seq/scr_seq_0149.s').matchAll(/\bSetFlag (\w+)/g)].map((m) => flagName(m[1] ?? '')) });
     this.save('battle_setting', { ...this.base<Record<string, unknown>>('battle_setting'), playerBacks: { male: 'ethan', female: 'lyra' } });
@@ -396,6 +397,7 @@ class HeartGoldExtraction {
     this.pictures(titlePictures(source, decodeIndexed));
     this.pictures(badgePictures(source));
     this.pictures(flipCardsPictures(source, decodeIndexed));
+    this.pictures([...tilePuzzlePictures(source, decodeIndexed), ...plaquePictures(source, this.messages.bank(PLAQUE_BANK))]);
     this.pictures(photoPictures(source));
     for (const { path, data } of [...filmFiles(source), ...mapStageFiles(source, encodeRgba)]) this.write(`assets/${path}`, data instanceof Buffer ? data : JSON.stringify(data));
     for (const name of INTRO_ASSETS) this.write(`assets/intro/${name.replace('birch', 'professor')}.png`, readFileSync(join(this.dirs.intro, `assets/intro/${name}.png`)));

@@ -1515,3 +1515,8 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
   Endrino, los intercambios, el Spearow con carta y el Shuckle prestados, los fósiles del museo, las formas de Rotom y de Deoxys, las cintas, los masajes de amistad y las casas que
   preguntan por el sexo, el tipo o el Poder Oculto. El motor tiene una orden de guion nueva, `mon <función> <variable> <argumentos>` (`core/application/pokemon/MonOrders.ts`), y el
   extractor las traduce a ella (`heartgold/monScripts.ts`). Pruebas: `monOrders.test.ts`, `monScripts.test.ts` y `johtoMons.test.ts`.
+- **Los puzles de las Ruinas Alfa y sus salas ocultas.** Cada cámara tiene su puzle de dieciséis piezas que se cogen (A), se giran (L y R) y se dejan en su sitio; al
+  resolverlo se abre el suelo. En la pared del fondo se lee una palabra en letras Unown, y la sala de detrás se abre con la Cuerda Huida, Destello, una Piedra Agua o llevando a
+  Ho-Oh. En el motor: `domain/puzzle/TilePuzzle.ts`, `overworld/TilePuzzleScreen.ts`, las acciones `tile_puzzle.open` y `plaque.show` y `field.spotReactions` (un objeto o un
+  movimiento que en una casilla lanza un guion). De paso, los guiones que preguntan si alguien acompaña al jugador ya no leen lo que quedara de la pregunta anterior: algunos se
+  cortaban. Pruebas: `tilePuzzle.test.ts` (core, extractor y navegador) y `johtoRuins.test.ts`.

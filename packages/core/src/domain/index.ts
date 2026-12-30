@@ -65,6 +65,7 @@ export * from './npc/BardSong';
 export * from './gamecorner/SlotMachine';
 export * from './gamecorner/LineSlots';
 export * from './gamecorner/FlipCards';
+export * from './puzzle/TilePuzzle';
 export * from './photos/Photos';
 export * from './seals/Seals';
 export * from './safari/SafariAreas';

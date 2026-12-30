@@ -1,10 +1,11 @@
 import type { DowsingState } from '@pokejs/core';
 import { DowsingFx } from '../overworld/DowsingFx';
-import { featureOn, framed, type CameraSpot, type MapDescent, type MapStage, outfitWorn, type GameApplication, type MessageOptions, type SpeechInk, type LineSlotsGame, type PhotoAlbumController, type SealCaseController, type AreaBoardController, type AreaObjectsController, type MapMachine, type FlipCardsGame, type Film } from '@pokejs/core';
+import { type TilePuzzleGame, type TilePuzzleRules, featureOn, framed, type CameraSpot, type MapDescent, type MapStage, outfitWorn, type GameApplication, type MessageOptions, type SpeechInk, type LineSlotsGame, type PhotoAlbumController, type SealCaseController, type AreaBoardController, type AreaObjectsController, type MapMachine, type FlipCardsGame, type Film } from '@pokejs/core';
 import { playFilm } from '../overworld/FilmScreen';
 import { MachineLayer } from '../overworld/MachineLayer';
 import { MapEffects } from '../overworld/MapEffects';
 import { playFlipCards } from '../overworld/FlipCardsScreen';
+import { playTilePuzzle } from '../overworld/TilePuzzleScreen';
 import { openAreaBoard, openAreaObjects } from '../overworld/SafariAreaScreens';
 import { openSealCase } from '../overworld/SealCaseScreen';
 import { PHOTO_CENTER, openPhotoAlbum, showPhoto } from '../overworld/PhotoScreens';
@@ -3308,6 +3309,25 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
   /** El álbum de fotos (ver overworld/PhotoScreens.ts). */
   openPhotoAlbum(album: PhotoAlbumController, at: number): Promise<number | null> {
     return openPhotoAlbum(this.gameCornerHost(), album, at);
+  }
+
+  /** El puzle de piezas (ver overworld/TilePuzzleScreen.ts). Devuelve si se ha resuelto. */
+  async playTilePuzzle(game: TilePuzzleGame, view: { readonly index: number; readonly sounds: TilePuzzleRules['sounds'] }): Promise<boolean> {
+    return playTilePuzzle(this.gameCornerHost(), game, view);
+  }
+
+  /** Un cartel dibujado en medio de la pantalla (OpenAlphHiddenRoom), hasta que se pulsa A o B. */
+  async showPlaque(picture: string): Promise<void> {
+    const key = `asset:${picture}`;
+    await this.loadOnce(() => {
+      if (!this.textures.exists(key)) this.load.image(key, picture);
+    });
+    const plaque = this.add.image(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2, key).setScrollFactor(0).setDepth(DEPTH.ui - 40);
+    try {
+      await this.waitForButton();
+    } finally {
+      plaque.destroy();
+    }
   }
 
   /** El juego de levantar cartas (ver overworld/FlipCardsScreen.ts). */
