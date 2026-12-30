@@ -1,4 +1,5 @@
 import { tablesAt, type EncounterTime } from './EncounterRules';
+import { withSwarm } from './Swarms';
 import type { TimeOfDay } from './TimeOfDay';
 import type { NpcMovement } from './NpcMovement';
 import type { Brand } from '../../shared/Brand';
@@ -303,7 +304,7 @@ export class WorldMap {
 
   /** La tabla de ese método a esa hora (`encounters.byTime`; sin hora, la de siempre). */
   encounterTable(method: EncounterMethod, time: EncounterTime | null = null): EncounterTable | undefined {
-    return tablesAt(this.data.encounters, time).find((e) => e.method === method);
+    return withSwarm(tablesAt(this.data.encounters, time).find((e) => e.method === method), String(this.id), time?.swarm);
   }
 
   /** Los eventos de esa casilla. */

@@ -1520,3 +1520,8 @@ En el motor, solo añadidos que Esmeralda y Rojo Fuego no encienden.
   Ho-Oh. En el motor: `domain/puzzle/TilePuzzle.ts`, `overworld/TilePuzzleScreen.ts`, las acciones `tile_puzzle.open` y `plaque.show` y `field.spotReactions` (un objeto o un
   movimiento que en una casilla lanza un guion). De paso, los guiones que preguntan si alguien acompaña al jugador ya no leen lo que quedara de la pregunta anterior: algunos se
   cortaban. Pruebas: `tilePuzzle.test.ts` (core, extractor y navegador) y `johtoRuins.test.ts`.
+- **Lo de cada día y las tarjetas de rascar.** Apariciones masivas (veinte sitios; las cuenta la radio), pesca nocturna, los Unown salvajes solo con las letras de los puzles
+  resueltos, la lotería, los récords de tamaño de los Magikarp, la Casa del Entrenador (combate a nivel 50 con el equipo prestado), el tutorial de captura, las frases de moda y el
+  diploma. Algunas cosas de «una vez al día» no se renovaban nunca: sus banderas llevan ahora nombre de diarias. En el Frente, las tarjetas de rascar: tres por punto, se rascan tres
+  casillas de nueve con el cursor. En el motor: `domain/world/Swarms.ts`, `domain/world/LetterWilds.ts`, `domain/gamecorner/ScratchCards.ts`, `overworld/ScratchCardsScreen.ts`, la
+  orden `friendlybattle` y la acción `scratch_cards.play`. Pruebas: `johtoDaily.test.ts`, `swarms.test.ts` y `scratchCards.test.ts` (core, extractor y navegador).

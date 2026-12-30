@@ -36,6 +36,8 @@ const ROTOM = { fallback: 'MOVE_THUNDER_SHOCK', moves: ['MOVE_OVERHEAT', 'MOVE_H
 const COMPATIBILITY = [70, 50, 20, 0] as const;
 /** El préstamo con carta que pregunta KenyaCheck. */
 const KENYA = 7;
+/** El número del que sale el Magikarp más grande que se ha enseñado. */
+const SIZE_RECORD = 'VAR_MAGIKARP_SIZE_RECORD';
 /** Los fósiles del museo y lo que sale de cada uno, en el orden en que los busca (sFossilPokemonMap); y sus nombres en el menú. */
 const FOSSILS = [
   ['ITEM_OLD_AMBER', 'SPECIES_AERODACTYL'], ['ITEM_HELIX_FOSSIL', 'SPECIES_OMANYTE'], ['ITEM_DOME_FOSSIL', 'SPECIES_KABUTO'], ['ITEM_ROOT_FOSSIL', 'SPECIES_LILEEP'],
@@ -79,6 +81,19 @@ export const monCommand = ({ op, args }: RawCommand, help: MonHelp): ScriptComma
     case 'GetMonTypes': return [mon('type', a, v(c), 0), mon('type', b, v(c), 1)];
     case 'GetEVTotal': return [mon('ev_total', a, v(b))];
     case 'GetHiddenPowerType': return [mon('hidden_power', b, v(a))];
+    // La lotería: el mejor (su sitio, cuántas cifras y si está en las cajas) y su nombre.
+    case 'LotoIDSearch': return [mon('lottery', b, v(d), 0), mon('lottery', c, v(d), 1), mon('lottery', a, v(d), 2)];
+    case 'BufferBoxMonNick': return [mon('box_name', undefined, v(b), help.slot(a))];
+    // El récord de tamaño de Magikarp.
+    case 'SizeRecordCompare': return [mon('compare_size', a, v(b), SIZE_RECORD)];
+    case 'SizeRecordUpdate': return [mon('size', SIZE_RECORD, v(a))];
+    case 'BufferMonSize': return [mon('size', PICKED.move, v(c)), mon('write_size', undefined, 'SPECIES_MAGIKARP', PICKED.move, help.slot(a), help.slot(b))];
+    case 'BufferRecordSize': return [mon('write_size', undefined, v(c), SIZE_RECORD, help.slot(a), help.slot(b))];
+    // ¿Van en el equipo los dos? (el profesor Oak, por Rayquaza).
+    case 'CheckKyogreGroudonInParty': return [
+      mon('count_species', a, 'SPECIES_KYOGRE'), mon('count_species', PICKED.move, 'SPECIES_GROUDON'),
+      cmd('call_if_ne', variable(a), 0, helper(cmd('setvar', variable(a), 1), cmd('call_if_eq', PICKED.move, 0, helper(cmd('setvar', variable(a), 0))))),
+    ];
     case 'PartyMonIsMine': return [mon('from_other', b, v(a))];
     case 'FirstAliveMonHasType': return [mon('lead_has_type', b, v(a))];
     case 'BufferTypeName': return Array.from({ length: TYPES.count }, (_, n) => cmd('call_if_eq', v(b), n, helper(cmd('bufferstring', help.text(a), textLabel(TYPES.bank, n)))));

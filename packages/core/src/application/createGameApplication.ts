@@ -59,6 +59,7 @@ import { RecapPlayer } from './recap/RecapPlayer';
 import { RecapService } from './recap/RecapService';
 import { TrainerHillService } from './trainerhill/TrainerHillService';
 import { outbreakEncounter } from '../domain/tv/TvNews';
+import { wildLetters } from '../domain/world/LetterWilds';
 import { UpdateWorldUseCase } from './use-cases/UpdateWorldUseCase';
 import { StartTrainerBattleUseCase } from './use-cases/StartTrainerBattleUseCase';
 import { StartWildBattleUseCase } from './use-cases/StartWildBattleUseCase';
@@ -317,7 +318,10 @@ export const createGameApplication = (driven: DrivenPorts, services: DomainServi
       const pikeWild = await scripts.pikeEncounter();
       if (pikeWild) return done(await startWildBattle.execute(pikeWild.encounter, { opponent: pikeWild.mon, facility: true }));
     }
-    if (encounter) {
+    // Sin ninguna letra suelta no salen Unown.
+    const letterWilds = encounter && String(encounter.slot.speciesId) === 'unown' ? (await ports.data.getGameConfig()).letterWilds : undefined;
+    const silent = !!letterWilds && wildLetters(letterWilds, session.requirePlayer(), String(session.requirePlayer().mapId)).length === 0;
+    if (encounter && !silent) {
       // En un concurso de capturas salen los suyos.
       const contestant = await scripts.contestEncounter(encounter);
       if (contestant) return done(await startWildBattle.execute(contestant));

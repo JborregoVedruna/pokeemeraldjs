@@ -46,7 +46,7 @@ export type RadioPart =
   /** `count` cosas distintas, al azar entre las que valen. */
   | { readonly kind: 'say'; readonly lines: readonly RadioLine[]; readonly count: number }
   /** Dónde se han visto Pokémon: `seen` (huecos 1, el sitio, y 2, la especie) y lo que se comenta (`remark`: la especie en el 2 y dos frases en `slots`). */
-  | { readonly kind: 'sightings'; readonly count: number; readonly places: readonly RadioPlace[]; readonly seen: string; readonly remark: string; readonly phrases: readonly [readonly string[], readonly string[]]; readonly slots: readonly [number, number] };
+  | { readonly kind: 'sightings'; /** El aviso de la aparición masiva de hoy. */ readonly swarm?: string; readonly count: number; readonly places: readonly RadioPlace[]; readonly seen: string; readonly remark: string; readonly phrases: readonly [readonly string[], readonly string[]]; readonly slots: readonly [number, number] };
 
 /** Lo que suena en un programa: la primera que valga, y de ella una al azar. */
 export interface RadioSong {

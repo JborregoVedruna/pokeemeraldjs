@@ -232,3 +232,32 @@ it('la orden `mon` pasa las constantes por su nombre y las variables por su valo
   expect(effect('knows', 'VAR_RESULT', 'VAR_X', 'MOVE_TACKLE')).toEqual({ kind: 'mon_order', name: 'knows', resultVar: 'VAR_RESULT', args: [2, 'MOVE_TACKLE'] });
   expect(effect('take_mail', 0, 1)).toEqual({ kind: 'mon_order', name: 'take_mail', resultVar: null, args: [1] });
 });
+
+describe('la lotería', () => {
+  const owned = (id: number, extra: Partial<PokemonData> = {}): PokemonData => mon('pikachu', { originalTrainer: { name: 'X', id }, ...extra });
+
+  it('gana el que acierta más cifras del final; a igualdad, el del equipo', async () => {
+    const t = start([owned(11111), owned(12345, { isEgg: true }), owned(9945)]);
+    expect([await t.value('lottery', 12345, 0), await t.value('lottery', 12345, 1), await t.value('lottery', 12345, 2)]).toEqual([2, 0, 2]);
+    // Uno de las cajas que acierta más: su sitio contando todas las cajas.
+    t.session.player = replaceBox(t.session.requirePlayer(), 0, [owned(1), owned(2345, { nickname: 'SUERTE' })]);
+    expect([await t.value('lottery', 12345, 0), await t.value('lottery', 12345, 1), await t.value('lottery', 12345, 2)]).toEqual([4, 1, 1]);
+    expect([(await t.run('box_name', 1, 0))?.strVars, (await t.run('box_name', 0, 2))?.strVars, (await t.run('box_name', 9, 0))?.strVars]).toEqual([{ 0: 'SUERTE' }, { 2: species('pikachu').name.toUpperCase() }, { 0: '' }]);
+  });
+
+  it('sin acertar ninguna, nada; y las cinco cifras se cuentan enteras', async () => {
+    const t = start([owned(11111)]);
+    expect([await t.value('lottery', 22222, 0), await t.value('lottery', 11111, 0), await t.value('lottery', 11111, 9)]).toEqual([0, 5, 0]);
+  });
+});
+
+describe('el récord de tamaño', () => {
+  it('se compara en pulgadas con el que había, y se escribe', async () => {
+    const t = start([mon('pikachu')]);
+    const own = (await t.value('size', 0))!;
+    expect([await t.value('compare_size', 0, 0), await t.value('compare_size', 0, own), await t.value('compare_size', 0, 65535), await t.value('compare_size', 5, 0)]).toEqual([2, 1, 0, 1]);
+    const said = (await t.run('write_size', 'SPECIES_PIKACHU', 32710, 0, 1))?.strVars;
+    // Con ese número mide justo lo de la Pokédex.
+    expect(Number(`${said?.[0]}.${said?.[1]}`)).toBeCloseTo((species('pikachu').heightDm * 100) / 25.4, 0);
+  });
+});

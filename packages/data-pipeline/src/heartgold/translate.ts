@@ -16,8 +16,11 @@ import { CONTEST_BANK, CONTEST_NAMES, type Contestant } from './bugContest';
 import { CLASS_NAME_BANK, HALL_EFFECT, HEAL_EFFECT, MACHINE_VARS, OUTFITS } from './ids';
 import { athleticsCommand } from './athleticsScripts';
 import { challengeCommand, splitMenu, withoutLink } from './challengeScripts';
+import { SWARMS } from './encounters';
+import { HOUSE_FLAGS, TRAINER_HOUSE } from './trainerHouse';
 import { FOSSIL_NAMES, monCommand, withDaycareMenu } from './monScripts';
 import { APRICORN_SCRIPTS, APRICORN_VARS, KURT } from './apricorns';
+import { SCRATCH_VARS } from './scratchCards';
 
 /** Una marca ya traducida. */
 export type Label = { readonly kind: 'script'; readonly commands: readonly ScriptCommand[] } | { readonly kind: 'movement'; readonly steps: readonly string[] };
@@ -613,6 +616,7 @@ class BankTranslator {
       // Los puzles de las ruinas y las palabras de sus salas ocultas. Quien acompaña no se mete en estas escenas: se sigue por lo de ir solo.
       case 'AlphPuzzle': return [...this.keeping(Number(a), cmd('special', 'OpenTilePuzzle'), cmd('waitstate'))];
       case 'OpenAlphHiddenRoom': return [...this.keeping(Number(a), cmd('special', 'ShowPlaque'), cmd('waitstate'))];
+      case 'EnableMassOutbreaks': return [cmd('setflag', SWARMS.flag)];
       case 'FollowMonIsActive': return [cmd('setvar', variableName(a ?? ''), 0)];
       case 'ScreenShake': case 'ElevatorAnim': return [cmd('setvar', 'VAR_0x8004', 0), cmd('setvar', 'VAR_0x8005', 2), cmd('setvar', 'VAR_0x8006', 8), cmd('setvar', 'VAR_0x8007', 4), cmd('special', 'ShakeCamera'), cmd('waitstate')];
       // Los ascensores: por qué piso se ha entrado y el viaje, que aquí solo se nota en que tiembla.
@@ -894,8 +898,43 @@ class BankTranslator {
       ];
       // Las banderas por su número: solo las de los que se presentan.
       case 'SetFlagVar': case 'ClearFlagVar':
+        // En la Casa del Entrenador, las de los once que puede haber.
+        if (this.code === TRAINER_HOUSE.code) return HOUSE_FLAGS.map(({ number, flag }) => cmd('call_if_eq', v(a), number, this.helper(cmd(op === 'SetFlagVar' ? 'setflag' : 'clearflag', flag))));
         if (this.code !== '0151') return this.unknown(op, args);
         return (this.context.contestants ?? []).map((who) => cmd('call_if_eq', v(a), who.number, this.helper(cmd(op === 'SetFlagVar' ? 'setflag' : 'clearflag', who.flag))));
+      case 'CheckFlagVar': return [cmd('setvar', variableName(b ?? ''), 0), ...HOUSE_FLAGS.map(({ number, flag }) => cmd('call_if_eq', v(a), number, this.helper(...this.flagInto(flag, b))))];
+      // La Casa del Entrenador: quien espera siempre es el mismo, lo que dice y el combate, del que no queda nada.
+      case 'SetTrainerHouseSprite': return [cmd('setvar', variableName(b ?? ''), 0)];
+      case 'ShowTrainerHouseIntroMessage': return this.message(TRAINER_HOUSE.intro);
+      case 'TrainerHouseBattle': return [cmd('friendlybattle', TRAINER_HOUSE.trainer, TRAINER_HOUSE.defeat, TRAINER_HOUSE.level)];
+      // La lotería: el número de hoy.
+      // Las tarjetas de rascar dejan lo que ha tocado en unas variables, de donde lo coge el guion.
+      case 'ScratchOffCard': return [cmd('special', 'PlayScratchCards'), cmd('waitstate')];
+      case 'GetScratchOffPrize': return [cmd('copyvar', variableName(b ?? ''), SCRATCH_VARS.items[Number(a)] ?? ''), cmd('copyvar', variableName(c ?? ''), SCRATCH_VARS.counts[Number(a)] ?? '')];
+      case 'LotoIDGet': return [cmd('copyvar', variableName(a ?? ''), LOTTERY)];
+      case 'LotoIDSet': return [cmd('random', 0x10000), cmd('copyvar', LOTTERY, 'VAR_RESULT')];
+      // Quien enseña a capturar es del otro sexo.
+      case 'CatchingTutorial': return [...this.into(PICK, cmd('checkplayergender')), ...TUTORIALS.map((name, i) => cmd('call_if_eq', PICK, i, this.helper(cmd('special', name), cmd('waitstate'))))];
+      // El diploma sale según lo que se haya completado; el de las hojas brillantes no está.
+      case 'ShowCertificate': return a === '2' ? [] : [cmd('special', 'Special_ShowDiploma'), cmd('waitstate')];
+      case 'GetShinyLeafCount': return [cmd('setvar', variableName(b ?? ''), 0)];
+      // Frases de moda: enseña una que falte, o 65535 si ya se saben todas.
+      case 'CheckAllTrendySayingsUnlocked': return [cmd('setvar', variableName(a ?? ''), 0)];
+      case 'UnlockRandomTrendySaying': return this.into(a, cmd('special', 'HipsterTryTeachWord'), cmd('call_if_eq', 'VAR_RESULT', 0, this.helper(cmd('setvar', 'VAR_RESULT', 0xffff))));
+      // Las MT se cogen con el texto de los demás objetos.
+      case 'ItemIsTMOrHM': return [cmd('setvar', variableName(b ?? ''), 0)];
+      // Lance se va volando: la pantalla se va a negro mientras desaparecen los dos.
+      case 'LanceFlyAway': return [cmd('playse', 'SE_M_FLY'), cmd('fadescreen', 1), ...[a, b].map((who) => cmd('removeobject', this.person(who))), cmd('fadescreen', 0)];
+      // El texto en letras Unown se lee en las de siempre.
+      case 'MsgFont3': return this.message(this.text(a));
+      // El buzón del PC está en el menú de siempre.
+      case 'CountMailboxMessages': return [cmd('setvar', variableName(a ?? ''), 1)];
+      case 'OpenMailbox': return [cmd('special', 'BedroomPC'), cmd('waitstate')];
+      // Lo que solo pasa con la conexión o con un evento: no hay ninguno.
+      case 'FollowerPokeIsEventTrigger': return [cmd('setvar', variableName(c ?? ''), 0)];
+      case 'CheckEventKey': return [cmd('setvar', variableName(args.at(-1) ?? ''), 0)];
+      case 'GetPartySlotWithFatefulEncounter': return [cmd('setvar', variableName(a ?? ''), 255)];
+      case 'RandomChance': return [...this.into(a, cmd('random', 101)), cmd('setvar', PICK, 0), cmd('call_if_le', variableName(a ?? ''), v(b), this.helper(cmd('setvar', PICK, 1))), cmd('copyvar', variableName(a ?? ''), PICK)];
       // Lo que ha comprado mamá: si espera algo, qué es y recogerlo.
       case 'MomGiftCheck': return [cmd('setvar', variableName(a ?? ''), 0), cmd('call_if_ne', SAVINGS_VARS.waiting[0], 0, this.helper(cmd('setvar', variableName(a ?? ''), 1)))];
       case 'PeekMomGift': return [cmd('specialvar', KEEP, op)];
@@ -1001,7 +1040,12 @@ class BankTranslator {
 }
 
 /** Órdenes que en GBA no hacen falta: la pantalla de abajo, el Pokémon que sigue al jugador (que lo lleva el motor) y preparar o soltar cosas de DS. */
-const SILENT = /^(ScriptOverlayCmd|TouchscreenMenu(Show|Hide)|(Toggle|Wait)?FollowingPokemonMovement|FollowMon\w*|SetFollowMonInhibitState|SwapPlayerAndFollowMonPositions|WaitFade|RestoreOverworld|LeaveOverworld|NopVar490|Noop|Dummy\w*|DebugWatch|HoldMsg|ScrDef\w*|(Set|Wait)Signpost\w*|DoorAnimation\w*|StopSE|AddSpecialGameStat2?|IncGameStat|CheckFieldHeapFreeSize|SetSavedBottomScreenApp|(Add|Remove)WaitingIcon|ReopenStartMenuOnEnd|OpenMsg|ElevatorCurFloorBox|(Create|Remove)CameraTarget|SetPhoneCallTrigger|UnsetPhoneCallTrigger|ClearPhoneRematchSeeking|RocketCostumeFlagAction|LegendCutsceneClearBellAnimBegin)$/;
+const SILENT = /^(ScriptOverlayCmd|PlayFieldMoveCutIn|StartFieldMoveEffect|FlashAction|FlashEffect|LoadPhoneDat|UpdateMapPropAnimsFromFlag96B|MapEventKeyAction|ProcessSoundplate|LoadEventSoundEffects|(Ecruteak|Fuchsia|Viridian)GymInit|EcruteakGym\w*|SetFlag99A|SetMysteryGiftActive|(Set|Clear)FlagUnk975|WaitButtonOrDpad|TryGiveShinyLeafCrown|SetSpawn|TouchscreenMenu(Show|Hide)|(Toggle|Wait)?FollowingPokemonMovement|FollowMon\w*|SetFollowMonInhibitState|SwapPlayerAndFollowMonPositions|WaitFade|RestoreOverworld|LeaveOverworld|NopVar490|Noop|Dummy\w*|DebugWatch|HoldMsg|ScrDef\w*|(Set|Wait)Signpost\w*|DoorAnimation\w*|StopSE|AddSpecialGameStat2?|IncGameStat|CheckFieldHeapFreeSize|SetSavedBottomScreenApp|(Add|Remove)WaitingIcon|ReopenStartMenuOnEnd|OpenMsg|ElevatorCurFloorBox|(Create|Remove)CameraTarget|SetPhoneCallTrigger|UnsetPhoneCallTrigger|ClearPhoneRematchSeeking|RocketCostumeFlagAction|LegendCutsceneClearBellAnimBegin)$/;
+
+/** La variable con el número de la lotería de hoy. */
+export const LOTTERY = 'VAR_LOTTERY_NUMBER';
+/** El tutorial de captura que ve cada protagonista (0, el chico): lo da quien no es. */
+export const TUTORIALS = ['CatchingTutorialWithLyra', 'CatchingTutorialWithEthan'] as const;
 
 /** Los guiones, movimientos y menús de un banco, con los nombres del juego. */
 export const translateBank = (bank: RawBank, context: TranslateContext): Translated => new BankTranslator(bank, context).run();

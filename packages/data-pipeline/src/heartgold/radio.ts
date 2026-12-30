@@ -127,7 +127,7 @@ export const radioConfig = ({ data, headers, mapName, bank, encounters, national
       ],
     },
     talk: show('0414', 'seq_gs_ohkido_rabo', {
-      kind: 'sightings', count: 5, places, seen: say('0414', 4), remark: say('0414', 5), phrases: [list('0414', 6, 13).map((l) => l.text), list('0414', 19, 13).map((l) => l.text)],
+      kind: 'sightings', swarm: say('0414', 32), count: 5, places, seen: say('0414', 4), remark: say('0414', 5), phrases: [list('0414', 6, 13).map((l) => l.text), list('0414', 19, 13).map((l) => l.text)],
       slots: [2, 3].map((n) => Number(textSlot(n).replace('STR_VAR_', ''))) as [number, number],
     }),
     profiles: show('0420', 'seq_gs_radio_trainer', { kind: 'say', count: 3, lines: list('0420', 4, 16) }),

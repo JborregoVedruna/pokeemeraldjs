@@ -87,7 +87,7 @@ describe('lo que se oye en la radio', () => {
 
 describe('RadioService', () => {
   /** Una radio de prueba con lo que ha sonado. `hour`: la hora que es, un lunes. */
-  const radioOf = (p: PlayerState, { config = RADIO as RadioConfig | null, rolls = [] as number[], hour = 0, map = 'Town', day = 28 } = {}) => {
+  const radioOf = (p: PlayerState, { config = RADIO as RadioConfig | null, rolls = [] as number[], hour = 0, map = 'Town', day = 28, extra = {} as object } = {}) => {
     const played: string[] = [];
     const session = { player: p.with({ location: { ...p.data.location, mapId: map as never } }), radioSong: null, requirePlayer: () => session.player } as unknown as GameSession & { player: PlayerState };
     const repository = {
@@ -95,7 +95,7 @@ describe('RadioService', () => {
     } as unknown as IDataRepositoryPort;
     const audio = { playMusic: (id: string) => void played.push(id), stopMusic: () => void played.push('-') } as unknown as IAudioPort;
     const service = new RadioService(session, repository, audio, dice(...rolls), {
-      config: async () => ({ ...EMPTY_GAME_CONFIG, ...(config ? { radio: config } : {}) }), now: () => new Date(2026, 11, day, hour).getTime(), restoreMusic: () => void played.push('map'),
+      config: async () => ({ ...EMPTY_GAME_CONFIG, ...(config ? { radio: config } : {}), ...extra }), now: () => new Date(2026, 11, day, hour).getTime(), restoreMusic: () => void played.push('map'),
     });
     return { service, session, played };
   };
@@ -135,6 +135,17 @@ describe('RadioService', () => {
     // Al mover la aguja, el anuncio se pierde.
     await r.service.tune(5);
     expect((await r.service.next('talk'))?.title).toBe('TALK');
+  });
+
+  it('la aparición masiva de hoy se cuenta la primera', async () => {
+    const swarms = { flag: 'SWARMS', variable: 'PLACE', places: [{ mapId: 'R1', method: 'land' as const, section: 'S1', species: 'rattata' }] };
+    const [talk] = RADIO.programs['talk']!.parts;
+    const config = { ...RADIO, programs: { ...RADIO.programs, talk: { ...RADIO.programs['talk']!, parts: [{ ...talk!, swarm: 'r.seen' }] } } } as RadioConfig;
+    const said = async (flags: string[]): Promise<string[]> => (await radioOf(player(flags), { config, extra: { swarms } }).service.next('talk'))!.speech.map((s) => s.text);
+    expect((await said(['RADIO', 'SWARMS']))[0]).toBe('RATTATA at ROUTE 1');
+    expect(await said(['RADIO', 'SWARMS'])).toHaveLength(5);
+    // Sin haber empezado, lo de siempre.
+    expect(await said(['RADIO'])).toHaveLength(4);
   });
 
   it('sin anuncios que valgan, sigue el programa', async () => {

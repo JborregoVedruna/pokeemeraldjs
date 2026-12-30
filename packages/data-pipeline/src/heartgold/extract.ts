@@ -16,7 +16,8 @@ import { healScripts, visitScripts, clockScripts } from './common';
 import { gameConfig } from './config';
 import { dexAreas } from './dex';
 import { badgePictures } from './badges';
-import { readEncounters } from './encounters';
+import { readEncounters, readLetterWilds, readSwarms } from './encounters';
+import { TRAINER_HOUSE, trainerHouseName, trainerHouseTexts, trainerHouseTrainer } from './trainerHouse';
 import { apricornScripts } from './apricorns';
 import { fieldMoveScripts } from './fieldMoves';
 import { readShakeTrees } from './headbutt';
@@ -30,6 +31,7 @@ import { mapStageFiles } from './mapStage';
 import { SEALS, sealFiles, sealTexts } from './seals';
 import { PHOTO_BANK, photoPictures, photoTexts, readPhotos } from './photos';
 import { FLIP_BANK, flipCardsPictures, flipCardsTexts } from './flipCards';
+import { readScratchCards, SCRATCH_BANK, scratchCardsPictures, scratchCardsTexts } from './scratchCards';
 import { PLAQUE_BANK, plaquePictures, PUZZLE_BANK, tilePuzzlePictures, tilePuzzleTexts } from './tilePuzzle';
 import { JUDGING, readBugContest } from './bugContest';
 import { readSavings } from './savings';
@@ -223,7 +225,9 @@ class HeartGoldExtraction {
 
     const fit = (raw: string): string => fitText(raw, this.glyphs);
     const people = extractTrainers({ source, machines: this.machines, classNames: this.messages.bank(CLASS_NAME_BANK), fit, hasItem, phones: new Set((this.phone?.entries ?? []).filter(isPhoneTrainer).map((e) => e.trainerId)) });
-    this.save('trainers', people.trainers);
+    // Quien espera en la Casa del Entrenador es un entrenador guay.
+    const host = trainerHouseTrainer(source, trainerHouseName(this.messages.bank(TRAINER_HOUSE.bank)), people.trainers.find((t) => t.sprite === 'trainers/hg_ace_trainer_m.png'));
+    this.save('trainers', [...people.trainers, ...(host ? [host] : [])]);
     this.save('battle_partners', people.partners);
     this.pictures(people.pictures);
     this.log(`[trainers] ${people.trainers.length} entrenadores`);
@@ -238,7 +242,7 @@ class HeartGoldExtraction {
 
     const heals = this.region(maps);
     const config = this.config(heals);
-    this.scripts(maps, heals, { ...people.labels, ...rooms.labels }, hasItem, characters.numbers, config);
+    this.scripts(maps, heals, { ...people.labels, ...rooms.labels, ...trainerHouseTexts((n) => this.messages.bank(n), fit) }, hasItem, characters.numbers, config);
     this.screens(characters.pictures);
     this.sound();
     this.log(`Listo (${this.warnings} avisos).`);
@@ -290,6 +294,11 @@ class HeartGoldExtraction {
         return { name: this.sections.get(section) ?? '', section };
       },
       sections: [...this.sections.keys()], trades: readTrades(source, this.messages.bank(TRADE_BANK), national, itemNames), dexSize: Math.max(...Object.values(dex)),
+      swarms: readSwarms(source, (constant) => {
+        const header = world.byConstant.get(constant);
+        return { mapId: (header && world.places.get(header.number)?.name) ?? null, section: header?.fields['mapsec'] ?? '', bank: (header?.fields['wildEncounterBank'] ?? '').replace(/^ENCDATA_/, '') };
+      }),
+      letterWilds: readLetterWilds(source, (constant) => world.places.get(world.byConstant.get(constant)?.number ?? -1)?.name ?? null), friends: this.messages.bank('0445'), scratchCards: readScratchCards(source, (n) => itemNames.get(n)),
       kantoMaps: world.headers.filter((h) => h.fields['regionNo'] === 'MAP_REGION_KANTO').flatMap((h) => world.places.get(h.number)?.name ?? []),
       // Los ficheros nombran cada mapa por su código (`R29`).
       shakeTrees: readShakeTrees(source, (code) => {
@@ -355,7 +364,7 @@ class HeartGoldExtraction {
     // Los textos de Voltorb Flip; los que en DS hablaban de tocar la pantalla están en los propios.
     const flip = flipCardsTexts(this.messages.bank(FLIP_BANK), (raw) => fitText(raw, this.glyphs));
     const own = Object.entries(TEXTS).filter(([k]) => k.startsWith('strings.')).map(([k, v]) => [k.slice(8), v] as const);
-    this.save('strings-en', { ...this.base<Record<string, string>>('strings-en'), ...flip, ...tilePuzzleTexts(this.messages.bank(PUZZLE_BANK), (raw) => fitText(raw, this.glyphs)), ...photoTexts(this.messages.bank(PHOTO_BANK), (raw) => fitText(raw, this.glyphs)), ...(reserve && hasSafari(source) ? safariTexts((n) => this.messages.bank(n), (raw) => fitText(raw, this.glyphs)) : {}), ...(seals ? sealTexts((n) => this.messages.bank(n), (raw) => fitText(raw, this.glyphs)) : {}), ...(hasAthletics(source) ? athleticsTexts((n) => this.messages.bank(n), (raw) => fitText(raw, this.glyphs)) : {}), ...boardTexts(this.messages.bank('0441'), (raw) => fitText(raw, this.glyphs)), ...Object.fromEntries(own), ...phone?.texts, ...radio?.texts });
+    this.save('strings-en', { ...this.base<Record<string, string>>('strings-en'), ...flip, ...(plain.scratchCards ? scratchCardsTexts(this.messages.bank(SCRATCH_BANK), (raw) => fitText(raw, this.glyphs)) : {}), ...tilePuzzleTexts(this.messages.bank(PUZZLE_BANK), (raw) => fitText(raw, this.glyphs)), ...photoTexts(this.messages.bank(PHOTO_BANK), (raw) => fitText(raw, this.glyphs)), ...(reserve && hasSafari(source) ? safariTexts((n) => this.messages.bank(n), (raw) => fitText(raw, this.glyphs)) : {}), ...(seals ? sealTexts((n) => this.messages.bank(n), (raw) => fitText(raw, this.glyphs)) : {}), ...(hasAthletics(source) ? athleticsTexts((n) => this.messages.bank(n), (raw) => fitText(raw, this.glyphs)) : {}), ...boardTexts(this.messages.bank('0441'), (raw) => fitText(raw, this.glyphs)), ...Object.fromEntries(own), ...phone?.texts, ...radio?.texts });
 
     this.save('new_game', { flags: [...source.text('files/fielddata/script/scr_seq/scr_seq_0149.s').matchAll(/\bSetFlag (\w+)/g)].map((m) => flagName(m[1] ?? '')) });
     this.save('battle_setting', { ...this.base<Record<string, unknown>>('battle_setting'), playerBacks: { male: 'ethan', female: 'lyra' } });
@@ -397,6 +406,7 @@ class HeartGoldExtraction {
     this.pictures(titlePictures(source, decodeIndexed));
     this.pictures(badgePictures(source));
     this.pictures(flipCardsPictures(source, decodeIndexed));
+    this.pictures(scratchCardsPictures(source));
     this.pictures([...tilePuzzlePictures(source, decodeIndexed), ...plaquePictures(source, this.messages.bank(PLAQUE_BANK))]);
     this.pictures(photoPictures(source));
     for (const { path, data } of [...filmFiles(source), ...mapStageFiles(source, encodeRgba)]) this.write(`assets/${path}`, data instanceof Buffer ? data : JSON.stringify(data));

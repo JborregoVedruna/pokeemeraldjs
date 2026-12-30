@@ -1,11 +1,12 @@
 import type { DowsingState } from '@pokejs/core';
 import { DowsingFx } from '../overworld/DowsingFx';
-import { type TilePuzzleGame, type TilePuzzleRules, featureOn, framed, type CameraSpot, type MapDescent, type MapStage, outfitWorn, type GameApplication, type MessageOptions, type SpeechInk, type LineSlotsGame, type PhotoAlbumController, type SealCaseController, type AreaBoardController, type AreaObjectsController, type MapMachine, type FlipCardsGame, type Film } from '@pokejs/core';
+import { type ScratchCard, type TilePuzzleGame, type TilePuzzleRules, featureOn, framed, type CameraSpot, type MapDescent, type MapStage, outfitWorn, type GameApplication, type MessageOptions, type SpeechInk, type LineSlotsGame, type PhotoAlbumController, type SealCaseController, type AreaBoardController, type AreaObjectsController, type MapMachine, type FlipCardsGame, type Film } from '@pokejs/core';
 import { playFilm } from '../overworld/FilmScreen';
 import { MachineLayer } from '../overworld/MachineLayer';
 import { MapEffects } from '../overworld/MapEffects';
 import { playFlipCards } from '../overworld/FlipCardsScreen';
 import { playTilePuzzle } from '../overworld/TilePuzzleScreen';
+import { playScratchCards, type ScratchCardsView } from '../overworld/ScratchCardsScreen';
 import { openAreaBoard, openAreaObjects } from '../overworld/SafariAreaScreens';
 import { openSealCase } from '../overworld/SealCaseScreen';
 import { PHOTO_CENTER, openPhotoAlbum, showPhoto } from '../overworld/PhotoScreens';
@@ -3309,6 +3310,11 @@ export class OverworldScene extends Phaser.Scene implements EventPlayable, Omit<
   /** El álbum de fotos (ver overworld/PhotoScreens.ts). */
   openPhotoAlbum(album: PhotoAlbumController, at: number): Promise<number | null> {
     return openPhotoAlbum(this.gameCornerHost(), album, at);
+  }
+
+  /** Las tarjetas de rascar (ver overworld/ScratchCardsScreen.ts). */
+  async playScratchCards(cards: readonly ScratchCard[], view: ScratchCardsView): Promise<void> {
+    await playScratchCards(this.gameCornerHost(), cards, view);
   }
 
   /** El puzle de piezas (ver overworld/TilePuzzleScreen.ts). Devuelve si se ha resuelto. */

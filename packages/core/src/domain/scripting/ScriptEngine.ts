@@ -113,6 +113,8 @@ export type ScriptEffect =
       readonly partner?: string;
       /** trainerbattle_rematch: se lucha contra su siguiente equipo de revancha (GetRematchTrainerId). */
       readonly rematch?: boolean;
+      /** Un combate amistoso: los del jugador no pasan de este nivel, y al acabar vuelven a estar como antes. */
+      readonly levelCap?: number;
       /** Combate de instalación (FacilityTrainerBattle: la Colina Entrenador): sin dinero ni desmayo al perder. */
       readonly facility?: boolean;
       /** De qué instalación es, para su transición de entrada (GetSpecialBattleTransition). */
@@ -393,7 +395,7 @@ export interface ScriptStep {
 const RUNNER_ACTIONS: ReadonlySet<string> = new Set([
   'help.set', 'help.backup', 'help.restore', 'help.from_map',
   'recap.rest', 'phone.prepare', 'phone.box_space', 'radio.playing', 'savings.box', 'savings.move', 'savings.gift', 'savings.collect', 'items.look', 'items.choose', 'items.total', 'catch_contest.start', 'catch_contest.end', 'catch_contest.judge', 'catch_contest.entry', 'catch_contest.entered', 'catch_contest.time_left', 'catch_contest.mon_name', 'catch_contest.rename', 'party.first_able', 'player.look_state', 'player.refresh_look', 'film.play', 'map_effect.show', 'map_effect.hide', 'camera.pan_to', 'object.descend', 'machine.ride', 'machine.move', 'photos.take', 'photos.full', 'seals.count', 'seals.give', 'seals.give_random', 'seals.name', 'safari_areas.check', 'safari_areas.place', 'safari_areas.front', 'safari_areas.remove', 'safari_areas.name', 'safari_areas.customize', 'safari_areas.passed', 'safari_areas.wait', 'safari_areas.leave', 'safari_areas.news',
-  'sky_battle.try', 'mining.play', 'tile_puzzle.open', 'plaque.show', 'trash_cans.set', 'teleporter.housing', 'teleporter.cable', 'ferry.number', 'ferry.left_of_sailor', 'ferry.sail', 'cruise_ship.depart', 'exhibit.open', 'exhibit.close', 'trainer_tower.call', 'trainer_tower.outside_lobby', 'pokedex.mark_seen', 'dossier.unlock_note', 'dossier.set_look', 'pokedex.is_national', 'party.has_species', 'party.has_own_species', 'mon.massage', 'request.sample', 'trophies.update', 'starter_move.offer', 'starter_move.learned', 'slots.random_machine', 'starter.species', 'trainer_card.brags', 'pokedex.count', 'player.mount_bike', 'player.start_surfing', 'player.stop_surfing', 'player.fall',
+  'sky_battle.try', 'mining.play', 'tile_puzzle.open', 'plaque.show', 'scratch_cards.play', 'trash_cans.set', 'teleporter.housing', 'teleporter.cable', 'ferry.number', 'ferry.left_of_sailor', 'ferry.sail', 'cruise_ship.depart', 'exhibit.open', 'exhibit.close', 'trainer_tower.call', 'trainer_tower.outside_lobby', 'pokedex.mark_seen', 'dossier.unlock_note', 'dossier.set_look', 'pokedex.is_national', 'party.has_species', 'party.has_own_species', 'mon.massage', 'request.sample', 'trophies.update', 'starter_move.offer', 'starter_move.learned', 'slots.random_machine', 'starter.species', 'trainer_card.brags', 'pokedex.count', 'player.mount_bike', 'player.start_surfing', 'player.stop_surfing', 'player.fall',
   'item_ball.load', 'rock_smash.roll', 'rock_smash.item', 'dowsing.quiet', 'dowsing.update',
   'clock.week_count', 'clock.weekday', 'clock.hour', 'battle.white_out', 'music.fade_out', 'orb_effect.start', 'orb_effect.fade_out', 'camera.spawn', 'camera.place', 'camera.remove',
   'follower.update', 'follower.remove', 'event_ticket.give', 'puzzle.step_limit', 'puzzle.step_limit_show', 'hide_and_seek.above_grass', 'hide_and_seek.clear_grass',
@@ -822,6 +824,11 @@ export class ScriptEngine {
           continue;
         case 'challenge':
           return finish({ kind: 'challenge', name: String(a0), resultVar: typeof a1 === 'string' ? a1 : null, args: cmd.args.slice(2).map(value) });
+        case 'friendlybattle': {
+          // Un combate del que no queda nada: ni experiencia, ni daño, ni desmayo al perder.
+          lastTrainer = String(a0);
+          return finish({ kind: 'trainer_battle', trainer: lastTrainer, intro: null, defeat: text(String(a1)), after: { kind: 'continue' }, facePlayer: false, facility: true, frontier: true, levelCap: value(cmd.args[2]) });
+        }
         case 'mon':
           return finish({ kind: 'mon_order', name: String(a0), resultVar: typeof a1 === 'string' ? a1 : null, args: cmd.args.slice(2).map((arg) => (typeof arg === 'string' && !arg.startsWith('VAR_') ? arg : value(arg))) });
         case 'athletics':

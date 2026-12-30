@@ -364,6 +364,12 @@ export interface GameConfig {
   readonly features?: import('./Features').FeatureConfig;
   /** El minijuego de minería (StartMining). */
   readonly mining?: import('../minigames/Mining').MiningConfig;
+  /** Las apariciones masivas, que cambian de sitio cada día. */
+  readonly swarms?: import('../world/Swarms').SwarmsConfig;
+  /** Las letras de los Unown salvajes. */
+  readonly letterWilds?: import('../world/LetterWilds').LetterWildsConfig;
+  /** Las tarjetas de rascar (`scratch_cards.play`). */
+  readonly scratchCards?: import('../gamecorner/ScratchCards').ScratchCardsRules;
   /** Los puzles de piezas (`tile_puzzle.open`). */
   readonly tilePuzzle?: import('../puzzle/TilePuzzle').TilePuzzleRules;
   /** Los carteles dibujados que enseña `plaque.show`, por su número: la ruta de cada uno. */

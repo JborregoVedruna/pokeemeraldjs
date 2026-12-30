@@ -1,5 +1,5 @@
 /** Los Pokémon salvajes de cada mapa (gs_enc_data.json), con los de HeartGold y, a medias en su hueco, los que solo salen en SoulSilver. */
-import type { EncounterTable, SpeciesId, TimeOfDay } from '@pokejs/core';
+import { SWARM, type EncounterTable, type LetterWildsConfig, type SpeciesId, type SwarmPlace, type SwarmsConfig, type TimeOfDay } from '@pokejs/core';
 import { shareSlots, type RawSlot } from '../lib/sharedEncounters';
 import { speciesId } from './ids';
 import type { HeartGoldSource } from './source';
@@ -24,8 +24,16 @@ interface Entry {
   /** Las dos especies de cada una con la radio puesta. */
   readonly hoenn?: readonly Versioned<string>[];
   readonly sinnoh?: readonly Versioned<string>[];
+  /** Los de las apariciones masivas y el que se pesca de noche. */
+  readonly landSwarm?: Versioned<string>;
+  readonly surfSwarm?: Versioned<string>;
+  readonly fishSwarm?: Versioned<string>;
+  readonly nightFish?: Versioned<string>;
   readonly fishing: { readonly old_rod: Group; readonly good_rod: Group; readonly super_rod: Group };
 }
+
+/** La bandera con la que empiezan las apariciones masivas (EnableMassOutbreaks) y la variable con el sitio de hoy. */
+export const SWARMS = { flag: 'FLAG_MASS_OUTBREAKS', variable: 'VAR_MASS_OUTBREAK_PLACE' } as const;
 
 /** Cuánto sale cada hueco, de cien (src/field/encounter_check.c). */
 const WEIGHTS = {
@@ -84,16 +92,50 @@ const broadcastsOf = (entry: Entry, hour: keyof Hours, exclusive: ReadonlySet<st
   return heard.length > 0 ? { broadcasts: Object.fromEntries(heard) } : {};
 };
 
+/** Los cambios de una tabla, de dos en dos. */
+const both = (one: Pick<EncounterTable, 'broadcasts'>, other: Pick<EncounterTable, 'broadcasts'>): Pick<EncounterTable, 'broadcasts'> =>
+  (one.broadcasts || other.broadcasts ? { broadcasts: { ...one.broadcasts, ...other.broadcasts } } : {});
+
+/** Los huecos que se lleva la aparición masiva (EncSlots_Update_LandSwarm, …SurfingSwarm y …FishingSwarm). */
+const SWARM_SLOTS: Readonly<Partial<Record<EncounterTable['method'], readonly number[]>>> = { land: [0, 1], water: [0], fishing_old: [2], fishing_good: [0, 2, 3], fishing_super: [0, 1, 2, 3, 4] };
+/** Los huecos que cambian de noche al pescar (EncSlotArray_Update_NightFishing). */
+const NIGHT_SLOT: Readonly<Partial<Record<EncounterTable['method'], number>>> = { fishing_good: 3, fishing_super: 1 };
+
+/** Una especie, o `null` si no hay ninguna. */
+const some = (species: Versioned<string> | undefined): SpeciesId | null => {
+  const id = species === undefined ? 'none' : speciesId(ours(species));
+  return id === 'none' ? null : (id as SpeciesId);
+};
+
+/** La especie de la aparición masiva de ese banco con ese método. */
+export const swarmSpecies = (entry: Pick<Entry, 'landSwarm' | 'surfSwarm' | 'fishSwarm'>, method: string): SpeciesId | null =>
+  some(method === 'land' ? entry.landSwarm : method === 'water' ? entry.surfSwarm : method.startsWith('fishing') ? entry.fishSwarm : undefined);
+
+/** Lo que cambia una aparición masiva en una tabla. */
+const swarmOf = (entry: Entry, method: EncounterTable['method'], places: ReturnType<typeof shared>): Pick<EncounterTable, 'broadcasts'> => {
+  const species = swarmSpecies(entry, method);
+  return species ? { broadcasts: { [SWARM]: Object.fromEntries(places.flatMap(({ from }, i) => (SWARM_SLOTS[method]?.includes(from) ? [[i, species]] : []))) } } : {};
+};
+
 /** Las tablas de un mapa. En la hierba, una por hora solo si cambian con ella. */
 const tablesOf = (entry: Entry, exclusive: ReadonlySet<string>): EncounterTable[] => {
   const out: EncounterTable[] = [];
+  /** Una tabla, con lo que cambian en ella la radio y las apariciones masivas. De noche se pesca además otra especie. */
   const add = (method: EncounterTable['method'], group: Group, weights: readonly number[], extra: Pick<EncounterTable, 'broadcasts'> = {}): void => {
-    const slots = slotsOf(group, weights, 'day', exclusive);
-    if (group.rate > 0 && slots.length > 0) out.push({ method, rate: group.rate, slots, ...extra });
+    const places = shared(group, weights, 'day', exclusive);
+    if (group.rate <= 0 || places.length === 0) return;
+    const broadcasts = { ...extra.broadcasts, ...swarmOf(entry, method, places).broadcasts };
+    const [night, slot] = [some(entry.nightFish), NIGHT_SLOT[method]];
+    /** La tabla con el de noche o sin él. */
+    const table = (dark: boolean): EncounterTable => ({
+      method, rate: group.rate, slots: places.map(({ from, ...one }) => (dark && night && from === slot ? { ...one, speciesId: night } : one)), ...(Object.keys(broadcasts).length > 0 ? { broadcasts } : {}),
+    });
+    if (night && slot !== undefined) out.push(...(Object.keys(HOURS) as TimeOfDay[]).map((time) => ({ ...table(time === 'night'), time })));
+    else out.push(table(false));
   };
   const byHour = (Object.keys(HOURS) as TimeOfDay[]).map((time) => ({ time, slots: slotsOf(entry.land, WEIGHTS.land, HOURS[time], exclusive) }));
   if (new Set(byHour.map((h) => JSON.stringify(h.slots))).size > 1 && entry.land.rate > 0) {
-    out.push(...byHour.map(({ time, slots }) => ({ method: 'land' as const, time, rate: entry.land.rate, slots, ...broadcastsOf(entry, HOURS[time], exclusive) })));
+    out.push(...byHour.map(({ time, slots }) => ({ method: 'land' as const, time, rate: entry.land.rate, slots, ...both(broadcastsOf(entry, HOURS[time], exclusive), swarmOf(entry, 'land', shared(entry.land, WEIGHTS.land, HOURS[time], exclusive))) })));
   } else add('land', entry.land, WEIGHTS.land, broadcastsOf(entry, 'day', exclusive));
   add('water', entry.surf, WEIGHTS.water);
   add('rock_smash', entry.rock_smash, WEIGHTS.rock_smash);
@@ -101,6 +143,35 @@ const tablesOf = (entry: Entry, exclusive: ReadonlySet<string>): EncounterTable[
   add('fishing_good', entry.fishing.good_rod, WEIGHTS.fishing);
   add('fishing_super', entry.fishing.super_rod, WEIGHTS.fishing);
   return out;
+};
+
+/** Las letras de Unown que suelta cada puzle de las Ruinas Alfa (`sUnlockedUnown_*`); las dos del final solo salen en la sala de Sinjoh. */
+export const readLetterWilds = (source: HeartGoldSource, mapName: (constant: string) => string | null): LetterWildsConfig => {
+  const text = source.exists('src/field/encounter_check.c') ? source.text('src/field/encounter_check.c') : '';
+  /** Las letras de uno de los grupos, por su número: la A es la 0. */
+  const letters = (group: string): number[] => [...(new RegExp(`sUnlockedUnown_${group}\\[\\] = \\{([^}]*)\\}`).exec(text)?.[1] ?? '').matchAll(/UNOWN_(\w+)/g)]
+    .map(([, name = '']) => (name === 'EXCLAMATION_MARK' ? 26 : name === 'QUESTION_MARK' ? 27 : name.charCodeAt(0) - 65));
+  const sinjoh = mapName('MAP_RUINS_OF_ALPH_HALL_ENTRANCE_SINJOH_EVENT');
+  return {
+    groups: [['Kabuto', 'KABUTO'], ['Aerodactyl', 'AERODACTYL'], ['Omanyte', 'OMANYTE'], ['HoOh', 'HO_OH']].map(([group = '', flag = '']) => ({ flag: `FLAG_SYS_ALPH_PUZZLE_${flag}`, letters: letters(group) })),
+    maps: sinjoh ? { [sinjoh]: letters('Sinjoh') } : {}, song: 'seq_gs_radio_unknown',
+  };
+};
+
+/** Las apariciones masivas (`sSwarmMapLUT` de `src/swarm.c`): cada día, en uno de estos sitios. */
+export const readSwarms = (source: HeartGoldSource, place: (constant: string) => { readonly mapId: string | null; readonly section: string; readonly bank: string }): SwarmsConfig | undefined => {
+  if (!source.exists('src/swarm.c')) return undefined;
+  const { encounters } = source.json<{ encounters: Entry[] }>('files/fielddata/encountdata/gs_enc_data.json');
+  const rows = /sSwarmMapLUT\[[^=]*= \{([\s\S]*?)\n\};/.exec(source.text('src/swarm.c'))?.[1] ?? '';
+  const places = [...rows.matchAll(/\{ (MAP_\w+),\s*(\d) \}/g)].flatMap((m): SwarmPlace[] => {
+    const { mapId, section, bank } = place(m[1] ?? '');
+    // 0, en la hierba; 1, en el agua; 2, pescando.
+    const method = (['land', 'water', 'fishing'] as const)[Number(m[2])] ?? 'land';
+    const entry = encounters.find((e) => e.map === bank);
+    const species = entry && swarmSpecies(entry, method);
+    return mapId && species ? [{ mapId, method, section, species }] : [];
+  });
+  return { flag: SWARMS.flag, variable: SWARMS.variable, places };
 };
 
 /** Las tablas de cada banco de encuentros, por su código (`R29`). */

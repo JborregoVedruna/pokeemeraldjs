@@ -4,7 +4,7 @@ import { mergeBank, samplesOf, songNames, type SoundBank } from '../../src/heart
 import { elevationOf } from '../../src/heartgold/behaviors';
 import { healScripts, visitScripts, visitedFlag, clockScripts } from '../../src/heartgold/common';
 import { dexAreas } from '../../src/heartgold/dex';
-import { readEncounters } from '../../src/heartgold/encounters';
+import { readEncounters, readLetterWilds, readSwarms } from '../../src/heartgold/encounters';
 import { Pickups, eventsOf, graphicsOf, movementOf, movementType, type EventFile } from '../../src/heartgold/events';
 import { itemId, moveId, readMachines, speciesId } from '../../src/heartgold/ids';
 import { itemsByNumber, nameItems } from '../../src/heartgold/itemVars';
@@ -185,6 +185,38 @@ describe('Pokémon salvajes', () => {
     expect(tables.get('R29')!.map((t) => [t.method, (t as { time?: string }).time, t.slots[0]!.speciesId])).toEqual([['land', 'morning', 'pidgey'], ['land', 'day', 'pidgey'], ['land', 'evening', 'pidgey'], ['land', 'night', 'hoothoot'], ['water', undefined, 'wooper'], ['fishing_super', undefined, 'a']]);
     expect(tables.get('R30')![0]).toEqual({ method: 'land', rate: 25, slots: [{ speciesId: 'rattata', minLevel: 3, maxLevel: 3, weight: 20 }] });
     expect(tables.get('R30')![1]!.slots).toEqual([{ speciesId: 'wooper', minLevel: 5, maxLevel: 9, weight: 60 }, { speciesId: 'x', minLevel: 1, maxLevel: 1, weight: 60 }]);
+  });
+
+  it('las apariciones masivas cambian sus huecos, y de noche se pesca otro', () => {
+    const rod = (count: number) => ({ rate: 50, mons: Array.from({ length: count }, (_, i) => mon(`SPECIES_F${i}`)) });
+    const entry = {
+      map: 'R44', land: { rate: 25, mons: [mon('SPECIES_A'), mon('SPECIES_B'), mon('SPECIES_C')] }, surf: { rate: 10, mons: [mon('SPECIES_W'), mon('SPECIES_V')] }, rock_smash: none,
+      fishing: { old_rod: rod(5), good_rod: rod(5), super_rod: rod(5) }, landSwarm: { HEARTGOLD: 'SPECIES_GULPIN', SOULSILVER: 'SPECIES_X' }, surfSwarm: 'SPECIES_REMORAID', fishSwarm: 'SPECIES_REMORAID', nightFish: 'SPECIES_STARYU',
+    };
+    const source = sourceOf({
+      'files/fielddata/encountdata/gs_enc_data.json': JSON.stringify({ encounters: [entry] }),
+      'src/swarm.c': 'static const SwarmMap sSwarmMapLUT[4] = {\n    { MAP_R44, 2 },\n    { MAP_R44, 0 },\n    { MAP_LOST, 1 },\n    { MAP_EMPTY, 1 },\n};\n',
+    });
+    const tables = readEncounters(source).get('R44')!;
+    const swarm = (method: string) => tables.find((t) => t.method === method)?.broadcasts?.['swarm'];
+    expect([swarm('land'), swarm('water'), swarm('fishing_old'), swarm('fishing_good')]).toEqual([{ 0: 'gulpin', 1: 'gulpin' }, { 0: 'remoraid' }, { 2: 'remoraid' }, { 0: 'remoraid', 2: 'remoraid', 3: 'remoraid' }]);
+    // De noche, uno de los huecos de las cañas buena y súper.
+    const at = (method: string, time: string) => tables.find((t) => t.method === method && t.time === time)!.slots.map((slot) => slot.speciesId);
+    expect([at('fishing_good', 'day'), at('fishing_good', 'night')]).toEqual([['f0', 'f1', 'f2', 'f3', 'f4'], ['f0', 'f1', 'f2', 'staryu', 'f4']]);
+    expect(at('fishing_super', 'night')).toEqual(['f0', 'staryu', 'f2', 'f3', 'f4']);
+    expect(tables.filter((t) => t.method === 'fishing_old').map((t) => t.time)).toEqual([undefined]);
+    const place = (constant: string) => ({ mapId: constant === 'MAP_LOST' ? null : 'Route44', section: 'S44', bank: constant === 'MAP_R44' ? 'R44' : '' });
+    expect(readSwarms(source, place)?.places).toEqual([{ mapId: 'Route44', method: 'fishing', section: 'S44', species: 'remoraid' }, { mapId: 'Route44', method: 'land', section: 'S44', species: 'gulpin' }]);
+    expect(readSwarms(sourceOf({}), place)).toBeUndefined();
+  });
+
+  it('cada puzle de las ruinas suelta sus letras', () => {
+    const table = (name: string, ...letters: string[]) => `static const u8 sUnlockedUnown_${name}[] = {\n${letters.map((l) => `    UNOWN_${l},\n`).join('')}};\n`;
+    const source = sourceOf({ 'src/field/encounter_check.c': table('Kabuto', 'A', 'B') + table('HoOh', 'W', 'Z') + table('Sinjoh', 'EXCLAMATION_MARK', 'QUESTION_MARK') });
+    const read = readLetterWilds(source, () => 'Hall');
+    expect(read.groups.map((g) => [g.flag, g.letters])).toEqual([['FLAG_SYS_ALPH_PUZZLE_KABUTO', [0, 1]], ['FLAG_SYS_ALPH_PUZZLE_AERODACTYL', []], ['FLAG_SYS_ALPH_PUZZLE_OMANYTE', []], ['FLAG_SYS_ALPH_PUZZLE_HO_OH', [22, 25]]]);
+    expect(read.maps).toEqual({ Hall: [26, 27] });
+    expect(readLetterWilds(sourceOf({}), () => null).maps).toEqual({});
   });
 
   it('la Pokédex sabe dónde sale cada uno, y a qué hora', () => {

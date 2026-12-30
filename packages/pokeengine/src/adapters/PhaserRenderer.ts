@@ -1,4 +1,5 @@
-import type { TilePuzzleGame, TilePuzzleRules, MachineClip, MachineRide, CameraSpot, MapDescent, MapStage, MessageOptions, BringPickView, MiningController, SpeechInk, LineSlotsGame, PhotoAlbumController, SealCaseController, AreaBoardController, AreaObjectsController, MapMachine, FlipCardsGame, Film } from '@pokejs/core';
+import type { ScratchCardsView } from '../overworld/ScratchCardsScreen';
+import type { ScratchCard, TilePuzzleGame, TilePuzzleRules, MachineClip, MachineRide, CameraSpot, MapDescent, MapStage, MessageOptions, BringPickView, MiningController, SpeechInk, LineSlotsGame, PhotoAlbumController, SealCaseController, AreaBoardController, AreaObjectsController, MapMachine, FlipCardsGame, Film } from '@pokejs/core';
 import type { DexNavSearchView } from '@pokejs/core';
 import { playBattleTransition } from '../battle/BattleTransitions';
 import { EvolutionScene, openEvolution } from '../scenes/EvolutionScene';
@@ -816,6 +817,10 @@ export class PhaserRenderer implements IRendererPort {
   /** El juego de levantar cartas. */
   async playFlipCards(game: FlipCardsGame, view: GameCornerView): Promise<void> {
     await this.overworld()?.playFlipCards(game, view);
+  }
+  /** Las tarjetas de rascar. */
+  async playScratchCards(cards: readonly ScratchCard[], view: ScratchCardsView): Promise<void> {
+    await this.overworld()?.playScratchCards(cards, view);
   }
   /** El puzle de piezas. Devuelve si se ha resuelto. */
   async playTilePuzzle(game: TilePuzzleGame, view: { readonly index: number; readonly sounds: TilePuzzleRules['sounds'] }): Promise<boolean> {

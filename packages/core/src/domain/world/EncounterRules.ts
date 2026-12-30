@@ -4,17 +4,20 @@ import type { PlayerState } from '../player/PlayerState';
 import type { RandomSource } from '../services/RandomSource';
 import { lureActive } from './LeadPokemon';
 import type { TimeOfDay } from './TimeOfDay';
+import { todaysSwarm, type SwarmPlace } from './Swarms';
 import type { EncounterTable } from './WorldMap';
 
 /** A qué hora se miran las tablas (GetTimeOfDayForEncounters): la de ahora y la que vale donde esa no tiene (o ninguna). */
 export interface EncounterTime {
   readonly now: TimeOfDay;
   readonly fallback: TimeOfDay | null;
+  /** Dónde hay hoy una aparición masiva. */
+  readonly swarm?: SwarmPlace | null;
 }
 
-/** La hora de los encuentros, si el juego los cambia con ella. */
-export const encounterTime = (config: GameConfig, now: TimeOfDay): EncounterTime | null =>
-  feature(config, 'encounters.byTime') ? { now, fallback: feature(config, 'encounters.byTimeStrict') ? null : feature(config, 'encounters.byTimeFallback') } : null;
+/** La hora de los encuentros, si el juego los cambia con ella; con quien juega, también la aparición masiva de hoy. */
+export const encounterTime = (config: GameConfig, now: TimeOfDay, player?: PlayerState): EncounterTime | null =>
+  feature(config, 'encounters.byTime') ? { now, fallback: feature(config, 'encounters.byTimeStrict') ? null : feature(config, 'encounters.byTimeFallback'), ...(config.swarms && player ? { swarm: todaysSwarm(config.swarms, player) } : {}) } : null;
 
 /**
  * Las tablas que valen ahora, una por método. Las que no dicen hora son las de `fallback` (sin horas, las únicas), así que

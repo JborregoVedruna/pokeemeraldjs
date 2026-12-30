@@ -6,6 +6,7 @@ import { unownLetter, withForm } from '../../domain/pokemon/FormChanges';
 import { MoveId, maxPp, type Move } from '../../domain/pokemon/Move';
 import { NATURES, natureFromPersonality } from '../../domain/pokemon/Nature';
 import { PokemonInstance, canBattle, type PokemonData } from '../../domain/pokemon/PokemonInstance';
+import { monSize, sizeHash, sizeInTenths } from '../../domain/pokemon/SizeRecord';
 import { SpeciesId, type Species } from '../../domain/pokemon/Species';
 import { hiddenPowerType } from '../../domain/services/impl/battle/MoveEffects';
 import type { PokemonFactory } from '../../domain/services/PokemonFactory';
@@ -60,6 +61,14 @@ const ALPHABET = 26;
 const LOAN = { ok: 0, other: 1, item: 2, capsule: 3, alone: 4 } as const;
 /** Una carta sin palabras: la de un préstamo solo dice de quién es. */
 const EMPTY_LETTER = Array.from({ length: 9 }, () => EC_EMPTY_WORD);
+
+/** Cuántas cifras del final son iguales (LotoId_CountDigitsMatched). */
+const matchingDigits = (one: number, other: number): number => {
+  const [a, b] = [one, other & 0xffff].map((n) => String(n).padStart(5, '0')) as [string, string];
+  let count = 0;
+  while (count < a.length && a[a.length - 1 - count] === b[b.length - 1 - count]) count++;
+  return count;
+};
 
 /**
  * Consultas y cambios sueltos sobre los Pokémon del jugador que piden los guiones con `mon <función> <variable> <argumentos>`: cintas, tipos, amistad,
@@ -185,6 +194,20 @@ export class MonOrders {
     return mon.heldItemId ? LOAN.item : LOAN.ok;
   }
 
+  /**
+   * El Pokémon cuyo número de entrenador acierta más cifras del final del número de la lotería (ScrCmd_LotoIDSearch): cuántas, si está en las cajas (1) y su
+   * sitio. A igualdad, el del equipo; los huevos no cuentan.
+   */
+  private lottery(number: number): readonly [digits: number, boxed: number, position: number] {
+    /** El que más acierta de una lista, con su sitio. */
+    const best = (mons: readonly (PokemonData | null)[]): readonly [number, number] => mons.reduce<readonly [number, number]>((top, mon, i) => {
+      const digits = mon && !mon.isEgg ? matchingDigits(number, mon.originalTrainer?.id ?? this.session.requirePlayer().data.trainerId) : 0;
+      return digits > top[0] ? [digits, i] : top;
+    }, [0, 0]);
+    const [party, stored] = [best(this.party), best(this.session.requirePlayer().data.boxes.flat())];
+    return stored[0] > party[0] ? [stored[0], 1, stored[1]] : [party[0], 0, party[1]];
+  }
+
   /** Las letras de Unown que se han tenido (de la A a la Z, ! y ?): las que hay ahora y las que ya estaban apuntadas. */
   private letters(): readonly number[] {
     const player = this.session.requirePlayer();
@@ -207,6 +230,13 @@ export class MonOrders {
       case 'give_ribbon':
         this.replace(slot, (one) => ({ ...one, ribbons: [...new Set([...(one.ribbons ?? []), this.id('RIBBON_', a)])] }));
         return {};
+      // Su tamaño: el número del que sale, si es menor (0), igual (1) o mayor (2) que el de un récord, y lo que mide, en pulgadas y décimas.
+      case 'size': return of(sizeHash);
+      case 'compare_size': {
+        const height = mon ? (await this.species(String(mon.speciesId)))?.heightDm ?? 0 : 0;
+        const [own, record] = [mon ? sizeHash(mon) : 0, Number(a)].map((value) => sizeInTenths(monSize(height, value))) as [number, number];
+        return { value: own === record ? 1 : own > record ? 2 : 0 };
+      }
       // Macho 0, hembra 1 y sin sexo 2.
       case 'gender': return of((one) => (one.gender === 'male' ? 0 : one.gender === 'female' ? 1 : 2));
       // El primer tipo (0) o el segundo (1); con uno solo, los dos son ese.
@@ -314,11 +344,23 @@ export class MonOrders {
       case 'letters': return { value: this.letters().length };
       case 'alphabet': return { value: this.letters().filter((letter) => letter < ALPHABET).length === ALPHABET ? 1 : 0 };
       case 'lend': return { value: await this.lend(a, Number(b)) };
+      // La lotería: cuántas cifras acierta el mejor (0), si está en las cajas (1) o su sitio (2); y el nombre de uno de las cajas.
+      case 'lottery': return { value: this.lottery(Number(a))[Number(b)] ?? 0 };
+      case 'box_name': {
+        const { boxes } = this.session.requirePlayer().data;
+        const mon = boxes.flat()[Number(a)];
+        return { strVars: { [Number(b)]: mon ? mon.nickname ?? (await this.species(String(mon.speciesId)))?.name.toUpperCase() ?? '' : '' } };
+      }
       // La carta de un préstamo, en el equipo o en el buzón.
       case 'any_letter': {
         const mails = [...this.party.map((mon) => mon.mail), ...(this.session.requirePlayer().data.mailbox ?? [])];
         for (const mail of mails) if (await this.isLetter(mail, a)) return { value: 1 };
         return { value: 0 };
+      }
+      // Lo que mide uno de esa especie con ese número: las pulgadas a un texto y la décima a otro.
+      case 'write_size': {
+        const tenths = sizeInTenths(monSize((await this.species(this.id('SPECIES_', a)))?.heightDm ?? 0, Number(b)));
+        return { strVars: { [Number(args[2])]: String(Math.floor(tenths / 10)), [Number(args[3])]: String(tenths % 10) } };
       }
       default:
     }

@@ -17,6 +17,7 @@ import { synchronizedGender, synchronizedNature, wildHeldItem, type WildOrigin }
 import { ItemId } from '../../domain/items/Item';
 import { feature, featureOn } from '../../domain/config/Features';
 import { doubleWild, shinyOdds } from '../../domain/world/EncounterRules';
+import { letterPersonality, wildLetters } from '../../domain/world/LetterWilds';
 import type { Species } from '../../domain/pokemon/Species';
 import type { Trainer } from '../../domain/trainer/Trainer';
 import { ok, err, domainError, type Result } from '../../shared/Result';
@@ -119,7 +120,11 @@ export class StartWildBattleUseCase {
       const made = ready ?? this.factory.create({ species: kind, level: from.level, moves, shiny, ...(nature || gender ? { template: wanted } : {}) }, this.random).toJSON();
       const own = ready && ready.speciesId !== kind.id ? await this.data.getSpecies(ready.speciesId) : kind;
       const held = made.heldItemId ?? options.heldItem ?? (options.legendary || options.facility ? null : wildHeldItem(own.wildItems, player, this.random));
-      const marked = options.fateful ? { ...made, fatefulEncounter: true as const } : made;
+      // La letra de los Unown sale entre las que se han soltado; con su canción en la radio, a menudo una que falta.
+      const letters = config.letterWilds && String(kind.id) === 'unown' && !ready ? wildLetters(config.letterWilds, player, String(player.mapId)) : [];
+      const heard = this.session.radioSong !== null && this.session.radioSong === config.letterWilds?.song;
+      const lettered = letters.length > 0 ? { ...made, personality: letterPersonality(letters, heard ? player.data.unownLetters ?? [] : null, this.random) } : made;
+      const marked = options.fateful ? { ...lettered, fatefulEncounter: true as const } : lettered;
       return { mon: held === made.heldItemId ? marked : { ...marked, heldItemId: held ? ItemId(held) : null }, own };
     };
     // CheckSilphScopeInPokemonTower: sin el objeto que los descubre, todos los de ese sitio son fantasmas.

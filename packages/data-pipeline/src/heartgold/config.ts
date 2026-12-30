@@ -1,12 +1,14 @@
 /** La configuración de HeartGold (`game_config.json`): la del juego de base, con lo suyo encima y sin lo que es solo de Kanto. */
-import type { GameConfig, InGameTrade, RoamersConfig, ShakeTreesConfig } from '@pokejs/core';
+import type { GameConfig, InGameTrade, LetterWildsConfig, RoamersConfig, ShakeTreesConfig, SwarmsConfig } from '@pokejs/core';
 import { APRICORNS, APRICORN_SCRIPTS } from './apricorns';
 import { visitedFlag } from './common';
 import { readFilms } from './films';
 import { readMapStage } from './mapStage';
 import { readFlipCards } from './flipCards';
+import { tutorialCatch } from '../lib/demoBattles';
+import { LOTTERY, TUTORIALS } from './translate';
 import { CHAMBERS, PLAQUES, readTilePuzzles } from './tilePuzzle';
-import { OUTFITS } from './ids';
+import { OUTFITS, speciesId } from './ids';
 import { mapName } from './names';
 import { healId, type Spawn } from './region';
 import type { HeartGoldSource } from './source';
@@ -75,13 +77,36 @@ export interface ConfigParts {
   readonly shakeTrees: ShakeTreesConfig;
   /** Los mapas de Kanto, donde los combates suenan distinto. */
   readonly kantoMaps: readonly string[];
+  /** Las apariciones masivas y las letras de los Unown salvajes. */
+  readonly swarms: SwarmsConfig | undefined;
+  readonly letterWilds: LetterWildsConfig;
+  /** Las tarjetas de rascar, si el decompilado las trae. */
+  readonly scratchCards: GameConfig['scratchCards'] | undefined;
+  /** Cómo se llaman el chico y la chica cuando no son quien juega. */
+  readonly friends: readonly string[];
 }
+
+/** Los tutoriales de captura (BattleSetup_New_Tutorial): los da el chico o la chica, quien no sea el jugador, con su Marill. */
+export const readTutorial = (source: HeartGoldSource, friends: readonly string[]): GameConfig['specials']['demoBattles'] => {
+  const setup = /BattleSetup_New_Tutorial\([^)]*\) \{([\s\S]*?)\n\}/.exec(source.exists('src/battle/battle_setup.c') ? source.text('src/battle/battle_setup.c') : '')?.[1] ?? '';
+  const [own, foe] = [...setup.matchAll(/CreateMon\(\w+, (SPECIES_\w+), (\d+)/g)].map((m) => ({ species: speciesId(m[1] ?? ''), level: Number(m[2]), gender: 'male' as const }));
+  if (!own || !foe) return {};
+  // Primero golpea y luego lanza la bola, como en el de Hoenn.
+  const catching = tutorialCatch(['poke_ball']);
+  return Object.fromEntries(TUTORIALS.map((name, i) => {
+    const girl = i === 0;
+    return [name, {
+      ...catching, name: (friends[girl ? 1 : 0] ?? '').toUpperCase(), gender: girl ? 'female' : 'male', back: girl ? 'lyra' : 'ethan', party: [own], foe,
+      turns: [{ kind: 'fight', move: 0 }, ...catching.turns], transition: 'slice', prompt: `catchingTutorial.${girl ? 'girl' : 'boy'}`,
+    }];
+  }));
+};
 
 /** Una configuración de la que se sacan campos sueltos. */
 type Loose = Record<string, unknown> & GameConfig;
 
 /** La configuración entera. `base`: la del juego del que se parte. */
-export const gameConfig = (base: GameConfig, { source, spawns, place, sections, trades, dexSize, shakeTrees, kantoMaps }: ConfigParts): GameConfig => {
+export const gameConfig = (base: GameConfig, { source, spawns, place, sections, trades, dexSize, shakeTrees, kantoMaps, swarms, letterWilds, friends, scratchCards }: ConfigParts): GameConfig => {
   const home = healId(spawns[0] ?? { outside: 'MAP_NEW_BARK' });
   const rest = Object.fromEntries(Object.entries(base).filter(([key]) => !(KANTO_ONLY as readonly string[]).includes(key))) as Loose;
   const { specials, field, followers, fieldMoves, rematch } = base as Loose;
@@ -110,7 +135,11 @@ export const gameConfig = (base: GameConfig, { source, spawns, place, sections, 
     shakeTrees,
     // En la ficha salen también las ocho de Kanto.
     trainerCard: { starFlags: ['FLAG_SYS_GAME_CLEAR'], nationalStar: true, badges: Array.from({ length: 16 }, (_, i) => badgeFlag(String(i))) } as GameConfig['trainerCard'],
-    tilePuzzle: readTilePuzzles(source), plaques: PLAQUES,
+    ...(scratchCards ? { scratchCards } : {}), tilePuzzle: readTilePuzzles(source), plaques: PLAQUES, swarms, letterWilds,
+    // Un número nuevo cada día; los premios los da el guion.
+    lottery: { lowVar: LOTTERY, highVar: `${LOTTERY}_HIGH`, prizes: [] },
+    // Las frases de moda, que en Hoenn enseña uno de los de Malvalona.
+    rotatingNpc: { ...base.rotatingNpc, specials: { ...base.rotatingNpc.specials, HipsterTryTeachWord: 'hipster_teach_word' } },
     playerPics: { male: 'trainers/ethan.png', female: 'trainers/lyra.png' },
     inGameTrades: trades,
     // La tragaperras de Rojo Fuego es de su Casino; aquí se juega a levantar cartas, y en el monedero caben más fichas.
@@ -132,10 +161,10 @@ export const gameConfig = (base: GameConfig, { source, spawns, place, sections, 
     regionalDexSize: dexSize,
     pokedex: { ...base.pokedex, regionalName: 'JOHTO', regionalSize: dexSize },
     specials: {
-      ...specials, actions: { ...specials.actions, [FIELD_SCRIPTS.fall]: 'wild.shake_tree', OpenTilePuzzle: 'tile_puzzle.open', ShowPlaque: 'plaque.show', [CLOCK.weekday]: 'clock.weekday', [CLOCK.hour]: 'clock.hour', CountRatedRegional: 'pokedex.rated_regional', CountRatedNational: 'pokedex.rated_national', TakePhoto: 'photos.take', PhotoAlbumIsFull: 'photos.full', CountSeals: 'seals.count', GiveSeals: 'seals.give', GiveRandomSeals: 'seals.give_random', BufferSealName: 'seals.name', LeaveSafariAreas: 'safari_areas.leave', CheckAreaObject: 'safari_areas.check', PlaceAreaObject: 'safari_areas.place', BufferAreaObjectName: 'safari_areas.name', GetAreaObjectInFront: 'safari_areas.front', RemoveAreaObject: 'safari_areas.remove', CustomizeSafariAreas: 'safari_areas.customize', CheckSafariTest: 'safari_areas.passed', WaitForSafariCall: 'safari_areas.wait', TakeSafariNews: 'safari_areas.news', RideMachine: 'machine.ride', MoveMachine: 'machine.move', PreparePhoneCall: 'phone.prepare', GetPhoneBoxSpace: 'phone.box_space', RadioMusicIsPlaying: 'radio.playing', SavingsBox: 'savings.box', BankTransaction: 'savings.move', PeekMomGift: 'savings.gift', PopMomGift: 'savings.collect', [APRICORN_SCRIPTS.look]: 'items.look', [APRICORN_SCRIPTS.choose]: 'items.choose', [APRICORN_SCRIPTS.total]: 'items.total', StartBugContest: 'catch_contest.start', EndBugContest: 'catch_contest.end', JudgeBugContest: 'catch_contest.judge', GetBugContestEntry: 'catch_contest.entry', IsBugContestantRegistered: 'catch_contest.entered', GetBugContestTimeLeft: 'catch_contest.time_left', BufferBugContestMon: 'catch_contest.mon_name', NameBugContestMon: 'catch_contest.rename', GetFirstAbleMon: 'party.first_able', GetPlayerLook: 'player.look_state', RefreshPlayerLook: 'player.refresh_look', PlayFilm: 'film.play', ShowMapEffect: 'map_effect.show', HideMapEffect: 'map_effect.hide', PanCameraTo: 'camera.pan_to', PlaceCameraObject: 'camera.place', DescendObject: 'object.descend' },
+      ...specials, actions: { ...specials.actions, [FIELD_SCRIPTS.fall]: 'wild.shake_tree', OpenTilePuzzle: 'tile_puzzle.open', PlayScratchCards: 'scratch_cards.play', ShowPlaque: 'plaque.show', [CLOCK.weekday]: 'clock.weekday', [CLOCK.hour]: 'clock.hour', CountRatedRegional: 'pokedex.rated_regional', CountRatedNational: 'pokedex.rated_national', TakePhoto: 'photos.take', PhotoAlbumIsFull: 'photos.full', CountSeals: 'seals.count', GiveSeals: 'seals.give', GiveRandomSeals: 'seals.give_random', BufferSealName: 'seals.name', LeaveSafariAreas: 'safari_areas.leave', CheckAreaObject: 'safari_areas.check', PlaceAreaObject: 'safari_areas.place', BufferAreaObjectName: 'safari_areas.name', GetAreaObjectInFront: 'safari_areas.front', RemoveAreaObject: 'safari_areas.remove', CustomizeSafariAreas: 'safari_areas.customize', CheckSafariTest: 'safari_areas.passed', WaitForSafariCall: 'safari_areas.wait', TakeSafariNews: 'safari_areas.news', RideMachine: 'machine.ride', MoveMachine: 'machine.move', PreparePhoneCall: 'phone.prepare', GetPhoneBoxSpace: 'phone.box_space', RadioMusicIsPlaying: 'radio.playing', SavingsBox: 'savings.box', BankTransaction: 'savings.move', PeekMomGift: 'savings.gift', PopMomGift: 'savings.collect', [APRICORN_SCRIPTS.look]: 'items.look', [APRICORN_SCRIPTS.choose]: 'items.choose', [APRICORN_SCRIPTS.total]: 'items.total', StartBugContest: 'catch_contest.start', EndBugContest: 'catch_contest.end', JudgeBugContest: 'catch_contest.judge', GetBugContestEntry: 'catch_contest.entry', IsBugContestantRegistered: 'catch_contest.entered', GetBugContestTimeLeft: 'catch_contest.time_left', BufferBugContestMon: 'catch_contest.mon_name', NameBugContestMon: 'catch_contest.rename', GetFirstAbleMon: 'party.first_able', GetPlayerLook: 'player.look_state', RefreshPlayerLook: 'player.refresh_look', PlayFilm: 'film.play', ShowMapEffect: 'map_effect.show', HideMapEffect: 'map_effect.hide', PanCameraTo: 'camera.pan_to', PlaceCameraObject: 'camera.place', DescendObject: 'object.descend' },
       collection: APRICORNS,
       // Encender el PC cambia una casilla del suelo, que aquí va dibujado en el mapa.
-      ignored: [...specials.ignored ?? [], 'DoPCTurnOnEffect', 'DoPCTurnOffEffect'], frontMetatile: {}, mapLocalIds: {}, demoBattles: {}, tileCycles: {}, flagSpecials: {}, travelMenu: undefined,
+      ignored: [...specials.ignored ?? [], 'DoPCTurnOnEffect', 'DoPCTurnOffEffect'], frontMetatile: {}, mapLocalIds: {}, demoBattles: readTutorial(source, friends), tileCycles: {}, flagSpecials: {}, travelMenu: undefined,
       continueAt: { AccessHallOfFamePC: 'EventScript_PCMainMenu' },
     } as unknown as GameConfig['specials'],
     // El Pokémon que va el primero acompaña al jugador, como en HeartGold.

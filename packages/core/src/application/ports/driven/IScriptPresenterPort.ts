@@ -1,6 +1,7 @@
 import type { CameraSpot, MapDescent, MapStage } from '../../../domain/scene3d/MapStage';
 import type { Film } from '../../../domain/scene3d/Film';
 import type { FlipCardsGame } from '../../../domain/gamecorner/FlipCards';
+import type { ScratchCard, ScratchCardsRules } from '../../../domain/gamecorner/ScratchCards';
 import type { TilePuzzleGame, TilePuzzleRules } from '../../../domain/puzzle/TilePuzzle';
 import type { LineSlotsGame } from '../../../domain/gamecorner/LineSlots';
 import type { SpeechInk } from '../../../domain/config/SpeechColors';
@@ -885,6 +886,8 @@ export interface IScriptPresenterPort {
   playFlipCards?(game: FlipCardsGame, view: GameCornerView): Promise<void>;
   /** El puzle de piezas número `index`, hasta que se resuelve o se deja. Devuelve si se ha resuelto. */
   playTilePuzzle?(game: TilePuzzleGame, view: { readonly index: number; readonly sounds: TilePuzzleRules['sounds'] }): Promise<boolean>;
+  /** Las tarjetas de rascar, una detrás de otra; lo que ha tocado queda en cada una (`prize`). */
+  playScratchCards?(cards: readonly ScratchCard[], view: { readonly sounds: ScratchCardsRules['sounds']; readonly nameOf: (item: string) => string }): Promise<void>;
   /** Enseña un cartel dibujado (ruta en `assets/`) en medio de la pantalla hasta que se pulsa A o B. */
   showPlaque?(picture: string): Promise<void>;
   /** Ruleta (roulette.c): apuesta y bolas hasta que el jugador deja de jugar o no le llega. */

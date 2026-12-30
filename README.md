@@ -984,7 +984,7 @@ demás dependen de la lista de las MT, que es lo primero tras HeartGold).
 
 **Detalles que no casan del todo:** en la Zona Safari, entre dos zonas
 pegadas de lado se pierde una franja de 2 a 4 puntos de las copas de los árboles de la de al lado. Los premios Pokémon del casino que cambian según la versión
-(Ekans y Sandshrew) son los de HeartGold: los dos se encuentran salvajes. Gulpin y Mawile solo salen en las apariciones masivas, que no están hechas.
+(Ekans y Sandshrew) son los de HeartGold: los dos se encuentran salvajes. Gulpin y Mawile solo salen en las apariciones masivas, que anuncia la radio.
 
 ## Histórico
 

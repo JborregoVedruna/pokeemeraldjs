@@ -11,9 +11,10 @@ import { NO_OBJECT, SafariAreaService } from '../safari/SafariAreaService';
 import { FieldScenes } from './FieldScenes';
 import { MiningGame } from '../../domain/minigames/Mining';
 import { TilePuzzleGame } from '../../domain/puzzle/TilePuzzle';
+import { ScratchCard } from '../../domain/gamecorner/ScratchCards';
 import { AthleticsService } from '../athletics/AthleticsService';
 import { ChallengeFlow } from '../challenge/ChallengeFlow';
-import { ChallengeService } from '../challenge/ChallengeService';
+import { atLevel, ChallengeService } from '../challenge/ChallengeService';
 import { fullyHealed } from '../../domain/mechanics/Healing';
 import { healsBefore } from '../../domain/battle/BringPick';
 import type { BringPickUseCase } from '../use-cases/BringPickUseCase';
@@ -640,7 +641,7 @@ export class ScriptRunner {
     this.session.currentMap = map;
     this.session.helpPlace = null;
     this.session.rememberOutdoor();
-    this.session.encounterTime = encounterTime(config, timeOfDay(this.hour(), config.timesOfDay));
+    this.session.encounterTime = encounterTime(config, timeOfDay(this.hour(), config.timesOfDay), this.session.requirePlayer());
     if (!this.session.crossing) this.session.fishingChain = 0;
     // Al cargar un mapa, el jugador se crea visible (un ON_WARP puede ocultarlo después).
     this.session.playerInvisible = false;
@@ -863,6 +864,20 @@ export class ScriptRunner {
         const solved = await this.presenter.playTilePuzzle(new TilePuzzleGame(board), { index, sounds: config.tilePuzzle.sounds });
         if (solved) this.session.player = this.session.requirePlayer().setFlag(board.flag);
         return run;
+      }
+      case 'scratch_cards.play': {
+        // ScratchOffCards_LaunchApp: se juegan todas las compradas; el guion da los premios, que se dejan como números.
+        const rules = config.scratchCards;
+        if (!rules) return run;
+        const cards = Array.from({ length: rules.cards }, () => new ScratchCard(rules, this.random));
+        if (!silent) await this.presenter.playScratchCards?.(cards, { sounds: rules.sounds, nameOf: (item) => this.itemNames.get(item) ?? item.toUpperCase() });
+        const { constants } = await this.load();
+        const temps: Record<string, number> = {};
+        cards.forEach(({ prize }, i) => {
+          temps[rules.variables.items[i] ?? ''] = prize ? constants?.[`ITEM_${prize.item.toUpperCase()}`] ?? 0 : 0;
+          temps[rules.variables.counts[i] ?? ''] = prize?.count ?? 0;
+        });
+        return (await this.engineReady()).patch(run, { temps });
       }
       case 'plaque.show': {
         const picture = config.plaques?.[run.temps['VAR_0x8004'] ?? 0];
@@ -2234,6 +2249,8 @@ export class ScriptRunner {
     } else if (config.lottery) {
       player = player.setVar(config.lottery.lowVar, this.random.nextInt(65_536)).setVar(config.lottery.highVar, this.random.nextInt(65_536));
     }
+    // Roamers_SetRand: el sitio de la aparición masiva de hoy.
+    if (config.swarms) player = player.setVar(config.swarms.variable, this.random.nextInt(config.swarms.places.length));
     // UpdateMirageRnd: el número de la isla Espejismo avanza un paso de ISO_RANDOMIZE2 por día.
     const mirage = config.specials.mirage;
     if (mirage) {
@@ -3025,7 +3042,7 @@ export class ScriptRunner {
   /** Un paso del mundo con el jugador libre (Task_RunTimeBasedEvents): los gritos de ambiente. */
   async worldTick(): Promise<void> {
     const config = await this.gameConfig();
-    this.session.encounterTime = encounterTime(config, timeOfDay(this.hour(), config.timesOfDay));
+    this.session.encounterTime = encounterTime(config, timeOfDay(this.hour(), config.timesOfDay), this.session.requirePlayer());
     this.ambient.tick(config);
     this.updateTimeTint(config);
     await this.updateTimeForms(config);
@@ -3169,9 +3186,27 @@ export class ScriptRunner {
     return true;
   }
 
+  /** El equipo de verdad mientras dura un combate amistoso. */
+  private ownParty: readonly PokemonData[] | null = null;
+
+  /** Para un combate amistoso: se guarda el equipo y los que pasan de ese nivel se bajan a él (TrainerHouse_NewBattleSetup). */
+  private async capParty(level: number): Promise<void> {
+    const player = this.session.requirePlayer();
+    this.ownParty = player.data.party;
+    const capped = await Promise.all(player.data.party.map(async (mon) => (mon.level > level ? atLevel(mon, level, await this.repository.getSpecies(mon.speciesId)) : mon)));
+    this.session.player = player.with({ party: capped });
+  }
+
+  /** Tras un combate amistoso, el equipo vuelve a estar como antes. */
+  private restoreParty(): void {
+    if (this.ownParty) this.session.player = this.session.requirePlayer().with({ party: this.ownParty });
+    this.ownParty = null;
+  }
+
   /** Sigue con el script que pidió el combate, ya con su resultado. */
   async afterBattle(outcome: BattleOutcome | null): Promise<void> {
     this.session.lastBattleOutcome = outcome?.kind ?? null;
+    this.restoreParty();
     // El mapa se ha vuelto a dibujar: el jugador que estaba oculto sigue oculto (su objeto conserva invisible).
     if (this.session.playerInvisible) await this.presenter.moveObject('player', [{ kind: 'visibility', visible: false }]);
     // CB2_EndSafariBattle: sin Safari Balls, o se acaba en el combate (vuelta a la entrada) o tras capturar.
@@ -4750,12 +4785,14 @@ export class ScriptRunner {
           ...(effect.weather ? { weather: effect.weather } : {}),
         };
         this.session.suspendedScript = run;
+        if (effect.levelCap) await this.capParty(effect.levelCap);
         const started = await this.startTrainerBattle(
           { ...trainer, doubleBattle: trainer.doubleBattle || effect.double === true, defeatText: effect.defeat ? effect.defeat.join('\n') : null },
           second ? { ...second, defeatText: effect.defeatB ? effect.defeatB.join('\n') : null } : null,
           partner,
         );
         if (!started) {
+          this.restoreParty();
           this.session.pendingTrainerBattle = null;
           this.session.suspendedScript = null;
           return { run, pendingMoves: [], messageOpen: false };

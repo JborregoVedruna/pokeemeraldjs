@@ -59,6 +59,13 @@ export const formatSizeRecord = (size: number): string => {
   return `${feet}'${String(inches).padStart(2, '0')}"`;
 };
 
+/** Un tamaño en décimas de pulgada (LengthConvertToImperial de los juegos de DS). */
+export const sizeInTenths = (size: number): number => {
+  // De décimas de milímetro a centésimas de pulgada, y se redondea la última cifra.
+  const hundredths = Math.floor((size * 1000) / 254);
+  return Math.floor((hundredths + 5) / 10);
+};
+
 /** CompareMonSize: si el elegido es de la especie y más grande que el récord, el número nuevo. */
 export const compareSize = (
   mon: Pick<PokemonData, 'personality' | 'ivs' | 'speciesId' | 'isEgg'> | null,

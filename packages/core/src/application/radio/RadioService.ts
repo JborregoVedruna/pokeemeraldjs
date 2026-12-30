@@ -1,3 +1,4 @@
+import { todaysSwarm } from '../../domain/world/Swarms';
 import type { GameConfig } from '../../domain/config/GameConfig';
 import {
   addStatic, pickSome, programOnAir, radioConditionMet, radioDial, tunedStation,
@@ -178,7 +179,10 @@ export class RadioService {
     const places = new Map<string, readonly string[]>();
     const valid = part.places.filter((p) => p.species.length > 0 && radioConditionMet(radio, p.when, moment));
     for (const p of pickSome(valid, valid.length, this.random)) if (places.size < part.count && !places.has(p.section)) places.set(p.section, p.species);
-    return [...places].flatMap(([section, all], i) => {
+    // La aparición masiva de hoy se cuenta la primera.
+    const swarm = part.swarm ? todaysSwarm((await this.env.config()).swarms, moment.player) : null;
+    const news = swarm && part.swarm ? [{ text: text(part.swarm, { STR_VAR_1: sections[swarm.section]?.name ?? '', STR_VAR_2: species.get(swarm.species as never)?.name.toUpperCase() ?? '' }) }] : [];
+    return [...news, ...[...places].flatMap(([section, all], i) => {
       const missing = all.filter((id) => !caught.has(id));
       // Con uno solo por capturar, la mitad de las veces se habla de cualquiera.
       const pool = missing.length === 0 || (missing.length === 1 && this.random.nextInt(1000) < 500) ? all : missing;
@@ -188,6 +192,6 @@ export class RadioService {
         { text: text(part.seen, { STR_VAR_1: sections[section]?.name ?? '', STR_VAR_2: name }) },
         { text: text(part.remark, { STR_VAR_2: name, [`STR_VAR_${part.slots[0]}`]: phrase(one, start[0]), [`STR_VAR_${part.slots[1]}`]: phrase(two, start[1]) }) },
       ];
-    });
+    })];
   }
 }

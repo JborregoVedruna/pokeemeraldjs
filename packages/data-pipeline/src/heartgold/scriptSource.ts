@@ -51,13 +51,16 @@ export const splitArgs = (text: string): string[] => {
 /** Lo que no son órdenes: directivas del ensamblador y las tablas. */
 const NOISE = /^(\.|#|ScrDef)/;
 
+/** Las banderas sin nombre de las que se borran cada día (de 0xAA0 a 0xB5F), con el nombre por el que las reconoce el motor. */
+export const dailyNames = (text: string): string => text.replace(/\bFLAG_UNK_((?:A[A-F]|B[0-5])[0-9A-F])\b/g, 'FLAG_DAILY_$1');
+
 /** Los trozos de un fichero, en orden. */
 export const parseBlocks = (text: string): RawBlock[] => {
   const blocks: { name: string; commands: RawCommand[] }[] = [];
   // Alguno pone nombres propios a las variables (`#define FARFETCHD_X_COORD VAR_TEMP_x4000`).
   const aliases = new Map([...text.matchAll(/^#define[ \t]+(\w+)[ \t]+(\w+)/gm)].map((m) => [m[1] ?? '', m[2] ?? ''] as const));
   for (const raw of text.split('\n')) {
-    const line = raw.replace(/\/\/.*$|@.*$/, '').trim();
+    const line = dailyNames(raw.replace(/\/\/.*$|@.*$/, '').trim());
     if (!line) continue;
     const label = /^(\w+):$/.exec(line)?.[1];
     if (label) {

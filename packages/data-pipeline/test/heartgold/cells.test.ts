@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { badgePictures } from '../../src/heartgold/badges';
+import { scratchCardsPictures } from '../../src/heartgold/scratchCards';
 import { drawCell, firstCells, shrink } from '../../src/heartgold/cells';
 import { HeartGoldSource } from '../../src/heartgold/source';
 import { decodeOwnRgba } from '../../src/lib/png';
@@ -83,5 +84,22 @@ describe('los dibujos de varias piezas de DS', () => {
     const sheet = decodeOwnRgba(picture!.png);
     expect([picture!.path, sheet.width, sheet.height]).toEqual(['trainer_card/badges.png', 32, 16]);
     expect([at(sheet, 0, 0), at(sheet, 15, 15), at(sheet, 16, 0)]).toEqual([RED, RED, null]);
+  });
+});
+
+describe('los dibujos de las tarjetas de rascar', () => {
+  it('cada juego va en una tira, centrado y sin pasarse de su cuadro', () => {
+    // Las tarjetas (0x0A–0x0D), de una pieza de 64 de lado que no cabe en 52; los dibujos (0x1E–0x21), de 8 y uno vacío.
+    const files: Buffer[] = Array.from({ length: 0x22 }, () => Buffer.alloc(8));
+    const big = Buffer.concat([Buffer.alloc(0x30), Buffer.alloc(2048, 0x11)]);
+    [files[0x0a], files[0x0b], files[0x0c], files[0x0d]] = [animationsOf([0, 0, 0, 0]), cellsOf([[[0xe0, 0xc000 | 0x1e0, 0]]]), big, palette];
+    [files[0x1e], files[0x1f], files[0x20], files[0x21]] = [animationsOf([0, 1, 1, 1, 1]), cellsOf([[[0, 0, 0]], []]), tiles, palette];
+    const source = new HeartGoldSource(folderOf({ 'files/a/2/0/5': narcOf(...files) }));
+    const [choices, icons] = scratchCardsPictures(source).map(({ path, png }) => ({ path, ...decodeOwnRgba(png) }));
+    expect([choices!.path, choices!.width, choices!.height, icons!.path, icons!.width, icons!.height]).toEqual(['scratch_cards/choices.png', 208, 52, 'scratch_cards/icons.png', 160, 32]);
+    // La grande se encoge hasta llenar su cuadro.
+    expect([at(choices!, 0, 0), at(choices!, 51, 51)]).toEqual([[255, 0, 0], [255, 0, 0]]);
+    // La pequeña queda en medio, y la vacía no pinta nada.
+    expect([at(icons!, 11, 12), at(icons!, 13, 13), at(icons!, 48, 16)]).toEqual([null, [255, 0, 0], null]);
   });
 });
