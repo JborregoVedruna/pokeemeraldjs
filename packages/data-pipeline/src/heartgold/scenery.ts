@@ -15,6 +15,9 @@ const SKIRT = 4;
 /** Adornos que no son del mapa sino efectos que se mueven por encima (viento, luces, sombras de los árboles). */
 const EFFECTS = /^(wind|dmybox|time_anime|snap_camera)|kokage|light$/;
 
+/** Edificios que el juego cuenta como cuevas: por dentro son como los demás interiores. */
+export const BUILT_CAVES = /^(TeamRocketHeadquarters|OlivineLighthouse)/;
+
 /** Dibuja los mapas de HeartGold como los vería un juego de GBA. */
 export class Scenery {
   private readonly models = new Map<string, { model: Model; own: TextureSet | null }>();
@@ -55,7 +58,8 @@ export class Scenery {
     const area = world.source.narc('a/0/4/2')[Number(header?.fields['areaDataBank'] ?? 0)] ?? Buffer.alloc(8);
     const [buildingSet, landSet] = [this.set('a/0/7/0', area.readUInt16LE(0)), this.set('a/0/4/4', area.readUInt16LE(2))];
     const archive = area[6] === 0 ? 'a/1/4/8' : 'a/0/4/0';
-    const inside = header?.fields['mapType'] === 'MAP_TYPE_INTERIOR';
+    // En las cuevas de roca no: sus paredes son una sola pieza y saldrían con cortes.
+    const inside = header?.fields['mapType'] === 'MAP_TYPE_INTERIOR' || BUILT_CAVES.test(place.name);
     const out: Placed[] = [];
     for (let row = place.row - 1; row <= place.row + place.rows; row++) for (let column = place.column - 1; column <= place.column + place.columns; column++) {
       if (row < 0 || column < 0 || row >= matrix.height || column >= matrix.width) continue;

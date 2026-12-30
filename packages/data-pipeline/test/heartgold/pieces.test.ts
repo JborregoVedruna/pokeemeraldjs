@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Land, Plate } from '../../src/heartgold/land';
 import type { Material, Model, Vertex } from '../../src/heartgold/model';
 import { pieceGrounds, solidPlates } from '../../src/heartgold/pieces';
+import { BUILT_CAVES } from '../../src/heartgold/scenery';
 
 /** Un suelo entre esos bordes; `heightAt`, su altura. */
 const plate = (x0: number, x1: number, z0: number, z1: number, height: number | ((x: number, z: number) => number)): Plate => ({ x0, x1, z0, z1, heightAt: typeof height === 'number' ? () => height : height });
@@ -73,4 +74,8 @@ describe('las piezas que se suben enteras', () => {
     const all = grounds(landOf(low, high), [...panel(-16, 16, 8, 40, 0), ...panel(-60, 60, 8, 40, 0, 0, wood)]);
     expect(all).toEqual([[40, 40, 40], [40, 40, 40], [], []]);
   });
+});
+
+it('la guarida Rocket y el Faro son edificios, aunque el juego los cuente como cuevas; las de roca no', () => {
+  expect(['TeamRocketHeadquartersB2F', 'OlivineLighthouse1F', 'TohjoFalls', 'VictoryRoad1F'].map((name) => BUILT_CAVES.test(name))).toEqual([true, true, false, false]);
 });

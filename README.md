@@ -952,6 +952,9 @@ con `&at=<Mapa>,x,y[,dirección]`, en otro sitio.
 Lo que se dejó apuntado mientras se hacía. Desde el 2026-12-29 se va resolviendo por el orden acordado; en el motor, solo con añadidos nuevos,
 apagados en los otros dos juegos.
 
+**Solo de aspecto:** en algunas cuevas de roca (sobre todo las Cataratas Tohjo y el fondo de las Islas Remolino) las paredes que bajan junto a una
+catarata salen inclinadas. Se anda igual; enderezarlas como en los interiores deja cortes en otras cuevas, así que queda como está.
+
 **Necesitaría algo nuevo en el motor:**
 
 1. **MT y tutores**: el catálogo no sabe quién aprende los ataques de cuarta generación por MT (Respiro, Onda Certera, Fuego Fatuo, Garra Umbría,
